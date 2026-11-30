@@ -78,7 +78,8 @@ describe('Cloud Sync, Mystery Box Persistence and Adventure Challenge Speech', (
     // AppContext merges cloud wallet and adventureLevel on loadData, login and profile switch
     // through one shared, typed helper (previously three copy-pasted blocks).
     expect(appContextFile).toContain('syncAllProgressWithCloud');
-    expect((appContextFile.match(/mergeServerProgress\(/g) || []).length).toBe(3);
+    expect(appContextFile).toContain('mergeServerProgress(');
+    expect((appContextFile.match(/reconcileServerSync\(syncEpoch/g) || []).length).toBe(3);
 
     const { mergeServerProgress } = require('../src/utils/progressMerge');
     const server = {

@@ -25,6 +25,8 @@ const SLUG_TO_EMOJI: Record<string, string> = {
   elephant: '🐘',
   koala: '🐨',
   rocket: '🚀',
+  dog: '🐶',
+  peacock: '🦚',
 };
 
 const EMOJI_TO_SLUG: Record<string, string> = {
@@ -42,6 +44,8 @@ const EMOJI_TO_SLUG: Record<string, string> = {
   '🐘': 'elephant',
   '🐨': 'koala',
   '🚀': 'rocket',
+  '🐶': 'dog',
+  '🦚': 'peacock',
 };
 
 /**
@@ -73,6 +77,15 @@ export function is3DAvatar(avatar?: string | null): boolean {
  */
 export function normalizeAvatarEmoji(avatar?: string | null): string {
   if (!avatar || typeof avatar !== 'string') return '🦁';
+  const cleanGirlCheck = avatar.trim().toLowerCase();
+  if (
+    cleanGirlCheck === 'avatar_3d_girl' ||
+    cleanGirlCheck === 'girl' ||
+    cleanGirlCheck === '3d_girl' ||
+    cleanGirlCheck === '👧'
+  ) {
+    return '👧';
+  }
   if (is3DAvatar(avatar)) return 'avatar_3d_boy';
 
   const clean = avatar.trim().toLowerCase();

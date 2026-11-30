@@ -142,6 +142,7 @@ export interface UserPreferences {
   ageGroup: AgeGroup;
   soundEnabled: boolean;
   hasCompletedOnboarding: boolean;
+  hasSeenLanguageTutorial?: boolean;
   selectedClass?: string;
   isGuest?: boolean;
 }
@@ -213,6 +214,7 @@ export interface UserProgress {
     correctOption: string;
     hint?: string;
     language?: AppLanguage;
+    gameType?: GameType;
   }>;
 }
 

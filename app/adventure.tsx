@@ -28,6 +28,7 @@ import { is3DAvatar, normalizeAvatarEmoji, AVATAR_3D_BOY } from '../src/utils/av
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { GoldCoinIcon, CoinLabel } from '../src/components/common/GoldCoinIcon';
+import { AdventureMapSkeleton } from '../src/components/common/SkeletonCard';
 import * as Art from '../src/components/art3d/Art3D';
 import { Glyph } from '../src/components/fun/KidIcons';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
@@ -543,12 +544,27 @@ export default function AdventureMapScreen() {
     completedLevel: number;
   } | null>(null);
   const nextTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  // Progressive level rendering: initial batch loads instantly, remaining levels expand after transition
+  // Progressive level rendering: show lightweight skeleton during navigation transition,
+  // then render initial batch and expand remaining levels smoothly.
+  const [isMapReady, setIsMapReady] = useState(false);
   const initialBatch = Math.min(ADVENTURE_LEVELS.length, Math.max(8, currentLevelUnlocked + 4));
   const [renderedLevelCount, setRenderedLevelCount] = useState<number>(initialBatch);
 
   useEffect(() => {
-    if (renderedLevelCount < ADVENTURE_LEVELS.length) {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const raf = requestAnimationFrame(() => {
+      timer = setTimeout(() => {
+        setIsMapReady(true);
+      }, 90);
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isMapReady && renderedLevelCount < ADVENTURE_LEVELS.length) {
       let timer: ReturnType<typeof setTimeout> | null = null;
       const raf = requestAnimationFrame(() => {
         timer = setTimeout(() => {
@@ -560,7 +576,7 @@ export default function AdventureMapScreen() {
         if (timer) clearTimeout(timer);
       };
     }
-  }, [renderedLevelCount]);
+  }, [isMapReady, renderedLevelCount]);
 
   const [adventureLevels, setAdventureLevels] = useState<AdventureLevel[]>(ADVENTURE_LEVELS);
 
@@ -1166,19 +1182,23 @@ export default function AdventureMapScreen() {
       <AppGlobalBackground id="adventureBgGrad" />
       <Header title={headerTitle} showBack={true} backHref="/home" />
 
-      <FlatList
-        data={visibleLevels}
-        keyExtractor={(lvl) => `level-node-${lvl.level}`}
-        renderItem={renderLevelItem}
-        ListHeaderComponent={listHeader}
-        ListFooterComponent={<View style={{ height: 90 }} />}
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-        initialNumToRender={6}
-        maxToRenderPerBatch={6}
-        windowSize={5}
-        removeClippedSubviews={Platform.OS !== 'web'}
-      />
+      {!isMapReady ? (
+        <AdventureMapSkeleton />
+      ) : (
+        <FlatList
+          data={visibleLevels}
+          keyExtractor={(lvl) => `level-node-${lvl.level}`}
+          renderItem={renderLevelItem}
+          ListHeaderComponent={listHeader}
+          ListFooterComponent={<View style={{ height: 90 }} />}
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={6}
+          maxToRenderPerBatch={6}
+          windowSize={5}
+          removeClippedSubviews={Platform.OS !== 'web'}
+        />
+      )}
 
       {/* 4. CARTOON LEVEL CHALLENGE MODAL */}
       <Modal visible={showQuizModal} transparent animationType="fade" onRequestClose={handleCloseQuizModal}>

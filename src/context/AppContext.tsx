@@ -22,7 +22,9 @@ import {
 import { authService } from '../services/authService';
 import { sessionService } from '../services/sessionService';
 import { backendService } from '../services/backendService';
-import { mergeServerProgress } from '../utils/progressMerge';
+import type { CloudSyncResponse } from '../types/api';
+import { mergeServerProgress, mergeServerAvatar } from '../utils/progressMerge';
+import { emojiToAvatarSlug } from '../utils/avatarHelper';
 import { getTranslation } from '../localization';
 import { audioService } from '../services/audioService';
 import { soundEffects } from '../services/soundEffects';
@@ -32,6 +34,7 @@ interface AppContextValue {
   ageGroup: AgeGroup;
   soundEnabled: boolean;
   hasCompletedOnboarding: boolean;
+  hasSeenLanguageTutorial: boolean;
   progress: UserProgress;
   isLoading: boolean;
   currentUser: AuthUser | null;
@@ -44,6 +47,7 @@ interface AppContextValue {
   continueAsGuest: (childName?: string, ageGroup?: AgeGroup, avatar?: string, markNameCompleted?: boolean) => Promise<void>;
   t: (key: string, vars?: Record<string, string | number>) => string;
   setLanguage: (lang: AppLanguage) => Promise<void>;
+  markLanguageTutorialSeen: () => Promise<void>;
   setAgeGroup: (group: AgeGroup) => Promise<void>;
   toggleSound: () => Promise<void>;
   finishOnboarding: (lang: AppLanguage, age: AgeGroup, childName?: string, dob?: string) => Promise<void>;
@@ -53,7 +57,14 @@ interface AppContextValue {
   updateProgress: (newProg: Partial<UserProgress>) => Promise<void>;
   addCoins: (amount: number) => Promise<void>;
   spendCoins: (amount: number) => Promise<boolean>;
-  recordWrongAnswer: (wrong: { id: string; prompt: string; correctOption: string; hint?: string; language?: AppLanguage }) => Promise<void>;
+  recordWrongAnswer: (wrong: {
+    id: string;
+    prompt: string;
+    correctOption: string;
+    hint?: string;
+    language?: AppLanguage;
+    gameType?: import('../types').GameType;
+  }) => Promise<void>;
   clearWrongAnswer: (id: string) => Promise<void>;
   voiceGender: 'male' | 'female' | 'child';
   setVoiceGender: (gender: 'male' | 'female' | 'child') => Promise<void>;
@@ -86,6 +97,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [voiceRate, setVoiceRateState] = useState<number>(audioService.getVoiceRate());
   const [voicePitch, setVoicePitchState] = useState<number>(audioService.getVoicePitch());
   const [isLoading, setIsLoading] = useState(true);
+
+  const reconcileServerSync = async (
+    syncEpoch: number,
+    expectedProfileId: number,
+    serverState: CloudSyncResponse | null,
+    options?: { pullAvatar?: boolean; fallbackProfileAvatar?: string | null }
+  ) => {
+    if (syncEpoch !== profileEpochRef.current) return;
+    const remappedId = serverState?.child_profile_id;
+    if (typeof remappedId === 'number' && Number.isFinite(remappedId) && remappedId !== expectedProfileId) {
+      setActiveProfileId(remappedId);
+      storageService.setProfile(remappedId);
+    }
+    const latestLocal = await storageService.getProgress();
+    if (syncEpoch !== profileEpochRef.current) return;
+    const progressUpdate = mergeServerProgress(latestLocal, serverState);
+    const avatarUpdate =
+      options?.pullAvatar === false
+        ? null
+        : mergeServerAvatar(latestLocal, serverState, options?.fallbackProfileAvatar);
+    const combinedUpdate =
+      progressUpdate || avatarUpdate ? { ...(progressUpdate || {}), ...(avatarUpdate || {}) } : null;
+    if (combinedUpdate) {
+      const saved = await storageService.saveProgress(combinedUpdate);
+      if (syncEpoch === profileEpochRef.current) setProgress(saved);
+    }
+  };
 
   // Keep the remote-TTS name mask current: the child's and parent's names are replaced with a
   // neutral placeholder before any text is sent to the TTS proxy / Google (audit P1-6).
@@ -222,21 +260,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (activeSession && activeSession.token && activeSession.user) {
           const syncEpoch = profileEpochRef.current;
           const expectedProfileId = Number(resolvedActiveId);
-          backendService.syncAllProgressWithCloud(activeProg, false, expectedProfileId).then(async (serverState) => {
-            if (syncEpoch !== profileEpochRef.current) return;
-            const remappedId = serverState?.child_profile_id;
-            if (typeof remappedId === 'number' && Number.isFinite(remappedId) && remappedId !== expectedProfileId) {
-              setActiveProfileId(remappedId);
-              storageService.setProfile(remappedId);
-            }
-            const latestLocal = await storageService.getProgress();
-            if (syncEpoch !== profileEpochRef.current) return;
-            const update = mergeServerProgress(latestLocal, serverState);
-            if (update) {
-              const saved = await storageService.saveProgress(update);
-              if (syncEpoch === profileEpochRef.current) setProgress(saved);
-            }
-          }).catch(() => {});
+          const hasPendingAvatar = await backendService.hasPendingAvatarSync(expectedProfileId);
+          backendService
+            .syncAllProgressWithCloud(activeProg, false, expectedProfileId, { includeAvatar: hasPendingAvatar })
+            .then((serverState) =>
+              reconcileServerSync(syncEpoch, expectedProfileId, serverState, {
+                pullAvatar: !hasPendingAvatar,
+              })
+            )
+            .catch(() => {});
         }
       } finally {
         setIsLoading(false);
@@ -290,6 +322,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setLanguage = async (lang: AppLanguage) => {
     const updated = await storageService.savePreferences({ language: lang });
+    setPreferences(updated);
+  };
+
+  const markLanguageTutorialSeen = async () => {
+    if (prefsRef.current.hasSeenLanguageTutorial) return;
+    const updated = await storageService.savePreferences({ hasSeenLanguageTutorial: true });
     setPreferences(updated);
   };
 
@@ -387,13 +425,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return success;
   };
 
-  const recordWrongAnswer = async (wrong: { id: string; prompt: string; correctOption: string; hint?: string; language?: AppLanguage }) => {
+  const recordWrongAnswer = async (wrong: {
+    id: string;
+    prompt: string;
+    correctOption: string;
+    hint?: string;
+    language?: AppLanguage;
+    gameType?: import('../types').GameType;
+  }) => {
+    setProgress((prev) => {
+      const existing = prev.wrongAnswers || [];
+      if (existing.some((w) => w.id === wrong.id)) return prev;
+      return { ...prev, wrongAnswers: [...existing, wrong] };
+    });
     await storageService.recordWrongAnswer(wrong);
     const updated = await storageService.getProgress();
     setProgress(updated);
   };
 
   const clearWrongAnswer = async (id: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      wrongAnswers: (prev.wrongAnswers || []).filter((w) => w.id !== id),
+    }));
     await storageService.clearWrongAnswer(id);
     const updated = await storageService.getProgress();
     setProgress(updated);
@@ -507,11 +561,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       let userProg = await storageService.getProgress();
+      let firstChildAvatar: string | null = null;
 
       if (result.user.child_profiles && result.user.child_profiles.length > 0) {
         const firstChild = result.user.child_profiles[0];
+        firstChildAvatar = firstChild.avatar || null;
         if (firstChild.nickname && (!userProg.childName || userProg.childName === 'Little' || userProg.childName === 'Little Star')) {
           userProg = await storageService.saveProgress({ childName: firstChild.nickname, hasCompletedFirstTimeName: true });
+        }
+        const initialAvatarUpdate = mergeServerAvatar(userProg, null, firstChildAvatar);
+        if (initialAvatarUpdate) {
+          userProg = await storageService.saveProgress(initialAvatarUpdate);
         }
         if (firstChild.age_group) {
           await storageService.savePreferences({ ageGroup: firstChild.age_group });
@@ -523,21 +583,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       profileEpochRef.current += 1;
       const syncEpoch = profileEpochRef.current;
       const targetChildId = result.user.child_profiles?.[0]?.id;
-      backendService.syncAllProgressWithCloud(userProg, false, targetChildId).then(async (serverState) => {
-        if (syncEpoch !== profileEpochRef.current) return;
-        const remappedId = serverState?.child_profile_id;
-        if (typeof remappedId === 'number' && Number.isFinite(remappedId) && remappedId !== targetChildId) {
-          setActiveProfileId(remappedId);
-          storageService.setProfile(remappedId);
-        }
-        const latestLocal = await storageService.getProgress();
-        if (syncEpoch !== profileEpochRef.current) return;
-        const update = mergeServerProgress(latestLocal, serverState);
-        if (update) {
-          const saved = await storageService.saveProgress(update);
-          if (syncEpoch === profileEpochRef.current) setProgress(saved);
-        }
-      }).catch(() => {});
+      const expectedProfileId = Number(targetChildId || 1);
+      backendService
+        .syncAllProgressWithCloud(userProg, false, targetChildId, { includeAvatar: false })
+        .then((serverState) =>
+          reconcileServerSync(syncEpoch, expectedProfileId, serverState, {
+            pullAvatar: true,
+            fallbackProfileAvatar: firstChildAvatar,
+          })
+        )
+        .catch(() => {});
     }
     return result;
   };
@@ -578,6 +633,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const guestAdventure = isGuest && progress?.adventureLevel ? progress.adventureLevel : 1;
       const guestLessons = isGuest && progress?.completedLessons ? progress.completedLessons : [];
       const guestBadges = isGuest && progress?.earnedBadges?.length ? progress.earnedBadges : ['badge-welcome'];
+      const guestAvatar = isGuest && progress?.currentAvatar ? progress.currentAvatar : DEFAULT_PROGRESS.currentAvatar;
+      const guestUnlockedAvatar =
+        isGuest && progress?.unlockedAvatarItems?.length
+          ? progress.unlockedAvatarItems
+          : DEFAULT_PROGRESS.unlockedAvatarItems;
 
       const freshProgress: UserProgress = {
         ...DEFAULT_PROGRESS,
@@ -595,6 +655,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         water: 10,
         adventureLevel: guestAdventure,
         earnedBadges: guestBadges,
+        currentAvatar: guestAvatar,
+        unlockedAvatarItems: guestUnlockedAvatar,
         gameStats: isGuest && progress?.gameStats ? progress.gameStats : {},
         wrongAnswers: [],
         lastActive: new Date().toISOString(),
@@ -606,7 +668,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         id: typeof activeChildId === 'number' ? activeChildId : parseInt(String(activeChildId), 10) || 1,
         nickname: payload.child_nickname || freshProgress.childName || 'Little Star',
         age_group: (payload.child_age_group as AgeGroup) || '2-4',
-        avatar: '🦁',
+        avatar: emojiToAvatarSlug(guestAvatar?.character),
         created_at: new Date().toISOString(),
       };
       AsyncStorage.setItem('@kidszone_child_profiles', JSON.stringify([initialProfile])).catch(() => {});
@@ -651,21 +713,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     setProgress(profProgress);
     const expectedProfileId = Number(profileId);
-    backendService.syncAllProgressWithCloud(profProgress, false, expectedProfileId).then(async (serverState) => {
-      if (syncEpoch !== profileEpochRef.current) return;
-      const remappedId = serverState?.child_profile_id;
-      if (typeof remappedId === 'number' && Number.isFinite(remappedId) && remappedId !== expectedProfileId) {
-        setActiveProfileId(remappedId);
-        storageService.setProfile(remappedId);
-      }
-      const latestLocal = await storageService.getProgress();
-      if (syncEpoch !== profileEpochRef.current) return;
-      const update = mergeServerProgress(latestLocal, serverState);
-      if (update) {
-        const saved = await storageService.saveProgress(update);
-        if (syncEpoch === profileEpochRef.current) setProgress(saved);
-      }
-    }).catch(() => {});
+    const hasPendingAvatar = await backendService.hasPendingAvatarSync(expectedProfileId);
+    backendService
+      .syncAllProgressWithCloud(profProgress, false, expectedProfileId, { includeAvatar: hasPendingAvatar })
+      .then((serverState) =>
+        reconcileServerSync(syncEpoch, expectedProfileId, serverState, {
+          pullAvatar: !hasPendingAvatar,
+        })
+      )
+      .catch(() => {});
     return profProgress;
   };
 
@@ -696,6 +752,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       ageGroup: preferences.ageGroup,
       soundEnabled: preferences.soundEnabled,
       hasCompletedOnboarding: preferences.hasCompletedOnboarding,
+      hasSeenLanguageTutorial: Boolean(preferences.hasSeenLanguageTutorial),
       progress,
       isLoading,
       currentUser,
@@ -708,6 +765,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       continueAsGuest,
       t,
       setLanguage,
+      markLanguageTutorialSeen,
       setAgeGroup,
       toggleSound,
       finishOnboarding,
@@ -738,6 +796,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       preferences.ageGroup,
       preferences.soundEnabled,
       preferences.hasCompletedOnboarding,
+      preferences.hasSeenLanguageTutorial,
       progress,
       isLoading,
       currentUser,

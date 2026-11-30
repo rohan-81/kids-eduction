@@ -874,7 +874,14 @@ export default function ParentsScreen() {
                   <View style={styles.heroBadgesRow}>
                     <View style={styles.streakBadge}>
                       <Text style={styles.streakBadgeText}>
-                        {formatNumberDigits(progress.streakDays || 1, language)} {language === 'gu' ? 'દિવસની સ્ટ્રીક' : language === 'hi' ? 'दिन की लकीर' : 'Days Streak'}
+                        {formatNumberDigits(progress.streakDays || 1, language)}{' '}
+                        {language === 'gu'
+                          ? 'દિવસની સ્ટ્રીક'
+                          : language === 'hi'
+                          ? 'दिन की लकीर'
+                          : (progress.streakDays || 1) === 1
+                          ? 'Day Streak'
+                          : 'Days Streak'}
                       </Text>
                     </View>
                     <View style={styles.levelBadge}>
@@ -1747,7 +1754,7 @@ export default function ParentsScreen() {
                 onPress={() => {
                   soundEffects.playBubblePop();
                   setIsReportCardOpen(false);
-                  router.push('/certificate');
+                  router.push('/certificate?from=parents');
                 }}
                 activeOpacity={0.8}
               >
