@@ -38,7 +38,8 @@ import { backendService } from '../src/services/backendService';
 import { soundEffects } from '../src/services/soundEffects';
 import { screenWellnessService } from '../src/services/screenWellnessService';
 import { storageService } from '../src/services/storageService';
-import { normalizeAvatarEmoji, is3DAvatar, AVATAR_3D_BOY } from '../src/utils/avatarHelper';
+import { normalizeAvatarEmoji, is3DAvatar, getAvatarImageSource, AVATAR_3D_BOY } from '../src/utils/avatarHelper';
+import { BADGE_DEFINITIONS } from '../src/data/badgesData';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { ChildProfile, AgeGroup } from '../src/types';
 import { CATEGORIES } from '../src/data/categories';
@@ -159,8 +160,8 @@ export default function ParentsScreen() {
           list = [{ id: 1, nickname: currentChildName, age_group: ageGroup, avatar: '🦁' }];
         }
       }
-      if (list[0]?.id) {
-        storageService.setPrimaryProfileId(list[0].id);
+      if (list.length > 0) {
+        await storageService.reconcilePrimaryProfile(list);
       }
       setActiveProfileId(activeId);
       const activeObj = list.find((p) => p.id === activeId);
@@ -203,8 +204,8 @@ export default function ParentsScreen() {
     await updateProgress({
       currentAvatar: {
         character: currently3D ? '🦊' : 'avatar_3d_boy',
-        hat: progress.currentAvatar?.hat || '👑',
-        accessory: progress.currentAvatar?.accessory || '🎒',
+        hat: progress.currentAvatar?.hat ?? '👑',
+        accessory: progress.currentAvatar?.accessory ?? '🎒',
       },
     });
   };
@@ -230,7 +231,22 @@ export default function ParentsScreen() {
       setNewNickname('');
       soundEffects.playTadaaa();
     } catch {
-      // Ignore
+      notify({
+        emblem: '⚠️',
+        tone: 'coral',
+        title:
+          language === 'gu'
+            ? 'પ્રોફાઇલ બની શકી નહીં'
+            : language === 'hi'
+              ? 'प्रोफ़ाइल नहीं बन सकी'
+              : 'Could Not Create Profile',
+        message:
+          language === 'gu'
+            ? 'કૃપા કરીને ઇન્ટરનેટ કનેક્શન તપાસો અને ફરી પ્રયાસ કરો.'
+            : language === 'hi'
+              ? 'कृपया इंटरनेट कनेक्शन जांचें और फिर से प्रयास करें।'
+              : 'Please check your connection and try again.',
+      });
     } finally {
       setIsProfileBusy(false);
     }
@@ -321,6 +337,7 @@ export default function ParentsScreen() {
     age_group: ageGroup || rawActive?.age_group || '2-4',
     avatar: rawActive?.avatar || 'avatar_3d_boy',
   };
+  const earnedBadgesCount = BADGE_DEFINITIONS.filter((b) => b.checkUnlocked(progress)).length;
 
   // Calculate Category-wise Progress
   const categoryStats = CATEGORIES.filter((c) => c.id !== 'games').map((cat) => {
@@ -808,7 +825,7 @@ export default function ParentsScreen() {
                 >
                   {is3DAvatar(activeProfile.avatar) ? (
                     <Image
-                      source={AVATAR_3D_BOY}
+                      source={getAvatarImageSource(activeProfile.avatar) || AVATAR_3D_BOY}
                       style={styles.heroAvatarImage}
                       resizeMode="cover"
                     />
@@ -1030,7 +1047,7 @@ export default function ParentsScreen() {
                       <View style={styles.profileAvatarBox}>
                         {is3DAvatar(p.avatar) ? (
                           <Image
-                            source={AVATAR_3D_BOY}
+                            source={getAvatarImageSource(p.avatar) || AVATAR_3D_BOY}
                             style={styles.profileAvatarImage}
                             resizeMode="cover"
                           />
@@ -1109,7 +1126,7 @@ export default function ParentsScreen() {
                 <View style={styles.statIconCircle}>
                   <Art.TrophyArt size={36} />
                 </View>
-                <Text style={styles.statNumber}>{formatNumberDigits(progress.earnedBadges.length, language)}</Text>
+                <Text style={styles.statNumber}>{formatNumberDigits(earnedBadgesCount, language)}</Text>
                 <Text style={styles.statLabel}>
                   {language === 'gu' ? 'મેળવેલ બેજ' : language === 'hi' ? 'अर्जित मेडल' : 'Badges Won'}
                 </Text>
@@ -1668,7 +1685,7 @@ export default function ParentsScreen() {
               <View style={styles.reportAvatarBig}>
                 {is3DAvatar(activeProfile.avatar) ? (
                   <Image
-                    source={AVATAR_3D_BOY}
+                    source={getAvatarImageSource(activeProfile.avatar) || AVATAR_3D_BOY}
                     style={styles.reportAvatarImage}
                     resizeMode="cover"
                   />
@@ -1696,7 +1713,7 @@ export default function ParentsScreen() {
                 <Text style={styles.reportScoreLabel}>{language === 'gu' ? 'શીખેલા પાઠ' : language === 'hi' ? 'पाठ पूर्ण' : 'Lessons'}</Text>
               </View>
               <View style={styles.reportScoreCol}>
-                <Text style={styles.reportScoreNum}>{formatNumberDigits(progress.earnedBadges.length, language)}</Text>
+                <Text style={styles.reportScoreNum}>{formatNumberDigits(earnedBadgesCount, language)}</Text>
                 <Text style={styles.reportScoreLabel}>{language === 'gu' ? 'મેળવેલ બેજ' : language === 'hi' ? 'मेडल' : 'Badges'}</Text>
               </View>
               <View style={styles.reportScoreCol}>

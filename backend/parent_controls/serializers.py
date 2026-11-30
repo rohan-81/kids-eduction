@@ -12,6 +12,7 @@ class ScreenTimeSettingSerializer(serializers.ModelSerializer):
             'bedtime_end',
             'is_enabled',
         ]
+        read_only_fields = ['child_profile']
 
 
 class ScreenTimeLogSerializer(serializers.ModelSerializer):

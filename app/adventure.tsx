@@ -606,12 +606,17 @@ export default function AdventureMapScreen() {
 
   const stopSpeakingRef = useRef(stopSpeaking);
   stopSpeakingRef.current = stopSpeaking;
+  const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     return () => {
       if (nextTimeoutRef.current) {
         clearTimeout(nextTimeoutRef.current);
         nextTimeoutRef.current = null;
+      }
+      if (feedbackTimerRef.current) {
+        clearTimeout(feedbackTimerRef.current);
+        feedbackTimerRef.current = null;
       }
       audioService.stop();
       stopSpeakingRef.current();
@@ -627,6 +632,10 @@ export default function AdventureMapScreen() {
           clearTimeout(nextTimeoutRef.current);
           nextTimeoutRef.current = null;
         }
+        if (feedbackTimerRef.current) {
+          clearTimeout(feedbackTimerRef.current);
+          feedbackTimerRef.current = null;
+        }
         audioService.stop();
         stopSpeakingRef.current();
         soundEffects.stopAll();
@@ -640,8 +649,11 @@ export default function AdventureMapScreen() {
   }, []);
 
   const visibleLevels = React.useMemo(
-    () => ADVENTURE_LEVELS.slice(0, renderedLevelCount),
-    [renderedLevelCount]
+    () =>
+      adventureLevels !== ADVENTURE_LEVELS
+        ? adventureLevels.slice(0, renderedLevelCount)
+        : ADVENTURE_LEVELS.slice(0, renderedLevelCount),
+    [adventureLevels, renderedLevelCount]
   );
 
   const renderLevelItem = useCallback(
@@ -795,7 +807,8 @@ export default function AdventureMapScreen() {
       setShuffledOptions(randomizeOptions(nextLvl.question.options));
       setQuizSuccess(null);
       const prompt = getPromptText(nextLvl);
-      setTimeout(() => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = setTimeout(() => {
         speak(prompt, language);
       }, 250);
     } else {
@@ -878,7 +891,8 @@ export default function AdventureMapScreen() {
       setAwardedReward({ coins: bonusCoins, stars: bonusStars });
 
       // Gentle 180ms delay allows the sparkling chime to start cleanly without drowning out speech
-      setTimeout(() => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = setTimeout(() => {
         if (language === 'gu') {
           speak('શાબાશ! સાચો જવાબ!', 'gu');
         } else if (language === 'hi') {
@@ -912,7 +926,8 @@ export default function AdventureMapScreen() {
       }
 
       // Re-enable options after full speech completes (3.2 seconds) so voice is never cut off
-      setTimeout(() => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = setTimeout(() => {
         setQuizSuccess(null);
       }, 3200);
     }

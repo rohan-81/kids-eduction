@@ -370,6 +370,8 @@ export default function TapToFillColoringScreen() {
   const [showCelebration, setShowCelebration] = useState<boolean>(false);
   const [showRemainingToast, setShowRemainingToast] = useState<boolean>(false);
   const isFinishingRef = useRef<boolean>(false);
+  const awardedTemplatesRef = useRef<Set<string>>(new Set());
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Pending auto-finish after the last region is filled; cancelled by Clear, a template switch
   // or leaving the screen (it used to award stars for a canvas the child had just cleared).
   const autoFinishTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -383,6 +385,10 @@ export default function TapToFillColoringScreen() {
   useEffect(() => {
     return () => {
       cancelAutoFinish();
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = null;
+      }
       audioService.stop();
       soundEffects.stopAnimalSound();
     };
@@ -392,6 +398,11 @@ export default function TapToFillColoringScreen() {
   useFocusEffect(
     useCallback(() => {
       return () => {
+        cancelAutoFinish();
+        if (toastTimerRef.current) {
+          clearTimeout(toastTimerRef.current);
+          toastTimerRef.current = null;
+        }
         audioService.stop();
         soundEffects.stopAnimalSound();
       };
@@ -447,15 +458,17 @@ export default function TapToFillColoringScreen() {
   };
 
   const handleUndo = () => {
-    if (history.length === 0) return;
     cancelAutoFinish(); // undoing the last fill means the picture is no longer complete
-    soundEffects.playBubblePop();
-    const lastAction = history[history.length - 1];
-    setHistory((prev) => prev.slice(0, prev.length - 1));
-    setFills((prev) => ({
-      ...prev,
-      [lastAction.partId]: lastAction.oldColor,
-    }));
+    setHistory((prevHistory) => {
+      if (prevHistory.length === 0) return prevHistory;
+      const lastAction = prevHistory[prevHistory.length - 1];
+      soundEffects.playBubblePop();
+      setFills((prevFills) => ({
+        ...prevFills,
+        [lastAction.partId]: lastAction.oldColor,
+      }));
+      return prevHistory.slice(0, prevHistory.length - 1);
+    });
   };
 
   const handleSelectTemplate = (tpl: TemplateDef) => {
@@ -482,7 +495,11 @@ export default function TapToFillColoringScreen() {
       soundEffects.playBubblePop();
       const remaining = totalParts - coloredPartsCount;
       setShowRemainingToast(true);
-      setTimeout(() => setShowRemainingToast(false), 3500);
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => {
+        toastTimerRef.current = null;
+        setShowRemainingToast(false);
+      }, 3500);
       speak(
         language === 'gu'
           ? `હજી ${formatNumberDigits(remaining, language)} ભાગ બાકી છે! બધા ભાગમાં રંગ પૂરો!`
@@ -496,13 +513,18 @@ export default function TapToFillColoringScreen() {
     handleFinish();
   };
 
-  const handleFinish = async (currentFills?: Record<string, string>) => {
+  const handleFinish = async (_currentFills?: Record<string, string>) => {
     if (isFinishingRef.current) return;
     isFinishingRef.current = true;
     soundEffects.playTadaaa();
-    // recordScore('coloring', 10) also awards +1 star; add +9 here for +10 stars total matching modal.
-    await updateProgress({ stars: (progress.stars || 0) + 9 });
-    await recordScore('coloring', 10);
+    // Award completion stars + recordScore at most once per template per session so
+    // tapping "Color Again" doesn't farm unlimited stars on the same drawing.
+    if (!awardedTemplatesRef.current.has(activeTemplate.id)) {
+      awardedTemplatesRef.current.add(activeTemplate.id);
+      // recordScore('coloring', 10) also awards +1 star; add +9 here for +10 stars total matching modal.
+      await updateProgress({ stars: (progress.stars || 0) + 9 });
+      await recordScore('coloring', 10);
+    }
     setShowCelebration(true);
     const tplName =
       language === 'gu'

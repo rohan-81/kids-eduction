@@ -198,6 +198,9 @@ export default function CertificateScreen() {
           }
         }
       `;
+      return () => {
+        document.getElementById(styleId)?.remove();
+      };
     }
   }, []);
 

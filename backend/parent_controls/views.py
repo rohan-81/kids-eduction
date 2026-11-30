@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import viewsets, permissions, status
 from rest_framework.views import APIView
@@ -25,6 +26,8 @@ class ScreenTimeSettingView(APIView):
         return Response(ScreenTimeSettingSerializer(settings).data)
 
     def put(self, request, child_id):
+        if not isinstance(request.data, dict):
+            return Response({'error': 'Expected a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
         child = resolve_child_profile(request, child_id)
         if not child:
             return _not_found()
@@ -39,6 +42,8 @@ class ScreenTimeLogView(APIView):
     permission_classes = PARENT_ONLY
 
     def post(self, request, child_id):
+        if not isinstance(request.data, dict):
+            return Response({'error': 'Expected a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
         child = resolve_child_profile(request, child_id)
         if not child:
             return _not_found()

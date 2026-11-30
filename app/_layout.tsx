@@ -197,56 +197,6 @@ export default function RootLayout() {
           .classic-cert-signature, .classic-cert-signature * {
             font-family: 'Great Vibes', 'Brush Script MT', cursive !important;
           }
-          @page {
-            size: A4 portrait;
-            margin: 0;
-          }
-          @media print {
-            header, nav, .no-print, [role="navigation"],
-            #no-print-header, #no-print-controls, [data-print="hide"],
-            div[style*="position: fixed"] {
-              display: none !important;
-              visibility: hidden !important;
-              height: 0 !important;
-              margin: 0 !important;
-              padding: 0 !important;
-            }
-            html, body {
-              background: #FFFFFF !important;
-              padding: 0 !important;
-              margin: 0 !important;
-              width: 100% !important;
-              height: 100% !important;
-              overflow: hidden !important;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-            body * {
-              visibility: hidden;
-            }
-            #certificate-print-canvas,
-            #certificate-print-canvas * {
-              visibility: visible !important;
-            }
-            #certificate-print-canvas {
-              position: absolute !important;
-              left: 0 !important;
-              right: 0 !important;
-              top: 6mm !important;
-              margin: 0 auto !important;
-              width: 195mm !important;
-              max-width: 195mm !important;
-              box-shadow: none !important;
-              border-radius: 0 !important;
-              background: #FFFEF7 !important;
-              page-break-inside: avoid !important;
-              break-inside: avoid !important;
-              page-break-before: avoid !important;
-              page-break-after: avoid !important;
-              -webkit-print-color-adjust: exact !important;
-              print-color-adjust: exact !important;
-            }
-          }
         `;
         document.head.appendChild(style);
       }

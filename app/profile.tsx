@@ -152,7 +152,7 @@ export default function ProfileScreen() {
               style={styles.editBtn}
               onPress={() => {
                 soundEffects.playBubblePop();
-                setNameInput(displayedChildName);
+                setNameInput(progress.childName || '');
                 setIsEditModalOpen(true);
               }}
               activeOpacity={0.8}

@@ -119,6 +119,7 @@ export default function RhymesScreen() {
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const isPlayingRef = useRef(false);
+  const isPausedRef = useRef(false);
 
   // Sync selected category if route param changes
   useEffect(() => {
@@ -127,6 +128,7 @@ export default function RhymesScreen() {
       setActiveRhymeIndex(0);
       setCurrentLineIndex(0);
       isPlayingRef.current = false;
+      isPausedRef.current = false;
       setIsPlaying(false);
       audioService.stop();
       rhymeAudioService.stop();
@@ -169,6 +171,7 @@ export default function RhymesScreen() {
     useCallback(() => {
       return () => {
         isPlayingRef.current = false;
+        isPausedRef.current = false;
         setIsPlaying(false);
         if (timerRef.current) {
           clearTimeout(timerRef.current);
@@ -194,6 +197,7 @@ export default function RhymesScreen() {
       if (status.didJustFinish) {
         setIsPlaying(false);
         isPlayingRef.current = false;
+        isPausedRef.current = false;
         try {
           soundEffects.playTadaaa();
           const cleanId = activeRhyme.id.replace(/^rhyme-/, '');
@@ -211,6 +215,7 @@ export default function RhymesScreen() {
   const handleSelectLangCategory = (cat: RhymeCategoryLang) => {
     soundEffects.playBubblePop();
     isPlayingRef.current = false;
+    isPausedRef.current = false;
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
@@ -225,6 +230,7 @@ export default function RhymesScreen() {
   const handleSelectRhyme = (index: number) => {
     soundEffects.playBubblePop();
     isPlayingRef.current = false;
+    isPausedRef.current = false;
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
@@ -262,6 +268,7 @@ export default function RhymesScreen() {
     soundEffects.playBubblePop();
     if (isPlaying) {
       rhymeAudioService.pause();
+      isPausedRef.current = true;
       setIsPlaying(false);
       isPlayingRef.current = false;
       return;
@@ -269,6 +276,14 @@ export default function RhymesScreen() {
 
     if (!activeRhyme.audioUrl) {
       handleComingSoon();
+      return;
+    }
+
+    if (isPausedRef.current) {
+      isPausedRef.current = false;
+      setIsPlaying(true);
+      isPlayingRef.current = true;
+      rhymeAudioService.resume();
       return;
     }
 

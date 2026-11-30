@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -53,9 +53,14 @@ export default function SettingsScreen() {
   >(null);
   const { dialog, confirm } = useKidDialog();
 
+  const dialogDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   useEffect(() => {
     screenWellnessService.getScreenTimeLimit().then(setScreenLimit);
     screenWellnessService.getEyeCareEnabled().then(setEyeCare);
+    return () => {
+      if (dialogDelayRef.current) clearTimeout(dialogDelayRef.current);
+    };
   }, []);
 
   const applyPendingChange = async () => {
@@ -83,19 +88,24 @@ export default function SettingsScreen() {
           ? 'क्या आप वाकई सभी प्रगति डेटा और सितारे रीसेट करना चाहते हैं? इसे वापस नहीं लाया जा सकता।'
           : 'Are you sure you want to reset all progress, stars, and coins? This cannot be undone.';
 
-      confirm({
-        title,
-        message: msg,
-        emblem: '🗑️',
-        destructive: true,
-        cancelText: language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel',
-        confirmText: language === 'gu' ? 'રીસેટ કરો' : language === 'hi' ? 'रीसेट करें' : 'Reset All',
-        onConfirm: async () => {
-          await resetProgress();
-          soundEffects.playLevelUp();
-          router.replace('/home');
-        },
-      });
+      if (dialogDelayRef.current) clearTimeout(dialogDelayRef.current);
+      // Defer confirm until ParentGate modal finishes closing so stacked modals do not drop focus/backdrop.
+      dialogDelayRef.current = setTimeout(() => {
+        dialogDelayRef.current = null;
+        confirm({
+          title,
+          message: msg,
+          emblem: '🗑️',
+          destructive: true,
+          cancelText: language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel',
+          confirmText: language === 'gu' ? 'રીસેટ કરો' : language === 'hi' ? 'रीसेट करें' : 'Reset All',
+          onConfirm: async () => {
+            await resetProgress();
+            soundEffects.playLevelUp();
+            router.replace('/home');
+          },
+        });
+      }, 80);
     }
   };
 

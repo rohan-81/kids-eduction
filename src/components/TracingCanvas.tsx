@@ -440,7 +440,13 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
       // Only the first finger/pen draws; a resting palm or second finger is ignored.
       if (isPointerDownRef.current) return;
       isPointerDownRef.current = true;
-      activePointerIdRef.current = typeof e.nativeEvent.pointerId === 'number' ? e.nativeEvent.pointerId : null;
+      const pid = typeof e.nativeEvent.pointerId === 'number' ? e.nativeEvent.pointerId : null;
+      activePointerIdRef.current = pid;
+      if (pid !== null) {
+        try {
+          (e.currentTarget as unknown as { setPointerCapture?: (id: number) => void })?.setPointerCapture?.(pid);
+        } catch {}
+      }
       const { x, y } = getWebPointerCoords(e);
       startStrokeAt(x, y);
     },
@@ -454,12 +460,26 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
       if (activePointerIdRef.current !== null && e.nativeEvent.pointerId !== activePointerIdRef.current) return;
       if (isPointerDownRef.current) {
         isPointerDownRef.current = false;
+        const pid = activePointerIdRef.current;
         activePointerIdRef.current = null;
+        if (pid !== null) {
+          try {
+            (e.currentTarget as unknown as { releasePointerCapture?: (id: number) => void })?.releasePointerCapture?.(pid);
+          } catch {}
+        }
         endStrokeAt();
       }
     },
     onPointerLeave: (e: PointerEvent) => {
       if (activePointerIdRef.current !== null && e.nativeEvent.pointerId !== activePointerIdRef.current) return;
+      if (activePointerIdRef.current !== null) {
+        try {
+          const hasCap = (e.currentTarget as unknown as { hasPointerCapture?: (id: number) => boolean })?.hasPointerCapture?.(
+            activePointerIdRef.current
+          );
+          if (hasCap) return;
+        } catch {}
+      }
       if (isPointerDownRef.current) {
         isPointerDownRef.current = false;
         activePointerIdRef.current = null;
@@ -497,6 +517,7 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
   const [hint, setHint] = useState<string | null>(null);
 
   const handleManualDone = () => {
+    if (completedRef.current) return;
     soundEffects.playBubblePop();
     const { pct, stars, status } = checkCompletion(pointsRef.current);
     const effectivePct = Math.max(pct, livePct);

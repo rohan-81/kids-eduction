@@ -101,7 +101,8 @@ class SessionService {
   }
 
   async verifyBackendSession(): Promise<{ isValid: boolean; user?: AuthUser }> {
-    if (!this.currentSession?.token) {
+    const sessionSnapshot = this.currentSession;
+    if (!sessionSnapshot?.token) {
       return { isValid: false };
     }
 
@@ -111,13 +112,22 @@ class SessionService {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/session/`, {
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Token ${this.currentSession.token}`,
+          Authorization: `Token ${sessionSnapshot.token}`,
         },
         signal: controller.signal,
       });
 
+      // Another concurrent request may have triggered logout/endSession while fetch was in flight.
+      if (!this.currentSession) {
+        return { isValid: false };
+      }
+
       if (res.ok) {
         const data = await res.json();
+        if (data.is_active === false) {
+          await this.endSession();
+          return { isValid: false };
+        }
         if (data.is_active && data.user) {
           this.currentSession.user = data.user;
           this.currentSession.lastActiveAt = new Date().toISOString();
@@ -130,12 +140,14 @@ class SessionService {
         return { isValid: false };
       }
     } catch {
+      if (!this.currentSession) return { isValid: false };
       // In offline mode, treat local active session as valid
       return { isValid: true, user: this.currentSession.user };
     } finally {
       clearTimeout(timeoutId);
     }
 
+    if (!this.currentSession) return { isValid: false };
     return { isValid: true, user: this.currentSession.user };
   }
 

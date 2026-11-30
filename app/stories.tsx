@@ -502,6 +502,7 @@ export default function StoryModeScreen() {
   const pageAnim = useRef(new Animated.Value(1)).current;
   const pillAnim = useRef(new Animated.Value(1)).current;
   const pulseAnim = useRef(new Animated.Value(0)).current;
+  const finishingStoryRef = useRef(false);
 
   // Page pill bounces in whenever the page (or finish state) changes.
   useEffect(() => {
@@ -620,6 +621,7 @@ export default function StoryModeScreen() {
 
   const startStory = (story: StoryBook) => {
     soundEffects.playBubblePop();
+    finishingStoryRef.current = false;
     setSelectedStory(story);
     setCurrentPage(1);
     setIsStoryFinished(false);
@@ -660,7 +662,8 @@ export default function StoryModeScreen() {
   };
 
   const handleFinishStory = () => {
-    if (!selectedStory) return;
+    if (!selectedStory || finishingStoryRef.current || isStoryFinished) return;
+    finishingStoryRef.current = true;
     soundEffects.playTadaaa();
     // Like rhymes and word builder: the completion bonus is paid on the first read only.
     if (!progress.completedLessons?.includes(selectedStory.id)) {
@@ -715,6 +718,7 @@ export default function StoryModeScreen() {
   const backToShelf = () => {
     stopAllAudio();
     soundEffects.playBubblePop();
+    finishingStoryRef.current = false;
     setIsStoryFinished(false);
     setSelectedStory(null);
     setCurrentPage(1);

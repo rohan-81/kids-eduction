@@ -31,6 +31,18 @@ export default function SetupScreen() {
   const [errorMsg, setErrorMsg] = useState<string>('');
   const progressAnim = useRef(new Animated.Value(1)).current;
   const startedRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestAuthRef = useRef({ isAuthenticated, isGuest });
+  latestAuthRef.current = { isAuthenticated, isGuest };
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
 
   // Smooth continuous visual ticker so percentage & bar never stall or jump from 2% -> 72%
   useEffect(() => {
@@ -87,11 +99,15 @@ export default function SetupScreen() {
     });
 
     if (result.success) {
+      if (!isMountedRef.current) return;
       targetPercentRef.current = 100;
       setDisplayPercent(100);
       soundEffects.playTadaaa();
-      setTimeout(() => {
-        router.replace(isAuthenticated || isGuest ? '/home' : '/login');
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+      redirectTimerRef.current = setTimeout(() => {
+        if (!isMountedRef.current) return;
+        const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;
+        router.replace(authed || guest ? '/home' : '/login');
       }, 350);
     } else {
       setStatus('error');

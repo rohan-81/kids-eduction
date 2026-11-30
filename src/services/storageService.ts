@@ -197,6 +197,36 @@ export const storageService = {
     }
   },
 
+  /**
+   * Keeps primaryProfileId stable across profile list reorderings, and safely rotates away
+   * from a remotely-deleted primary profile so its progress never leaks into another child.
+   */
+  async reconcilePrimaryProfile(profiles: Array<{ id: number | string }>): Promise<string | number> {
+    const saved = await this.loadPrimaryProfileId();
+    if (!profiles || profiles.length === 0) {
+      return saved ?? 1;
+    }
+    if (saved !== null && saved !== undefined && profiles.some((p) => String(p.id) === String(saved))) {
+      this.setPrimaryProfileId(saved);
+      return saved;
+    }
+    const nextPrimary = profiles[0].id;
+    if (saved !== null && saved !== undefined && String(saved) !== String(nextPrimary)) {
+      try {
+        const baseKey = getProgressKeyForUser(currentUserId, saved);
+        const nextOldKey = getProgressKeyForUser(currentUserId, nextPrimary);
+        const nextVal = nextOldKey !== baseKey ? await AsyncStorage.getItem(nextOldKey) : null;
+        await AsyncStorage.removeItem(baseKey);
+        if (nextVal && nextOldKey !== baseKey) {
+          await AsyncStorage.setItem(baseKey, nextVal);
+          await AsyncStorage.removeItem(nextOldKey);
+        }
+      } catch {}
+    }
+    this.setPrimaryProfileId(nextPrimary);
+    return nextPrimary;
+  },
+
   getProgressKey(): string {
     return getProgressKeyForUser(currentUserId, currentProfileId);
   },
@@ -278,44 +308,56 @@ export const storageService = {
     }
   },
 
+  async _readProgressSnapshot(): Promise<{ key: string; base: UserProgress; streakChanged: boolean }> {
+    const key = this.getProgressKey();
+    let data = await AsyncStorage.getItem(key);
+    if (!data && currentProfileId && String(currentProfileId) === String(primaryProfileId)) {
+      const altKey = `${key}_profile_${currentProfileId}`;
+      const altData = await AsyncStorage.getItem(altKey);
+      if (altData) {
+        data = altData;
+      }
+    }
+    let base: UserProgress = { ...DEFAULT_PROGRESS };
+    if (data) {
+      const parsed = JSON.parse(data);
+      base = {
+        ...DEFAULT_PROGRESS,
+        ...parsed,
+        coins: parsed.coins ?? DEFAULT_PROGRESS.coins,
+        seeds: parsed.seeds ?? DEFAULT_PROGRESS.seeds,
+        water: parsed.water ?? DEFAULT_PROGRESS.water,
+        adventureLevel: parsed.adventureLevel ?? DEFAULT_PROGRESS.adventureLevel,
+        gardenPlants: parsed.gardenPlants ?? DEFAULT_PROGRESS.gardenPlants,
+        currentAvatar: parsed.currentAvatar ?? DEFAULT_PROGRESS.currentAvatar,
+        unlockedAvatarItems: parsed.unlockedAvatarItems ?? DEFAULT_PROGRESS.unlockedAvatarItems,
+        unlockedStickers: parsed.unlockedStickers ?? DEFAULT_PROGRESS.unlockedStickers,
+        placedStickers: parsed.placedStickers ?? DEFAULT_PROGRESS.placedStickers,
+        wrongAnswers: parsed.wrongAnswers ?? DEFAULT_PROGRESS.wrongAnswers,
+      };
+    }
+
+    const streakResult = calculateUpdatedStreak(base.streakDays, base.lastStreakDate);
+    if (streakResult.changed) {
+      base.streakDays = streakResult.streakDays;
+      base.lastStreakDate = streakResult.lastStreakDate;
+    }
+    return { key, base, streakChanged: streakResult.changed };
+  },
+
   async getProgress(): Promise<UserProgress> {
     try {
-      const key = this.getProgressKey();
-      let data = await AsyncStorage.getItem(key);
-      if (!data && currentProfileId && String(currentProfileId) === String(primaryProfileId)) {
-        const altKey = `${key}_profile_${currentProfileId}`;
-        const altData = await AsyncStorage.getItem(altKey);
-        if (altData) {
-          data = altData;
-        }
+      const { key, base, streakChanged } = await this._readProgressSnapshot();
+      if (streakChanged) {
+        // Persist rolled streak through the serialized save queue so it never clobbers concurrent mutations.
+        const persistTask = saveQueue.then(async () => {
+          if (this.getProgressKey() !== key) return;
+          const latest = await AsyncStorage.getItem(key);
+          const merged = latest ? { ...JSON.parse(latest), streakDays: base.streakDays, lastStreakDate: base.lastStreakDate } : base;
+          await AsyncStorage.setItem(key, JSON.stringify(merged));
+        });
+        saveQueue = persistTask.catch(() => {});
       }
-      let base: UserProgress = { ...DEFAULT_PROGRESS };
-      if (data) {
-        const parsed = JSON.parse(data);
-        base = {
-          ...DEFAULT_PROGRESS,
-          ...parsed,
-          coins: parsed.coins ?? DEFAULT_PROGRESS.coins,
-          seeds: parsed.seeds ?? DEFAULT_PROGRESS.seeds,
-          water: parsed.water ?? DEFAULT_PROGRESS.water,
-          adventureLevel: parsed.adventureLevel ?? DEFAULT_PROGRESS.adventureLevel,
-          gardenPlants: parsed.gardenPlants ?? DEFAULT_PROGRESS.gardenPlants,
-          currentAvatar: parsed.currentAvatar ?? DEFAULT_PROGRESS.currentAvatar,
-          unlockedAvatarItems: parsed.unlockedAvatarItems ?? DEFAULT_PROGRESS.unlockedAvatarItems,
-          unlockedStickers: parsed.unlockedStickers ?? DEFAULT_PROGRESS.unlockedStickers,
-          placedStickers: parsed.placedStickers ?? DEFAULT_PROGRESS.placedStickers,
-          wrongAnswers: parsed.wrongAnswers ?? DEFAULT_PROGRESS.wrongAnswers,
-        };
-      }
-
-      // Automatically track and increment real daily streak
-      const streakResult = calculateUpdatedStreak(base.streakDays, base.lastStreakDate);
-      if (streakResult.changed) {
-        base.streakDays = streakResult.streakDays;
-        base.lastStreakDate = streakResult.lastStreakDate;
-        AsyncStorage.setItem(key, JSON.stringify(base)).catch(() => {});
-      }
-
       return base;
     } catch (e) {
       console.warn('Failed to read progress from storage:', e);
@@ -337,7 +379,12 @@ export const storageService = {
     fn: (current: UserProgress) => { patch: Partial<UserProgress> | null; result: R }
   ): Promise<{ progress: UserProgress; result: R }> {
     const task = saveQueue.then(async () => {
-      const current = await this.getProgress();
+      let current: UserProgress = DEFAULT_PROGRESS;
+      try {
+        current = (await this._readProgressSnapshot()).base;
+      } catch (e) {
+        console.warn('Failed to read progress inside mutation:', e);
+      }
       const { patch, result } = fn(current);
       if (!patch) return { progress: current, result };
       const updated = { ...current, ...patch, lastActive: new Date().toISOString() };

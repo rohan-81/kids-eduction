@@ -69,7 +69,7 @@ export default function LoginScreen() {
       }),
     ]).start();
 
-    Animated.loop(
+    const floatLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(floatAnim, {
           toValue: -8,
@@ -82,7 +82,9 @@ export default function LoginScreen() {
           useNativeDriver: true,
         }),
       ])
-    ).start();
+    );
+    floatLoop.start();
+    return () => floatLoop.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

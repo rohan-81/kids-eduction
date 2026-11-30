@@ -37,11 +37,22 @@ export default function SplashScreen() {
     }
   }, []);
 
+  const latestAuthRef = useRef({ isAuthenticated, isGuest });
+  latestAuthRef.current = { isAuthenticated, isGuest };
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
   const navigateToOnboarding = async () => {
     if (isLoading || hasNavigated.current) return;
     hasNavigated.current = true;
 
     const boot = await (bootCheckRef.current || Promise.resolve({ packInstalled: true, online: true }));
+    if (!isMountedRef.current) return;
 
     Animated.parallel([
       Animated.timing(fadeAnim, {
@@ -55,9 +66,11 @@ export default function SplashScreen() {
         useNativeDriver: true,
       }),
     ]).start(() => {
+      if (!isMountedRef.current) return;
+      const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;
       if (Platform.OS !== 'web' && !boot.packInstalled) {
         router.replace('/setup');
-      } else if (isAuthenticated || isGuest) {
+      } else if (authed || guest) {
         router.replace('/home');
       } else if (boot.online) {
         router.replace('/login');

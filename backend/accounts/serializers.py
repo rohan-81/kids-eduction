@@ -23,8 +23,8 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class RegisterSerializer(serializers.ModelSerializer):
-    parent_name = serializers.CharField(write_only=True, required=False, allow_blank=True, default='')
-    child_nickname = serializers.CharField(write_only=True, required=False, allow_blank=True, default='Little Learner')
+    parent_name = serializers.CharField(write_only=True, required=False, allow_blank=True, default='', max_length=150)
+    child_nickname = serializers.CharField(write_only=True, required=False, allow_blank=True, default='Little Learner', max_length=60)
     child_age_group = serializers.ChoiceField(
         choices=ChildProfile.AGE_GROUP_CHOICES,
         write_only=True,

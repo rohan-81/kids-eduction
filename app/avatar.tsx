@@ -144,6 +144,7 @@ export default function AvatarScreen() {
   const [tempLastName, setTempLastName] = useState(() => formatChildName(lastName, language));
   const [tempDob, setTempDob] = useState(dob);
   const isPurchasingRef = useRef(false);
+  const reopenEditAfterDateRef = useRef(false);
 
   // Silence all audio immediately when this screen loses focus or user navigates to another page
   useFocusEffect(
@@ -163,8 +164,8 @@ export default function AvatarScreen() {
 
   const handleOpenEditModal = () => {
     soundEffects.playBubblePop();
-    setTempFirstName(formatChildName(progress.firstName || '', language));
-    setTempLastName(formatChildName(progress.lastName || '', language));
+    setTempFirstName(progress.firstName || '');
+    setTempLastName(progress.lastName || '');
     setTempDob(progress.dob || '');
     setIsEditModalOpen(true);
   };
@@ -182,6 +183,10 @@ export default function AvatarScreen() {
       childName: full,
       dob: cleanDob,
     });
+    if (activeProfileId) {
+      const pId = typeof activeProfileId === 'number' ? activeProfileId : parseInt(String(activeProfileId), 10) || 1;
+      backendService.updateProfileNickname(pId, full).catch(() => {});
+    }
     setIsEditModalOpen(false);
 
     if (language === 'gu') {
@@ -722,6 +727,9 @@ export default function AvatarScreen() {
               style={styles.dobPickerButton}
               onPress={() => {
                 soundEffects.playBubblePop();
+                // Avoid stacking two simultaneous <Modal> instances on iOS/Web.
+                reopenEditAfterDateRef.current = isEditModalOpen;
+                if (isEditModalOpen) setIsEditModalOpen(false);
                 setIsDatePickerOpen(true);
               }}
               activeOpacity={0.85}
@@ -808,13 +816,22 @@ export default function AvatarScreen() {
       {isDatePickerOpen ? (
         <KidsDatePickerModal
           visible={isDatePickerOpen}
-          initialDate={isEditModalOpen ? tempDob : progress.dob || ''}
+          initialDate={reopenEditAfterDateRef.current ? tempDob : progress.dob || ''}
           language={language}
-          onClose={() => setIsDatePickerOpen(false)}
-          onConfirm={async (formattedDate) => {
+          onClose={() => {
             setIsDatePickerOpen(false);
-            if (isEditModalOpen) {
+            if (reopenEditAfterDateRef.current) {
+              reopenEditAfterDateRef.current = false;
+              setIsEditModalOpen(true);
+            }
+          }}
+          onConfirm={async (formattedDate) => {
+            const shouldReopenEdit = reopenEditAfterDateRef.current;
+            reopenEditAfterDateRef.current = false;
+            setIsDatePickerOpen(false);
+            if (shouldReopenEdit) {
               setTempDob(formattedDate);
+              setIsEditModalOpen(true);
             } else {
               soundEffects.playTadaaa();
               await updateProgress({ dob: formattedDate });

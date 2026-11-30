@@ -11,7 +11,7 @@ import Svg, { Rect, Circle, Defs, LinearGradient, Stop, Path } from 'react-nativ
 import { AppLanguage } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { soundEffects } from '../../services/soundEffects';
-import { getTodayDateKey, getRemainingTimeToMidnight } from '../../services/storageService';
+import { getTodayDateKey, getRemainingTimeToMidnight, storageService } from '../../services/storageService';
 import { formatMathExpression } from '../../utils/languageData';
 import { DailyMysteryModal } from './DailyMysteryModal';
 import { Glyph } from '../fun';
@@ -28,18 +28,19 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
   const [persistentClaimedDate, setPersistentClaimedDate] = useState<string | null>(null);
 
   const today = getTodayDateKey();
+  const mysteryStorageKey = `@kidszone_mystery_last_claimed_${storageService.getProgressKey()}`;
   const isClaimedToday = progress.lastMysteryClaimDate === today || persistentClaimedDate === today;
 
   const [countdown, setCountdown] = useState<string>(() => getRemainingTimeToMidnight());
 
   useEffect(() => {
-    // Check persistent storage backup on mount
-    AsyncStorage.getItem('@kidszone_mystery_last_claimed')
+    setPersistentClaimedDate(null);
+    AsyncStorage.getItem(mysteryStorageKey)
       .then((val) => {
         if (val) setPersistentClaimedDate(val);
       })
       .catch(() => {});
-  }, [progress.lastMysteryClaimDate]);
+  }, [mysteryStorageKey, progress.lastMysteryClaimDate]);
 
   useEffect(() => {
     if (!isClaimedToday) return;
@@ -52,7 +53,7 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
   const handleClaim = async (stars: number, coins: number, stickerId?: string) => {
     if (isClaimedToday) return;
     setPersistentClaimedDate(today);
-    await AsyncStorage.setItem('@kidszone_mystery_last_claimed', today).catch(() => {});
+    await AsyncStorage.setItem(mysteryStorageKey, today).catch(() => {});
 
     const currentUnlocked = progress.unlockedStickers || [];
     const updatedUnlocked = stickerId && !currentUnlocked.includes(stickerId)

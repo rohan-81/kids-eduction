@@ -51,6 +51,9 @@ AsyncStorage.getItem(VOICE_PITCH_KEY)
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let activeWebAudio: HTMLAudioElement | null = null;
 let activeWebAudioList: HTMLAudioElement[] = [];
+let activeSentenceTimeout: ReturnType<typeof setTimeout> | null = null;
+let activeNarrationPauseHandler: (() => void) | null = null;
+let activeNarrationResumeHandler: (() => void) | null = null;
 let globalSoundEnabled: boolean = true;
 
 // ---------------------------------------------------------------------------------------------
@@ -1678,7 +1681,13 @@ export const audioService = {
     return chunks.length > 0 ? chunks : [text];
   },
 
-  speakWebNativeAudio(text: string, lang: AppLanguage, requestId: number, onDone?: () => void): void {
+  speakWebNativeAudio(
+    text: string,
+    lang: AppLanguage,
+    requestId: number,
+    onDone?: () => void,
+    allowFallback: boolean = true
+  ): void {
     if (typeof window === 'undefined') {
       if (onDone) {
         try { onDone(); } catch {}
@@ -1693,7 +1702,11 @@ export const audioService = {
     }
 
     if (typeof Audio === 'undefined') {
-      this.speakWebSynthesis(text, lang, requestId, onDone);
+      if (allowFallback) {
+        this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
+      } else {
+        onDone?.();
+      }
       return;
     }
 
@@ -1755,7 +1768,11 @@ export const audioService = {
         audio.onerror = () => {
           if (requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
           if (activeWebAudio === audio) activeWebAudio = null;
-          this.speakWebSynthesis(text, lang, requestId, onDone);
+          if (allowFallback) {
+            this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
+          } else {
+            finishOnce();
+          }
         };
 
         audio.play().catch((err) => {
@@ -1764,7 +1781,11 @@ export const audioService = {
             return;
           }
           if (activeWebAudio === audio) activeWebAudio = null;
-          this.speakWebSynthesis(text, lang, requestId, onDone);
+          if (allowFallback) {
+            this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
+          } else {
+            finishOnce();
+          }
         });
         return;
       }
@@ -1777,6 +1798,7 @@ export const audioService = {
       }
 
       const apiBase = safeGetApiBaseUrl();
+      const totalGlobalWords = Math.max(1, (text.match(/\S+/g) || []).length);
       let currentChunkIdx = 0;
       let cumulativeChars = 0;
       let cumulativeWords = 0;
@@ -1879,6 +1901,32 @@ export const audioService = {
 
         let chunkErrored = false;
         let usingProxy = Boolean(proxyUrl);
+        const advanceChunk = () => {
+          if (requestId !== currentSpeechRequestId) return;
+          cumulativeWords += chunkWordCount;
+          cumulativeChars += chunkChars;
+          currentChunkIdx++;
+          playNextChunk();
+        };
+        const fallbackChunkOrAdvance = () => {
+          if (activeWebAudio === audio) activeWebAudio = null;
+          if (allowFallback && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+            this.speakWebSynthesis(
+              chunkText,
+              lang,
+              requestId,
+              advanceChunk,
+              {
+                startWordIndex: chunkWordOffset,
+                totalGlobalWords,
+                startChar: chunkStartOffset,
+              },
+              false
+            );
+            return;
+          }
+          advanceChunk();
+        };
         const handleChunkFallbackOrAdvance = () => {
           if (chunkErrored || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
           chunkErrored = true;
@@ -1891,17 +1939,11 @@ export const audioService = {
             audio.play().catch((err) => {
               const errName = (err as { name?: string } | null)?.name;
               if (errName === 'AbortError' || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
-              cumulativeWords += chunkWordCount;
-              cumulativeChars += chunkChars;
-              currentChunkIdx++;
-              playNextChunk();
+              fallbackChunkOrAdvance();
             });
             return;
           }
-          cumulativeWords += chunkWordCount;
-          cumulativeChars += chunkChars;
-          currentChunkIdx++;
-          playNextChunk();
+          fallbackChunkOrAdvance();
         };
 
         audio.onerror = handleChunkFallbackOrAdvance;
@@ -1931,7 +1973,8 @@ export const audioService = {
     lang: AppLanguage,
     requestId?: number,
     onDone?: () => void,
-    sentenceContext?: { startWordIndex: number; totalGlobalWords: number; startChar?: number }
+    sentenceContext?: { startWordIndex: number; totalGlobalWords: number; startChar?: number },
+    allowFallback: boolean = true
   ): void {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       if (onDone) {
@@ -2119,14 +2162,14 @@ export const audioService = {
           const code = (e as SpeechSynthesisErrorEvent)?.error;
           if (code !== 'interrupted' && code !== 'canceled') {
             if (IS_DEV) console.log('Web speech error:', e);
-            if (code === 'language-unavailable' || code === 'voice-unavailable' || code === 'not-allowed' || code === 'network') {
+            if (allowFallback && (code === 'language-unavailable' || code === 'voice-unavailable' || code === 'not-allowed' || code === 'network')) {
               if (activeUtterance === utterance) {
                 activeUtterance = null;
                 if (typeof window !== 'undefined') {
                   window.__activeUtterance = null;
                 }
               }
-              this.speakWebNativeAudio(text, lang, requestId || currentSpeechRequestId, onDone);
+              this.speakWebNativeAudio(text, lang, requestId || currentSpeechRequestId, onDone, false);
               return;
             }
           }
@@ -2164,6 +2207,12 @@ export const audioService = {
 
   stopInternal(emitEnd: boolean = true): void {
     try {
+      if (activeSentenceTimeout) {
+        clearTimeout(activeSentenceTimeout);
+        activeSentenceTimeout = null;
+      }
+      activeNarrationPauseHandler = null;
+      activeNarrationResumeHandler = null;
       if (activeWebAudioList && activeWebAudioList.length > 0) {
         activeWebAudioList.forEach((audioItem) => {
           try {
@@ -2219,6 +2268,9 @@ export const audioService = {
    * Pauses active narration and freezes the current highlighted word in place.
    */
   pause(): void {
+    try {
+      activeNarrationPauseHandler?.();
+    } catch {}
     if (activeWebAudio && !activeWebAudio.paused) {
       try {
         activeWebAudio.pause();
@@ -2241,6 +2293,9 @@ export const audioService = {
    * Resumes active narration from the exact current audio position.
    */
   resume(): void {
+    try {
+      activeNarrationResumeHandler?.();
+    } catch {}
     if (activeWebAudio && activeWebAudio.paused) {
       try {
         activeWebAudio.play().catch(() => {});
@@ -2366,9 +2421,23 @@ export const audioService = {
     let sentenceIdx = 0;
     let isTerminated = false;
 
+    const scheduleNextSentence = (delayMs: number) => {
+      if (activeSentenceTimeout) clearTimeout(activeSentenceTimeout);
+      activeSentenceTimeout = setTimeout(() => {
+        activeSentenceTimeout = null;
+        void playSentence();
+      }, delayMs);
+    };
+
     const finishNarration = () => {
       if (isTerminated) return;
       isTerminated = true;
+      if (activeSentenceTimeout) {
+        clearTimeout(activeSentenceTimeout);
+        activeSentenceTimeout = null;
+      }
+      activeNarrationPauseHandler = null;
+      activeNarrationResumeHandler = null;
       if (requestId === currentSpeechRequestId) {
         emitSpeechEnd();
         if (onDone) try { onDone(); } catch {}
@@ -2409,14 +2478,21 @@ export const audioService = {
 
         if (!audio) {
           // Fallback to web synthesis for this sentence if Audio construction fails
-          this.speakWebSynthesis(s.cleanText, effectiveLang, requestId, () => {
-            sentenceIdx++;
-            setTimeout(playSentence, 220);
-          }, {
-            startWordIndex: s.startWordIndex,
-            totalGlobalWords: globalWordSpans.length,
-            startChar: s.startChar,
-          });
+          this.speakWebSynthesis(
+            s.cleanText,
+            effectiveLang,
+            requestId,
+            () => {
+              sentenceIdx++;
+              scheduleNextSentence(220);
+            },
+            {
+              startWordIndex: s.startWordIndex,
+              totalGlobalWords: globalWordSpans.length,
+              startChar: s.startChar,
+            },
+            false
+          );
           return;
         }
 
@@ -2520,7 +2596,7 @@ export const audioService = {
           }
           sentenceIdx++;
           // Natural storytelling breath break before next sentence
-          setTimeout(playSentence, 220);
+          scheduleNextSentence(220);
         };
 
         audio.onended = onSentenceFinish;
@@ -2532,14 +2608,21 @@ export const audioService = {
           sentenceHandledError = true;
           if (trackInterval) clearInterval(trackInterval);
           if (activeWebAudio === audio) activeWebAudio = null;
-          this.speakWebSynthesis(s.cleanText, effectiveLang, requestId, () => {
-            sentenceIdx++;
-            setTimeout(playSentence, 220);
-          }, {
-            startWordIndex: s.startWordIndex,
-            totalGlobalWords: globalWordSpans.length,
-            startChar: s.startChar,
-          });
+          this.speakWebSynthesis(
+            s.cleanText,
+            effectiveLang,
+            requestId,
+            () => {
+              sentenceIdx++;
+              scheduleNextSentence(220);
+            },
+            {
+              startWordIndex: s.startWordIndex,
+              totalGlobalWords: globalWordSpans.length,
+              startChar: s.startChar,
+            },
+            false
+          );
         };
 
         audio.onerror = () => {
@@ -2641,11 +2724,36 @@ export const audioService = {
 
           // Compensate for Android/iOS native speech synthesizer audio pipeline delay (~240ms on Android)
           const hardwareLatencyMs = Platform.OS === 'android' ? 240 : Platform.OS === 'ios' ? 80 : 0;
-          const startTimestamp = Date.now() + hardwareLatencyMs;
+          let startTimestamp = Date.now() + hardwareLatencyMs;
+          let pausedAtMs: number | null = null;
+
+          const startSentenceTimer = () => {
+            clearSentenceTimer();
+            sentenceTrackInterval = setInterval(() => {
+              const elapsed = Math.max(0, (Date.now() - startTimestamp) / 1000);
+              updateMobilePosition(elapsed);
+            }, 20);
+          };
+
+          activeNarrationPauseHandler = () => {
+            if (requestId !== currentSpeechRequestId || isTerminated) return;
+            pausedAtMs = Date.now();
+            clearSentenceTimer();
+          };
+          activeNarrationResumeHandler = () => {
+            if (requestId !== currentSpeechRequestId || isTerminated) return;
+            if (pausedAtMs !== null) {
+              startTimestamp += Math.max(0, Date.now() - pausedAtMs);
+              pausedAtMs = null;
+            }
+            startSentenceTimer();
+          };
 
           if (hardwareLatencyMs > 0) {
-            setTimeout(() => {
-              if (requestId === currentSpeechRequestId && !isTerminated) {
+            if (activeSentenceTimeout) clearTimeout(activeSentenceTimeout);
+            activeSentenceTimeout = setTimeout(() => {
+              activeSentenceTimeout = null;
+              if (requestId === currentSpeechRequestId && !isTerminated && pausedAtMs === null) {
                 updateMobilePosition(0);
               }
             }, hardwareLatencyMs);
@@ -2653,10 +2761,7 @@ export const audioService = {
             updateMobilePosition(0);
           }
 
-          sentenceTrackInterval = setInterval(() => {
-            const elapsed = Math.max(0, (Date.now() - startTimestamp) / 1000);
-            updateMobilePosition(elapsed);
-          }, 20);
+          startSentenceTimer();
         },
         onBoundary: (event: SpeechBoundaryEvent) => {
           if (requestId !== currentSpeechRequestId || isTerminated) return;
@@ -2697,7 +2802,7 @@ export const audioService = {
             });
           }
           sentenceIdx++;
-          setTimeout(playSentence, 220);
+          scheduleNextSentence(220);
         },
         onStopped: () => {
           clearSentenceTimer();
@@ -2706,7 +2811,7 @@ export const audioService = {
           clearSentenceTimer();
           if (IS_DEV) console.log('[AudioService] Mobile sentence speech error:', err);
           sentenceIdx++;
-          setTimeout(playSentence, 150);
+          scheduleNextSentence(150);
         },
       };
 
@@ -2715,7 +2820,7 @@ export const audioService = {
       } catch (e) {
         if (IS_DEV) console.log('[AudioService] Speech.speak threw:', e);
         sentenceIdx++;
-        setTimeout(playSentence, 150);
+        scheduleNextSentence(150);
       }
     };
 

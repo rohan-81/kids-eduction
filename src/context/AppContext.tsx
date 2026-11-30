@@ -89,6 +89,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(null);
   const logoutUserRef = React.useRef<(() => Promise<void>) | null>(null);
+  const isLoggingOutRef = React.useRef(false);
   const [session, setSession] = useState<SessionData | null>(null);
   const [isGuest, setIsGuest] = useState<boolean>(false);
   const [activeProfileId, setActiveProfileId] = useState<number | string>(1);
@@ -102,7 +103,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     syncEpoch: number,
     expectedProfileId: number,
     serverState: CloudSyncResponse | null,
-    options?: { pullAvatar?: boolean; fallbackProfileAvatar?: string | null }
+    options?: { pullAvatar?: boolean; fallbackProfileAvatar?: string | null; adoptServerCoinsWhenFresh?: boolean }
   ) => {
     if (syncEpoch !== profileEpochRef.current) return;
     const remappedId = serverState?.child_profile_id;
@@ -112,7 +113,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     const latestLocal = await storageService.getProgress();
     if (syncEpoch !== profileEpochRef.current) return;
-    const progressUpdate = mergeServerProgress(latestLocal, serverState);
+    const progressUpdate = mergeServerProgress(latestLocal, serverState, {
+      adoptServerCoinsWhenFresh: options?.adoptServerCoinsWhenFresh,
+    });
     const avatarUpdate =
       options?.pullAvatar === false
         ? null
@@ -155,20 +158,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           storageService.setUser(null);
         }
 
-        // 1. Initialize child profiles and determine primary & active child profile
-        const [profiles, storedActiveId, savedPrimaryId] = await Promise.all([
+        // 1. Initialize child profiles and determine primary & active child profile safely
+        const [profiles, storedActiveId] = await Promise.all([
           backendService.getProfiles(),
           backendService.getActiveProfileId(),
-          storageService.loadPrimaryProfileId(),
         ]);
 
-        let resolvedPrimaryId: string | number = 1;
-        if (profiles && profiles.length > 0) {
-          resolvedPrimaryId = profiles[0].id;
-        } else if (savedPrimaryId) {
-          resolvedPrimaryId = savedPrimaryId;
-        }
-        storageService.setPrimaryProfileId(resolvedPrimaryId);
+        const resolvedPrimaryId = await storageService.reconcilePrimaryProfile(profiles || []);
 
         let resolvedActiveId: string | number = storedActiveId || resolvedPrimaryId;
         if (profiles && profiles.length > 0) {
@@ -275,6 +271,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
     loadData();
+    const unsubscribeLogout = authService.onLogout?.(() => {
+      if (isLoggingOutRef.current) return;
+      logoutUserRef.current?.().then(() => {
+        router.replace('/login');
+      }).catch(() => {});
+    });
+    return () => {
+      unsubscribeLogout?.();
+    };
   }, []);
 
   const continueAsGuest = async (
@@ -383,44 +388,53 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const completeLesson = async (lessonId: string) => {
+    const epoch = profileEpochRef.current;
+    const targetProfileId = activeProfileId;
     const res = await storageService.markLessonCompleted(lessonId);
     const updatedProg = await storageService.getProgress();
-    setProgress(updatedProg);
+    if (epoch === profileEpochRef.current) setProgress(updatedProg);
     // Guest progress stays on the device; only a signed-in parent's child syncs (audit P0-2).
     if (authToken && !isGuest) {
-      backendService.syncLessonProgress(lessonId, true).catch(() => {});
+      backendService.syncLessonProgress(lessonId, true, targetProfileId).catch(() => {});
     }
     return res;
   };
 
   const recordScore = async (gameType: string, score: number, totalQuestions?: number) => {
+    const epoch = profileEpochRef.current;
+    const targetProfileId = activeProfileId;
     await storageService.recordGameScore(gameType, score);
     const updatedProg = await storageService.getProgress();
-    setProgress(updatedProg);
+    if (epoch === profileEpochRef.current) setProgress(updatedProg);
     if (authToken && !isGuest) {
       // Single reporting path (games used to post a second, duplicate result with total=5).
       const total = Math.max(score, totalQuestions ?? score);
-      backendService.syncGameResult(gameType, score, total).catch(() => {});
+      backendService.syncGameResult(gameType, score, total, targetProfileId).catch(() => {});
     }
   };
 
   const updateProgress = async (newProg: Partial<UserProgress>) => {
+    const epoch = profileEpochRef.current;
+    const targetProfileId = activeProfileId;
     const updated = await storageService.saveProgress(newProg);
-    setProgress(updated);
-    if (authToken && !isGuest && activeProfileId) {
-      backendService.syncAllProgressWithCloud(updated, false, Number(activeProfileId)).catch(() => {});
+    if (epoch === profileEpochRef.current) setProgress(updated);
+    if (authToken && !isGuest && targetProfileId) {
+      backendService.syncAllProgressWithCloud(updated, false, Number(targetProfileId)).catch(() => {});
     }
   };
 
   const addCoins = async (amount: number) => {
-    setProgress(await storageService.addCoins(amount));
+    const epoch = profileEpochRef.current;
+    const updated = await storageService.addCoins(amount);
+    if (epoch === profileEpochRef.current) setProgress(updated);
   };
 
   const spendCoins = async (amount: number): Promise<boolean> => {
+    const epoch = profileEpochRef.current;
     const success = await storageService.spendCoins(amount);
     if (success) {
       const updated = await storageService.getProgress();
-      setProgress(updated);
+      if (epoch === profileEpochRef.current) setProgress(updated);
     }
     return success;
   };
@@ -433,6 +447,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     language?: AppLanguage;
     gameType?: import('../types').GameType;
   }) => {
+    const epoch = profileEpochRef.current;
     setProgress((prev) => {
       const existing = prev.wrongAnswers || [];
       if (existing.some((w) => w.id === wrong.id)) return prev;
@@ -440,17 +455,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     await storageService.recordWrongAnswer(wrong);
     const updated = await storageService.getProgress();
-    setProgress(updated);
+    if (epoch === profileEpochRef.current) setProgress(updated);
   };
 
   const clearWrongAnswer = async (id: string) => {
+    const epoch = profileEpochRef.current;
     setProgress((prev) => ({
       ...prev,
       wrongAnswers: (prev.wrongAnswers || []).filter((w) => w.id !== id),
     }));
     await storageService.clearWrongAnswer(id);
     const updated = await storageService.getProgress();
-    setProgress(updated);
+    if (epoch === profileEpochRef.current) setProgress(updated);
   };
 
   const prefsRef = React.useRef(preferences);
@@ -542,10 +558,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const result = await authService.login(payload);
     if (result.success && result.user && result.token) {
       const activeSession = await sessionService.startSession(result.token, result.user);
-      setSession(activeSession);
-      setCurrentUser(result.user);
-      setAuthToken(result.token);
-      setIsGuest(false);
       storageService.setUser(result.user.id || result.user.username);
       await storageService.savePreferences({
         hasCompletedOnboarding: true,
@@ -579,6 +591,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
       setProgress(userProg);
+      // Set auth state only after profile, preferences, and progress are populated so /home never renders stale data.
+      setIsGuest(false);
+      setSession(activeSession);
+      setCurrentUser(result.user);
+      setAuthToken(result.token);
 
       profileEpochRef.current += 1;
       const syncEpoch = profileEpochRef.current;
@@ -590,6 +607,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           reconcileServerSync(syncEpoch, expectedProfileId, serverState, {
             pullAvatar: true,
             fallbackProfileAvatar: firstChildAvatar,
+            adoptServerCoinsWhenFresh: true,
           })
         )
         .catch(() => {});
@@ -601,10 +619,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const result = await authService.register(payload);
     if (result.success && result.user && result.token) {
       const activeSession = await sessionService.startSession(result.token, result.user);
-      setSession(activeSession);
-      setCurrentUser(result.user);
-      setAuthToken(result.token);
-      setIsGuest(false);
       storageService.setUser(result.user.id || result.user.username);
       await storageService.savePreferences({
         hasCompletedOnboarding: true,
@@ -680,6 +694,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setPreferences((prev) => ({ ...prev, ageGroup: group }));
       }
 
+      setIsGuest(false);
+      setSession(activeSession);
+      setCurrentUser(result.user);
+      setAuthToken(result.token);
+
       // Immediately sync initial progress to cloud with the bound profile ID
       backendService.syncAllProgressWithCloud(freshProgress, false, Number(activeChildId)).catch(() => {});
     }
@@ -726,22 +745,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const logoutUser = async (): Promise<void> => {
-    profileEpochRef.current += 1;
-    await sessionService.endSession();
-    await backendService.clearLocalProfiles();
-    await backendService.clearGuestProfiles();
-    storageService.setUser(null);
-    storageService.setProfile(null);
-    storageService.setPrimaryProfileId(null);
-    setActiveProfileId(1);
-    setCurrentUser(null);
-    setAuthToken(null);
-    setSession(null);
-    setIsGuest(false);
-    setProgress(DEFAULT_PROGRESS);
+    if (isLoggingOutRef.current) return;
+    isLoggingOutRef.current = true;
     try {
-      await storageService.savePreferences({ isGuest: false });
-    } catch {}
+      profileEpochRef.current += 1;
+      await sessionService.endSession();
+      await backendService.clearLocalProfiles();
+      await backendService.clearGuestProfiles();
+      storageService.setUser(null);
+      storageService.setProfile(null);
+      storageService.setPrimaryProfileId(null);
+      setActiveProfileId(1);
+      setCurrentUser(null);
+      setAuthToken(null);
+      setSession(null);
+      setIsGuest(false);
+      setProgress(DEFAULT_PROGRESS);
+      try {
+        await storageService.savePreferences({ isGuest: false });
+      } catch {}
+    } finally {
+      isLoggingOutRef.current = false;
+    }
   };
 
   logoutUserRef.current = logoutUser;

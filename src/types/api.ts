@@ -265,6 +265,7 @@ export interface CloudSyncResponse {
     equipped_outfit?: string;
     equipped_backpack?: string;
     unlocked_items?: string[];
+    updated_at?: string;
   };
   garden: unknown[];
 }

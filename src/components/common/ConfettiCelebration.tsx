@@ -98,7 +98,7 @@ export const ConfettiCelebration: React.FC<ConfettiCelebrationProps> = ({
   if (!visible) return null;
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    <View style={[StyleSheet.absoluteFill, { zIndex: 999, elevation: 999 }]} pointerEvents="none">
       {particlesRef.current.map((p) => {
         const xPos = (p.startX / 100) * width;
         const translateY = p.anim.interpolate({

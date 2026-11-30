@@ -16,6 +16,7 @@ const DirectoryClass = fsNext?.Directory ?? null;
 const PathsObj = fsNext?.Paths ?? null;
 
 let initialized = false;
+let initPromise: Promise<boolean> | null = null;
 
 function getPackBaseDirUri(): string | null {
   if (Platform.OS === 'web') return null;
@@ -38,28 +39,37 @@ const FALLBACK_PACK_BYTES = 16_110_000;
 export const contentPackService = {
   async init(): Promise<boolean> {
     if (initialized) return getLocalPackBaseUri() !== null;
-    initialized = true;
-    if (Platform.OS === 'web') return true;
-    try {
-      const [ver, savedDir] = await Promise.all([
-        AsyncStorage.getItem(PACK_VERSION_KEY),
-        AsyncStorage.getItem(PACK_DIR_KEY),
-      ]);
-      const expectedDir = savedDir || getPackBaseDirUri();
-      if (ver === CONTENT_PACK_VERSION && expectedDir) {
-        if (typeof FileSystemLegacy?.getInfoAsync === 'function') {
-          const manifestInfo = await FileSystemLegacy.getInfoAsync(`${expectedDir}manifest.json`);
-          if (manifestInfo?.exists) {
+    if (initPromise) return initPromise;
+    initPromise = (async () => {
+      if (Platform.OS === 'web') {
+        initialized = true;
+        return true;
+      }
+      try {
+        const [ver, savedDir] = await Promise.all([
+          AsyncStorage.getItem(PACK_VERSION_KEY),
+          AsyncStorage.getItem(PACK_DIR_KEY),
+        ]);
+        const expectedDir = savedDir || getPackBaseDirUri();
+        if (ver === CONTENT_PACK_VERSION && expectedDir) {
+          if (typeof FileSystemLegacy?.getInfoAsync === 'function') {
+            const manifestInfo = await FileSystemLegacy.getInfoAsync(`${expectedDir}manifest.json`);
+            if (manifestInfo?.exists) {
+              setLocalPackBaseUri(expectedDir);
+              initialized = true;
+              return true;
+            }
+          } else {
             setLocalPackBaseUri(expectedDir);
+            initialized = true;
             return true;
           }
-        } else {
-          setLocalPackBaseUri(expectedDir);
-          return true;
         }
-      }
-    } catch {}
-    return false;
+      } catch {}
+      initialized = true;
+      return false;
+    })();
+    return initPromise;
   },
 
   isPackInstalled(): boolean {
@@ -220,11 +230,13 @@ export const contentPackService = {
         () => apiService.fetchColoringTemplates(),
       ];
       let doneSync = 0;
+      let finishedInstall = false;
       // Bundled catalogs are already inside the app; cap setup wait at 2.2s so 94% never stalls
       await Promise.race([
         Promise.allSettled(
           syncTasks.map((fn) =>
             fn().finally(() => {
+              if (finishedInstall) return;
               doneSync += 1;
               const syncPct = 93 + Math.round((doneSync / syncTasks.length) * 6);
               onProgress?.({ percent: Math.min(99, syncPct), stage: 'syncing' });
@@ -233,6 +245,7 @@ export const contentPackService = {
         ),
         new Promise<void>((resolve) => setTimeout(resolve, 2200)),
       ]);
+      finishedInstall = true;
 
       setLocalPackBaseUri(packDir);
       await Promise.all([

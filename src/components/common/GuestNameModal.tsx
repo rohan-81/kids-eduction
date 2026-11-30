@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -52,6 +52,21 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
   );
   const [selectedAge, setSelectedAge] = useState<AgeGroup>(initialAgeGroup);
   const [selectedAvatar, setSelectedAvatar] = useState('avatar_3d_boy');
+
+  useEffect(() => {
+    if (!visible) return;
+    setSelectedAge(initialAgeGroup);
+    if (
+      initialName &&
+      initialName !== 'aa' &&
+      initialName !== 'bb' &&
+      initialName !== 'Little Star'
+    ) {
+      setNickname(initialName);
+    } else {
+      setNickname('');
+    }
+  }, [visible, initialAgeGroup, initialName]);
 
   const ageOptions: { group: AgeGroup; label: string; icon: React.FC<{ size?: number }>; range: string }[] = [
     {

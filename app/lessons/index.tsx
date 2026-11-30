@@ -550,7 +550,10 @@ export default function CategoryLessonsScreen() {
       .fetchLessons(language, ageGroup, currentCategory.id)
       .then((fetched) => {
         if (isMounted && fetched && fetched.length > 0) {
-          setLessons(applyCurriculumFilters(fetched));
+          const filteredFetched = applyCurriculumFilters(fetched);
+          if (filteredFetched.length > 0) {
+            setLessons(filteredFetched);
+          }
         }
       })
       .finally(() => {
@@ -1665,6 +1668,7 @@ export default function CategoryLessonsScreen() {
                   onPress={() => {
                     soundEffects.playBubblePop();
                     setMathOperation('all');
+                    setActiveTopicTab('all');
                     setFilterMode('all');
                   }}
                   activeOpacity={0.85}

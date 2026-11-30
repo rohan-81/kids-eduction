@@ -182,6 +182,7 @@ export default function LessonDetailScreen() {
   speakRef.current = speak;
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishingRef = useRef(false);
+  const rewardedLessonBonusRef = useRef<Set<string>>(new Set());
 
   // Silence all audio immediately when this screen loses focus or user navigates to another page
   useFocusEffect(
@@ -375,7 +376,11 @@ export default function LessonDetailScreen() {
     setTraceResult(result);
 
     setFinishedViaTracing(!!customResult);
-    addCoins(coinsForStars(result.stars));
+    const bonusKey = currentLesson ? `${currentLesson.id}:${customResult ? 'trace' : 'lesson'}` : 'unknown';
+    if (!rewardedLessonBonusRef.current.has(bonusKey)) {
+      rewardedLessonBonusRef.current.add(bonusKey);
+      addCoins(coinsForStars(result.stars));
+    }
 
     const praise =
       result.stars === 3
@@ -418,11 +423,11 @@ export default function LessonDetailScreen() {
   };
 
   const handleNext = () => {
-    if (currentLesson) {
-      // Pressing Next completes the current lesson before moving to the next sibling.
-      void completeLesson(currentLesson.id).catch(() => undefined);
-    }
     if (nextLesson) {
+      if (currentLesson) {
+        // Pressing Next completes the current lesson before moving to the next sibling.
+        void completeLesson(currentLesson.id).catch(() => undefined);
+      }
       navigateToLesson(nextLesson.id, 'next');
     } else {
       void handleFinish();

@@ -321,6 +321,7 @@ class SoundEffectsService {
     }
   }
   public startBgm(): void {
+    if (Platform.OS !== 'web') return;
     if (!this.soundEnabled || this.isBgmPlaying || this.bgmMuted) return;
     this.isBgmPlaying = true;
 
@@ -496,22 +497,22 @@ class SoundEffectsService {
         else if (key.includes('ગીધ') || key.includes('giddh') || key.includes('vulture')) matchedKey = 'vulture';
       }
 
-      if (!matchedKey) return false;
+      const resolvedCustomUrl =
+        customAudioUrl && (customAudioUrl.startsWith('http://') || customAudioUrl.startsWith('https://'))
+          ? customAudioUrl
+          : customAudioUrl && customAudioUrl.startsWith('/')
+          ? `${safeGetApiBaseUrl().replace(/\/api\/?$/, '')}${customAudioUrl}`
+          : null;
 
-      const bundledSource = ANIMAL_AUDIO_MAP[matchedKey];
-      const apiBase = safeGetApiBaseUrl();
-      const serverOrigin = apiBase.replace(/\/api\/?$/, '');
-      const canonicalAudioKey = matchedKey === 'bird' ? 'sparrow' : matchedKey;
+      if (!matchedKey && !resolvedCustomUrl) return false;
+
+      const bundledSource = matchedKey ? ANIMAL_AUDIO_MAP[matchedKey] : undefined;
+      const canonicalAudioKey = matchedKey
+        ? (matchedKey === 'bird' ? 'sparrow' : matchedKey)
+        : `custom_${(animalKey || 'sound').toLowerCase().replace(/[^a-z0-9_-]/g, '_')}`;
       const mediaBase = getMediaBaseUrl();
 
-      let streamUrl: string;
-      if (customAudioUrl && (customAudioUrl.startsWith('http://') || customAudioUrl.startsWith('https://'))) {
-        streamUrl = customAudioUrl;
-      } else if (customAudioUrl && customAudioUrl.startsWith('/')) {
-        streamUrl = `${serverOrigin}${customAudioUrl}`;
-      } else {
-        streamUrl = `${mediaBase}/audio/animals/${canonicalAudioKey}.mp3`;
-      }
+      const streamUrl = resolvedCustomUrl || `${mediaBase}/audio/animals/${canonicalAudioKey}.mp3`;
 
       const cachedLocalUri = Platform.OS !== 'web' ? await resolveCachedAnimalAudioUri(canonicalAudioKey) : null;
       if (isStale()) return false;
@@ -530,7 +531,9 @@ class SoundEffectsService {
 
       // Web Audio playback
       if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.Audio !== 'undefined') {
-        const webFallbackFile = WEB_AUDIO_FILE_MAP[matchedKey] || `/audio/animals/${matchedKey}.mp3`;
+        const webFallbackFile = matchedKey
+          ? WEB_AUDIO_FILE_MAP[matchedKey] || `/audio/animals/${matchedKey}.mp3`
+          : null;
         const candidateUrls = [
           typeof bundledSource === 'string' ? bundledSource : null,
           typeof bundledSource === 'object' && bundledSource ? bundledSource.default : null,

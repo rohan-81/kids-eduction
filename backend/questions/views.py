@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from .models import Question
 from .serializers import QuestionSerializer, GameQuestionSerializer, AnswerSubmissionSerializer
 from parent_controls.models import WrongAnswerLog
-from child_profiles.utils import resolve_child_profile
+from child_profiles.utils import resolve_child_profile, parse_bounded_pk
 
 class QuestionViewSet(viewsets.ReadOnlyModelViewSet):
     """
@@ -25,9 +25,10 @@ class QuestionViewSet(viewsets.ReadOnlyModelViewSet):
         difficulty = self.request.query_params.get('difficulty')
 
         if lesson_id:
-            # Bound integer IDs to 63-bit signed range so huge query params never trigger OverflowError/DataError (500).
-            if str(lesson_id).isdigit() and 0 < int(lesson_id) <= 2**62:
-                queryset = queryset.filter(lesson_id=int(lesson_id))
+            # Bound integer IDs to 63-bit signed range and ASCII digits so Unicode digits/huge IDs never 500.
+            parsed_lesson_id = parse_bounded_pk(lesson_id)
+            if parsed_lesson_id is not None:
+                queryset = queryset.filter(lesson_id=parsed_lesson_id)
             else:
                 queryset = queryset.none()
         if question_type:
@@ -57,7 +58,7 @@ class QuestionViewSet(viewsets.ReadOnlyModelViewSet):
         Returns full option details and correct_option_id for real-time offline feedback.
         """
         queryset = self.get_queryset()
-        serializer = GameQuestionSerializer(queryset, many=True)
+        serializer = GameQuestionSerializer(queryset, many=True, context={'request': request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @action(detail=False, methods=['post'], url_path='submit')
@@ -71,11 +72,8 @@ class QuestionViewSet(viewsets.ReadOnlyModelViewSet):
         child_profile_id = serializer.validated_data.get('child_profile_id')
 
         # Find question by bounded ID or stable_id
-        question = (
-            Question.objects.filter(id=int(qid)).first()
-            if str(qid).isdigit() and 0 < int(qid) <= 2**62
-            else None
-        )
+        parsed_qid = parse_bounded_pk(qid)
+        question = Question.objects.filter(id=parsed_qid).first() if parsed_qid is not None else None
         if not question:
             question = Question.objects.filter(stable_id=qid).first()
 

@@ -82,10 +82,18 @@ function isProfileLike(p: unknown): p is BackendChildProfile {
 
 function classifyStatus(status: number, ok: boolean): SendOutcome {
   if (ok) return 'ok';
-  if (status === 401) return 'rejected';
+  // 401 means credentials expired/revoked — do NOT permanently drop queued offline child creations.
+  if (status === 401 || status === 408 || status === 429 || status >= 500) return 'retry';
   if (status === 404 || status === 410) return 'gone';
-  if (status === 408 || status === 429 || status >= 500) return 'retry';
   return 'rejected'; // 400/403/409...: replaying will never succeed
+}
+
+function scopedPendingKey(prefix: string, profileId: number | string): string {
+  const userId = storageService.getUser();
+  if (userId !== null && userId !== undefined && String(userId).trim().length > 0) {
+    return `${prefix}${userId}_${profileId}`;
+  }
+  return `${prefix}${profileId}`;
 }
 
 class BackendService {
@@ -96,6 +104,7 @@ class BackendService {
   private profileRefresh: Promise<ChildProfile[] | null> | null = null;
   private outboxLock: Promise<unknown> = Promise.resolve();
   private flushing: Promise<void> | null = null;
+  private inFlightCreateLocalId: number | null = null;
   private remappedProfileIds = new Map<number, number>();
 
   private normalizeProfiles(list: unknown[]): ChildProfile[] {
@@ -170,11 +179,16 @@ class BackendService {
         return { ops: [...ops, op], result: undefined };
       }
       if (op.kind === 'delete') {
-        const wasLocalOnly = ops.some((o) => o.kind === 'create' && o.localId === op.id);
+        const wasLocalOnly =
+          this.inFlightCreateLocalId !== op.id && ops.some((o) => o.kind === 'create' && o.localId === op.id);
         const rest = ops.filter(
-          (o) => !((o.kind === 'create' && o.localId === op.id) || ((o.kind === 'patch' || o.kind === 'delete') && o.id === op.id))
+          (o) =>
+            !(
+              (o.kind === 'create' && o.localId === op.id && this.inFlightCreateLocalId !== op.id) ||
+              ((o.kind === 'patch' || o.kind === 'delete') && o.id === op.id)
+            )
         );
-        // A profile the server never saw needs no server-side delete.
+        // A profile the server never saw needs no server-side delete (unless its create is already in flight).
         return { ops: wasLocalOnly ? rest : [...rest, op], result: undefined };
       }
       return { ops: [...ops, op], result: undefined };
@@ -227,10 +241,19 @@ class BackendService {
     const active = await AsyncStorage.getItem(ACTIVE_PROFILE_KEY);
     if (active === String(localId)) await this.setActiveProfileId(serverId);
     await storageService.renameProfileProgress(localId, serverId);
-    const pendingReset = await AsyncStorage.getItem(`${PENDING_RESET_PREFIX}${localId}`);
+    const oldResetKey = scopedPendingKey(PENDING_RESET_PREFIX, localId);
+    const newResetKey = scopedPendingKey(PENDING_RESET_PREFIX, serverId);
+    const pendingReset = await AsyncStorage.getItem(oldResetKey);
     if (pendingReset) {
-      await AsyncStorage.setItem(`${PENDING_RESET_PREFIX}${serverId}`, pendingReset);
-      await AsyncStorage.removeItem(`${PENDING_RESET_PREFIX}${localId}`);
+      await AsyncStorage.setItem(newResetKey, pendingReset);
+      await AsyncStorage.removeItem(oldResetKey);
+    }
+    const oldAvatarKey = scopedPendingKey(PENDING_AVATAR_PREFIX, localId);
+    const newAvatarKey = scopedPendingKey(PENDING_AVATAR_PREFIX, serverId);
+    const pendingAvatar = await AsyncStorage.getItem(oldAvatarKey);
+    if (pendingAvatar) {
+      await AsyncStorage.setItem(newAvatarKey, pendingAvatar);
+      await AsyncStorage.removeItem(oldAvatarKey);
     }
   }
 
@@ -248,7 +271,14 @@ class BackendService {
           const ops = await this.readOutbox();
           if (ops.length === 0) return;
           const op = ops[0];
-          const { outcome, serverProfile } = await this.sendOp(op);
+          this.inFlightCreateLocalId = op.kind === 'create' ? op.localId : null;
+          let res;
+          try {
+            res = await this.sendOp(op);
+          } finally {
+            this.inFlightCreateLocalId = null;
+          }
+          const { outcome, serverProfile } = res;
           if (outcome === 'retry') return;
 
           await this.withOutbox(async (current) => {
@@ -442,7 +472,8 @@ class BackendService {
     const isAuthed = authService.isAuthenticated();
     const storageKey = this.storageKey();
     const existing = await this.getLocalProfiles();
-    const targetProfileId = matchAll && existing.length === 1 ? existing[0].id : profileId;
+    const remappedTarget = this.remappedProfileIds.get(profileId) ?? profileId;
+    const targetProfileId = matchAll && existing.length === 1 ? existing[0].id : remappedTarget;
     if (existing.length === 0 && patch.age_group) {
       await this.writeProfiles(storageKey, [
         {
@@ -455,7 +486,7 @@ class BackendService {
       ]);
     } else {
       const updated = existing.map((p) =>
-        p.id === targetProfileId ? { ...p, ...patch } : p
+        p.id === targetProfileId || p.id === profileId ? { ...p, ...patch } : p
       );
       await this.writeProfiles(storageKey, updated);
     }
@@ -495,12 +526,13 @@ class BackendService {
   async deleteProfile(profileId: number): Promise<void> {
     const isAuthed = authService.isAuthenticated();
     const storageKey = this.storageKey();
+    const resolvedId = this.remappedProfileIds.get(profileId) ?? profileId;
 
     const existing = await this.getLocalProfiles();
-    const updated = existing.filter((p) => p.id !== profileId);
+    const updated = existing.filter((p) => p.id !== profileId && p.id !== resolvedId);
     await this.writeProfiles(storageKey, updated);
     const active = await this.getActiveProfileId();
-    if (active === profileId) {
+    if (active === profileId || active === resolvedId) {
       if (updated.length > 0) {
         await this.setActiveProfileId(updated[0].id);
       } else {
@@ -510,29 +542,42 @@ class BackendService {
 
     if (!isAuthed) return;
     const ops = await this.readOutbox();
-    const isLocalOnly = ops.some((o) => o.kind === 'create' && o.localId === profileId);
+    const isLocalOnly =
+      this.inFlightCreateLocalId !== resolvedId && ops.some((o) => o.kind === 'create' && o.localId === resolvedId);
     if (!isLocalOnly) {
       await this.flushOutbox();
-      const { outcome } = await this.sendOp({ kind: 'delete', id: profileId });
+      const postFlushId = this.remappedProfileIds.get(profileId) ?? resolvedId;
+      const { outcome } = await this.sendOp({ kind: 'delete', id: postFlushId });
       if (outcome !== 'retry') {
         // Drop any queued edits for the now-deleted profile.
         await this.withOutbox(async (cur) => ({
-          ops: cur.filter((o) => !(o.kind !== 'create' && o.id === profileId)),
+          ops: cur.filter((o) => !(o.kind !== 'create' && (o.id === profileId || o.id === postFlushId))),
           result: undefined,
         }));
         return;
       }
+      await this.enqueue({ kind: 'delete', id: postFlushId });
+      return;
     }
-    await this.enqueue({ kind: 'delete', id: profileId });
+    await this.enqueue({ kind: 'delete', id: resolvedId });
   }
 
   // 3b. Clear all local cached profiles on user logout
   async clearLocalProfiles(): Promise<void> {
     this.profileWriteGen += 1; // an in-flight refresh must not repopulate a logged-out cache
+    this.remappedProfileIds.clear();
     try {
-      await AsyncStorage.removeItem(LOCAL_PROFILES_KEY);
-      await AsyncStorage.removeItem(ACTIVE_PROFILE_KEY);
-      await AsyncStorage.removeItem(PROFILE_OUTBOX_KEY);
+      const cached = await this.readCachedProfiles(LOCAL_PROFILES_KEY);
+      const removals: Promise<void>[] = [
+        AsyncStorage.removeItem(LOCAL_PROFILES_KEY),
+        AsyncStorage.removeItem(ACTIVE_PROFILE_KEY),
+        AsyncStorage.removeItem(PROFILE_OUTBOX_KEY),
+      ];
+      for (const p of cached) {
+        removals.push(AsyncStorage.removeItem(scopedPendingKey(PENDING_RESET_PREFIX, p.id)));
+        removals.push(AsyncStorage.removeItem(scopedPendingKey(PENDING_AVATAR_PREFIX, p.id)));
+      }
+      await Promise.all(removals);
     } catch {}
   }
 
@@ -563,11 +608,16 @@ class BackendService {
   }
 
   // 5. Sync Lesson Progress with Django Backend (signed-in parents only)
-  async syncLessonProgress(lessonId: string, completed: boolean = true): Promise<void> {
+  async syncLessonProgress(
+    lessonId: string,
+    completed: boolean = true,
+    explicitProfileId?: number | string
+  ): Promise<void> {
     if (!authService.isAuthenticated()) return; // guest progress never leaves the device
     try {
-      const profileId = await this.getActiveProfileId();
-      if (await this.isPendingLocalProfile(profileId)) return;
+      const rawId = explicitProfileId ? Number(explicitProfileId) : await this.getActiveProfileId();
+      const profileId = this.remappedProfileIds.get(rawId) ?? rawId;
+      if (!profileId || (await this.isPendingLocalProfile(profileId))) return;
       await fetchJson(`${safeGetApiBaseUrl()}/progress/`, {
         method: 'POST',
         headers: authService.getAuthHeaders(),
@@ -584,12 +634,18 @@ class BackendService {
   }
 
   // 6. Sync Game Results with Django Backend (signed-in parents only)
-  async syncGameResult(gameType: string, score: number, totalQuestions: number): Promise<void> {
+  async syncGameResult(
+    gameType: string,
+    score: number,
+    totalQuestions: number,
+    explicitProfileId?: number | string
+  ): Promise<void> {
     try {
       await authService.init();
       if (!authService.isAuthenticated()) return;
-      const profileId = await this.getActiveProfileId();
-      if (await this.isPendingLocalProfile(profileId)) return;
+      const rawId = explicitProfileId ? Number(explicitProfileId) : await this.getActiveProfileId();
+      const profileId = this.remappedProfileIds.get(rawId) ?? rawId;
+      if (!profileId || (await this.isPendingLocalProfile(profileId))) return;
       await fetchJson(`${safeGetApiBaseUrl()}/game-results/`, {
         method: 'POST',
         headers: authService.getAuthHeaders(),
@@ -617,7 +673,7 @@ class BackendService {
   /** Whether a reset for this profile is still waiting for server acknowledgement. */
   async hasPendingReset(profileId: number): Promise<boolean> {
     try {
-      return (await AsyncStorage.getItem(`${PENDING_RESET_PREFIX}${profileId}`)) !== null;
+      return (await AsyncStorage.getItem(scopedPendingKey(PENDING_RESET_PREFIX, profileId))) !== null;
     } catch {
       return false;
     }
@@ -626,7 +682,7 @@ class BackendService {
   /** Whether an offline avatar equip/unlock change is waiting to sync to the cloud. */
   async hasPendingAvatarSync(profileId: number): Promise<boolean> {
     try {
-      return (await AsyncStorage.getItem(`${PENDING_AVATAR_PREFIX}${profileId}`)) !== null;
+      return (await AsyncStorage.getItem(scopedPendingKey(PENDING_AVATAR_PREFIX, profileId))) !== null;
     } catch {
       return false;
     }
@@ -642,7 +698,7 @@ class BackendService {
     const resolvedId = Number(profileId) || (await this.getActiveProfileId());
     if (!resolvedId) return;
 
-    const pendingKey = `${PENDING_AVATAR_PREFIX}${resolvedId}`;
+    const pendingKey = scopedPendingKey(PENDING_AVATAR_PREFIX, resolvedId);
     if (authService.isAuthenticated()) {
       await AsyncStorage.setItem(pendingKey, '1').catch(() => {});
     }
@@ -680,7 +736,7 @@ class BackendService {
       }
       if (!profileId) return null;
 
-      let resetKey = `${PENDING_RESET_PREFIX}${profileId}`;
+      let resetKey = scopedPendingKey(PENDING_RESET_PREFIX, profileId);
       if (isReset) {
         // Persist first: if this request fails, the next sync must still reset the server.
         await AsyncStorage.setItem(resetKey, new Date().toISOString());
@@ -691,7 +747,7 @@ class BackendService {
       if (remappedId) {
         const oldResetKey = resetKey;
         profileId = remappedId;
-        resetKey = `${PENDING_RESET_PREFIX}${profileId}`;
+        resetKey = scopedPendingKey(PENDING_RESET_PREFIX, profileId);
         if (isReset) {
           await AsyncStorage.setItem(resetKey, new Date().toISOString());
           await AsyncStorage.removeItem(oldResetKey);
@@ -740,7 +796,7 @@ class BackendService {
         await AsyncStorage.removeItem(resetKey);
       }
       if (serverState && options?.includeAvatar !== false) {
-        await AsyncStorage.removeItem(`${PENDING_AVATAR_PREFIX}${profileId}`).catch(() => {});
+        await AsyncStorage.removeItem(scopedPendingKey(PENDING_AVATAR_PREFIX, profileId)).catch(() => {});
       }
       return serverState;
     } catch {

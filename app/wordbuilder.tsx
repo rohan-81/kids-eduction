@@ -207,6 +207,8 @@ export default function WordBuilderScreen() {
   };
 
   const handleSelectLetter = (letter: string, indexInAvailable: number) => {
+    if (isSuccess || isWrong) return;
+    if (currentPuzzle && selectedLetters.length >= currentPuzzle.letters.length) return;
     clearPendingTimers();
     setIsWrong(false);
 
@@ -247,6 +249,7 @@ export default function WordBuilderScreen() {
   };
 
   const handleRemoveLetter = (indexInSelected: number) => {
+    if (isSuccess || isWrong) return;
     clearPendingTimers();
     setIsWrong(false);
     soundEffects.playBubblePop();

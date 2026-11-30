@@ -25,207 +25,192 @@ import { AppGlobalBackground } from '../src/components/common/AppGlobalBackgroun
 type WorksheetType = 'kakko' | 'numbers' | 'ghadiya' | 'coloring';
 
 /* Black & White Clean Outline Illustrations for Kids Coloring Worksheet */
-function AppleOutline() {
+function AppleOutline({ size = 96 }: { size?: number }) {
   return (
-    <Svg viewBox="0 0 100 100" width={90} height={90}>
+    <Svg viewBox="0 0 120 120" width={size} height={size}>
+      {/* Stem */}
       <Path
-        d="M50,22 Q54,10 62,8"
+        d="M60,30 Q62,14 70,10"
         fill="none"
         stroke="#0F172A"
-        strokeWidth={3.5}
+        strokeWidth={4}
         strokeLinecap="round"
       />
+      {/* Leaf */}
       <Path
-        d="M52,20 Q70,10 74,22 Q64,32 52,20 Z"
+        d="M62,25 Q82,12 90,26 Q76,36 62,25 Z"
         fill="#FFFFFF"
         stroke="#0F172A"
-        strokeWidth={2.5}
+        strokeWidth={3}
         strokeLinejoin="round"
       />
+      <Path d="M65,25 Q76,23 84,25" fill="none" stroke="#0F172A" strokeWidth={1.8} strokeLinecap="round" />
+      {/* Apple Body */}
       <Path
-        d="M50,28 C34,14 12,26 12,54 C12,80 34,94 50,94 C66,94 88,80 88,54 C88,26 66,14 50,28 Z"
+        d="M60,34 C44,24 18,32 18,62 C18,90 38,108 52,106 C57,105 60,103 60,103 C60,103 63,105 68,106 C82,108 102,90 102,62 C102,32 76,24 60,34 Z"
+        fill="#FFFFFF"
+        stroke="#0F172A"
+        strokeWidth={3.2}
+        strokeLinejoin="round"
+      />
+      {/* Subtle Shine + Friendly Face */}
+      <Path d="M30,48 Q26,59 29,71" fill="none" stroke="#0F172A" strokeWidth={2.2} strokeLinecap="round" />
+      <Circle cx="46" cy="62" r="3.5" fill="#0F172A" />
+      <Circle cx="74" cy="62" r="3.5" fill="#0F172A" />
+      <Path d="M50,74 Q60,83 70,74" fill="none" stroke="#0F172A" strokeWidth={2.5} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+function MangoOutline({ size = 96 }: { size?: number }) {
+  return (
+    <Svg viewBox="0 0 120 120" width={size} height={size}>
+      {/* Mango Stem */}
+      <Path
+        d="M60,23 Q63,11 71,8"
+        fill="none"
+        stroke="#0F172A"
+        strokeWidth={4}
+        strokeLinecap="round"
+      />
+      {/* Mango Leaf */}
+      <Path
+        d="M62,20 Q84,10 92,24 Q77,33 62,20 Z"
+        fill="#FFFFFF"
+        stroke="#0F172A"
+        strokeWidth={3}
+        strokeLinejoin="round"
+      />
+      <Path d="M65,20 Q78,19 86,23" fill="none" stroke="#0F172A" strokeWidth={1.8} strokeLinecap="round" />
+      {/* Iconic Curved Mango Silhouette */}
+      <Path
+        d="M60,22 C88,22 98,42 94,66 C90,88 70,102 48,108 C34,111 22,104 26,93 C30,83 34,76 31,62 C27,44 38,22 60,22 Z"
+        fill="#FFFFFF"
+        stroke="#0F172A"
+        strokeWidth={3.2}
+        strokeLinejoin="round"
+      />
+      {/* Subtle Shine + Cute Face */}
+      <Path d="M81,42 Q85,56 81,70" fill="none" stroke="#0F172A" strokeWidth={2.2} strokeLinecap="round" />
+      <Circle cx="53" cy="56" r="3.5" fill="#0F172A" />
+      <Circle cx="73" cy="56" r="3.5" fill="#0F172A" />
+      <Path d="M56,67 Q63,74 70,67" fill="none" stroke="#0F172A" strokeWidth={2.5} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+function LionOutline({ size = 96 }: { size?: number }) {
+  return (
+    <Svg viewBox="0 0 120 120" width={size} height={size}>
+      {/* Symmetrical Scalloped Lion Mane */}
+      <Path
+        d="M60,14 Q74,10 80,22 Q94,20 96,34 Q108,42 104,56 Q112,70 100,82 Q102,96 86,98 Q76,110 60,106 Q44,110 34,98 Q18,96 20,82 Q8,70 16,56 Q12,42 24,34 Q26,20 40,22 Q46,10 60,14 Z"
+        fill="#FFFFFF"
+        stroke="#0F172A"
+        strokeWidth={3.2}
+        strokeLinejoin="round"
+      />
+      {/* Ears Behind Face */}
+      <Circle cx="36" cy="36" r="10" fill="#FFFFFF" stroke="#0F172A" strokeWidth={2.8} />
+      <Circle cx="36" cy="36" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth={1.8} />
+      <Circle cx="84" cy="36" r="10" fill="#FFFFFF" stroke="#0F172A" strokeWidth={2.8} />
+      <Circle cx="84" cy="36" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth={1.8} />
+      {/* Lion Face */}
+      <Circle cx="60" cy="64" r="30" fill="#FFFFFF" stroke="#0F172A" strokeWidth={3} />
+      {/* Eyes, Nose, Mouth & Whiskers */}
+      <Circle cx="49" cy="58" r="3.5" fill="#0F172A" />
+      <Circle cx="71" cy="58" r="3.5" fill="#0F172A" />
+      <Polygon points="54,66 66,66 60,73" fill="#0F172A" />
+      <Path d="M60,73 L60,78 M50,78 Q55,84 60,78 Q65,84 70,78" fill="none" stroke="#0F172A" strokeWidth={2.2} strokeLinecap="round" />
+      <Path d="M40,68 L28,65 M40,73 L28,74 M80,68 L92,65 M80,73 L92,74" stroke="#0F172A" strokeWidth={2} strokeLinecap="round" />
+    </Svg>
+  );
+}
+
+function ElephantOutline({ size = 96 }: { size?: number }) {
+  return (
+    <Svg viewBox="0 0 120 120" width={size} height={size}>
+      {/* Big Floppy Ears Behind Head */}
+      <Path
+        d="M42,30 C16,14 8,54 22,72 C32,82 44,74 44,58 Z"
         fill="#FFFFFF"
         stroke="#0F172A"
         strokeWidth={3}
         strokeLinejoin="round"
       />
       <Path
-        d="M45,94 Q50,88 55,94"
-        fill="none"
-        stroke="#0F172A"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-      />
-      <Circle cx="38" cy="52" r="3.5" fill="#0F172A" />
-      <Circle cx="62" cy="52" r="3.5" fill="#0F172A" />
-      <Path
-        d="M42,62 Q50,70 58,62"
-        fill="none"
-        stroke="#0F172A"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
-function MangoOutline() {
-  return (
-    <Svg viewBox="0 0 100 100" width={90} height={90}>
-      <Path
-        d="M42,16 Q44,8 50,6"
-        fill="none"
-        stroke="#0F172A"
-        strokeWidth={3.5}
-        strokeLinecap="round"
-      />
-      <Path
-        d="M45,15 Q62,8 64,18 Q56,26 45,15 Z"
+        d="M38,36 C21,25 17,52 26,64 C32,70 39,65 39,55 Z"
         fill="#FFFFFF"
         stroke="#0F172A"
-        strokeWidth={2.5}
+        strokeWidth={2}
         strokeLinejoin="round"
       />
       <Path
-        d="M44,18 C62,18 86,32 86,58 C86,84 64,94 46,94 C26,94 16,80 16,60 C16,36 30,18 44,18 Z"
+        d="M78,30 C104,14 112,54 98,72 C88,82 76,74 76,58 Z"
         fill="#FFFFFF"
         stroke="#0F172A"
         strokeWidth={3}
         strokeLinejoin="round"
       />
-      <Circle cx="40" cy="50" r="3.5" fill="#0F172A" />
-      <Circle cx="60" cy="50" r="3.5" fill="#0F172A" />
       <Path
-        d="M44,60 Q50,66 56,60"
-        fill="none"
-        stroke="#0F172A"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
-function LionOutline() {
-  return (
-    <Svg viewBox="0 0 100 100" width={90} height={90}>
-      <Path
-        d="M50,10 C58,10 65,14 70,18 C78,16 86,22 88,30 C96,36 96,46 94,54 C98,62 94,72 88,78 C84,86 74,90 66,90 C58,94 42,94 34,90 C26,90 16,86 12,78 C6,72 2,62 6,54 C4,46 4,36 12,30 C14,22 22,16 30,18 C35,14 42,10 50,10 Z"
+        d="M82,36 C99,25 103,52 94,64 C88,70 81,65 81,55 Z"
         fill="#FFFFFF"
         stroke="#0F172A"
-        strokeWidth={3}
-        strokeLinejoin="round"
-      />
-      <Circle
-        cx="50"
-        cy="52"
-        r="24"
-        fill="#FFFFFF"
-        stroke="#0F172A"
-        strokeWidth={2.5}
-      />
-      <Circle cx="34" cy="32" r="6" fill="#FFFFFF" stroke="#0F172A" strokeWidth={2.5} />
-      <Circle cx="66" cy="32" r="6" fill="#FFFFFF" stroke="#0F172A" strokeWidth={2.5} />
-      <Circle cx="42" cy="48" r="3" fill="#0F172A" />
-      <Circle cx="58" cy="48" r="3" fill="#0F172A" />
-      <Polygon points="46,56 54,56 50,61" fill="#0F172A" />
-      <Path d="M50,61 L50,65 M44,65 Q50,69 56,65" fill="none" stroke="#0F172A" strokeWidth={2} strokeLinecap="round" />
-      <Path d="M36,58 L28,56 M36,62 L28,64 M64,58 L72,56 M64,62 L72,64" stroke="#0F172A" strokeWidth={1.8} strokeLinecap="round" />
-    </Svg>
-  );
-}
-
-function ElephantOutline() {
-  return (
-    <Svg viewBox="0 0 100 100" width={90} height={90}>
-      {/* Big Floppy Left Ear */}
-      <Path
-        d="M36,25 C14,12 8,50 25,62 C34,68 38,58 38,48 Z"
-        fill="#FFFFFF"
-        stroke="#0F172A"
-        strokeWidth={2.8}
-        strokeLinejoin="round"
-      />
-      {/* Left Inner Ear */}
-      <Path
-        d="M34,29 C20,20 16,48 28,56 C34,60 36,52 36,46 Z"
-        fill="#FFFFFF"
-        stroke="#0F172A"
-        strokeWidth={1.8}
-        strokeLinejoin="round"
-      />
-      {/* Big Floppy Right Ear */}
-      <Path
-        d="M64,25 C86,12 92,50 75,62 C66,68 62,58 62,48 Z"
-        fill="#FFFFFF"
-        stroke="#0F172A"
-        strokeWidth={2.8}
-        strokeLinejoin="round"
-      />
-      {/* Right Inner Ear */}
-      <Path
-        d="M66,29 C80,20 84,48 72,56 C66,60 64,52 64,46 Z"
-        fill="#FFFFFF"
-        stroke="#0F172A"
-        strokeWidth={1.8}
+        strokeWidth={2}
         strokeLinejoin="round"
       />
       {/* Sitting Body */}
       <Path
-        d="M30,55 C22,62 20,82 28,92 L72,92 C80,82 78,62 70,55 Z"
-        fill="#FFFFFF"
-        stroke="#0F172A"
-        strokeWidth={2.8}
-        strokeLinejoin="round"
-      />
-      {/* Left Foot */}
-      <Path
-        d="M26,75 C24,84 28,93 38,93 C46,93 48,84 46,75 Z"
-        fill="#FFFFFF"
-        stroke="#0F172A"
-        strokeWidth={2.5}
-        strokeLinejoin="round"
-      />
-      {/* Right Foot */}
-      <Path
-        d="M54,75 C52,84 54,93 62,93 C72,93 76,84 74,75 Z"
-        fill="#FFFFFF"
-        stroke="#0F172A"
-        strokeWidth={2.5}
-        strokeLinejoin="round"
-      />
-      {/* Toenails on Feet */}
-      <Circle cx="31" cy="90" r="1.5" fill="#0F172A" />
-      <Circle cx="37" cy="90" r="1.5" fill="#0F172A" />
-      <Circle cx="43" cy="90" r="1.5" fill="#0F172A" />
-      <Circle cx="57" cy="90" r="1.5" fill="#0F172A" />
-      <Circle cx="63" cy="90" r="1.5" fill="#0F172A" />
-      <Circle cx="69" cy="90" r="1.5" fill="#0F172A" />
-      {/* Round Head */}
-      <Circle
-        cx="50"
-        cy="40"
-        r="22"
+        d="M36,64 C28,74 28,98 36,108 L84,108 C92,98 92,74 84,64 Z"
         fill="#FFFFFF"
         stroke="#0F172A"
         strokeWidth={3}
+        strokeLinejoin="round"
       />
-      {/* Cute Eyes with Shine */}
-      <Circle cx="40" cy="36" r="3.5" fill="#0F172A" />
-      <Circle cx="41" cy="35" r="1.2" fill="#FFFFFF" />
-      <Circle cx="60" cy="36" r="3.5" fill="#0F172A" />
-      <Circle cx="61" cy="35" r="1.2" fill="#FFFFFF" />
-      {/* Long Elephant Trunk (Curling Up Cheerfully) */}
+      {/* Front Legs */}
       <Path
-        d="M45,44 C44,56 42,70 50,72 C58,72 56,56 55,44 Z"
+        d="M33,86 C31,97 34,110 46,110 C56,110 58,97 56,86 Z"
         fill="#FFFFFF"
         stroke="#0F172A"
         strokeWidth={2.8}
         strokeLinejoin="round"
       />
-      {/* Trunk Fold Lines */}
-      <Path d="M46,52 Q50,55 54,52" fill="none" stroke="#0F172A" strokeWidth={2} strokeLinecap="round" />
-      <Path d="M46,60 Q50,63 54,60" fill="none" stroke="#0F172A" strokeWidth={2} strokeLinecap="round" />
+      <Path
+        d="M64,86 C62,97 64,110 74,110 C86,110 89,97 87,86 Z"
+        fill="#FFFFFF"
+        stroke="#0F172A"
+        strokeWidth={2.8}
+        strokeLinejoin="round"
+      />
+      <Circle cx="39" cy="106" r="1.8" fill="#0F172A" />
+      <Circle cx="45" cy="106" r="1.8" fill="#0F172A" />
+      <Circle cx="51" cy="106" r="1.8" fill="#0F172A" />
+      <Circle cx="69" cy="106" r="1.8" fill="#0F172A" />
+      <Circle cx="75" cy="106" r="1.8" fill="#0F172A" />
+      <Circle cx="81" cy="106" r="1.8" fill="#0F172A" />
+      {/* Head */}
+      <Circle cx="60" cy="48" r="25" fill="#FFFFFF" stroke="#0F172A" strokeWidth={3.2} />
+      {/* Eyes with Shine */}
+      <Circle cx="48" cy="43" r="3.8" fill="#0F172A" />
+      <Circle cx="49" cy="42" r="1.3" fill="#FFFFFF" />
+      <Circle cx="72" cy="43" r="3.8" fill="#0F172A" />
+      <Circle cx="73" cy="42" r="1.3" fill="#FFFFFF" />
+      {/* Seamless Open-Top Curled Trunk */}
+      <Path
+        d="M53,54 C52,70 50,86 62,88 C74,89 75,78 70,74 C67,72 65,77 62,77 C58,77 63,66 64,54 Z"
+        fill="#FFFFFF"
+        stroke="none"
+      />
+      <Path
+        d="M53,54 C52,70 50,86 62,88 C74,89 75,78 70,74 C67,72 65,77 62,77 C58,77 63,66 64,54"
+        fill="none"
+        stroke="#0F172A"
+        strokeWidth={3}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path d="M55,63 Q59,65 62,63" fill="none" stroke="#0F172A" strokeWidth={2} strokeLinecap="round" />
+      <Path d="M54,71 Q58,73 61,71" fill="none" stroke="#0F172A" strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -233,9 +218,11 @@ function ElephantOutline() {
 export default function WorksheetsScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
+  const isCompactPhone = width < 380;
   const letterBoxWidth: `${number}%` = width >= 900 ? '18.5%' : width > 600 ? '23%' : '47.5%';
   const ghadiyaColWidth: `${number}%` = width > 760 ? '18.6%' : width > 480 ? '31.2%' : '48%';
-  const coloringCardWidth: `${number}%` = width > 600 ? '48.2%' : '100%';
+  const coloringCardWidth: `${number}%` = width >= 340 ? '48%' : '100%';
+  const coloringArtSize = isCompactPhone ? 84 : 104;
   const { language, ageGroup, isGuest } = useApp();
   const [showGuestLimitModal, setShowGuestLimitModal] = useState(false);
   const [selectedSheet, setSelectedSheet] = useState<WorksheetType>(
@@ -624,9 +611,9 @@ export default function WorksheetsScreen() {
           {/* Paper Content: Coloring Page */}
           {selectedSheet === 'coloring' && (
             <View style={styles.coloringCanvas}>
-              <View style={[styles.coloringCard, { width: coloringCardWidth }]}>
-                <View style={styles.coloringSvgWrap}>
-                  <AppleOutline />
+              <View style={[styles.coloringCard, { width: coloringCardWidth, padding: isCompactPhone ? 12 : 16 }]}>
+                <View style={[styles.coloringSvgWrap, { width: coloringArtSize, height: coloringArtSize }]}>
+                  <AppleOutline size={coloringArtSize} />
                 </View>
                 <Text style={styles.coloringLabel}>
                   {language === 'gu' ? 'સફરજન' : language === 'hi' ? 'सेब' : 'Apple'}
@@ -635,9 +622,9 @@ export default function WorksheetsScreen() {
                   {language === 'gu' ? 'લાલ રંગ પૂરો' : language === 'hi' ? 'लाल रंग भरें' : 'Color with Red'}
                 </Text>
               </View>
-              <View style={[styles.coloringCard, { width: coloringCardWidth }]}>
-                <View style={styles.coloringSvgWrap}>
-                  <MangoOutline />
+              <View style={[styles.coloringCard, { width: coloringCardWidth, padding: isCompactPhone ? 12 : 16 }]}>
+                <View style={[styles.coloringSvgWrap, { width: coloringArtSize, height: coloringArtSize }]}>
+                  <MangoOutline size={coloringArtSize} />
                 </View>
                 <Text style={styles.coloringLabel}>
                   {language === 'gu' ? 'કેરી' : language === 'hi' ? 'आम' : 'Mango'}
@@ -646,9 +633,9 @@ export default function WorksheetsScreen() {
                   {language === 'gu' ? 'પીળો રંગ પૂરો' : language === 'hi' ? 'पीला रंग भरें' : 'Color with Yellow'}
                 </Text>
               </View>
-              <View style={[styles.coloringCard, { width: coloringCardWidth }]}>
-                <View style={styles.coloringSvgWrap}>
-                  <LionOutline />
+              <View style={[styles.coloringCard, { width: coloringCardWidth, padding: isCompactPhone ? 12 : 16 }]}>
+                <View style={[styles.coloringSvgWrap, { width: coloringArtSize, height: coloringArtSize }]}>
+                  <LionOutline size={coloringArtSize} />
                 </View>
                 <Text style={styles.coloringLabel}>
                   {language === 'gu' ? 'સિંહ' : language === 'hi' ? 'शेर' : 'Lion'}
@@ -657,9 +644,9 @@ export default function WorksheetsScreen() {
                   {language === 'gu' ? 'કેસરી રંગ પૂરો' : language === 'hi' ? 'केसरिया रंग भरें' : 'Color with Orange'}
                 </Text>
               </View>
-              <View style={[styles.coloringCard, { width: coloringCardWidth }]}>
-                <View style={styles.coloringSvgWrap}>
-                  <ElephantOutline />
+              <View style={[styles.coloringCard, { width: coloringCardWidth, padding: isCompactPhone ? 12 : 16 }]}>
+                <View style={[styles.coloringSvgWrap, { width: coloringArtSize, height: coloringArtSize }]}>
+                  <ElephantOutline size={coloringArtSize} />
                 </View>
                 <Text style={styles.coloringLabel}>
                   {language === 'gu' ? 'હાથી' : language === 'hi' ? 'हाथी' : 'Elephant'}
@@ -1076,15 +1063,17 @@ const styles = StyleSheet.create({
   coloringCanvas: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 14,
+    gap: 10,
     justifyContent: 'space-between',
   },
   coloringCard: {
     width: '100%',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderStyle: 'dashed',
+    borderColor: '#94A3B8',
     borderRadius: 14,
-    padding: 20,
+    backgroundColor: '#FFFFFF',
+    padding: 16,
     alignItems: 'center',
     gap: 6,
   },
@@ -1092,8 +1081,8 @@ const styles = StyleSheet.create({
     fontSize: 54,
   },
   coloringSvgWrap: {
-    width: 90,
-    height: 90,
+    width: 104,
+    height: 104,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 4,

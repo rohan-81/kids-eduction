@@ -22,7 +22,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { pointsToSmoothSvgPath } from '../src/utils/shapeTracingEngine';
 import * as Art from '../src/components/art3d/Art3D';
 import { Glyph, EraserIcon, UndoIcon, TrashIcon, PencilIcon, TargetIcon } from '../src/components/fun';
-import { webDomNode, type WebClientPoint } from '../src/utils/webStyle';
+import { webDomNode, webStyle, type WebClientPoint } from '../src/utils/webStyle';
 
 /** Crisp 3D vector art for each tracing shape pill (the `emoji` field is kept as data only). */
 const SHAPE_ART: Record<string, React.FC<{ size?: number }>> = {
@@ -598,6 +598,11 @@ export default function CreativeDrawingScreen() {
 
   const ratingResultRef = useRef<RatingResult | null>(ratingResult);
   ratingResultRef.current = ratingResult;
+  const activeLangRef = useRef(activeLang);
+  activeLangRef.current = activeLang;
+  const pendingUndoSnapshotRef = useRef<StrokePath[] | null>(null);
+  const eraserDidChangeRef = useRef(false);
+  const handleEvaluateAndRateRef = useRef<() => void>(() => {});
 
   const canvasRef = useRef<React.ComponentRef<typeof View>>(null);
   const touchStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -710,20 +715,21 @@ export default function CreativeDrawingScreen() {
     currPt: { x: number; y: number },
     prevPt?: { x: number; y: number } | null
   ) => {
-    if (isEraserRef.current || selectedShape === 'blank' || targetDots.length === 0) return;
+    const dots = targetDotsRef.current;
+    if (isEraserRef.current || selectedShapeRef.current === 'blank' || dots.length === 0) return;
 
     const STRICT_MAX_DIST = 9.5; // Strictly requires brush (10px wide) to actually touch the dot
     let newlyCovered = false;
 
-    for (let i = 0; i < targetDots.length; i++) {
-      if (!coveredIdsRef.current.has(i)) {
-        const dot = targetDots[i];
+    for (let i = 0; i < dots.length; i++) {
+      const dot = dots[i];
+      if (!coveredIdsRef.current.has(dot.id)) {
         const dist = prevPt
           ? distancePointToSegment(dot.x, dot.y, prevPt.x, prevPt.y, currPt.x, currPt.y)
           : Math.hypot(currPt.x - dot.x, currPt.y - dot.y);
 
         if (dist <= STRICT_MAX_DIST) {
-          coveredIdsRef.current.add(i);
+          coveredIdsRef.current.add(dot.id);
           newlyCovered = true;
         }
       }
@@ -738,7 +744,7 @@ export default function CreativeDrawingScreen() {
    * Recomputes covered target dots from remaining strokes (after undo/clear)
    */
   const recomputeCoveredDots = (remainingStrokes: StrokePath[]) => {
-    const dots = getShapeTargetDots(selectedShape);
+    const dots = getShapeTargetDots(selectedShapeRef.current);
     const newSet = new Set<number>();
     const REACH_DIST = 16;
 
@@ -778,7 +784,9 @@ export default function CreativeDrawingScreen() {
    * 4. effectiveAccuracy: coveragePct * (precisionPct / 100)
    */
   const calculateTracingAccuracy = (strokesList: StrokePath[]) => {
-    if (selectedShape === 'blank' || targetDots.length === 0) {
+    const curShape = selectedShapeRef.current;
+    const curDots = targetDotsRef.current;
+    if (curShape === 'blank' || curDots.length === 0) {
       return {
         coveragePct: 100,
         coveredCount: strokesList.length,
@@ -787,7 +795,7 @@ export default function CreativeDrawingScreen() {
       };
     }
 
-    const totalDots = targetDots.length;
+    const totalDots = curDots.length;
     const covered = coveredIdsRef.current.size;
     const coveragePct = totalDots > 0 ? Math.round((covered / totalDots) * 100) : 0;
 
@@ -813,43 +821,48 @@ export default function CreativeDrawingScreen() {
    * Evaluates current coverage and opens the 3-star rating celebration modal!
    */
   const handleEvaluateAndRate = () => {
-    if (selectedShape === 'blank') {
-      if (strokes.length === 0) {
+    const curShape = selectedShapeRef.current;
+    const curStrokes = strokesRef.current;
+    const curDots = targetDotsRef.current;
+    const curLang = activeLangRef.current;
+
+    if (curShape === 'blank') {
+      if (curStrokes.length === 0) {
         soundEffects.playBubblePop();
         speak(
-          activeLang === 'gu'
+          curLang === 'gu'
             ? 'પહેલા કંઈક સુંદર દોરો!'
-            : activeLang === 'hi'
+            : curLang === 'hi'
             ? 'पहले कुछ सुंदर बनाओ!'
             : 'Draw something first!',
-          activeLang
+          curLang
         );
         return;
       }
       soundEffects.playTadaaa();
       speak(
-        activeLang === 'gu'
+        curLang === 'gu'
           ? 'સરસ! ખૂબ જ સુંદર ચિત્ર દોર્યું! શાબાશ!'
-          : activeLang === 'hi'
+          : curLang === 'hi'
           ? 'बहुत बढ़िया! सुंदर चित्र बनाया! शाबाश!'
           : 'Super job! Beautiful drawing!',
-        activeLang
+        curLang
       );
       setRatingResult({
         stars: 3,
         percentage: 100,
-        coveredCount: strokes.length,
-        totalCount: Math.max(1, strokes.length),
+        coveredCount: curStrokes.length,
+        totalCount: Math.max(1, curStrokes.length),
         title:
-          activeLang === 'gu'
+          curLang === 'gu'
             ? 'સરસ! સુંદર ચિત્ર!'
-            : activeLang === 'hi'
+            : curLang === 'hi'
             ? 'सुंदर चित्र!'
             : 'Beautiful Drawing!',
         subtitle:
-          activeLang === 'gu'
+          curLang === 'gu'
             ? 'તમારું મનપસંદ ચિત્ર બની ગયું!'
-            : activeLang === 'hi'
+            : curLang === 'hi'
             ? 'आपका मनपसंद चित्र तैयार है!'
             : 'Your drawing is complete!',
         earnedStars: 3,
@@ -858,10 +871,10 @@ export default function CreativeDrawingScreen() {
       return;
     }
 
-    if (targetDots.length === 0) return;
+    if (curDots.length === 0) return;
 
     const { coveragePct, coveredCount, totalDots, isScribble } =
-      calculateTracingAccuracy(strokes);
+      calculateTracingAccuracy(curStrokes);
 
     let stars = 0;
     let title = '';
@@ -989,6 +1002,7 @@ export default function CreativeDrawingScreen() {
 
     if (stars > 0) creditStars(stars);
   };
+  handleEvaluateAndRateRef.current = handleEvaluateAndRate;
 
   /**
    * Erases user-drawn stroke points touched by the eraser.
@@ -1040,6 +1054,7 @@ export default function CreativeDrawingScreen() {
     }
 
     if (changed) {
+      eraserDidChangeRef.current = true;
       strokesRef.current = updated;
       setStrokes(updated);
     }
@@ -1056,11 +1071,9 @@ export default function CreativeDrawingScreen() {
         const pt = getPointerCoords(evt, gestureState, true);
         lastPtRef.current = pt;
 
-        // Save current strokes to undo history before making new stroke or erasing
-        undoHistoryRef.current.push([...strokesRef.current]);
-        if (undoHistoryRef.current.length > 30) {
-          undoHistoryRef.current.shift();
-        }
+        // Defer pushing undo history until eraser actually alters strokes or a stroke is committed
+        pendingUndoSnapshotRef.current = [...strokesRef.current];
+        eraserDidChangeRef.current = false;
 
         if (isEraserRef.current) {
           setEraserPreview(pt);
@@ -1196,11 +1209,21 @@ export default function CreativeDrawingScreen() {
           return;
         }
 
-        const nextTarget = unhit[0];
+        // Prefer the nearest unhit dot corridor near lastPt so multi-part shapes don't lock up
+        let nearestIdx = 0;
+        let nearestDist = Infinity;
+        for (let i = 0; i < unhit.length; i++) {
+          const d = Math.hypot(lastPt.x - unhit[i].x, lastPt.y - unhit[i].y);
+          if (d < nearestDist) {
+            nearestDist = d;
+            nearestIdx = i;
+          }
+        }
+        const nextTarget = unhit[nearestIdx];
         const distToNextSeg = distancePointToSegment(pt.x, pt.y, lastPt.x, lastPt.y, nextTarget.x, nextTarget.y);
         const distToNextDot = Math.hypot(pt.x - nextTarget.x, pt.y - nextTarget.y);
 
-        const secondTarget = unhit.length > 1 ? unhit[1] : null;
+        const secondTarget = nearestIdx + 1 < unhit.length ? unhit[nearestIdx + 1] : null;
         const distToSecondSeg = secondTarget
           ? distancePointToSegment(pt.x, pt.y, nextTarget.x, nextTarget.y, secondTarget.x, secondTarget.y)
           : Infinity;
@@ -1216,6 +1239,9 @@ export default function CreativeDrawingScreen() {
           // Reject adding point so line never cuts across shape.
           return;
         }
+
+        // Also update dot hits smoothly when crossing nearby guide dots
+        checkDotAttachment(pt, lastPt);
 
         // Project onto segment to keep line hugging the shape outline
         let targetForProj = nextTarget;
@@ -1275,11 +1301,26 @@ export default function CreativeDrawingScreen() {
 
         if (isEraserRef.current) {
           setEraserPreview(null);
+          if (eraserDidChangeRef.current && pendingUndoSnapshotRef.current) {
+            undoHistoryRef.current.push(pendingUndoSnapshotRef.current);
+            if (undoHistoryRef.current.length > 30) {
+              undoHistoryRef.current.shift();
+            }
+          }
+          pendingUndoSnapshotRef.current = null;
+          eraserDidChangeRef.current = false;
           recomputeCoveredDots(strokesRef.current);
           return;
         }
 
         if (currentDRef.current && currentPtsRef.current.length > 0) {
+          if (pendingUndoSnapshotRef.current) {
+            undoHistoryRef.current.push(pendingUndoSnapshotRef.current);
+            if (undoHistoryRef.current.length > 30) {
+              undoHistoryRef.current.shift();
+            }
+          }
+          pendingUndoSnapshotRef.current = null;
           const finalD = pointsToSmoothSvgPath(currentPtsRef.current) || currentDRef.current;
           const newStroke: StrokePath = {
             id: `stroke-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
@@ -1299,14 +1340,53 @@ export default function CreativeDrawingScreen() {
             const { coveragePct, isScribble } = calculateTracingAccuracy(nextStrokes);
 
             if (!isScribble && coveragePct >= 75 && !ratingResultRef.current) {
-              handleEvaluateAndRate();
+              handleEvaluateAndRateRef.current();
             }
           }
         } else {
+          pendingUndoSnapshotRef.current = null;
           currentPtsRef.current = [];
           currentDRef.current = '';
           setCurrentD('');
         }
+      },
+      onPanResponderTerminate: () => {
+        lastPtRef.current = null;
+        if (isEraserRef.current) {
+          setEraserPreview(null);
+          if (eraserDidChangeRef.current && pendingUndoSnapshotRef.current) {
+            undoHistoryRef.current.push(pendingUndoSnapshotRef.current);
+            if (undoHistoryRef.current.length > 30) {
+              undoHistoryRef.current.shift();
+            }
+          }
+          pendingUndoSnapshotRef.current = null;
+          eraserDidChangeRef.current = false;
+          recomputeCoveredDots(strokesRef.current);
+          return;
+        }
+        if (currentDRef.current && currentPtsRef.current.length > 0) {
+          if (pendingUndoSnapshotRef.current) {
+            undoHistoryRef.current.push(pendingUndoSnapshotRef.current);
+            if (undoHistoryRef.current.length > 30) {
+              undoHistoryRef.current.shift();
+            }
+          }
+          const finalD = pointsToSmoothSvgPath(currentPtsRef.current) || currentDRef.current;
+          const newStroke: StrokePath = {
+            id: `stroke-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+            d: finalD,
+            color: currentColorRef.current,
+            size: currentSizeRef.current,
+          };
+          const nextStrokes = [...strokesRef.current, newStroke];
+          strokesRef.current = nextStrokes;
+          setStrokes(nextStrokes);
+        }
+        pendingUndoSnapshotRef.current = null;
+        currentPtsRef.current = [];
+        currentDRef.current = '';
+        setCurrentD('');
       },
     })
   ).current;
@@ -2230,6 +2310,7 @@ export default function CreativeDrawingScreen() {
             style={[
               StyleSheet.absoluteFill,
               { backgroundColor: 'rgba(255, 255, 255, 0.01)', zIndex: 10 },
+              webStyle({ touchAction: 'none', userSelect: 'none' }),
             ]}
             onLayout={(e) => {
               const { width, height } = e.nativeEvent.layout;

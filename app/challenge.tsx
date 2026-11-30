@@ -161,15 +161,19 @@ export default function ChallengeCertificateScreen() {
 
   const rawOptions =
     language === 'hi' ? q.optionsHi : language === 'en' ? q.optionsEn : q.optionsGu;
-  const currentOptions = useMemo(() => {
-    const arr = [...rawOptions];
-    for (let i = arr.length - 1; i > 0; i--) {
+  const currentOptionEntries = useMemo(() => {
+    const entries = rawOptions.map((text, idx) => ({
+      text,
+      enFallback: q.optionsEn[idx] ?? '',
+    }));
+    for (let i = entries.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+      [entries[i], entries[j]] = [entries[j], entries[i]];
     }
-    return arr;
+    return entries;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q.id, language]);
+  const currentOptions = currentOptionEntries.map((e) => e.text);
   const currentCorrectAnswer =
     language === 'hi'
       ? q.correctAnswerHi
@@ -450,7 +454,13 @@ export default function ChallengeCertificateScreen() {
                       </View>
 
                       {/* Option Text */}
-                      <EmojiArt emoji={splitEmojiLabel(opt).emoji ?? splitEmojiLabel(q.optionsEn[idx] ?? '').emoji} size={30} />
+                      <EmojiArt
+                        emoji={
+                          splitEmojiLabel(opt).emoji ??
+                          splitEmojiLabel(currentOptionEntries[idx]?.enFallback ?? '').emoji
+                        }
+                        size={30}
+                      />
                       <Text style={[styles.optLabelText, optTextStyle]} numberOfLines={2}>
                         {splitEmojiLabel(opt).label}
                       </Text>

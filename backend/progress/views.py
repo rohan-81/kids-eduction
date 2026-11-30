@@ -6,7 +6,7 @@ from rest_framework.authentication import TokenAuthentication, SessionAuthentica
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
-from child_profiles.utils import resolve_child_profile, safe_int
+from child_profiles.utils import resolve_child_profile, safe_int, parse_bounded_pk
 from lessons.models import Lesson
 from .models import LessonProgress, GameResult, DailyActivity
 from .serializers import LessonProgressSerializer, GameResultSerializer, DailyActivitySerializer
@@ -79,6 +79,8 @@ class LessonProgressViewSet(_ParentScopedQuerysetMixin, viewsets.ModelViewSet):
     order_by = '-updated_at'
 
     def create(self, request, *args, **kwargs):
+        if not isinstance(request.data, dict):
+            return Response({'error': 'Expected a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
         profile_id = request.data.get('child_profile') or request.data.get('child_profile_id')
         lesson_slug = str(request.data.get('lesson_slug') or request.data.get('lesson') or request.data.get('lesson_id') or '')[:MAX_SLUG_LENGTH]
 
@@ -89,11 +91,8 @@ class LessonProgressViewSet(_ParentScopedQuerysetMixin, viewsets.ModelViewSet):
         if not child:
             return _profile_not_found()
 
-        lesson_obj = (
-            Lesson.objects.filter(id=int(lesson_slug)).first()
-            if lesson_slug.isdigit() and 0 < int(lesson_slug) <= 2**62
-            else None
-        )
+        parsed_lesson_pk = parse_bounded_pk(lesson_slug)
+        lesson_obj = Lesson.objects.filter(id=parsed_lesson_pk).first() if parsed_lesson_pk is not None else None
         if not lesson_obj:
             lesson_obj = Lesson.objects.filter(stable_id=lesson_slug).first()
 
@@ -140,6 +139,8 @@ class GameResultViewSet(_ParentScopedQuerysetMixin, viewsets.ModelViewSet):
     order_by = '-played_at'
 
     def create(self, request, *args, **kwargs):
+        if not isinstance(request.data, dict):
+            return Response({'error': 'Expected a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
         profile_id = request.data.get('child_profile') or request.data.get('child_profile_id')
         child = resolve_child_profile(request, profile_id)
         if not child:
@@ -183,6 +184,8 @@ class CloudSyncView(APIView):
     permission_classes = PARENT_ONLY
 
     def post(self, request):
+        if not isinstance(request.data, dict):
+            return Response({'error': 'Expected a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
         child = resolve_child_profile(request, request.data.get('child_profile_id'))
         if not child:
             return _profile_not_found()
@@ -284,8 +287,20 @@ class CloudSyncView(APIView):
                         )
                         recorded_spent += newly_spent
                         wallet.total_coins = max(0, wallet.total_coins - newly_spent)
-                    wallet.total_coins = max(wallet.total_coins, local_coins)
+                    shop_spent = -(
+                        CoinTransaction.objects.filter(
+                            child_profile=child, transaction_type='shop_purchase'
+                        ).aggregate(s=models.Sum('amount'))['s']
+                        or 0
+                    )
+                    # Do not let a stale device snapshot undo server-side shop_purchase deductions.
+                    effective_local_coins = max(0, local_coins - shop_spent) if (shop_spent > 0 and local_coins == wallet.total_coins + shop_spent) else local_coins
+                    wallet.total_coins = max(wallet.total_coins, effective_local_coins)
                     wallet.total_stars = max(wallet.total_stars, local_stars)
+                wallet.save()
+            elif is_reset:
+                wallet.total_coins = 0
+                wallet.total_stars = 0
                 wallet.save()
 
             # 3. Daily streak
@@ -346,9 +361,10 @@ class CloudSyncView(APIView):
                     log.minutes_used += mins
                     log.save()
 
-            # 5b. Offline game stats sync (ensures offline games aren't lost)
+            # 5b. Offline game stats sync (ensures offline games aren't lost without quadratic DailyActivity inflation)
             game_stats_data = request.data.get('game_stats')
             if isinstance(game_stats_data, dict):
+                total_device_played = 0
                 for raw_game_type, st in list(game_stats_data.items())[:50]:
                     if not isinstance(st, dict):
                         continue
@@ -357,19 +373,29 @@ class CloudSyncView(APIView):
                         continue
                     device_played = safe_int(st.get('timesPlayed'), default=0, lo=0, hi=10_000)
                     device_high = safe_int(st.get('highScore'), default=0, lo=0, hi=MAX_SCORE)
-                    server_played = GameResult.objects.filter(child_profile=child, game_type=gtype).count()
-                    if device_played > server_played:
+                    total_device_played += device_played
+                    existing_result = GameResult.objects.filter(child_profile=child, game_type=gtype).order_by('-score', '-id').first()
+                    if not existing_result and device_played > 0:
                         GameResult.objects.create(
                             child_profile=child,
                             game_type=gtype,
                             score=device_high,
                             total_questions=max(device_high, 10),
                         )
-                        act, _ = DailyActivity.objects.select_for_update().get_or_create(
-                            child_profile=child, date=timezone.localdate()
-                        )
-                        act.games_played += (device_played - server_played)
-                        act.save()
+                    elif existing_result and device_high > existing_result.score:
+                        existing_result.score = device_high
+                        existing_result.save(update_fields=['score'])
+
+                server_games_recorded = (
+                    DailyActivity.objects.filter(child_profile=child).aggregate(s=models.Sum('games_played'))['s'] or 0
+                )
+                delta_played = max(0, total_device_played - server_games_recorded)
+                if delta_played > 0:
+                    act, _ = DailyActivity.objects.select_for_update().get_or_create(
+                        child_profile=child, date=timezone.localdate()
+                    )
+                    act.games_played += delta_played
+                    act.save()
 
             # 6. Adventure progress: bounded set-based writes (no per-level loop driven by client input)
             if adv_level_in > 1:

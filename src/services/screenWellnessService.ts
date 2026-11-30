@@ -242,9 +242,12 @@ class ScreenWellnessService {
     this.dailyMinutesUsed = 0;
     this.continuousMinutes = 0;
     this.snoozeUntilMinute = 0;
+    this.isEyeCareAlertActive = false;
     const wasLocked = this.isLimitAlertActive || this.isLimitDismissedToBedtime;
     this.isLimitAlertActive = false;
     this.isLimitDismissedToBedtime = false;
+    this.saveDailyUsage(0);
+    this.notifyUsageListeners();
     if (wasLocked) this.listeners.forEach((l) => l.onDailyLimitUnlocked?.());
   }
 
@@ -254,10 +257,12 @@ class ScreenWellnessService {
     this.rollOverIfNewDay();
 
     const now = Date.now();
-    const elapsedSeconds =
+    // Cap any single jump at 120s so OS sleep/suspend never dumps hours of idle sleep into daily usage.
+    const rawElapsed =
       this.lastActiveCheckpointMs !== null
         ? Math.max(0, Math.round((now - this.lastActiveCheckpointMs) / 1000))
         : fallbackSecondsWhenNull;
+    const elapsedSeconds = Math.min(120, rawElapsed);
     this.lastActiveCheckpointMs = now;
 
     if (elapsedSeconds <= 0) return;

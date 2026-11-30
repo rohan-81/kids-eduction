@@ -11,27 +11,37 @@ export type ServerMergedFields = Pick<UserProgress, 'coins' | 'stars' | 'adventu
  */
 export function mergeServerProgress(
   local: Pick<UserProgress, 'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal'>,
-  server: CloudSyncResponse | null | undefined
+  server: CloudSyncResponse | null | undefined,
+  options?: { adoptServerCoinsWhenFresh?: boolean }
 ): ServerMergedFields | null {
   if (!server?.wallet) return null;
   const localLessons = local.completedLessons || [];
   const serverLessons = (server.lessons || []).map((l) => l.lesson_slug).filter((s): s is string => !!s);
+  const localSpent = local.coinsSpentTotal || 0;
+  const serverSpent = Number(server.coins_spent_total) || 0;
+  const coinsSpentTotal = Math.max(localSpent, serverSpent);
+  const serverCoins = Number(server.wallet.total_coins) || 0;
+  const isFreshUntouched =
+    Boolean(options?.adoptServerCoinsWhenFresh) &&
+    (local.coins ?? 50) === 50 &&
+    localSpent === 0 &&
+    localLessons.length === 0;
 
   const merged: ServerMergedFields = {
-    coins: Math.max(local.coins || 0, Number(server.wallet.total_coins) || 0),
+    coins: isFreshUntouched ? serverCoins : Math.max(local.coins || 0, serverCoins),
     stars: Math.max(local.stars || 0, Number(server.wallet.total_stars) || 0),
     adventureLevel: Math.max(local.adventureLevel || 1, Number(server.adventure_level) || 1),
     completedLessons: Array.from(new Set([...localLessons, ...serverLessons])),
     // Another device's purchases raise the shared lifetime counter; adopt it so this device's
     // next spend is counted on top of it rather than ignored.
-    coinsSpentTotal: Math.max(local.coinsSpentTotal || 0, Number(server.coins_spent_total) || 0),
+    coinsSpentTotal,
   };
 
   const changed =
     merged.coins !== local.coins ||
     merged.stars !== local.stars ||
     merged.adventureLevel !== local.adventureLevel ||
-    merged.coinsSpentTotal !== (local.coinsSpentTotal || 0) ||
+    merged.coinsSpentTotal !== localSpent ||
     merged.completedLessons.length !== localLessons.length;
   return changed ? merged : null;
 }
@@ -53,16 +63,18 @@ export function mergeServerAvatar(
     ? sv.unlocked_items.filter((x): x is string => typeof x === 'string' && x.length > 0)
     : [];
 
+  const fallbackClean = typeof fallbackProfileAvatar === 'string' ? fallbackProfileAvatar.trim() : '';
+  const hasFallbackAvatar = fallbackClean.length > 0 && fallbackClean !== 'fox';
+  const serverIsExplicitFox = serverBase === '🦊' || (serverBase === 'fox' && Boolean(sv?.updated_at) && !hasFallbackAvatar);
+
   const hasAuthoritativeServerAvatar = Boolean(
     sv &&
       ((serverBase.length > 0 && serverBase !== 'fox') ||
+        serverIsExplicitFox ||
         serverHat.length > 0 ||
         serverAcc.length > 0 ||
         serverUnlocked.length > 0)
   );
-
-  const fallbackClean = typeof fallbackProfileAvatar === 'string' ? fallbackProfileAvatar.trim() : '';
-  const hasFallbackAvatar = fallbackClean.length > 0 && fallbackClean !== 'fox';
 
   if (!hasAuthoritativeServerAvatar && !hasFallbackAvatar) return null;
 
@@ -71,7 +83,7 @@ export function mergeServerAvatar(
   const localAcc = local.currentAvatar?.accessory || '';
 
   const nextChar =
-    serverBase.length > 0 && (serverBase !== 'fox' || !hasFallbackAvatar)
+    serverBase.length > 0 && (serverBase !== 'fox' || serverIsExplicitFox || !hasFallbackAvatar)
       ? normalizeAvatarEmoji(serverBase)
       : hasFallbackAvatar
         ? normalizeAvatarEmoji(fallbackClean)

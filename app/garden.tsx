@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from 'expo-router';
 import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
@@ -64,7 +65,7 @@ const getPlantName = (plant: GardenPlant, lang: string) => {
 };
 
 export default function VirtualGardenScreen() {
-  const { progress, updateProgress, addCoins, speak, language } = useApp();
+  const { progress, updateProgress, speak, language } = useApp();
   const activeLang = language || 'en';
 
   const plants = progress.gardenPlants || [];
@@ -79,8 +80,22 @@ export default function VirtualGardenScreen() {
     return () => {
       if (gardenTimerRef.current) clearTimeout(gardenTimerRef.current);
       audioService.stop();
+      soundEffects.stopAnimalSound();
     };
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        if (gardenTimerRef.current) {
+          clearTimeout(gardenTimerRef.current);
+          gardenTimerRef.current = null;
+        }
+        audioService.stop();
+        soundEffects.stopAnimalSound();
+      };
+    }, [])
+  );
 
   const getStageDisplay = (plant: GardenPlant) => {
     switch (plant.stage) {
@@ -172,12 +187,12 @@ export default function VirtualGardenScreen() {
               : `${plantName} સંપૂર્ણ ખીલી ગયું! તમને ૨૫ સિક્કા બોનસ મળ્યા!`,
             activeLang
           );
-          addCoins(25);
         }, 300);
       }
 
       await updateProgress({
         water: waterCount - 1,
+        ...(maturedPlant ? { coins: (progress.coins || 0) + 25 } : {}),
         gardenPlants: updatedPlants,
       });
     } finally {

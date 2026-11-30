@@ -292,7 +292,7 @@ export default function RewardsScreen() {
                       <View style={styles.medalPill}>
                         <Image source={REWARD_ART.medal} resizeMode="contain" style={{ width: 18, height: 18 }} />
                         <Text style={styles.medalPillLabel}>
-                          {language === 'gu' ? 'અનલોક' : language === 'hi' ? 'अनलॉक' : 'Unlocked'}
+                          {language === 'gu' ? 'મેળવ્યું' : language === 'hi' ? 'प्राप्त' : 'Unlocked'}
                         </Text>
                       </View>
                       <View style={styles.coinsBonusPill}>

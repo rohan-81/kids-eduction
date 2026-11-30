@@ -49,7 +49,7 @@ export default function OnboardingScreen() {
     ]).start();
 
     // Subtle playful jumping levitation
-    Animated.loop(
+    const floatLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(jumpFloatAnim, {
           toValue: -12,
@@ -62,10 +62,11 @@ export default function OnboardingScreen() {
           useNativeDriver: true,
         }),
       ])
-    ).start();
+    );
+    floatLoop.start();
 
     // Soft candy sparkle pulse
-    Animated.loop(
+    const pulseLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulseLollipopAnim, {
           toValue: 1.08,
@@ -78,7 +79,13 @@ export default function OnboardingScreen() {
           useNativeDriver: true,
         }),
       ])
-    ).start();
+    );
+    pulseLoop.start();
+
+    return () => {
+      floatLoop.stop();
+      pulseLoop.stop();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

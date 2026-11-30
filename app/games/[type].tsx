@@ -165,7 +165,10 @@ export default function GameRunnerScreen() {
   const gameType = (type || 'find-letter') as GameType;
 
   const { language, speak, recordScore, recordWrongAnswer, clearWrongAnswer, t, ageGroup, addCoins } = useApp();
-  const { width } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
+  const isCompactViewport = width < 360 || height < 720 || fontScale > 1.18;
+  const quizOptionWidth: `${number}%` =
+    width < 290 || (width < 370 && fontScale > 1.45) ? '100%' : '47.5%';
 
   // ---- Game-show HUD: lives, coin awards, correct-answer flash ----
   /** Little learners (2-4) get more hearts; nobody gets a harsh game over. */
@@ -222,6 +225,8 @@ export default function GameRunnerScreen() {
   const [isPuzzleSolved, setIsPuzzleSolved] = useState(false);
   const [showPuzzlePeek, setShowPuzzlePeek] = useState(false);
   const [puzzleMoveCount, setPuzzleMoveCount] = useState(0);
+  const [questionsReady, setQuestionsReady] = useState(false);
+  const awardedPuzzlesRef = useRef<Set<string>>(new Set());
   const promptTimerRef = useRef<TimerHandle | null>(null);
   const advanceTimerRef = useRef<TimerHandle | null>(null);
   const speechTimerRef = useRef<TimerHandle | null>(null);
@@ -312,10 +317,21 @@ export default function GameRunnerScreen() {
     const thisLoadId = ++loadIdRef.current;
     if (promptTimerRef.current) {
       clearTimeout(promptTimerRef.current);
+      promptTimerRef.current = null;
     }
     if (advanceTimerRef.current) {
       clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
     }
+    if (speechTimerRef.current) {
+      clearTimeout(speechTimerRef.current);
+      speechTimerRef.current = null;
+    }
+    if (memoryTimerRef.current) {
+      clearTimeout(memoryTimerRef.current);
+      memoryTimerRef.current = null;
+    }
+    setQuestionsReady(false);
     isAnsweredRef.current = false;
     setSelectedOptionId(null);
     setIsAnswered(false);
@@ -409,6 +425,7 @@ export default function GameRunnerScreen() {
         const finalRoundQuestions = shuffleOptionsBalanced(shuffledQuestions);
 
         setQuestions(finalRoundQuestions);
+        setQuestionsReady(true);
         setCurrentIndex(0);
         setSelectedOptionId(null);
         setIsAnswered(false);
@@ -433,6 +450,7 @@ export default function GameRunnerScreen() {
         const bundled = GAME_QUESTIONS[gameType]?.[language] || GAME_QUESTIONS[gameType]?.en || [];
         const fallbackQuestions = shuffleOptionsBalanced(shuffleArray(bundled).slice(0, 10));
         setQuestions(fallbackQuestions);
+        setQuestionsReady(true);
         setCurrentIndex(0);
         setSelectedOptionId(null);
         setIsAnswered(false);
@@ -497,7 +515,7 @@ export default function GameRunnerScreen() {
     setIsAnswered(true);
     setSelectedOptionId(option.id);
 
-    const isCorrect = option.id === currentQ.correctOptionId;
+    const isCorrect = String(option.id) === String(currentQ.correctOptionId);
     const rawLabel = option.label || '';
     const cleanWord = rawLabel
       .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+/gu, '')
@@ -638,7 +656,7 @@ export default function GameRunnerScreen() {
     soundEffects.playBubblePop();
     setSelectedOptionId(option.id);
 
-    if (option.id !== currentQ.correctOptionId) {
+    if (String(option.id) !== String(currentQ.correctOptionId)) {
       handleWrongAnswer();
       return;
     }
@@ -660,7 +678,7 @@ export default function GameRunnerScreen() {
 
     let hasAdvanced = false;
     const advanceSafely = () => {
-      if (hasAdvanced) return;
+      if (!isMountedRef.current || hasAdvanced) return;
       hasAdvanced = true;
       if (advanceTimerRef.current) {
         clearTimeout(advanceTimerRef.current);
@@ -669,13 +687,14 @@ export default function GameRunnerScreen() {
       handleNextQuestion();
     };
 
+    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
+    advanceTimerRef.current = setTimeout(advanceSafely, 7000);
+
     speak(praise, language, () => {
+      if (!isMountedRef.current || hasAdvanced) return;
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = setTimeout(advanceSafely, 500);
     });
-
-    if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
-    advanceTimerRef.current = setTimeout(advanceSafely, 7000);
   };
 
   const handleNextQuestion = () => {
@@ -740,8 +759,13 @@ export default function GameRunnerScreen() {
         soundEffects.playTadaaa();
         setIsPuzzleSolved(true);
         const earnedStars = puzzlePieceMode === 4 ? 3 : puzzlePieceMode === 6 ? 5 : 8;
-        setScore((s) => s + earnedStars);
-        celebrateCorrect();
+        const puzzleRewardKey = `${puzzleIndex}:${puzzlePieceMode}`;
+        if (!awardedPuzzlesRef.current.has(puzzleRewardKey)) {
+          awardedPuzzlesRef.current.add(puzzleRewardKey);
+          setScore((s) => s + earnedStars);
+          celebrateCorrect();
+          recordScore('picture-puzzle', earnedStars, 10);
+        }
         const praise =
           language === 'gu'
             ? 'શાબાશ! તમે પઝલ પૂર્ણ કરી લીધી!'
@@ -749,7 +773,6 @@ export default function GameRunnerScreen() {
               ? 'शाबाश! आपने पहेली पूरी कर ली!'
               : 'Super! You completed the puzzle!';
         speak(praise, language);
-        recordScore('picture-puzzle', earnedStars, 10);
       }
     }
   };
@@ -792,9 +815,9 @@ export default function GameRunnerScreen() {
       return;
     }
 
+    const thisLoadId = loadIdRef.current;
     soundEffects.playBubblePop();
-    const updated = [...memoryCards];
-    updated[index].isFlipped = true;
+    const updated = memoryCards.map((c, idx) => (idx === index ? { ...c, isFlipped: true } : { ...c }));
     const newFlipped = [...flippedIndices, index];
     setMemoryCards(updated);
     setFlippedIndices(newFlipped);
@@ -805,16 +828,18 @@ export default function GameRunnerScreen() {
         // Matched - play cheerful chime without talking/speaking
         if (memoryTimerRef.current) clearTimeout(memoryTimerRef.current);
         memoryTimerRef.current = setTimeout(() => {
-          updated[first].isMatched = true;
-          updated[second].isMatched = true;
-          setMemoryCards([...updated]);
+          if (!isMountedRef.current || thisLoadId !== loadIdRef.current) return;
+          const matchedList = updated.map((c, idx) =>
+            idx === first || idx === second ? { ...c, isMatched: true } : { ...c }
+          );
+          setMemoryCards(matchedList);
           setFlippedIndices([]);
           setScore((s) => s + 1);
           soundEffects.playCorrectSound();
 
           // Check if all matched
-          if (updated.every((c) => c.isMatched)) {
-            const pairTotal = Math.floor(updated.length / 2);
+          if (matchedList.every((c) => c.isMatched)) {
+            const pairTotal = Math.floor(matchedList.length / 2);
             soundEffects.playTadaaa();
             setIsGameOver(true);
             recordScore('memory-match', pairTotal, pairTotal);
@@ -824,9 +849,11 @@ export default function GameRunnerScreen() {
         // Not matched - flip back
         if (memoryTimerRef.current) clearTimeout(memoryTimerRef.current);
         memoryTimerRef.current = setTimeout(() => {
-          updated[first].isFlipped = false;
-          updated[second].isFlipped = false;
-          setMemoryCards([...updated]);
+          if (!isMountedRef.current || thisLoadId !== loadIdRef.current) return;
+          const resetList = updated.map((c, idx) =>
+            idx === first || idx === second ? { ...c, isFlipped: false } : { ...c }
+          );
+          setMemoryCards(resetList);
           setFlippedIndices([]);
         }, 900);
       }
@@ -904,11 +931,29 @@ export default function GameRunnerScreen() {
   };
 
   if (!currentQ && gameType !== 'memory-match' && gameType !== 'picture-puzzle') {
+    if (!questionsReady) {
+      return (
+        <SafeAreaView style={styles.safeArea}>
+          <AppGlobalBackground id="gamePlayerBgGrad" />
+          <Header title={getGameTitle()} showBack={true} backHref="/games" onBack={handleBack} />
+          <GameQuestionSkeleton isBalloonPop={isBalloonPop} />
+        </SafeAreaView>
+      );
+    }
     return (
       <SafeAreaView style={styles.safeArea}>
         <AppGlobalBackground id="gamePlayerBgGrad" />
         <Header title={getGameTitle()} showBack={true} backHref="/games" onBack={handleBack} />
-        <GameQuestionSkeleton isBalloonPop={isBalloonPop} />
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
+          <Text style={{ fontSize: 20, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}>
+            {language === 'gu'
+              ? 'આ રમત માટે પ્રશ્નો મળ્યા નથી.'
+              : language === 'hi'
+                ? 'इस खेल के लिए प्रश्न उपलब्ध नहीं हैं।'
+                : 'No questions available for this game yet.'}
+          </Text>
+          <ClayButton tone="sky" size="md" title={language === 'gu' ? 'પાછા જાઓ' : language === 'hi' ? 'वापस जाएं' : 'Go Back'} onPress={handleBack} />
+        </View>
       </SafeAreaView>
     );
   }
@@ -926,11 +971,11 @@ export default function GameRunnerScreen() {
       />
 
       <ScrollView
-        scrollEnabled={!isQuizMode}
-        style={isQuizMode ? webStyle({ overflowY: 'hidden' }) : undefined}
+        scrollEnabled={true}
         contentContainerStyle={[
           styles.container,
           (isQuizMode || gameType === 'picture-puzzle') && styles.quizContainer,
+          isCompactViewport && isQuizMode && styles.quizContainerCompact,
           isBalloonPop && styles.balloonContainer,
         ]}
         showsVerticalScrollIndicator={false}
@@ -1247,7 +1292,7 @@ export default function GameRunnerScreen() {
             <View style={styles.findObjectGrid}>
               {currentQ.options.map((option, idx) => {
                 const isSelected = selectedOptionId === option.id;
-                const isCorrect = option.id === currentQ.correctOptionId;
+                const isCorrect = String(option.id) === String(currentQ.correctOptionId);
 
                 const cardColors = [colors.mint, colors.skyBlue, colors.peach, colors.yellow];
                 let cardBg = option.color || cardColors[idx % cardColors.length];
@@ -1350,9 +1395,83 @@ export default function GameRunnerScreen() {
                 </View>
               ) : (
                 <>
-                  <Text style={[styles.promptText, isQuizMode && styles.quizPromptText]}>
-                    {getLocalizedPrompt(currentQ)}
-                  </Text>
+                  {(() => {
+                    const rawPrompt = getLocalizedPrompt(currentQ);
+                    const colonIdx = rawPrompt.indexOf(':');
+                    const isSplitBlank =
+                      rawPrompt.includes('_') &&
+                      colonIdx > 0 &&
+                      (gameType === 'missing-letter' || colonIdx < rawPrompt.length - 1);
+                    const promptHeading = isSplitBlank ? rawPrompt.slice(0, colonIdx).trim() : rawPrompt;
+                    const blankExpr = isSplitBlank ? rawPrompt.slice(colonIdx + 1).trim() : '';
+                    const blankTokens = blankExpr
+                      ? blankExpr
+                          .split(/\s+/)
+                          .filter(Boolean)
+                          .flatMap((tok) => tok.split(/(_+)/).filter(Boolean))
+                      : [];
+                    const chosenOpt = currentQ.options.find((o) => String(o.id) === String(selectedOptionId));
+                    const isBlankCorrect = isAnswered && String(selectedOptionId) === String(currentQ.correctOptionId);
+                    const isBlankWrong = isAnswered && String(selectedOptionId) !== String(currentQ.correctOptionId);
+
+                    return (
+                      <>
+                        <Text
+                          style={[
+                            styles.promptText,
+                            isQuizMode && styles.quizPromptText,
+                            isCompactViewport && styles.quizPromptTextCompact,
+                          ]}
+                          maxFontSizeMultiplier={1.45}
+                        >
+                          {promptHeading}
+                        </Text>
+                        {blankTokens.length > 0 && (
+                          <View style={[styles.fillBlankWrap, isCompactViewport && styles.fillBlankWrapCompact]}>
+                            {blankTokens.map((tok, tokIdx) => {
+                              if (!tok.includes('_')) {
+                                return (
+                                  <Text
+                                    key={`tok-${tokIdx}`}
+                                    style={[
+                                      styles.fillBlankChar,
+                                      isCompactViewport && styles.fillBlankCharCompact,
+                                    ]}
+                                    maxFontSizeMultiplier={1.35}
+                                  >
+                                    {tok}
+                                  </Text>
+                                );
+                              }
+                              return (
+                                <View
+                                  key={`tok-${tokIdx}`}
+                                  style={[
+                                    styles.fillBlankSlot,
+                                    isCompactViewport && styles.fillBlankSlotCompact,
+                                    isBlankCorrect && styles.fillBlankSlotCorrect,
+                                    isBlankWrong && styles.fillBlankSlotWrong,
+                                  ]}
+                                >
+                                  <Text
+                                    style={[
+                                      styles.fillBlankSlotText,
+                                      isCompactViewport && styles.fillBlankCharCompact,
+                                      isBlankCorrect && styles.sequenceSlotTextCorrect,
+                                      isBlankWrong && styles.sequenceSlotTextWrong,
+                                    ]}
+                                    maxFontSizeMultiplier={1.35}
+                                  >
+                                    {isAnswered && chosenOpt ? chosenOpt.label : ''}
+                                  </Text>
+                                </View>
+                              );
+                            })}
+                          </View>
+                        )}
+                      </>
+                    );
+                  })()}
 
                   {/* Display Real Image, Visual, or Repeated Counting Items */}
                   {currentQ.displayImageSource || currentQ.displayImage ? (
@@ -1452,7 +1571,7 @@ export default function GameRunnerScreen() {
             >
               {currentQ.options.map((option, optIdx) => {
                 const isSelected = selectedOptionId === option.id;
-                const isCorrect = option.id === currentQ.correctOptionId;
+                const isCorrect = String(option.id) === String(currentQ.correctOptionId);
 
                 const fallbackBalloonColors = [
                   '#EF4444', // Red
@@ -1615,7 +1734,9 @@ export default function GameRunnerScreen() {
                     style={[
                       styles.optionCard,
                       isQuizMode && styles.quizOptionCard,
+                      isCompactViewport && isQuizMode && styles.quizOptionCardCompact,
                       {
+                        width: isQuizMode ? quizOptionWidth : width < 290 ? '100%' : '47%',
                         backgroundColor: cardBg,
                         borderColor: cardBorder,
                         borderBottomColor: cardBottomBorder,
@@ -1637,7 +1758,14 @@ export default function GameRunnerScreen() {
                       ) : (
                         <EmojiArt emoji={splitEmojiLabel(option.label || '').emoji} size={isQuizMode ? 30 : 36} />
                       )}
-                      <Text style={[styles.optionLabel, isQuizMode && styles.quizOptionLabel]}>
+                      <Text
+                        style={[
+                          styles.optionLabel,
+                          isQuizMode && styles.quizOptionLabel,
+                          isCompactViewport && styles.quizOptionLabelCompact,
+                        ]}
+                        maxFontSizeMultiplier={1.4}
+                      >
                         {option.visual || splitEmojiLabel(option.label || '').emoji ? splitEmojiLabel(option.label || '').label : option.label}
                       </Text>
                     </View>
@@ -1809,6 +1937,7 @@ const styles = StyleSheet.create({
   hudTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 8,
   },
   hudMode: {
@@ -2002,7 +2131,12 @@ const styles = StyleSheet.create({
   quizContainer: {
     paddingHorizontal: 14,
     paddingTop: 10,
-    paddingBottom: 12,
+    paddingBottom: 24,
+  },
+  quizContainerCompact: {
+    paddingHorizontal: 10,
+    paddingTop: 6,
+    paddingBottom: 20,
   },
   quizPromptCard: {
     paddingVertical: 12,
@@ -2013,6 +2147,75 @@ const styles = StyleSheet.create({
     fontSize: 18,
     lineHeight: 24,
     marginBottom: 6,
+  },
+  quizPromptTextCompact: {
+    fontSize: 16,
+    lineHeight: 22,
+    marginBottom: 4,
+  },
+  fillBlankWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.5,
+    borderColor: '#E2E8F0',
+    borderRadius: 18,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    marginTop: 2,
+    marginBottom: 8,
+    maxWidth: '100%',
+  },
+  fillBlankWrapCompact: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginBottom: 6,
+    gap: 4,
+  },
+  fillBlankChar: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#0F172A',
+    lineHeight: 36,
+  },
+  fillBlankCharCompact: {
+    fontSize: 23,
+    lineHeight: 30,
+  },
+  fillBlankSlot: {
+    minWidth: 42,
+    height: 40,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    backgroundColor: '#FAF5FF',
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: '#9333EA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fillBlankSlotCompact: {
+    minWidth: 34,
+    height: 34,
+    paddingHorizontal: 6,
+  },
+  fillBlankSlotCorrect: {
+    backgroundColor: '#DCFCE7',
+    borderColor: '#16A34A',
+    borderStyle: 'solid',
+  },
+  fillBlankSlotWrong: {
+    backgroundColor: '#FEE2E2',
+    borderColor: '#DC2626',
+    borderStyle: 'solid',
+  },
+  fillBlankSlotText: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#7E22CE',
   },
   quizImageBox: {
     width: 96,
@@ -2041,8 +2244,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderBottomWidth: 5,
   },
+  quizOptionCardCompact: {
+    minHeight: 52,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
+  },
   quizOptionLabel: {
     fontSize: 19,
+  },
+  quizOptionLabelCompact: {
+    fontSize: 17,
   },
   quizFeedbackBanner: {
     marginTop: 10,

@@ -198,6 +198,7 @@ class RhymeAudioService {
     if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.Audio !== 'undefined') {
       for (const url of candidateUrls) {
         if (this.playRequestId !== requestId) return 'superseded';
+        let unsupportedMedia = false;
         try {
           const audio = new window.Audio(url);
           this.currentWebAudio = audio;
@@ -230,7 +231,11 @@ class RhymeAudioService {
           };
 
           audio.onerror = () => {
-            // Handled by loop or fallback
+            const code = audio.error?.code;
+            // MEDIA_ERR_DECODE (3) or MEDIA_ERR_SRC_NOT_SUPPORTED (4) indicates unsupported/missing media, not network failure.
+            if (code === 3 || code === 4) {
+              unsupportedMedia = true;
+            }
           };
 
           await audio.play();
@@ -244,7 +249,9 @@ class RhymeAudioService {
           return 'started';
         } catch {
           if (this.playRequestId !== requestId) return 'superseded';
-          sawNetworkError = true;
+          if (!unsupportedMedia) {
+            sawNetworkError = true;
+          }
           if (this.currentWebAudio) {
             try { this.currentWebAudio.pause(); } catch {}
             this.currentWebAudio = null;
@@ -347,6 +354,13 @@ class RhymeAudioService {
           if (typeof player.addListener === 'function') {
             this.currentNativeSubscription = player.addListener('playbackStatusUpdate', (status: AudioStatus) => {
               if (this.currentNativePlayer !== player) return;
+              const statusError = (status as AudioStatus & { error?: string } | undefined)?.error;
+              if (statusError) {
+                this.isPlayingState = false;
+                this.isPausedState = false;
+                this.stop();
+                return;
+              }
               if (status?.duration) {
                 // expo-audio reports duration in seconds
                 this.durationState = status.duration;

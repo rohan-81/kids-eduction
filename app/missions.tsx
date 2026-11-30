@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -14,7 +14,7 @@ import { spacing, radii, shadows } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
-import { getTodayDateKey } from '../src/services/storageService';
+import { getTodayDateKey, storageService } from '../src/services/storageService';
 import { KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
 import { kidTones, kidPalette } from '../src/theme/kidTheme';
@@ -54,7 +54,7 @@ export default function MissionsScreen() {
   const { progress, updateProgress, speak, language } = useApp();
   const activeLang = language || 'en';
 
-  const [missions] = useState<MissionItem[]>([
+  const missions = useMemo<MissionItem[]>(() => [
     {
       id: 'm-1',
       icon: '✖️',
@@ -99,19 +99,20 @@ export default function MissionsScreen() {
       rewardCoins: 10,
       route: activeLang === 'hi' ? '/lessons?categoryId=hi-varnamala' : activeLang === 'en' ? '/lessons?categoryId=en-alphabet' : '/lessons?categoryId=gu-varnamala',
     },
-  ]);
+  ], [progress.completedLessons, progress.gameStats, progress.gardenPlants, activeLang]);
 
   // Persisted per day (was local state, so leaving and re-entering the screen let the
   // chest be opened again for another +50 coins).
   const today = getTodayDateKey();
   const chestOpened = progress.lastMissionChestDate === today;
   const [chestModal, setChestModal] = useState(false);
+  const chestBusyRef = useRef(false);
 
   const completedCount = missions.filter((m) => m.current >= m.target).length;
   const canOpenChest = completedCount >= 2;
 
   const handleOpenChest = async () => {
-    if (chestOpened) return;
+    if (chestOpened || chestBusyRef.current) return;
     if (!canOpenChest) {
       speak(
         activeLang === 'en'
@@ -124,23 +125,45 @@ export default function MissionsScreen() {
       return;
     }
 
-    soundEffects.playTadaaa();
-    setChestModal(true);
-    // Award everything the popup shows (previously only the coins were actually granted).
-    await updateProgress({
-      coins: (progress.coins || 0) + CHEST_REWARD.coins,
-      water: (progress.water || 0) + CHEST_REWARD.water,
-      stars: (progress.stars || 0) + CHEST_REWARD.stars,
-      lastMissionChestDate: today,
-    });
-    speak(
-      activeLang === 'en'
-        ? 'Woohoo! Secret treasure chest opened! You earned 50 coins!'
-        : activeLang === 'hi'
-        ? 'वाह! जादुई संदूक खुल गया! आपको ५० सिक्के मिले!'
-        : 'અરે વાહ! સરપ્રાઈઝ તિજોરી ખુલી ગઈ! તમને ૫૦ સિક્કા મળ્યા!',
-      activeLang
-    );
+    chestBusyRef.current = true;
+    try {
+      const granted = await storageService.mutateProgress<boolean>((p) => {
+        if (p.lastMissionChestDate === today) {
+          return { patch: null, result: false };
+        }
+        return {
+          patch: {
+            coins: (p.coins || 0) + CHEST_REWARD.coins,
+            water: (p.water || 0) + CHEST_REWARD.water,
+            stars: (p.stars || 0) + CHEST_REWARD.stars,
+            lastMissionChestDate: today,
+          },
+          result: true,
+        };
+      });
+      if (!granted) return;
+
+      soundEffects.playTadaaa();
+      setChestModal(true);
+      // Re-sync context progress from updated storage snapshot.
+      const latest = await storageService.getProgress();
+      await updateProgress({
+        coins: latest.coins,
+        water: latest.water,
+        stars: latest.stars,
+        lastMissionChestDate: today,
+      });
+      speak(
+        activeLang === 'en'
+          ? 'Woohoo! Secret treasure chest opened! You earned 50 coins!'
+          : activeLang === 'hi'
+          ? 'वाह! जादुई संदूक खुल गया! आपको ५० सिक्के मिले!'
+          : 'અરે વાહ! સરપ્રાઈઝ તિજોરી ખુલી ગઈ! તમને ૫૦ સિક્કા મળ્યા!',
+        activeLang
+      );
+    } finally {
+      chestBusyRef.current = false;
+    }
   };
 
   const getMissionTitle = (m: MissionItem) => {
