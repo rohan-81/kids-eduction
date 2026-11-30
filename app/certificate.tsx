@@ -639,7 +639,7 @@ const styles = StyleSheet.create({
   resetNameText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#8B5CF6',
+    color: '#6D28D9',
   },
   chipsScroll: {
     flexDirection: 'row',
@@ -663,7 +663,7 @@ const styles = StyleSheet.create({
   },
   catChipText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#475569',
   },
   catChipTextActive: {

@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
   },
   livePillMirrorText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#0F172A',
   },
   pointerWrap: {
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
   },
   langChipText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#334155',
   },
   langChipTextActive: {
@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   },
   doneBtnText: {
     fontSize: 14.5,
-    fontWeight: '800',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 });

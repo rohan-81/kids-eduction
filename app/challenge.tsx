@@ -384,7 +384,7 @@ export default function ChallengeCertificateScreen() {
                   {language === 'gu' ? q.promptGu : language === 'hi' ? q.promptHi : q.promptEn}
                 </Text>
 
-                <TouchableOpacity
+                <TouchableOpacity hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
                   style={[styles.speakerBtn, shadows.card]}
                   onPress={() => {
                     soundEffects.playBubblePop();

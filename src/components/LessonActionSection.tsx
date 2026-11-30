@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
   traceBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#0284C7',
+    color: '#0369A1',
     textAlign: 'center',
   },
   navRow: {

@@ -1350,7 +1350,7 @@ const styles = StyleSheet.create({
   },
   readPillText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 
   // ---------- Reader ----------
@@ -1880,7 +1880,7 @@ const styles = StyleSheet.create({
   savedClearBtnText: {
     fontSize: 11.5,
     fontWeight: '600',
-    color: '#64748B',
+    color: '#475569',
   },
   savedScrollRow: {
     flexDirection: 'row',
@@ -2048,7 +2048,7 @@ const styles = StyleSheet.create({
   },
   savedReadPillText: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   feedbackRow: {
     flexDirection: 'row',
@@ -2089,7 +2089,7 @@ const styles = StyleSheet.create({
   },
   magicChipLabel: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#1E293B',
     textAlign: 'center',
     lineHeight: 17,

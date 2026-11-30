@@ -611,7 +611,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                       returnKeyType="done"
                     />
                     {customHeroName.length > 0 ? (
-                      <Pressable
+                      <Pressable hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                         onPress={handleClearCustom}
                         style={styles.clearBtn}
                         accessibilityRole="button"

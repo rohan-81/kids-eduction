@@ -130,7 +130,7 @@ export default function ProfileScreen() {
                 </View>
               );
             })()}
-            <TouchableOpacity
+            <TouchableOpacity hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               style={styles.avatarEditBadge}
               onPress={() => {
                 soundEffects.playBubblePop();

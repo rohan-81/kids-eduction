@@ -2005,7 +2005,7 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#64748B',
   },
   filterChipTextActive: {
@@ -2065,7 +2065,7 @@ const styles = StyleSheet.create({
   },
   gkDetailPillText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   cardImageContainer: {
     width: 72,

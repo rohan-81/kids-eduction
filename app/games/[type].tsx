@@ -1954,7 +1954,7 @@ const styles = StyleSheet.create({
   },
   victoryActions: {
     width: '100%',
-    gap: 10,
+    gap: 12,
     marginTop: 4,
   },
   victoryBtn: {
@@ -2637,7 +2637,7 @@ const styles = StyleSheet.create({
   },
   puzzleModePillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '600',
     color: colors.textSecondary,
   },
   puzzleModePillTextActive: {

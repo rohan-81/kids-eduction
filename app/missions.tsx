@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#27AE60',
   },
   openChestBtnText: {
-    color: '#FFFFFF',
+    color: '#451A03',
     fontSize: 16,
     fontWeight: '600',
   },

@@ -1219,7 +1219,7 @@ export default function AdventureMapScreen() {
                 {/* Prompt Card with Audio Replay */}
                 <View style={styles.modalPromptCard}>
                   <Text style={styles.modalPromptText}>{getPromptText(selectedLevel)}</Text>
-                  <TouchableOpacity
+                  <TouchableOpacity hitSlop={{ top: 7, bottom: 7, left: 7, right: 7 }}
                     style={styles.speakerBtn}
                     disabled={quizSuccess !== null}
                     onPress={() => speak(getPromptText(selectedLevel), language)}
@@ -1502,7 +1502,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   heroPlayNextBtn: {
-    backgroundColor: '#22C55E',
+    backgroundColor: '#15803D',
     borderWidth: 2,
     borderColor: '#16A34A',
     borderBottomWidth: 4,
@@ -1518,7 +1518,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   heroCertBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#2563EB',
     borderWidth: 2,
     borderColor: '#2563EB',
     borderBottomWidth: 4,
@@ -2257,7 +2257,7 @@ const styles = StyleSheet.create({
     color: '#DC2626',
   },
   nextLevelBtn: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#047857',
     paddingVertical: 10,
     paddingHorizontal: 24,
     borderRadius: radii.full,
@@ -2360,7 +2360,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   upgradeConfirmBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#2563EB',
     borderWidth: 2,
     borderColor: '#60A5FA',
     borderBottomWidth: 5,

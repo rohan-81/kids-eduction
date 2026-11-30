@@ -145,7 +145,7 @@ export const Header: React.FC<HeaderProps> = ({
           </TouchableOpacity>
         ) : null}
 
-        <TouchableOpacity
+        <TouchableOpacity hitSlop={{ top: 7, bottom: 7, left: 7, right: 7 }}
           onPress={handleToggleSound}
           style={[
             styles.circleBtn,

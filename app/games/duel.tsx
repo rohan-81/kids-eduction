@@ -745,7 +745,7 @@ const styles = StyleSheet.create({
   modeToggleText: {
     color: '#475569',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   modeToggleActiveText: {
     color: '#4F46E5',
@@ -1035,7 +1035,7 @@ const styles = StyleSheet.create({
   },
   rematchBtn: {
     flex: 1,
-    backgroundColor: '#22C55E',
+    backgroundColor: '#15803D',
     paddingVertical: 14,
     borderRadius: 20,
     alignItems: 'center',
@@ -1049,7 +1049,7 @@ const styles = StyleSheet.create({
   },
   homeBtn: {
     flex: 1,
-    backgroundColor: '#6366F1',
+    backgroundColor: '#4F46E5',
     paddingVertical: 14,
     borderRadius: 20,
     alignItems: 'center',

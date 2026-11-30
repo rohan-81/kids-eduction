@@ -692,7 +692,7 @@ const styles = StyleSheet.create({
   },
   langPillText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#6D28D9',
   },
   headerSection: {

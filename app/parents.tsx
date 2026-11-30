@@ -2269,7 +2269,7 @@ const styles = StyleSheet.create({
   },
   hdPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 0.2,
   },
   hdPillTextInactive: {
@@ -3113,7 +3113,7 @@ const styles = StyleSheet.create({
   },
   worksheetsBannerArrowText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#065F46',
   },
 

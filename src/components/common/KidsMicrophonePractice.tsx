@@ -840,7 +840,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   cancelListeningBtnText: {
-    color: '#64748B',
+    color: '#475569',
     fontSize: 12,
     fontWeight: '600',
   },

@@ -779,7 +779,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   printBtn: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#7C3AED',
     paddingHorizontal: spacing.lg,
     paddingVertical: 12,
     borderRadius: radii.full,
@@ -809,7 +809,7 @@ const styles = StyleSheet.create({
   },
   sheetTabText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#64748B',
   },
   sheetTabTextActive: {

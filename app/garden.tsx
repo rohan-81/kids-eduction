@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
     marginVertical: spacing.xs,
   },
   waterBtn: {
-    backgroundColor: '#3498DB',
+    backgroundColor: '#1F6FA8',
     paddingVertical: spacing.xs + 2,
     paddingHorizontal: spacing.sm,
     borderRadius: radii.full,
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   },
   seedChoiceName: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: colors.textPrimary,
     marginTop: 2,
   },
@@ -633,7 +633,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   harvestCloseBtn: {
-    backgroundColor: '#27AE60',
+    backgroundColor: '#1E8449',
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl,
     borderRadius: radii.full,

@@ -1175,7 +1175,7 @@ const styles = StyleSheet.create({
   subjPillText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748B',
+    color: '#475569',
   },
   subjPillTextActive: {
     color: '#FFFFFF',

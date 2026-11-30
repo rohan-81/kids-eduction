@@ -16,6 +16,7 @@ import { ClayBadgeToken } from '../SubjectBadgeIcons';
 import * as Art from '../art3d/Art3D';
 import { webStyle } from '../../utils/webStyle';
 import { HorizontalScrollRow } from '../common/HorizontalScrollRow';
+import { Glyph } from '../fun';
 import type { ArtProps } from '../art3d/Art3D';
 
 interface FeaturedGamesSectionProps {
@@ -241,15 +242,18 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
 
         <TouchableOpacity
           style={styles.seeAllBtn}
+          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
           onPress={() => {
             soundEffects.playBubblePop();
             router.push('/games');
           }}
           activeOpacity={0.8}
+          accessibilityRole="button"
         >
-          <Text style={styles.seeAllText}>
-            {language === 'gu' ? 'બધી રમતો →' : language === 'hi' ? 'सभी खेल →' : 'All Games →'}
+          <Text style={styles.seeAllText} numberOfLines={1}>
+            {language === 'gu' ? 'બધી રમતો' : language === 'hi' ? 'सभी खेल' : 'All Games'}
           </Text>
+          <Glyph name="next" size={14} color="#4338CA" strokeWidth={3} />
         </TouchableOpacity>
       </View>
 
@@ -367,14 +371,19 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   seeAllBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    minHeight: 36,
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 16,
+    borderRadius: 18,
     backgroundColor: '#EEF2FF',
   },
   seeAllText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 12,
+    lineHeight: 18,
+    fontWeight: '600',
     color: '#4338CA',
   },
   gamesScroll: {

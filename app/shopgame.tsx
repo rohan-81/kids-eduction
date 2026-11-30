@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   clearCoinsText: {
     fontSize: 12,
     color: '#E74C3C',
-    fontWeight: '700',
+    fontWeight: '600',
   },
   payButton: {
     backgroundColor: '#10B981',

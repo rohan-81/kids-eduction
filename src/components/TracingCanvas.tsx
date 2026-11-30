@@ -1003,7 +1003,7 @@ const styles = StyleSheet.create({
   clearText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#DC2626',
+    color: '#B91C1C',
   },
   doneButton: {
     backgroundColor: '#EEF2FF',

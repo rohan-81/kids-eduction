@@ -24,6 +24,9 @@ import * as Art from '../src/components/art3d/Art3D';
 import { Glyph, EraserIcon, UndoIcon, TrashIcon, PencilIcon, TargetIcon } from '../src/components/fun';
 import { webDomNode, type WebClientPoint } from '../src/utils/webStyle';
 
+/** Toolbar pills are 44px tall; the slop brings each touch area to 56px. */
+const TOOL_HIT_SLOP = { top: 6, bottom: 6, left: 2, right: 2 };
+
 /** Crisp 3D vector art for each tracing shape pill (the `emoji` field is kept as data only). */
 const SHAPE_ART: Record<string, React.FC<{ size?: number }>> = {
   star: Art.StarArt,
@@ -2097,6 +2100,7 @@ export default function CreativeDrawingScreen() {
             <View style={styles.actionToolsRow}>
               {/* Eraser */}
               <TouchableOpacity
+                hitSlop={TOOL_HIT_SLOP}
                 style={[styles.toolBtn, isEraser && styles.toolBtnActive]}
                 onPress={() => {
                   soundEffects.playBubblePop();
@@ -2111,6 +2115,7 @@ export default function CreativeDrawingScreen() {
 
               {/* Undo */}
               <TouchableOpacity
+                hitSlop={TOOL_HIT_SLOP}
                 style={styles.toolBtn}
                 onPress={handleUndo}
                 disabled={strokes.length === 0}
@@ -2124,7 +2129,7 @@ export default function CreativeDrawingScreen() {
               </TouchableOpacity>
 
               {/* Clear */}
-              <TouchableOpacity style={styles.toolBtn} onPress={handleClear}>
+              <TouchableOpacity hitSlop={TOOL_HIT_SLOP} style={styles.toolBtn} onPress={handleClear}>
                 <TrashIcon size={14} color="#1E293B" />
                 <Text style={styles.toolBtnText}>
                   {activeLang === 'gu' ? 'સાફ' : activeLang === 'hi' ? 'साफ' : 'Clear'}
@@ -2132,7 +2137,7 @@ export default function CreativeDrawingScreen() {
               </TouchableOpacity>
 
               {/* Done / Rate */}
-              <TouchableOpacity style={[styles.toolBtn, styles.doneBtn]} onPress={handleEvaluateAndRate}>
+              <TouchableOpacity hitSlop={TOOL_HIT_SLOP} style={[styles.toolBtn, styles.doneBtn]} onPress={handleEvaluateAndRate}>
                 <Glyph name="sparkle" size={13} color="#FFFFFF" strokeWidth={2} />
                 <Text style={styles.doneBtnText}>
                   {activeLang === 'gu' ? 'પૂરું!' : activeLang === 'hi' ? 'पूर्ण!' : 'Done!'}
@@ -2475,15 +2480,21 @@ const styles = StyleSheet.create({
   actionToolsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   toolBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    // The four tools share the row so "Done" never pokes past the card on 360px phones.
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
     gap: 4,
-    paddingHorizontal: 9,
+    minHeight: 44,
+    paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: 14,
     backgroundColor: '#F1F5F9',
     borderWidth: 1.2,
     borderColor: '#CBD5E1',
@@ -2493,16 +2504,16 @@ const styles = StyleSheet.create({
     borderColor: '#F59E0B',
   },
   toolBtnText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontWeight: '600',
     color: '#1E293B',
   },
   doneBtn: {
-    backgroundColor: '#10B981',
-    borderColor: '#059669',
+    backgroundColor: '#047857',
+    borderColor: '#065F46',
   },
   doneBtnText: {
-    fontSize: 11.5,
+    fontSize: 13,
     fontWeight: '600',
     color: '#FFFFFF',
   },

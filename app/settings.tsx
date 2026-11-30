@@ -657,7 +657,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   logoutBtnText: {
-    color: '#DC2626',
+    color: '#B91C1C',
     fontSize: 14,
     fontWeight: '600',
   },
@@ -765,7 +765,7 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   resetBtnText: {
-    color: '#DC2626',
+    color: '#B91C1C',
     fontSize: 13.5,
     fontWeight: '600',
   },

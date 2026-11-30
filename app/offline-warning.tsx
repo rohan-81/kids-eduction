@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
   langPillText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#0284C7',
+    color: '#0369A1',
   },
   card: {
     width: '100%',

@@ -1393,7 +1393,7 @@ export default function TapToFillColoringScreen() {
       {/* 1. Header Bar */}
       <View style={styles.headerBar}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity
+          <TouchableOpacity hitSlop={{ top: 7, bottom: 7, left: 7, right: 7 }}
             style={styles.homeCircleBtn}
             onPress={handleBack}
             activeOpacity={0.85}
@@ -1758,7 +1758,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   clearHeaderBtn: {
-    backgroundColor: '#EF4444',
+    backgroundColor: '#DC2626',
     paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: 20,
@@ -2109,7 +2109,7 @@ const styles = StyleSheet.create({
   },
   modalHomeText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 });

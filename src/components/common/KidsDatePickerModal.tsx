@@ -161,7 +161,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
                   : 'Pick your child’s birthday'}
               </Text>
             </View>
-            <TouchableOpacity onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
+            <TouchableOpacity hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }} onPress={onClose} style={styles.closeBtn} activeOpacity={0.7}>
               <Glyph name="close" size={14} color="#64748B" strokeWidth={3} />
             </TouchableOpacity>
           </View>
@@ -359,9 +359,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   closeBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#F1F5F9',
     alignItems: 'center',
     justifyContent: 'center',
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
   },
   quickAgeChipText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#475569',
   },
   quickAgeChipTextActive: {
@@ -495,13 +495,13 @@ const styles = StyleSheet.create({
   cancelBtnText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#64748B',
+    color: '#475569',
   },
   confirmBtn: {
     flex: 1.5,
     paddingVertical: 13,
     borderRadius: 16,
-    backgroundColor: '#10B981',
+    backgroundColor: '#047857',
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomWidth: 3,

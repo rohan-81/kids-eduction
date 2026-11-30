@@ -364,7 +364,7 @@ export default function AvatarScreen() {
               {THEME_COLORS.map((c) => {
                 const isSelected = favColor === c.color;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity hitSlop={{ top: 11, bottom: 11, left: 5, right: 5 }}
                     key={c.id}
                     style={[
                       styles.colorDot,
@@ -917,7 +917,7 @@ const styles = StyleSheet.create({
   },
   dobPillTitle: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#166534',
   },
   dobPillHighlight: {
@@ -948,12 +948,12 @@ const styles = StyleSheet.create({
   },
   colorDotsContainer: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
   },
   colorDot: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -1355,7 +1355,7 @@ const styles = StyleSheet.create({
     color: '#166534',
   },
   equipBtn: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#0369A1',
     paddingVertical: 6,
     width: '100%',
     alignItems: 'center',
