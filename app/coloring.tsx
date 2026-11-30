@@ -1415,7 +1415,7 @@ export default function TapToFillColoringScreen() {
       {/* 1. Header Bar */}
       <View style={styles.headerBar}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity
+          <TouchableOpacity hitSlop={{ top: 7, bottom: 7, left: 7, right: 7 }}
             style={styles.homeCircleBtn}
             onPress={handleBack}
             activeOpacity={0.85}
@@ -1780,7 +1780,7 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   clearHeaderBtn: {
-    backgroundColor: '#EF4444',
+    backgroundColor: '#DC2626',
     paddingHorizontal: 13,
     paddingVertical: 7,
     borderRadius: 20,
@@ -1789,7 +1789,7 @@ const styles = StyleSheet.create({
   },
   clearHeaderBtnText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -1835,7 +1835,7 @@ const styles = StyleSheet.create({
   },
   templatePillText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   templatePillTextActive: {
@@ -1973,7 +1973,7 @@ const styles = StyleSheet.create({
   },
   actionSquareText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   actionSquareTextActive: {
@@ -2038,7 +2038,7 @@ const styles = StyleSheet.create({
   },
   doneButtonText: {
     fontSize: 15.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -2114,7 +2114,7 @@ const styles = StyleSheet.create({
   },
   modalRetryText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   modalHomeBtn: {
@@ -2131,7 +2131,7 @@ const styles = StyleSheet.create({
   },
   modalHomeText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

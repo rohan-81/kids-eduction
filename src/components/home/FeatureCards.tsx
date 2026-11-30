@@ -88,7 +88,7 @@ export const FeatureCards: React.FC<FeatureCardsProps> = ({ language }) => {
           <Image source={HOME_CARD_ART.storybook} resizeMode="contain" style={styles.bannerArt} />
         </View>
         <View style={styles.bannerTextCol}>
-          <Text style={styles.bannerTitle} numberOfLines={1} adjustsFontSizeToFit>
+          <Text style={styles.bannerTitle} numberOfLines={2} adjustsFontSizeToFit>
             {tr(language, { gu: 'ચાલો વાર્તા સાંભળીએ!', hi: 'चलो कहानी सुनें!', en: 'Listen to Stories!' })}
           </Text>
           <Text style={styles.bannerSub} numberOfLines={2}>
@@ -164,10 +164,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bannerTitle: {
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: -0.2,
+    lineHeight: 23,
     marginBottom: 3,
   },
   bannerSub: {

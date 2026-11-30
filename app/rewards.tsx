@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
     padding: 18,
     marginBottom: 16,
     ...webStyle({
-          boxShadow: '0 8px 24px rgba(245, 158, 11, 0.12), 0 2px 6px rgba(0,0,0,0.04)',
+          boxShadow: '0 8px 24px rgba(245, 158, 11, 0.12), 0 2px 6px rgba(120, 72, 32,0.04)',
         }),
   },
   heroTopRow: {
@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
   },
   superStarPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#B45309',
   },
   heroTitleText: {
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
     padding: 14,
     alignItems: 'center',
     ...webStyle({
-          boxShadow: '0 4px 14px rgba(0,0,0,0.03)',
+          boxShadow: '0 4px 14px rgba(120, 72, 32,0.03)',
         }),
   },
   statIconCircle: {
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     padding: 14,
     backgroundColor: '#FFFFFF',
     ...webStyle({
-          boxShadow: '0 4px 14px rgba(0,0,0,0.04)',
+          boxShadow: '0 4px 14px rgba(120, 72, 32,0.04)',
         }),
   },
   badgeCardUnlocked: {
@@ -690,7 +690,7 @@ const styles = StyleSheet.create({
   },
   reqPillText: {
     fontSize: 10.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#475569',
   },
   progressTrackSmall: {
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
   },
   medalPillLabel: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#B45309',
   },
   coinsBonusPill: {
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
   },
   lockPillLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   pctLabel: {
@@ -857,7 +857,7 @@ const styles = StyleSheet.create({
   },
   actionBtnLabel: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 13,
   },
 

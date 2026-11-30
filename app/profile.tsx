@@ -24,7 +24,8 @@ import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
 import { soundEffects } from '../src/services/soundEffects';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-import { getAvatarImageSource, normalizeAvatarEmoji } from '../src/utils/avatarHelper';
+import { Remote3DImage } from '../src/components/common/Remote3DImage';
+import { get3DAvatarSource, normalizeAvatarEmoji } from '../src/utils/avatarHelper';
 import { AppIcon } from '../src/components/AppIcon';
 import { formatNumberDigits } from '../src/utils/languageData';
 import { formatChildName } from '../src/utils/nameTransliterator';
@@ -120,9 +121,16 @@ export default function ProfileScreen() {
           <View style={styles.avatarWrap}>
             {(() => {
               const avatarChar = progress.currentAvatar?.character || 'avatar_3d_boy';
-              const avatarSource = getAvatarImageSource(avatarChar);
+              const avatarSource = get3DAvatarSource(avatarChar);
               if (avatarSource) {
-                return <Image source={avatarSource} style={styles.avatarImg} resizeMode="cover" />;
+                return (
+                  <Remote3DImage
+                    source={avatarSource}
+                    style={styles.avatarImg}
+                    contentFit="cover"
+                    fallback={<Text style={{ fontSize: 44 }}>{normalizeAvatarEmoji(avatarChar)}</Text>}
+                  />
+                );
               }
               return (
                 <View style={[styles.avatarImg, { alignItems: 'center', justifyContent: 'center', backgroundColor: '#EEF2FF' }]}>
@@ -130,7 +138,7 @@ export default function ProfileScreen() {
                 </View>
               );
             })()}
-            <TouchableOpacity
+            <TouchableOpacity hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
               style={styles.avatarEditBadge}
               onPress={() => {
                 soundEffects.playBubblePop();
@@ -187,7 +195,7 @@ export default function ProfileScreen() {
             style={[
               styles.statBox,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -204,7 +212,7 @@ export default function ProfileScreen() {
             style={[
               styles.statBox,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -221,7 +229,7 @@ export default function ProfileScreen() {
             style={[
               styles.statBox,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -238,7 +246,7 @@ export default function ProfileScreen() {
             style={[
               styles.statBox,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -600,7 +608,7 @@ const styles = StyleSheet.create({
   },
   classChipText: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0284C7',
   },
   editRow: {
@@ -619,7 +627,7 @@ const styles = StyleSheet.create({
   },
   editBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#334155',
   },
   sectionHeader: {
@@ -667,7 +675,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     borderColor: '#F1EDFF',
     ...(webStyle({
-      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03)',
+      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
     })),
     // design system: clay
     borderRadius: kidRadii.card,
@@ -730,7 +738,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     ...(webStyle({
-      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.03)',
+      boxShadow: '0 2px 6px rgba(120, 72, 32, 0.03)',
       cursor: 'pointer',
     })),
     // design system: clay
@@ -743,7 +751,7 @@ const styles = StyleSheet.create({
   parentsCornerBtnText: {
     color: '#1E293B',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   createAccountBtn: {
     flexDirection: 'row',
@@ -768,7 +776,7 @@ const styles = StyleSheet.create({
   createAccountBtnText: {
     color: '#7E22CE',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   signInPrimaryBtn: {
     backgroundColor: '#0284C7',
@@ -809,7 +817,7 @@ const styles = StyleSheet.create({
   logoutPrimaryBtnText: {
     color: '#FFFFFF',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   btnChevron: {
     fontSize: 14,
@@ -837,7 +845,7 @@ const styles = StyleSheet.create({
   },
   linkTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 2,
   },

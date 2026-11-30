@@ -247,10 +247,10 @@ export default function OfflineWarningScreen() {
                   ? 'તપાસી રહ્યા છીએ...'
                   : 'Checking...'
                 : language === 'gu'
-                ? 'ઇન્ટરનેટ ચાલુ છે? Login પર જાઓ →'
+                ? 'ઇન્ટરનેટ ચાલુ છે? Login પર જાઓ'
                 : language === 'hi'
-                ? 'इंटरनेट चालू है? Login पर जाएँ →'
-                : 'Back Online? Go to Login →'
+                ? 'इंटरनेट चालू है? Login पर जाएँ'
+                : 'Back Online? Go to Login'
             }
           />
         </View>
@@ -315,8 +315,8 @@ const styles = StyleSheet.create({
   },
   langPillText: {
     fontSize: 13,
-    fontWeight: '600',
-    color: '#0284C7',
+    fontWeight: '500',
+    color: '#0369A1',
   },
   card: {
     width: '100%',

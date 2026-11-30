@@ -538,7 +538,7 @@ export default function ParentsScreen() {
         style={[
           styles.premiumSubjectCard,
           webStyle({
-            boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03)',
+            boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
             cursor: 'pointer',
           }),
         ]}
@@ -1921,8 +1921,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     ...(Platform.OS === 'web'
-      ? webStyle({ boxShadow: '0 20px 45px rgba(0, 0, 0, 0.22)' })
-      : { shadowColor: '#000', shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.22, shadowRadius: 22, elevation: 12 }),
+      ? webStyle({ boxShadow: '0 20px 45px rgba(120, 72, 32, 0.22)' })
+      : { shadowColor: '#784820', shadowOffset: { width: 0, height: 20 }, shadowOpacity: 0.22, shadowRadius: 22, elevation: 12 }),
   },
   gateEmblem: {
     position: 'absolute',
@@ -1950,7 +1950,7 @@ const styles = StyleSheet.create({
   },
   gatePillBadgeText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: kidTones.lavender.text,
   },
   gateCard: {
@@ -1963,7 +1963,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
     ...(webStyle({
-      boxShadow: '0 20px 40px -10px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05)',
+      boxShadow: '0 20px 40px -10px rgba(120, 72, 32, 0.08), 0 1px 3px rgba(120, 72, 32, 0.05)',
     })),
   },
   gateShieldCircle: {
@@ -2027,7 +2027,7 @@ const styles = StyleSheet.create({
   gateDisplayText: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   errorText: {
     color: '#EF4444',
@@ -2054,13 +2054,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
     ...(webStyle({
-      boxShadow: '0 2px 4px rgba(0, 0, 0, 0.02)',
+      boxShadow: '0 2px 4px rgba(120, 72, 32, 0.02)',
       cursor: 'pointer',
     })),
   },
   keypadBtnText: {
     fontSize: 19,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   keypadOkBtn: {
@@ -2145,7 +2145,7 @@ const styles = StyleSheet.create({
   },
   authSyncPillText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#059669',
   },
   authLoggedInRow: {
@@ -2175,7 +2175,7 @@ const styles = StyleSheet.create({
   },
   authLogoutBtnText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#DC2626',
   },
   authActionRow: {
@@ -2200,7 +2200,7 @@ const styles = StyleSheet.create({
   },
   authPrimaryBtnText: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13.5,
   },
   authSecondaryBtn: {
@@ -2218,7 +2218,7 @@ const styles = StyleSheet.create({
   },
   authSecondaryBtnText: {
     color: '#4F46E5',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13.5,
   },
 
@@ -2273,7 +2273,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     ...(webStyle({
       cursor: 'pointer',
-      boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+      boxShadow: '0 2px 8px rgba(120, 72, 32, 0.08)',
     })),
   },
   hdPillInactive: {
@@ -2286,7 +2286,7 @@ const styles = StyleSheet.create({
   },
   hdPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
   hdPillTextInactive: {
@@ -2307,7 +2307,7 @@ const styles = StyleSheet.create({
     borderWidth: 3.5,
     borderColor: '#FFFFFF',
     ...(webStyle({
-      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)',
+      boxShadow: '0 8px 24px rgba(120, 72, 32, 0.2)',
     })),
   },
   heroAvatarEmoji: {
@@ -2325,7 +2325,7 @@ const styles = StyleSheet.create({
     borderColor: '#FACC15',
     zIndex: 10,
     ...(webStyle({
-      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.15)',
+      boxShadow: '0 2px 6px rgba(120, 72, 32, 0.15)',
     })),
   },
   heroInfoWrap: {
@@ -2354,13 +2354,13 @@ const styles = StyleSheet.create({
   activePillText: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
   heroAgeSub: {
     fontSize: 11.5,
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   heroBadgesRow: {
     flexDirection: 'row',
@@ -2451,13 +2451,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...(webStyle({
-      boxShadow: '0 4px 14px rgba(0, 0, 0, 0.12)',
+      boxShadow: '0 4px 14px rgba(120, 72, 32, 0.12)',
       cursor: 'pointer',
     })),
   },
   heroActionBtnText: {
     color: '#8062F5',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 13.5,
   },
   heroActionBtnSecondary: {
@@ -2467,7 +2467,7 @@ const styles = StyleSheet.create({
   },
   heroActionBtnSecondaryText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 13.5,
   },
 
@@ -2480,7 +2480,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
     ...(webStyle({
-      boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.02)',
+      boxShadow: '0 10px 25px -5px rgba(120, 72, 32, 0.04), 0 8px 10px -6px rgba(120, 72, 32, 0.02)',
     })),
   },
   sectionHeaderRow: {
@@ -2494,7 +2494,7 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: 19,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     letterSpacing: -0.2,
   },
   sectionSub: {
@@ -2516,7 +2516,7 @@ const styles = StyleSheet.create({
   },
   addProfileBtnText: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#4F46E5',
   },
 
@@ -2547,7 +2547,7 @@ const styles = StyleSheet.create({
     color: '#DC2626',
     fontSize: 11,
     fontWeight: '700',
-    lineHeight: 13,
+    lineHeight: 16,
   },
   profileItem: {
     alignItems: 'center',
@@ -2627,7 +2627,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.5,
     ...(webStyle({
-      boxShadow: '0 8px 20px -4px rgba(0, 0, 0, 0.04)',
+      boxShadow: '0 8px 20px -4px rgba(120, 72, 32, 0.04)',
     })),
   },
   statIconCircle: {
@@ -2641,7 +2641,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'rgba(0, 0, 0, 0.06)',
     ...(webStyle({
-      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.06)',
+      boxShadow: '0 4px 12px rgba(120, 72, 32, 0.06)',
     })),
   },
   statEmoji: {
@@ -2650,7 +2650,7 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 26,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     letterSpacing: -0.5,
     textAlign: 'center',
   },
@@ -2708,7 +2708,7 @@ const styles = StyleSheet.create({
     borderColor: '#F1EDFF',
     marginBottom: 4,
     ...(webStyle({
-      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03)',
+      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
       cursor: 'pointer',
     })),
   },
@@ -2721,7 +2721,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#EAE6F8',
     ...(webStyle({
-      boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(0, 0, 0, 0.03)',
+      boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(120, 72, 32, 0.03)',
     })),
   },
   cardContentCol: {
@@ -2794,7 +2794,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
     ...(webStyle({
-      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.03)',
+      boxShadow: '0 4px 12px rgba(120, 72, 32, 0.03)',
       cursor: 'pointer',
     })),
   },
@@ -2840,7 +2840,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     ...(webStyle({
-      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.04)',
+      boxShadow: '0 2px 6px rgba(120, 72, 32, 0.04)',
       cursor: 'pointer',
     })),
   },
@@ -2964,7 +2964,7 @@ const styles = StyleSheet.create({
   },
   playGamesBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 13.5,
   },
 
@@ -2996,7 +2996,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
     ...(webStyle({
-      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.02)',
+      boxShadow: '0 2px 6px rgba(120, 72, 32, 0.02)',
       cursor: 'pointer',
     })),
   },
@@ -3009,12 +3009,12 @@ const styles = StyleSheet.create({
   },
   presetBtnText: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   presetBtnTextActive: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   eyeCareBox: {
     flexDirection: 'row',
@@ -3067,7 +3067,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#FFFFFF',
     ...(webStyle({
-      boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
+      boxShadow: '0 2px 4px rgba(120, 72, 32, 0.2)',
     })),
   },
   toggleKnobActive: {
@@ -3125,12 +3125,12 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 16,
     ...(webStyle({
-      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1)',
+      boxShadow: '0 4px 12px rgba(120, 72, 32, 0.1)',
     })),
   },
   worksheetsBannerArrowText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#065F46',
   },
 
@@ -3199,7 +3199,7 @@ const styles = StyleSheet.create({
   },
   resetBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 13,
   },
 
@@ -3220,7 +3220,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
     ...(webStyle({
-      boxShadow: '0 20px 40px rgba(0, 0, 0, 0.2)',
+      boxShadow: '0 20px 40px rgba(120, 72, 32, 0.2)',
     })),
   },
   modalHeaderRow: {
@@ -3232,7 +3232,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 19,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   modalCloseBtn: {
     padding: 6,
@@ -3251,7 +3251,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingHorizontal: spacing.md,
     fontSize: 14.5,
-    color: '#0F172A',
+    color: '#1E293B',
     backgroundColor: '#F8FAFC',
   },
   ageButtonGroup: {
@@ -3279,7 +3279,7 @@ const styles = StyleSheet.create({
   },
   ageBtnText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   ageBtnTextActive: {
@@ -3363,7 +3363,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FDE047',
     ...(webStyle({
-      boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+      boxShadow: '0 25px 50px -12px rgba(120, 72, 32, 0.25)',
     })),
   },
   reportRibbon: {
@@ -3397,7 +3397,7 @@ const styles = StyleSheet.create({
   reportStudentName: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   reportStudentGrade: {
     fontSize: 13,
@@ -3427,7 +3427,7 @@ const styles = StyleSheet.create({
   reportScoreNum: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   reportScoreLabel: {
     fontSize: 10.5,
@@ -3471,7 +3471,7 @@ const styles = StyleSheet.create({
   },
   reportCloseBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 13.5,
   },
   heroAgeSubTouch: {
@@ -3517,7 +3517,7 @@ const styles = StyleSheet.create({
   },
   guestModePillText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     textTransform: 'uppercase',
   },
@@ -3546,7 +3546,7 @@ const styles = StyleSheet.create({
   },
   guestLimitBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   guestModalHeader: {
@@ -3596,7 +3596,7 @@ const styles = StyleSheet.create({
   guestModalPrimaryBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   guestModalSecondaryBtn: {
     backgroundColor: '#F1F5F9',
@@ -3611,7 +3611,7 @@ const styles = StyleSheet.create({
   guestModalSecondaryBtnText: {
     color: '#475569',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   profileBusyOverlay: {
     flex: 1,

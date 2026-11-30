@@ -445,7 +445,7 @@ const styles = StyleSheet.create({
   },
   addBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   checkoutCard: {
@@ -530,7 +530,7 @@ const styles = StyleSheet.create({
   removeBtnText: {
     color: '#E74C3C',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   totalRow: {
     flexDirection: 'row',
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
   clearCoinsText: {
     fontSize: 12,
     color: '#E74C3C',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   payButton: {
     backgroundColor: '#10B981',
@@ -620,7 +620,7 @@ const styles = StyleSheet.create({
   payButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   modalOverlay: {
     flex: 1,
@@ -668,6 +668,6 @@ const styles = StyleSheet.create({
   nextShoppingText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

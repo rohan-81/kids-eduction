@@ -469,7 +469,7 @@ export default function ProgressScreen() {
             style={[
               styles.metricCard,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -486,7 +486,7 @@ export default function ProgressScreen() {
             style={[
               styles.metricCard,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -503,7 +503,7 @@ export default function ProgressScreen() {
             style={[
               styles.metricCard,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -522,7 +522,7 @@ export default function ProgressScreen() {
             style={[
               styles.metricCard,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -728,7 +728,7 @@ export default function ProgressScreen() {
                   style={[
                     styles.subjectCardItem,
                     webStyle({
-                      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03)',
+                      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
                       cursor: 'pointer',
                     }),
                   ]}
@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
   },
   targetGoalPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#92400E',
   },
   todayPill: {
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
   },
   todayPillText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0284C7',
   },
   chartWrapper: {
@@ -1058,7 +1058,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     marginBottom: 6,
     ...Platform.select({
-      web: webStyle({ boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.06)' }),
+      web: webStyle({ boxShadow: 'inset 0 2px 4px rgba(120, 72, 32,0.06)' }),
     }),
   },
   barTrackNarrow: {
@@ -1174,7 +1174,7 @@ const styles = StyleSheet.create({
   weeklyFooterValue: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   weeklyGoalBadge: {
     fontSize: 12.5,
@@ -1192,7 +1192,7 @@ const styles = StyleSheet.create({
     borderColor: '#F1EDFF',
     marginBottom: 4,
     ...(webStyle({
-      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03)',
+      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
       cursor: 'pointer',
     })),
     // design system: clay
@@ -1210,7 +1210,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#EAE6F8',
     ...(webStyle({
-      boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(0, 0, 0, 0.03)',
+      boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(120, 72, 32, 0.03)',
     })),
   },
   subjectInfoCol: {
@@ -1370,7 +1370,7 @@ const styles = StyleSheet.create({
   authLockLoginBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   authLockRegisterBtn: {
     backgroundColor: '#F5EEFE',
@@ -1390,7 +1390,7 @@ const styles = StyleSheet.create({
   authLockRegisterBtnText: {
     color: '#7C3AED',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   guestProgressBanner: {
     flexDirection: 'row',
@@ -1432,6 +1432,6 @@ const styles = StyleSheet.create({
   guestProgressBtnText: {
     color: '#FFFFFF',
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

@@ -438,7 +438,7 @@ const styles = StyleSheet.create({
   },
   langPillText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#6D28D9',
   },
   headerSection: {

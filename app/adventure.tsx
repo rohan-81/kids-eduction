@@ -1234,7 +1234,7 @@ export default function AdventureMapScreen() {
                 {/* Prompt Card with Audio Replay */}
                 <View style={styles.modalPromptCard}>
                   <Text style={styles.modalPromptText}>{getPromptText(selectedLevel)}</Text>
-                  <TouchableOpacity
+                  <TouchableOpacity hitSlop={{ top: 7, bottom: 7, left: 7, right: 7 }}
                     style={styles.speakerBtn}
                     disabled={quizSuccess !== null}
                     onPress={() => speak(getPromptText(selectedLevel), language)}
@@ -1285,9 +1285,12 @@ export default function AdventureMapScreen() {
                       onPress={() => goToNextLevel(selectedLevel.level)}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.nextLevelBtnText}>
-                        {language === 'gu' ? 'આગળનું લેવલ ➔' : language === 'hi' ? 'अगला स्तर ➔' : 'Next Level ➔'}
-                      </Text>
+                      <View style={styles.nextLevelBtnRow}>
+                        <Text style={styles.nextLevelBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+                          {language === 'gu' ? 'આગળનું લેવલ' : language === 'hi' ? 'अगला स्तर' : 'Next Level'}
+                        </Text>
+                        <Glyph name="next" size={18} color="#FFFFFF" strokeWidth={3} />
+                      </View>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -1474,7 +1477,7 @@ const styles = StyleSheet.create({
   },
   heroBadgePillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#854D0E',
   },
   worldPill: {
@@ -1485,8 +1488,8 @@ const styles = StyleSheet.create({
   },
   worldPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
-    color: '#0F172A',
+    fontWeight: '500',
+    color: '#1E293B',
   },
   heroTitle: {
     fontSize: 22,
@@ -1514,7 +1517,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   heroPlayNextBtn: {
-    backgroundColor: '#22C55E',
+    backgroundColor: '#15803D',
     borderWidth: 2,
     borderColor: '#16A34A',
     borderBottomWidth: 4,
@@ -1527,10 +1530,10 @@ const styles = StyleSheet.create({
   heroPlayNextBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   heroCertBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#2563EB',
     borderWidth: 2,
     borderColor: '#2563EB',
     borderBottomWidth: 4,
@@ -1543,7 +1546,7 @@ const styles = StyleSheet.create({
   heroCertBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 
   /* 2. 3D CANDY HUD */
@@ -1736,7 +1739,7 @@ const styles = StyleSheet.create({
   },
   worldPillTagText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   rewardPillTag: {
     backgroundColor: '#FEF3C7',
@@ -1748,7 +1751,7 @@ const styles = StyleSheet.create({
   },
   rewardPillTagText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#B45309',
   },
   worldGateMainRow: {
@@ -1979,7 +1982,7 @@ const styles = StyleSheet.create({
     top: -9,
     right: -6,
     fontSize: 16,
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.2,
     shadowRadius: 1,
@@ -1992,7 +1995,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     borderWidth: 1,
     borderColor: '#FDE68A',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 1.5,
@@ -2227,12 +2230,12 @@ const styles = StyleSheet.create({
   },
   optLetterText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#2563EB',
   },
   optBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     flex: 1,
   },
@@ -2269,7 +2272,7 @@ const styles = StyleSheet.create({
     color: '#DC2626',
   },
   nextLevelBtn: {
-    backgroundColor: '#10B981',
+    backgroundColor: '#047857',
     paddingVertical: 10,
     paddingHorizontal: 24,
     borderRadius: radii.full,
@@ -2280,9 +2283,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
+  nextLevelBtnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
   nextLevelBtnText: {
+    flexShrink: 1,
     fontSize: 15,
-    fontWeight: '700',
+    lineHeight: 22,
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: 0.3,
   },
@@ -2293,7 +2304,7 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
 
@@ -2347,7 +2358,7 @@ const styles = StyleSheet.create({
   upgradeBenefitsTitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#1E293B',
     marginBottom: 2,
     textTransform: 'uppercase',
   },
@@ -2364,7 +2375,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   upgradeConfirmBtn: {
-    backgroundColor: '#3B82F6',
+    backgroundColor: '#2563EB',
     borderWidth: 2,
     borderColor: '#60A5FA',
     borderBottomWidth: 5,
@@ -2378,7 +2389,7 @@ const styles = StyleSheet.create({
   },
   upgradeConfirmBtnText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   upgradeLaterBtn: {
@@ -2387,7 +2398,7 @@ const styles = StyleSheet.create({
   },
   upgradeLaterBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#94A3B8',
   },
   authLockContainer: {
@@ -2444,7 +2455,7 @@ const styles = StyleSheet.create({
   authLockLoginBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   authLockRegisterBtn: {
     backgroundColor: '#F5EEFE',
@@ -2459,6 +2470,6 @@ const styles = StyleSheet.create({
   authLockRegisterBtnText: {
     color: '#7C3AED',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

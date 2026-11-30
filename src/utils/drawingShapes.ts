@@ -52,7 +52,7 @@ export const TRACE_SHAPES: TraceShapeDef[] = [
     nameHi: 'सेब',
     nameEn: 'Apple',
     startHintGu: 'દાળખીથી દોરો ➔',
-    startHintHi: 'ડંડી સે બનાઓ ➔',
+    startHintHi: 'डंडी से बनाओ ➔',
     startHintEn: 'Start at stem ➔',
     startPoint: { x: 160, y: 95 },
   },

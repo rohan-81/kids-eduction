@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   },
   ruleChipText: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: kidTones.mint.text,
   },
   steps: {
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
   },
   limitChipText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: kidTones.sun.text,
   },
   fullBtn: {
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     borderBottomWidth: 6,
     borderBottomColor: '#94A3B8',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
     shadowRadius: 18,

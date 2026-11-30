@@ -17,13 +17,17 @@ import { spacing, radii, shadows } from '../../theme/spacing';
 import { soundEffects } from '../../services/soundEffects';
 import { AgeGroup, AppLanguage } from '../../types';
 import { formatNumberDigits } from '../../utils/languageData';
-import { getAvatarImageSource, normalizeAvatarEmoji } from '../../utils/avatarHelper';
+import { get3DAvatarSource, normalizeAvatarEmoji } from '../../utils/avatarHelper';
+import { Remote3DImage } from '../common/Remote3DImage';
 import { AppIcon } from '../AppIcon';
 import { ClayBadgeToken, TokenTone } from '../SubjectBadgeIcons';
 import * as Art from '../art3d/Art3D';
 import { Glyph, GlobeIcon } from '../fun';
 import { useApp } from '../../context/AppContext';
 import type { AppRoute } from '../../utils/navigationHelper';
+
+/** Extends compact header controls to a >= 52px touch area without widening the row. */
+const HIT_SLOP = { top: 8, bottom: 8, left: 6, right: 6 };
 
 interface HomeHeaderProps {
   language: AppLanguage;
@@ -201,6 +205,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
         <View style={styles.userProfileRow}>
           <TouchableOpacity
             style={styles.topProfileBtn}
+            hitSlop={HIT_SLOP}
             onPress={() => {
               soundEffects.playBubblePop();
               router.push('/profile');
@@ -211,9 +216,16 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           >
             {(() => {
               const avatarChar = progress.currentAvatar?.character || 'avatar_3d_boy';
-              const avatarSource = getAvatarImageSource(avatarChar);
+              const avatarSource = get3DAvatarSource(avatarChar);
               if (avatarSource) {
-                return <Image source={avatarSource} style={styles.topProfileAvatar} resizeMode="cover" />;
+                return (
+                  <Remote3DImage
+                    source={avatarSource}
+                    style={styles.topProfileAvatar}
+                    contentFit="cover"
+                    fallback={<Text style={{ fontSize: 22 }}>{normalizeAvatarEmoji(avatarChar)}</Text>}
+                  />
+                );
               }
               return <Text style={{ fontSize: 22 }}>{normalizeAvatarEmoji(avatarChar)}</Text>;
             })()}
@@ -229,6 +241,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             </Text>
             <TouchableOpacity
               style={styles.classBadgePill}
+              hitSlop={HIT_SLOP}
               onPress={() => {
                 soundEffects.playBubblePop();
                 setShowClassModal(true);
@@ -246,6 +259,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           <View ref={langBtnRef} collapsable={false}>
             <TouchableOpacity
               style={styles.langPillBtn}
+              hitSlop={HIT_SLOP}
               onPress={onCycleLanguage}
               activeOpacity={0.8}
               accessibilityLabel="Language"
@@ -260,6 +274,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
           <TouchableOpacity
             style={styles.bellBtn}
+            hitSlop={HIT_SLOP}
             onPress={() => {
               soundEffects.playBubblePop();
               setNotificationOpen(true);
@@ -315,10 +330,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               <TouchableOpacity
                 onPress={() => setShowClassModal(false)}
                 style={styles.closeModalBtn}
+                hitSlop={HIT_SLOP}
                 activeOpacity={0.8}
                 accessibilityLabel="Close"
+                accessibilityRole="button"
               >
-                <Text style={styles.closeModalBtnText}>✕</Text>
+                <Glyph name="close" size={20} color="#475569" strokeWidth={2.6} />
               </TouchableOpacity>
             </View>
 
@@ -577,13 +594,13 @@ const styles = StyleSheet.create({
   },
   classBadgeText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#2563EB',
   },
   topProfileBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     borderWidth: 2,
     borderColor: '#60A5FA',
     backgroundColor: '#EFF6FF',
@@ -615,7 +632,7 @@ const styles = StyleSheet.create({
   },
   authPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#6D28D9',
   },
   authLoggedInPillBtn: {
@@ -628,7 +645,7 @@ const styles = StyleSheet.create({
   },
   authLoggedInPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#15803D',
   },
   langPillBtn: {
@@ -636,21 +653,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 16,
+    paddingHorizontal: 12,
+    minHeight: 40,
+    borderRadius: 20,
     borderWidth: 1.5,
     borderColor: '#CBD5E1',
   },
   langPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   bellBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
     borderColor: '#F1EDFF',
@@ -688,7 +705,7 @@ const styles = StyleSheet.create({
   bellBadgeText: {
     color: '#FFFFFF',
     fontSize: 8,
-    fontWeight: '700',
+    fontWeight: '500',
     lineHeight: 10,
   },
   profileRow: {
@@ -742,7 +759,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: '#F1F5F9',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.06,
     shadowRadius: 10,
@@ -760,7 +777,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     color: '#1E293B',
-    lineHeight: 20,
+    lineHeight: 24,
   },
   streakLabel: {
     fontSize: 12,
@@ -782,7 +799,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.18,
     shadowRadius: 20,
@@ -814,17 +831,12 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   closeModalBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     backgroundColor: '#F1F5F9',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  closeModalBtnText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#64748B',
   },
   classOptionsList: {
     gap: 12,
@@ -839,7 +851,7 @@ const styles = StyleSheet.create({
   },
   classOptionCardSelected: {
     borderWidth: 2.5,
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
@@ -865,7 +877,7 @@ const styles = StyleSheet.create({
   },
   classOptionTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   classAgeBadge: {
     paddingHorizontal: 7,
@@ -874,7 +886,7 @@ const styles = StyleSheet.create({
   },
   classAgeBadgeText: {
     fontSize: 10.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   classOptionSub: {
@@ -914,7 +926,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.18,
     shadowRadius: 20,
@@ -947,7 +959,7 @@ const styles = StyleSheet.create({
   },
   notifCountPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#DC2626',
   },
   notifHeaderActions: {
@@ -963,7 +975,7 @@ const styles = StyleSheet.create({
   },
   markReadBtnText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#475569',
   },
   closeNotifBtn: {
@@ -976,7 +988,7 @@ const styles = StyleSheet.create({
   },
   closeNotifBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   notifScrollList: {
@@ -1088,7 +1100,7 @@ const styles = StyleSheet.create({
     padding: 24,
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.15,
     shadowRadius: 20,
@@ -1171,7 +1183,7 @@ const styles = StyleSheet.create({
   },
   accountParentsBtnText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#334155',
   },
   accountDismissBtn: {
@@ -1180,7 +1192,7 @@ const styles = StyleSheet.create({
   },
   accountDismissBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#94A3B8',
   },
 

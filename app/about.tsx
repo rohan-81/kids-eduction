@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 26,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     marginBottom: 4,
   },
   versionTag: {

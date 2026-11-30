@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   faqQuestion: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#1E293B',
     flex: 1,
   },
   faqAnswer: {

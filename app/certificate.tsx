@@ -629,7 +629,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     fontSize: 16,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   resetNameBtn: {
     backgroundColor: '#EDE9FE',
@@ -641,8 +641,8 @@ const styles = StyleSheet.create({
   },
   resetNameText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#8B5CF6',
+    fontWeight: '500',
+    color: '#6D28D9',
   },
   chipsScroll: {
     flexDirection: 'row',
@@ -666,12 +666,12 @@ const styles = StyleSheet.create({
   },
   catChipText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#475569',
   },
   catChipTextActive: {
     color: '#1D4ED8',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   printActionBtn: {
     backgroundColor: '#10B981',
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
   },
   printActionBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 15,
   },
 
@@ -848,7 +848,7 @@ const styles = StyleSheet.create({
   studentFullName: {
     fontSize: 30,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     textAlign: 'center',
     letterSpacing: 0.5,
   },

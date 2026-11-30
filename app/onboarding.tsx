@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   },
   langPillText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#4338CA',
   },
   title: {
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
   },
   parentSignInText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#6D28D9',
   },
 });

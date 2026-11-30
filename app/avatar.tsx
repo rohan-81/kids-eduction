@@ -30,7 +30,8 @@ import { AgeGroup } from '../src/types';
 import { KidsDatePickerModal } from '../src/components/common/KidsDatePickerModal';
 import { AVATAR_3D_BOY, AVATAR_3D_GIRL, MAGIC_UI_ART } from '../src/utils/imageHelper';
 import { resolveOfflineMediaSource } from '../src/utils/remoteAssets';
-import { is3DAvatar } from '../src/utils/avatarHelper';
+import { is3DAvatar, get3DAvatarSource } from '../src/utils/avatarHelper';
+import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { GoldCoinIcon, CoinLabel } from '../src/components/common/GoldCoinIcon';
 import * as Art from '../src/components/art3d/Art3D';
 import { Glyph } from '../src/components/fun/KidIcons';
@@ -371,7 +372,7 @@ export default function AvatarScreen() {
               {THEME_COLORS.map((c) => {
                 const isSelected = favColor === c.color;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity hitSlop={{ top: 11, bottom: 11, left: 5, right: 5 }}
                     key={c.id}
                     style={[
                       styles.colorDot,
@@ -440,15 +441,20 @@ export default function AvatarScreen() {
               <View style={styles.avatarCirclePedestal}>
                 {/* Sky Backdrop Inside Pedestal */}
                 <View style={styles.pedestalSkyBackdrop}>
-                  {currentAvatar.character === 'avatar_3d_boy' || is3DAvatar(currentAvatar.character) ? (
-                    <Image
-                      source={currentAvatar.character === '👧' ? AVATAR_3D_GIRL : AVATAR_3D_BOY}
-                      style={styles.char3DImage}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <Text style={styles.charEmoji}>{currentAvatar.character}</Text>
-                  )}
+                  {(() => {
+                    const avatarSrc = get3DAvatarSource(currentAvatar.character);
+                    if (avatarSrc) {
+                      return (
+                        <Remote3DImage
+                          source={avatarSrc}
+                          style={styles.char3DImage}
+                          contentFit="contain"
+                          fallback={<Text style={styles.charEmoji}>{currentAvatar.character}</Text>}
+                        />
+                      );
+                    }
+                    return <Text style={styles.charEmoji}>{currentAvatar.character}</Text>;
+                  })()}
                 </View>
 
                 {/* 3D Royal Golden Crown or Hat */}
@@ -610,8 +616,21 @@ export default function AvatarScreen() {
                   shadows.soft,
                 ]}
               >
-                {item.emoji === 'avatar_3d_boy' ? (
-                  <Image source={AVATAR_3D_BOY} style={styles.closet3DThumb} resizeMode="cover" />
+                {item.type === 'character' ? (
+                  (() => {
+                    const avatarSrc = get3DAvatarSource(item.emoji);
+                    if (avatarSrc) {
+                      return (
+                        <Remote3DImage
+                          source={avatarSrc}
+                          style={styles.closet3DThumb}
+                          contentFit="contain"
+                          fallback={<Text style={styles.itemEmoji}>{item.emoji}</Text>}
+                        />
+                      );
+                    }
+                    return <Text style={styles.itemEmoji}>{item.emoji}</Text>;
+                  })()
                 ) : (
                   <Text style={styles.itemEmoji}>{item.emoji}</Text>
                 )}
@@ -668,7 +687,9 @@ export default function AvatarScreen() {
                 {language === 'gu' ? 'બાળકના નામનું સર્ટિફિકેટ પ્રિન્ટ કરો' : language === 'hi' ? 'बच्चे के नाम से सर्टिफिकेट प्रिंट करें' : 'Printable gold completion certificate'}
               </Text>
             </View>
-            <Text style={styles.actionCardArrow}>❯</Text>
+            <View style={styles.actionCardArrow}>
+              <Glyph name="next" size={18} color="#A16207" strokeWidth={2.8} />
+            </View>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -887,7 +908,7 @@ const styles = StyleSheet.create({
   },
   profileBadgePillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E40AF',
   },
   editProfileBtn: {
@@ -900,7 +921,7 @@ const styles = StyleSheet.create({
   },
   editProfileBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#92400E',
   },
   childNameTitle: {
@@ -935,16 +956,16 @@ const styles = StyleSheet.create({
   },
   dobPillTitle: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#166534',
   },
   dobPillHighlight: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#15803D',
   },
   dobPillPlaceholder: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#16A34A',
   },
   dobEditHint: {
@@ -966,12 +987,12 @@ const styles = StyleSheet.create({
   },
   colorDotsContainer: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
   },
   colorDot: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -1024,7 +1045,7 @@ const styles = StyleSheet.create({
   },
   stageHeaderPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#6D28D9',
     letterSpacing: 0.3,
   },
@@ -1190,7 +1211,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
     borderBottomColor: '#D97706',
     zIndex: 15,
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 3,
@@ -1315,7 +1336,7 @@ const styles = StyleSheet.create({
   },
   tabBtnText: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   tabBtnTextActive: {
@@ -1373,7 +1394,7 @@ const styles = StyleSheet.create({
     color: '#166534',
   },
   equipBtn: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#0369A1',
     paddingVertical: 6,
     width: '100%',
     alignItems: 'center',
@@ -1386,7 +1407,7 @@ const styles = StyleSheet.create({
   },
   equipBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 12,
   },
   buyBtn: {
@@ -1403,7 +1424,7 @@ const styles = StyleSheet.create({
   },
   buyBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 11,
   },
 
@@ -1441,9 +1462,12 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   actionCardArrow: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#A16207',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   /* MODAL STYLES */
@@ -1560,7 +1584,7 @@ const styles = StyleSheet.create({
   },
   nameChipText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1D4ED8',
   },
   modalBtnRow: {
@@ -1583,7 +1607,7 @@ const styles = StyleSheet.create({
   },
   modalCancelBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   modalSaveBtn: {
@@ -1600,7 +1624,7 @@ const styles = StyleSheet.create({
   },
   modalSaveBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   dobPickerButton: {
@@ -1619,16 +1643,16 @@ const styles = StyleSheet.create({
   },
   dobPickerButtonText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   dobPickerButtonPlaceholder: {
     color: '#6366F1',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   dobPickerAgeBadge: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#8B5CF6',
     marginTop: 2,
   },
@@ -1640,7 +1664,7 @@ const styles = StyleSheet.create({
   },
   dobPickerActionText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#1E293B',
     marginBottom: 2,
   },
   itemDesc: {

@@ -42,6 +42,7 @@ import { webStyle } from '../../src/utils/webStyle';
 import type { TimerHandle } from '../../src/utils/runtime';
 
 /** Balloon Pop pacing (ms): auto-advance after a correct pop, and the burst animation length. */
+const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 const BALLOON_ADVANCE_MS = 1400;
 const BALLOON_AFTER_PRAISE_MS = 200;
 const BALLOON_POP_MS = 420;
@@ -200,6 +201,22 @@ export default function GameRunnerScreen() {
   const isAnsweredRef = useRef(false);
   // Balloon Pop: one pop per question; the tapped balloon bursts (scale-up, fade, flying bits).
   const popAnim = useRef(new Animated.Value(0)).current;
+  /** Tapped quiz card: 0 -> 1 runs a pop (correct) or a shake (wrong). */
+  const answerAnim = useRef(new Animated.Value(0)).current;
+  /** Finger-down squish on the quiz card being pressed (one card at a time). */
+  const pressAnim = useRef(new Animated.Value(0)).current;
+  const [pressedOptionId, setPressedOptionId] = useState<string | null>(null);
+  const pressCard = (id: string | null) => {
+    if (id) setPressedOptionId(id);
+    Animated.spring(pressAnim, {
+      toValue: id ? 1 : 0,
+      friction: id ? 7 : 4,
+      tension: 180,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start(({ finished }) => {
+      if (finished && !id) setPressedOptionId(null);
+    });
+  };
   const [score, setScoreState] = useState(0);
   // Timers and speech callbacks run with the closure of the render that scheduled them, so the
   // final result is read from this ref; the state copy (one tap behind) undercounted by one.
@@ -339,6 +356,7 @@ export default function GameRunnerScreen() {
     setLives(maxLives);
     setOutOfLives(false);
     popAnim.setValue(0);
+    answerAnim.setValue(0);
     setCoinsEarned(0);
     setCoinBurst(0);
 
@@ -516,6 +534,13 @@ export default function GameRunnerScreen() {
     setSelectedOptionId(option.id);
 
     const isCorrect = String(option.id) === String(currentQ.correctOptionId);
+    answerAnim.setValue(0);
+    Animated.timing(answerAnim, {
+      toValue: 1,
+      duration: isCorrect ? 560 : 420,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
     const rawLabel = option.label || '';
     const cleanWord = rawLabel
       .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]+/gu, '')
@@ -639,6 +664,7 @@ export default function GameRunnerScreen() {
   const handleBalloonPop = (option: GameOption) => {
     if (isAnsweredRef.current || isAnswered) return;
     popAnim.setValue(0);
+    answerAnim.setValue(0);
     Animated.timing(popAnim, {
       toValue: 1,
       duration: BALLOON_POP_MS,
@@ -718,6 +744,7 @@ export default function GameRunnerScreen() {
       setIsAnswered(false);
       setFeedback(null);
       popAnim.setValue(0);
+    answerAnim.setValue(0);
 
       const nextAudio = getLocalizedAudioText(questions[nextIdx]);
       if (nextAudio) {
@@ -1350,9 +1377,10 @@ export default function GameRunnerScreen() {
                   <PastelButton
                     title={
                       currentIndex < questions.length - 1
-                        ? `${t('lesson.next')} →`
+                        ? t('lesson.next')
                         : t('lesson.finish')
                     }
+                    icon={<Glyph name={currentIndex < questions.length - 1 ? 'next' : 'check'} size={20} color={kidTones.sky.onFill} strokeWidth={3} />}
                     onPress={handleNextQuestion}
                     variant="primary"
                     style={styles.nextFeedbackBtn}
@@ -1725,12 +1753,25 @@ export default function GameRunnerScreen() {
                   cardBottomBorder = colors.accent;
                 }
 
+                const highlighted = isAnswered ? isSelected || isCorrect : isSelected;
+                const answerMotion =
+                  isAnswered && isSelected
+                    ? isCorrect
+                      ? { transform: [{ scale: answerAnim.interpolate({ inputRange: [0, 0.45, 1], outputRange: [1, 1.07, 1] }) }] }
+                      : { transform: [{ translateX: answerAnim.interpolate({ inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1], outputRange: [0, -9, 8, -6, 4, 0] }) }] }
+                    : !isAnswered && pressedOptionId === option.id
+                      ? { transform: [{ scale: pressAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }] }
+                      : null;
+                const showJoyBurst = isAnswered && isSelected && isCorrect;
+
                 return (
-                  <TouchableOpacity
+                  <AnimatedTouchable
                     key={option.id}
                     onPress={() => handleOptionSelect(option)}
+                    onPressIn={() => !isAnswered && pressCard(option.id)}
+                    onPressOut={() => pressCard(null)}
                     disabled={isAnswered}
-                    activeOpacity={0.8}
+                    activeOpacity={0.9}
                     style={[
                       styles.optionCard,
                       isQuizMode && styles.quizOptionCard,
@@ -1741,7 +1782,9 @@ export default function GameRunnerScreen() {
                         borderColor: cardBorder,
                         borderBottomColor: cardBottomBorder,
                       },
+                      highlighted && styles.optionHighlighted,
                       shadows.soft,
+                      answerMotion,
                     ]}
                   >
                     <View style={styles.optionContentRow}>
@@ -1769,7 +1812,33 @@ export default function GameRunnerScreen() {
                         {option.visual || splitEmojiLabel(option.label || '').emoji ? splitEmojiLabel(option.label || '').label : option.label}
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                    {showJoyBurst ? (
+                      <View pointerEvents="none" style={styles.optionJoyBurst}>
+                        {BALLOON_BURST_ANGLES.map((deg, i) => {
+                          const rad = (deg * Math.PI) / 180;
+                          const reach = 46 + (i % 2) * 12;
+                          return (
+                            <Animated.View
+                              key={deg}
+                              style={[
+                                styles.optionJoySpark,
+                                {
+                                  opacity: answerAnim.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+                                  transform: [
+                                    { translateX: answerAnim.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(rad) * reach] }) },
+                                    { translateY: answerAnim.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(rad) * reach * 0.6] }) },
+                                    { scale: answerAnim.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0.4, 1.15, 0.8] }) },
+                                  ],
+                                },
+                              ]}
+                            >
+                              <Glyph name={i % 2 ? 'sparkle' : 'star'} size={16} color={i % 2 ? '#F59E0B' : '#10B981'} strokeWidth={2.4} />
+                            </Animated.View>
+                          );
+                        })}
+                      </View>
+                    ) : null}
+                  </AnimatedTouchable>
                 );
               })}
             </View>
@@ -1796,9 +1865,10 @@ export default function GameRunnerScreen() {
                   <PastelButton
                     title={
                       currentIndex < questions.length - 1
-                        ? `${t('lesson.next')} →`
+                        ? t('lesson.next')
                         : t('lesson.finish')
                     }
+                    icon={<Glyph name={currentIndex < questions.length - 1 ? 'next' : 'check'} size={20} color={kidTones.sky.onFill} strokeWidth={3} />}
                     onPress={handleNextQuestion}
                     variant="primary"
                     style={
@@ -1994,7 +2064,7 @@ const styles = StyleSheet.create({
   },
   victoryScoreValue: {
     fontSize: 34,
-    lineHeight: 40,
+    lineHeight: 44,
     fontWeight: '700',
     color: kidPalette.ink,
     textAlign: 'center',
@@ -2013,7 +2083,7 @@ const styles = StyleSheet.create({
   },
   victoryActions: {
     width: '100%',
-    gap: 10,
+    gap: 12,
     marginTop: 4,
   },
   victoryBtn: {
@@ -2348,7 +2418,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.18,
     shadowRadius: 6,
@@ -2373,7 +2443,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
     paddingHorizontal: 8,
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.16,
     shadowRadius: 10,
@@ -2412,7 +2482,7 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderWidth: 1.5,
     borderColor: '#FCD34D',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 4,
@@ -2525,7 +2595,7 @@ const styles = StyleSheet.create({
   },
   sequenceTileText: {
     fontSize: 34,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     textAlign: 'center',
   },
@@ -2617,6 +2687,26 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'rgba(0,0,0,0.15)',
   },
+  optionJoyBurst: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    width: 0,
+    height: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  optionJoySpark: {
+    position: 'absolute',
+    width: 16,
+    height: 16,
+    marginLeft: -8,
+    marginTop: -8,
+  },
+  optionHighlighted: {
+    borderWidth: 3,
+    borderBottomWidth: 6,
+  },
   optionSelected: {
     borderColor: kidTones.sky.fill,
     borderBottomColor: kidTones.sky.edge,
@@ -2628,7 +2718,7 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     fontSize: 24,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     textAlign: 'center',
   },
@@ -2758,7 +2848,7 @@ const styles = StyleSheet.create({
   },
   puzzleModePillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   puzzleModePillTextActive: {
@@ -2794,7 +2884,7 @@ const styles = StyleSheet.create({
   },
   puzzlePeekBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E3A8A',
   },
   puzzlePeekCard: {
@@ -2901,7 +2991,7 @@ const styles = StyleSheet.create({
   },
   puzzleActionBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
 

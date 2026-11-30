@@ -200,6 +200,18 @@ export const REWARD_ART = {
   gift: require('../../assets/images/rewards/gift.webp'),
 };
 
+/** 3D high-resolution icons for Game Zone cards (assets/images/3d_style/). */
+export const GAME_3D_ART = {
+  balloonPop: require('../../assets/images/3d_style/game_3d_balloon_pop.png'),
+  colorsShapes: require('../../assets/images/3d_style/game_3d_colors_shapes.png'),
+  counting: require('../../assets/images/3d_style/game_3d_counting.png'),
+  picturePuzzle: require('../../assets/images/3d_style/game_3d_picture_puzzle.png'),
+  shopgame: require('../../assets/images/3d_style/game_3d_shopgame.png'),
+  findObject: require('../../assets/images/3d_style/game_3d_find_object.png'),
+  pictureMatching: require('../../assets/images/3d_style/avatar_3d_lion.webp'),
+  wordbuilder: require('../../assets/images/3d_style/new_icon_words.webp'),
+};
+
 /** 3D header / badge art for the AI Magic Story Maker. */
 export const MAGIC_UI_ART = {
   wizard: appAsset('magic/ui_wizard.webp'),

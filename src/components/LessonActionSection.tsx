@@ -6,6 +6,7 @@ import { ClayButton } from './clay';
 import { Glyph } from './fun';
 import { radii, shadows, spacing } from '../theme/spacing';
 import { colors } from '../theme/colors';
+import { kidTones } from '../theme/kidTheme';
 import { Image } from 'react-native';
 import { STORY_CHARACTER_IMAGES, ANIMAL_CHARACTER_IMAGES } from '../utils/imageHelper';
 import { PawArt, MegaphoneArt } from './art3d/Art3D';
@@ -265,7 +266,7 @@ export const LessonActionSection: React.FC<LessonActionSectionProps> = ({
         {hasPrevious && onPrevious ? (
           <ClayButton
             tone="white"
-            size="md"
+            size="lg"
             sound={false}
             onPress={onPrevious}
             accessibilityLabel={prevA11y}
@@ -279,13 +280,13 @@ export const LessonActionSection: React.FC<LessonActionSectionProps> = ({
 
         <ClayButton
           tone="mint"
-          size="md"
+          size="lg"
           sound={false}
           onPress={hasNext && onNext ? onNext : onComplete}
           accessibilityLabel={nextA11y}
           style={[styles.navArrowBtn, isNarrow && styles.navArrowBtnNarrow]}
         >
-          <Glyph name="next" size={isNarrow ? 22 : 26} color="#FFFFFF" strokeWidth={3.4} />
+          <Glyph name="next" size={isNarrow ? 22 : 26} color={kidTones.mint.onFill} strokeWidth={3.4} />
         </ClayButton>
       </View>
     </View>
@@ -420,8 +421,8 @@ const styles = StyleSheet.create({
   },
   traceBtnText: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#0284C7',
+    fontWeight: '500',
+    color: '#0369A1',
     textAlign: 'center',
   },
   navRow: {
@@ -433,18 +434,16 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   navRowNarrow: {
-    gap: 8,
+    gap: 12,
     marginTop: 8,
   },
   navArrowBtn: {
     flex: 1,
     maxWidth: 150,
     minWidth: 0,
-    minHeight: 50,
   },
   navArrowBtnNarrow: {
-    maxWidth: 112,
-    minHeight: 46,
+    maxWidth: 120,
   },
   navArrowPlaceholder: {
     flex: 1,

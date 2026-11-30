@@ -95,7 +95,7 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
         style={[
           styles.cardContainer,
           webStyle({
-            boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(0, 0, 0, 0.02)',
+            boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.02)',
             cursor: 'pointer',
           }),
         ]}
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     borderColor: '#EDE9FE',
     marginRight: 14,
     ...(webStyle({
-      boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 5px rgba(0, 0, 0, 0.03)',
+      boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 5px rgba(120, 72, 32, 0.03)',
     })),
   },
   textColumn: {
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
   openPillText: {
     color: '#FFFFFF',
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   claimedCircle: {
     width: 42,

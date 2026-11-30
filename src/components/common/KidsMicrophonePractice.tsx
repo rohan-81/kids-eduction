@@ -779,7 +779,7 @@ const styles = StyleSheet.create({
   micBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   soundwavesRow: {
     flexDirection: 'row',
@@ -831,7 +831,7 @@ const styles = StyleSheet.create({
   spokeConfirmBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   cancelListeningBtn: {
     backgroundColor: '#F1F5F9',
@@ -840,9 +840,9 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   cancelListeningBtnText: {
-    color: '#64748B',
+    color: '#475569',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   tryAgainBtn: {
     backgroundColor: '#EF4444',
@@ -859,7 +859,7 @@ const styles = StyleSheet.create({
   tryAgainBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   starsRow: {
     flexDirection: 'row',
@@ -888,7 +888,7 @@ const styles = StyleSheet.create({
   },
   retryBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#475569',
   },
 });

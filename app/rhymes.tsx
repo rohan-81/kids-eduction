@@ -561,7 +561,7 @@ export default function RhymesScreen() {
                 {activeRhyme.title}
               </Text>
               {Boolean(getRhymeDisplayTitleSecondary(activeRhyme, appLang)) && (
-                <Text style={styles.stageSubtitle} numberOfLines={1}>
+                <Text style={styles.stageSubtitle} numberOfLines={2} ellipsizeMode="tail">
                   {getRhymeDisplayTitleSecondary(activeRhyme, appLang)}
                 </Text>
               )}
@@ -578,7 +578,7 @@ export default function RhymesScreen() {
             </View>
 
             {prevLine ? (
-              <Text style={styles.fadedLine} numberOfLines={1}>
+              <Text style={styles.fadedLine} numberOfLines={2} ellipsizeMode="tail">
                 {prevLine.main}
               </Text>
             ) : null}
@@ -587,7 +587,7 @@ export default function RhymesScreen() {
               <SpeechBubble tone={stageTone} pointer="none">
                 <Text style={[styles.karaokeLine, { color: stageSpec.text }]}>{currentLine?.main}</Text>
                 {Boolean(currentLine && getRhymeDisplaySubtitle(currentLine, activeRhyme.categoryLang, appLang)) && (
-                  <Text style={styles.karaokeSub}>
+                  <Text style={styles.karaokeSub} numberOfLines={2} ellipsizeMode="tail">
                     {getRhymeDisplaySubtitle(currentLine!, activeRhyme.categoryLang, appLang)}
                   </Text>
                 )}
@@ -595,7 +595,7 @@ export default function RhymesScreen() {
             </Animated.View>
 
             {nextLine ? (
-              <Text style={styles.fadedLine} numberOfLines={1}>
+              <Text style={styles.fadedLine} numberOfLines={2} ellipsizeMode="tail">
                 {nextLine.main}
               </Text>
             ) : null}
@@ -628,18 +628,19 @@ export default function RhymesScreen() {
                 sound={false}
                 onPress={handleTogglePlaySong}
                 style={styles.playCtrl}
+                icon={<Glyph name={isPlaying ? 'pause' : 'play'} size={22} color={kidTones[isPlaying ? 'coral' : 'mint'].onFill} strokeWidth={3.2} />}
                 title={
                   isPlaying
                     ? appLang === 'gu'
-                      ? '⏸️ રોકો'
+                      ? 'રોકો'
                       : appLang === 'hi'
-                        ? '⏸️ रोकें'
-                        : '⏸️ Pause'
+                        ? 'रोकें'
+                        : 'Pause'
                     : appLang === 'gu'
-                      ? '▶️ ગીત વગાડો'
+                      ? 'ગીત વગાડો'
                       : appLang === 'hi'
-                        ? '▶️ गीत बजाएं'
-                        : '▶️ Play Song 🎵'
+                        ? 'गीत बजाएं'
+                        : 'Play Song'
                 }
               />
               <ClayButton tone="white" size="lg" sound={false} onPress={handleNextLine} accessibilityLabel="Next line" style={styles.sideCtrl}>
@@ -772,12 +773,12 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   songTile: {
-    width: 112,
+    width: 120,
     minHeight: 124,
     borderRadius: kidRadii.card,
     borderWidth: 2,
     borderBottomWidth: 6,
-    padding: 10,
+    padding: 8,
     alignItems: 'center',
     gap: 8,
   },
@@ -792,9 +793,10 @@ const styles = StyleSheet.create({
     fontSize: 32,
   },
   songTitle: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     textAlign: 'center',
+    lineHeight: 16,
   },
   stageCard: {
     backgroundColor: kidPalette.surface,
@@ -860,6 +862,7 @@ const styles = StyleSheet.create({
   },
   stageSubtitle: {
     fontSize: 13.5,
+    lineHeight: 20,
     fontWeight: '600',
     color: 'rgba(255,255,255,0.92)',
   },
@@ -890,7 +893,8 @@ const styles = StyleSheet.create({
   },
   fadedLine: {
     fontSize: 15,
-    fontWeight: '700',
+    lineHeight: 20,
+    fontWeight: '600',
     color: kidPalette.inkFaint,
     textAlign: 'center',
   },
@@ -902,7 +906,7 @@ const styles = StyleSheet.create({
   },
   karaokeSub: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: kidPalette.inkMuted,
     textAlign: 'center',
     marginTop: 6,
@@ -928,10 +932,12 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   sideCtrl: {
-    width: 68,
+    width: 60,
+    minWidth: 60,
   },
   playCtrl: {
     flex: 1,
+    minWidth: 0,
   },
   lyricsCard: {
     backgroundColor: kidPalette.surface,

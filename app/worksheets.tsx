@@ -712,8 +712,8 @@ const styles = StyleSheet.create({
   },
   classChipLabel: {
     fontSize: 14,
-    fontWeight: '600',
-    color: '#0F172A',
+    fontWeight: '500',
+    color: '#1E293B',
   },
   difficultyBadge: {
     backgroundColor: '#FEF3C7',
@@ -768,14 +768,14 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   printBtn: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#7C3AED',
     paddingHorizontal: spacing.lg,
     paddingVertical: 12,
     borderRadius: radii.full,
   },
   printBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   sheetSelectorRow: {
@@ -798,12 +798,12 @@ const styles = StyleSheet.create({
   },
   sheetTabText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   sheetTabTextActive: {
     color: '#8B5CF6',
-    fontWeight: '700',
+    fontWeight: '500',
   },
 
   /* White A4 Paper Simulation */
@@ -843,7 +843,7 @@ const styles = StyleSheet.create({
   paperTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     marginTop: 2,
     flexWrap: 'wrap',
   },
@@ -875,7 +875,7 @@ const styles = StyleSheet.create({
   letterSolid: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   traceLines: {
     flexDirection: 'row',
@@ -916,7 +916,7 @@ const styles = StyleSheet.create({
   numSolidText: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif' : undefined,
   },
   numTraceDots: {
@@ -968,12 +968,12 @@ const styles = StyleSheet.create({
   },
   ghadiyaModeBtnText: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#475569',
   },
   ghadiyaModeBtnTextActive: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   worksheetInstructionBox: {
     backgroundColor: '#F8FAFC',
@@ -1011,7 +1011,7 @@ const styles = StyleSheet.create({
   ghadiyaColHeader: {
     fontSize: 13.5,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     borderBottomWidth: 1.5,
     borderBottomColor: '#0F172A',
     paddingBottom: 4,
@@ -1050,7 +1050,7 @@ const styles = StyleSheet.create({
   ghadiyaAnswerFilledText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   ghadiyaLineText: {
     fontSize: 12,
@@ -1090,7 +1090,7 @@ const styles = StyleSheet.create({
   coloringLabel: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   coloringDottedChar: {
     fontSize: 13,

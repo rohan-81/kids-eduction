@@ -1375,7 +1375,7 @@ export default function CategoryLessonsScreen() {
             styles.heroBanner,
             isMobile && styles.heroBannerMobile,
             webStyle({
-              boxShadow: '0 4px 18px rgba(0, 0, 0, 0.05)',
+              boxShadow: '0 4px 18px rgba(120, 72, 32, 0.05)',
             }),
           ]}
         >
@@ -1709,7 +1709,7 @@ export default function CategoryLessonsScreen() {
                           borderColor: cardTheme.border,
                         },
                         webStyle({
-                          boxShadow: '0 4px 14px rgba(0, 0, 0, 0.05)',
+                          boxShadow: '0 4px 14px rgba(120, 72, 32, 0.05)',
                           cursor: 'pointer',
                         }),
                       ]}
@@ -2009,12 +2009,12 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
   filterChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   grid: {
     flexDirection: 'row',
@@ -2069,7 +2069,7 @@ const styles = StyleSheet.create({
   },
   gkDetailPillText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   cardImageContainer: {
     width: 72,
@@ -2214,7 +2214,7 @@ const styles = StyleSheet.create({
   },
   resetFilterBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

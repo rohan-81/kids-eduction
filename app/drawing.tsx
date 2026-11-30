@@ -24,6 +24,9 @@ import * as Art from '../src/components/art3d/Art3D';
 import { Glyph, EraserIcon, UndoIcon, TrashIcon, PencilIcon, TargetIcon } from '../src/components/fun';
 import { webDomNode, webStyle, type WebClientPoint } from '../src/utils/webStyle';
 
+/** Toolbar pills are 44px tall; the slop brings each touch area to 56px. */
+const TOOL_HIT_SLOP = { top: 6, bottom: 6, left: 2, right: 2 };
+
 /** Crisp 3D vector art for each tracing shape pill (the `emoji` field is kept as data only). */
 const SHAPE_ART: Record<string, React.FC<{ size?: number }>> = {
   star: Art.StarArt,
@@ -2177,6 +2180,7 @@ export default function CreativeDrawingScreen() {
             <View style={styles.actionToolsRow}>
               {/* Eraser */}
               <TouchableOpacity
+                hitSlop={TOOL_HIT_SLOP}
                 style={[styles.toolBtn, isEraser && styles.toolBtnActive]}
                 onPress={() => {
                   soundEffects.playBubblePop();
@@ -2191,6 +2195,7 @@ export default function CreativeDrawingScreen() {
 
               {/* Undo */}
               <TouchableOpacity
+                hitSlop={TOOL_HIT_SLOP}
                 style={styles.toolBtn}
                 onPress={handleUndo}
                 disabled={strokes.length === 0}
@@ -2204,7 +2209,7 @@ export default function CreativeDrawingScreen() {
               </TouchableOpacity>
 
               {/* Clear */}
-              <TouchableOpacity style={styles.toolBtn} onPress={handleClear}>
+              <TouchableOpacity hitSlop={TOOL_HIT_SLOP} style={styles.toolBtn} onPress={handleClear}>
                 <TrashIcon size={14} color="#1E293B" />
                 <Text style={styles.toolBtnText}>
                   {activeLang === 'gu' ? 'સાફ' : activeLang === 'hi' ? 'साफ' : 'Clear'}
@@ -2212,7 +2217,7 @@ export default function CreativeDrawingScreen() {
               </TouchableOpacity>
 
               {/* Done / Rate */}
-              <TouchableOpacity style={[styles.toolBtn, styles.doneBtn]} onPress={handleEvaluateAndRate}>
+              <TouchableOpacity hitSlop={TOOL_HIT_SLOP} style={[styles.toolBtn, styles.doneBtn]} onPress={handleEvaluateAndRate}>
                 <Glyph name="sparkle" size={13} color="#FFFFFF" strokeWidth={2} />
                 <Text style={styles.doneBtnText}>
                   {activeLang === 'gu' ? 'પૂરું!' : activeLang === 'hi' ? 'पूर्ण!' : 'Done!'}
@@ -2511,12 +2516,12 @@ const styles = StyleSheet.create({
   },
   shapePillText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   shapePillTextActive: {
     color: '#1D4ED8',
-    fontWeight: '700',
+    fontWeight: '500',
   },
 
   /* Tools & Colors Row */
@@ -2541,7 +2546,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 2,
@@ -2556,15 +2561,21 @@ const styles = StyleSheet.create({
   actionToolsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
   toolBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    // The four tools share the row so "Done" never pokes past the card on 360px phones.
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
     gap: 4,
-    paddingHorizontal: 9,
+    minHeight: 44,
+    paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 10,
+    borderRadius: 14,
     backgroundColor: '#F1F5F9',
     borderWidth: 1.2,
     borderColor: '#CBD5E1',
@@ -2574,17 +2585,17 @@ const styles = StyleSheet.create({
     borderColor: '#F59E0B',
   },
   toolBtnText: {
-    fontSize: 11.5,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '500',
     color: '#1E293B',
   },
   doneBtn: {
-    backgroundColor: '#10B981',
-    borderColor: '#059669',
+    backgroundColor: '#047857',
+    borderColor: '#065F46',
   },
   doneBtnText: {
-    fontSize: 11.5,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -2672,7 +2683,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 3.5,
     borderColor: '#FCD34D',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 16,
@@ -2700,7 +2711,7 @@ const styles = StyleSheet.create({
   ratingTitle: {
     fontSize: 19,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     textAlign: 'center',
     marginBottom: 4,
   },
@@ -2794,7 +2805,7 @@ const styles = StyleSheet.create({
   },
   modalPrimaryBtnText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   modalSecondaryBtn: {
@@ -2804,7 +2815,7 @@ const styles = StyleSheet.create({
   },
   modalSecondaryBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1D4ED8',
   },
   modalTextBtn: {
@@ -2812,7 +2823,7 @@ const styles = StyleSheet.create({
   },
   modalTextBtnLabel: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#64748B',
   },
 });

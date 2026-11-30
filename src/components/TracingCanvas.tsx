@@ -983,7 +983,7 @@ const styles = StyleSheet.create({
   },
   progressPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#B45309',
   },
   progressPillTextComplete: {
@@ -1030,8 +1030,8 @@ const styles = StyleSheet.create({
   },
   clearText: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#DC2626',
+    fontWeight: '500',
+    color: '#B91C1C',
   },
   doneButton: {
     backgroundColor: '#EEF2FF',
@@ -1047,7 +1047,7 @@ const styles = StyleSheet.create({
   },
   doneText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4F46E5',
   },
   doneTextReady: {

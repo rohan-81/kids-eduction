@@ -6,6 +6,7 @@ import { getResumeLesson } from '../../utils/resumeLesson';
 import { getLessonDisplayLabels } from '../../data/lessons';
 import { ClayButton } from '../clay/ClayButton';
 import { kidTones, kidPalette, claySurface, kidRadii } from '../../theme/kidTheme';
+import { Glyph } from '../fun';
 import { formatNumberDigits } from '../../utils/languageData';
 import { GoldCoinIcon } from '../common/GoldCoinIcon';
 import { AppIcon } from '../AppIcon';
@@ -180,7 +181,8 @@ export const HomeHeroDashboard: React.FC<Props> = ({ language, progress }) => {
         <ClayButton
           tone="sky"
           size="md"
-          title={resume ? tr(language, { gu: 'આગળ ▶', hi: 'आगे ▶', en: 'Resume ▶' }) : tr(language, { gu: 'શરૂ ▶', hi: 'शुरू ▶', en: 'Start ▶' })}
+          icon={<Glyph name="play" size={18} color={kidTones.sky.onFill} />}
+          title={resume ? tr(language, { gu: 'આગળ', hi: 'आगे', en: 'Resume' }) : tr(language, { gu: 'શરૂ', hi: 'शुरू', en: 'Start' })}
           onPress={() => router.push((resume ? `/lessons/${resume.id}` : '/subjects'))}
           style={styles.resumeBtn}
         />

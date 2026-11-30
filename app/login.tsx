@@ -416,10 +416,10 @@ export default function LoginScreen() {
             icon={<UserIcon size={18} color={kidPalette.inkSoft} />}
             title={
               language === 'gu'
-                ? 'હમણાં માટે મહેમાન તરીકે રમો →'
+                ? 'હમણાં માટે મહેમાન તરીકે રમો'
                 : language === 'hi'
-                ? 'अभी के लिए अतिथि के रूप में खेलें →'
-                : 'Play as Guest for Now →'
+                ? 'अभी के लिए अतिथि के रूप में खेलें'
+                : 'Play as Guest for Now'
             }
             textStyle={styles.guestButtonText}
           />
@@ -477,7 +477,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#334155',
   },
   langPill: {
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
   },
   langPillText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: kidTones.sky.text,
   },
   headerSection: {
@@ -665,7 +665,7 @@ const styles = StyleSheet.create({
   },
   guestButtonText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: kidPalette.inkSoft,
   },  alreadyLoggedInBanner: {
     flexDirection: 'row',
@@ -689,7 +689,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#EF4444',
+    backgroundColor: '#DC2626',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 10,
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
   },
   logoutBannerBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 

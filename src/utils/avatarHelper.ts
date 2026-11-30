@@ -5,8 +5,52 @@
  */
 import type { ImageSourcePropType } from 'react-native';
 import { AVATAR_3D_BOY, AVATAR_3D_GIRL } from './imageHelper';
+import { characterAsset, RemoteImageSource } from './remoteAssets';
 
 export { AVATAR_3D_BOY, AVATAR_3D_GIRL };
+
+const AVATAR_3D_CHARACTERS: Record<string, RemoteImageSource> = {
+  lion: characterAsset('3d_lion'),
+  '🦁': characterAsset('3d_lion'),
+  bunny: characterAsset('3d_hare'),
+  rabbit: characterAsset('3d_hare'),
+  '🐰': characterAsset('3d_hare'),
+  dog: characterAsset('3d_dog'),
+  puppy: characterAsset('3d_dog'),
+  '🐶': characterAsset('3d_dog'),
+  tiger: characterAsset('3d_tiger'),
+  '🐯': characterAsset('3d_tiger'),
+  monkey: characterAsset('3d_monkey'),
+  '🐵': characterAsset('3d_monkey'),
+  elephant: characterAsset('3d_elephant'),
+  '🐘': characterAsset('3d_elephant'),
+  bear: characterAsset('3d_bear'),
+  '🐻': characterAsset('3d_bear'),
+  peacock: characterAsset('3d_peacock'),
+  '🦚': characterAsset('3d_peacock'),
+  fox: characterAsset('3d_fox'),
+  '🦊': characterAsset('3d_fox'),
+  panda: characterAsset('3d_panda'),
+  '🐼': characterAsset('3d_panda'),
+  cat: characterAsset('3d_cat'),
+  '🐱': characterAsset('3d_cat'),
+  star: characterAsset('3d_twinkling_star'),
+  '⭐': characterAsset('3d_twinkling_star'),
+  rocket: characterAsset('3d_rocket'),
+  '🚀': characterAsset('3d_rocket'),
+  parrot: characterAsset('3d_parrot'),
+  '🦜': characterAsset('3d_parrot'),
+  deer: characterAsset('3d_deer'),
+  '🦌': characterAsset('3d_deer'),
+  giraffe: characterAsset('3d_giraffe'),
+  '🦒': characterAsset('3d_giraffe'),
+  zebra: characterAsset('3d_zebra'),
+  '🦓': characterAsset('3d_zebra'),
+  cow: characterAsset('3d_cow'),
+  '🐮': characterAsset('3d_cow'),
+  horse: characterAsset('3d_horse'),
+  '🐴': characterAsset('3d_horse'),
+};
 
 const SLUG_TO_EMOJI: Record<string, string> = {
   fox: '🦊',
@@ -120,6 +164,24 @@ export function getAvatarImageSource(avatar?: string | null): ImageSourcePropTyp
   if (is3DAvatar(avatar)) {
     return AVATAR_3D_BOY;
   }
+  return null;
+}
+
+/**
+ * High-definition 3D Pixar avatar source helper.
+ * Resolves 3D child characters (Boy/Girl) and all companion animal avatars (Lion, Bunny, Puppy, Tiger, etc.)
+ * to full-fidelity 3D renders matching the 3d_lion style.
+ */
+export function get3DAvatarSource(avatar?: string | null): RemoteImageSource | ImageSourcePropType | null {
+  const childSource = getAvatarImageSource(avatar);
+  if (childSource) return childSource;
+  if (!avatar || typeof avatar !== 'string') return AVATAR_3D_BOY;
+  const clean = avatar.trim();
+  const lower = clean.toLowerCase();
+  if (AVATAR_3D_CHARACTERS[clean]) return AVATAR_3D_CHARACTERS[clean];
+  if (AVATAR_3D_CHARACTERS[lower]) return AVATAR_3D_CHARACTERS[lower];
+  const slug = EMOJI_TO_SLUG[clean] || EMOJI_TO_SLUG[lower];
+  if (slug && AVATAR_3D_CHARACTERS[slug]) return AVATAR_3D_CHARACTERS[slug];
   return null;
 }
 

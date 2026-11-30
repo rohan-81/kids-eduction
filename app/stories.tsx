@@ -1167,7 +1167,8 @@ export default function StoryModeScreen() {
                             sound={false}
                             onPress={prevPage}
                             style={styles.navBtn}
-                            title={tr(activeLang, { gu: '◀ પાછળ', hi: '◀ पिछला', en: '◀ Back' })}
+                            icon={<Glyph name="back" size={20} color={kidPalette.ink} strokeWidth={3} />}
+                            title={tr(activeLang, { gu: 'પાછળ', hi: 'पिछला', en: 'Back' })}
                           />
                         ) : null}
                         <ClayButton
@@ -1176,10 +1177,11 @@ export default function StoryModeScreen() {
                           sound={false}
                           onPress={isLastPage ? handleFinishStory : nextPage}
                           style={[styles.navBtn, { flex: 1.4 }]}
+                          icon={isLastPage ? undefined : <Glyph name="next" size={20} color={kidTones[readerTone].onFill} strokeWidth={3} />}
                           title={
                             isLastPage
                               ? tr(activeLang, { gu: 'વાર્તા પૂર્ણ!', hi: 'कहानी पूरी!', en: 'The End!' })
-                              : tr(activeLang, { gu: 'પાનું ફેરવો ▶', hi: 'पन्ना पलटें ▶', en: 'Turn Page ▶' })
+                              : tr(activeLang, { gu: 'પાનું ફેરવો', hi: 'पन्ना पलटें', en: 'Turn Page' })
                           }
                         />
                       </View>
@@ -1352,7 +1354,7 @@ const styles = StyleSheet.create({
   },
   readPillText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '500',
   },
 
   // ---------- Reader ----------
@@ -1380,7 +1382,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   pagePill: {
     borderRadius: kidRadii.pill,
@@ -1390,7 +1392,7 @@ const styles = StyleSheet.create({
   },
   pagePillText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   bookOpen: {
     backgroundColor: kidBackdrops.cream,
@@ -1457,7 +1459,7 @@ const styles = StyleSheet.create({
   },
   speakerBtnText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   speakerBtnTextIdle: {
     color: '#6D28D9',
@@ -1471,7 +1473,7 @@ const styles = StyleSheet.create({
   },
   narratingIndicatorText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#DC2626',
   },
   choiceBox: {
@@ -1834,7 +1836,7 @@ const styles = StyleSheet.create({
   magicBannerCtaText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '500',
     letterSpacing: 0.3,
   },
 
@@ -1868,7 +1870,7 @@ const styles = StyleSheet.create({
   savedCountPillText: {
     color: '#0369A1',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", "Shruti", sans-serif' : undefined,
   },
   savedClearBtn: {
@@ -1881,8 +1883,8 @@ const styles = StyleSheet.create({
   },
   savedClearBtnText: {
     fontSize: 11.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontWeight: '500',
+    color: '#475569',
   },
   savedScrollRow: {
     flexDirection: 'row',
@@ -1918,7 +1920,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
@@ -1966,7 +1968,7 @@ const styles = StyleSheet.create({
   },
   savedMagicPillText: {
     fontSize: 10.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#6D28D9',
   },
   savedCompanionCameo: {
@@ -1980,7 +1982,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.12,
     shadowRadius: 3,
@@ -2050,7 +2052,7 @@ const styles = StyleSheet.create({
   },
   savedReadPillText: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   feedbackRow: {
     flexDirection: 'row',
@@ -2091,7 +2093,7 @@ const styles = StyleSheet.create({
   },
   magicChipLabel: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
     textAlign: 'center',
     lineHeight: 17,
