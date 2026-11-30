@@ -26,6 +26,7 @@ const GUEST_PROFILES_KEY = '@kidszone_guest_profiles';
 const ACTIVE_PROFILE_KEY = '@kidszone_active_profile_id';
 export const PROFILE_OUTBOX_KEY = '@kidszone_profile_outbox';
 export const PENDING_RESET_PREFIX = '@kidszone_pending_reset_';
+export const PENDING_AVATAR_PREFIX = '@kidszone_pending_avatar_';
 
 export const NETWORK_TIMEOUT_MS = 5000;
 
@@ -622,11 +623,54 @@ class BackendService {
     }
   }
 
+  /** Whether an offline avatar equip/unlock change is waiting to sync to the cloud. */
+  async hasPendingAvatarSync(profileId: number): Promise<boolean> {
+    try {
+      return (await AsyncStorage.getItem(`${PENDING_AVATAR_PREFIX}${profileId}`)) !== null;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Persists avatar character, accessories, and unlocked items to the active profile and cloud. */
+  async saveChildAvatar(
+    profileId: number | string,
+    localProgress: Partial<UserProgress>,
+    currentAvatar: { character: string; hat?: string; accessory?: string },
+    unlockedItems: string[]
+  ): Promise<void> {
+    const resolvedId = Number(profileId) || (await this.getActiveProfileId());
+    if (!resolvedId) return;
+
+    const pendingKey = `${PENDING_AVATAR_PREFIX}${resolvedId}`;
+    if (authService.isAuthenticated()) {
+      await AsyncStorage.setItem(pendingKey, '1').catch(() => {});
+    }
+
+    await this.updateProfileAvatar(resolvedId, emojiToAvatarSlug(currentAvatar.character));
+
+    if (!authService.isAuthenticated()) return;
+    const mergedProgress: Partial<UserProgress> = {
+      ...localProgress,
+      currentAvatar: {
+        character: currentAvatar.character,
+        hat: currentAvatar.hat || '',
+        accessory: currentAvatar.accessory || '',
+      },
+      unlockedAvatarItems: unlockedItems,
+    };
+    const res = await this.syncAllProgressWithCloud(mergedProgress, false, resolvedId, { includeAvatar: true });
+    if (res) {
+      await AsyncStorage.removeItem(pendingKey).catch(() => {});
+    }
+  }
+
   // 8. Full Multi-device cloud synchronization (signed-in parents only)
   async syncAllProgressWithCloud(
     localProgress: Partial<UserProgress>,
     isReset: boolean = false,
-    explicitProfileId?: number | string
+    explicitProfileId?: number | string,
+    options?: { includeAvatar?: boolean }
   ): Promise<CloudSyncResponse | null> {
     if (!authService.isAuthenticated()) return null; // guests: on-device only (audit P0-2)
     try {
@@ -678,18 +722,25 @@ class BackendService {
           longest_streak: streak,
           last_active_date: localProgress.lastStreakDate || undefined,
         },
-        avatar: {
-          base_avatar: localProgress.currentAvatar?.character || 'fox',
-          equipped_hat: localProgress.currentAvatar?.hat || '',
-          equipped_backpack: localProgress.currentAvatar?.accessory || '',
-          unlocked_items: localProgress.unlockedAvatarItems || [],
-        },
+        ...(options?.includeAvatar === false
+          ? {}
+          : {
+              avatar: {
+                base_avatar: localProgress.currentAvatar?.character || 'fox',
+                equipped_hat: localProgress.currentAvatar?.hat || '',
+                equipped_backpack: localProgress.currentAvatar?.accessory || '',
+                unlocked_items: localProgress.unlockedAvatarItems || [],
+              },
+            }),
         ...(localProgress.gameStats ? { game_stats: localProgress.gameStats } : {}),
       };
 
       const serverState = await apiService.syncCloudState(payload);
       if (serverState && sendReset) {
         await AsyncStorage.removeItem(resetKey);
+      }
+      if (serverState && options?.includeAvatar !== false) {
+        await AsyncStorage.removeItem(`${PENDING_AVATAR_PREFIX}${profileId}`).catch(() => {});
       }
       return serverState;
     } catch {

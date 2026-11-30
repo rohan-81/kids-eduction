@@ -19,6 +19,7 @@ import { kidRadii, kidPalette, kidTones, clayShadow } from '../src/theme/kidThem
 import { KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
 import { useApp } from '../src/context/AppContext';
+import { backendService } from '../src/services/backendService';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import { formatNumberDigits } from '../src/utils/languageData';
@@ -117,7 +118,7 @@ export default function AvatarScreen() {
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
 
-  const { progress, updateProgress, spendCoins, speak, language, ageGroup, setAgeGroup } = useApp();
+  const { progress, updateProgress, spendCoins, speak, language, ageGroup, setAgeGroup, activeProfileId } = useApp();
 
   const firstName = progress.firstName || '';
   const lastName = progress.lastName || '';
@@ -195,9 +196,9 @@ export default function AvatarScreen() {
     await updateProgress({ favoriteColor: colorHex });
   };
 
-  const equipItem = async (item: AvatarOption) => {
+  const equipItem = async (item: AvatarOption, unlockedOverride?: string[]) => {
     soundEffects.playBubblePop();
-    let updatedAvatar = { ...currentAvatar };
+    const updatedAvatar = { ...currentAvatar };
 
     if (item.type === 'character') {
       updatedAvatar.character = item.emoji;
@@ -207,7 +208,16 @@ export default function AvatarScreen() {
       updatedAvatar.accessory = item.id === 'acc-none' ? '' : item.emoji;
     }
 
+    const finalUnlocked = unlockedOverride ?? unlockedItems;
     await updateProgress({ currentAvatar: updatedAvatar });
+    backendService
+      .saveChildAvatar(
+        activeProfileId,
+        { ...progress, currentAvatar: updatedAvatar, unlockedAvatarItems: finalUnlocked },
+        updatedAvatar,
+        finalUnlocked
+      )
+      .catch(() => {});
 
     const spokenName = getItemName(item);
     if (language === 'gu') {
@@ -239,7 +249,7 @@ export default function AvatarScreen() {
         soundEffects.playTadaaa();
         const newUnlocked = [...unlockedItems, item.id];
         await updateProgress({ unlockedAvatarItems: newUnlocked });
-        equipItem(item);
+        await equipItem(item, newUnlocked);
 
         const spokenName = getItemName(item);
         if (language === 'gu') {
@@ -574,7 +584,12 @@ export default function AvatarScreen() {
           {getActiveList().map((item) => {
             const isUnlocked = unlockedItems.includes(item.id) || item.cost === 0;
             const isEquipped =
-              (item.type === 'character' && (currentAvatar.character === item.emoji || (item.emoji === 'avatar_3d_boy' && is3DAvatar(currentAvatar.character)))) ||
+              (item.type === 'character' &&
+                (currentAvatar.character === item.emoji ||
+                  (item.emoji === 'avatar_3d_boy' &&
+                    is3DAvatar(currentAvatar.character) &&
+                    currentAvatar.character !== '👧' &&
+                    currentAvatar.character?.toLowerCase() !== 'avatar_3d_girl'))) ||
               (item.type === 'hat' && (item.id === 'hat-none' ? (!currentAvatar.hat || currentAvatar.hat === '❌') : currentAvatar.hat === item.emoji)) ||
               (item.type === 'accessory' && (item.id === 'acc-none' ? (!currentAvatar.accessory || currentAvatar.accessory === '❌') : currentAvatar.accessory === item.emoji));
 

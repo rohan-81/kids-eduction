@@ -225,7 +225,7 @@ export interface CloudSyncPayload {
   /** spent_total: lifetime coins spent on the device (idempotent; the server deducts only the new part). */
   wallet: { coins: number; stars: number; spent_total: number };
   streak: { current_streak: number; longest_streak: number; last_active_date?: string };
-  avatar: {
+  avatar?: {
     base_avatar: string;
     equipped_hat: string;
     equipped_backpack: string;

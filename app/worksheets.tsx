@@ -687,7 +687,7 @@ export default function WorksheetsScreen() {
             </Text>
           </View>
         </View>
-        <View style={{ height: 80 }} />
+        <View style={{ height: 135 }} />
       </ScrollView>
 
       <GuestLimitationModal

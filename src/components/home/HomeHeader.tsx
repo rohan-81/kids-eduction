@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, type ComponentRef } from 'react';
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ interface HomeHeaderProps {
   showClassModal: boolean;
   setShowClassModal: (show: boolean) => void;
   onSelectStandard: (age: AgeGroup) => void;
+  langBtnRef?: React.RefObject<ComponentRef<typeof View> | null>;
 }
 
 interface NotificationItem {
@@ -151,6 +152,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   showClassModal,
   setShowClassModal,
   onSelectStandard,
+  langBtnRef,
 }) => {
   const router = useRouter();
   const { isAuthenticated, currentUser, logoutUser, progress } = useApp();
@@ -182,14 +184,14 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
         : 'Pre-School'
       : ageGroup === '4-6'
       ? language === 'gu'
-        ? 'વર્ગ 1-2'
+        ? 'વર્ગ ૧-૨'
         : language === 'hi'
-        ? 'कक्षा 1-2'
+        ? 'कक्षा १-२'
         : 'Class 1-2'
       : language === 'gu'
-      ? 'વર્ગ 3-5'
+      ? 'વર્ગ ૩-૫'
       : language === 'hi'
-      ? 'कक्षा 3-5'
+      ? 'कक्षा ३-५'
       : 'Class 3-5';
 
   return (
@@ -241,18 +243,20 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
         </View>
 
         <View style={styles.rightActionsRow}>
-          <TouchableOpacity
-            style={styles.langPillBtn}
-            onPress={onCycleLanguage}
-            activeOpacity={0.8}
-            accessibilityLabel="Language"
-            accessibilityRole="button"
-          >
-            <GlobeIcon size={13} color="#334155" />
-            <Text style={styles.langPillText}>
-              {language === 'gu' ? 'ગુજ' : language === 'hi' ? 'हिं' : 'EN'}
-            </Text>
-          </TouchableOpacity>
+          <View ref={langBtnRef} collapsable={false}>
+            <TouchableOpacity
+              style={styles.langPillBtn}
+              onPress={onCycleLanguage}
+              activeOpacity={0.8}
+              accessibilityLabel="Language"
+              accessibilityRole="button"
+            >
+              <GlobeIcon size={13} color="#334155" />
+              <Text style={styles.langPillText}>
+                {language === 'gu' ? 'ગુજ' : language === 'hi' ? 'हिं' : 'EN'}
+              </Text>
+            </TouchableOpacity>
+          </View>
 
           <TouchableOpacity
             style={styles.bellBtn}
@@ -267,7 +271,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             <AppIcon name="bell" size={20} />
             {unreadCount > 0 && (
               <View style={styles.bellRedDot}>
-                <Text style={styles.bellBadgeText}>{unreadCount}</Text>
+                <Text style={styles.bellBadgeText}>{formatNumberDigits(unreadCount, language)}</Text>
               </View>
             )}
           </TouchableOpacity>

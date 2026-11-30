@@ -34,6 +34,7 @@ import { formatNumberDigits } from '../../src/utils/languageData';
 import { GAMES_LIST } from './index';
 import { kidBackdrops } from '../../src/theme/kidTheme';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
+import { GameQuestionSkeleton } from '../../src/components/common/SkeletonCard';
 import * as Art from '../../src/components/art3d/Art3D';
 import { VisualArt, EmojiArt, splitEmojiLabel } from '../../src/components/art3d/ContentArt';
 import { resolveOfflineMediaSource } from '../../src/utils/remoteAssets';
@@ -568,10 +569,11 @@ export default function GameRunnerScreen() {
   const handleWrongAnswer = () => {
     recordWrongAnswer({
       id: currentQ.id,
-      prompt: currentQ.prompt,
+      prompt: getLocalizedPrompt(currentQ),
       correctOption: currentQ.options.find((o) => o.id === currentQ.correctOptionId)?.label || '',
       hint: currentQ.hint || '',
       language,
+      gameType: currentQ.gameType || gameType,
     });
     soundEffects.playWrongSound();
     const wrongLabel = WRONG_ANSWER_TEXT[language] ?? WRONG_ANSWER_TEXT.en;
@@ -739,6 +741,7 @@ export default function GameRunnerScreen() {
         setIsPuzzleSolved(true);
         const earnedStars = puzzlePieceMode === 4 ? 3 : puzzlePieceMode === 6 ? 5 : 8;
         setScore((s) => s + earnedStars);
+        celebrateCorrect();
         const praise =
           language === 'gu'
             ? 'શાબાશ! તમે પઝલ પૂર્ણ કરી લીધી!'
@@ -766,6 +769,7 @@ export default function GameRunnerScreen() {
     setPuzzlePieces(initPuzzlePieces(puzzlePieceMode));
     setSelectedPieceSlot(null);
     setIsPuzzleSolved(false);
+    setShowPuzzlePeek(false);
     setPuzzleMoveCount(0);
     const nextPuz = PUZZLE_PICTURES[nextIdx];
     const puzTitle = language === 'gu' ? nextPuz.titleGu : language === 'hi' ? nextPuz.titleHi : nextPuz.titleEn;
@@ -778,6 +782,7 @@ export default function GameRunnerScreen() {
     setPuzzlePieces(initPuzzlePieces(mode));
     setSelectedPieceSlot(null);
     setIsPuzzleSolved(false);
+    setShowPuzzlePeek(false);
     setPuzzleMoveCount(0);
   };
 
@@ -901,16 +906,9 @@ export default function GameRunnerScreen() {
   if (!currentQ && gameType !== 'memory-match' && gameType !== 'picture-puzzle') {
     return (
       <SafeAreaView style={styles.safeArea}>
+        <AppGlobalBackground id="gamePlayerBgGrad" />
         <Header title={getGameTitle()} showBack={true} backHref="/games" onBack={handleBack} />
-        <View style={styles.centerBox}>
-          <Text style={styles.promptText}>
-            {language === 'gu'
-              ? 'પ્રશ્નો લોડ થઈ રહ્યા છે...'
-              : language === 'hi'
-                ? 'प्रश्न लोड हो रहे हैं...'
-                : 'Loading questions...'}
-          </Text>
-        </View>
+        <GameQuestionSkeleton isBalloonPop={isBalloonPop} />
       </SafeAreaView>
     );
   }
@@ -932,14 +930,14 @@ export default function GameRunnerScreen() {
         style={isQuizMode ? webStyle({ overflowY: 'hidden' }) : undefined}
         contentContainerStyle={[
           styles.container,
-          isQuizMode && styles.quizContainer,
+          (isQuizMode || gameType === 'picture-puzzle') && styles.quizContainer,
           isBalloonPop && styles.balloonContainer,
         ]}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
       >
         {/* Game-show HUD: hearts, level star meter, coin bank */}
-        <View style={[styles.hud, (isBalloonPop || isQuizMode) && styles.balloonHud, clayShadow(2)]}>
+        <View style={[styles.hud, (isBalloonPop || isQuizMode || gameType === 'picture-puzzle') && styles.balloonHud, clayShadow(2)]}>
           <View style={styles.hudTopRow}>
             {usesLives ? <HeartMeter lives={lives} max={maxLives} /> : <Art.GamepadArt size={29} />}
             <View style={styles.hudCoins}>
@@ -1034,7 +1032,12 @@ export default function GameRunnerScreen() {
 
             {/* Animal Title & Peek Toggle */}
             <View style={styles.puzzleTitleRow}>
-              <Text style={styles.puzzleTitleText}>
+              <Text
+                style={styles.puzzleTitleText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.78}
+              >
                 {language === 'gu'
                   ? PUZZLE_PICTURES[puzzleIndex].titleGu
                   : language === 'hi'
@@ -1087,7 +1090,10 @@ export default function GameRunnerScreen() {
             {(() => {
               const cols = puzzlePieceMode === 4 ? 2 : puzzlePieceMode === 6 ? 3 : 3;
               const rows = puzzlePieceMode === 4 ? 2 : puzzlePieceMode === 6 ? 2 : 3;
-              const boardW = Math.min(width - 52, width < 520 ? 258 : 320);
+              const boardW = Math.min(
+                width - 56,
+                width < 520 ? (isPuzzleSolved ? 196 : 246) : isPuzzleSolved ? 260 : 320
+              );
               const pieceW = Math.floor(boardW / cols);
               const pieceH = Math.floor(boardW / rows);
               const totalW = pieceW * cols;
@@ -1158,11 +1164,11 @@ export default function GameRunnerScreen() {
             {isPuzzleSolved && (
               <View style={[styles.puzzleSuccessCard, shadows.card]}>
                 <View style={[styles.puzzleSuccessStars, { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 4 }]}>
-                  <Art.StarArt size={28} />
-                  <Art.StarArt size={34} />
-                  <Art.TrophyArt size={44} />
-                  <Art.StarArt size={34} />
-                  <Art.StarArt size={28} />
+                  <Art.StarArt size={22} />
+                  <Art.StarArt size={27} />
+                  <Art.TrophyArt size={34} />
+                  <Art.StarArt size={27} />
+                  <Art.StarArt size={22} />
                 </View>
                 <Text style={styles.puzzleSuccessTitle}>{t('games.puzzleCompleted')}</Text>
                 <Text style={styles.puzzleSuccessSub}>
@@ -2529,7 +2535,7 @@ const styles = StyleSheet.create({
   },
   puzzleModePill: {
     paddingVertical: 5,
-    paddingHorizontal: 11,
+    paddingHorizontal: 9,
     borderRadius: radii.full,
     backgroundColor: colors.card,
     borderWidth: 1.5,
@@ -2540,7 +2546,7 @@ const styles = StyleSheet.create({
     borderColor: colors.warning,
   },
   puzzleModePillText: {
-    fontSize: 13,
+    fontSize: 11.5,
     fontWeight: '700',
     color: colors.textSecondary,
   },
@@ -2552,20 +2558,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
-    marginBottom: 6,
+    marginBottom: 4,
     paddingHorizontal: spacing.xs,
     gap: spacing.sm,
   },
   puzzleTitleText: {
-    fontSize: 18,
+    fontSize: 16,
+    lineHeight: 22,
     fontWeight: '600',
     color: colors.textPrimary,
     flex: 1,
-    marginRight: 8,
+    flexShrink: 1,
+    marginRight: 6,
   },
   puzzlePeekBtn: {
-    paddingVertical: 7,
-    paddingHorizontal: 12,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
     borderRadius: radii.md,
     backgroundColor: colors.skyBlue,
     flexShrink: 0,
@@ -2646,35 +2654,36 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#A7F3D0',
     borderRadius: radii.card,
-    padding: spacing.lg,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
     alignItems: 'center',
-    marginVertical: spacing.md,
+    marginVertical: 8,
     width: '100%',
   },
   puzzleSuccessStars: {
-    marginBottom: spacing.xs,
+    marginBottom: 2,
   },
   puzzleSuccessTitle: {
-    fontSize: 20,
+    fontSize: 17.5,
     fontWeight: '600',
     color: '#065F46',
     textAlign: 'center',
   },
   puzzleSuccessSub: {
-    fontSize: 14,
+    fontSize: 13,
     color: '#047857',
     textAlign: 'center',
-    marginTop: 4,
+    marginTop: 2,
   },
   puzzleActionRow: {
     flexDirection: 'row',
     gap: spacing.sm,
     width: '100%',
-    marginTop: 8,
+    marginTop: 6,
   },
   puzzleActionBtn: {
     flex: 1,
-    paddingVertical: 11,
+    paddingVertical: 10,
     borderRadius: radii.card,
     alignItems: 'center',
     justifyContent: 'center',

@@ -1,6 +1,6 @@
 import { STARTER_UNLOCKED_STICKER_IDS } from '../data/stickersData';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { AppLanguage, UserPreferences, UserProgress } from '../types';
+import { AppLanguage, GameType, UserPreferences, UserProgress } from '../types';
 
 const STORAGE_KEYS = {
   PREFERENCES: '@kidszone_preferences',
@@ -84,10 +84,11 @@ export const calculateUpdatedStreak = (
 let saveQueue: Promise<unknown> = Promise.resolve();
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
-  language: 'gu',
+  language: 'en',
   ageGroup: '2-4',
   soundEnabled: true,
   hasCompletedOnboarding: false,
+  hasSeenLanguageTutorial: false,
   isGuest: false,
 };
 
@@ -413,7 +414,14 @@ export const storageService = {
     }
   },
 
-  async recordWrongAnswer(wrong: { id: string; prompt: string; correctOption: string; hint?: string; language?: AppLanguage }): Promise<void> {
+  async recordWrongAnswer(wrong: {
+    id: string;
+    prompt: string;
+    correctOption: string;
+    hint?: string;
+    language?: AppLanguage;
+    gameType?: GameType;
+  }): Promise<void> {
     try {
       await this.mutateProgress((current) => {
         const existing = current.wrongAnswers || [];

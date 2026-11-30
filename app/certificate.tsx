@@ -9,7 +9,7 @@ import {
   Platform,
   Alert,
 } from 'react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
@@ -96,6 +96,7 @@ const CERTIFICATE_CATEGORIES: { id: string; titleGu: string; titleHi: string; ti
 
 export default function CertificateScreen() {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const { progress, language, isGuest } = useApp();
   const [showGuestLimitModal, setShowGuestLimitModal] = useState(false);
 
@@ -254,7 +255,7 @@ export default function CertificateScreen() {
         <Header
           title={language === 'gu' ? 'પ્રમાણપત્ર' : language === 'hi' ? 'प्रमाणपत्र' : 'Certificate'}
           showBack={true}
-          backHref="/parents"
+          backHref={from === 'parents' ? '/parents' : '/rewards'}
         />
       </View>
 

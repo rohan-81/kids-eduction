@@ -429,7 +429,7 @@ export default function GamesHubScreen() {
   const cols = width < 540 ? 1 : isMobile ? 2 : 3;
 
   const { type } = useLocalSearchParams<{ type?: string }>();
-  const { progress, ageGroup, clearWrongAnswer, language, isGuest } = useApp();
+  const { progress, ageGroup, clearWrongAnswer, language, isGuest, speak } = useApp();
   const [showGuestLimitModal, setShowGuestLimitModal] = useState<boolean>(false);
   const [guestLimitType, setGuestLimitType] = useState<GuestLimitType>('duel');
 
@@ -598,33 +598,79 @@ export default function GamesHubScreen() {
             </View>
 
             <View style={styles.wrongList}>
-              {wrongAnswers.slice(0, 2).map((w, wIdx) => (
-                <View key={`wrong-${wIdx}`} style={styles.wrongItemRow}>
-                  <View style={{ flex: 1, paddingRight: 10 }}>
-                    <Text style={styles.wrongPrompt} numberOfLines={1}>
-                      {w.prompt}
-                    </Text>
-                    <View style={styles.wrongAnswerRow}>
-                      <Text style={styles.wrongAnswerLabel}>
-                        {language === 'gu' ? 'સાચો જવાબ: ' : language === 'hi' ? 'सही उत्तर: ' : 'Correct: '}
+              {wrongAnswers.slice(0, 2).map((w, wIdx) => {
+                const inferGameType = (): GameType | null => {
+                  if (w.gameType) return w.gameType;
+                  const id = (w.id || '').toLowerCase();
+                  if (id.startsWith('ml-')) return 'missing-letter';
+                  if (id.startsWith('fl-')) return 'find-letter';
+                  if (id.startsWith('mq-')) return 'math-quiz';
+                  if (id.startsWith('cs-')) return 'colors-shapes';
+                  if (id.startsWith('lc-')) return 'listen-choose';
+                  if (id.startsWith('ct-')) return 'counting';
+                  if (id.startsWith('pm-')) return 'picture-matching';
+                  if (id.startsWith('fo-')) return 'find-object';
+                  if (id.startsWith('bp-')) return 'balloon-pop';
+                  if (id.startsWith('lr-')) return 'logic-reasoning';
+                  if (id.startsWith('oo-')) return 'odd-one-out';
+                  return null;
+                };
+                const targetGame = inferGameType();
+                return (
+                  <View key={w.id || `wrong-${wIdx}`} style={styles.wrongItemRow}>
+                    <TouchableOpacity
+                      style={{ flex: 1, paddingRight: 8 }}
+                      activeOpacity={0.75}
+                      onPress={() => {
+                        soundEffects.playBubblePop();
+                        const prefix =
+                          language === 'gu' ? 'સાચો જવાબ: ' : language === 'hi' ? 'सही उत्तर: ' : 'Correct: ';
+                        speak(`${w.prompt}. ${prefix}${w.correctOption}`, language);
+                      }}
+                    >
+                      <Text style={styles.wrongPrompt} numberOfLines={2}>
+                        {w.prompt}
                       </Text>
-                      <Text style={styles.wrongAnswerValue}>{w.correctOption}</Text>
+                      <View style={styles.wrongAnswerRow}>
+                        <Text style={styles.wrongAnswerLabel}>
+                          {language === 'gu' ? 'સાચો જવાબ: ' : language === 'hi' ? 'सही उत्तर: ' : 'Correct: '}
+                        </Text>
+                        <Text style={styles.wrongAnswerValue}>{w.correctOption}</Text>
+                      </View>
+                    </TouchableOpacity>
+                    <View style={styles.wrongActionsRow}>
+                      {targetGame ? (
+                        <TouchableOpacity
+                          style={styles.practiceMistakeBtn}
+                          onPress={() => {
+                            soundEffects.playBubblePop();
+                            router.push(`/games/${targetGame}`);
+                          }}
+                          activeOpacity={0.8}
+                          hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+                        >
+                          <Text style={styles.practiceMistakeText}>
+                            {language === 'gu' ? 'રમો' : language === 'hi' ? 'अभ्यास' : 'Practice'}
+                          </Text>
+                        </TouchableOpacity>
+                      ) : null}
+                      <TouchableOpacity
+                        style={styles.clearMistakeBtn}
+                        onPress={() => {
+                          soundEffects.playCorrectSound();
+                          clearWrongAnswer(w.id);
+                        }}
+                        activeOpacity={0.8}
+                        hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+                      >
+                        <Text style={styles.clearMistakeText}>
+                          {language === 'gu' ? 'આવડી ગયું' : language === 'hi' ? 'सीख लिया' : 'Got it'}
+                        </Text>
+                      </TouchableOpacity>
                     </View>
                   </View>
-                  <TouchableOpacity
-                    style={styles.clearMistakeBtn}
-                    onPress={() => {
-                      soundEffects.playBubblePop();
-                      clearWrongAnswer(w.id);
-                    }}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={styles.clearMistakeText}>
-                      {language === 'gu' ? 'આવડી ગયું' : language === 'hi' ? 'सीख लिया' : 'Got it'}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              ))}
+                );
+              })}
             </View>
           </View>
         )}
@@ -950,6 +996,25 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#16A34A',
     fontWeight: '700',
+  },
+  wrongActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 0,
+  },
+  practiceMistakeBtn: {
+    backgroundColor: '#EFF6FF',
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#93C5FD',
+  },
+  practiceMistakeText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: '#1D4ED8',
   },
   clearMistakeBtn: {
     backgroundColor: '#DCFCE7',

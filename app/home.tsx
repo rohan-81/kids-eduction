@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, type ComponentRef } from 'react';
 import {
   StyleSheet,
   ScrollView,
@@ -20,6 +20,7 @@ import { soundEffects } from '../src/services/soundEffects';
 import { AgeGroup } from '../src/types';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { HomeHeader } from '../src/components/home/HomeHeader';
+import { LanguageSpotlightTutorial, type SpotlightRect } from '../src/components/home/LanguageSpotlightTutorial';
 import { HomeAdventureMapBanner } from '../src/components/home/HomeAdventureMapBanner';
 import { DailyMysteryBox } from '../src/components/home/DailyMysteryBox';
 import { audioService } from '../src/services/audioService';
@@ -71,10 +72,16 @@ export default function HomeScreen() {
     isAuthenticated,
     isGuest,
     isLoading,
+    hasSeenLanguageTutorial,
+    markLanguageTutorialSeen,
     continueAsGuest,
   } = useApp();
 
   const [showGuestNameModal, setShowGuestNameModal] = useState<boolean>(false);
+  const [showClassModal, setShowClassModal] = useState<boolean>(false);
+  const [showLangTutorial, setShowLangTutorial] = useState<boolean>(false);
+  const [langSpotRect, setLangSpotRect] = useState<SpotlightRect | null>(null);
+  const langBtnRef = useRef<ComponentRef<typeof View> | null>(null);
 
   useEffect(() => {
     if (
@@ -101,12 +108,31 @@ export default function HomeScreen() {
     audioService.prewarmEngine();
   }, [isLoading, isAuthenticated, isGuest, router]);
 
-  const [showClassModal, setShowClassModal] = useState<boolean>(false);
+  useEffect(() => {
+    if (isLoading || (!isAuthenticated && !isGuest) || hasSeenLanguageTutorial || showGuestNameModal || showClassModal) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      langBtnRef.current?.measureInWindow((x, y, btnWidth, btnHeight) => {
+        if (btnWidth > 0 && btnHeight > 0) {
+          setLangSpotRect({ x, y, width: btnWidth, height: btnHeight });
+          setShowLangTutorial(true);
+        }
+      });
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [isLoading, isAuthenticated, isGuest, hasSeenLanguageTutorial, showGuestNameModal, showClassModal, width]);
 
   const cycleLanguage = () => {
     soundEffects.playBubblePop();
-    const nextLang = language === 'gu' ? 'en' : language === 'en' ? 'hi' : 'gu';
+    const nextLang = language === 'en' ? 'gu' : language === 'gu' ? 'hi' : 'en';
     setLanguage(nextLang);
+  };
+
+  const handleDismissLangTutorial = () => {
+    soundEffects.playBubblePop();
+    setShowLangTutorial(false);
+    markLanguageTutorialSeen();
   };
 
   const handleSelectStandard = async (selectedAge: AgeGroup) => {
@@ -150,6 +176,7 @@ export default function HomeScreen() {
           showClassModal={showClassModal}
           setShowClassModal={setShowClassModal}
           onSelectStandard={handleSelectStandard}
+          langBtnRef={langBtnRef}
         />
 
         {/* 1b. Hero dashboard: live streak flame, coin bank, one-tap resume, daily challenge */}
@@ -206,6 +233,18 @@ export default function HomeScreen() {
         initialAgeGroup={ageGroup}
         onConfirm={handleConfirmGuestName}
         onCancel={() => setShowGuestNameModal(false)}
+      />
+
+      <LanguageSpotlightTutorial
+        visible={showLangTutorial}
+        targetRect={langSpotRect}
+        language={language}
+        onCycleLanguage={cycleLanguage}
+        onSelectLanguage={(lang) => {
+          soundEffects.playBubblePop();
+          setLanguage(lang);
+        }}
+        onDismiss={handleDismissLangTutorial}
       />
     </SafeAreaView>
   );
