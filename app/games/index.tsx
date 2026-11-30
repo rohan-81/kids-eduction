@@ -41,7 +41,7 @@ import {
   MusicArt,
   MegaphoneArt,
 } from '../../src/components/art3d/Art3D';
-import { HOME_CARD_ART } from '../../src/utils/imageHelper';
+import { HOME_CARD_ART, GAME_3D_ART } from '../../src/utils/imageHelper';
 import { GuestLimitationModal, GuestLimitType } from '../../src/components/common/GuestLimitationModal';
 import * as Art from '../../src/components/art3d/Art3D';
 import { webStyle } from '../../src/utils/webStyle';
@@ -340,20 +340,30 @@ const pickLang = <T,>(art: { en: T; gu: T; hi: T }, lang?: AppLanguage): T =>
 
 /** Crisp vector 3D art (or real 3D renders) for each game, sized for the 64px white stage. */
 const renderGame3DIcon = (gameId: string, lang?: AppLanguage) => {
-  const img = (src: ImageAsset) => <Image source={src} resizeMode="contain" style={{ width: ART + 4, height: ART + 4 }} />;
+  const img = (src: ImageAsset) => (
+    <Image
+      source={src}
+      resizeMode="cover"
+      style={{ width: ART + 6, height: ART + 6, borderRadius: (ART + 6) / 2 }}
+    />
+  );
   switch (gameId) {
     case 'balloon-pop':
-      return <BalloonsArt size={ART} />;
+      return img(GAME_3D_ART.balloonPop);
     case 'colors-shapes':
-      return <PaletteArt size={ART} />;
+      return img(GAME_3D_ART.colorsShapes);
     case 'picture-matching':
-      return img(HOME_CARD_ART.animals);
+      return img(GAME_3D_ART.pictureMatching);
     case 'counting':
-      return img(pickLang(HOME_CARD_ART.counting, lang));
+      return img(GAME_3D_ART.counting);
     case 'wordbuilder':
-      return <WordTilesArt size={ART} />;
+      return img(GAME_3D_ART.wordbuilder);
     case 'shopgame':
-      return <ShopCartArt size={ART} />;
+      return img(GAME_3D_ART.shopgame);
+    case 'picture-puzzle':
+      return img(GAME_3D_ART.picturePuzzle);
+    case 'find-object':
+      return img(GAME_3D_ART.findObject);
     case 'duel':
       return <BoxingGlovesArt size={ART} />;
     case 'math-quiz':
@@ -367,12 +377,8 @@ const renderGame3DIcon = (gameId: string, lang?: AppLanguage) => {
       return <MusicArt size={ART} />;
     case 'listen-choose':
       return <MegaphoneArt size={ART} />;
-    case 'picture-puzzle':
-      return <JigsawArt size={ART} />;
-    case 'find-object':
-      return <FindObjectArt size={ART} />;
     default:
-      return <BalloonsArt size={ART} />;
+      return img(GAME_3D_ART.balloonPop);
   }
 };
 
@@ -1069,6 +1075,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   playOuter: {
     borderRadius: kidRadii.pill,
