@@ -2172,12 +2172,16 @@ export const DayNightPatternArt = art((g) => (
 
 export const DirectionPatternArt = art((g) => (
   <>
-    <Shadow cx={32} cy={82} rx={18} />
-    <Shadow cx={68} cy={82} rx={18} />
-    <Clay g={g} c="sky" depth={4} shape={(p) => <Rect {...p} x={14} y={24} width={36} height={52} rx={12} />} />
-    <Path d="M32 38 L22 52 H28 V64 H36 V52 H42 Z" fill="#FFFFFF" />
-    <Clay g={g} c="blue" depth={4} shape={(p) => <Rect {...p} x={50} y={24} width={36} height={52} rx={12} />} />
-    <Path d="M68 62 L58 48 H64 V36 H72 V48 H78 Z" fill="#FFFFFF" />
+    <Shadow cx={31} cy={82} rx={18} />
+    <Shadow cx={69} cy={82} rx={18} />
+    {/* Up Arrow 3D Arcade Pill (Spring Mint) */}
+    <Clay g={g} c="mint" depth={4} shape={(p) => <Rect {...p} x={14} y={22} width={34} height={54} rx={14} />} />
+    <Shine cx={22} cy={30} rx={3} ry={6} rot={25} o={0.8} />
+    <Path d="M31 34 L19 48 H26 V62 H36 V48 H43 Z" fill="#FFFFFF" />
+    {/* Down Arrow 3D Arcade Pill (Sweet Rose) */}
+    <Clay g={g} c="rose" depth={4} shape={(p) => <Rect {...p} x={52} y={22} width={34} height={54} rx={14} />} />
+    <Shine cx={60} cy={30} rx={3} ry={6} rot={25} o={0.8} />
+    <Path d="M69 64 L57 50 H64 V36 H74 V50 H81 Z" fill="#FFFFFF" />
   </>
 ));
 

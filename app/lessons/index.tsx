@@ -1760,8 +1760,12 @@ export default function CategoryLessonsScreen() {
                       {/* Center: High-Definition Thematic Visual / Flag / Image / Symbol */}
                       <View style={styles.cardCenterVisualWrap}>
                         {(() => {
-                          const visual3D = renderLesson3DVisual(item, 58, language);
+                          const isPatternLesson = item.id.startsWith('cs-pattern');
+                          const visual3D = renderLesson3DVisual(item, isPatternLesson ? 76 : 58, language);
                           if (visual3D) {
+                            if (isPatternLesson) {
+                              return <View style={styles.pattern3DStage}>{visual3D}</View>;
+                            }
                             return visual3D;
                           }
 
@@ -2059,6 +2063,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 4,
+  },
+  pattern3DStage: {
+    width: 96,
+    height: 80,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#E2E8F0',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#784820',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 5,
+    elevation: 2,
   },
   gkDetailPill: {
     alignSelf: 'flex-start',
