@@ -38,6 +38,7 @@ export const HorizontalScrollRow: React.FC<HorizontalScrollRowProps> = ({
     return (
       <View
         style={[
+          { flexDirection: 'row', flexWrap: 'nowrap', width: '100%' },
           style,
           contentContainerStyle,
           webStyle({ overflowX: 'auto', overflowY: 'hidden' }),

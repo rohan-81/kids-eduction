@@ -109,6 +109,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab = 'home' }) => {
   const insets = useSafeAreaInsets();
   const navGradId = `bottomNavFadeGrad_${useId().replace(/:/g, '')}`;
   const isCompact = width < 380;
+  const navMaxWidth = width >= 1024 ? 680 : width >= 768 ? 620 : 540;
   // 5 primary navigation destinations matching Reference 1 (High Contrast & Clear Visibility)
   const navItems = [
     {
@@ -229,7 +230,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab = 'home' }) => {
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.navOuterWrapper, { paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 14 : 10) }]}
+      style={[
+        styles.navOuterWrapper,
+        width < 360 && { paddingHorizontal: 8 },
+        { paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 14 : 10) },
+      ]}
     >
       {/* Seamless fade shield softly fades scrolling content above the bar and hides anything below it */}
       <View
@@ -252,7 +257,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab = 'home' }) => {
           <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${navGradId})`} />
         </Svg>
       </View>
-      <View style={[styles.container, isCompact && styles.containerCompact]} accessibilityRole="tablist">
+      <View style={[styles.container, { maxWidth: navMaxWidth }, isCompact && styles.containerCompact]} accessibilityRole="tablist">
         {navItems.map((item) => {
           const isActive =
             activeTab === item.id ||

@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     paddingBottom: spacing.xxxl * 2,
     alignItems: 'center',
-    maxWidth: 520,
+    maxWidth: 720,
     width: '100%',
     alignSelf: 'center',
   },

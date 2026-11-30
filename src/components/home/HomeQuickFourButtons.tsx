@@ -24,7 +24,7 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
   const router = useSafeRouter();
   const { width } = useWindowDimensions();
   const isCompact = width < 360;
-  const cardWidth = width < 310 ? '100%' : '48%';
+  const cardWidth: `${number}%` = width < 310 ? '100%' : width >= 768 ? '23.8%' : '48.2%';
 
   const buttons = [
     {

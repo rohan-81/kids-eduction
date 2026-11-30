@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, type ComponentRef } from 'react';
 import {
   StyleSheet,
   ScrollView,
-  useWindowDimensions,
   Platform,
   View,
   Text,
@@ -33,17 +32,16 @@ import { HomeHeroDashboard } from '../src/components/home/HomeHeroDashboard';
 import { kidPalette } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { PaletteArt } from '../src/components/art3d/Art3D';
+import { useResponsiveLayout } from '../src/utils/responsive';
 
 let hasConfirmedStandardInSession = false;
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
-  const isMobile = width < 768;
-  const isCompact = width < 360;
+  const { width, isMobile, isCompact, contentMaxWidth } = useResponsiveLayout();
 
   const containerPadding = isCompact ? 20 : isMobile ? 28 : 48;
-  const availableContentWidth = Math.min(width, 1200) - containerPadding;
+  const availableContentWidth = Math.min(width, contentMaxWidth) - containerPadding;
 
   const bigKidCardWidth: DimensionValue =
     Platform.OS === 'web'
@@ -160,6 +158,7 @@ export default function HomeScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.container,
+          { maxWidth: contentMaxWidth },
           isMobile && styles.containerMobile,
           isCompact && styles.containerCompact,
         ]}
@@ -259,7 +258,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: 12,
     paddingBottom: 150,
-    maxWidth: 520, // Clean mobile-first centered card layout matching Reference 1
+    maxWidth: 1080,
     width: '100%',
     alignSelf: 'center',
   },

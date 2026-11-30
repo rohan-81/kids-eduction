@@ -18,7 +18,6 @@ import {
   ScrollView,
   Platform,
   Animated,
-  Dimensions,
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -32,8 +31,6 @@ import { GuestNameModal } from '../src/components/common/GuestNameModal';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
 import { Glyph } from '../src/components/fun/KidIcons';
 import { webStyle } from '../src/utils/webStyle';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const AGE_GROUP_OPTIONS: { id: AgeGroup; labelEn: string; labelGu: string; labelHi: string; icon: string }[] = [
   { id: '2-4', labelEn: 'Pre-School (2–4 yrs)', labelGu: 'પ્રી-સ્કૂલ (૨-૪ વર્ષ)', labelHi: 'प्री-स्कूल (२-४ वर्ष)', icon: '🎒' },

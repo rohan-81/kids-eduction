@@ -5,7 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Dimensions,
+  useWindowDimensions,
   Platform,
   Alert,
 } from 'react-native';
@@ -21,8 +21,6 @@ import { useApp } from '../src/context/AppContext';
 import { GuestLimitationModal } from '../src/components/common/GuestLimitationModal';
 import { toHiDigits, toGujDigits, formatNumberDigits } from '../src/utils/languageData';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-
-const { width } = Dimensions.get('window');
 
 type WorksheetType = 'kakko' | 'numbers' | 'ghadiya' | 'coloring';
 
@@ -234,6 +232,10 @@ function ElephantOutline() {
 
 export default function WorksheetsScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const letterBoxWidth: `${number}%` = width >= 900 ? '18.5%' : width > 600 ? '23%' : '47.5%';
+  const ghadiyaColWidth: `${number}%` = width > 760 ? '18.6%' : width > 480 ? '31.2%' : '48%';
+  const coloringCardWidth: `${number}%` = width > 600 ? '48.2%' : '100%';
   const { language, ageGroup, isGuest } = useApp();
   const [showGuestLimitModal, setShowGuestLimitModal] = useState(false);
   const [selectedSheet, setSelectedSheet] = useState<WorksheetType>(
@@ -479,7 +481,7 @@ export default function WorksheetsScreen() {
         )}
 
         {/* Printable Paper Canvas (Styled as actual A4 sheet) */}
-        <View style={[styles.printablePaper, shadows.card]}>
+        <View style={[styles.printablePaper, { padding: width < 420 ? 12 : spacing.xl }, shadows.card]}>
           {/* Paper Header */}
           <View style={styles.paperHeader}>
             <View style={styles.paperTitleCol}>
@@ -550,7 +552,7 @@ export default function WorksheetsScreen() {
           {selectedSheet === 'kakko' && (
             <View style={styles.kakkoGrid}>
               {alphabetLetters.map((char) => (
-                <View key={char} style={styles.letterBox}>
+                <View key={char} style={[styles.letterBox, { width: letterBoxWidth }]}>
                   <Text style={styles.letterSolid}>{char}</Text>
                   <View style={styles.traceLines}>
                     <Text style={styles.letterDotted}>{char}</Text>
@@ -589,7 +591,7 @@ export default function WorksheetsScreen() {
           {selectedSheet === 'ghadiya' && (
             <View style={styles.ghadiyaTableGrid}>
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((tNum) => (
-                <View key={tNum} style={styles.ghadiyaColBox}>
+                <View key={tNum} style={[styles.ghadiyaColBox, { width: ghadiyaColWidth }]}>
                   <Text style={styles.ghadiyaColHeader}>
                     {language === 'gu'
                       ? `${toGujDigits(tNum)} નો ઘડિયો`
@@ -622,7 +624,7 @@ export default function WorksheetsScreen() {
           {/* Paper Content: Coloring Page */}
           {selectedSheet === 'coloring' && (
             <View style={styles.coloringCanvas}>
-              <View style={styles.coloringCard}>
+              <View style={[styles.coloringCard, { width: coloringCardWidth }]}>
                 <View style={styles.coloringSvgWrap}>
                   <AppleOutline />
                 </View>
@@ -633,7 +635,7 @@ export default function WorksheetsScreen() {
                   {language === 'gu' ? 'લાલ રંગ પૂરો' : language === 'hi' ? 'लाल रंग भरें' : 'Color with Red'}
                 </Text>
               </View>
-              <View style={styles.coloringCard}>
+              <View style={[styles.coloringCard, { width: coloringCardWidth }]}>
                 <View style={styles.coloringSvgWrap}>
                   <MangoOutline />
                 </View>
@@ -644,7 +646,7 @@ export default function WorksheetsScreen() {
                   {language === 'gu' ? 'પીળો રંગ પૂરો' : language === 'hi' ? 'पीला रंग भरें' : 'Color with Yellow'}
                 </Text>
               </View>
-              <View style={styles.coloringCard}>
+              <View style={[styles.coloringCard, { width: coloringCardWidth }]}>
                 <View style={styles.coloringSvgWrap}>
                   <LionOutline />
                 </View>
@@ -655,7 +657,7 @@ export default function WorksheetsScreen() {
                   {language === 'gu' ? 'કેસરી રંગ પૂરો' : language === 'hi' ? 'केसरिया रंग भरें' : 'Color with Orange'}
                 </Text>
               </View>
-              <View style={styles.coloringCard}>
+              <View style={[styles.coloringCard, { width: coloringCardWidth }]}>
                 <View style={styles.coloringSvgWrap}>
                   <ElephantOutline />
                 </View>
@@ -823,7 +825,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     borderWidth: 2,
     borderColor: '#CBD5E1',
-    padding: width < 420 ? 12 : spacing.xl,
+    padding: spacing.xl,
     minHeight: 650,
     overflow: 'hidden',
   },
@@ -875,7 +877,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   letterBox: {
-    width: width > 600 ? '22%' : '47%',
+    width: '47.5%',
     borderWidth: 1.5,
     borderColor: '#94A3B8',
     borderRadius: 12,
@@ -1009,7 +1011,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   ghadiyaColBox: {
-    width: width > 760 ? '18.6%' : width > 480 ? '31.2%' : '48%',
+    width: '48%',
     borderWidth: 1.5,
     borderColor: '#0F172A',
     borderRadius: 8,
@@ -1078,7 +1080,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   coloringCard: {
-    width: width > 600 ? '48%' : '100%',
+    width: '100%',
     borderWidth: 1.5,
     borderColor: '#CBD5E1',
     borderRadius: 14,

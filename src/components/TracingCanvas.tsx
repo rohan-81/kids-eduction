@@ -107,13 +107,20 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
   const isNarrow = viewportWidth < 360;
   const targetCanvasHeight = isNarrow ? 260 : 350;
   const [canvasDims, setCanvasDims] = useState<{ width: number; height: number }>(() => {
-    const winWidth = Dimensions.get('window').width;
-    const initialW = Math.max(180, Math.min(600, Math.round(winWidth - 48)));
+    const initialW = Math.max(180, Math.min(600, Math.round(viewportWidth - 48)));
     return {
       width: initialW,
       height: targetCanvasHeight,
     };
   });
+  useEffect(() => {
+    setCanvasDims((prev) => {
+      const nextH = targetCanvasHeight;
+      const nextW = Math.max(180, Math.min(600, Math.round(viewportWidth - 48)));
+      if (prev.width === nextW && prev.height === nextH) return prev;
+      return { width: nextW, height: nextH };
+    });
+  }, [viewportWidth, targetCanvasHeight]);
   // PanResponder handlers are created once (first render); read the live size through a ref so
   // coordinate clamping follows onLayout / rotation instead of the initial estimate.
   const canvasDimsRef = useRef(canvasDims);

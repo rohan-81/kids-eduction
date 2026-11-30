@@ -30,8 +30,8 @@ const CHALLENGE_TONE: ClayCardColors = { fill: '#F5F3FF', border: '#C4B5FD', lip
 export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ language }) => {
   const router = useSafeRouter();
   const { width } = useWindowDimensions();
-  const cardWidth: DimensionValue = width >= 1000 ? '31.8%' : '48%';
-  const artSize = width < 360 ? 70 : width < 768 ? 80 : 84;
+  const cardWidth: DimensionValue = width < 310 ? '100%' : width >= 768 ? '31.8%' : '48.2%';
+  const artSize = width < 360 ? 68 : width < 768 ? 80 : 92;
 
   const subjects: { id: keyof typeof SUBJECT_CARD_ART; title: string; route: AppRoute }[] = [
     { id: 'math', title: tr(language, { gu: 'ગણિત', hi: 'गणित', en: 'Math' }), route: '/subjects?subjectId=math' },

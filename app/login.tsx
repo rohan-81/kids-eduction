@@ -16,7 +16,6 @@ import {
   ScrollView,
   Platform,
   Animated,
-  Dimensions,
   ActivityIndicator,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -32,8 +31,6 @@ import { GlobeIcon, UserIcon, LogoutIcon, WarningIcon } from '../src/components/
 import { AgeGroup } from '../src/types';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
 import { webStyle } from '../src/utils/webStyle';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export default function LoginScreen() {
   const router = useRouter();

@@ -259,9 +259,10 @@ export default function StickerAlbumScreen() {
   const isSelectedUnlocked = selected ? unlockedIds.has(selected.id) : false;
   const selectedTone = toneAt(Math.max(0, categories.indexOf(selected?.category || '')));
 
-  // Responsive grid: 3 columns on phones, 4 when the 560px column has room.
-  const contentW = Math.min(screenW, 560) - 32;
-  const cols = contentW >= 480 ? 4 : 3;
+  // Responsive grid: 3 columns on phones, scaling smoothly up to 6 columns on PC.
+  const maxColW = screenW >= 1024 ? 1040 : screenW >= 768 ? 720 : 560;
+  const contentW = Math.min(screenW, maxColW) - 32;
+  const cols = contentW >= 880 ? 6 : contentW >= 660 ? 5 : contentW >= 480 ? 4 : 3;
   const gap = 12;
   const cardW = Math.floor((contentW - gap * (cols - 1)) / cols);
 
@@ -316,7 +317,7 @@ export default function StickerAlbumScreen() {
         contentContainerStyle={styles.container}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.column}>
+        <View style={[styles.column, { maxWidth: maxColW }]}>
           {/* Hero: collection progress */}
           <ClayCard tone="lavender" elevation={3} style={styles.hero}>
             <ProgressRing value={ratio} size={78} stroke={9} tone="lavender">

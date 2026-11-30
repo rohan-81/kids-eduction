@@ -1398,12 +1398,12 @@ const styles = StyleSheet.create({
   },
   listHeaderWrap: {
     width: '100%',
-    maxWidth: 580,
+    maxWidth: 780,
     alignSelf: 'center',
   },
   mapTrackRow: {
     width: '100%',
-    maxWidth: 580,
+    maxWidth: 780,
     alignSelf: 'center',
     paddingVertical: 10,
     overflow: 'hidden',
@@ -1423,7 +1423,7 @@ const styles = StyleSheet.create({
   /* 1. HERO POSTER BANNER */
   heroPosterCard: {
     width: '100%',
-    maxWidth: 580,
+    maxWidth: 780,
     height: 220,
     borderRadius: 24,
     overflow: 'hidden',
@@ -1534,7 +1534,7 @@ const styles = StyleSheet.create({
   /* 2. 3D CANDY HUD */
   hudContainer: {
     width: '100%',
-    maxWidth: 580,
+    maxWidth: 780,
     backgroundColor: '#FFFFFF',
     borderRadius: 22,
     padding: 14,
@@ -1622,7 +1622,7 @@ const styles = StyleSheet.create({
   /* 3. WINDING MAP TRACK WITH AMBIENT SCENERY */
   mapTrack: {
     width: '100%',
-    maxWidth: 580,
+    maxWidth: 780,
     alignItems: 'center',
     paddingVertical: 24,
     borderRadius: 36,

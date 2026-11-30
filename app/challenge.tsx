@@ -675,7 +675,7 @@ const styles = StyleSheet.create({
   },
   contentWrap: {
     width: '100%',
-    maxWidth: 520,
+    maxWidth: 720,
     alignItems: 'center',
   },
 

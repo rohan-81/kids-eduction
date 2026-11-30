@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Dimensions,
+  useWindowDimensions,
   ScrollView,
   Modal,
   Platform,
@@ -313,6 +313,7 @@ const PALETTE = [
 
 export default function TapToFillColoringScreen() {
   const router = useRouter();
+  const { width: screenWidth } = useWindowDimensions();
   const { language, speak, progress, updateProgress, recordScore, ageGroup } = useApp();
 
   const [allTemplates, setAllTemplates] = useState<TemplateDef[]>(TEMPLATES);
@@ -562,8 +563,7 @@ export default function TapToFillColoringScreen() {
     };
   };
 
-  const screenWidth = Dimensions.get('window').width;
-  const canvasSize = Math.min(340, Math.floor(screenWidth - 36));
+  const canvasSize = Math.min(screenWidth >= 768 ? 420 : 340, Math.floor(screenWidth - 36));
 
   /* Render Interactive SVG Based on Selected Template */
   const renderSvgIllustration = () => {
@@ -1774,7 +1774,7 @@ const styles = StyleSheet.create({
   container: {
     padding: spacing.md,
     alignItems: 'center',
-    maxWidth: 540,
+    maxWidth: 820,
     width: '100%',
     alignSelf: 'center',
     paddingBottom: 40,

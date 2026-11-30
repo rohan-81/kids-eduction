@@ -26,6 +26,7 @@ import { RHYMES_DATA } from '../src/data/rhymesData';
 import { kidTones, kidPalette, clayShadow, toneAt } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { filterLessonsForClass } from '../src/utils/ageDetailHelper';
+import { useResponsiveLayout } from '../src/utils/responsive';
 import {
   // Math badges
   TopicNumberSenseBadge,
@@ -96,16 +97,18 @@ const useNativeDriver = Platform.OS !== 'web';
 
 /** Topic card that squashes down onto its candy lip and springs back (soft rubber feel). */
 const SpringTopicCard: React.FC<{
+  wrapperStyle?: StyleProp<ViewStyle>;
   style: StyleProp<ViewStyle>;
   onPress: () => void;
   accessibilityLabel: string;
   children: React.ReactNode;
-}> = ({ style, onPress, accessibilityLabel, children }) => {
+}> = ({ wrapperStyle, style, onPress, accessibilityLabel, children }) => {
   const press = useRef(new Animated.Value(0)).current;
   const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, 3] });
   const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.975] });
   return (
     <Pressable
+      style={wrapperStyle}
       onPress={onPress}
       onPressIn={() => Animated.timing(press, { toValue: 1, duration: 80, useNativeDriver }).start()}
       onPressOut={() => Animated.spring(press, { toValue: 0, friction: 4, tension: 170, useNativeDriver }).start()}
@@ -132,6 +135,7 @@ interface TopicItem {
 
 export default function SubjectsScreen() {
   const router = useRouter();
+  const { isMobile, contentMaxWidth } = useResponsiveLayout();
   const { subjectId } = useLocalSearchParams<{ subjectId?: string }>();
   const { language, ageGroup, progress } = useApp();
 
@@ -900,7 +904,7 @@ export default function SubjectsScreen() {
       <AppGlobalBackground id="subjBgGrad" />
 
       <ScrollView
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { maxWidth: contentMaxWidth }]}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
       >
@@ -1027,7 +1031,7 @@ export default function SubjectsScreen() {
         </View>
 
         {/* Rounded White Topic Cards with Distinct 3D Badges */}
-        <View style={styles.topicsList}>
+        <View style={[styles.topicsList, !isMobile && styles.topicsGrid]}>
           {currentTopics.map((topic, topicIndex) => {
             const stats = getTopicProgressStats(topic);
             const isMastered = stats.percent >= 100;
@@ -1036,6 +1040,7 @@ export default function SubjectsScreen() {
             return (
               <SpringTopicCard
                 key={topic.id}
+                wrapperStyle={!isMobile ? styles.topicCardHalfWrap : undefined}
                 style={[
                   styles.topicCard,
                   {
@@ -1220,6 +1225,15 @@ const styles = StyleSheet.create({
   },
   topicsList: {
     gap: 14,
+  },
+  topicsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 14,
+  },
+  topicCardHalfWrap: {
+    width: '48.8%',
   },
   topicCard: {
     flexDirection: 'row',

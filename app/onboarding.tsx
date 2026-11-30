@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   Image,
-  Dimensions,
   Animated,
   Platform,
   TouchableOpacity,
@@ -15,8 +14,6 @@ import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-nativ
 import { PurpleGradientButton } from '../src/components/PurpleGradientButton';
 import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export default function OnboardingScreen() {
   const router = useRouter();

@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Platform,
   Animated,
-  Dimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,8 +20,6 @@ import { ClayBadgeToken, TokenTone } from '../src/components/SubjectBadgeIcons';
 import * as Art from '../src/components/art3d/Art3D';
 import { GlobeIcon } from '../src/components/fun';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 export type ClassCardId = 'pre-school' | 'class-1-2' | 'class-3-5';
 

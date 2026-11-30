@@ -30,7 +30,7 @@ const pickArt = (art: { en: ImageAsset; gu: ImageAsset; hi: ImageAsset }, lang: 
 export const FeatureCards: React.FC<FeatureCardsProps> = ({ language }) => {
   const router = useSafeRouter();
   const { width } = useWindowDimensions();
-  const cardWidth: DimensionValue = width < 768 ? '48%' : '23.5%';
+  const cardWidth: DimensionValue = width < 310 ? '100%' : width < 768 ? '48.2%' : '23.5%';
   const artSize = width < 360 ? 72 : width < 768 ? 84 : 88;
 
   const openAlphabet = () => {

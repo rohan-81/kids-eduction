@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Animated,
   Image,
-  Dimensions,
   TouchableOpacity,
   Platform,
 } from 'react-native';
@@ -15,8 +14,6 @@ import Svg, { Defs, LinearGradient, Stop, Rect, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
 import { contentPackService } from '../src/services/contentPackService';
 import { checkInternetAvailable } from '../src/utils/networkCheck';
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export default function SplashScreen() {
   const router = useRouter();

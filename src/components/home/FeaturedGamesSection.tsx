@@ -212,6 +212,7 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
   const router = useSafeRouter();
   const { width } = useWindowDimensions();
   const isCompact = width < 360;
+  const cardWidth = isCompact ? 186 : width >= 1024 ? 236 : 212;
 
   return (
     <View style={styles.sectionContainer}>
@@ -281,6 +282,8 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
               style={[
                 styles.gameCard,
                 {
+                  width: cardWidth,
+                  flexShrink: 0,
                   backgroundColor: game.cardBg,
                   borderColor: game.cardBorder,
                 },
@@ -371,6 +374,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 16,
     backgroundColor: '#EEF2FF',
+    flexShrink: 0,
   },
   seeAllText: {
     fontSize: 11,

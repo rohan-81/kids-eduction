@@ -117,6 +117,8 @@ export default function AvatarScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
+  const itemCardWidth: `${number}%` =
+    width >= 900 ? '23.8%' : width >= 640 ? '31.8%' : width < 310 ? '100%' : '48.2%';
 
   const { progress, updateProgress, spendCoins, speak, language, ageGroup, setAgeGroup, activeProfileId } = useApp();
 
@@ -598,6 +600,7 @@ export default function AvatarScreen() {
                 key={item.id}
                 style={[
                   styles.itemCard,
+                  { width: itemCardWidth },
                   isEquipped && styles.itemCardEquipped,
                   shadows.soft,
                 ]}
@@ -835,7 +838,7 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     paddingBottom: 110,
     width: '100%',
-    maxWidth: 640,
+    maxWidth: 960,
     alignSelf: 'center',
   },
 

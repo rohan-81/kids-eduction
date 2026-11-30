@@ -5,7 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Dimensions,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,8 +23,6 @@ import { audioService } from '../src/services/audioService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { getTodayDateKey } from '../src/services/storageService';
-
-const { width } = Dimensions.get('window');
 
 type ActiveTab = 'seasons' | 'days' | 'habits';
 
@@ -252,6 +250,9 @@ const HABITS_LIST = [
 
 export default function CalendarHabitsScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const dayCardWidth = width > 768 ? '13.5%' : width < 320 ? '100%' : '47.5%';
+  const monthCardWidth = width > 768 ? '23.5%' : width < 320 ? '100%' : '47.5%';
   const { tab } = useLocalSearchParams<{ tab?: string }>();
   const { addCoins, language } = useApp();
 
@@ -520,7 +521,7 @@ export default function CalendarHabitsScreen() {
               {DAYS_OF_WEEK.map((day, idx) => (
                 <TouchableOpacity
                   key={day.gu}
-                  style={[styles.dayCard, { backgroundColor: day.color }, shadows.soft]}
+                  style={[styles.dayCard, { width: dayCardWidth, backgroundColor: day.color }, shadows.soft]}
                   onPress={() => handleSpeakDay(day)}
                   activeOpacity={0.8}
                 >
@@ -543,7 +544,7 @@ export default function CalendarHabitsScreen() {
                 ? ENGLISH_MONTHS.map((m) => (
                     <TouchableOpacity
                       key={m.name}
-                      style={[styles.monthCard, shadows.soft]}
+                      style={[styles.monthCard, { width: monthCardWidth }, shadows.soft]}
                       onPress={() => handleSpeakMonth(m.name)}
                       activeOpacity={0.8}
                     >
@@ -561,7 +562,7 @@ export default function CalendarHabitsScreen() {
                 ? HINDI_MONTHS.map((m) => (
                     <TouchableOpacity
                       key={m.hi}
-                      style={[styles.monthCard, shadows.soft]}
+                      style={[styles.monthCard, { width: monthCardWidth }, shadows.soft]}
                       onPress={() => handleSpeakMonth(m.hi)}
                       activeOpacity={0.8}
                     >
@@ -577,7 +578,7 @@ export default function CalendarHabitsScreen() {
                 : GUJARATI_MONTHS.map((m) => (
                     <TouchableOpacity
                       key={m.gu}
-                      style={[styles.monthCard, shadows.soft]}
+                      style={[styles.monthCard, { width: monthCardWidth }, shadows.soft]}
                       onPress={() => handleSpeakMonth(m.gu)}
                       activeOpacity={0.8}
                     >
@@ -814,7 +815,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   dayCard: {
-    width: width > 600 ? '13.5%' : '47.5%',
+    width: '47.5%',
     borderRadius: 16,
     padding: spacing.sm,
     alignItems: 'center',
@@ -841,7 +842,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   monthCard: {
-    width: width > 600 ? '23.5%' : '47.5%',
+    width: '47.5%',
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 10,
