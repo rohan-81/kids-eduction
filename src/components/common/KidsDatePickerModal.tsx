@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   previewPill: {
@@ -423,12 +423,12 @@ const styles = StyleSheet.create({
   },
   quickAgeChipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   quickAgeChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   columnsContainer: {
     flexDirection: 'row',
@@ -473,12 +473,12 @@ const styles = StyleSheet.create({
   },
   colItemText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#334155',
   },
   colItemTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   footerBtnRow: {
     flexDirection: 'row',
@@ -494,7 +494,7 @@ const styles = StyleSheet.create({
   },
   cancelBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   confirmBtn: {
@@ -509,7 +509,7 @@ const styles = StyleSheet.create({
   },
   confirmBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

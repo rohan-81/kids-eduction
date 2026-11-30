@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
   openChestBtnText: {
     color: '#451A03',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   progressHeader: {
     flexDirection: 'row',
@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   },
   missionRewardText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#E67E22',
     marginTop: 2,
   },
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   goBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   modalOverlay: {
     flex: 1,

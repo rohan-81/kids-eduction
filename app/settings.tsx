@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
   signInBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   createAccountBtn: {
     flex: 1,
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
   createAccountBtnText: {
     color: '#7C3AED',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   logoutBtn: {
     backgroundColor: '#FEE2E2',
@@ -659,7 +659,7 @@ const styles = StyleSheet.create({
   logoutBtnText: {
     color: '#B91C1C',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   langGrid: {
     flexDirection: 'row',
@@ -687,12 +687,12 @@ const styles = StyleSheet.create({
   },
   langNative: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: 2,
   },
   langEng: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   langTextSelected: {
     color: '#7C3AED',
@@ -748,7 +748,7 @@ const styles = StyleSheet.create({
   },
   limitText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   limitTextActive: {
     color: '#FFFFFF',
@@ -767,7 +767,7 @@ const styles = StyleSheet.create({
   resetBtnText: {
     color: '#B91C1C',
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   sessionHeaderRow: {
     flexDirection: 'row',
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
   },
   testVoiceBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#7C3AED',
   },
   speedRow: {
@@ -934,11 +934,11 @@ const styles = StyleSheet.create({
   },
   speedBtnText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   speedBtnTextSelected: {
     color: '#7E22CE',
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

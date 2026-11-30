@@ -1933,7 +1933,7 @@ const styles = StyleSheet.create({
   },
   gatePillBadgeText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: kidTones.lavender.text,
   },
   gateCard: {
@@ -2043,7 +2043,7 @@ const styles = StyleSheet.create({
   },
   keypadBtnText: {
     fontSize: 19,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   keypadOkBtn: {
@@ -2128,7 +2128,7 @@ const styles = StyleSheet.create({
   },
   authSyncPillText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#059669',
   },
   authLoggedInRow: {
@@ -2158,7 +2158,7 @@ const styles = StyleSheet.create({
   },
   authLogoutBtnText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#DC2626',
   },
   authActionRow: {
@@ -2183,7 +2183,7 @@ const styles = StyleSheet.create({
   },
   authPrimaryBtnText: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13.5,
   },
   authSecondaryBtn: {
@@ -2201,7 +2201,7 @@ const styles = StyleSheet.create({
   },
   authSecondaryBtnText: {
     color: '#4F46E5',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13.5,
   },
 
@@ -2269,7 +2269,7 @@ const styles = StyleSheet.create({
   },
   hdPillText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
   hdPillTextInactive: {
@@ -2337,13 +2337,13 @@ const styles = StyleSheet.create({
   activePillText: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
   heroAgeSub: {
     fontSize: 11.5,
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   heroBadgesRow: {
     flexDirection: 'row',
@@ -2440,7 +2440,7 @@ const styles = StyleSheet.create({
   },
   heroActionBtnText: {
     color: '#8062F5',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13.5,
   },
   heroActionBtnSecondary: {
@@ -2450,7 +2450,7 @@ const styles = StyleSheet.create({
   },
   heroActionBtnSecondaryText: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13.5,
   },
 
@@ -2499,7 +2499,7 @@ const styles = StyleSheet.create({
   },
   addProfileBtnText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4F46E5',
   },
 
@@ -2947,7 +2947,7 @@ const styles = StyleSheet.create({
   },
   playGamesBtnText: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13.5,
   },
 
@@ -2992,12 +2992,12 @@ const styles = StyleSheet.create({
   },
   presetBtnText: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   presetBtnTextActive: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   eyeCareBox: {
     flexDirection: 'row',
@@ -3182,7 +3182,7 @@ const styles = StyleSheet.create({
   },
   resetBtnText: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13,
   },
 
@@ -3262,7 +3262,7 @@ const styles = StyleSheet.create({
   },
   ageBtnText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   ageBtnTextActive: {
@@ -3454,7 +3454,7 @@ const styles = StyleSheet.create({
   },
   reportCloseBtnText: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13.5,
   },
   heroAgeSubTouch: {
@@ -3500,7 +3500,7 @@ const styles = StyleSheet.create({
   },
   guestModePillText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     textTransform: 'uppercase',
   },
@@ -3529,7 +3529,7 @@ const styles = StyleSheet.create({
   },
   guestLimitBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   guestModalHeader: {
@@ -3579,7 +3579,7 @@ const styles = StyleSheet.create({
   guestModalPrimaryBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   guestModalSecondaryBtn: {
     backgroundColor: '#F1F5F9',
@@ -3594,7 +3594,7 @@ const styles = StyleSheet.create({
   guestModalSecondaryBtnText: {
     color: '#475569',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   profileBusyOverlay: {
     flex: 1,

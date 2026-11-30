@@ -723,7 +723,7 @@ const styles = StyleSheet.create({
   },
   classChipLabel: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   difficultyBadge: {
@@ -786,7 +786,7 @@ const styles = StyleSheet.create({
   },
   printBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   sheetSelectorRow: {
@@ -809,12 +809,12 @@ const styles = StyleSheet.create({
   },
   sheetTabText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   sheetTabTextActive: {
     color: '#8B5CF6',
-    fontWeight: '700',
+    fontWeight: '500',
   },
 
   /* White A4 Paper Simulation */
@@ -979,12 +979,12 @@ const styles = StyleSheet.create({
   },
   ghadiyaModeBtnText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   ghadiyaModeBtnTextActive: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   worksheetInstructionBox: {
     backgroundColor: '#F8FAFC',

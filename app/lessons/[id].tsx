@@ -1603,7 +1603,7 @@ const styles = StyleSheet.create({
   },
   modalRetryBtnText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   modalNextBtn: {
@@ -1618,7 +1618,7 @@ const styles = StyleSheet.create({
   },
   modalNextBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   openPillText: {
     color: '#FFFFFF',
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   claimedCircle: {
     width: 42,

@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
   },
   tabPillText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   tabPillTextSelected: {
     color: '#FFFFFF',
@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 12,
     lineHeight: 18,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   tableContainer: {
     width: '100%',

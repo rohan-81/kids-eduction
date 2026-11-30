@@ -1462,7 +1462,7 @@ const styles = StyleSheet.create({
   },
   heroBadgePillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#854D0E',
   },
   worldPill: {
@@ -1473,7 +1473,7 @@ const styles = StyleSheet.create({
   },
   worldPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#1E293B',
   },
   heroTitle: {
@@ -1515,7 +1515,7 @@ const styles = StyleSheet.create({
   heroPlayNextBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   heroCertBtn: {
     backgroundColor: '#2563EB',
@@ -1531,7 +1531,7 @@ const styles = StyleSheet.create({
   heroCertBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   /* 2. 3D CANDY HUD */
@@ -1724,7 +1724,7 @@ const styles = StyleSheet.create({
   },
   worldPillTagText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   rewardPillTag: {
     backgroundColor: '#FEF3C7',
@@ -1736,7 +1736,7 @@ const styles = StyleSheet.create({
   },
   rewardPillTagText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#B45309',
   },
   worldGateMainRow: {
@@ -2215,12 +2215,12 @@ const styles = StyleSheet.create({
   },
   optLetterText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#2563EB',
   },
   optBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     flex: 1,
   },
@@ -2278,7 +2278,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     fontSize: 15,
     lineHeight: 22,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: 0.3,
   },
@@ -2289,7 +2289,7 @@ const styles = StyleSheet.create({
   },
   closeBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
 
@@ -2374,7 +2374,7 @@ const styles = StyleSheet.create({
   },
   upgradeConfirmBtnText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   upgradeLaterBtn: {
@@ -2383,7 +2383,7 @@ const styles = StyleSheet.create({
   },
   upgradeLaterBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#94A3B8',
   },
   authLockContainer: {
@@ -2440,7 +2440,7 @@ const styles = StyleSheet.create({
   authLockLoginBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   authLockRegisterBtn: {
     backgroundColor: '#F5EEFE',
@@ -2455,6 +2455,6 @@ const styles = StyleSheet.create({
   authLockRegisterBtnText: {
     color: '#7C3AED',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

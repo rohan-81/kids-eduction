@@ -539,7 +539,7 @@ const styles = StyleSheet.create({
   },
   superStarPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#B45309',
   },
   heroTitleText: {
@@ -690,7 +690,7 @@ const styles = StyleSheet.create({
   },
   reqPillText: {
     fontSize: 10.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#475569',
   },
   progressTrackSmall: {
@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
   },
   medalPillLabel: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#B45309',
   },
   coinsBonusPill: {
@@ -769,7 +769,7 @@ const styles = StyleSheet.create({
   },
   lockPillLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   pctLabel: {
@@ -857,7 +857,7 @@ const styles = StyleSheet.create({
   },
   actionBtnLabel: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 13,
   },
 

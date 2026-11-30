@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
   },
   classChipText: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0284C7',
   },
   editRow: {
@@ -619,7 +619,7 @@ const styles = StyleSheet.create({
   },
   editBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   sectionHeader: {
@@ -743,7 +743,7 @@ const styles = StyleSheet.create({
   parentsCornerBtnText: {
     color: '#1E293B',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   createAccountBtn: {
     flexDirection: 'row',
@@ -768,7 +768,7 @@ const styles = StyleSheet.create({
   createAccountBtnText: {
     color: '#7E22CE',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   signInPrimaryBtn: {
     backgroundColor: '#0284C7',
@@ -809,7 +809,7 @@ const styles = StyleSheet.create({
   logoutPrimaryBtnText: {
     color: '#FFFFFF',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   btnChevron: {
     fontSize: 14,
@@ -837,7 +837,7 @@ const styles = StyleSheet.create({
   },
   linkTitle: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     marginBottom: 2,
   },

@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   badgePillText: {
     color: '#B45309',
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.3,
   },
   titleText: {
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
   primaryBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.3,
   },
   secondaryBtn: {
@@ -364,6 +364,6 @@ const styles = StyleSheet.create({
   secondaryBtnText: {
     color: '#64748B',
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
   },
   classBadgeText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#2563EB',
   },
   topProfileBtn: {
@@ -624,7 +624,7 @@ const styles = StyleSheet.create({
   },
   authPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#6D28D9',
   },
   authLoggedInPillBtn: {
@@ -637,7 +637,7 @@ const styles = StyleSheet.create({
   },
   authLoggedInPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#15803D',
   },
   langPillBtn: {
@@ -653,7 +653,7 @@ const styles = StyleSheet.create({
   },
   langPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   bellBtn: {
@@ -697,7 +697,7 @@ const styles = StyleSheet.create({
   bellBadgeText: {
     color: '#FFFFFF',
     fontSize: 8,
-    fontWeight: '700',
+    fontWeight: '500',
     lineHeight: 10,
   },
   profileRow: {
@@ -869,7 +869,7 @@ const styles = StyleSheet.create({
   },
   classOptionTitle: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   classAgeBadge: {
     paddingHorizontal: 7,
@@ -878,7 +878,7 @@ const styles = StyleSheet.create({
   },
   classAgeBadgeText: {
     fontSize: 10.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   classOptionSub: {
@@ -951,7 +951,7 @@ const styles = StyleSheet.create({
   },
   notifCountPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#DC2626',
   },
   notifHeaderActions: {
@@ -967,7 +967,7 @@ const styles = StyleSheet.create({
   },
   markReadBtnText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   closeNotifBtn: {
@@ -980,7 +980,7 @@ const styles = StyleSheet.create({
   },
   closeNotifBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   notifScrollList: {
@@ -1175,7 +1175,7 @@ const styles = StyleSheet.create({
   },
   accountParentsBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   accountDismissBtn: {
@@ -1184,7 +1184,7 @@ const styles = StyleSheet.create({
   },
   accountDismissBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#94A3B8',
   },
 

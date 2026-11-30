@@ -92,7 +92,7 @@ const TabButton: React.FC<TabButtonProps> = ({ label, tone, active, compact, ren
           <Animated.View style={{ transform: [{ scale: iconScale }] }}>{renderIcon(active, spec.edge)}</Animated.View>
         </View>
         <Text
-          style={[styles.tabLabel, compact && styles.tabLabelCompact, active && { color: spec.text, fontWeight: '600' }]}
+          style={[styles.tabLabel, compact && styles.tabLabelCompact, active && { color: spec.text, fontWeight: '500' }]}
           numberOfLines={1}
         >
           {label}
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
   },
   tabLabel: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: MUTED,
     marginTop: 1,
   },

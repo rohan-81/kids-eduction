@@ -674,7 +674,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     fontSize: 22,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   langPill: {
@@ -692,7 +692,7 @@ const styles = StyleSheet.create({
   },
   langPillText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#6D28D9',
   },
   headerSection: {
@@ -878,12 +878,12 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   chipTextActive: {
     color: '#6D28D9',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   btnWrapper: {
     marginTop: 14,
@@ -934,7 +934,7 @@ const styles = StyleSheet.create({
   },
   guestButtonText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },  alreadyLoggedInBanner: {
     flexDirection: 'row',
@@ -963,7 +963,7 @@ const styles = StyleSheet.create({
   },
   logoutBannerBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 

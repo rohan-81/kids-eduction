@@ -2435,12 +2435,12 @@ const styles = StyleSheet.create({
   },
   shapePillText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   shapePillTextActive: {
     color: '#1D4ED8',
-    fontWeight: '700',
+    fontWeight: '500',
   },
 
   /* Tools & Colors Row */
@@ -2505,7 +2505,7 @@ const styles = StyleSheet.create({
   },
   toolBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   doneBtn: {
@@ -2514,7 +2514,7 @@ const styles = StyleSheet.create({
   },
   doneBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -2724,7 +2724,7 @@ const styles = StyleSheet.create({
   },
   modalPrimaryBtnText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   modalSecondaryBtn: {
@@ -2734,7 +2734,7 @@ const styles = StyleSheet.create({
   },
   modalSecondaryBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1D4ED8',
   },
   modalTextBtn: {
@@ -2742,7 +2742,7 @@ const styles = StyleSheet.create({
   },
   modalTextBtnLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
 });

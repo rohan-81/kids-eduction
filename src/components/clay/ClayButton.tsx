@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   text: {
-    fontWeight: '600',
+    fontWeight: '500',
     textAlign: 'center',
     letterSpacing: 0.2,
     // Lets a long Gujarati / Hindi label shrink inside the row instead of pushing past the pill.

@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   },
   ruleChipText: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: kidTones.mint.text,
   },
   steps: {
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
   },
   limitChipText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: kidTones.sun.text,
   },
   fullBtn: {

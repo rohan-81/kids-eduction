@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
   },
   resetNameText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#6D28D9',
   },
   chipsScroll: {
@@ -663,12 +663,12 @@ const styles = StyleSheet.create({
   },
   catChipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   catChipTextActive: {
     color: '#1D4ED8',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   printActionBtn: {
     backgroundColor: '#10B981',
@@ -686,7 +686,7 @@ const styles = StyleSheet.create({
   },
   printActionBtnText: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 15,
   },
 

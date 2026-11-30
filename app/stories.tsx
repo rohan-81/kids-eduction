@@ -1350,7 +1350,7 @@ const styles = StyleSheet.create({
   },
   readPillText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   // ---------- Reader ----------
@@ -1388,7 +1388,7 @@ const styles = StyleSheet.create({
   },
   pagePillText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   bookOpen: {
     backgroundColor: kidBackdrops.cream,
@@ -1455,7 +1455,7 @@ const styles = StyleSheet.create({
   },
   speakerBtnText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   speakerBtnTextIdle: {
     color: '#6D28D9',
@@ -1469,7 +1469,7 @@ const styles = StyleSheet.create({
   },
   narratingIndicatorText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#DC2626',
   },
   choiceBox: {
@@ -1832,7 +1832,7 @@ const styles = StyleSheet.create({
   magicBannerCtaText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.3,
   },
 
@@ -1866,7 +1866,7 @@ const styles = StyleSheet.create({
   savedCountPillText: {
     color: '#0369A1',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", "Shruti", sans-serif' : undefined,
   },
   savedClearBtn: {
@@ -1879,7 +1879,7 @@ const styles = StyleSheet.create({
   },
   savedClearBtnText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   savedScrollRow: {
@@ -1964,7 +1964,7 @@ const styles = StyleSheet.create({
   },
   savedMagicPillText: {
     fontSize: 10.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#6D28D9',
   },
   savedCompanionCameo: {
@@ -2048,7 +2048,7 @@ const styles = StyleSheet.create({
   },
   savedReadPillText: {
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   feedbackRow: {
     flexDirection: 'row',
@@ -2089,7 +2089,7 @@ const styles = StyleSheet.create({
   },
   magicChipLabel: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     textAlign: 'center',
     lineHeight: 17,

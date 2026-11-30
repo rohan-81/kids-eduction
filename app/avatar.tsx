@@ -869,7 +869,7 @@ const styles = StyleSheet.create({
   },
   profileBadgePillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E40AF',
   },
   editProfileBtn: {
@@ -882,7 +882,7 @@ const styles = StyleSheet.create({
   },
   editProfileBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#92400E',
   },
   childNameTitle: {
@@ -917,16 +917,16 @@ const styles = StyleSheet.create({
   },
   dobPillTitle: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#166534',
   },
   dobPillHighlight: {
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#15803D',
   },
   dobPillPlaceholder: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#16A34A',
   },
   dobEditHint: {
@@ -1006,7 +1006,7 @@ const styles = StyleSheet.create({
   },
   stageHeaderPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#6D28D9',
     letterSpacing: 0.3,
   },
@@ -1297,7 +1297,7 @@ const styles = StyleSheet.create({
   },
   tabBtnText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   tabBtnTextActive: {
@@ -1368,7 +1368,7 @@ const styles = StyleSheet.create({
   },
   equipBtnText: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 12,
   },
   buyBtn: {
@@ -1385,7 +1385,7 @@ const styles = StyleSheet.create({
   },
   buyBtnText: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 11,
   },
 
@@ -1545,7 +1545,7 @@ const styles = StyleSheet.create({
   },
   nameChipText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1D4ED8',
   },
   modalBtnRow: {
@@ -1568,7 +1568,7 @@ const styles = StyleSheet.create({
   },
   modalCancelBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   modalSaveBtn: {
@@ -1585,7 +1585,7 @@ const styles = StyleSheet.create({
   },
   modalSaveBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   dobPickerButton: {
@@ -1604,16 +1604,16 @@ const styles = StyleSheet.create({
   },
   dobPickerButtonText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
   },
   dobPickerButtonPlaceholder: {
     color: '#6366F1',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   dobPickerAgeBadge: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#8B5CF6',
     marginTop: 2,
   },
@@ -1625,7 +1625,7 @@ const styles = StyleSheet.create({
   },
   dobPickerActionText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

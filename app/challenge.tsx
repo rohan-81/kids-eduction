@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
   },
   subjectPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   scoreCounterPill: {
     backgroundColor: '#F1F5F9',
@@ -876,12 +876,12 @@ const styles = StyleSheet.create({
   },
   optLetterText: {
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   optLabelText: {
     flex: 1,
     fontSize: 15.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   optTextDefault: {
     color: '#1E293B',
@@ -924,7 +924,7 @@ const styles = StyleSheet.create({
   },
   feedbackPillText: {
     fontSize: 14.5,
-    fontWeight: '700',
+    fontWeight: '500',
     textAlign: 'center',
   },
   feedbackTextCorrect: {
@@ -1036,7 +1036,7 @@ const styles = StyleSheet.create({
   nameDoneBtnText: {
     fontSize: 18,
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
 
   // Gold Luxury Certificate

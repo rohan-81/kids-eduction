@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   },
   ageTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#475569',
     textAlign: 'center',
   },
@@ -437,7 +437,7 @@ const styles = StyleSheet.create({
   },
   ageRange: {
     fontSize: 10.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#94A3B8',
     marginTop: 2,
   },
@@ -466,13 +466,13 @@ const styles = StyleSheet.create({
   },
   avatarLabel: {
     fontSize: 10.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     marginTop: 4,
   },
   avatarLabelActive: {
     color: '#A21CAF',
-    fontWeight: '700',
+    fontWeight: '500',
   },
   actionRow: {
     width: '100%',
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
   },
   startBtnText: {
     fontSize: 15.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: 0.3,
   },
@@ -503,7 +503,7 @@ const styles = StyleSheet.create({
   },
   skipBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
     textDecorationLine: 'underline',
   },

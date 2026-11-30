@@ -714,7 +714,7 @@ const styles = StyleSheet.create({
   },
   backBtnText: {
     color: '#475569',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 12.5,
   },
   roundPill: {
@@ -727,7 +727,7 @@ const styles = StyleSheet.create({
   },
   roundPillText: {
     color: '#4F46E5',
-    fontWeight: '700',
+    fontWeight: '500',
     fontSize: 13,
   },
   modeToggleBtn: {
@@ -745,7 +745,7 @@ const styles = StyleSheet.create({
   modeToggleText: {
     color: '#475569',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   modeToggleActiveText: {
     color: '#4F46E5',
@@ -900,7 +900,7 @@ const styles = StyleSheet.create({
   },
   optionBtnText: {
     color: '#1E293B',
-    fontWeight: '600',
+    fontWeight: '500',
     fontSize: 14.5,
     textAlign: 'center',
   },
@@ -1045,7 +1045,7 @@ const styles = StyleSheet.create({
   rematchBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   homeBtn: {
     flex: 1,
@@ -1059,7 +1059,7 @@ const styles = StyleSheet.create({
   homeBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   guestDuelNote: {
     marginTop: 14,
@@ -1088,6 +1088,6 @@ const styles = StyleSheet.create({
   guestDuelSignUpBtnText: {
     color: '#FFFFFF',
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

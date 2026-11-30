@@ -971,7 +971,7 @@ const styles = StyleSheet.create({
   },
   targetGoalPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#92400E',
   },
   todayPill: {
@@ -993,7 +993,7 @@ const styles = StyleSheet.create({
   },
   todayPillText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#0284C7',
   },
   chartWrapper: {
@@ -1370,7 +1370,7 @@ const styles = StyleSheet.create({
   authLockLoginBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   authLockRegisterBtn: {
     backgroundColor: '#F5EEFE',
@@ -1390,7 +1390,7 @@ const styles = StyleSheet.create({
   authLockRegisterBtnText: {
     color: '#7C3AED',
     fontSize: 14.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   guestProgressBanner: {
     flexDirection: 'row',
@@ -1432,6 +1432,6 @@ const styles = StyleSheet.create({
   guestProgressBtnText: {
     color: '#FFFFFF',
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

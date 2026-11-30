@@ -693,7 +693,7 @@ const styles = StyleSheet.create({
   },
   tabBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   tabBtnTextActive: {
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
   },
   listenPillText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4F46E5',
     includeFontPadding: false,
   },

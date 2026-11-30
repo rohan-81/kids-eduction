@@ -886,7 +886,7 @@ const styles = StyleSheet.create({
   },
   heroEmojiPillText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#0284C7',
   },
   heroCountPill: {
@@ -1028,7 +1028,7 @@ const styles = StyleSheet.create({
   },
   practiceMistakeText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1D4ED8',
   },
   clearMistakeBtn: {
@@ -1041,7 +1041,7 @@ const styles = StyleSheet.create({
   },
   clearMistakeText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#15803D',
   },
   grid: {
@@ -1152,7 +1152,7 @@ const styles = StyleSheet.create({
   },
   playBtnText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   guestNoticeCard: {

@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
   waterBtnText: {
     color: '#FFFFFF',
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   seedSection: {
     backgroundColor: '#FFFFFF',
@@ -585,7 +585,7 @@ const styles = StyleSheet.create({
   },
   seedChoiceName: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
     marginTop: 2,
   },
@@ -641,6 +641,6 @@ const styles = StyleSheet.create({
   harvestCloseText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
   },
 });

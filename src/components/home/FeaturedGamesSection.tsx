@@ -383,7 +383,7 @@ const styles = StyleSheet.create({
   seeAllText: {
     fontSize: 12,
     lineHeight: 18,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#4338CA',
   },
   gamesScroll: {
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   gamePlayBtnText: {
     color: '#FFFFFF',
     fontSize: 13.5,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.3,
   },
 });

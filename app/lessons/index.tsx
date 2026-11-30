@@ -2005,12 +2005,12 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#64748B',
   },
   filterChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '500',
   },
   grid: {
     flexDirection: 'row',
@@ -2065,7 +2065,7 @@ const styles = StyleSheet.create({
   },
   gkDetailPillText: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   cardImageContainer: {
     width: 72,
@@ -2210,7 +2210,7 @@ const styles = StyleSheet.create({
   },
   resetFilterBtnText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

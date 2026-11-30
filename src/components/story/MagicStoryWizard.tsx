@@ -1077,7 +1077,7 @@ const styles = StyleSheet.create({
   },
   avatarChoiceText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#475569',
   },
   avatarChoiceTextActive: {

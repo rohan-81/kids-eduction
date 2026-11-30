@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   badgePillText: {
     color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
   },
   levelPill: {
     backgroundColor: '#FEF08A',
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   levelPillText: {
     color: '#854D0E',
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   bannerTitle: {
     color: '#FFFFFF',
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   actionBtnText: {
     color: '#EA580C',
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
 });

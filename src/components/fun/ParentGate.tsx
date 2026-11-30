@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   },
   keyText: {
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: '500',
     fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", "Shruti", sans-serif' : undefined,
   },
   cancel: {

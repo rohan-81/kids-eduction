@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   },
   resetBtnText: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
   nextBtn: {
@@ -474,7 +474,7 @@ const styles = StyleSheet.create({
   },
   nextBtnText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

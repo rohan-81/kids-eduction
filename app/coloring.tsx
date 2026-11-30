@@ -1767,7 +1767,7 @@ const styles = StyleSheet.create({
   },
   clearHeaderBtnText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -1813,7 +1813,7 @@ const styles = StyleSheet.create({
   },
   templatePillText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   templatePillTextActive: {
@@ -1951,7 +1951,7 @@ const styles = StyleSheet.create({
   },
   actionSquareText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#334155',
   },
   actionSquareTextActive: {
@@ -2016,7 +2016,7 @@ const styles = StyleSheet.create({
   },
   doneButtonText: {
     fontSize: 15.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 
@@ -2092,7 +2092,7 @@ const styles = StyleSheet.create({
   },
   modalRetryText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#475569',
   },
   modalHomeBtn: {
@@ -2109,7 +2109,7 @@ const styles = StyleSheet.create({
   },
   modalHomeText: {
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
 });

@@ -2384,7 +2384,7 @@ const styles = StyleSheet.create({
   },
   sequenceTileText: {
     fontSize: 34,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     textAlign: 'center',
   },
@@ -2507,7 +2507,7 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     fontSize: 24,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E293B',
     textAlign: 'center',
   },
@@ -2637,7 +2637,7 @@ const styles = StyleSheet.create({
   },
   puzzleModePillText: {
     fontSize: 11.5,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textSecondary,
   },
   puzzleModePillTextActive: {
@@ -2673,7 +2673,7 @@ const styles = StyleSheet.create({
   },
   puzzlePeekBtnText: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '500',
     color: '#1E3A8A',
   },
   puzzlePeekCard: {
@@ -2780,7 +2780,7 @@ const styles = StyleSheet.create({
   },
   puzzleActionBtnText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
   },
 
