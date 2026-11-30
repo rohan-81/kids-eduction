@@ -24,7 +24,8 @@ import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
 import { soundEffects } from '../src/services/soundEffects';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-import { getAvatarImageSource, normalizeAvatarEmoji } from '../src/utils/avatarHelper';
+import { Remote3DImage } from '../src/components/common/Remote3DImage';
+import { get3DAvatarSource, normalizeAvatarEmoji } from '../src/utils/avatarHelper';
 import { AppIcon } from '../src/components/AppIcon';
 import { formatNumberDigits } from '../src/utils/languageData';
 import { formatChildName } from '../src/utils/nameTransliterator';
@@ -120,9 +121,16 @@ export default function ProfileScreen() {
           <View style={styles.avatarWrap}>
             {(() => {
               const avatarChar = progress.currentAvatar?.character || 'avatar_3d_boy';
-              const avatarSource = getAvatarImageSource(avatarChar);
+              const avatarSource = get3DAvatarSource(avatarChar);
               if (avatarSource) {
-                return <Image source={avatarSource} style={styles.avatarImg} resizeMode="cover" />;
+                return (
+                  <Remote3DImage
+                    source={avatarSource}
+                    style={styles.avatarImg}
+                    contentFit="cover"
+                    fallback={<Text style={{ fontSize: 44 }}>{normalizeAvatarEmoji(avatarChar)}</Text>}
+                  />
+                );
               }
               return (
                 <View style={[styles.avatarImg, { alignItems: 'center', justifyContent: 'center', backgroundColor: '#EEF2FF' }]}>

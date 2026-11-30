@@ -17,7 +17,8 @@ import { spacing, radii, shadows } from '../../theme/spacing';
 import { soundEffects } from '../../services/soundEffects';
 import { AgeGroup, AppLanguage } from '../../types';
 import { formatNumberDigits } from '../../utils/languageData';
-import { getAvatarImageSource, normalizeAvatarEmoji } from '../../utils/avatarHelper';
+import { get3DAvatarSource, normalizeAvatarEmoji } from '../../utils/avatarHelper';
+import { Remote3DImage } from '../common/Remote3DImage';
 import { AppIcon } from '../AppIcon';
 import { ClayBadgeToken, TokenTone } from '../SubjectBadgeIcons';
 import * as Art from '../art3d/Art3D';
@@ -215,9 +216,16 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           >
             {(() => {
               const avatarChar = progress.currentAvatar?.character || 'avatar_3d_boy';
-              const avatarSource = getAvatarImageSource(avatarChar);
+              const avatarSource = get3DAvatarSource(avatarChar);
               if (avatarSource) {
-                return <Image source={avatarSource} style={styles.topProfileAvatar} resizeMode="cover" />;
+                return (
+                  <Remote3DImage
+                    source={avatarSource}
+                    style={styles.topProfileAvatar}
+                    contentFit="cover"
+                    fallback={<Text style={{ fontSize: 22 }}>{normalizeAvatarEmoji(avatarChar)}</Text>}
+                  />
+                );
               }
               return <Text style={{ fontSize: 22 }}>{normalizeAvatarEmoji(avatarChar)}</Text>;
             })()}

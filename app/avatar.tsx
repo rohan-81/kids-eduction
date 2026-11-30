@@ -30,7 +30,8 @@ import { AgeGroup } from '../src/types';
 import { KidsDatePickerModal } from '../src/components/common/KidsDatePickerModal';
 import { AVATAR_3D_BOY, AVATAR_3D_GIRL, MAGIC_UI_ART } from '../src/utils/imageHelper';
 import { resolveOfflineMediaSource } from '../src/utils/remoteAssets';
-import { is3DAvatar } from '../src/utils/avatarHelper';
+import { is3DAvatar, get3DAvatarSource } from '../src/utils/avatarHelper';
+import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { GoldCoinIcon, CoinLabel } from '../src/components/common/GoldCoinIcon';
 import * as Art from '../src/components/art3d/Art3D';
 import { Glyph } from '../src/components/fun/KidIcons';
@@ -433,15 +434,20 @@ export default function AvatarScreen() {
               <View style={styles.avatarCirclePedestal}>
                 {/* Sky Backdrop Inside Pedestal */}
                 <View style={styles.pedestalSkyBackdrop}>
-                  {currentAvatar.character === 'avatar_3d_boy' || is3DAvatar(currentAvatar.character) ? (
-                    <Image
-                      source={currentAvatar.character === '👧' ? AVATAR_3D_GIRL : AVATAR_3D_BOY}
-                      style={styles.char3DImage}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <Text style={styles.charEmoji}>{currentAvatar.character}</Text>
-                  )}
+                  {(() => {
+                    const avatarSrc = get3DAvatarSource(currentAvatar.character);
+                    if (avatarSrc) {
+                      return (
+                        <Remote3DImage
+                          source={avatarSrc}
+                          style={styles.char3DImage}
+                          contentFit="contain"
+                          fallback={<Text style={styles.charEmoji}>{currentAvatar.character}</Text>}
+                        />
+                      );
+                    }
+                    return <Text style={styles.charEmoji}>{currentAvatar.character}</Text>;
+                  })()}
                 </View>
 
                 {/* 3D Royal Golden Crown or Hat */}
@@ -602,8 +608,21 @@ export default function AvatarScreen() {
                   shadows.soft,
                 ]}
               >
-                {item.emoji === 'avatar_3d_boy' ? (
-                  <Image source={AVATAR_3D_BOY} style={styles.closet3DThumb} resizeMode="cover" />
+                {item.type === 'character' ? (
+                  (() => {
+                    const avatarSrc = get3DAvatarSource(item.emoji);
+                    if (avatarSrc) {
+                      return (
+                        <Remote3DImage
+                          source={avatarSrc}
+                          style={styles.closet3DThumb}
+                          contentFit="contain"
+                          fallback={<Text style={styles.itemEmoji}>{item.emoji}</Text>}
+                        />
+                      );
+                    }
+                    return <Text style={styles.itemEmoji}>{item.emoji}</Text>;
+                  })()
                 ) : (
                   <Text style={styles.itemEmoji}>{item.emoji}</Text>
                 )}
