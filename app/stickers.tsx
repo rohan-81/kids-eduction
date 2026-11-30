@@ -20,6 +20,7 @@ import {
 } from '../src/data/stickersData';
 import { formatNumberDigits } from '../src/utils/languageData';
 import { kidTones, kidPalette, kidRadii, clayShadow, toneAt, CLAY_DEPTH, KidTone } from '../src/theme/kidTheme';
+import { Glyph } from '../src/components/fun/KidIcons';
 import { AppLanguage } from '../src/types';
 import { HOME_CARD_ART, STICKER_IMAGE_MAP, getStickerImage } from '../src/utils/imageHelper';
 import * as Art from '../src/components/art3d/Art3D';
@@ -110,9 +111,16 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, sele
               <Text style={styles.newBadgeText}>{'NEW'}</Text>
             </View>
           )}
-          <View style={styles.corner}>
-            <Text style={{ fontSize: 13 }}>{unlocked ? '⭐' : '🔒'}</Text>
+          <View style={[styles.corner, unlocked ? styles.cornerUnlocked : styles.cornerLocked]}>
+            <Glyph name={unlocked ? 'star' : 'lock'} size={12} color={unlocked ? kidTones.sun.onFill : '#FFFFFF'} strokeWidth={2.6} />
           </View>
+          {!unlocked && (
+            <View pointerEvents="none" style={styles.lockOverlay}>
+              <View style={styles.lockOverlayBadge}>
+                <Glyph name="lock" size={Math.max(18, Math.round(width * 0.17))} color="#64748B" strokeWidth={2.6} />
+              </View>
+            </View>
+          )}
           {stickerImg ? (
             <Animated.View
               style={[
@@ -396,9 +404,14 @@ export default function StickerAlbumScreen() {
                   )}
                 </View>
                 <View style={styles.showcaseText}>
-                  <Text style={styles.showcaseTitle} numberOfLines={1}>
-                    {getStickerName(selected, language)} {isSelectedUnlocked ? '✅' : '🔒'}
-                  </Text>
+                  <View style={styles.showcaseTitleRow}>
+                    <Text style={styles.showcaseTitle} numberOfLines={1}>
+                      {getStickerName(selected, language)}
+                    </Text>
+                    <View style={[styles.showcaseStateBadge, isSelectedUnlocked ? styles.cornerUnlockedDone : styles.cornerLocked]}>
+                      <Glyph name={isSelectedUnlocked ? 'check' : 'lock'} size={14} color="#FFFFFF" strokeWidth={3} />
+                    </View>
+                  </View>
                   <Text style={styles.showcaseStatus} numberOfLines={2}>
                     {isSelectedUnlocked
                       ? tr(language, {
@@ -590,10 +603,24 @@ const styles = StyleSheet.create({
     width: 56,
     flexShrink: 0,
   },
+  showcaseTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   showcaseTitle: {
+    flexShrink: 1,
     fontSize: 18,
+    lineHeight: 26,
     fontWeight: '700',
     color: kidPalette.ink,
+  },
+  showcaseStateBadge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   showcaseStatus: {
     fontSize: 13,
@@ -620,12 +647,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: kidRadii.pill,
     minWidth: 116,
-    height: 44,
+    height: 52,
     flexShrink: 0,
   },
   tabActive: {
     borderBottomWidth: 3,
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 3,
@@ -673,7 +700,41 @@ const styles = StyleSheet.create({
   corner: {
     position: 'absolute',
     top: 7,
-    right: 8,
+    right: 7,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 2,
+  },
+  cornerUnlocked: {
+    backgroundColor: kidTones.sun.fill,
+    borderWidth: 1.5,
+    borderColor: kidTones.sun.edge,
+  },
+  cornerUnlockedDone: {
+    backgroundColor: kidTones.mint.edge,
+  },
+  cornerLocked: {
+    backgroundColor: '#94A3B8',
+  },
+  lockOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+  },
+  lockOverlayBadge: {
+    padding: 8,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.88)',
+    borderWidth: 1.5,
+    borderColor: '#CBD5E1',
   },
   newBadge: {
     position: 'absolute',
@@ -712,10 +773,11 @@ const styles = StyleSheet.create({
     height: 44,
   },
   cardEmojiLocked: {
-    opacity: 0.25,
+    opacity: 0.18,
   },
   cardName: {
     fontSize: 13,
+    lineHeight: 19,
     fontWeight: '700',
     color: kidPalette.inkSoft,
     textAlign: 'center',

@@ -842,7 +842,7 @@ const styles = StyleSheet.create({
   cancelListeningBtnText: {
     color: '#64748B',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   tryAgainBtn: {
     backgroundColor: '#EF4444',
@@ -888,7 +888,7 @@ const styles = StyleSheet.create({
   },
   retryBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#475569',
   },
 });

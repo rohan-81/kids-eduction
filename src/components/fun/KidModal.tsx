@@ -192,7 +192,7 @@ export const KidModal: React.FC<KidModalProps> = ({
                 styles.card,
                 { paddingTop: hasEmblem ? EMBLEM / 2 + 18 : 28, borderBottomColor: spec.tintBorder },
                 Platform.OS === 'web'
-                  ? webStyle({ boxShadow: '0 14px 28px rgba(0, 0, 0, 0.18), 0 4px 0 rgba(0,0,0,0.04)' })
+                  ? webStyle({ boxShadow: '0 14px 28px rgba(120, 72, 32, 0.18), 0 4px 0 rgba(120, 72, 32,0.04)' })
                   : styles.cardNativeShadow,
                 cardStyle,
               ]}
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   cardNativeShadow: {
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 20 },
     shadowOpacity: 0.22,
     shadowRadius: 22,
@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.18,
     shadowRadius: 10,

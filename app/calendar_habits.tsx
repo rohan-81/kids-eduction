@@ -705,7 +705,7 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   sectionSub: {
     fontSize: 12,
@@ -741,7 +741,7 @@ const styles = StyleSheet.create({
   seasonTitleGu: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   seasonMonths: {
     fontSize: 12,
@@ -827,7 +827,7 @@ const styles = StyleSheet.create({
   dayGu: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   dayEn: {
     fontSize: 10,
@@ -870,7 +870,7 @@ const styles = StyleSheet.create({
   monthGuText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   monthEnText: {
     fontSize: 10,
@@ -905,7 +905,7 @@ const styles = StyleSheet.create({
   habitTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   habitTitleDone: {
     color: '#047857',

@@ -87,7 +87,7 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
             { width: cardWidth },
             isCompact && styles.cardBtnCompact,
             webStyle({
-              boxShadow: '0 2px 10px rgba(0, 0, 0, 0.04)',
+              boxShadow: '0 2px 10px rgba(120, 72, 32, 0.04)',
             }),
           ]}
           onPress={() => {

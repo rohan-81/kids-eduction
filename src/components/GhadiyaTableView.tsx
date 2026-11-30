@@ -203,8 +203,9 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
         : `${completedRowsCount}/${tableRows.length} completed`;
 
     const autoPlayLabel = isAutoPlaying && selectedTable === tNum
-      ? language === 'gu' ? '⏹️ રોકો' : language === 'hi' ? '⏹️ रोकें' : '⏹️ Stop'
-      : language === 'gu' ? '🎶 સળંગ ગાઓ' : language === 'hi' ? '🎶 लगातार गाएं' : '🎶 Chant All';
+      ? language === 'gu' ? 'રોકો' : language === 'hi' ? 'रोकें' : 'Stop'
+      : language === 'gu' ? 'સળંગ ગાઓ' : language === 'hi' ? 'लगातार गाएं' : 'Chant All';
+    const autoPlayActive = isAutoPlaying && selectedTable === tNum;
 
     return (
       <View
@@ -253,8 +254,11 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
               }
             }}
             activeOpacity={0.8}
+            hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
+            accessibilityRole="button"
           >
-            <Text style={styles.autoPlayBtnText}>{autoPlayLabel}</Text>
+            <Glyph name={autoPlayActive ? 'stop' : 'play'} size={14} color="#FFFFFF" strokeWidth={2.6} />
+            <Text style={styles.autoPlayBtnText} numberOfLines={1}>{autoPlayLabel}</Text>
           </TouchableOpacity>
         </View>
 
@@ -674,6 +678,10 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   autoPlayBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    minHeight: 40,
     paddingHorizontal: spacing.sm + 4,
     paddingVertical: spacing.xs + 2,
     borderRadius: radii.full,
@@ -683,7 +691,8 @@ const styles = StyleSheet.create({
   },
   autoPlayBtnText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 12,
+    lineHeight: 18,
     fontWeight: '600',
   },
   tableContainer: {

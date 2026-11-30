@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     paddingTop: 24,
     paddingBottom: 20,
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.18,
     shadowRadius: 28,
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#1E293B',
     height: '100%',
   },
   clearBtn: {

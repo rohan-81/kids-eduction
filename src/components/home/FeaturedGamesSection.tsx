@@ -285,7 +285,7 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
                   borderColor: game.cardBorder,
                 },
                 webStyle({
-                  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.04)',
+                  boxShadow: '0 4px 16px rgba(120, 72, 32, 0.04)',
                 }),
               ]}
               onPress={() => {
@@ -422,7 +422,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
     shadowRadius: 2,
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
   gamePlayBtnText: {
     color: '#FFFFFF',
     fontSize: 13.5,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 0.3,
   },
 });

@@ -2460,7 +2460,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.15,
     shadowRadius: 2,
@@ -2503,7 +2503,7 @@ const styles = StyleSheet.create({
   },
   doneBtnText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 
@@ -2591,7 +2591,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 3.5,
     borderColor: '#FCD34D',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 16,
@@ -2619,7 +2619,7 @@ const styles = StyleSheet.create({
   ratingTitle: {
     fontSize: 19,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     textAlign: 'center',
     marginBottom: 4,
   },
@@ -2713,7 +2713,7 @@ const styles = StyleSheet.create({
   },
   modalPrimaryBtnText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
   modalSecondaryBtn: {
@@ -2731,7 +2731,7 @@ const styles = StyleSheet.create({
   },
   modalTextBtnLabel: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#64748B',
   },
 });

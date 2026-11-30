@@ -35,7 +35,7 @@ export interface ClayButtonProps {
 }
 
 const HEIGHTS = { sm: kidSizes.buttonSm, md: kidSizes.buttonMd, lg: kidSizes.buttonLg };
-const FONT = { sm: 15, md: 17, lg: 19 };
+const FONT = { sm: 14, md: 16, lg: 18 };
 const useNative = Platform.OS !== 'web';
 
 /**
@@ -129,8 +129,10 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
               {icon ? <View style={title ? styles.iconWithText : undefined}>{icon}</View> : null}
               {title ? (
                 <Text
-                  style={[styles.text, { color: spec.onFill, fontSize: FONT[size] }, textStyle]}
+                  style={[styles.text, { color: spec.onFill, fontSize: FONT[size], lineHeight: Math.round(FONT[size] * 1.45) }, textStyle]}
                   numberOfLines={1}
+                  adjustsFontSizeToFit={true}
+                  minimumFontScale={0.78}
                 >
                   {title}
                 </Text>
@@ -170,12 +172,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
   },
   centerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    maxWidth: '100%',
   },
   gloss: {
     position: 'absolute',
@@ -189,10 +192,13 @@ const styles = StyleSheet.create({
   },
   iconWithText: {
     marginRight: 8,
+    flexShrink: 0,
   },
   text: {
-    fontWeight: '700',
+    fontWeight: '600',
     textAlign: 'center',
     letterSpacing: 0.2,
+    // Lets a long Gujarati / Hindi label shrink inside the row instead of pushing past the pill.
+    flexShrink: 1,
   },
 });

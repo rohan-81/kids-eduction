@@ -187,7 +187,7 @@ export default function ProfileScreen() {
             style={[
               styles.statBox,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -204,7 +204,7 @@ export default function ProfileScreen() {
             style={[
               styles.statBox,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -221,7 +221,7 @@ export default function ProfileScreen() {
             style={[
               styles.statBox,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -238,7 +238,7 @@ export default function ProfileScreen() {
             style={[
               styles.statBox,
               webStyle({
-                boxShadow: '0 4px 14px rgba(0, 0, 0, 0.04)',
+                boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
             ]}
           >
@@ -619,7 +619,7 @@ const styles = StyleSheet.create({
   },
   editBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#334155',
   },
   sectionHeader: {
@@ -667,7 +667,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     borderColor: '#F1EDFF',
     ...(webStyle({
-      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(0, 0, 0, 0.03)',
+      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
     })),
     // design system: clay
     borderRadius: kidRadii.card,
@@ -730,7 +730,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 16,
     ...(webStyle({
-      boxShadow: '0 2px 6px rgba(0, 0, 0, 0.03)',
+      boxShadow: '0 2px 6px rgba(120, 72, 32, 0.03)',
       cursor: 'pointer',
     })),
     // design system: clay

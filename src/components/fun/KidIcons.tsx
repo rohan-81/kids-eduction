@@ -33,7 +33,10 @@ export type GlyphName =
   | 'backpack'
   | 'target'
   | 'drop'
-  | 'sprout';
+  | 'sprout'
+  | 'play'
+  | 'pause'
+  | 'stop';
 
 /**
  * Rounded, chunky SVG glyphs that replace raw text arrows / crosses (➔ ← ✕ OK).
@@ -48,6 +51,9 @@ export const Glyph: React.FC<{ name: GlyphName; size?: number; color?: string; s
   const common = { stroke: color, strokeWidth, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
+      {name === 'play' && <Path d="M8 5.5V18.5L18.5 12Z" {...common} fill={color} />}
+      {name === 'pause' && <Path d="M8.5 6V18M15.5 6V18" {...common} />}
+      {name === 'stop' && <Path d="M7 7H17V17H7Z" {...common} fill={color} />}
       {name === 'next' && <Path d="M5 12H19M13 6L19 12L13 18" {...common} />}
       {name === 'back' && <Path d="M19 12H5M11 6L5 12L11 18" {...common} />}
       {name === 'close' && <Path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" {...common} />}

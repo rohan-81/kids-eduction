@@ -1036,7 +1036,7 @@ const styles = StyleSheet.create({
   nameDoneBtnText: {
     fontSize: 18,
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '600',
   },
 
   // Gold Luxury Certificate

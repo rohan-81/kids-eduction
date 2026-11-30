@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     alignItems: 'center',
     ...(webStyle({
-      boxShadow: '0 20px 48px rgba(0, 0, 0, 0.22), 0 4px 12px rgba(0, 0, 0, 0.08)',
+      boxShadow: '0 20px 48px rgba(120, 72, 32, 0.22), 0 4px 12px rgba(120, 72, 32, 0.08)',
     })),
     elevation: 12,
   },

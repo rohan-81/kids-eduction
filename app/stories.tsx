@@ -1163,7 +1163,8 @@ export default function StoryModeScreen() {
                             sound={false}
                             onPress={prevPage}
                             style={styles.navBtn}
-                            title={tr(activeLang, { gu: '◀ પાછળ', hi: '◀ पिछला', en: '◀ Back' })}
+                            icon={<Glyph name="back" size={20} color={kidPalette.ink} strokeWidth={3} />}
+                            title={tr(activeLang, { gu: 'પાછળ', hi: 'पिछला', en: 'Back' })}
                           />
                         ) : null}
                         <ClayButton
@@ -1172,10 +1173,11 @@ export default function StoryModeScreen() {
                           sound={false}
                           onPress={isLastPage ? handleFinishStory : nextPage}
                           style={[styles.navBtn, { flex: 1.4 }]}
+                          icon={isLastPage ? undefined : <Glyph name="next" size={20} color={kidTones[readerTone].onFill} strokeWidth={3} />}
                           title={
                             isLastPage
                               ? tr(activeLang, { gu: 'વાર્તા પૂર્ણ!', hi: 'कहानी पूरी!', en: 'The End!' })
-                              : tr(activeLang, { gu: 'પાનું ફેરવો ▶', hi: 'पन्ना पलटें ▶', en: 'Turn Page ▶' })
+                              : tr(activeLang, { gu: 'પાનું ફેરવો', hi: 'पन्ना पलटें', en: 'Turn Page' })
                           }
                         />
                       </View>
@@ -1376,7 +1378,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   pagePill: {
     borderRadius: kidRadii.pill,
@@ -1828,7 +1830,7 @@ const styles = StyleSheet.create({
   magicBannerCtaText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 0.3,
   },
 
@@ -1912,7 +1914,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
@@ -1974,7 +1976,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.12,
     shadowRadius: 3,

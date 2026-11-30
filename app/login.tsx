@@ -417,10 +417,10 @@ export default function LoginScreen() {
             icon={<UserIcon size={18} color={kidPalette.inkSoft} />}
             title={
               language === 'gu'
-                ? 'હમણાં માટે મહેમાન તરીકે રમો →'
+                ? 'હમણાં માટે મહેમાન તરીકે રમો'
                 : language === 'hi'
-                ? 'अभी के लिए अतिथि के रूप में खेलें →'
-                : 'Play as Guest for Now →'
+                ? 'अभी के लिए अतिथि के रूप में खेलें'
+                : 'Play as Guest for Now'
             }
             textStyle={styles.guestButtonText}
           />
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#334155',
   },
   langPill: {

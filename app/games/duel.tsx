@@ -698,7 +698,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 20,
     marginTop: 4,
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
@@ -714,7 +714,7 @@ const styles = StyleSheet.create({
   },
   backBtnText: {
     color: '#475569',
-    fontWeight: '700',
+    fontWeight: '600',
     fontSize: 12.5,
   },
   roundPill: {
@@ -775,7 +775,7 @@ const styles = StyleSheet.create({
     marginHorizontal: 10,
     marginVertical: 4,
     borderWidth: 2,
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 5,
@@ -824,7 +824,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2.5,
     borderColor: '#FFFFFF',
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 3,
@@ -867,7 +867,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
     borderBottomWidth: 5,
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 3,
@@ -900,7 +900,7 @@ const styles = StyleSheet.create({
   },
   optionBtnText: {
     color: '#1E293B',
-    fontWeight: '700',
+    fontWeight: '600',
     fontSize: 14.5,
     textAlign: 'center',
   },
@@ -947,7 +947,7 @@ const styles = StyleSheet.create({
   centerPrompt: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -985,7 +985,7 @@ const styles = StyleSheet.create({
   winnerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     textAlign: 'center',
     marginTop: 4,
     paddingHorizontal: 16,
@@ -1014,7 +1014,7 @@ const styles = StyleSheet.create({
   scoreVal: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   scoreSub: {
     fontSize: 11,
@@ -1045,7 +1045,7 @@ const styles = StyleSheet.create({
   rematchBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   homeBtn: {
     flex: 1,
@@ -1059,7 +1059,7 @@ const styles = StyleSheet.create({
   homeBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   guestDuelNote: {
     marginTop: 14,

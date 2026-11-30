@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
   signInBtnText: {
     color: '#FFFFFF',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   createAccountBtn: {
     flex: 1,
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
   createAccountBtnText: {
     color: '#7C3AED',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   logoutBtn: {
     backgroundColor: '#FEE2E2',
@@ -934,7 +934,7 @@ const styles = StyleSheet.create({
   },
   speedBtnText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#475569',
   },
   speedBtnTextSelected: {

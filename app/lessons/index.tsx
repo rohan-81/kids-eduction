@@ -1372,7 +1372,7 @@ export default function CategoryLessonsScreen() {
             styles.heroBanner,
             isMobile && styles.heroBannerMobile,
             webStyle({
-              boxShadow: '0 4px 18px rgba(0, 0, 0, 0.05)',
+              boxShadow: '0 4px 18px rgba(120, 72, 32, 0.05)',
             }),
           ]}
         >
@@ -1705,7 +1705,7 @@ export default function CategoryLessonsScreen() {
                           borderColor: cardTheme.border,
                         },
                         webStyle({
-                          boxShadow: '0 4px 14px rgba(0, 0, 0, 0.05)',
+                          boxShadow: '0 4px 14px rgba(120, 72, 32, 0.05)',
                           cursor: 'pointer',
                         }),
                       ]}
@@ -2210,7 +2210,7 @@ const styles = StyleSheet.create({
   },
   resetFilterBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 });

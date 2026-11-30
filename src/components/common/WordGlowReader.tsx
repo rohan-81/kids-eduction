@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   wordText: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
     lineHeight: 28,
   },
   glowingWordText: {

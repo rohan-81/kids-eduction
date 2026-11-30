@@ -247,10 +247,10 @@ export default function OfflineWarningScreen() {
                   ? 'તપાસી રહ્યા છીએ...'
                   : 'Checking...'
                 : language === 'gu'
-                ? 'ઇન્ટરનેટ ચાલુ છે? Login પર જાઓ →'
+                ? 'ઇન્ટરનેટ ચાલુ છે? Login પર જાઓ'
                 : language === 'hi'
-                ? 'इंटरनेट चालू है? Login पर जाएँ →'
-                : 'Back Online? Go to Login →'
+                ? 'इंटरनेट चालू है? Login पर जाएँ'
+                : 'Back Online? Go to Login'
             }
           />
         </View>

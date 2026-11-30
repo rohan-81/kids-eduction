@@ -422,6 +422,21 @@ const darken = (hex: string, k = 0.22) => {
   return `rgb(${ch((n >> 16) & 255)}, ${ch((n >> 8) & 255)}, ${ch(n & 255)})`;
 };
 
+/** Darkens a #RRGGBB fill (as #RRGGBB) until white text on it reaches WCAG AA (4.5:1). */
+const readableFill = (hex: string): string => {
+  const n = parseInt(hex.slice(1), 16);
+  let rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const lum = (c: number[]) =>
+    c
+      .map((v) => v / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+      .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
+  for (let i = 0; i < 12 && 1.05 / (lum(rgb) + 0.05) < 4.5; i++) {
+    rgb = rgb.map((v) => Math.round(v * 0.93));
+  }
+  return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+};
+
 export default function GamesHubScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -724,7 +739,7 @@ export default function GamesHubScreen() {
                     </View>
                   )}
 
-                  <View style={[styles.playOuter, { backgroundColor: darken(game.accentColor) }]}>
+                  <View style={[styles.playOuter, { backgroundColor: darken(readableFill(game.accentColor)) }]}>
 
                     <Animated.View
 
@@ -732,7 +747,7 @@ export default function GamesHubScreen() {
 
                         styles.playBtn,
 
-                        { backgroundColor: game.accentColor },
+                        { backgroundColor: readableFill(game.accentColor) },
 
                         { transform: [{ translateY: press.interpolate({ inputRange: [0, 1], outputRange: [0, 4] }) }] },
 
@@ -1007,7 +1022,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.06,
     shadowRadius: 4,
@@ -1061,7 +1076,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   playBtn: {
-    minHeight: 44,
+    minHeight: 52,
     paddingHorizontal: 18,
     borderRadius: kidRadii.pill,
     flexDirection: 'row',
@@ -1072,7 +1087,7 @@ const styles = StyleSheet.create({
   },
   playBtnText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
   guestNoticeCard: {

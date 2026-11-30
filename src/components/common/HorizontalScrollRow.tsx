@@ -38,6 +38,8 @@ export const HorizontalScrollRow: React.FC<HorizontalScrollRowProps> = ({
     return (
       <View
         style={[
+          // A horizontal ScrollView lays its children out in a row; the web fallback must too.
+          { flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'flex-start' },
           style,
           contentContainerStyle,
           webStyle({ overflowX: 'auto', overflowY: 'hidden' }),

@@ -645,7 +645,9 @@ export default function AvatarScreen() {
                 {language === 'gu' ? 'બાળકના નામનું સર્ટિફિકેટ પ્રિન્ટ કરો' : language === 'hi' ? 'बच्चे के नाम से सर्टिफिकेट प्रिंट करें' : 'Printable gold completion certificate'}
               </Text>
             </View>
-            <Text style={styles.actionCardArrow}>❯</Text>
+            <View style={styles.actionCardArrow}>
+              <Glyph name="next" size={18} color="#A16207" strokeWidth={2.8} />
+            </View>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -865,7 +867,7 @@ const styles = StyleSheet.create({
   },
   editProfileBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#92400E',
   },
   childNameTitle: {
@@ -1155,7 +1157,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
     borderBottomColor: '#D97706',
     zIndex: 15,
-    shadowColor: '#000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 3,
@@ -1280,7 +1282,7 @@ const styles = StyleSheet.create({
   },
   tabBtnText: {
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#64748B',
   },
   tabBtnTextActive: {
@@ -1351,7 +1353,7 @@ const styles = StyleSheet.create({
   },
   equipBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '600',
     fontSize: 12,
   },
   buyBtn: {
@@ -1368,7 +1370,7 @@ const styles = StyleSheet.create({
   },
   buyBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '600',
     fontSize: 11,
   },
 
@@ -1406,9 +1408,12 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
   actionCardArrow: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#A16207',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   /* MODAL STYLES */
@@ -1565,7 +1570,7 @@ const styles = StyleSheet.create({
   },
   modalSaveBtnText: {
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
   dobPickerButton: {

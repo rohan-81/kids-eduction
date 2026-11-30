@@ -463,7 +463,7 @@ const styles = StyleSheet.create({
   },
   missionRewardText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#E67E22',
     marginTop: 2,
   },
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   goBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   modalOverlay: {
     flex: 1,

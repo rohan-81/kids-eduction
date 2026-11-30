@@ -34,6 +34,7 @@ import { AppLanguage } from '../../types';
 import { Remote3DImage } from '../common/Remote3DImage';
 import { resolveOfflineMediaSource, type ImageAsset } from '../../utils/remoteAssets';
 import { webStyle } from '../../utils/webStyle';
+import { kidTones } from '../../theme/kidTheme';
 
 const useNative = Platform.OS !== 'web';
 
@@ -788,7 +789,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                 onPress={() => goTo((step + 1) as WizardStep)}
                 style={styles.nextBtn}
                 title={tr(language, { en: 'Next', gu: 'આગળ', hi: 'आगे' })}
-                icon={<Glyph name="next" size={22} color="#FFFFFF" strokeWidth={3.4} />}
+                icon={<Glyph name="next" size={22} color={kidTones.sky.onFill} strokeWidth={3.4} />}
               />
             ) : null}
           </View>

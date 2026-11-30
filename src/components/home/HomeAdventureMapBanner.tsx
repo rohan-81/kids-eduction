@@ -52,7 +52,7 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
       style={[
         styles.bannerCard,
         webStyle({
-          boxShadow: '0 8px 24px rgba(234, 88, 12, 0.15), 0 2px 8px rgba(0, 0, 0, 0.04)',
+          boxShadow: '0 8px 24px rgba(234, 88, 12, 0.15), 0 2px 8px rgba(120, 72, 32, 0.04)',
         }),
       ]}
       onPress={handleOpenAdventure}
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
     borderRadius: 14,
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 3,
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   actionBtnText: {
     color: '#EA580C',
     fontSize: 12.5,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 0.2,
   },
 });

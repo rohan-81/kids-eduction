@@ -283,18 +283,14 @@ export default function LessonDetailScreen() {
                 : 'Loading lesson...'}
         </Text>
         {lookupState === 'missing' && (
-          <TouchableOpacity
+          <ClayButton
+            tone="sky"
+            size="lg"
             style={styles.lookupButton}
-            activeOpacity={0.8}
-            onPress={() => {
-              soundEffects.playBubblePop();
-              router.replace('/lessons');
-            }}
-          >
-            <Text style={styles.lookupButtonText}>
-              {language === 'gu' ? 'પાઠ પર પાછા જાઓ' : language === 'hi' ? 'पाठों पर वापस जाएं' : 'Back to lessons'}
-            </Text>
-          </TouchableOpacity>
+            icon={<Glyph name="back" size={20} color={kidTones.sky.onFill} strokeWidth={3} />}
+            title={language === 'gu' ? 'પાઠ પર પાછા જાઓ' : language === 'hi' ? 'पाठों पर वापस जाएं' : 'Back to lessons'}
+            onPress={() => router.replace('/lessons')}
+          />
         )}
       </SafeAreaView>
     );
@@ -672,7 +668,7 @@ export default function LessonDetailScreen() {
             isNarrow && styles.cardNarrow,
             { transform: [{ translateX: cardSlideX }] },
             webStyle({
-              boxShadow: '0 6px 20px rgba(0, 0, 0, 0.05)',
+              boxShadow: '0 6px 20px rgba(120, 72, 32, 0.05)',
             }),
           ]}
         >
@@ -687,7 +683,8 @@ export default function LessonDetailScreen() {
                       styles.hugeSymbol,
                       isNarrow && {
                         fontSize: Math.max(76, Math.round(width * 0.28)),
-                        lineHeight: Math.max(98, Math.round(width * 0.36)),
+                        // ~1.36x keeps tall matras (કી, कि) and descenders (કુ, कृ) inside the line box.
+                        lineHeight: Math.max(104, Math.round(width * 0.38)),
                       },
                     ]}
                   >
@@ -745,7 +742,7 @@ export default function LessonDetailScreen() {
                     styles.hugeSymbol,
                     isNarrow && {
                       fontSize: Math.max(76, Math.round(width * 0.28)),
-                      lineHeight: Math.max(98, Math.round(width * 0.36)),
+                      lineHeight: Math.max(104, Math.round(width * 0.38)),
                     },
                   ]}
                 >
@@ -1069,18 +1066,7 @@ const styles = StyleSheet.create({
   },
   lookupButton: {
     marginTop: 24,
-    minHeight: 56,
-    paddingHorizontal: 28,
-    borderRadius: 28,
-    backgroundColor: '#38BDF8',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadows.soft,
-  },
-  lookupButtonText: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: '600',
+    minWidth: 220,
   },
   safeArea: {
     flex: 1,
@@ -1122,7 +1108,7 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
     minHeight: 300,
-    shadowColor: '#1E293B',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
     shadowRadius: 14,
@@ -1130,8 +1116,8 @@ const styles = StyleSheet.create({
   },
   cardNarrow: {
     borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 16,
     minHeight: 0,
   },
   imageTouchable: {
@@ -1183,8 +1169,8 @@ const styles = StyleSheet.create({
     color: '#1E293B',
     marginVertical: 4,
     textAlign: 'center',
-    lineHeight: 128,
-    paddingVertical: 2,
+    lineHeight: 138,
+    paddingVertical: 4,
     includeFontPadding: true,
   },
   wordBox: {
@@ -1632,7 +1618,7 @@ const styles = StyleSheet.create({
   },
   modalNextBtnText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 });

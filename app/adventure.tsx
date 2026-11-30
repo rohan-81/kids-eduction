@@ -1250,9 +1250,12 @@ export default function AdventureMapScreen() {
                       onPress={() => goToNextLevel(selectedLevel.level)}
                       activeOpacity={0.8}
                     >
-                      <Text style={styles.nextLevelBtnText}>
-                        {language === 'gu' ? 'આગળનું લેવલ ➔' : language === 'hi' ? 'अगला स्तर ➔' : 'Next Level ➔'}
-                      </Text>
+                      <View style={styles.nextLevelBtnRow}>
+                        <Text style={styles.nextLevelBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.78}>
+                          {language === 'gu' ? 'આગળનું લેવલ' : language === 'hi' ? 'अगला स्तर' : 'Next Level'}
+                        </Text>
+                        <Glyph name="next" size={18} color="#FFFFFF" strokeWidth={3} />
+                      </View>
                     </TouchableOpacity>
                   </View>
                 )}
@@ -1451,7 +1454,7 @@ const styles = StyleSheet.create({
   worldPillText: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: '#0F172A',
+    color: '#1E293B',
   },
   heroTitle: {
     fontSize: 22,
@@ -1492,7 +1495,7 @@ const styles = StyleSheet.create({
   heroPlayNextBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   heroCertBtn: {
     backgroundColor: '#3B82F6',
@@ -1508,7 +1511,7 @@ const styles = StyleSheet.create({
   heroCertBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 
   /* 2. 3D CANDY HUD */
@@ -1944,7 +1947,7 @@ const styles = StyleSheet.create({
     top: -9,
     right: -6,
     fontSize: 16,
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.2,
     shadowRadius: 1,
@@ -1957,7 +1960,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     borderWidth: 1,
     borderColor: '#FDE68A',
-    shadowColor: '#000000',
+    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 1.5,
@@ -2245,9 +2248,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
+  nextLevelBtnRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
   nextLevelBtnText: {
+    flexShrink: 1,
     fontSize: 15,
-    fontWeight: '700',
+    lineHeight: 22,
+    fontWeight: '600',
     color: '#FFFFFF',
     letterSpacing: 0.3,
   },
@@ -2312,7 +2323,7 @@ const styles = StyleSheet.create({
   upgradeBenefitsTitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#0F172A',
+    color: '#1E293B',
     marginBottom: 2,
     textTransform: 'uppercase',
   },
@@ -2343,7 +2354,7 @@ const styles = StyleSheet.create({
   },
   upgradeConfirmBtnText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#FFFFFF',
   },
   upgradeLaterBtn: {
@@ -2352,7 +2363,7 @@ const styles = StyleSheet.create({
   },
   upgradeLaterBtnText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#94A3B8',
   },
   authLockContainer: {
