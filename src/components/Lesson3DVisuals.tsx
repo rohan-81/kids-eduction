@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Image, Text, View } from 'react-native';
 import { LessonItem, AppLanguage } from '../types';
 import * as Art from './art3d/Art3D';
 import { CONTENT_ART, EmojiArt, renderLocalArt } from './art3d/ContentArt';
@@ -8,6 +8,7 @@ import { isBackendCharacterUrl } from '../utils/remoteAssets';
 import { ANIMAL_RENDERS_BY_LESSON } from '../utils/animalRenders';
 import { NATURE_RENDERS_BY_LESSON } from '../utils/natureRenders';
 import { EXTRA_RENDERS_BY_LESSON } from '../utils/extraRenders';
+import { PATTERN_3D_ART } from '../utils/imageHelper';
 
 type ArtComponent = React.FC<{ size?: number }>;
 
@@ -145,7 +146,7 @@ const LESSON_ID_TO_ART: Record<string, ArtComponent> = {
 export function hasLesson3DVisual(item?: LessonItem | null): boolean {
   if (!item) return false;
   if (getBackendRenderUrl(item)) return true;
-  if (item.id && (ANIMAL_RENDERS_BY_LESSON[item.id] || NATURE_RENDERS_BY_LESSON[item.id] || EXTRA_RENDERS_BY_LESSON[item.id] || LESSON_ID_TO_ART[item.id])) return true;
+  if (item.id && (ANIMAL_RENDERS_BY_LESSON[item.id] || NATURE_RENDERS_BY_LESSON[item.id] || EXTRA_RENDERS_BY_LESSON[item.id] || PATTERN_3D_ART[item.id] || LESSON_ID_TO_ART[item.id])) return true;
   if (item.symbol && CONTENT_ART[item.symbol] != null) return true;
   return false;
 }
@@ -196,7 +197,17 @@ export function renderLesson3DVisual(
     );
   }
 
-  // 1. Direct ID Match
+  // 1. Direct bundled 3D Pixar renders (Patterns & Sequences)
+  if (item.id && PATTERN_3D_ART[item.id]) {
+    const box = Math.round(size * 1.15);
+    return (
+      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <Image source={PATTERN_3D_ART[item.id]} resizeMode="contain" style={{ width: box, height: box }} />
+      </View>
+    );
+  }
+
+  // 2. Direct ID Match (Vector 3D clay art)
   if (item.id && LESSON_ID_TO_ART[item.id]) {
     const ArtComp = LESSON_ID_TO_ART[item.id];
     return (

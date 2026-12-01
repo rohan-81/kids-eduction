@@ -212,6 +212,18 @@ export const GAME_3D_ART = {
   wordbuilder: require('../../assets/images/3d_style/new_icon_words.webp'),
 };
 
+/** 3D high-resolution icons for Patterns & Sequences lessons (assets/images/3d_style/). */
+export const PATTERN_3D_ART: Record<string, ImageAsset> = {
+  'cs-pattern-ab-color': require('../../assets/images/3d_style/pattern_3d_color.png'),
+  'cs-pattern-ab-shape': require('../../assets/images/3d_style/pattern_3d_shape.png'),
+  'cs-pattern-abc-triple': require('../../assets/images/3d_style/pattern_3d_abc.png'),
+  'cs-pattern-size': require('../../assets/images/3d_style/pattern_3d_size.png'),
+  'cs-pattern-growing': require('../../assets/images/3d_style/pattern_3d_growing.png'),
+  'cs-pattern-daynight': require('../../assets/images/3d_style/pattern_3d_daynight.png'),
+  'cs-pattern-direction': require('../../assets/images/3d_style/pattern_3d_direction.png'),
+  'cs-pattern-wave': require('../../assets/images/3d_style/pattern_3d_wave.png'),
+};
+
 /** 3D header / badge art for the AI Magic Story Maker. */
 export const MAGIC_UI_ART = {
   wizard: appAsset('magic/ui_wizard.webp'),
