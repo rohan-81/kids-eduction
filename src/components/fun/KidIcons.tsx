@@ -36,7 +36,9 @@ export type GlyphName =
   | 'sprout'
   | 'play'
   | 'pause'
-  | 'stop';
+  | 'stop'
+  | 'download'
+  | 'plus';
 
 /**
  * Rounded, chunky SVG glyphs that replace raw text arrows / crosses (➔ ← ✕ OK).
@@ -54,6 +56,13 @@ export const Glyph: React.FC<{ name: GlyphName; size?: number; color?: string; s
       {name === 'play' && <Path d="M8 5.5V18.5L18.5 12Z" {...common} fill={color} />}
       {name === 'pause' && <Path d="M8.5 6V18M15.5 6V18" {...common} />}
       {name === 'stop' && <Path d="M7 7H17V17H7Z" {...common} fill={color} />}
+      {name === 'download' && (
+        <>
+          <Path d="M12 4V15M7.5 10.5L12 15L16.5 10.5" {...common} />
+          <Path d="M5 17.5V19A1.5 1.5 0 0 0 6.5 20.5H17.5A1.5 1.5 0 0 0 19 19V17.5" {...common} />
+        </>
+      )}
+      {name === 'plus' && <Path d="M12 5V19M5 12H19" {...common} />}
       {name === 'next' && <Path d="M5 12H19M13 6L19 12L13 18" {...common} />}
       {name === 'back' && <Path d="M19 12H5M11 6L5 12L11 18" {...common} />}
       {name === 'close' && <Path d="M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5" {...common} />}

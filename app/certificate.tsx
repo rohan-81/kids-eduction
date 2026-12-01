@@ -8,8 +8,10 @@ import {
   TextInput,
   Platform,
   Alert,
+  useWindowDimensions,
 } from 'react-native';
-import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
@@ -23,7 +25,14 @@ import { HOME_CARD_ART, SUBJECT_CARD_ART } from '../src/utils/imageHelper';
 import { Glyph, PencilIcon, PrinterIcon } from '../src/components/fun';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { webDomProps } from '../src/utils/webStyle';
-import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
+import { downloadCertificatePng } from '../src/utils/certificateDownload';
+
+const CUSTOM_SUBJECTS_STORAGE_KEY = '@kidszone_custom_cert_subjects_v1';
+
+interface CustomSubjectItem {
+  id: string;
+  title: string;
+}
 
 const CERTIFICATE_CATEGORIES: { id: string; titleGu: string; titleHi: string; titleEn: string; art: BadgeArt; tone: TokenTone; badgeGu: string; badgeHi: string; badgeEn: string }[] = [
   {
@@ -95,7 +104,8 @@ const CERTIFICATE_CATEGORIES: { id: string; titleGu: string; titleHi: string; ti
 ];
 
 export default function CertificateScreen() {
-  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isNarrow = width < 560;
   const { from } = useLocalSearchParams<{ from?: string }>();
   const { progress, language, isGuest } = useApp();
   const [showGuestLimitModal, setShowGuestLimitModal] = useState(false);
@@ -116,6 +126,34 @@ export default function CertificateScreen() {
   const [studentName, setStudentName] = useState(defaultStudentName);
   const [hasCustomName, setHasCustomName] = useState(false);
   const [selectedCatId, setSelectedCatId] = useState('all-round');
+  const [customSubjects, setCustomSubjects] = useState<CustomSubjectItem[]>([]);
+  const [isCustomEditorOpen, setIsCustomEditorOpen] = useState(false);
+  const [customSubjectDraft, setCustomSubjectDraft] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(CUSTOM_SUBJECTS_STORAGE_KEY)
+      .then((raw) => {
+        if (!active || !raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          const clean = parsed.filter(
+            (item): item is CustomSubjectItem =>
+              Boolean(item && typeof item.id === 'string' && typeof item.title === 'string' && item.title.trim())
+          );
+          setCustomSubjects(clean);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const persistCustomSubjects = useCallback((next: CustomSubjectItem[]) => {
+    setCustomSubjects(next);
+    AsyncStorage.setItem(CUSTOM_SUBJECTS_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!hasCustomName) {
@@ -155,13 +193,14 @@ export default function CertificateScreen() {
           margin: 0;
         }
         @media print {
-          html, body {
+          html, body, #root, #root > div {
             background: #FFFFFF !important;
             margin: 0 !important;
             padding: 0 !important;
             width: 100% !important;
-            height: 100% !important;
-            overflow: hidden !important;
+            height: auto !important;
+            overflow: visible !important;
+            transform: none !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
@@ -204,22 +243,80 @@ export default function CertificateScreen() {
     }
   }, []);
 
-  const selectedCategory =
-    CERTIFICATE_CATEGORIES.find((c) => c.id === selectedCatId) || CERTIFICATE_CATEGORIES[0];
+  const selectedPreset = CERTIFICATE_CATEGORIES.find((c) => c.id === selectedCatId);
+  const selectedSavedCustom = customSubjects.find((c) => c.id === selectedCatId);
+  const isLiveCustomSelected = selectedCatId === '__custom__';
 
-  const categoryTitle =
-    language === 'gu'
-      ? selectedCategory.titleGu
+  const fallbackCategory = CERTIFICATE_CATEGORIES[0];
+  const categoryTitle = isLiveCustomSelected
+    ? customSubjectDraft.trim() ||
+      (language === 'gu'
+        ? 'વિશિષ્ટ સિદ્ધિ અને ઉત્કૃષ્ટતા'
+        : language === 'hi'
+        ? 'विशिष्ट उपलब्धि एवं उत्कृष्टता'
+        : 'Special Achievement Award')
+    : selectedSavedCustom
+    ? selectedSavedCustom.title
+    : selectedPreset
+    ? language === 'gu'
+      ? selectedPreset.titleGu
       : language === 'hi'
-      ? selectedCategory.titleHi
-      : selectedCategory.titleEn;
+      ? selectedPreset.titleHi
+      : selectedPreset.titleEn
+    : language === 'gu'
+    ? fallbackCategory.titleGu
+    : language === 'hi'
+    ? fallbackCategory.titleHi
+    : fallbackCategory.titleEn;
 
   const categoryBadge =
-    language === 'gu'
-      ? selectedCategory.badgeGu
+    selectedPreset && !isLiveCustomSelected && !selectedSavedCustom
+      ? language === 'gu'
+        ? selectedPreset.badgeGu
+        : language === 'hi'
+        ? selectedPreset.badgeHi
+        : selectedPreset.badgeEn
+      : language === 'gu'
+      ? 'વિશિષ્ટ સિદ્ધિ • ગ્રેડ: A+ (ઉત્કૃષ્ટ)'
       : language === 'hi'
-      ? selectedCategory.badgeHi
-      : selectedCategory.badgeEn;
+      ? 'विशेष उपलब्धि • ग्रेड: A+ (उत्कृष्ट)'
+      : 'Special Achievement • Grade: A+ (Outstanding)';
+
+  const handleAddCustomSubject = () => {
+    const trimmed = customSubjectDraft.trim();
+    if (!trimmed) return;
+    soundEffects.playBubblePop();
+    const existing = customSubjects.find((c) => c.title.toLowerCase() === trimmed.toLowerCase());
+    if (existing) {
+      setSelectedCatId(existing.id);
+      setIsCustomEditorOpen(false);
+      return;
+    }
+    const newItem: CustomSubjectItem = {
+      id: `custom-${Date.now()}`,
+      title: trimmed,
+    };
+    const next = [...customSubjects, newItem];
+    persistCustomSubjects(next);
+    setSelectedCatId(newItem.id);
+    setCustomSubjectDraft('');
+    setIsCustomEditorOpen(false);
+  };
+
+  const handleRemoveCustomSubject = (id: string) => {
+    soundEffects.playBubblePop();
+    const next = customSubjects.filter((c) => c.id !== id);
+    persistCustomSubjects(next);
+    if (selectedCatId === id) {
+      setSelectedCatId('all-round');
+    }
+  };
+
+  const rawDate = new Date().toLocaleDateString(
+    language === 'gu' ? 'gu-IN' : language === 'hi' ? 'hi-IN' : 'en-US',
+    { year: 'numeric', month: 'long', day: 'numeric' }
+  );
+  const todayFormatted = formatMathExpression(rawDate, language);
 
   const handlePrint = () => {
     soundEffects.playLevelUp();
@@ -241,11 +338,77 @@ export default function CertificateScreen() {
     );
   };
 
-  const rawDate = new Date().toLocaleDateString(
-    language === 'gu' ? 'gu-IN' : language === 'hi' ? 'hi-IN' : 'en-US',
-    { year: 'numeric', month: 'long', day: 'numeric' }
-  );
-  const todayFormatted = formatMathExpression(rawDate, language);
+  const handleDownloadPng = () => {
+    soundEffects.playLevelUp();
+    if (isGuest) {
+      setShowGuestLimitModal(true);
+      return;
+    }
+    if (Platform.OS === 'web') {
+      const ok = downloadCertificatePng({
+        academyTitle: 'KIDSZONE ACADEMY OF EXCELLENCE',
+        academySubtitle:
+          language === 'gu'
+            ? 'બાળ શિક્ષણ અને સંસ્કાર કેન્દ્ર • માન્યતા પ્રાપ્ત ફાઉન્ડેશન'
+            : language === 'hi'
+            ? 'बाल शिक्षा एवं संस्कार केंद्र • मान्यता प्राप्त फ़ाउंडेशन'
+            : 'FOUNDATION FOR EARLY CHILDHOOD LEARNING & CHARACTER',
+        honorific:
+          language === 'gu'
+            ? 'વિશિષ્ટ સિદ્ધિ અને ઉત્કૃષ્ટતા'
+            : language === 'hi'
+            ? 'विशिष्ट उपलब्धि एवं उत्कृष्टता'
+            : 'HONOR OF MERIT & DISTINCTION',
+        heading:
+          language === 'gu'
+            ? 'પ્રશંસા અને ગૌરવ પ્રમાણપત્ર'
+            : language === 'hi'
+            ? 'प्रशंसा एवं गौरव प्रमाण पत्र'
+            : 'CERTIFICATE OF EXCELLENCE',
+        conferralText:
+          language === 'gu'
+            ? 'આ સન્માનપૂર્વક પ્રમાણપત્ર ગૌરવ સાથે એનાયત કરવામાં આવે છે'
+            : language === 'hi'
+            ? 'यह सम्मानपूर्वक प्रमाण पत्र गौरव के साथ प्रदान किया जाता है'
+            : 'THIS IS PROUDLY PRESENTED AND CONFERRED UPON',
+        studentName: studentName || defaultStudentName,
+        citationBody:
+          language === 'gu'
+            ? 'એમણે કિડ્સઝોન લર્નિંગ એકેડેમી પર અવિરત ઉત્સાહ, નિયમિત અભ્યાસ અને સખત મહેનત સાથે નીચે દર્શાવેલ વિષયમાં સંપૂર્ણ શ્રેષ્ઠતા સાબિત કરી છે:'
+            : language === 'hi'
+            ? 'इन्होंने किड्सज़ोन लर्निंग अकादमी पर निरंतर लगन, नियमित अभ्यास और निष्ठा के साथ निम्नलिखित विषय में पूर्ण उत्कृष्टता सिद्ध की है:'
+            : 'for demonstrating remarkable enthusiasm, consistent academic dedication, and mastering the curriculum with highest distinction in:',
+        subjectTitle: categoryTitle,
+        subjectBadge: categoryBadge,
+        evaluationNote:
+          language === 'gu'
+            ? 'તમામ પડકારો અને કસોટીઓમાં ઉત્કૃષ્ટ પરિણામ મેળવીને આ સુવર્ણ સન્માન પ્રાપ્ત કર્યું છે.'
+            : language === 'hi'
+            ? 'सभी चुनौतियों और अभ्यासों में उत्कृष्ट परिणाम प्राप्त कर यह स्वर्ण सम्मान अर्जित किया है।'
+            : 'Having successfully mastered all curriculum milestones and educational assessments.',
+        dateValue: todayFormatted,
+        dateLabel: language === 'gu' ? 'તારીખ' : language === 'hi' ? 'दिनांक' : 'Date of Issue',
+        registrationText: `${
+          language === 'gu' ? 'નોંધણી ક્રમાંક' : language === 'hi' ? 'पंजीकरण संख्या' : 'Registration No'
+        }: KZ-${formatNumberDigits(2026, language)}-★${formatNumberDigits(progress.stars, language)}★`,
+        directorName: 'KidsZone Academic Board',
+        directorLabel:
+          language === 'gu' ? 'શિક્ષક / એકેડેમી સંચાલક' : language === 'hi' ? 'अकादमी निदेशक' : 'Academy Director',
+        parentLabel:
+          language === 'gu' ? 'વાલીની સહી' : language === 'hi' ? 'अभिभावक हस्ताक्षर' : 'Parent Signature',
+        isEnglish: language === 'en',
+      });
+      if (ok) return;
+    }
+    Alert.alert(
+      language === 'gu' ? 'પ્રમાણપત્ર તૈયાર છે!' : language === 'hi' ? 'प्रमाणपत्र तैयार है!' : 'Certificate Ready!',
+      language === 'gu'
+        ? 'તમે તમારા ફોનમાં આ પ્રમાણપત્રનો સ્ક્રીનશોટ લઈ શકો છો અથવા ગેલેરીમાં સાચવી શકો છો.'
+        : language === 'hi'
+        ? 'आप अपने फोन में इस प्रमाणपत्र का स्क्रीनशॉट ले सकते हैं या सुरक्षित रख सकते हैं।'
+        : 'You can take a screenshot of this certificate to save or share it!'
+    );
+  };
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -313,7 +476,7 @@ export default function CertificateScreen() {
               </View>
             </View>
 
-            {/* Achievement Selector */}
+            {/* Achievement Selector (Wrapped Grid + Custom Subject Support) */}
             <View style={styles.inputGroup}>
               <View style={styles.labelRow}>
                 <ClayBadgeToken art={Art.TrophyArt} tone="gold" size={24} />
@@ -321,13 +484,7 @@ export default function CertificateScreen() {
                   {language === 'gu' ? 'સિદ્ધિ / વિષય પસંદ કરો:' : language === 'hi' ? 'उपलब्धि / विषय चुनें:' : 'Select Achievement Subject:'}
                 </Text>
               </View>
-              <HorizontalScrollRow
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chipsScroll}
-                nestedScrollEnabled={true}
-                directionalLockEnabled={true}
-                keyboardShouldPersistTaps="handled"
-              >
+              <View style={styles.chipsGrid}>
                 {CERTIFICATE_CATEGORIES.map((cat) => {
                   const isActive = selectedCatId === cat.id;
                   return (
@@ -339,6 +496,7 @@ export default function CertificateScreen() {
                         setSelectedCatId(cat.id);
                       }}
                       activeOpacity={0.8}
+                      accessibilityRole="button"
                     >
                       <ClayBadgeToken art={cat.art} tone={cat.tone} size={26} />
                       <Text style={[styles.catChipText, isActive && styles.catChipTextActive]}>
@@ -347,20 +505,153 @@ export default function CertificateScreen() {
                     </TouchableOpacity>
                   );
                 })}
-              </HorizontalScrollRow>
+
+                {customSubjects.map((custom) => {
+                  const isActive = selectedCatId === custom.id;
+                  return (
+                    <View
+                      key={custom.id}
+                      style={[styles.customChipShell, isActive && styles.catChipActive]}
+                    >
+                      <TouchableOpacity
+                        style={styles.customChipSelectBtn}
+                        onPress={() => {
+                          soundEffects.playBubblePop();
+                          setSelectedCatId(custom.id);
+                        }}
+                        activeOpacity={0.8}
+                        accessibilityRole="button"
+                      >
+                        <ClayBadgeToken art={Art.StarArt} tone="gold" size={24} />
+                        <Text style={[styles.catChipText, isActive && styles.catChipTextActive]}>
+                          {custom.title}
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.customChipRemoveBtn}
+                        onPress={() => handleRemoveCustomSubject(custom.id)}
+                        hitSlop={{ top: 10, bottom: 10, left: 6, right: 10 }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Remove ${custom.title}`}
+                      >
+                        <Glyph name="close" size={13} color="#64748B" strokeWidth={2.8} />
+                      </TouchableOpacity>
+                    </View>
+                  );
+                })}
+
+                <TouchableOpacity
+                  style={[
+                    styles.addCustomToggleChip,
+                    (isCustomEditorOpen || isLiveCustomSelected) && styles.addCustomToggleChipActive,
+                  ]}
+                  onPress={() => {
+                    soundEffects.playBubblePop();
+                    const nextOpen = !isCustomEditorOpen;
+                    setIsCustomEditorOpen(nextOpen);
+                    if (nextOpen) {
+                      setSelectedCatId('__custom__');
+                    } else if (selectedCatId === '__custom__') {
+                      setSelectedCatId('all-round');
+                    }
+                  }}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                >
+                  <Glyph
+                    name="plus"
+                    size={16}
+                    color={isCustomEditorOpen || isLiveCustomSelected ? '#6D28D9' : '#475569'}
+                    strokeWidth={2.8}
+                  />
+                  <Text
+                    style={[
+                      styles.addCustomToggleText,
+                      (isCustomEditorOpen || isLiveCustomSelected) && styles.addCustomToggleTextActive,
+                    ]}
+                  >
+                    {language === 'gu'
+                      ? 'પોતાનો વિષય ઉમેરો'
+                      : language === 'hi'
+                      ? 'अपना विषय जोड़ें'
+                      : 'Add Custom Subject'}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {(isCustomEditorOpen || isLiveCustomSelected) && (
+                <View style={styles.customSubjectInputRow}>
+                  <TextInput
+                    style={styles.customSubjectInput}
+                    value={customSubjectDraft}
+                    onChangeText={(val) => {
+                      setCustomSubjectDraft(val);
+                      setSelectedCatId('__custom__');
+                    }}
+                    placeholder={
+                      language === 'gu'
+                        ? 'દા.ત. ચિત્રકલા અને રંગો ચેમ્પિયન'
+                        : language === 'hi'
+                        ? 'जैसे: चित्रकला और रंग चैंपियन'
+                        : 'e.g. Science Explorer Champion'
+                    }
+                    placeholderTextColor="#94A3B8"
+                    returnKeyType="done"
+                    onSubmitEditing={handleAddCustomSubject}
+                  />
+                  <TouchableOpacity
+                    style={[
+                      styles.addCustomSaveBtn,
+                      !customSubjectDraft.trim() && styles.addCustomSaveBtnDisabled,
+                    ]}
+                    disabled={!customSubjectDraft.trim()}
+                    onPress={handleAddCustomSubject}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                  >
+                    <Glyph name="plus" size={16} color="#FFFFFF" strokeWidth={2.8} />
+                    <Text style={styles.addCustomSaveBtnText}>
+                      {language === 'gu' ? 'ઉમેરો' : language === 'hi' ? 'जोड़ें' : 'Add'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
 
-            {/* Print & PDF Download Action Button */}
-            <TouchableOpacity
-              style={styles.printActionBtn}
-              onPress={handlePrint}
-              activeOpacity={0.85}
-            >
-              <PrinterIcon size={18} color="#FFFFFF" strokeWidth={2.6} />
-              <Text style={styles.printActionBtnText}>
-                {language === 'gu' ? 'પ્રિન્ટ / PDF ડાઉનલોડ કરો (A4 સાઇઝ)' : language === 'hi' ? 'प्रिंट / PDF डाउनलोड करें' : 'Print / Download A4 Certificate'}
-              </Text>
-            </TouchableOpacity>
+            {/* Download PNG & Print A4 Action Buttons */}
+            <View style={styles.actionButtonsRow}>
+              <TouchableOpacity
+                style={[styles.actionBtnBase, styles.downloadActionBtn]}
+                onPress={handleDownloadPng}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+              >
+                <Glyph name="download" size={18} color="#FFFFFF" strokeWidth={2.6} />
+                <Text style={styles.actionBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                  {language === 'gu'
+                    ? 'ઇમેજ ડાઉનલોડ (PNG)'
+                    : language === 'hi'
+                    ? 'इमेज डाउनलोड (PNG)'
+                    : 'Download PNG'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.actionBtnBase, styles.printActionBtn]}
+                onPress={handlePrint}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+              >
+                <PrinterIcon size={18} color="#FFFFFF" strokeWidth={2.6} />
+                <Text style={styles.actionBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                  {language === 'gu'
+                    ? 'પ્રિન્ટ / PDF (A4)'
+                    : language === 'hi'
+                    ? 'प्रिंट / PDF (A4)'
+                    : 'Print / Save A4 PDF'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           {/* ============================================================== */}
@@ -376,7 +667,7 @@ export default function CertificateScreen() {
               {/* Gap between double borders */}
               <View style={styles.middleBorderGap}>
                 {/* Inner Ornate Gold Border */}
-                <View style={styles.innerOrnateBorder}>
+                <View style={[styles.innerOrnateBorder, isNarrow && styles.innerOrnateBorderNarrow]}>
                   {/* 4 Classic Baroque Corner Flourishes */}
                   <View style={[styles.cornerFlourish, styles.flourishTL]}>
                     <Glyph name="sparkle" size={18} color="#D97706" />
@@ -428,7 +719,13 @@ export default function CertificateScreen() {
                         ? 'विशिष्ट उपलब्धि एवं उत्कृष्टता'
                         : 'HONOR OF MERIT & DISTINCTION'}
                     </Text>
-                    <Text style={[styles.certificateBigHeading, language === 'en' && styles.fontSerif]}>
+                    <Text
+                      style={[
+                        styles.certificateBigHeading,
+                        isNarrow && styles.certificateBigHeadingNarrow,
+                        language === 'en' && styles.fontSerif,
+                      ]}
+                    >
                       {language === 'gu'
                         ? 'પ્રશંસા અને ગૌરવ પ્રમાણપત્ર'
                         : language === 'hi'
@@ -448,7 +745,13 @@ export default function CertificateScreen() {
 
                   {/* Student Full Name (Prestigious Calligraphic Presentation) */}
                   <View style={styles.studentNameBlock}>
-                    <Text style={[styles.studentFullName, language === 'en' && styles.fontSerif]}>
+                    <Text
+                      style={[
+                        styles.studentFullName,
+                        isNarrow && styles.studentFullNameNarrow,
+                        language === 'en' && styles.fontSerif,
+                      ]}
+                    >
                       {studentName || defaultStudentName}
                     </Text>
                     <View style={styles.nameFlourishLine}>
@@ -497,9 +800,9 @@ export default function CertificateScreen() {
                   {/* ========================================================= */}
                   {/* BOTTOM AUTHENTICATION: DATE | 3D GOLD SEAL | SIGNATURES    */}
                   {/* ========================================================= */}
-                  <View style={styles.authenticationSection}>
+                  <View style={[styles.authenticationSection, isNarrow && styles.authenticationSectionNarrow]}>
                     {/* Column 1: Date & Serial ID */}
-                    <View style={styles.authColumnLeft}>
+                    <View style={[styles.authColumnLeft, isNarrow && styles.authColumnNarrow]}>
                       <Text style={styles.authDateValue}>{todayFormatted}</Text>
                       <View style={styles.authUnderline} />
                       <Text style={styles.authLabel}>
@@ -511,7 +814,7 @@ export default function CertificateScreen() {
                     </View>
 
                     {/* Column 2: Authentic 3D Starburst Gold Rosette Seal with Ribbons */}
-                    <View style={styles.authColumnCenter}>
+                    <View style={[styles.authColumnCenter, isNarrow && styles.authColumnCenterNarrow]}>
                       {/* Draped Silk Ribbons (hanging below) */}
                       <View style={styles.ribbonsContainer}>
                         <View style={[styles.ribbonTail, styles.ribbonLeft]} />
@@ -532,7 +835,7 @@ export default function CertificateScreen() {
                     </View>
 
                     {/* Column 3: Authorized Signatures */}
-                    <View style={styles.authColumnRight}>
+                    <View style={[styles.authColumnRight, isNarrow && styles.authColumnNarrow]}>
                       {/* Mentor/Director Signature */}
                       <View style={styles.sigWrap}>
                         <Text style={styles.cursiveDirectorSignature}>
@@ -635,6 +938,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#EDE9FE',
     paddingHorizontal: 14,
     paddingVertical: 11,
+    minHeight: 46,
+    justifyContent: 'center',
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#DDD6FE',
@@ -644,8 +949,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#6D28D9',
   },
-  chipsScroll: {
+  chipsGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
     paddingVertical: 2,
   },
@@ -659,13 +965,39 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
+    minHeight: 44,
+  },
+  customChipShell: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.5,
+    borderColor: '#CBD5E1',
+    borderRadius: 16,
+    paddingLeft: 10,
+    paddingRight: 6,
+    minHeight: 44,
+  },
+  customChipSelectBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 6,
+    paddingRight: 4,
+  },
+  customChipRemoveBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   catChipActive: {
     backgroundColor: '#EFF6FF',
     borderColor: '#2563EB',
   },
   catChipText: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '500',
     color: '#475569',
   },
@@ -673,24 +1005,102 @@ const styles = StyleSheet.create({
     color: '#1D4ED8',
     fontWeight: '500',
   },
-  printActionBtn: {
-    backgroundColor: '#10B981',
-    paddingVertical: 14,
+  addCustomToggleChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#94A3B8',
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    minHeight: 44,
+  },
+  addCustomToggleChipActive: {
+    backgroundColor: '#F5F3FF',
+    borderColor: '#7C3AED',
+    borderStyle: 'solid',
+  },
+  addCustomToggleText: {
+    fontSize: 12.5,
+    fontWeight: '500',
+    color: '#475569',
+  },
+  addCustomToggleTextActive: {
+    color: '#6D28D9',
+    fontWeight: '500',
+  },
+  customSubjectInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 4,
+  },
+  customSubjectInput: {
+    flex: 1,
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.5,
+    borderColor: '#CBD5E1',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    fontSize: 14.5,
+    fontWeight: '500',
+    color: '#1E293B',
+  },
+  addCustomSaveBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#6D28D9',
+    paddingHorizontal: 16,
+    minHeight: 48,
+    borderRadius: 14,
+  },
+  addCustomSaveBtnDisabled: {
+    backgroundColor: '#CBD5E1',
+  },
+  addCustomSaveBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '500',
+  },
+  actionButtonsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  actionBtnBase: {
+    flex: 1,
+    minWidth: 160,
+    minHeight: 52,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: 16,
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 8,
     alignItems: 'center',
-    shadowColor: '#10B981',
+    gap: 8,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
+    shadowOpacity: 0.2,
+    shadowRadius: 8,
     elevation: 4,
   },
-  printActionBtnText: {
+  downloadActionBtn: {
+    backgroundColor: '#0369A1',
+    shadowColor: '#0369A1',
+  },
+  printActionBtn: {
+    backgroundColor: '#047857',
+    shadowColor: '#047857',
+  },
+  actionBtnText: {
     color: '#FFFFFF',
     fontWeight: '500',
-    fontSize: 15,
+    fontSize: 14.5,
   },
 
   /* ============================================================== */
@@ -730,6 +1140,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFEFA',
     position: 'relative',
     alignItems: 'center',
+  },
+  innerOrnateBorderNarrow: {
+    paddingTop: 18,
+    paddingBottom: 34,
+    paddingHorizontal: 12,
   },
 
   /* Corner Baroque Ornaments */
@@ -828,6 +1243,10 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
     textTransform: 'uppercase',
   },
+  certificateBigHeadingNarrow: {
+    fontSize: 20,
+    letterSpacing: 0.8,
+  },
 
   /* Conferral line */
   conferralText: {
@@ -851,6 +1270,9 @@ const styles = StyleSheet.create({
     color: '#1E293B',
     textAlign: 'center',
     letterSpacing: 0.5,
+  },
+  studentFullNameNarrow: {
+    fontSize: 24,
   },
   nameFlourishLine: {
     flexDirection: 'row',
@@ -938,6 +1360,21 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     borderTopWidth: 1,
     borderTopColor: '#F1F5F9',
+  },
+  authenticationSectionNarrow: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: 18,
+    paddingHorizontal: 6,
+  },
+  authColumnNarrow: {
+    flex: 0,
+    alignItems: 'center',
+    width: '100%',
+    paddingLeft: 0,
+  },
+  authColumnCenterNarrow: {
+    marginVertical: 6,
   },
 
   /* Left Column: Date */
