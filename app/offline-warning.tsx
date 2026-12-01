@@ -180,7 +180,7 @@ export default function OfflineWarningScreen() {
         </View>
 
         <View style={[styles.card, claySurface('plain', 2)]}>
-          <Image source={require('../assets/icon.png')} style={styles.logo} contentFit="contain" />
+          <Image source={require('../assets/icon.webp')} style={styles.logo} contentFit="contain" />
 
           <Text style={styles.title}>
             {language === 'gu'

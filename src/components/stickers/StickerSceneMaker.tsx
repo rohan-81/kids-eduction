@@ -11,6 +11,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { HorizontalScrollRow } from '../common/HorizontalScrollRow';
@@ -28,11 +29,13 @@ import { ClayButton, ClayCard } from '../clay';
 import { Glyph, TrashIcon, VolumeIcon } from '../fun/KidIcons';
 import { KidModal } from '../fun/KidModal';
 import { Remote3DImage } from '../common/Remote3DImage';
+import { GoldCoinIcon } from '../common/GoldCoinIcon';
 import * as Art from '../art3d/Art3D';
 import {
-  STICKER_SCENES,
   StickerItem,
   StickerScene,
+  getStickerCategories,
+  getStickerCategoryMeta,
   getStickerName,
 } from '../../data/stickersData';
 import { formatNumberDigits } from '../../utils/languageData';
@@ -44,13 +47,16 @@ import { kidPalette, kidRadii, kidTones, clayShadow } from '../../theme/kidTheme
 import type { AgeGroup, AppLanguage, UserProgress } from '../../types';
 import { webStyle } from '../../utils/webStyle';
 import {
+  ALL_STICKER_SCENES,
   buildStickerStoryLine,
   clampScenePercent,
   clampStickerScale,
   DEFAULT_STICKER_SCALE,
   getSceneById,
+  getSceneCoinPrice,
   getSceneVisualTheme,
   getStandardSceneCopy,
+  getStickerCoinPrice,
   MAX_STICKER_SCALE,
   MIN_STICKER_SCALE,
   PlacedSceneSticker,
@@ -69,11 +75,15 @@ const MAX_SCENE_STICKERS = 16;
 interface StickerSceneMakerProps {
   catalog: StickerItem[];
   unlockedIds: Set<string>;
+  coins?: number;
+  unlockedSceneBackdrops?: string[];
   language: AppLanguage;
   ageGroup: AgeGroup;
   childName: string;
   savedPlacedStickers?: UserProgress['placedStickers'];
   onSavePlacedStickers: (next: PlacedSceneSticker[]) => void;
+  onPurchaseSticker?: (sticker: StickerItem) => Promise<boolean>;
+  onPurchaseScene?: (scene: StickerScene) => Promise<boolean>;
 }
 
 const SCENE_ICON_ART: Record<string, React.FC<{ size?: number }>> = {
@@ -81,6 +91,8 @@ const SCENE_ICON_ART: Record<string, React.FC<{ size?: number }>> = {
   space: Art.RocketArt,
   ocean: Art.DropArt,
   castle: Art.TrophyArt,
+  mountain: Art.StarArt,
+  dino: Art.SproutArt,
 };
 
 function resolveWebAssetUrl(asset: ImageAsset | null): string | null {
@@ -180,6 +192,34 @@ const SceneBackdropSvg: React.FC<{ sceneId: string; uid: string }> = ({ sceneId,
           <Path d="M188,182 L188,148 Q200,136 212,148 L212,182 Z" fill="#7C3AED" />
           <Path d="M0,182 Q115,152 215,180 T400,174 L400,250 L0,250 Z" fill="#86EFAC" />
           <Path d="M0,200 Q150,176 280,202 T400,196 L400,250 L0,250 Z" fill="#4ADE80" />
+        </>
+      )}
+
+      {sceneId === 'mountain' && (
+        <>
+          <Circle cx="326" cy="48" r="22" fill="#FEF08A" opacity={0.9} />
+          <Polygon points="40,200 135,76 230,200" fill="#94A3B8" />
+          <Polygon points="135,76 112,106 135,96 158,106" fill="#FFFFFF" />
+          <Polygon points="175,205 276,68 378,205" fill="#64748B" />
+          <Polygon points="276,68 250,104 276,94 302,104" fill="#FFFFFF" />
+          <Circle cx="92" cy="48" r="4" fill="#FFFFFF" opacity={0.85} />
+          <Circle cx="195" cy="36" r="3" fill="#FFFFFF" opacity={0.85} />
+          <Circle cx="242" cy="72" r="3.5" fill="#FFFFFF" opacity={0.85} />
+          <Path d="M0,190 Q120,168 250,192 T400,184 L400,250 L0,250 Z" fill="#BAE6FD" />
+          <Path d="M0,206 Q160,186 290,210 T400,202 L400,250 L0,250 Z" fill="#E0F2FE" />
+        </>
+      )}
+
+      {sceneId === 'dino' && (
+        <>
+          <Circle cx="72" cy="48" r="24" fill="#FBBF24" />
+          <Polygon points="256,192 296,86 322,86 364,192" fill="#9A3412" />
+          <Path d="M294,86 Q309,62 324,86 Z" fill="#F97316" />
+          <Circle cx="309" cy="56" r="10" fill="#FDBA74" opacity={0.65} />
+          <Path d="M0,178 Q120,148 240,178 T400,172 L400,250 L0,250 Z" fill="#65A30D" />
+          <Path d="M0,198 Q155,172 280,198 T400,192 L400,250 L0,250 Z" fill="#22C55E" />
+          <Rect x="44" y="138" width="10" height="46" rx="4" fill="#92400E" />
+          <Ellipse cx="49" cy="134" rx="22" ry="12" fill="#16A34A" />
         </>
       )}
     </Svg>
@@ -330,13 +370,20 @@ const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = ({
 export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
   catalog,
   unlockedIds,
+  coins = 0,
+  unlockedSceneBackdrops = [],
   language,
   ageGroup,
   childName,
   savedPlacedStickers,
   onSavePlacedStickers,
+  onPurchaseSticker,
+  onPurchaseScene,
 }) => {
-  const [activeSceneId, setActiveSceneId] = useState<string>(STICKER_SCENES[0].id);
+  const { width: screenW } = useWindowDimensions();
+  const [rootWidth, setRootWidth] = useState<number>(Math.min(560, screenW - 32));
+  const [activeTrayCat, setActiveTrayCat] = useState<string>('all');
+  const [activeSceneId, setActiveSceneId] = useState<string>(ALL_STICKER_SCENES[0].id);
   const [canvasSize, setCanvasSize] = useState({ width: 340, height: 240 });
   const [selectedPlacedId, setSelectedPlacedId] = useState<string | null>(null);
   const [isPlayingStory, setIsPlayingStory] = useState(false);
@@ -345,6 +392,8 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
   const [showKeepsakeModal, setShowKeepsakeModal] = useState(false);
   const [keepsakeStatus, setKeepsakeStatus] = useState<string | null>(null);
   const [exportingPng, setExportingPng] = useState(false);
+  const [pendingBuySticker, setPendingBuySticker] = useState<StickerItem | null>(null);
+  const [pendingBuyScene, setPendingBuyScene] = useState<StickerScene | null>(null);
 
   const playSessionRef = useRef(0);
 
@@ -357,7 +406,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         stickerId: p.stickerId,
         x: clampScenePercent(p.x),
         y: clampScenePercent(p.y),
-        sceneId: typeof p.sceneId === 'string' && p.sceneId ? p.sceneId : STICKER_SCENES[0].id,
+        sceneId: typeof p.sceneId === 'string' && p.sceneId ? p.sceneId : ALL_STICKER_SCENES[0].id,
         scale: clampStickerScale(p.scale),
       }));
   }, [savedPlacedStickers]);
@@ -436,10 +485,17 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
   const selectedStickerItem = selectedPlaced ? catalogById.get(selectedPlaced.stickerId) || null : null;
 
   const sortedCatalog = useMemo(() => {
-    const unlocked = catalog.filter((s) => unlockedIds.has(s.id));
-    const locked = catalog.filter((s) => !unlockedIds.has(s.id));
+    const filtered = activeTrayCat === 'all' ? catalog : catalog.filter((s) => s.category === activeTrayCat);
+    const unlocked = filtered.filter((s) => unlockedIds.has(s.id));
+    const locked = filtered.filter((s) => !unlockedIds.has(s.id));
     return [...unlocked, ...locked];
-  }, [catalog, unlockedIds]);
+  }, [catalog, unlockedIds, activeTrayCat]);
+
+  const trayCategories = useMemo(() => getStickerCategories(catalog), [catalog]);
+  const trayGap = rootWidth < 460 ? 8 : 10;
+  const trayCols = rootWidth >= 880 ? 8 : rootWidth >= 620 ? 6 : rootWidth >= 440 ? 4 : 3;
+  const trayCardW = Math.floor((Math.max(260, rootWidth) - trayGap * (trayCols - 1)) / trayCols);
+  const stageHeight = screenW < 420 ? 218 : 264;
 
   const commitList = useCallback(
     (next: PlacedSceneSticker[]) => {
@@ -457,20 +513,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
     }
   }, []);
 
-  const handleAddSticker = (sticker: StickerItem) => {
-    if (!unlockedIds.has(sticker.id)) {
-      soundEffects.playWrongSound();
-      audioService.speak(
-        tr(language, {
-          gu: `${getStickerName(sticker, language)} હજુ લોક છે! પાઠ રમીને અનલૉક કરો.`,
-          hi: `${getStickerName(sticker, language)} अभी लॉक है! पाठ खेलकर अनलॉक करें।`,
-          en: `${getStickerName(sticker, language)} is locked. Play lessons to unlock it!`,
-        }),
-        language
-      );
-      return;
-    }
-
+  const addStickerDirectToStage = (sticker: StickerItem) => {
     stopStoryPlayback();
     setKeepsakeStatus(null);
 
@@ -505,6 +548,26 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
     setSelectedPlacedId(newNode.id);
     setStoryCaption(null);
     playStickerEffect(sticker);
+  };
+
+  const handleAddSticker = (sticker: StickerItem) => {
+    if (!unlockedIds.has(sticker.id)) {
+      soundEffects.playBubblePop();
+      if (onPurchaseSticker) {
+        setPendingBuySticker(sticker);
+      } else {
+        audioService.speak(
+          tr(language, {
+            gu: `${getStickerName(sticker, language)} હજુ લોક છે! પાઠ રમીને અનલૉક કરો.`,
+            hi: `${getStickerName(sticker, language)} अभी लॉक है! पाठ खेलकर अनलॉक करें।`,
+            en: `${getStickerName(sticker, language)} is locked. Play lessons to unlock it!`,
+          }),
+          language
+        );
+      }
+      return;
+    }
+    addStickerDirectToStage(sticker);
   };
 
   const handleCommitPosition = useCallback(
@@ -711,6 +774,51 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         ctx.lineTo(0, height);
         ctx.closePath();
         ctx.fill();
+      } else if (activeScene.id === 'mountain') {
+        // Snowy alpine peaks
+        ctx.fillStyle = '#94A3B8';
+        ctx.beginPath();
+        ctx.moveTo(90, height * 0.78);
+        ctx.lineTo(310, 175);
+        ctx.lineTo(540, height * 0.78);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#64748B';
+        ctx.beginPath();
+        ctx.moveTo(420, height * 0.8);
+        ctx.lineTo(660, 150);
+        ctx.lineTo(900, height * 0.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(255, 250);
+        ctx.lineTo(310, 175);
+        ctx.lineTo(368, 250);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(600, 232);
+        ctx.lineTo(660, 150);
+        ctx.lineTo(720, 232);
+        ctx.closePath();
+        ctx.fill();
+      } else if (activeScene.id === 'dino') {
+        // Prehistoric volcano & palm silhouette
+        ctx.fillStyle = '#9A3412';
+        ctx.beginPath();
+        ctx.moveTo(615, height * 0.75);
+        ctx.lineTo(710, 200);
+        ctx.lineTo(772, 200);
+        ctx.lineTo(875, height * 0.75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath();
+        ctx.moveTo(706, 200);
+        ctx.quadraticCurveTo(741, 145, 776, 200);
+        ctx.closePath();
+        ctx.fill();
       }
 
       // Decorative horizon hill
@@ -851,7 +959,13 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
   };
 
   return (
-    <View style={styles.root}>
+    <View
+      style={styles.root}
+      onLayout={(e) => {
+        const w = e.nativeEvent.layout.width;
+        if (w > 120) setRootWidth(w);
+      }}
+    >
       {/* Standard-tailored studio banner */}
       <ClayCard tone="sky" elevation={2} style={styles.studioHeaderCard}>
         <View style={styles.studioHeaderTop}>
@@ -869,14 +983,16 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         <Text style={styles.studioSub}>{standardInfo.subtitle}</Text>
       </ClayCard>
 
-      {/* Scene Backdrop Switcher */}
+      {/* Scene Backdrop Switcher (includes 4 free worlds + coin-unlockable bonus worlds) */}
       <HorizontalScrollRow
         showsHorizontalScrollIndicator={false}
         style={styles.scenesScroll}
         contentContainerStyle={styles.scenesRow}
       >
-        {STICKER_SCENES.map((scene) => {
+        {ALL_STICKER_SCENES.map((scene) => {
           const active = scene.id === activeSceneId;
+          const sceneCost = getSceneCoinPrice(scene.id);
+          const isSceneUnlocked = sceneCost === 0 || unlockedSceneBackdrops.includes(scene.id);
           const theme = getSceneVisualTheme(scene.id);
           const IconArt = SCENE_ICON_ART[scene.id] || Art.StarArt;
           const countInScene = placedList.filter((p) => p.sceneId === scene.id).length;
@@ -886,6 +1002,10 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
               key={scene.id}
               onPress={() => {
                 soundEffects.playBubblePop();
+                if (!isSceneUnlocked) {
+                  setPendingBuyScene(scene);
+                  return;
+                }
                 stopStoryPlayback();
                 setActiveSceneId(scene.id);
                 setSelectedPlacedId(null);
@@ -912,11 +1032,18 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
               >
                 {scene.name[language] || scene.name.en}
               </Text>
-              {countInScene > 0 && (
+              {!isSceneUnlocked ? (
+                <View style={styles.scenePriceChip}>
+                  <GoldCoinIcon size={12} />
+                  <Text style={styles.scenePriceChipText}>
+                    {formatNumberDigits(sceneCost, language)}
+                  </Text>
+                </View>
+              ) : countInScene > 0 ? (
                 <View style={styles.sceneMiniCount}>
                   <Text style={styles.sceneMiniCountText}>{formatNumberDigits(countInScene, language)}</Text>
                 </View>
-              )}
+              ) : null}
             </TouchableOpacity>
           );
         })}
@@ -926,8 +1053,8 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
       <View
         style={[
           styles.stageFrame,
+          { height: stageHeight, borderColor: activeTheme.accent },
           clayShadow(2),
-          { borderColor: activeTheme.accent },
         ]}
         onLayout={handleCanvasLayout}
         testID="sticker-scene-canvas"
@@ -1100,7 +1227,53 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         </Text>
       </View>
 
-      <View style={styles.trayGrid}>
+      <HorizontalScrollRow showsHorizontalScrollIndicator={false} contentContainerStyle={styles.trayCatsRow}>
+        <TouchableOpacity
+          onPress={() => {
+            soundEffects.playBubblePop();
+            setActiveTrayCat('all');
+          }}
+          activeOpacity={0.85}
+          style={[
+            styles.trayCatChip,
+            activeTrayCat === 'all' ? styles.trayCatChipActive : styles.trayCatChipInactive,
+            webStyle({ cursor: 'pointer' }),
+          ]}
+          accessibilityRole="button"
+          accessibilityState={{ selected: activeTrayCat === 'all' }}
+        >
+          <Text style={[styles.trayCatText, activeTrayCat === 'all' && styles.trayCatTextActive]}>
+            {tr(language, { gu: 'બધા', hi: 'सभी', en: 'All' })}
+          </Text>
+        </TouchableOpacity>
+        {trayCategories.map((cat) => {
+          const meta = getStickerCategoryMeta(cat, language);
+          const active = activeTrayCat === cat;
+          return (
+            <TouchableOpacity
+              key={cat}
+              onPress={() => {
+                soundEffects.playBubblePop();
+                setActiveTrayCat(cat);
+              }}
+              activeOpacity={0.85}
+              style={[
+                styles.trayCatChip,
+                active ? styles.trayCatChipActive : styles.trayCatChipInactive,
+                webStyle({ cursor: 'pointer' }),
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+            >
+              <Text style={[styles.trayCatText, active && styles.trayCatTextActive]}>
+                {meta.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </HorizontalScrollRow>
+
+      <View style={[styles.trayGrid, { gap: trayGap }]}>
         {sortedCatalog.map((sticker) => {
           const unlocked = unlockedIds.has(sticker.id);
           const img = getStickerImage(sticker.id) || getStickerImage(sticker.emoji);
@@ -1110,6 +1283,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
               onPress={() => handleAddSticker(sticker)}
               style={({ pressed }) => [
                 styles.trayCard,
+                { width: trayCardW },
                 unlocked ? styles.trayCardUnlocked : styles.trayCardLocked,
                 pressed && { transform: [{ scale: 0.94 }] },
                 webStyle({ cursor: unlocked ? 'pointer' : 'not-allowed' }),
@@ -1129,12 +1303,20 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                   <Text style={[styles.trayEmoji, !unlocked && { opacity: 0.25 }]}>{sticker.emoji}</Text>
                 )}
                 {!unlocked && (
-                  <View style={styles.trayLockBadge}>
-                    <Glyph name="lock" size={12} color="#475569" strokeWidth={2.5} />
+                  <View style={styles.trayCoinPill}>
+                    <GoldCoinIcon size={11} />
+                    <Text style={styles.trayCoinText}>
+                      {formatNumberDigits(getStickerCoinPrice(sticker.id, sticker.category), language)}
+                    </Text>
                   </View>
                 )}
               </View>
-              <Text style={[styles.trayLabel, !unlocked && { color: kidPalette.inkFaint }]} numberOfLines={1}>
+              <Text
+                style={[styles.trayLabel, !unlocked && { color: kidPalette.inkFaint }]}
+                numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
+              >
                 {getStickerName(sticker, language)}
               </Text>
             </Pressable>
@@ -1237,6 +1419,164 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
           )}
         </View>
       </KidModal>
+
+      {/* Purchase Locked Sticker Modal */}
+      {pendingBuySticker && (() => {
+        const price = getStickerCoinPrice(pendingBuySticker.id, pendingBuySticker.category);
+        const canAfford = coins >= price;
+        const img = getStickerImage(pendingBuySticker.id) || getStickerImage(pendingBuySticker.emoji);
+        const sName = getStickerName(pendingBuySticker, language);
+        return (
+          <KidModal
+            visible={true}
+            onClose={() => setPendingBuySticker(null)}
+            tone="sun"
+            sparkles
+            emblemIcon={<GoldCoinIcon size={48} />}
+            title={tr(language, {
+              gu: `${sName} અનલૉક કરો`,
+              hi: `${sName} अनलॉक करें`,
+              en: `Unlock ${sName}`,
+            })}
+            subtitle={tr(language, {
+              gu: `તમારા સિક્કા: ${formatNumberDigits(coins, 'gu')}`,
+              hi: `आपके सिक्के: ${formatNumberDigits(coins, 'hi')}`,
+              en: `Your Coins: ${coins}`,
+            })}
+            maxWidth={380}
+          >
+            <View style={styles.unlockPreviewBox}>
+              {img ? (
+                <Remote3DImage source={img} style={{ width: 88, height: 88 }} contentFit="contain" />
+              ) : (
+                <Text style={{ fontSize: 56 }}>{pendingBuySticker.emoji}</Text>
+              )}
+            </View>
+            <Text style={styles.unlockHintText}>
+              {canAfford
+                ? tr(language, {
+                  gu: `${formatNumberDigits(price, 'gu')} સિક્કા આપીને આ 3D સ્ટીકર તરત સીનમાં ઉમેરો!`,
+                  hi: `${formatNumberDigits(price, 'hi')} सिक्कों से यह 3D स्टिकर अनलॉक करके सीन में जोड़ें!`,
+                  en: `Spend ${price} coins to unlock & add ${sName} to your scene right now!`,
+                })
+                : tr(language, {
+                  gu: `આ માટે ${formatNumberDigits(price, 'gu')} સિક્કા જોઈએ છે. રમતો રમીને વધુ સિક્કા કમાઓ!`,
+                  hi: `इसके लिए ${formatNumberDigits(price, 'hi')} सिक्के चाहिए। खेल खेलकर और सिक्के कमाएं!`,
+                  en: `Costs ${price} coins. Play lessons or games to collect a few more coins!`,
+                })}
+            </Text>
+            <View style={styles.unlockModalBtns}>
+              <ClayButton
+                tone={canAfford ? 'sun' : 'sky'}
+                size="md"
+                onPress={async () => {
+                  const target = pendingBuySticker;
+                  if (!onPurchaseSticker) {
+                    setPendingBuySticker(null);
+                    return;
+                  }
+                  const bought = await onPurchaseSticker(target);
+                  setPendingBuySticker(null);
+                  if (bought) {
+                    addStickerDirectToStage(target);
+                  }
+                }}
+                style={{ flex: 1 }}
+              >
+                <View style={styles.btnInner}>
+                  <GoldCoinIcon size={18} />
+                  <Text style={styles.btnLightLabel}>
+                    {canAfford
+                      ? tr(language, {
+                        gu: `${formatNumberDigits(price, 'gu')} સિક્કાથી ખોલો`,
+                        hi: `${formatNumberDigits(price, 'hi')} सिक्कों में खरीदें`,
+                        en: `Unlock for ${price}`,
+                      })
+                      : tr(language, { gu: 'ઓછા સિક્કા', hi: 'कम सिक्के', en: `Need ${price}` })}
+                  </Text>
+                </View>
+              </ClayButton>
+            </View>
+          </KidModal>
+        );
+      })()}
+
+      {/* Purchase Bonus Scene Backdrop Modal */}
+      {pendingBuyScene && (() => {
+        const price = getSceneCoinPrice(pendingBuyScene.id);
+        const canAfford = coins >= price;
+        const scName = pendingBuyScene.name[language] || pendingBuyScene.name.en;
+        return (
+          <KidModal
+            visible={true}
+            onClose={() => setPendingBuyScene(null)}
+            tone="lavender"
+            sparkles
+            emblemIcon={<GoldCoinIcon size={48} />}
+            title={tr(language, {
+              gu: `${scName} ખોલો`,
+              hi: `${scName} अनलॉक करें`,
+              en: `Unlock ${scName}`,
+            })}
+            subtitle={tr(language, {
+              gu: `તમારા સિક્કા: ${formatNumberDigits(coins, 'gu')}`,
+              hi: `आपके सिक्के: ${formatNumberDigits(coins, 'hi')}`,
+              en: `Your Coins: ${coins}`,
+            })}
+            maxWidth={400}
+          >
+            <View style={[styles.unlockScenePreview, { borderColor: getSceneVisualTheme(pendingBuyScene.id).accent }]}>
+              <SceneBackdropSvg sceneId={pendingBuyScene.id} uid="buyPreview" />
+            </View>
+            <Text style={styles.unlockHintText}>
+              {canAfford
+                ? tr(language, {
+                  gu: `${formatNumberDigits(price, 'gu')} સિક્કાથી આ નવું 3D બેકડ્રોપ હંમેશા માટે ખોલો!`,
+                  hi: `${formatNumberDigits(price, 'hi')} सिक्कों में यह नया 3D सीन हमेशा के लिए अनलॉक करें!`,
+                  en: `Unlock this bonus 3D world permanently for ${price} coins!`,
+                })
+                : tr(language, {
+                  gu: `આ સીન ખોલવા ${formatNumberDigits(price, 'gu')} સિક્કા જોઈએ છે.`,
+                  hi: `यह सीन खोलने के लिए ${formatNumberDigits(price, 'hi')} सिक्के चाहिए।`,
+                  en: `This bonus scene costs ${price} coins.`,
+                })}
+            </Text>
+            <View style={styles.unlockModalBtns}>
+              <ClayButton
+                tone={canAfford ? 'mint' : 'sky'}
+                size="md"
+                onPress={async () => {
+                  const sc = pendingBuyScene;
+                  if (!onPurchaseScene) {
+                    setPendingBuyScene(null);
+                    return;
+                  }
+                  const bought = await onPurchaseScene(sc);
+                  setPendingBuyScene(null);
+                  if (bought) {
+                    stopStoryPlayback();
+                    setActiveSceneId(sc.id);
+                    setSelectedPlacedId(null);
+                    setStoryCaption(null);
+                  }
+                }}
+                style={{ flex: 1 }}
+              >
+                <View style={styles.btnInner}>
+                  <GoldCoinIcon size={18} />
+                  <Text style={styles.btnLightLabel}>
+                    {tr(language, {
+                      gu: `${formatNumberDigits(price, 'gu')} સિક્કાથી ખોલો`,
+                      hi: `${formatNumberDigits(price, 'hi')} सिक्कों में खरीदें`,
+                      en: `Unlock for ${price}`,
+                    })}
+                  </Text>
+                </View>
+              </ClayButton>
+            </View>
+          </KidModal>
+        );
+      })()}
     </View>
   );
 };
@@ -1502,19 +1842,48 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: kidPalette.inkSoft,
   },
+  trayCatsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 2,
+  },
+  trayCatChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: kidRadii.pill,
+    borderWidth: 1.5,
+  },
+  trayCatChipActive: {
+    backgroundColor: '#0EA5E9',
+    borderColor: '#0284C7',
+  },
+  trayCatChipInactive: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#CBD5E1',
+  },
+  trayCatText: {
+    fontSize: 12.5,
+    fontWeight: '500',
+    color: kidPalette.inkSoft,
+  },
+  trayCatTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '500',
+  },
   trayGrid: {
     width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
     paddingVertical: 4,
   },
   trayCard: {
-    width: 84,
+    minHeight: 100,
     paddingVertical: 8,
     paddingHorizontal: 6,
     borderRadius: 18,
     alignItems: 'center',
+    justifyContent: 'space-between',
     borderWidth: 2,
     borderBottomWidth: 4,
   },
@@ -1529,18 +1898,18 @@ const styles = StyleSheet.create({
     borderBottomColor: '#CBD5E1',
   },
   trayImgBox: {
-    width: 52,
-    height: 52,
+    width: 50,
+    height: 50,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
   },
   trayImg: {
-    width: 48,
-    height: 48,
+    width: 46,
+    height: 46,
   },
   trayEmoji: {
-    fontSize: 34,
+    fontSize: 32,
   },
   trayLockBadge: {
     position: 'absolute',
@@ -1557,7 +1926,9 @@ const styles = StyleSheet.create({
   },
   trayLabel: {
     marginTop: 4,
-    fontSize: 11,
+    width: '100%',
+    fontSize: 11.5,
+    lineHeight: 15,
     fontWeight: '700',
     color: kidPalette.ink,
     textAlign: 'center',
@@ -1607,6 +1978,66 @@ const styles = StyleSheet.create({
     color: '#047857',
   },
   keepsakeBtns: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  scenePriceChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: '#FEF3C7',
+    borderRadius: 999,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+  },
+  scenePriceChipText: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#B45309',
+  },
+  trayCoinPill: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1.5,
+    borderColor: '#F59E0B',
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+  },
+  trayCoinText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#92400E',
+  },
+  unlockPreviewBox: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+  },
+  unlockScenePreview: {
+    width: '100%',
+    height: 120,
+    borderRadius: 16,
+    borderWidth: 2,
+    overflow: 'hidden',
+    marginBottom: 10,
+  },
+  unlockHintText: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '600',
+    color: kidPalette.inkSoft,
+    textAlign: 'center',
+    marginBottom: 14,
+  },
+  unlockModalBtns: {
     flexDirection: 'row',
     gap: 10,
   },

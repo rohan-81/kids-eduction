@@ -152,16 +152,16 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
               {language === 'gu'
                 ? 'બાળકનું સ્વાગત છે!'
                 : language === 'hi'
-                ? 'बच्चे का स्वागत है!'
-                : 'Welcome, Little Star!'}
+                  ? 'बच्चे का स्वागत है!'
+                  : 'Welcome, Little Star!'}
             </Text>
 
             <Text style={styles.modalSubtitle}>
               {language === 'gu'
                 ? 'શીખવાનું શરૂ કરતા પહેલાં તમારા બાળકનું નામ દાખલ કરો:'
                 : language === 'hi'
-                ? 'सीखना शुरू करने से पहले अपने बच्चे का नाम दर्ज करें:'
-                : 'Enter your child’s nickname to personalize their learning adventure:'}
+                  ? 'सीखना शुरू करने से पहले अपने बच्चे का नाम दर्ज करें:'
+                  : 'Enter your child’s nickname to personalize their learning adventure:'}
             </Text>
 
             {/* Child's Name Input */}
@@ -170,8 +170,8 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                 {language === 'gu'
                   ? 'બાળકનું નામ (Child’s Nickname)'
                   : language === 'hi'
-                  ? 'बच्चे का नाम (Child’s Nickname)'
-                  : 'Child’s Nickname'}
+                    ? 'बच्चे का नाम (Child’s Nickname)'
+                    : 'Child’s Nickname'}
               </Text>
               <View style={styles.inputBoxRow}>
                 <View style={styles.inputEmoji}>
@@ -185,8 +185,8 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                     language === 'gu'
                       ? 'દા.ત. આરવ, પિયા...'
                       : language === 'hi'
-                      ? 'उदा. आरव, प्रिया...'
-                      : 'e.g. Aarav, Riya, Little Star'
+                        ? 'उदा. आरव, प्रिया...'
+                        : 'e.g. Aarav, Riya, Little Star'
                   }
                   placeholderTextColor="#94A3B8"
                   maxLength={24}
@@ -209,8 +209,8 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                 {language === 'gu'
                   ? 'બાળકનો વર્ગ / વયજૂથ (Class / Age Group)'
                   : language === 'hi'
-                  ? 'बच्चे की कक्षा / आयु वर्ग (Class / Age Group)'
-                  : 'Child’s Class / Age Group'}
+                    ? 'बच्चे की कक्षा / आयु वर्ग (Class / Age Group)'
+                    : 'Child’s Class / Age Group'}
               </Text>
               <View style={styles.ageRow}>
                 {ageOptions.map((opt) => {
@@ -247,8 +247,8 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                 {language === 'gu'
                   ? 'અવતાર પસંદ કરો (Choose Avatar)'
                   : language === 'hi'
-                  ? 'अवतार चुनें (Choose Avatar)'
-                  : 'Choose an Avatar'}
+                    ? 'अवतार चुनें (Choose Avatar)'
+                    : 'Choose an Avatar'}
               </Text>
               <View style={styles.avatarRow}>
                 {AVATAR_OPTIONS.map((av) => {
@@ -291,8 +291,8 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                   {language === 'gu'
                     ? 'શીખવાનું શરૂ કરો'
                     : language === 'hi'
-                    ? 'सीखना शुरू करें'
-                    : 'Start Learning'}
+                      ? 'सीखना शुरू करें'
+                      : 'Start Learning'}
                 </Text>
               </TouchableOpacity>
 
@@ -305,8 +305,8 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                   {language === 'gu'
                     ? 'પછીથી નામ બદલો (Skip)'
                     : language === 'hi'
-                    ? 'बाद में नाम बदलें (Skip)'
-                    : 'Skip for now'}
+                      ? 'बाद में नाम बदलें (Skip)'
+                      : 'Skip for now'}
                 </Text>
               </TouchableOpacity>
             </View>

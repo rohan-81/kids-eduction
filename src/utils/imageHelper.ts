@@ -220,14 +220,14 @@ export const GAME_3D_ART = {
 
 /** 3D high-resolution icons for Patterns & Sequences lessons (assets/images/3d_style/). */
 export const PATTERN_3D_ART: Record<string, ImageAsset> = {
-  'cs-pattern-ab-color': require('../../assets/images/3d_style/pattern_3d_color.png'),
-  'cs-pattern-ab-shape': require('../../assets/images/3d_style/pattern_3d_shape.png'),
-  'cs-pattern-abc-triple': require('../../assets/images/3d_style/pattern_3d_abc.png'),
-  'cs-pattern-size': require('../../assets/images/3d_style/pattern_3d_size.png'),
-  'cs-pattern-growing': require('../../assets/images/3d_style/pattern_3d_growing.png'),
-  'cs-pattern-daynight': require('../../assets/images/3d_style/pattern_3d_daynight.png'),
-  'cs-pattern-direction': require('../../assets/images/3d_style/pattern_3d_direction.png'),
-  'cs-pattern-wave': require('../../assets/images/3d_style/pattern_3d_wave.png'),
+  'cs-pattern-ab-color': require('../../assets/images/3d_style/pattern_3d_color.webp'),
+  'cs-pattern-ab-shape': require('../../assets/images/3d_style/pattern_3d_shape.webp'),
+  'cs-pattern-abc-triple': require('../../assets/images/3d_style/pattern_3d_abc.webp'),
+  'cs-pattern-size': require('../../assets/images/3d_style/pattern_3d_size.webp'),
+  'cs-pattern-growing': require('../../assets/images/3d_style/pattern_3d_growing.webp'),
+  'cs-pattern-daynight': require('../../assets/images/3d_style/pattern_3d_daynight.webp'),
+  'cs-pattern-direction': require('../../assets/images/3d_style/pattern_3d_direction.webp'),
+  'cs-pattern-wave': require('../../assets/images/3d_style/pattern_3d_wave.webp'),
 };
 
 /** 3D header / badge art for the AI Magic Story Maker. */

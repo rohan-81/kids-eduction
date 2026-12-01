@@ -59,7 +59,12 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
               faceStyle={styles.cardFace}
             >
               <Image source={SUBJECT_CARD_ART[item.id]} contentFit="contain" style={{ width: artSize, height: artSize }} />
-              <Text style={[styles.cardTitle, { color: tone.title }]} numberOfLines={2}>
+              <Text
+                style={[styles.cardTitle, { color: tone.title }]}
+                numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.82}
+              >
                 {item.title}
               </Text>
             </ClayPressCard>
@@ -141,20 +146,21 @@ const styles = StyleSheet.create({
   },
   cardFace: {
     flex: 1,
-    minHeight: 154,
+    minHeight: 152,
     paddingVertical: 14,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
   cardTitle: {
-    fontSize: 17,
+    width: '100%',
+    fontSize: 16,
     fontWeight: '700',
     textAlign: 'center',
-    letterSpacing: -0.2,
     lineHeight: 22,
     minHeight: 44,
+    paddingHorizontal: 2,
   },
   challengeOuter: {
     width: '100%',

@@ -189,7 +189,7 @@ export default function SetupScreen() {
 
       <View style={styles.centerWrap}>
         <View style={[styles.card, claySurface('plain', 2)]}>
-          <Image source={require('../assets/icon.png')} style={styles.logo} contentFit="contain" />
+          <Image source={require('../assets/icon.webp')} style={styles.logo} contentFit="contain" />
 
           <Text style={styles.title}>
             {language === 'gu'

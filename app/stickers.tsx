@@ -17,10 +17,13 @@ import {
   STICKER_CATALOG,
   STARTER_UNLOCKED_STICKER_IDS,
   StickerItem,
+  StickerScene,
   getStickerName,
   getStickerCategories,
   getStickerCategoryMeta,
 } from '../src/data/stickersData';
+import { getSceneCoinPrice, getStickerCoinPrice } from '../src/utils/stickerSceneStory';
+import { GoldCoinIcon } from '../src/components/common/GoldCoinIcon';
 import { formatNumberDigits } from '../src/utils/languageData';
 import { kidTones, kidPalette, kidRadii, clayShadow, toneAt, CLAY_DEPTH, KidTone } from '../src/theme/kidTheme';
 import { Glyph } from '../src/components/fun/KidIcons';
@@ -114,6 +117,14 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, sele
               <Text style={styles.newBadgeText}>{'NEW'}</Text>
             </View>
           )}
+          {!unlocked && !isNew && (
+            <View style={styles.coinPriceBadge}>
+              <GoldCoinIcon size={11} />
+              <Text style={styles.coinPriceBadgeText}>
+                {getStickerCoinPrice(sticker.id, sticker.category)}
+              </Text>
+            </View>
+          )}
           <View style={[styles.corner, unlocked ? styles.cornerUnlocked : styles.cornerLocked]}>
             <Glyph name={unlocked ? 'star' : 'lock'} size={12} color={unlocked ? kidTones.sun.onFill : '#FFFFFF'} strokeWidth={2.6} />
           </View>
@@ -182,10 +193,11 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, sele
 };
 
 export default function StickerAlbumScreen() {
-  const { progress, language, ageGroup, updateProgress } = useApp();
+  const { progress, language, ageGroup, updateProgress, spendCoins } = useApp();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const { width: screenW } = useWindowDimensions();
   const [activeMode, setActiveMode] = useState<'album' | 'scene'>(mode === 'scene' ? 'scene' : 'album');
+  const isPurchasingRef = useRef(false);
 
   useEffect(() => {
     if (mode === 'scene') {
@@ -326,6 +338,89 @@ export default function StickerAlbumScreen() {
     confettiTimerRef.current = setTimeout(() => setShowConfetti(false), 2200);
   };
 
+  const handleBuySticker = async (sticker: StickerItem): Promise<boolean> => {
+    if (unlockedIds.has(sticker.id) || isPurchasingRef.current) return false;
+    const cost = getStickerCoinPrice(sticker.id, sticker.category);
+    const name = getStickerName(sticker, language);
+    if ((progress.coins || 0) < cost) {
+      soundEffects.playWrongSound();
+      audioService.speak(
+        tr(language, {
+          gu: `આ ${name} અનલૉક કરવા ${formatNumberDigits(cost, 'gu')} સિક્કા જોઈએ છે! રમતો રમીને સિક્કા કમાઓ.`,
+          hi: `यह ${name} अनलॉक करने के लिए ${formatNumberDigits(cost, 'hi')} सिक्के चाहिए! खेल खेलकर सिक्के कमाएं।`,
+          en: `You need ${cost} coins to unlock ${name}! Play games to earn more coins.`,
+        }),
+        language
+      );
+      return false;
+    }
+
+    isPurchasingRef.current = true;
+    try {
+      const ok = await spendCoins(cost);
+      if (!ok) return false;
+      const merged = Array.from(new Set([...(progress.unlockedStickers || []), sticker.id]));
+      await updateProgress({ unlockedStickers: merged });
+      soundEffects.playTadaaa();
+      setShowConfetti(true);
+      if (confettiTimerRef.current) clearTimeout(confettiTimerRef.current);
+      confettiTimerRef.current = setTimeout(() => setShowConfetti(false), 2200);
+      audioService.speak(
+        tr(language, {
+          gu: `અરે વાહ! ${name} સ્ટીકર અનલૉક થઈ ગયું!`,
+          hi: `अरे वाह! ${name} स्टिकर अनलॉक हो गया!`,
+          en: `Yay! You unlocked the ${name} sticker!`,
+        }),
+        language
+      );
+      return true;
+    } finally {
+      isPurchasingRef.current = false;
+    }
+  };
+
+  const handleBuySceneBackdrop = async (scene: StickerScene): Promise<boolean> => {
+    const owned = progress.unlockedSceneBackdrops || [];
+    if (owned.includes(scene.id) || isPurchasingRef.current) return false;
+    const cost = getSceneCoinPrice(scene.id);
+    const sceneTitle = scene.name[language] || scene.name.en;
+    if ((progress.coins || 0) < cost) {
+      soundEffects.playWrongSound();
+      audioService.speak(
+        tr(language, {
+          gu: `${sceneTitle} ખોલવા માટે ${formatNumberDigits(cost, 'gu')} સિક્કા જોઈએ છે!`,
+          hi: `${sceneTitle} खोलने के लिए ${formatNumberDigits(cost, 'hi')} सिक्के चाहिए!`,
+          en: `You need ${cost} coins to unlock ${sceneTitle}!`,
+        }),
+        language
+      );
+      return false;
+    }
+
+    isPurchasingRef.current = true;
+    try {
+      const ok = await spendCoins(cost);
+      if (!ok) return false;
+      const nextBackdrops = Array.from(new Set([...owned, scene.id]));
+      await updateProgress({ unlockedSceneBackdrops: nextBackdrops });
+      soundEffects.playTadaaa();
+      setShowConfetti(true);
+      if (confettiTimerRef.current) clearTimeout(confettiTimerRef.current);
+      confettiTimerRef.current = setTimeout(() => setShowConfetti(false), 2200);
+      audioService.speak(
+        tr(language, {
+          gu: `શાબાશ! ${sceneTitle} સીન ખુલી ગયું!`,
+          hi: `शाबाश! ${sceneTitle} सीन अनलॉक हो गया!`,
+          en: `Awesome! You unlocked ${sceneTitle}!`,
+        }),
+        language
+      );
+      return true;
+    } finally {
+      isPurchasingRef.current = false;
+    }
+  };
+
   const headerTitle = tr(language, { gu: 'મેજિકલ સ્ટીકર આલ્બમ', hi: 'मैजिकल स्टिकर एल्बम', en: 'Sticker Album' });
 
   return (
@@ -355,13 +450,22 @@ export default function StickerAlbumScreen() {
                   {tr(language, { gu: 'મેળવ્યા', hi: 'जीते', en: 'collected' })} ({formatNumberDigits(Math.round(ratio * 100), language)}%)
                 </Text>
               </Text>
-              <Text style={styles.heroTip}>
-                {tr(language, {
-                  gu: 'સ્ટીકર પર ટૅપ કરીને તેનું નામ સાંભળો!',
-                  hi: 'स्टिकर पर टैप करके उसका नाम सुनें!',
-                  en: 'Tap a sticker to hear its name!',
-                })}
-              </Text>
+              <View style={styles.heroCoinRow}>
+                <View style={styles.heroCoinPill}>
+                  <GoldCoinIcon size={15} />
+                  <Text style={styles.heroCoinText}>
+                    {formatNumberDigits(progress.coins || 0, language)}{' '}
+                    {tr(language, { gu: 'સિક્કા', hi: 'सिक्के', en: 'Coins' })}
+                  </Text>
+                </View>
+                <Text style={styles.heroTip} numberOfLines={1}>
+                  {tr(language, {
+                    gu: 'સિક્કાથી નવા સ્ટીકર ખોલો!',
+                    hi: 'सिक्कों से नए स्टिकर खोलें!',
+                    en: 'Unlock stickers with coins!',
+                  })}
+                </Text>
+              </View>
             </View>
             <ClayButton tone="lavender" size="sm" onPress={handleCheer} sound={false} accessibilityLabel="Cheer" style={styles.cheerBtn}>
               <Art.StarArt size={29} />
@@ -426,6 +530,8 @@ export default function StickerAlbumScreen() {
             <StickerSceneMaker
               catalog={catalog}
               unlockedIds={unlockedIds}
+              coins={progress.coins || 0}
+              unlockedSceneBackdrops={progress.unlockedSceneBackdrops || []}
               language={language}
               ageGroup={ageGroup}
               childName={formatChildName(progress.childName || progress.firstName || '', language)}
@@ -433,6 +539,8 @@ export default function StickerAlbumScreen() {
               onSavePlacedStickers={(next) => {
                 updateProgress({ placedStickers: next });
               }}
+              onPurchaseSticker={handleBuySticker}
+              onPurchaseScene={handleBuySceneBackdrop}
             />
           ) : (
             <>
@@ -502,22 +610,41 @@ export default function StickerAlbumScreen() {
                         en: 'In your album! Tap to listen.',
                       })
                       : tr(language, {
-                        gu: 'દૈનિક જાદુઈ બોક્સ અથવા પાઠથી અનલૉક કરો!',
-                        hi: 'दैनिक जादुई बॉक्स या पाठ से अनलॉक करें!',
-                        en: 'Unlock via the Daily Mystery Box or lessons!',
+                        gu: `${formatNumberDigits(getStickerCoinPrice(selected.id, selected.category), 'gu')} સિક્કા આપીને તરત અનલૉક કરો!`,
+                        hi: `${formatNumberDigits(getStickerCoinPrice(selected.id, selected.category), 'hi')} सिक्कों से तुरंत अनलॉक करें!`,
+                        en: `Unlock right now for ${getStickerCoinPrice(selected.id, selected.category)} coins!`,
                       })}
                   </Text>
                 </View>
-                <ClayButton
-                  tone={selectedTone}
-                  size="sm"
-                  sound={false}
-                  onPress={() => handleSelect(selected)}
-                  accessibilityLabel="Play sound"
-                  style={styles.showcasePlayBtn}
-                >
-                  <Art.MegaphoneArt size={29} />
-                </ClayButton>
+                {isSelectedUnlocked ? (
+                  <ClayButton
+                    tone={selectedTone}
+                    size="sm"
+                    sound={false}
+                    onPress={() => handleSelect(selected)}
+                    accessibilityLabel="Play sound"
+                    style={styles.showcasePlayBtn}
+                  >
+                    <Art.MegaphoneArt size={29} />
+                  </ClayButton>
+                ) : (
+                  <ClayButton
+                    tone="sun"
+                    size="sm"
+                    sound={false}
+                    onPress={() => void handleBuySticker(selected)}
+                    accessibilityLabel="Buy sticker with coins"
+                    style={styles.showcaseBuyBtn}
+                    testID="sticker-album-buy-btn"
+                  >
+                    <View style={styles.showcaseBuyInner}>
+                      <GoldCoinIcon size={16} />
+                      <Text style={styles.showcaseBuyText}>
+                        {formatNumberDigits(getStickerCoinPrice(selected.id, selected.category), language)}
+                      </Text>
+                    </View>
+                  </ClayButton>
+                )}
               </ClayCard>
             </Animated.View>
           )}
@@ -883,6 +1010,63 @@ const styles = StyleSheet.create({
   newBadgeText: {
     fontSize: 10,
     fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  coinPriceBadge: {
+    position: 'absolute',
+    top: 6,
+    left: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
+    zIndex: 2,
+  },
+  coinPriceBadgeText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: '#B45309',
+  },
+  heroCoinRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 4,
+  },
+  heroCoinPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1.5,
+    borderColor: '#FCD34D',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  heroCoinText: {
+    fontSize: 11.5,
+    fontWeight: '800',
+    color: '#92400E',
+  },
+  showcaseBuyBtn: {
+    minWidth: 70,
+    paddingHorizontal: 4,
+  },
+  showcaseBuyInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  showcaseBuyText: {
+    fontSize: 14,
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   cardEmoji: {

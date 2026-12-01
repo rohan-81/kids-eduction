@@ -126,6 +126,8 @@ export const DEFAULT_PROGRESS: UserProgress = {
   },
   unlockedAvatarItems: ['item-hat-crown', 'item-acc-backpack', 'avatar-lion', 'avatar-bunny'],
   unlockedStickers: STARTER_UNLOCKED_STICKER_IDS,
+  unlockedSceneBackdrops: [],
+  gardenDecorations: [],
   placedStickers: [],
   wrongAnswers: [],
 };
@@ -357,6 +359,8 @@ export const storageService = {
         currentAvatar: parsed.currentAvatar ?? DEFAULT_PROGRESS.currentAvatar,
         unlockedAvatarItems: parsed.unlockedAvatarItems ?? DEFAULT_PROGRESS.unlockedAvatarItems,
         unlockedStickers: parsed.unlockedStickers ?? DEFAULT_PROGRESS.unlockedStickers,
+        unlockedSceneBackdrops: parsed.unlockedSceneBackdrops ?? DEFAULT_PROGRESS.unlockedSceneBackdrops,
+        gardenDecorations: parsed.gardenDecorations ?? DEFAULT_PROGRESS.gardenDecorations,
         placedStickers: parsed.placedStickers ?? DEFAULT_PROGRESS.placedStickers,
         earnedCertificates: parsed.earnedCertificates ?? DEFAULT_PROGRESS.earnedCertificates ?? [],
         wrongAnswers: parsed.wrongAnswers ?? DEFAULT_PROGRESS.wrongAnswers,

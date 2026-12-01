@@ -1235,7 +1235,7 @@ const styles = StyleSheet.create({
   launchText: {
     flexShrink: 1,
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     letterSpacing: 0.4,
   },
