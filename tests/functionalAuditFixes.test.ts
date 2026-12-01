@@ -28,7 +28,7 @@ import { storageService } from '../src/services/storageService';
 import { backendService } from '../src/services/backendService';
 import { apiService } from '../src/services/apiService';
 import { authService } from '../src/services/authService';
-import { lifetimeEarnedCoins, mergeServerProgress } from '../src/utils/progressMerge';
+import { lifetimeEarnedCoins, mergeServerProgress, mergeServerShopUnlocks } from '../src/utils/progressMerge';
 import type { CloudSyncPayload, CloudSyncResponse } from '../src/types/api';
 
 const ROOT = path.join(__dirname, '..');
@@ -62,6 +62,38 @@ describe('atomic progress updates', () => {
     expect(await storageService.spendCoins(NaN)).toBe(false);
     expect(await storageService.spendCoins(0)).toBe(true);
     expect((await storageService.getProgress()).coins).toBe(10);
+  });
+
+  test('a coin-shop purchase deducts and unlocks in one write (counted as device spend)', async () => {
+    await storageService.saveProgress({ coins: 100, coinsSpentTotal: 5, unlockedSceneBackdrops: ['park'] });
+    const ok = await storageService.spendCoins(40, (cur) => ({
+      unlockedSceneBackdrops: [...(cur.unlockedSceneBackdrops || []), 'space'],
+    }));
+    expect(ok).toBe(true);
+    const prog = await storageService.getProgress();
+    expect(prog.coins).toBe(60);
+    expect(prog.coinsSpentTotal).toBe(45); // synced to the server's per-device spend counter
+    expect(prog.unlockedSceneBackdrops).toEqual(['park', 'space']);
+  });
+
+  test('an unaffordable purchase neither charges nor unlocks', async () => {
+    await storageService.saveProgress({ coins: 10, gardenDecorations: [] });
+    const ok = await storageService.spendCoins(50, () => ({ gardenDecorations: ['swing'] }));
+    expect(ok).toBe(false);
+    const prog = await storageService.getProgress();
+    expect(prog.coins).toBe(10);
+    expect(prog.gardenDecorations).toEqual([]);
+  });
+
+  test('two rapid purchases of different items both use the latest progress', async () => {
+    await storageService.saveProgress({ coins: 100, gardenDecorations: [] });
+    await Promise.all([
+      storageService.spendCoins(30, (c) => ({ gardenDecorations: [...(c.gardenDecorations || []), 'swing'] })),
+      storageService.spendCoins(30, (c) => ({ gardenDecorations: [...(c.gardenDecorations || []), 'slide'] })),
+    ]);
+    const prog = await storageService.getProgress();
+    expect(prog.coins).toBe(40);
+    expect([...(prog.gardenDecorations || [])].sort()).toEqual(['slide', 'swing']); // neither overwrote the other
   });
 
   test('a double "complete lesson" rewards exactly once', async () => {
@@ -138,6 +170,34 @@ describe('device spending in cloud sync', () => {
     await backendService.syncAllProgressWithCloud({ coins: 50, coinsSpentTotal: 30 }, true, 7);
     expect(sent!.is_reset).toBe(true);
     expect(sent!.wallet.spent_total).toBe(0);
+  });
+
+  test('the sync payload carries coin-shop unlocks', async () => {
+    jest.spyOn(authService, 'isAuthenticated').mockReturnValue(true);
+    jest.spyOn(backendService, 'flushOutbox').mockResolvedValue();
+    let sent: CloudSyncPayload | null = null;
+    jest.spyOn(apiService, 'syncCloudState').mockImplementation(async (payload) => {
+      sent = payload;
+      return server();
+    });
+    await backendService.syncAllProgressWithCloud(
+      { coins: 50, unlockedSceneBackdrops: ['space'], gardenDecorations: ['swing'], unlockedStickers: ['st-1'] },
+      false,
+      7
+    );
+    expect(sent!.shop_unlocks).toEqual({ stickers: ['st-1'], scene_backdrops: ['space'], garden_decorations: ['swing'] });
+  });
+
+  test('purchases from another device are added (union, never removed)', () => {
+    const local = { unlockedStickers: ['st-1'], unlockedSceneBackdrops: ['park'], gardenDecorations: [] };
+    const patch = mergeServerShopUnlocks(
+      local,
+      server({ shop_unlocks: { stickers: ['st-1'], scene_backdrops: ['space', 'park'], garden_decorations: ['swing'] } })
+    );
+    expect(patch).toEqual({ unlockedSceneBackdrops: ['park', 'space'], gardenDecorations: ['swing'] });
+    // Nothing new, or an older server without shop_unlocks -> no write.
+    expect(mergeServerShopUnlocks({ ...local, ...patch }, server({ shop_unlocks: { scene_backdrops: ['space'] } }))).toBeNull();
+    expect(mergeServerShopUnlocks(local, server())).toBeNull();
   });
 
   test('lifetime earnings are coins + spent - baseline (never negative)', () => {

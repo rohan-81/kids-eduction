@@ -95,6 +95,7 @@ MAX_STREAK_DAYS = 3650
 MAX_SCREEN_MINUTES_PER_SYNC = 24 * 60
 MAX_SLUG_LENGTH = 120
 MAX_UNLOCKED_ITEMS = 500
+SHOP_UNLOCK_KEYS = ('stickers', 'scene_backdrops', 'garden_decorations')
 AVATAR_TEXT_FIELDS = ('base_avatar', 'equipped_hat', 'equipped_glasses', 'equipped_outfit', 'equipped_backpack')
 
 # Progress endpoints are only for signed-in parents: guest progress stays on the device.
@@ -128,6 +129,26 @@ def _clean_device_id(value):
     text = str(value or '').strip()[:64]
     cleaned = ''.join(ch for ch in text if ch.isascii() and (ch.isalnum() or ch in '-_'))
     return cleaned or LEGACY_DEVICE_ID
+
+
+def _merge_shop_unlocks(existing, incoming):
+    """Union of coin-shop unlocks per kind: ids are bounded strings, at most MAX_UNLOCKED_ITEMS each."""
+    base = existing if isinstance(existing, dict) else {}
+    inc = incoming if isinstance(incoming, dict) else {}
+    merged = {}
+    for key in SHOP_UNLOCK_KEYS:
+        items = [v for v in (base.get(key) or []) if isinstance(v, str)][:MAX_UNLOCKED_ITEMS]
+        seen = set(items)
+        new_values = inc.get(key)
+        for v in new_values if isinstance(new_values, list) else []:
+            if not isinstance(v, str):
+                continue
+            v = v.strip()[:MAX_SLUG_LENGTH]
+            if v and v not in seen and len(items) < MAX_UNLOCKED_ITEMS:
+                items.append(v)
+                seen.add(v)
+        merged[key] = items
+    return merged
 
 
 def _legacy_device_spend(child):
@@ -482,6 +503,12 @@ class CloudSyncView(APIView):
                 wallet.total_stars = 0
                 wallet.save()
 
+            # 2b. Coin-shop unlocks (union across devices; a reset clears them with the coins)
+            incoming_unlocks = request.data.get('shop_unlocks')
+            if is_reset or incoming_unlocks is not None:
+                wallet.shop_unlocks = _merge_shop_unlocks({} if is_reset else wallet.shop_unlocks, incoming_unlocks)
+                wallet.save(update_fields=['shop_unlocks', 'updated_at'])
+
             # 3. Daily streak
             streak_data = request.data.get('streak')
             DailyStreak.objects.get_or_create(child_profile=child)
@@ -638,6 +665,7 @@ class CloudSyncView(APIView):
             'coins_spent_all_devices': recorded_spent,
             # This device's acknowledged lifetime earnings (None when no wallet was sent).
             'coins_earned_total': device_earned,
+            'shop_unlocks': _merge_shop_unlocks(wallet.shop_unlocks, None),
             'streak': DailyStreakSerializer(streak).data,
             'avatar': ChildAvatarSerializer(avatar).data,
             'garden': GardenPlantSerializer(all_plants, many=True).data,

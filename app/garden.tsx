@@ -360,20 +360,18 @@ export default function VirtualGardenScreen() {
 
       isActionInProgressRef.current = true;
       try {
-        const spent = await spendCoins(offer.cost);
-        if (!spent) return;
-
         let maturedPlant: GardenPlant | null = null;
-        const updatedPlants = plants.map((p, idx) => {
-          if (idx !== targetIndex) return p;
-          const nextStage = Math.min(p.maxStage, p.stage + offer.amount);
-          if (nextStage === p.maxStage && p.stage < p.maxStage) {
-            maturedPlant = p;
-          }
-          return { ...p, stage: nextStage };
-        });
-
-        await updateProgress({ gardenPlants: updatedPlants });
+        const spent = await spendCoins(offer.cost, (current) => ({
+          gardenPlants: (current.gardenPlants || plants).map((p, idx) => {
+            if (idx !== targetIndex) return p;
+            const nextStage = Math.min(p.maxStage, p.stage + offer.amount);
+            if (nextStage === p.maxStage && p.stage < p.maxStage) {
+              maturedPlant = p;
+            }
+            return { ...p, stage: nextStage };
+          }),
+        }));
+        if (!spent) return;
         if (maturedPlant) {
           await addCoins(25);
           triggerBloomCelebration(maturedPlant);
@@ -403,14 +401,13 @@ export default function VirtualGardenScreen() {
 
     isActionInProgressRef.current = true;
     try {
-      const spent = await spendCoins(offer.cost);
+      const spent = await spendCoins(offer.cost, (current) =>
+        offer.id === 'water-pack'
+          ? { water: (current.water || 0) + offer.amount }
+          : { seeds: (current.seeds || 0) + offer.amount }
+      );
       if (!spent) return;
       soundEffects.playTadaaa();
-      if (offer.id === 'water-pack') {
-        await updateProgress({ water: waterCount + offer.amount });
-      } else {
-        await updateProgress({ seeds: seedCount + offer.amount });
-      }
       const title = offer.title[activeLang];
       const msg =
         activeLang === 'en'
@@ -441,12 +438,11 @@ export default function VirtualGardenScreen() {
 
     isActionInProgressRef.current = true;
     try {
-      const spent = await spendCoins(decor.cost);
+      const spent = await spendCoins(decor.cost, (current) => ({
+        gardenDecorations: Array.from(new Set([...(current.gardenDecorations || []), decor.id])),
+      }));
       if (!spent) return;
       soundEffects.playTadaaa();
-      await updateProgress({
-        gardenDecorations: [...decorations, decor.id],
-      });
       const title = decor.title[activeLang];
       const msg =
         activeLang === 'en'
@@ -1019,8 +1015,8 @@ const styles = StyleSheet.create({
   },
   seedCost: {
     fontSize: 11,
-    fontWeight: '600',
-    color: '#27AE60',
+    fontWeight: '500',
+    color: '#15803D', // 4.76:1 on the seed card (#27AE60 was 2.73)
     marginTop: 2,
   },
   modalOverlay: {
@@ -1278,7 +1274,7 @@ const styles = StyleSheet.create({
   },
   shopBuyBadgeText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#92400E',
   },
   shopOwnedBadge: {
@@ -1291,7 +1287,7 @@ const styles = StyleSheet.create({
   },
   shopOwnedText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#166534',
   },
 });

@@ -236,6 +236,14 @@ export interface CloudSyncPayload {
   };
   screen_time?: { minutes_used: number };
   game_stats?: Record<string, { highScore: number; timesPlayed: number }>;
+  /** Coin-shop purchases on this device; the server keeps the union across devices. */
+  shop_unlocks?: CloudSyncShopUnlocks;
+}
+
+export interface CloudSyncShopUnlocks {
+  stickers?: string[];
+  scene_backdrops?: string[];
+  garden_decorations?: string[];
 }
 
 export interface CloudSyncLessonState {
@@ -270,6 +278,8 @@ export interface CloudSyncResponse {
   coins_earned_total?: number | null;
   /** Spending deducted across all of the child's devices. */
   coins_spent_all_devices?: number;
+  /** Coin-shop purchases from every device (absent on older servers). */
+  shop_unlocks?: CloudSyncShopUnlocks;
   streak: { current_streak: number; longest_streak: number; last_active_date?: string | null };
   avatar: {
     base_avatar?: string;

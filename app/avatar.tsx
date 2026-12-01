@@ -258,11 +258,12 @@ export default function AvatarScreen() {
 
     isPurchasingRef.current = true;
     try {
-      const ok = await spendCoins(item.cost);
+      const newUnlocked = Array.from(new Set([...unlockedItems, item.id]));
+      const ok = await spendCoins(item.cost, (current) => ({
+        unlockedAvatarItems: Array.from(new Set([...(current.unlockedAvatarItems || []), item.id])),
+      }));
       if (ok) {
         soundEffects.playTadaaa();
-        const newUnlocked = [...unlockedItems, item.id];
-        await updateProgress({ unlockedAvatarItems: newUnlocked });
         await equipItem(item, newUnlocked);
 
         const spokenName = getItemName(item);

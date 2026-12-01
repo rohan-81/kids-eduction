@@ -357,10 +357,10 @@ export default function StickerAlbumScreen() {
 
     isPurchasingRef.current = true;
     try {
-      const ok = await spendCoins(cost);
+      const ok = await spendCoins(cost, (current) => ({
+        unlockedStickers: Array.from(new Set([...(current.unlockedStickers || []), sticker.id])),
+      }));
       if (!ok) return false;
-      const merged = Array.from(new Set([...(progress.unlockedStickers || []), sticker.id]));
-      await updateProgress({ unlockedStickers: merged });
       soundEffects.playTadaaa();
       setShowConfetti(true);
       if (confettiTimerRef.current) clearTimeout(confettiTimerRef.current);
@@ -399,10 +399,10 @@ export default function StickerAlbumScreen() {
 
     isPurchasingRef.current = true;
     try {
-      const ok = await spendCoins(cost);
+      const ok = await spendCoins(cost, (current) => ({
+        unlockedSceneBackdrops: Array.from(new Set([...(current.unlockedSceneBackdrops || []), scene.id])),
+      }));
       if (!ok) return false;
-      const nextBackdrops = Array.from(new Set([...owned, scene.id]));
-      await updateProgress({ unlockedSceneBackdrops: nextBackdrops });
       soundEffects.playTadaaa();
       setShowConfetti(true);
       if (confettiTimerRef.current) clearTimeout(confettiTimerRef.current);
@@ -513,7 +513,7 @@ export default function StickerAlbumScreen() {
               testID="stickers-mode-scene"
             >
               <Art.PaletteArt size={22} />
-              <Text style={[styles.modePillText, activeMode === 'scene' && styles.modePillTextActive]}>
+              <Text style={[styles.modePillText, activeMode === 'scene' && styles.modePillTextActiveScene]}>
                 {tr(language, { gu: 'સીન મેકર 3D', hi: 'सीन मेकर 3D', en: 'Scene Maker' })}
               </Text>
               {(progress.placedStickers?.length || 0) > 0 && (
@@ -750,6 +750,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
     paddingVertical: 12,
+    minHeight: 52,
     paddingHorizontal: 14,
     borderRadius: kidRadii.pill,
     borderWidth: 2,
@@ -774,6 +775,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '500',
     color: kidPalette.inkSoft,
+  },
+  modePillTextActiveScene: {
+    color: kidTones.sky.onFill, // 5.0:1 on the sky fill; white is 2.8:1
   },
   modePillTextActive: {
     color: '#FFFFFF',
@@ -1009,7 +1013,7 @@ const styles = StyleSheet.create({
   },
   newBadgeText: {
     fontSize: 10,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   coinPriceBadge: {
@@ -1029,7 +1033,7 @@ const styles = StyleSheet.create({
   },
   coinPriceBadgeText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#B45309',
   },
   heroCoinRow: {

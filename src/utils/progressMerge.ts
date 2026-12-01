@@ -124,6 +124,32 @@ export function mergeServerProgress(
 }
 
 /**
+ * Adds coin-shop purchases made on other devices (stickers, scene backdrops, garden decorations).
+ * Union only: an item is never taken away by a merge. Returns the patch, or null when nothing is new.
+ */
+export function mergeServerShopUnlocks(
+  local: Partial<Pick<UserProgress, 'unlockedStickers' | 'unlockedSceneBackdrops' | 'gardenDecorations'>>,
+  server: CloudSyncResponse | null | undefined
+): Partial<UserProgress> | null {
+  const su = server?.shop_unlocks;
+  if (!su) return null;
+  const patch: Partial<UserProgress> = {};
+  const fields = [
+    ['unlockedStickers', su.stickers],
+    ['unlockedSceneBackdrops', su.scene_backdrops],
+    ['gardenDecorations', su.garden_decorations],
+  ] as const;
+  for (const [field, incoming] of fields) {
+    const mine = Array.isArray(local[field]) ? (local[field] as string[]) : [];
+    const extra = (Array.isArray(incoming) ? incoming : []).filter(
+      (id): id is string => typeof id === 'string' && id.length > 0 && !mine.includes(id)
+    );
+    if (extra.length) patch[field] = [...mine, ...Array.from(new Set(extra))];
+  }
+  return Object.keys(patch).length ? patch : null;
+}
+
+/**
  * Merges the child's persisted server avatar and unlocked Avatar Studio items
  * into local progress without letting a fresh device default overwrite them.
  */

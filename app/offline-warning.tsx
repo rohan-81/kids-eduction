@@ -171,7 +171,12 @@ export default function OfflineWarningScreen() {
             </Text>
           </View>
 
-          <TouchableOpacity style={styles.langPill} onPress={cycleLanguage} activeOpacity={0.8}>
+          <TouchableOpacity
+          style={styles.langPill}
+          onPress={cycleLanguage}
+          activeOpacity={0.8}
+          hitSlop={{ top: 11, bottom: 11, left: 6, right: 6 }}
+        >
             <GlobeIcon size={16} color={kidTones.sky.edge} />
             <Text style={styles.langPillText}>
               {language === 'gu' ? 'ગુજરાતી' : language === 'hi' ? 'हिन्दी' : 'English'}

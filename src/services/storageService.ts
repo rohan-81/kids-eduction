@@ -532,22 +532,34 @@ export const storageService = {
     }
   },
 
-  async spendCoins(amount: number): Promise<boolean> {
+  /**
+   * Spends coins and (optionally) grants what was bought in the SAME queued write, so a purchase
+   * can never charge coins without unlocking the item (e.g. the app closing between two saves).
+   * `grant` receives the latest stored progress, not a possibly stale screen snapshot.
+   */
+  async spendCoins(
+    amount: number,
+    grant?: (current: UserProgress) => Partial<UserProgress>
+  ): Promise<boolean> {
     try {
       if (!Number.isFinite(amount) || amount < 0) return false;
-      if (amount === 0) return true; // free items
       // Check and deduct in one queued step: two rapid purchases can no longer both pass the check.
-      const { result } = await this.mutateProgress((current) =>
-        (current.coins || 0) >= amount
-          ? {
-              patch: {
-                coins: (current.coins || 0) - amount,
-                coinsSpentTotal: (current.coinsSpentTotal || 0) + amount,
-              },
-              result: true,
-            }
-          : { patch: null, result: false }
-      );
+      const { result } = await this.mutateProgress((current) => {
+        if ((current.coins || 0) < amount) return { patch: null, result: false };
+        const granted = grant ? grant(current) : {};
+        if (amount === 0) {
+          // Free item: nothing to deduct.
+          return { patch: Object.keys(granted).length ? granted : null, result: true };
+        }
+        return {
+          patch: {
+            ...granted,
+            coins: (current.coins || 0) - amount,
+            coinsSpentTotal: (current.coinsSpentTotal || 0) + amount,
+          },
+          result: true,
+        };
+      });
       return result;
     } catch (e) {
       console.warn('Error spending coins:', e);

@@ -305,6 +305,42 @@ class WalletSpendSyncTests(_ParentFixture):
         state = self.sync(coins=9_999_999, spent_total=0, is_reset=True)
         self.assertEqual(state['wallet']['total_coins'], 50)
 
+    # ---- coin-shop unlocks follow the child across devices ----
+    def sync_unlocks(self, unlocks, **extra):
+        payload = {'child_profile_id': self.child.id, 'shop_unlocks': unlocks}
+        payload.update(extra)
+        return self.client.post('/api/sync/', payload, format='json').json()
+
+    def test_shop_unlocks_are_unioned_across_devices(self):
+        self.sync_unlocks({'scene_backdrops': ['space'], 'garden_decorations': ['swing']})
+        state = self.sync_unlocks({'scene_backdrops': ['ocean'], 'stickers': ['st-panda']})
+        self.assertEqual(sorted(state['shop_unlocks']['scene_backdrops']), ['ocean', 'space'])
+        self.assertEqual(state['shop_unlocks']['garden_decorations'], ['swing'])
+        self.assertEqual(state['shop_unlocks']['stickers'], ['st-panda'])
+        # A device that sends nothing still receives everything.
+        state = self.client.post('/api/sync/', {'child_profile_id': self.child.id}, format='json').json()
+        self.assertEqual(sorted(state['shop_unlocks']['scene_backdrops']), ['ocean', 'space'])
+
+    def test_shop_unlocks_are_sanitised_and_bounded(self):
+        state = self.sync_unlocks({
+            'scene_backdrops': ['space', 'space', 42, None, '  ', 'x' * 500],
+            'unknown_kind': ['hack'],
+            'garden_decorations': 'not-a-list',
+        })
+        backdrops = state['shop_unlocks']['scene_backdrops']
+        self.assertEqual(backdrops[0], 'space')
+        self.assertEqual(len(backdrops), 2)
+        self.assertTrue(all(len(b) <= 120 for b in backdrops))
+        self.assertNotIn('unknown_kind', state['shop_unlocks'])
+        self.assertEqual(state['shop_unlocks']['garden_decorations'], [])
+        state = self.sync_unlocks({'stickers': [f's{i}' for i in range(800)]})
+        self.assertEqual(len(state['shop_unlocks']['stickers']), 500)
+
+    def test_reset_clears_shop_unlocks(self):
+        self.sync_unlocks({'scene_backdrops': ['space']})
+        state = self.sync_unlocks({}, is_reset=True)
+        self.assertEqual(state['shop_unlocks']['scene_backdrops'], [])
+
     def test_many_lessons_sync_in_constant_queries(self):
         lessons = [{'lesson_id': f'l-{i}', 'completed': True, 'stars': 2} for i in range(200)]
         with CaptureQueriesContext(connection) as ctx:

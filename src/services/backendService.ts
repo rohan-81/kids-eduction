@@ -819,6 +819,11 @@ class BackendService {
               },
             }),
         ...(localProgress.gameStats ? { game_stats: localProgress.gameStats } : {}),
+        shop_unlocks: {
+          stickers: localProgress.unlockedStickers || [],
+          scene_backdrops: localProgress.unlockedSceneBackdrops || [],
+          garden_decorations: localProgress.gardenDecorations || [],
+        },
       };
 
       const serverState = await apiService.syncCloudState(payload);

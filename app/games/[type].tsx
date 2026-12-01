@@ -1109,6 +1109,7 @@ export default function GameRunnerScreen() {
                   <TouchableOpacity
                     key={mode}
                     onPress={() => handleChangePieceMode(mode)}
+                    hitSlop={{ top: 12, bottom: 12, left: 2, right: 2 }}
                     style={[styles.puzzleModePill, isSelected && styles.puzzleModePillActive]}
                     activeOpacity={0.8}
                   >
@@ -1136,6 +1137,7 @@ export default function GameRunnerScreen() {
               </Text>
               <TouchableOpacity
                 style={styles.puzzlePeekBtn}
+                hitSlop={{ top: 11, bottom: 11, left: 6, right: 6 }}
                 onPress={() => {
                   soundEffects.playBubblePop();
                   setShowPuzzlePeek(!showPuzzlePeek);
@@ -2477,7 +2479,7 @@ const styles = StyleSheet.create({
   },
   balloonText: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#FFFFFF',
     textAlign: 'center',
     textShadowColor: 'rgba(0, 0, 0, 0.35)',
@@ -3000,6 +3002,7 @@ const styles = StyleSheet.create({
   puzzleActionBtn: {
     flex: 1,
     paddingVertical: 10,
+    minHeight: 52,
     borderRadius: radii.card,
     alignItems: 'center',
     justifyContent: 'center',
@@ -3076,7 +3079,7 @@ const styles = StyleSheet.create({
   },
   findObjectCardLabel: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '500',
     color: colors.textPrimary,
     textAlign: 'center',
     marginTop: 4,

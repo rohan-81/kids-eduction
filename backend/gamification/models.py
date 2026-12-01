@@ -43,6 +43,9 @@ class ChildWallet(models.Model):
     # tampered payload cannot mint coins. Existing wallets start with a full bucket.
     earn_bucket = models.PositiveIntegerField(default=3000)
     earn_bucket_at = models.DateTimeField(null=True, blank=True)
+    # Coin-shop purchases ({'stickers': [...], 'scene_backdrops': [...], 'garden_decorations': [...]}),
+    # merged as a union across devices so an item bought on one device appears on the others.
+    shop_unlocks = models.JSONField(default=dict, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

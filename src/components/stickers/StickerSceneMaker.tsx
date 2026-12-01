@@ -65,6 +65,8 @@ import {
 
 /** 38px round tool buttons + slop = 52px touch target (gap 14 keeps neighbours from overlapping) (kid-sized) without enlarging the toolbar. */
 const TOOL_CIRCLE_HIT_SLOP = { top: 7, bottom: 7, left: 7, right: 7 };
+/** ~33px category chips + 10px vertical slop = 53px touch target. */
+const TRAY_CHIP_HIT_SLOP = { top: 10, bottom: 10, left: 4, right: 4 };
 
 type Tri = { gu: string; hi: string; en: string };
 const tr = (lang: AppLanguage, s: Tri) => (lang === 'gu' ? s.gu : lang === 'hi' ? s.hi : s.en);
@@ -1026,7 +1028,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
               <Text
                 style={[
                   styles.scenePillText,
-                  active && { color: theme.badgeText, fontWeight: '800' },
+                  active && { color: theme.badgeText },
                 ]}
                 numberOfLines={1}
               >
@@ -1208,6 +1210,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
           <TouchableOpacity
             onPress={handleClearScene}
             style={styles.clearBtn}
+            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
             accessibilityRole="button"
             accessibilityLabel={tr(language, { gu: 'સાફ કરો', hi: 'साफ़ करें', en: 'Clear scene' })}
           >
@@ -1233,6 +1236,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
             soundEffects.playBubblePop();
             setActiveTrayCat('all');
           }}
+          hitSlop={TRAY_CHIP_HIT_SLOP}
           activeOpacity={0.85}
           style={[
             styles.trayCatChip,
@@ -1256,6 +1260,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                 soundEffects.playBubblePop();
                 setActiveTrayCat(cat);
               }}
+              hitSlop={TRAY_CHIP_HIT_SLOP}
               activeOpacity={0.85}
               style={[
                 styles.trayCatChip,
@@ -1653,6 +1658,7 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
+    minHeight: 52,
     borderRadius: kidRadii.pill,
     borderWidth: 2,
   },
@@ -1855,8 +1861,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   trayCatChipActive: {
-    backgroundColor: '#0EA5E9',
-    borderColor: '#0284C7',
+    backgroundColor: '#0369A1', // white label 5.9:1 (#0EA5E9 was 2.8:1)
+    borderColor: '#075985',
   },
   trayCatChipInactive: {
     backgroundColor: '#FFFFFF',
@@ -2013,7 +2019,7 @@ const styles = StyleSheet.create({
   },
   trayCoinText: {
     fontSize: 10,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#92400E',
   },
   unlockPreviewBox: {

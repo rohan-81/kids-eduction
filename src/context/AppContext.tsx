@@ -23,7 +23,7 @@ import { authService } from '../services/authService';
 import { sessionService } from '../services/sessionService';
 import { backendService } from '../services/backendService';
 import type { CloudSyncResponse } from '../types/api';
-import { mergeServerProgress, mergeServerAvatar } from '../utils/progressMerge';
+import { mergeServerProgress, mergeServerAvatar, mergeServerShopUnlocks } from '../utils/progressMerge';
 import { emojiToAvatarSlug } from '../utils/avatarHelper';
 import { getTranslation } from '../localization';
 import { audioService } from '../services/audioService';
@@ -56,7 +56,8 @@ interface AppContextValue {
   recordScore: (gameType: string, score: number, totalQuestions?: number) => Promise<void>;
   updateProgress: (newProg: Partial<UserProgress>) => Promise<void>;
   addCoins: (amount: number) => Promise<void>;
-  spendCoins: (amount: number) => Promise<boolean>;
+  /** Spends coins; `grant` returns what was bought and is saved atomically with the deduction. */
+  spendCoins: (amount: number, grant?: (current: UserProgress) => Partial<UserProgress>) => Promise<boolean>;
   recordWrongAnswer: (wrong: {
     id: string;
     prompt: string;
@@ -120,8 +121,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       options?.pullAvatar === false
         ? null
         : mergeServerAvatar(latestLocal, serverState, options?.fallbackProfileAvatar);
+    const shopUpdate = mergeServerShopUnlocks(latestLocal, serverState);
     const combinedUpdate =
-      progressUpdate || avatarUpdate ? { ...(progressUpdate || {}), ...(avatarUpdate || {}) } : null;
+      progressUpdate || avatarUpdate || shopUpdate
+        ? { ...(progressUpdate || {}), ...(avatarUpdate || {}), ...(shopUpdate || {}) }
+        : null;
     if (combinedUpdate) {
       const saved = await storageService.saveProgress(combinedUpdate);
       if (syncEpoch === profileEpochRef.current) setProgress(saved);
@@ -429,12 +433,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (epoch === profileEpochRef.current) setProgress(updated);
   };
 
-  const spendCoins = async (amount: number): Promise<boolean> => {
+  const spendCoins = async (
+    amount: number,
+    grant?: (current: UserProgress) => Partial<UserProgress>
+  ): Promise<boolean> => {
     const epoch = profileEpochRef.current;
-    const success = await storageService.spendCoins(amount);
+    const targetProfileId = activeProfileId;
+    const success = await storageService.spendCoins(amount, grant);
     if (success) {
       const updated = await storageService.getProgress();
       if (epoch === profileEpochRef.current) setProgress(updated);
+      if (authToken && !isGuest && targetProfileId) {
+        backendService.syncAllProgressWithCloud(updated, false, Number(targetProfileId)).catch(() => {});
+      }
     }
     return success;
   };
@@ -692,6 +703,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           isGuest && progress?.placedStickers?.length
             ? progress.placedStickers
             : DEFAULT_PROGRESS.placedStickers,
+        // Coin-shop purchases were paid for (the coins carry over above), so they carry over too.
+        unlockedSceneBackdrops:
+          isGuest && progress?.unlockedSceneBackdrops?.length
+            ? progress.unlockedSceneBackdrops
+            : DEFAULT_PROGRESS.unlockedSceneBackdrops,
+        gardenDecorations:
+          isGuest && progress?.gardenDecorations?.length
+            ? progress.gardenDecorations
+            : DEFAULT_PROGRESS.gardenDecorations,
         gardenPlants:
           isGuest && progress?.gardenPlants?.length
             ? progress.gardenPlants
