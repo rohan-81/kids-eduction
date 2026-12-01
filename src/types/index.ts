@@ -202,6 +202,8 @@ export interface UserProgress {
   };
   unlockedAvatarItems: string[];
   unlockedStickers?: string[];
+  unlockedSceneBackdrops?: string[];
+  gardenDecorations?: string[];
   placedStickers?: Array<{
     id: string;
     stickerId: string;

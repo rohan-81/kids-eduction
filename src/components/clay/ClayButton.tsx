@@ -119,6 +119,8 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
           faceStyle,
         ]}
       >
+        {/* Glossy top highlight behind label & icon so text is never obscured */}
+        {!isWhite && !disabled && <View pointerEvents="none" style={styles.gloss} />}
         <View style={[styles.contentRow, size === 'sm' && styles.contentRowSm]} pointerEvents="none">
           {loading ? (
             <ActivityIndicator color={spec.onFill} />
@@ -141,8 +143,6 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
             </View>
           )}
         </View>
-        {/* Glossy top highlight for the clay look (placed after contentRow so it never offsets in-flow siblings) */}
-        {!isWhite && !disabled && <View pointerEvents="none" style={styles.gloss} />}
       </Animated.View>
     </Pressable>
   );
@@ -174,6 +174,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 12,
+    zIndex: 2,
   },
   contentRowSm: {
     paddingHorizontal: 6,

@@ -45,15 +45,16 @@ if (System.getProperty("os.name").toLowerCase().contains("windows")) {
  * - Targets arm64-v8a only (cuts ~57.5 MB of x86/x86_64/armeabi-v7a native libs)
  * - Sets expo.useLegacyPackaging=true so arm64-v8a .so libs are ZIP-compressed in the APK
  *   (shrinks ~20 MB of native libs down to ~8 MB; unpacked once at install time)
- * - Keeps R8/shrinkResources disabled so Expo New Architecture reflection/resources never crash
+ * - Disables unused Fresco GIF decoder and enables R8/shrinkResources with Expo keep rules
  */
 module.exports = function withSmallAndroidApk(config) {
   config = withGradleProperties(config, (cfg) => {
     const props = [
       { key: 'reactNativeArchitectures', value: 'arm64-v8a' },
       { key: 'expo.useLegacyPackaging', value: 'true' },
-      { key: 'android.enableMinifyInReleaseBuilds', value: 'false' },
-      { key: 'android.enableShrinkResourcesInReleaseBuilds', value: 'false' },
+      { key: 'expo.gif.enabled', value: 'false' },
+      { key: 'android.enableMinifyInReleaseBuilds', value: 'true' },
+      { key: 'android.enableShrinkResourcesInReleaseBuilds', value: 'true' },
     ];
     for (const { key, value } of props) {
       const existing = cfg.modResults.find((item) => item.type === 'property' && item.key === key);

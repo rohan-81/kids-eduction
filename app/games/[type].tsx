@@ -1297,39 +1297,28 @@ export default function GameRunnerScreen() {
             </View>
           </View>
         ) : gameType === 'find-object' ? (
-          /* 3. FIND THE CORRECT OBJECT INTERFACE */
+          /* 3. FIND THE CORRECT OBJECT INTERFACE (Zero-scroll mobile layout) */
           <View style={styles.findObjectContainer}>
-            {/* Animated Progress Bar */}
-            <View style={styles.findObjectProgressBox}>
-              <View style={styles.findObjectProgressTrack}>
-                <View
-                  style={[
-                    styles.findObjectProgressFill,
-                    {
-                      width: `${Math.max(10, Math.round(((currentIndex + 1) / questions.length) * 100))}%`,
-                    },
-                  ]}
-                />
-              </View>
-              <Text style={styles.findObjectProgressText}>
-                {t('games.question')} {formatNumberDigits(currentIndex + 1, language)} / {formatNumberDigits(questions.length, language)}
-              </Text>
-            </View>
-
-            {/* Prompt Card */}
+            {/* Prompt Card (uses top HUD StarMeter for progress instead of duplicating a second bar) */}
             <View style={[styles.findObjectPromptCard, shadows.card]}>
-              <Text style={styles.findObjectPromptText}>{getLocalizedPrompt(currentQ)}</Text>
-              {currentQ.displayVisual && (
-                <View style={styles.findObjectVisualCircle}>
-                  <VisualArt value={currentQ.displayVisual} size={52} textStyle={styles.findObjectVisualEmoji} />
+              <Text style={styles.findObjectPromptText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
+                {getLocalizedPrompt(currentQ)}
+              </Text>
+              {(currentQ.displayVisual || currentQ.audioText) && (
+                <View style={styles.findObjectMediaRow}>
+                  {currentQ.displayVisual && (
+                    <View style={styles.findObjectVisualCircle}>
+                      <VisualArt value={currentQ.displayVisual} size={40} textStyle={styles.findObjectVisualEmoji} />
+                    </View>
+                  )}
+                  {currentQ.audioText && (
+                    <AudioSpeakerButton
+                      onPress={() => speak(getLocalizedAudioText(currentQ), language)}
+                      size={42}
+                      label={t('lesson.repeatAudio')}
+                    />
+                  )}
                 </View>
-              )}
-              {currentQ.audioText && (
-                <AudioSpeakerButton
-                  onPress={() => speak(getLocalizedAudioText(currentQ), language)}
-                  size={50}
-                  label={t('lesson.repeatAudio')}
-                />
               )}
             </View>
 
@@ -1369,11 +1358,13 @@ export default function GameRunnerScreen() {
                     ]}
                   >
                     {option.visual ? (
-                      <VisualArt value={option.visual} size={54} textStyle={styles.findObjectCardEmoji} />
+                      <VisualArt value={option.visual} size={48} textStyle={styles.findObjectCardEmoji} />
                     ) : (
                       <EmojiArt emoji={splitEmojiLabel(option.label || '').emoji} size={52} />
                     )}
-                    <Text style={styles.findObjectCardLabel}>{splitEmojiLabel(option.label).label}</Text>
+                    <Text style={styles.findObjectCardLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                      {splitEmojiLabel(option.label).label}
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
@@ -1384,7 +1375,7 @@ export default function GameRunnerScreen() {
               <View
                 style={[
                   styles.feedbackBanner,
-                  isBalloonPop && styles.balloonFeedbackBanner,
+                  styles.quizFeedbackBanner,
                   {
                     backgroundColor: feedback.isCorrect ? colors.mint : colors.yellow,
                   },
@@ -1401,7 +1392,7 @@ export default function GameRunnerScreen() {
                     icon={<Glyph name={currentIndex < questions.length - 1 ? 'next' : 'check'} size={20} color={kidTones.sky.onFill} strokeWidth={3} />}
                     onPress={handleNextQuestion}
                     variant="primary"
-                    style={styles.nextFeedbackBtn}
+                    style={{ ...styles.nextFeedbackBtn, ...styles.quizNextFeedbackBtn }}
                     textStyle={styles.nextFeedbackBtnText}
                   />
                 ) : null}
@@ -1912,7 +1903,7 @@ export default function GameRunnerScreen() {
 
       {/* Correct-answer green flash + floating coin award */}
       <Animated.View pointerEvents="none" style={[styles.correctFlash, { opacity: flashAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.28] }) }]} />
-      <CoinBurst amount={COINS_PER_CORRECT} trigger={coinBurst} />
+      <CoinBurst amount={COINS_PER_CORRECT} trigger={coinBurst} language={language} />
 
       {/* Victory / game-over popup */}
       {(() => {
@@ -2764,7 +2755,6 @@ const styles = StyleSheet.create({
   },
   nextFeedbackBtnText: {
     textAlign: 'center',
-    width: '100%',
   },
   feedbackText: {
     fontSize: 18,
@@ -3023,85 +3013,72 @@ const styles = StyleSheet.create({
   // Find the Correct Object Styles
   findObjectContainer: {
     width: '100%',
-  },
-  findObjectProgressBox: {
-    width: '100%',
-    marginBottom: spacing.md,
-  },
-  findObjectProgressTrack: {
-    width: '100%',
-    height: 10,
-    backgroundColor: '#E2E8F0',
-    borderRadius: radii.full,
-    overflow: 'hidden',
-  },
-  findObjectProgressFill: {
-    height: '100%',
-    backgroundColor: '#10B981',
-    borderRadius: radii.full,
-  },
-  findObjectProgressText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textSecondary,
-    marginTop: 4,
-    textAlign: 'right',
+    maxWidth: 620,
+    alignSelf: 'center',
   },
   findObjectPromptCard: {
     backgroundColor: colors.card,
     borderRadius: radii.card,
-    padding: spacing.lg,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.lg,
+    marginBottom: 10,
     borderWidth: 1.5,
     borderColor: colors.border,
   },
   findObjectPromptText: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  findObjectVisualCircle: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: '#F8FAFC',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  findObjectVisualEmoji: {
-    fontSize: 40,
-  },
-  findObjectGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-    justifyContent: 'space-between',
-  },
-  findObjectCard: {
-    width: '47%',
-    minHeight: 110,
-    borderRadius: radii.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.md,
-    borderWidth: 2,
-    borderColor: colors.border,
-  },
-  findObjectCardEmoji: {
-    fontSize: 42,
-    marginBottom: spacing.xs,
-  },
-  findObjectCardLabel: {
     fontSize: 18,
     fontWeight: '600',
     color: colors.textPrimary,
     textAlign: 'center',
+    marginBottom: 8,
+  },
+  findObjectMediaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 16,
+  },
+  findObjectVisualCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#F8FAFC',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  findObjectVisualEmoji: {
+    fontSize: 32,
+  },
+  findObjectGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+    justifyContent: 'space-between',
+  },
+  findObjectCard: {
+    width: '48.2%',
+    minHeight: 88,
+    borderRadius: radii.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderWidth: 2,
+    borderColor: colors.border,
+  },
+  findObjectCardEmoji: {
+    fontSize: 34,
+    marginBottom: 4,
+  },
+  findObjectCardLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    textAlign: 'center',
+    marginTop: 4,
   },
 });

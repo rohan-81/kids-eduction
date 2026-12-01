@@ -143,6 +143,67 @@ export interface SceneVisualTheme {
   isNight: boolean;
 }
 
+export const BONUS_STICKER_SCENES: StickerScene[] = [
+  {
+    id: 'mountain',
+    name: {
+      en: 'Snowy Mountain',
+      gu: 'બર્ફીલો પર્વત',
+      hi: 'बर्फीला पर्वत',
+    },
+    icon: '🏔️',
+    bgColor: '#E0F2FE',
+    groundColor: '#93C5FD',
+    decorEmojis: ['❄️', '🏔️', '🌲', '☁️'],
+  },
+  {
+    id: 'dino',
+    name: {
+      en: 'Dino Valley',
+      gu: 'ડાયનાસોર ખીણ',
+      hi: 'डायनासोर घाटी',
+    },
+    icon: '🦕',
+    bgColor: '#FEF3C7',
+    groundColor: '#4ADE80',
+    decorEmojis: ['🌋', '🌴', '🦕', '☀️'],
+  },
+];
+
+export const ALL_STICKER_SCENES: StickerScene[] = [...STICKER_SCENES, ...BONUS_STICKER_SCENES];
+
+const SCENE_COIN_PRICES: Record<string, number> = {
+  mountain: 35,
+  dino: 45,
+};
+
+export function getSceneCoinPrice(sceneId: string): number {
+  return SCENE_COIN_PRICES[sceneId] ?? 0;
+}
+
+const PREMIUM_STICKER_PRICES: Record<string, number> = {
+  'stk-unicorn': 50,
+  'stk-astronaut': 45,
+  'stk-ufo': 45,
+  'stk-saturn': 40,
+  'stk-wand': 40,
+  'stk-gem': 35,
+  'stk-cake': 35,
+  'stk-guitar': 35,
+  'stk-balloon': 25,
+};
+
+const CATEGORY_DEFAULT_PRICE: Record<string, number> = {
+  animals: 25,
+  space: 35,
+  magic: 40,
+  treats: 30,
+};
+
+export function getStickerCoinPrice(stickerId: string, category: string = 'animals'): number {
+  return PREMIUM_STICKER_PRICES[stickerId] ?? CATEGORY_DEFAULT_PRICE[category] ?? 30;
+}
+
 const SCENE_THEMES: Record<string, SceneVisualTheme> = {
   park: {
     id: 'park',
@@ -188,6 +249,28 @@ const SCENE_THEMES: Record<string, SceneVisualTheme> = {
     badgeText: '#86198F',
     isNight: false,
   },
+  mountain: {
+    id: 'mountain',
+    skyTop: '#93C5FD',
+    skyBottom: '#E0F2FE',
+    hillBack: '#CBD5E1',
+    hillFront: '#38BDF8',
+    accent: '#0284C7',
+    badgeBg: '#E0F2FE',
+    badgeText: '#0369A1',
+    isNight: false,
+  },
+  dino: {
+    id: 'dino',
+    skyTop: '#FDE68A',
+    skyBottom: '#FFEDD5',
+    hillBack: '#65A30D',
+    hillFront: '#22C55E',
+    accent: '#EA580C',
+    badgeBg: '#FFEDD5',
+    badgeText: '#9A3412',
+    isNight: false,
+  },
 };
 
 export function getSceneVisualTheme(sceneId: string): SceneVisualTheme {
@@ -195,7 +278,7 @@ export function getSceneVisualTheme(sceneId: string): SceneVisualTheme {
 }
 
 export function getSceneById(sceneId: string): StickerScene {
-  return STICKER_SCENES.find((s) => s.id === sceneId) || STICKER_SCENES[0];
+  return ALL_STICKER_SCENES.find((s) => s.id === sceneId) || STICKER_SCENES[0];
 }
 
 export function getStandardSceneCopy(

@@ -24,6 +24,13 @@ import { Glyph } from '../src/components/fun';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { formatNumberDigits } from '../src/utils/languageData';
 import type { TimerHandle } from '../src/utils/runtime';
+import Svg, { Path, Circle, Rect, Ellipse, Defs, LinearGradient, Stop } from 'react-native-svg';
+import {
+  GARDEN_SUPPLY_OFFERS,
+  GARDEN_DECORATION_ITEMS,
+  type GardenSupplyOffer,
+  type GardenDecorationItem,
+} from '../src/utils/gardenShop';
 
 type ArtIcon = React.FC<{ size?: number }>;
 /** Saved plants keep their emoji id (backend data); the UI renders crisp 3D art for it. */
@@ -64,15 +71,56 @@ const getPlantName = (plant: GardenPlant, lang: string) => {
   return plant.nameGu;
 };
 
+function ShopItemArt({ itemId, size = 40 }: { itemId: string; size?: number }) {
+  switch (itemId) {
+    case 'water-pack':
+      return <Art.DropArt size={size} />;
+    case 'seed-pack':
+      return <Art.SproutArt size={size} />;
+    case 'magic-bloom':
+      return <Art.SunArt size={size} />;
+    case 'decor-butterfly':
+      return <Art.ButterflyArt size={size} />;
+    case 'decor-rainbow':
+      return <Art.RainbowArt size={size} />;
+    case 'decor-birdhouse':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 48 48">
+          <Rect x="21" y="31" width="6" height="14" rx="2" fill="#92400E" />
+          <Path d="M8 22 L24 8 L40 22 Z" fill="#EF4444" stroke="#B91C1C" strokeWidth="2" />
+          <Rect x="13" y="21" width="22" height="14" rx="3" fill="#FDE68A" stroke="#D97706" strokeWidth="2" />
+          <Circle cx="24" cy="27" r="4.5" fill="#78350F" />
+          <Rect x="20" y="32.5" width="8" height="2.5" rx="1" fill="#B45309" />
+        </Svg>
+      );
+    case 'decor-fountain':
+      return (
+        <Svg width={size} height={size} viewBox="0 0 48 48">
+          <Path d="M24 14 Q18 6 12 13" stroke="#38BDF8" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <Path d="M24 14 Q30 6 36 13" stroke="#38BDF8" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+          <Ellipse cx="24" cy="21" rx="10" ry="3.5" fill="#7DD3FC" stroke="#0284C7" strokeWidth="1.5" />
+          <Rect x="20" y="22" width="8" height="9" rx="2" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.5" />
+          <Ellipse cx="24" cy="34" rx="16" ry="5.5" fill="#BAE6FD" stroke="#0284C7" strokeWidth="2" />
+          <Path d="M10 35 H38 V40 Q24 44 10 40 Z" fill="#94A3B8" stroke="#475569" strokeWidth="1.5" />
+        </Svg>
+      );
+    default:
+      return <Art.FlowerArt size={size} />;
+  }
+}
+
 export default function VirtualGardenScreen() {
-  const { progress, updateProgress, speak, language } = useApp();
+  const { progress, updateProgress, spendCoins, addCoins, speak, language } = useApp();
   const activeLang = language || 'en';
 
   const plants = progress.gardenPlants || [];
   const waterCount = progress.water || 0;
   const seedCount = progress.seeds || 0;
+  const coins = progress.coins || 0;
+  const decorations = progress.gardenDecorations || [];
 
   const [harvestModal, setHarvestModal] = useState<string | null>(null);
+  const [shopFeedback, setShopFeedback] = useState<{ text: string; tone: 'success' | 'warn' } | null>(null);
   const isActionInProgressRef = useRef(false);
   const gardenTimerRef = useRef<TimerHandle | null>(null);
 
@@ -250,6 +298,169 @@ export default function VirtualGardenScreen() {
     }
   };
 
+  const ensureCanAfford = (cost: number): boolean => {
+    if (coins >= cost) return true;
+    const needed = formatNumberDigits(cost - coins, activeLang);
+    const msg =
+      activeLang === 'en'
+        ? `Need ${needed} more coins! Play games or bloom plants to earn coins.`
+        : activeLang === 'hi'
+        ? `${needed} और सिक्के चाहिए! सिक्के कमाने के लिए खेल खेलें या पौधे खिलाएं।`
+        : `${needed} વધુ સિક્કા જોઈએ છે! સિક્કા કમાવા રમતો રમો અથવા છોડ ખીલવો.`;
+    setShopFeedback({ text: msg, tone: 'warn' });
+    speak(msg, activeLang);
+    return false;
+  };
+
+  const triggerBloomCelebration = (mp: GardenPlant) => {
+    const plantName =
+      activeLang === 'en'
+        ? mp.nameEn
+        : activeLang === 'hi'
+        ? (mp.nameHi || mp.nameGu)
+        : mp.nameGu;
+    if (gardenTimerRef.current) clearTimeout(gardenTimerRef.current);
+    gardenTimerRef.current = setTimeout(() => {
+      soundEffects.playTadaaa();
+      setHarvestModal(
+        activeLang === 'en'
+          ? `${plantName} has fully bloomed!`
+          : activeLang === 'hi'
+          ? `${plantName} पूरी तरह खिल गया!`
+          : `${plantName} પૂર્ણ ખીલી ગયું!`
+      );
+      speak(
+        activeLang === 'en'
+          ? `Hooray! ${plantName} has fully bloomed! You earned 25 bonus coins!`
+          : activeLang === 'hi'
+          ? `शाबाश! ${plantName} पूरी तरह खिल गया! आपको २५ बोनस सिक्के मिले!`
+          : `${plantName} સંપૂર્ણ ખીલી ગયું! તમને ૨૫ સિક્કા બોનસ મળ્યા!`,
+        activeLang
+      );
+    }, 300);
+  };
+
+  const handleBuySupply = async (offer: GardenSupplyOffer) => {
+    if (isActionInProgressRef.current) return;
+    if (!ensureCanAfford(offer.cost)) return;
+
+    if (offer.id === 'magic-bloom') {
+      const targetIndex = plants.findIndex((p) => p.stage < p.maxStage);
+      if (targetIndex === -1) {
+        const msg =
+          activeLang === 'en'
+            ? 'All your plants are already blooming! Plant a new seed first.'
+            : activeLang === 'hi'
+            ? 'आपके सभी पौधे पहले से खिले हैं! पहले नया बीज बोएं।'
+            : 'તમારા બધા છોડ પહેલેથી જ ખીલેલા છે! પહેલા નવું બીજ વાવો.';
+        setShopFeedback({ text: msg, tone: 'warn' });
+        speak(msg, activeLang);
+        return;
+      }
+
+      isActionInProgressRef.current = true;
+      try {
+        const spent = await spendCoins(offer.cost);
+        if (!spent) return;
+
+        let maturedPlant: GardenPlant | null = null;
+        const updatedPlants = plants.map((p, idx) => {
+          if (idx !== targetIndex) return p;
+          const nextStage = Math.min(p.maxStage, p.stage + offer.amount);
+          if (nextStage === p.maxStage && p.stage < p.maxStage) {
+            maturedPlant = p;
+          }
+          return { ...p, stage: nextStage };
+        });
+
+        await updateProgress({ gardenPlants: updatedPlants });
+        if (maturedPlant) {
+          await addCoins(25);
+          triggerBloomCelebration(maturedPlant);
+          const msg =
+            activeLang === 'en'
+              ? 'Magic Sunshine bloomed your plant! +25 bonus coins!'
+              : activeLang === 'hi'
+              ? 'जादुई धूप ने पौधा खिला दिया! +२५ बोनस सिक्के!'
+              : 'જાદુઈ તડકાથી છોડ ખીલી ગયો! +૨૫ બોનસ સિક્કા!';
+          setShopFeedback({ text: msg, tone: 'success' });
+        } else {
+          soundEffects.playTadaaa();
+          const msg =
+            activeLang === 'en'
+              ? 'Magic Sunshine helped your plant grow faster!'
+              : activeLang === 'hi'
+              ? 'जादुई धूप से आपका पौधा तेजी से बढ़ा!'
+              : 'જાદુઈ તડકાથી તમારો છોડ ઝડપથી ઉગ્યો!';
+          setShopFeedback({ text: msg, tone: 'success' });
+          speak(msg, activeLang);
+        }
+      } finally {
+        isActionInProgressRef.current = false;
+      }
+      return;
+    }
+
+    isActionInProgressRef.current = true;
+    try {
+      const spent = await spendCoins(offer.cost);
+      if (!spent) return;
+      soundEffects.playTadaaa();
+      if (offer.id === 'water-pack') {
+        await updateProgress({ water: waterCount + offer.amount });
+      } else {
+        await updateProgress({ seeds: seedCount + offer.amount });
+      }
+      const title = offer.title[activeLang];
+      const msg =
+        activeLang === 'en'
+          ? `Bought ${title} for your garden!`
+          : activeLang === 'hi'
+          ? `बगीचे के लिए ${title} खरीदा गया!`
+          : `બગીચા માટે ${title} ખરીદ્યું!`;
+      setShopFeedback({ text: msg, tone: 'success' });
+      speak(msg, activeLang);
+    } finally {
+      isActionInProgressRef.current = false;
+    }
+  };
+
+  const handleBuyDecoration = async (decor: GardenDecorationItem) => {
+    if (isActionInProgressRef.current) return;
+    if (decorations.includes(decor.id)) {
+      const msg =
+        activeLang === 'en'
+          ? `${decor.title.en} is already sparkling in your garden!`
+          : activeLang === 'hi'
+          ? `${decor.title.hi} पहले से आपके बगीचे में चमक रहा है!`
+          : `${decor.title.gu} પહેલેથી જ તમારા બગીચામાં ચમકી રહ્યું છે!`;
+      setShopFeedback({ text: msg, tone: 'success' });
+      return;
+    }
+    if (!ensureCanAfford(decor.cost)) return;
+
+    isActionInProgressRef.current = true;
+    try {
+      const spent = await spendCoins(decor.cost);
+      if (!spent) return;
+      soundEffects.playTadaaa();
+      await updateProgress({
+        gardenDecorations: [...decorations, decor.id],
+      });
+      const title = decor.title[activeLang];
+      const msg =
+        activeLang === 'en'
+          ? `Hooray! Added ${title} to your Magic Garden!`
+          : activeLang === 'hi'
+          ? `वाह! आपके जादुई बगीचे में ${title} जुड़ गया!`
+          : `વાહ! તમારા જાદુઈ બગીચામાં ${title} ઉમેરાયું!`;
+      setShopFeedback({ text: msg, tone: 'success' });
+      speak(msg, activeLang);
+    } finally {
+      isActionInProgressRef.current = false;
+    }
+  };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="gardenBgGrad" />
@@ -271,7 +482,11 @@ export default function VirtualGardenScreen() {
           <View style={styles.statusCol}>
             <Art.DropArt size={30} />
             <Text style={styles.statusVal}>
-              {activeLang === 'en' ? `${waterCount} Drops` : activeLang === 'hi' ? `${waterCount} बूंदें` : `${waterCount} ટીપાં`}
+              {activeLang === 'en'
+                ? `${formatNumberDigits(waterCount, activeLang)} Drops`
+                : activeLang === 'hi'
+                ? `${formatNumberDigits(waterCount, activeLang)} बूंदें`
+                : `${formatNumberDigits(waterCount, activeLang)} ટીપાં`}
             </Text>
             <Text style={styles.statusLabel}>{activeLang === 'en' ? 'Water' : activeLang === 'hi' ? 'पानी' : 'પાણી'}</Text>
           </View>
@@ -279,14 +494,18 @@ export default function VirtualGardenScreen() {
           <View style={styles.statusCol}>
             <Art.SproutArt size={30} />
             <Text style={styles.statusVal}>
-              {activeLang === 'en' ? `${seedCount} Seeds` : activeLang === 'hi' ? `${seedCount} बीज` : `${seedCount} બીજ`}
+              {activeLang === 'en'
+                ? `${formatNumberDigits(seedCount, activeLang)} Seeds`
+                : activeLang === 'hi'
+                ? `${formatNumberDigits(seedCount, activeLang)} बीज`
+                : `${formatNumberDigits(seedCount, activeLang)} બીજ`}
             </Text>
             <Text style={styles.statusLabel}>{activeLang === 'en' ? 'Seeds' : activeLang === 'hi' ? 'बीज' : 'બીજ'}</Text>
           </View>
           <View style={styles.statusDivider} />
           <View style={styles.statusCol}>
             <GoldCoinIcon size={28} />
-            <Text style={styles.statusVal}>{progress.coins || 0}</Text>
+            <Text style={styles.statusVal}>{formatNumberDigits(coins, activeLang)}</Text>
             <Text style={styles.statusLabel}>{activeLang === 'en' ? 'Coins' : activeLang === 'hi' ? 'सिक्के' : 'સિક્કા'}</Text>
           </View>
         </View>
@@ -301,6 +520,83 @@ export default function VirtualGardenScreen() {
               ? 'सलाह: आप जितने अधिक पाठ और खेल पूरे करेंगे, आपके बगीचे के लिए उतना ही अधिक पानी और बीज मिलेंगे!'
               : 'ટીપ: તમે જેટલા વધુ પાઠ અને રમતો રમશો, તેટલું વધારે પાણી અને બીજ બગીચા માટે મળશે!'}
           </Text>
+        </View>
+
+        {/* Live Decorated Garden Lawn */}
+        <View style={[styles.lawnCard, shadows.soft]}>
+          <View style={styles.lawnHeader}>
+            <Text style={styles.lawnTitle}>
+              {activeLang === 'en'
+                ? 'My Cozy Garden View'
+                : activeLang === 'hi'
+                ? 'मेरा सजा हुआ जादुई बगीचा'
+                : 'મારો શણગારેલો જાદુઈ બગીચો'}
+            </Text>
+            <View style={styles.lawnCountBadge}>
+              <Text style={styles.lawnCountText}>
+                {formatNumberDigits(decorations.length, activeLang)} / {formatNumberDigits(GARDEN_DECORATION_ITEMS.length, activeLang)}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.lawnSceneBox}>
+            <Svg width="100%" height={124} viewBox="0 0 360 124" preserveAspectRatio="none">
+              <Defs>
+                <LinearGradient id="lawnSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor="#BAE6FD" />
+                  <Stop offset="1" stopColor="#ECFDF5" />
+                </LinearGradient>
+                <LinearGradient id="lawnHillGrad" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor="#86EFAC" />
+                  <Stop offset="1" stopColor="#22C55E" />
+                </LinearGradient>
+              </Defs>
+              <Rect x="0" y="0" width="360" height="124" rx="16" fill="url(#lawnSkyGrad)" />
+              <Circle cx="308" cy="28" r="18" fill="#FACC15" opacity={0.92} />
+              <Ellipse cx="96" cy="30" rx="28" ry="10" fill="#FFFFFF" opacity={0.85} />
+              <Ellipse cx="212" cy="24" rx="22" ry="8" fill="#FFFFFF" opacity={0.75} />
+              {decorations.includes('decor-rainbow') && (
+                <>
+                  <Path d="M40 86 A130 92 0 0 1 320 86" stroke="#FB7185" strokeWidth="6" fill="none" opacity={0.82} />
+                  <Path d="M48 86 A122 84 0 0 1 312 86" stroke="#FBBF24" strokeWidth="5.5" fill="none" opacity={0.82} />
+                  <Path d="M56 86 A114 76 0 0 1 304 86" stroke="#34D399" strokeWidth="5.5" fill="none" opacity={0.82} />
+                  <Path d="M64 86 A106 68 0 0 1 296 86" stroke="#60A5FA" strokeWidth="5.5" fill="none" opacity={0.82} />
+                </>
+              )}
+              <Path d="M0 78 Q95 56 180 74 T360 72 L360 124 L0 124 Z" fill="#4ADE80" />
+              <Path d="M0 92 Q125 76 240 94 T360 88 L360 124 L0 124 Z" fill="url(#lawnHillGrad)" />
+              <Ellipse cx="180" cy="112" rx="92" ry="9" fill="#FEF3C7" opacity={0.65} />
+            </Svg>
+
+            <View style={styles.lawnItemsOverlay} pointerEvents="none">
+              {decorations.includes('decor-birdhouse') && (
+                <View style={[styles.lawnDecorSlot, styles.lawnDecorLeft]}>
+                  <ShopItemArt itemId="decor-birdhouse" size={44} />
+                </View>
+              )}
+              {decorations.includes('decor-fountain') && (
+                <View style={[styles.lawnDecorSlot, styles.lawnDecorCenter]}>
+                  <ShopItemArt itemId="decor-fountain" size={48} />
+                </View>
+              )}
+              {decorations.includes('decor-butterfly') && (
+                <View style={[styles.lawnDecorSlot, styles.lawnDecorRight]}>
+                  <ShopItemArt itemId="decor-butterfly" size={40} />
+                </View>
+              )}
+            </View>
+
+            {decorations.length === 0 && (
+              <View style={styles.lawnEmptyHint} pointerEvents="none">
+                <Text style={styles.lawnEmptyText}>
+                  {activeLang === 'en'
+                    ? 'Unlock Rainbow, Birdhouse & Fountain below!'
+                    : activeLang === 'hi'
+                    ? 'नीचे सिक्कों से इंद्रधनुष, चिड़ियाघर और फव्वारा सजाएं!'
+                    : 'નીચે સિક્કાથી મેઘધનુષ્ય, ચકલીઘર અને ફુવારો શણગારો!'}
+                </Text>
+              </View>
+            )}
+          </View>
         </View>
 
         {/* Plants Plots Grid */}
@@ -386,6 +682,123 @@ export default function VirtualGardenScreen() {
                 </View>
               </TouchableOpacity>
             ))}
+          </View>
+        </View>
+
+        {/* Magic Garden Coin Shop */}
+        <View style={[styles.shopSection, shadows.soft]}>
+          <View style={styles.shopHeaderRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.shopTitle}>
+                {activeLang === 'en'
+                  ? 'Magic Garden Coin Shop'
+                  : activeLang === 'hi'
+                  ? 'जादुई बगीचा कॉइन शॉप'
+                  : 'જાદુઈ બગીચો કોઈન શોપ'}
+              </Text>
+              <Text style={styles.shopSubtitle}>
+                {activeLang === 'en'
+                  ? 'Spend coins on water, seeds, sunshine boosts & cozy lawn toys!'
+                  : activeLang === 'hi'
+                  ? 'पानी, बीज, जादुई धूप और बगीचे के खिलौनों पर सिक्के खर्च करें!'
+                  : 'પાણી, બીજ, જાદુઈ તડકો અને બગીચાના રમકડાં પર સિક્કા વાપરો!'}
+              </Text>
+            </View>
+            <View style={styles.shopCoinPill}>
+              <GoldCoinIcon size={18} />
+              <Text style={styles.shopCoinText}>{formatNumberDigits(coins, activeLang)}</Text>
+            </View>
+          </View>
+
+          {shopFeedback && (
+            <View
+              style={[
+                styles.shopFeedbackBanner,
+                shopFeedback.tone === 'success' ? styles.shopFeedbackSuccess : styles.shopFeedbackWarn,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.shopFeedbackText,
+                  shopFeedback.tone === 'warn' && styles.shopFeedbackTextWarn,
+                ]}
+              >
+                {shopFeedback.text}
+              </Text>
+            </View>
+          )}
+
+          <Text style={styles.shopGroupLabel}>
+            {activeLang === 'en'
+              ? 'Water, Seeds & Sunshine Boosts'
+              : activeLang === 'hi'
+              ? 'पानी, बीज और जादुई बूस्ट'
+              : 'પાણી, બીજ અને જાદુઈ બૂસ્ટ'}
+          </Text>
+          <View style={styles.shopGrid}>
+            {GARDEN_SUPPLY_OFFERS.map((offer) => (
+              <TouchableOpacity
+                key={offer.id}
+                testID={`garden-supply-${offer.id}`}
+                style={styles.shopItemCard}
+                onPress={() => handleBuySupply(offer)}
+                activeOpacity={0.8}
+              >
+                <View style={styles.shopArtCircle}>
+                  <ShopItemArt itemId={offer.id} size={36} />
+                </View>
+                <Text style={styles.shopItemTitle}>{offer.title[activeLang]}</Text>
+                <Text style={styles.shopItemDesc}>{offer.subtitle[activeLang]}</Text>
+                <View style={styles.shopBuyBadge}>
+                  <GoldCoinIcon size={14} />
+                  <Text style={styles.shopBuyBadgeText}>
+                    {formatNumberDigits(offer.cost, activeLang)}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <Text style={[styles.shopGroupLabel, { marginTop: spacing.md }]}>
+            {activeLang === 'en'
+              ? '3D Garden Decorations'
+              : activeLang === 'hi'
+              ? '3D बगीचा सजावट'
+              : '3D બગીચા શણગાર'}
+          </Text>
+          <View style={styles.shopGrid}>
+            {GARDEN_DECORATION_ITEMS.map((decor) => {
+              const owned = decorations.includes(decor.id);
+              return (
+                <TouchableOpacity
+                  key={decor.id}
+                  testID={`garden-decor-${decor.id}`}
+                  style={[styles.shopItemCard, owned && styles.shopItemCardOwned]}
+                  onPress={() => handleBuyDecoration(decor)}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.shopArtCircle, owned && styles.shopArtCircleOwned]}>
+                    <ShopItemArt itemId={decor.id} size={36} />
+                  </View>
+                  <Text style={styles.shopItemTitle}>{decor.title[activeLang]}</Text>
+                  <Text style={styles.shopItemDesc}>{decor.subtitle[activeLang]}</Text>
+                  {owned ? (
+                    <View style={styles.shopOwnedBadge}>
+                      <Text style={styles.shopOwnedText}>
+                        {activeLang === 'en' ? 'Owned ✓' : activeLang === 'hi' ? 'सजाया हुआ ✓' : 'મળી ગયું ✓'}
+                      </Text>
+                    </View>
+                  ) : (
+                    <View style={styles.shopBuyBadge}>
+                      <GoldCoinIcon size={14} />
+                      <Text style={styles.shopBuyBadgeText}>
+                        {formatNumberDigits(decor.cost, activeLang)}
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              );
+            })}
           </View>
         </View>
       </ScrollView>
@@ -657,5 +1070,228 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '500',
+  },
+  lawnCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    borderWidth: 1.5,
+    borderColor: '#BBF7D0',
+  },
+  lawnHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.sm,
+  },
+  lawnTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#15803D',
+  },
+  lawnCountBadge: {
+    backgroundColor: '#DCFCE7',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radii.full,
+  },
+  lawnCountText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#166534',
+  },
+  lawnSceneBox: {
+    position: 'relative',
+    borderRadius: 16,
+    overflow: 'hidden',
+    height: 124,
+  },
+  lawnItemsOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 8,
+    height: 60,
+  },
+  lawnDecorSlot: {
+    position: 'absolute',
+    bottom: 2,
+  },
+  lawnDecorLeft: {
+    left: 24,
+    bottom: 6,
+  },
+  lawnDecorCenter: {
+    left: '50%',
+    marginLeft: -24,
+    bottom: 4,
+  },
+  lawnDecorRight: {
+    right: 26,
+    bottom: 22,
+  },
+  lawnEmptyHint: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 10,
+    alignItems: 'center',
+  },
+  lawnEmptyText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#14532D',
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: radii.full,
+    overflow: 'hidden',
+    textAlign: 'center',
+  },
+  shopSection: {
+    marginTop: spacing.lg,
+    backgroundColor: '#FFFFFF',
+    borderRadius: radii.lg,
+    padding: spacing.md,
+    borderWidth: 1.5,
+    borderColor: '#FDE68A',
+  },
+  shopHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  shopTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#92400E',
+  },
+  shopSubtitle: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  shopCoinPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: radii.full,
+  },
+  shopCoinText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#92400E',
+  },
+  shopFeedbackBanner: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+  },
+  shopFeedbackSuccess: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#6EE7B7',
+  },
+  shopFeedbackWarn: {
+    backgroundColor: '#FEF3C7',
+    borderColor: '#FCD34D',
+  },
+  shopFeedbackText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#065F46',
+    textAlign: 'center',
+  },
+  shopFeedbackTextWarn: {
+    color: '#92400E',
+  },
+  shopGroupLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#334155',
+    marginBottom: spacing.sm,
+  },
+  shopGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    justifyContent: 'space-between',
+  },
+  shopItemCard: {
+    width: '48%',
+    backgroundColor: '#FFFBEB',
+    borderRadius: radii.lg,
+    padding: spacing.sm,
+    alignItems: 'center',
+    borderWidth: 1.5,
+    borderColor: '#FDE68A',
+  },
+  shopItemCardOwned: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#86EFAC',
+  },
+  shopArtCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  shopArtCircleOwned: {
+    borderColor: '#86EFAC',
+  },
+  shopItemTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#1E293B',
+    textAlign: 'center',
+  },
+  shopItemDesc: {
+    fontSize: 11,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: 2,
+    marginBottom: spacing.xs,
+  },
+  shopBuyBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radii.full,
+  },
+  shopBuyBadgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#92400E',
+  },
+  shopOwnedBadge: {
+    backgroundColor: '#DCFCE7',
+    borderWidth: 1,
+    borderColor: '#4ADE80',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radii.full,
+  },
+  shopOwnedText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#166534',
   },
 });

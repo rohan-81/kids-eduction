@@ -3,6 +3,8 @@ import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { kidTones, kidPalette } from '../../theme/kidTheme';
 import { GoldCoinIcon } from '../common/GoldCoinIcon';
 import { HeartArt, StarArt } from '../art3d/Art3D';
+import { formatNumberDigits } from '../../utils/languageData';
+import type { AppLanguage } from '../../types';
 
 const useNative = Platform.OS !== 'web';
 
@@ -67,7 +69,11 @@ export const StarMeter: React.FC<{ value: number; label?: string }> = ({ value, 
 };
 
 /** Floating "+N 🪙" award that rises and fades each time `trigger` changes. */
-export const CoinBurst: React.FC<{ amount: number; trigger: number }> = ({ amount, trigger }) => {
+export const CoinBurst: React.FC<{ amount: number; trigger: number; language?: AppLanguage }> = ({
+  amount,
+  trigger,
+  language = 'en',
+}) => {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!trigger) return;
@@ -83,7 +89,7 @@ export const CoinBurst: React.FC<{ amount: number; trigger: number }> = ({ amoun
   return (
     <Animated.View pointerEvents="none" style={[styles.burst, { opacity, transform: [{ translateY }, { scale }] }]}>
       <GoldCoinIcon size={22} />
-      <Text style={styles.burstText}>+{amount}</Text>
+      <Text style={styles.burstText}>+{formatNumberDigits(amount, language)}</Text>
     </Animated.View>
   );
 };
