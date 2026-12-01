@@ -4,7 +4,15 @@ import { colors } from '../theme/colors';
 import { spacing, radii, shadows } from '../theme/spacing';
 import { useApp } from '../context/AppContext';
 import { soundEffects } from '../services/soundEffects';
+import { Remote3DImage } from './common/Remote3DImage';
+import { characterAsset, type RemoteImageSource } from '../utils/remoteAssets';
 import type { TimerHandle } from '../utils/runtime';
+
+const MASCOT_3D_ART: Record<'🐵' | '🦁' | '🐰', RemoteImageSource> = {
+  '🐵': characterAsset('3d_monkey'),
+  '🦁': characterAsset('3d_lion'),
+  '🐰': characterAsset('3d_hare'),
+};
 
 const MASCOT_MESSAGES_GU = [
   'ખૂબ સરસ દોસ્ત! તું બહુ હોશિયાર છે! 🌟',
@@ -79,7 +87,12 @@ export const MascotGuide: React.FC = () => {
         onPress={handleTap}
         activeOpacity={0.8}
       >
-        <Text style={[styles.mascotEmoji, isCompact && styles.mascotEmojiCompact]}>{character}</Text>
+        <Remote3DImage
+          source={MASCOT_3D_ART[character]}
+          style={{ width: isCompact ? 34 : 44, height: isCompact ? 34 : 44 }}
+          contentFit="contain"
+          fallback={<Text style={[styles.mascotEmoji, isCompact && styles.mascotEmojiCompact]}>{character}</Text>}
+        />
         <View style={[styles.sparkleBadge, isCompact && styles.sparkleBadgeCompact]}>
           <Text style={styles.sparkleText}>✨</Text>
         </View>

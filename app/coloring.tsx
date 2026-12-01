@@ -27,6 +27,7 @@ import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRo
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
+import { storageService } from '../src/services/storageService';
 import { STORY_CHARACTER_IMAGES, STORY_PROP_IMAGES, SUBJECT_CARD_ART } from '../src/utils/imageHelper';
 import { formatNumberDigits } from '../src/utils/languageData';
 import { apiService } from '../src/services/apiService';
@@ -521,8 +522,12 @@ export default function TapToFillColoringScreen() {
     // tapping "Color Again" doesn't farm unlimited stars on the same drawing.
     if (!awardedTemplatesRef.current.has(activeTemplate.id)) {
       awardedTemplatesRef.current.add(activeTemplate.id);
-      // recordScore('coloring', 10) also awards +1 star; add +9 here for +10 stars total matching modal.
-      await updateProgress({ stars: (progress.stars || 0) + 9 });
+      // recordScore('coloring', 10) also awards +1 star; add +9 atomically here for +10 stars total matching modal.
+      const { progress: latest } = await storageService.mutateProgress((progress) => ({
+        patch: { stars: (progress.stars || 0) + 9 },
+        result: null,
+      }));
+      await updateProgress({ stars: latest.stars });
       await recordScore('coloring', 10);
     }
     setShowCelebration(true);
@@ -543,6 +548,9 @@ export default function TapToFillColoringScreen() {
   };
 
   const handleBack = () => {
+    cancelAutoFinish();
+    audioService.stop();
+    soundEffects.stopAnimalSound();
     soundEffects.playBubblePop();
     if (Platform.OS === 'web') {
       const currentPath = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '';

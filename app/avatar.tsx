@@ -20,6 +20,7 @@ import { KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
 import { useApp } from '../src/context/AppContext';
 import { backendService } from '../src/services/backendService';
+import { storageService } from '../src/services/storageService';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import { formatNumberDigits } from '../src/utils/languageData';
@@ -30,7 +31,7 @@ import { AgeGroup } from '../src/types';
 import { KidsDatePickerModal } from '../src/components/common/KidsDatePickerModal';
 import { AVATAR_3D_BOY, AVATAR_3D_GIRL, MAGIC_UI_ART } from '../src/utils/imageHelper';
 import { resolveOfflineMediaSource } from '../src/utils/remoteAssets';
-import { is3DAvatar, get3DAvatarSource } from '../src/utils/avatarHelper';
+import { is3DAvatar, get3DAvatarSource, getAvatarAccessory3DSource } from '../src/utils/avatarHelper';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { GoldCoinIcon, CoinLabel } from '../src/components/common/GoldCoinIcon';
 import * as Art from '../src/components/art3d/Art3D';
@@ -58,6 +59,10 @@ const CHARACTERS: AvatarOption[] = [
   { id: 'char-elephant', type: 'character', nameGu: 'હાથી (ગજ્જુ)', nameHi: 'हाथी (गज्जू)', nameEn: 'Gajju the Elephant', emoji: '🐘', cost: 30 },
   { id: 'char-bear', type: 'character', nameGu: 'રીંછ (ભાલુ)', nameHi: 'भालू (गोलू)', nameEn: 'Bear Pal', emoji: '🐻', cost: 35 },
   { id: 'char-peacock', type: 'character', nameGu: 'મોર (મયૂર)', nameHi: 'मोर (मयूर)', nameEn: 'Mayur the Peacock', emoji: '🦚', cost: 40 },
+  { id: 'char-chick', type: 'character', nameGu: 'નાનું બચ્ચું (ચિક)', nameHi: 'चूज़ा (चीकू)', nameEn: 'Chiku the Chick', emoji: '🐥', cost: 15 },
+  { id: 'char-koala', type: 'character', nameGu: 'ક્યૂટ કોઆલા', nameHi: 'प्यारा कोआला', nameEn: 'Cuddly Koala', emoji: '🐨', cost: 25 },
+  { id: 'char-unicorn', type: 'character', nameGu: 'જાદુઈ યુનિકોર્ન', nameHi: 'जादुई यूनिकॉर्न', nameEn: 'Sparkle Unicorn', emoji: '🦄', cost: 45 },
+  { id: 'char-dolphin', type: 'character', nameGu: 'ડોલ્ફિન ફ્લિપી', nameHi: 'डॉल्फ़िन फ़्लिप्पी', nameEn: 'Flippy Dolphin', emoji: '🐬', cost: 35 },
 ];
 
 const HATS: AvatarOption[] = [
@@ -218,10 +223,11 @@ export default function AvatarScreen() {
 
     const finalUnlocked = unlockedOverride ?? unlockedItems;
     await updateProgress({ currentAvatar: updatedAvatar });
+    const latestProgress = await storageService.getProgress();
     backendService
       .saveChildAvatar(
         activeProfileId,
-        { ...progress, currentAvatar: updatedAvatar, unlockedAvatarItems: finalUnlocked },
+        { ...latestProgress, currentAvatar: updatedAvatar, unlockedAvatarItems: finalUnlocked },
         updatedAvatar,
         finalUnlocked
       )
@@ -458,28 +464,42 @@ export default function AvatarScreen() {
                 </View>
 
                 {/* 3D Royal Golden Crown or Hat */}
-                {currentAvatar.hat && currentAvatar.hat !== '❌' ? (
-                  <View style={styles.hatContainer} pointerEvents="none">
-                    {currentAvatar.hat === '👑' ? (
-                      <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.crown)} style={styles.crown3DArt} resizeMode="contain" />
-                    ) : (
-                      <Text style={styles.hatEmoji}>{currentAvatar.hat}</Text>
-                    )}
-                  </View>
-                ) : null}
+                {currentAvatar.hat && currentAvatar.hat !== '❌' ? (() => {
+                  const hatSrc = getAvatarAccessory3DSource(currentAvatar.hat);
+                  return (
+                    <View style={styles.hatContainer} pointerEvents="none">
+                      {hatSrc ? (
+                        <Remote3DImage
+                          source={hatSrc}
+                          style={styles.crown3DArt}
+                          contentFit="contain"
+                          fallback={<Text style={styles.hatEmoji}>{currentAvatar.hat}</Text>}
+                        />
+                      ) : (
+                        <Text style={styles.hatEmoji}>{currentAvatar.hat}</Text>
+                      )}
+                    </View>
+                  );
+                })() : null}
 
                 {/* 3D Accessory Cameo Badge */}
-                {currentAvatar.accessory && currentAvatar.accessory !== '❌' ? (
-                  <View style={styles.accContainer} pointerEvents="none">
-                    {currentAvatar.accessory === '🏅' ? (
-                      <Image source={require('../assets/images/rewards/medal.webp')} style={styles.acc3DThumb} resizeMode="contain" />
-                    ) : currentAvatar.accessory === '✨' ? (
-                      <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wand)} style={styles.acc3DThumb} resizeMode="contain" />
-                    ) : (
-                      <Text style={styles.accEmoji}>{currentAvatar.accessory}</Text>
-                    )}
-                  </View>
-                ) : null}
+                {currentAvatar.accessory && currentAvatar.accessory !== '❌' ? (() => {
+                  const accSrc = getAvatarAccessory3DSource(currentAvatar.accessory);
+                  return (
+                    <View style={styles.accContainer} pointerEvents="none">
+                      {accSrc ? (
+                        <Remote3DImage
+                          source={accSrc}
+                          style={styles.acc3DThumb}
+                          contentFit="contain"
+                          fallback={<Text style={styles.accEmoji}>{currentAvatar.accessory}</Text>}
+                        />
+                      ) : (
+                        <Text style={styles.accEmoji}>{currentAvatar.accessory}</Text>
+                      )}
+                    </View>
+                  );
+                })() : null}
               </View>
             </View>
           </TouchableOpacity>
@@ -632,7 +652,20 @@ export default function AvatarScreen() {
                     return <Text style={styles.itemEmoji}>{item.emoji}</Text>;
                   })()
                 ) : (
-                  <Text style={styles.itemEmoji}>{item.emoji}</Text>
+                  (() => {
+                    const item3DSrc = getAvatarAccessory3DSource(item.emoji);
+                    if (item3DSrc) {
+                      return (
+                        <Remote3DImage
+                          source={item3DSrc}
+                          style={styles.closet3DThumb}
+                          contentFit="contain"
+                          fallback={<Text style={styles.itemEmoji}>{item.emoji}</Text>}
+                        />
+                      );
+                    }
+                    return <Text style={styles.itemEmoji}>{item.emoji}</Text>;
+                  })()
                 )}
                 <Text style={styles.itemName} numberOfLines={1}>{getItemName(item)}</Text>
 
@@ -1346,11 +1379,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
-    justifyContent: 'space-between',
     marginBottom: spacing.lg,
   },
   itemCard: {
-    width: '48%',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '45%',
+    minWidth: 120,
     backgroundColor: '#FFFFFF',
     padding: 12,
     alignItems: 'center',

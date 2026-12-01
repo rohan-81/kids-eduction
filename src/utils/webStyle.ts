@@ -17,6 +17,8 @@ export interface WebOnlyStyle {
   touchAction?: 'none' | 'auto' | 'pan-x' | 'pan-y' | 'manipulation';
   overflowX?: 'auto' | 'hidden' | 'scroll' | 'visible';
   overflowY?: 'auto' | 'hidden' | 'scroll' | 'visible';
+  scrollbarWidth?: 'auto' | 'thin' | 'none';
+  msOverflowStyle?: 'auto' | 'none' | 'scrollbar';
   willChange?: string;
 }
 

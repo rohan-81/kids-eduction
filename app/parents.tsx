@@ -27,6 +27,7 @@ import {
   Platform,
   Image,
   ActivityIndicator,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -38,7 +39,8 @@ import { backendService } from '../src/services/backendService';
 import { soundEffects } from '../src/services/soundEffects';
 import { screenWellnessService } from '../src/services/screenWellnessService';
 import { storageService } from '../src/services/storageService';
-import { normalizeAvatarEmoji, is3DAvatar, getAvatarImageSource, AVATAR_3D_BOY } from '../src/utils/avatarHelper';
+import { normalizeAvatarEmoji, is3DAvatar, getAvatarImageSource, get3DAvatarSource, AVATAR_3D_BOY } from '../src/utils/avatarHelper';
+import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { BADGE_DEFINITIONS } from '../src/data/badgesData';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { ChildProfile, AgeGroup } from '../src/types';
@@ -54,7 +56,7 @@ import { webStyle } from '../src/utils/webStyle';
 import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
 import type { ScreenTimeLimitId } from '../src/services/screenWellnessService';
 
-const AVATAR_OPTIONS = ['avatar_3d_boy', '🦁', '🐰', '🐼', '🦊', '🐯', '🐥', '🦄', '🐬'];
+const AVATAR_OPTIONS = ['avatar_3d_boy', 'avatar_3d_girl', '🦁', '🐰', '🐼', '🦊', '🐯', '🐥', '🐨', '🦄', '🐬'];
 
 const SCREEN_TIME_PRESETS = [
   { id: '15m', mins: 15, gu: '૧૫ મિનિટ', hi: '१५ मिनट', en: '15 Mins' },
@@ -91,6 +93,9 @@ const formatGameTitle = (slug: string, lang: string): string => {
 
 export default function ParentsScreen() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isCompactPhone = width < 400;
+  const isWideTablet = width >= 768;
   const { progress, updateProgress, language, ageGroup, setAgeGroup, resetProgress, resetAll, currentUser, isAuthenticated, isGuest, logoutUser, switchProfile } = useApp();
 
   const [profiles, setProfiles] = useState<ChildProfile[]>([]);
@@ -537,6 +542,8 @@ export default function ParentsScreen() {
         key={item.category.id}
         style={[
           styles.premiumSubjectCard,
+          isCompactPhone && styles.premiumSubjectCardCompact,
+          isWideTablet && styles.premiumSubjectCardWide,
           webStyle({
             boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
             cursor: 'pointer',
@@ -551,16 +558,28 @@ export default function ParentsScreen() {
         accessibilityLabel={`${item.title}, ${item.completed} of ${item.total} lessons`}
       >
         {/* Left Embossed 3D Badge Box */}
-        <View style={[styles.embossedBadgeBox, { backgroundColor: pillarBg }]}>
+        <View
+          style={[
+            styles.embossedBadgeBox,
+            isCompactPhone && styles.embossedBadgeBoxCompact,
+            { backgroundColor: pillarBg },
+          ]}
+        >
           {renderSubject3DBadge(item.category.id, item.iconEmoji)}
         </View>
 
         {/* Middle Content: Title, Description & Progress Bar */}
-        <View style={styles.cardContentCol}>
-          <Text style={styles.cardItemTitle} numberOfLines={1}>
+        <View style={[styles.cardContentCol, isCompactPhone && styles.cardContentColCompact]}>
+          <Text
+            style={[styles.cardItemTitle, isCompactPhone && styles.cardItemTitleCompact]}
+            numberOfLines={2}
+          >
             {item.title}
           </Text>
-          <Text style={styles.cardItemSubtitle} numberOfLines={1}>
+          <Text
+            style={[styles.cardItemSubtitle, isCompactPhone && styles.cardItemSubtitleCompact]}
+            numberOfLines={2}
+          >
             {getCategoryDescription(item.category.id)}
           </Text>
 
@@ -587,10 +606,11 @@ export default function ParentsScreen() {
         <View
           style={[
             styles.circularActionButton,
+            isCompactPhone && styles.circularActionButtonCompact,
             isMastered && styles.circularActionButtonMastered,
           ]}
         >
-          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+          <Svg width={isCompactPhone ? 18 : 22} height={isCompactPhone ? 18 : 22} viewBox="0 0 24 24" fill="none">
             <Path
               d={isMastered ? 'M5 13L9 17L19 7' : 'M9 18L15 12L9 6'}
               stroke="#FFFFFF"
@@ -658,13 +678,13 @@ export default function ParentsScreen() {
         </ScrollView>
       ) : (
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, isCompactPhone && styles.scrollContentCompact]}
           showsVerticalScrollIndicator={false}
           nestedScrollEnabled={true}
         >
           <View style={styles.mainContainer}>
             {/* 0. PARENT ACCOUNT & CLOUD SYNC CARD */}
-            <View style={[styles.authCard, shadows.card]}>
+            <View style={[styles.authCard, isCompactPhone && styles.sectionCardCompact, shadows.card]}>
               <View style={styles.authHeaderRow}>
                 <View style={styles.authIconWrap}>
                   {isAuthenticated ? <Glyph name="user" size={26} color="#4338CA" strokeWidth={2.4} /> : <Art.ShieldArt size={32} />}
@@ -823,17 +843,27 @@ export default function ParentsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Toggle 3D avatar"
                 >
-                  {is3DAvatar(activeProfile.avatar) ? (
-                    <Image
-                      source={getAvatarImageSource(activeProfile.avatar) || AVATAR_3D_BOY}
-                      style={styles.heroAvatarImage}
-                      resizeMode="cover"
-                    />
-                  ) : (
-                    <View style={styles.heroAvatarEmojiWrap}>
-                      <Text style={styles.heroAvatarEmoji}>{normalizeAvatarEmoji(activeProfile.avatar)}</Text>
-                    </View>
-                  )}
+                  {(() => {
+                    const heroSrc = is3DAvatar(activeProfile.avatar)
+                      ? getAvatarImageSource(activeProfile.avatar) || AVATAR_3D_BOY
+                      : get3DAvatarSource(activeProfile.avatar);
+                    return heroSrc ? (
+                      <Remote3DImage
+                        source={heroSrc}
+                        style={styles.heroAvatarImage}
+                        contentFit="cover"
+                        fallback={
+                          <View style={styles.heroAvatarEmojiWrap}>
+                            <Text style={styles.heroAvatarEmoji}>{normalizeAvatarEmoji(activeProfile.avatar)}</Text>
+                          </View>
+                        }
+                      />
+                    ) : (
+                      <View style={styles.heroAvatarEmojiWrap}>
+                        <Text style={styles.heroAvatarEmoji}>{normalizeAvatarEmoji(activeProfile.avatar)}</Text>
+                      </View>
+                    );
+                  })()}
                   <View style={styles.heroAvatarCrown}>
                     <Art.MedalArt size={17} />
                   </View>
@@ -1045,15 +1075,21 @@ export default function ParentsScreen() {
                         </TouchableOpacity>
                       )}
                       <View style={styles.profileAvatarBox}>
-                        {is3DAvatar(p.avatar) ? (
-                          <Image
-                            source={getAvatarImageSource(p.avatar) || AVATAR_3D_BOY}
-                            style={styles.profileAvatarImage}
-                            resizeMode="cover"
-                          />
-                        ) : (
-                          <Text style={styles.profileAvatarText}>{avatarIcon}</Text>
-                        )}
+                        {(() => {
+                          const profileAvatarSrc = is3DAvatar(p.avatar)
+                            ? getAvatarImageSource(p.avatar) || AVATAR_3D_BOY
+                            : get3DAvatarSource(p.avatar);
+                          return profileAvatarSrc ? (
+                            <Remote3DImage
+                              source={profileAvatarSrc}
+                              style={styles.profileAvatarImage}
+                              contentFit="cover"
+                              fallback={<Text style={styles.profileAvatarText}>{avatarIcon}</Text>}
+                            />
+                          ) : (
+                            <Text style={styles.profileAvatarText}>{avatarIcon}</Text>
+                          );
+                        })()}
                         {isActive && (
                           <View style={styles.profileCheckBadge}>
                             <Glyph name="check" size={12} color={'#FFFFFF'} strokeWidth={3} />
@@ -1137,7 +1173,7 @@ export default function ParentsScreen() {
             </View>
 
             {/* 4. SUBJECT MASTERY GROUPED IN 3 PILLARS */}
-            <View style={[styles.sectionCard, styles.masterySectionCard, shadows.card]}>
+            <View style={[styles.sectionCard, styles.masterySectionCard, isCompactPhone && styles.sectionCardCompact, shadows.card]}>
               <Text style={styles.sectionHeading}>
                 {language === 'gu'
                   ? 'વિષય મુજબ પ્રગતિ અને માસ્ટરી'
@@ -1159,7 +1195,7 @@ export default function ParentsScreen() {
                   {language === 'gu' ? '૧. ભાષા અને અક્ષરજ્ઞાન' : language === 'hi' ? '१. भाषा और अक्षर ज्ञान' : '1. Languages & Phonics'}
                 </Text>
               </View>
-              <View style={styles.subjectsGrid}>
+              <View style={[styles.subjectsGrid, isWideTablet && styles.subjectsGridWide]}>
                 {languageSubjects.map((item) => renderSubjectItemCard(item, '#F5F3FF'))}
               </View>
 
@@ -1169,7 +1205,7 @@ export default function ParentsScreen() {
                   {language === 'gu' ? '૨. ગણિત અને ઘડિયા' : language === 'hi' ? '२. गणित और पहाड़े' : '2. Math & Multiplication'}
                 </Text>
               </View>
-              <View style={styles.subjectsGrid}>
+              <View style={[styles.subjectsGrid, isWideTablet && styles.subjectsGridWide]}>
                 {mathSubjects.map((item) => renderSubjectItemCard(item, '#FFFBEB'))}
               </View>
 
@@ -1179,7 +1215,7 @@ export default function ParentsScreen() {
                   {language === 'gu' ? '૩. સામાન્ય જ્ઞાન અને પર્યાવરણ' : language === 'hi' ? '३. सामान्य ज्ञान और पर्यावरण' : '3. General Knowledge & World'}
                 </Text>
               </View>
-              <View style={styles.subjectsGrid}>
+              <View style={[styles.subjectsGrid, isWideTablet && styles.subjectsGridWide]}>
                 {gkSubjects.map((item) => renderSubjectItemCard(item, '#ECFDF5'))}
               </View>
             </View>
@@ -1246,9 +1282,9 @@ export default function ParentsScreen() {
             </View>
 
             {/* 7. SCREEN TIME & CHILD WELLNESS SETTINGS */}
-            <View style={[styles.sectionCard, shadows.card]}>
+            <View style={[styles.sectionCard, isCompactPhone && styles.sectionCardCompact, shadows.card]}>
               <View style={styles.sectionHeaderRow}>
-                <View>
+                <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.sectionHeading}>
                     {language === 'gu' ? 'દૈનિક સ્ક્રીન ટાઈમ અને આંખ સંભાળ' : language === 'hi' ? 'दैनिक स्क्रीन समय और नेत्र सुरक्षा' : 'Daily Screen Time & Eye Care'}
                   </Text>
@@ -1309,7 +1345,7 @@ export default function ParentsScreen() {
 
               {/* Eye Care & Break Reminder Toggle */}
               <TouchableOpacity
-                style={styles.eyeCareBox}
+                style={[styles.eyeCareBox, isCompactPhone && styles.eyeCareBoxCompact]}
                 onPress={() => {
                   soundEffects.playBubblePop();
                   const nextVal = !isEyeCareEnabled;
@@ -1318,9 +1354,9 @@ export default function ParentsScreen() {
                 }}
                 activeOpacity={0.8}
               >
-                <View style={styles.eyeCareLeft}>
-                  <Art.MagnifierArt size={42} />
-                  <View style={{ flex: 1 }}>
+                <View style={[styles.eyeCareLeft, isCompactPhone && { gap: 10 }]}>
+                  <Art.MagnifierArt size={isCompactPhone ? 34 : 42} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.eyeCareTitle}>
                       {language === 'gu'
                         ? 'દર ૨૦ મિનિટે આંખ આરામ રીમાઇન્ડર'
@@ -1345,26 +1381,26 @@ export default function ParentsScreen() {
 
             {/* 8. PRINTABLE WORKSHEETS & OFFLINE PRACTICE BANNER */}
             <TouchableOpacity
-              style={[styles.worksheetsBanner, shadows.card]}
+              style={[styles.worksheetsBanner, isCompactPhone && styles.worksheetsBannerCompact, shadows.card]}
               onPress={() => {
                 soundEffects.playBubblePop();
                 router.push('/worksheets');
               }}
               activeOpacity={0.85}
             >
-              <View style={styles.worksheetsBannerLeft}>
-                <View style={styles.worksheetIconBadge}>
-                  <Art.ScrollArt size={36} />
+              <View style={[styles.worksheetsBannerLeft, isCompactPhone && { gap: 12 }]}>
+                <View style={[styles.worksheetIconBadge, isCompactPhone && styles.worksheetIconBadgeCompact]}>
+                  <Art.ScrollArt size={isCompactPhone ? 30 : 36} />
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.worksheetsBannerTitle}>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={[styles.worksheetsBannerTitle, isCompactPhone && { fontSize: 16 }]}>
                     {language === 'gu'
                       ? 'મફત પ્રિન્ટેબલ વર્કશીટ્સ & કલરિંગ પેજ'
                       : language === 'hi'
                       ? 'निःशुल्क प्रिंटेबल वर्कशीट्स और कलरिंग पेज'
                       : 'Free Printable Worksheets & Coloring'}
                   </Text>
-                  <Text style={styles.worksheetsBannerSub}>
+                  <Text style={[styles.worksheetsBannerSub, isCompactPhone && { fontSize: 12 }]}>
                     {language === 'gu'
                       ? 'ઘરે પેન્સિલથી કક્કો, અંગ્રેજી અને અંકો લખવાની પ્રેક્ટિસ માટે કલરફુલ PDF પ્રિન્ટ કરો'
                       : language === 'hi'
@@ -1373,7 +1409,7 @@ export default function ParentsScreen() {
                   </Text>
                 </View>
               </View>
-              <View style={styles.worksheetsBannerArrow}>
+              <View style={[styles.worksheetsBannerArrow, isCompactPhone && styles.worksheetsBannerArrowCompact]}>
                 <Text style={styles.worksheetsBannerArrowText}>
                   {language === 'gu' ? 'ડાઉનલોડ કરો' : language === 'hi' ? 'डाउनलोड करें' : 'Download'}
                 </Text>
@@ -1396,7 +1432,7 @@ export default function ParentsScreen() {
               <View style={styles.tipsList}>
                 <View style={styles.tipCard}>
                   <Art.MegaphoneArt size={39} />
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.tipCardTitle}>
                       {language === 'gu' ? 'રોજિંદા જીવનમાં શબ્દો બોલો' : language === 'hi' ? 'दैनिक जीवन में शब्द बोलें' : 'Everyday Vocabulary'}
                     </Text>
@@ -1412,7 +1448,7 @@ export default function ParentsScreen() {
 
                 <View style={styles.tipCard}>
                   <Art.PencilArt size={39} />
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.tipCardTitle}>
                       {language === 'gu' ? 'સાથે બેસીને ટ્રેસિંગ કરાવો' : language === 'hi' ? 'साथ बैठकर ट्रेसिंग कराएं' : 'Finger Tracing Together'}
                     </Text>
@@ -1428,7 +1464,7 @@ export default function ParentsScreen() {
 
                 <View style={styles.tipCard}>
                   <Art.StarArt size={39} />
-                  <View style={{ flex: 1 }}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.tipCardTitle}>
                       {language === 'gu' ? 'નાના પ્રયાસોની પણ પ્રશંસા કરો' : language === 'hi' ? 'छोटे प्रयासों की भी प्रशंसा करें' : 'Celebrate Small Wins'}
                     </Text>
@@ -1445,8 +1481,8 @@ export default function ParentsScreen() {
             </View>
 
             {/* 10. RESET PROGRESS (DANGER ZONE) */}
-            <View style={styles.dangerZoneBox}>
-              <View>
+            <View style={[styles.dangerZoneBox, isCompactPhone && styles.sectionCardCompact]}>
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.dangerZoneTitle}>
                   {language === 'gu' ? 'ડેટા અને પ્રોગ્રેસ રીસેટ' : language === 'hi' ? 'डेटा और प्रगति रीसेट' : 'Data & Progress Reset'}
                 </Text>
@@ -1635,11 +1671,19 @@ export default function ParentsScreen() {
                     active && styles.funAvatarActive,
                   ]}
                 >
-                  {av === 'avatar_3d_boy' ? (
-                    <Image source={AVATAR_3D_BOY} style={styles.funAvatarImg} resizeMode="cover" />
-                  ) : (
-                    <Text style={styles.funAvatarEmoji}>{normalizeAvatarEmoji(av)}</Text>
-                  )}
+                  {(() => {
+                    const optSrc = av === 'avatar_3d_boy' ? AVATAR_3D_BOY : get3DAvatarSource(av);
+                    return optSrc ? (
+                      <Remote3DImage
+                        source={optSrc}
+                        style={styles.funAvatarImg}
+                        contentFit="contain"
+                        fallback={<Text style={styles.funAvatarEmoji}>{normalizeAvatarEmoji(av)}</Text>}
+                      />
+                    ) : (
+                      <Text style={styles.funAvatarEmoji}>{normalizeAvatarEmoji(av)}</Text>
+                    );
+                  })()}
                   {active ? (
                     <View style={[styles.funAvatarCheck, { backgroundColor: tone.fill }]}>
                       <Glyph name="check" size={12} color={tone.onFill} strokeWidth={4} />
@@ -1683,15 +1727,21 @@ export default function ParentsScreen() {
             {/* Student Info Card */}
             <View style={styles.reportStudentRow}>
               <View style={styles.reportAvatarBig}>
-                {is3DAvatar(activeProfile.avatar) ? (
-                  <Image
-                    source={getAvatarImageSource(activeProfile.avatar) || AVATAR_3D_BOY}
-                    style={styles.reportAvatarImage}
-                    resizeMode="cover"
-                  />
-                ) : (
-                  <Text style={{ fontSize: 44 }}>{normalizeAvatarEmoji(activeProfile.avatar)}</Text>
-                )}
+                {(() => {
+                  const repSrc = is3DAvatar(activeProfile.avatar)
+                    ? getAvatarImageSource(activeProfile.avatar) || AVATAR_3D_BOY
+                    : get3DAvatarSource(activeProfile.avatar);
+                  return repSrc ? (
+                    <Remote3DImage
+                      source={repSrc}
+                      style={styles.reportAvatarImage}
+                      contentFit="cover"
+                      fallback={<Text style={{ fontSize: 44 }}>{normalizeAvatarEmoji(activeProfile.avatar)}</Text>}
+                    />
+                  ) : (
+                    <Text style={{ fontSize: 44 }}>{normalizeAvatarEmoji(activeProfile.avatar)}</Text>
+                  );
+                })()}
               </View>
               <View style={{ flex: 1, marginLeft: 16 }}>
                 <Text style={styles.reportStudentName}>{activeProfile.nickname}</Text>
@@ -1826,6 +1876,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.md,
     alignItems: 'center',
+  },
+  scrollContentCompact: {
+    paddingVertical: spacing.md,
+    paddingHorizontal: 12,
   },
   mainContainer: {
     width: '100%',
@@ -2121,6 +2175,7 @@ const styles = StyleSheet.create({
   },
   authInfoCol: {
     flex: 1,
+    minWidth: 0,
   },
   authTitle: {
     fontSize: 16,
@@ -2330,6 +2385,7 @@ const styles = StyleSheet.create({
   },
   heroInfoWrap: {
     flex: 1,
+    minWidth: 0,
   },
   heroNameRow: {
     flexDirection: 'row',
@@ -2483,6 +2539,10 @@ const styles = StyleSheet.create({
       boxShadow: '0 10px 25px -5px rgba(120, 72, 32, 0.04), 0 8px 10px -6px rgba(120, 72, 32, 0.02)',
     })),
   },
+  sectionCardCompact: {
+    padding: 14,
+    borderRadius: 20,
+  },
   sectionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2616,13 +2676,13 @@ const styles = StyleSheet.create({
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 14,
+    gap: 12,
     marginBottom: spacing.xl,
   },
   statBox: {
     flex: 1,
-    minWidth: 200,
-    padding: 20,
+    minWidth: 145,
+    padding: 16,
     borderRadius: 24,
     alignItems: 'center',
     borderWidth: 1.5,
@@ -2686,6 +2746,11 @@ const styles = StyleSheet.create({
   subjectsGrid: {
     gap: 12,
   },
+  subjectsGridWide: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
   masterySectionCard: {
     backgroundColor: '#FAF9FF',
     borderColor: '#ECE7FF',
@@ -2707,10 +2772,18 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#F1EDFF',
     marginBottom: 4,
+    overflow: 'hidden',
     ...(webStyle({
       boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
       cursor: 'pointer',
     })),
+  },
+  premiumSubjectCardCompact: {
+    padding: 12,
+    borderRadius: 20,
+  },
+  premiumSubjectCardWide: {
+    width: '48.8%',
   },
   embossedBadgeBox: {
     width: 62,
@@ -2718,16 +2791,27 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
     borderWidth: 1,
     borderColor: '#EAE6F8',
     ...(webStyle({
       boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(120, 72, 32, 0.03)',
     })),
   },
+  embossedBadgeBoxCompact: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+  },
   cardContentCol: {
     flex: 1,
+    minWidth: 0,
+    overflow: 'hidden',
     marginHorizontal: 14,
     justifyContent: 'center',
+  },
+  cardContentColCompact: {
+    marginHorizontal: 10,
   },
   cardItemTitle: {
     fontSize: 16.5,
@@ -2735,12 +2819,23 @@ const styles = StyleSheet.create({
     color: '#1E1B4B',
     marginBottom: 2,
     letterSpacing: -0.2,
+    flexShrink: 1,
+  },
+  cardItemTitleCompact: {
+    fontSize: 14.5,
+    lineHeight: 20,
   },
   cardItemSubtitle: {
     fontSize: 12.5,
     fontWeight: '600',
     color: '#64748B',
     marginBottom: 8,
+    flexShrink: 1,
+  },
+  cardItemSubtitleCompact: {
+    fontSize: 11.5,
+    lineHeight: 16,
+    marginBottom: 6,
   },
   cardProgressRow: {
     flexDirection: 'row',
@@ -2748,6 +2843,7 @@ const styles = StyleSheet.create({
   },
   cardProgressTrack: {
     flex: 1,
+    minWidth: 0,
     height: 6,
     borderRadius: 3,
     backgroundColor: '#EBE8F7',
@@ -2758,7 +2854,8 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   cardProgressFraction: {
-    marginLeft: 10,
+    marginLeft: 8,
+    flexShrink: 0,
     fontSize: 12.5,
     fontWeight: '600',
     color: '#64748B',
@@ -2767,6 +2864,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
+    flexShrink: 0,
     backgroundColor: '#8062F5',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2780,6 +2878,11 @@ const styles = StyleSheet.create({
       shadowOpacity: 0.35,
       shadowRadius: 6,
     }),
+  },
+  circularActionButtonCompact: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
   },
   circularActionButtonMastered: {
     backgroundColor: '#10B981',
@@ -2990,8 +3093,8 @@ const styles = StyleSheet.create({
   },
   presetBtn: {
     backgroundColor: '#F8FAFC',
-    paddingHorizontal: 18,
-    paddingVertical: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
     borderRadius: 16,
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
@@ -3026,15 +3129,21 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
     gap: 14,
+    overflow: 'hidden',
     ...(webStyle({
       cursor: 'pointer',
     })),
+  },
+  eyeCareBoxCompact: {
+    padding: 12,
+    gap: 10,
   },
   eyeCareLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    gap: 14,
+    minWidth: 0,
+    gap: 12,
   },
   eyeCareIcon: {
     fontSize: 32,
@@ -3054,6 +3163,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 30,
     borderRadius: 15,
+    flexShrink: 0,
     backgroundColor: '#CBD5E1',
     padding: 3,
     justifyContent: 'center',
@@ -3085,6 +3195,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: 16,
+    overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: '#059669',
     ...(webStyle({
@@ -3092,20 +3203,31 @@ const styles = StyleSheet.create({
       cursor: 'pointer',
     })),
   },
+  worksheetsBannerCompact: {
+    padding: 14,
+    borderRadius: 20,
+    gap: 12,
+  },
   worksheetsBannerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    minWidth: 260,
-    gap: 16,
+    minWidth: 0,
+    gap: 14,
   },
   worksheetIconBadge: {
     width: 60,
     height: 60,
     borderRadius: 18,
+    flexShrink: 0,
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  worksheetIconBadgeCompact: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
   },
   worksheetsBannerTitle: {
     fontSize: 18,
@@ -3124,9 +3246,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 16,
+    flexShrink: 0,
     ...(webStyle({
       boxShadow: '0 4px 12px rgba(120, 72, 32, 0.1)',
     })),
+  },
+  worksheetsBannerArrowCompact: {
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    alignSelf: 'flex-start',
   },
   worksheetsBannerArrowText: {
     fontSize: 13,

@@ -858,7 +858,10 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   optionBtn: {
-    width: '48%',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '45%',
+    minWidth: 115,
     paddingVertical: 12,
     paddingHorizontal: 8,
     borderRadius: 18,

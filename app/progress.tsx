@@ -39,6 +39,7 @@ export default function ProgressScreen() {
   const { progress, language, ageGroup, isAuthenticated, isGuest } = useApp();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
+  const isCompactPhone = width < 400;
   const isNarrow = width < 360;
   const [, setUsageRefreshTick] = useState(0);
 
@@ -406,14 +407,18 @@ export default function ProgressScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
+        contentContainerStyle={[
+          styles.container,
+          isMobile && styles.containerMobile,
+          isCompactPhone && styles.containerCompact,
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* Guest Mode Limitation Notice */}
         {(isGuest || !isAuthenticated) && (
           <View style={styles.guestProgressBanner}>
             <View style={{ marginRight: 10 }}><Art.CloudArt size={31} /></View>
-            <View style={{ flex: 1, paddingRight: 8 }}>
+            <View style={{ flex: 1, minWidth: 0, paddingRight: 8 }}>
               <Text style={styles.guestProgressTitle}>
                 {language === 'gu'
                   ? 'મહેમાન મોડ: પ્રગતિ ફક્ત આ ઉપકરણ પર છે'
@@ -468,6 +473,7 @@ export default function ProgressScreen() {
           <View
             style={[
               styles.metricCard,
+              isCompactPhone && styles.metricCardCompact,
               webStyle({
                 boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
@@ -485,6 +491,7 @@ export default function ProgressScreen() {
           <View
             style={[
               styles.metricCard,
+              isCompactPhone && styles.metricCardCompact,
               webStyle({
                 boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
@@ -502,6 +509,7 @@ export default function ProgressScreen() {
           <View
             style={[
               styles.metricCard,
+              isCompactPhone && styles.metricCardCompact,
               webStyle({
                 boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
@@ -521,6 +529,7 @@ export default function ProgressScreen() {
           <View
             style={[
               styles.metricCard,
+              isCompactPhone && styles.metricCardCompact,
               webStyle({
                 boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
@@ -530,7 +539,7 @@ export default function ProgressScreen() {
               <AppIcon name="brain" size={32} />
             </View>
             <Text
-              style={[styles.metricVal, { color: '#1E293B' }, totalLearningMinutes >= 60 && { fontSize: 16.5 }]}
+              style={[styles.metricVal, { color: '#1E293B' }, totalLearningMinutes >= 60 && { fontSize: isCompactPhone ? 15 : 16.5 }]}
               numberOfLines={1}
               adjustsFontSizeToFit
             >
@@ -543,9 +552,9 @@ export default function ProgressScreen() {
         </View>
 
         {/* Weekly Activity Tracker - Unique Kids-Friendly 3D Design */}
-        <View style={[styles.cardSection, styles.weeklyCardSection, shadows.card]}>
+        <View style={[styles.cardSection, isCompactPhone && styles.cardSectionCompact, styles.weeklyCardSection, shadows.card]}>
           <View style={styles.weeklyHeaderRow}>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <View style={styles.weeklyTitleBadgeRow}>
                 <Text style={styles.sectionTitle}>
                   {language === 'gu' ? 'સાપ્તાહિક શિક્ષણ સારાંશ' : language === 'hi' ? 'साप्ताहिक शिक्षण सारांश' : 'Weekly Learning Summary'}
@@ -713,7 +722,7 @@ export default function ProgressScreen() {
         </View>
 
         {/* Subject-Wise Mastery Progress */}
-        <View style={[styles.cardSection, shadows.card]}>
+        <View style={[styles.cardSection, isCompactPhone && styles.cardSectionCompact, shadows.card]}>
           <Text style={styles.sectionTitle}>
             {language === 'gu' ? 'વિષયવાર નિપુણતા' : language === 'hi' ? 'विषयवार दक्षता' : 'Subject-Wise Progress'}
           </Text>
@@ -727,6 +736,7 @@ export default function ProgressScreen() {
                   key={idx}
                   style={[
                     styles.subjectCardItem,
+                    isCompactPhone && styles.subjectCardItemCompact,
                     webStyle({
                       boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
                       cursor: 'pointer',
@@ -741,16 +751,16 @@ export default function ProgressScreen() {
                   accessibilityLabel={`${sub.name}, ${sub.done} of ${sub.total} completed`}
                 >
                   {/* Left Embossed Icon Container */}
-                  <View style={styles.subjectIconBox}>
+                  <View style={[styles.subjectIconBox, isCompactPhone && styles.subjectIconBoxCompact]}>
                     {renderSubjectIcon(sub.key)}
                   </View>
 
                   {/* Middle Content */}
-                  <View style={styles.subjectInfoCol}>
-                    <Text style={styles.subjectTitleText} numberOfLines={1}>
+                  <View style={[styles.subjectInfoCol, isCompactPhone && styles.subjectInfoColCompact]}>
+                    <Text style={[styles.subjectTitleText, isCompactPhone && styles.subjectTitleTextCompact]}>
                       {language === 'gu' ? sub.nameGu : language === 'hi' ? sub.nameHi : sub.name}
                     </Text>
-                    <Text style={styles.subjectSubText} numberOfLines={1}>
+                    <Text style={[styles.subjectSubText, isCompactPhone && styles.subjectSubTextCompact]}>
                       {formatNumberDigits(sub.done, language)} / {formatNumberDigits(sub.total, language)} {language === 'gu' ? 'પાઠ પૂર્ણ' : language === 'hi' ? 'पाठ पूरे' : 'lessons completed'}
                     </Text>
 
@@ -775,10 +785,11 @@ export default function ProgressScreen() {
                   <View
                     style={[
                       styles.circularActionButton,
+                      isCompactPhone && styles.circularActionButtonCompact,
                       isMastered && styles.circularActionButtonMastered,
                     ]}
                   >
-                    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+                    <Svg width={isCompactPhone ? 18 : 22} height={isCompactPhone ? 18 : 22} viewBox="0 0 24 24" fill="none">
                       <Path
                         d={isMastered ? 'M5 13L9 17L19 7' : 'M9 18L15 12L9 6'}
                         stroke="#FFFFFF"
@@ -839,6 +850,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
   },
+  containerCompact: {
+    paddingHorizontal: 12,
+  },
   summaryBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -857,12 +871,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
+    flexShrink: 0,
   },
   bannerEmoji: {
     fontSize: 28,
   },
   bannerTextCol: {
     flex: 1,
+    minWidth: 0,
   },
   bannerTitle: {
     fontSize: 18,
@@ -880,12 +896,14 @@ const styles = StyleSheet.create({
   metricsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
-    justifyContent: 'space-between',
+    gap: 10,
     marginBottom: 20,
   },
   metricCard: {
-    width: '48%',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '45%',
+    minWidth: 125,
     padding: 16,
     borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
@@ -899,6 +917,9 @@ const styles = StyleSheet.create({
     borderRadius: kidRadii.card,
     borderWidth: 1.5,
     ...clayShadow(2),
+  },
+  metricCardCompact: {
+    padding: 12,
   },
   metricEmoji: {
     fontSize: 24,
@@ -916,6 +937,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     color: '#64748B',
+    textAlign: 'center',
   },
   cardSection: {
     backgroundColor: '#FFFFFF',
@@ -926,6 +948,9 @@ const styles = StyleSheet.create({
     borderRadius: kidRadii.card,
     borderWidth: 1.5,
     ...clayShadow(2),
+  },
+  cardSectionCompact: {
+    padding: 14,
   },
   sectionTitle: {
     fontSize: 18,
@@ -1191,6 +1216,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderColor: '#F1EDFF',
     marginBottom: 4,
+    overflow: 'hidden',
     ...(webStyle({
       boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
       cursor: 'pointer',
@@ -1200,10 +1226,15 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     ...clayShadow(2),
   },
+  subjectCardItemCompact: {
+    padding: 12,
+    borderRadius: 20,
+  },
   subjectIconBox: {
     width: 60,
     height: 60,
     borderRadius: 20,
+    flexShrink: 0,
     backgroundColor: '#F5F3FF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1213,10 +1244,20 @@ const styles = StyleSheet.create({
       boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(120, 72, 32, 0.03)',
     })),
   },
+  subjectIconBoxCompact: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+  },
   subjectInfoCol: {
     flex: 1,
+    minWidth: 0,
+    overflow: 'hidden',
     marginHorizontal: 14,
     justifyContent: 'center',
+  },
+  subjectInfoColCompact: {
+    marginHorizontal: 10,
   },
   subjectTitleText: {
     fontSize: 16.5,
@@ -1224,12 +1265,23 @@ const styles = StyleSheet.create({
     color: '#1E293B',
     marginBottom: 2,
     letterSpacing: -0.2,
+    flexShrink: 1,
+  },
+  subjectTitleTextCompact: {
+    fontSize: 14.5,
+    lineHeight: 20,
   },
   subjectSubText: {
     fontSize: 12.5,
     fontWeight: '600',
     color: '#64748B',
     marginBottom: 8,
+    flexShrink: 1,
+  },
+  subjectSubTextCompact: {
+    fontSize: 11.5,
+    lineHeight: 16,
+    marginBottom: 6,
   },
   progressRow: {
     flexDirection: 'row',
@@ -1237,6 +1289,7 @@ const styles = StyleSheet.create({
   },
   progressTrack: {
     flex: 1,
+    minWidth: 0,
     height: 6,
     borderRadius: 3,
     backgroundColor: '#EBE8F7',
@@ -1247,7 +1300,8 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   progressCount: {
-    marginLeft: 10,
+    marginLeft: 8,
+    flexShrink: 0,
     fontSize: 12.5,
     fontWeight: '600',
     color: '#64748B',
@@ -1256,6 +1310,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
+    flexShrink: 0,
     backgroundColor: '#0284C7',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1269,6 +1324,11 @@ const styles = StyleSheet.create({
       shadowOpacity: 0.35,
       shadowRadius: 6,
     }),
+  },
+  circularActionButtonCompact: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
   },
   circularActionButtonMastered: {
     backgroundColor: '#10B981',
@@ -1292,6 +1352,7 @@ const styles = StyleSheet.create({
   },
   parentGateTextCol: {
     flex: 1,
+    minWidth: 0,
     paddingRight: 10,
   },
   parentGateTitle: {

@@ -82,6 +82,7 @@ export const calculateUpdatedStreak = (
 };
 
 let saveQueue: Promise<unknown> = Promise.resolve();
+let prefSaveQueue: Promise<unknown> = Promise.resolve();
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
   language: 'en',
@@ -297,15 +298,19 @@ export const storageService = {
   },
 
   async savePreferences(preferences: Partial<UserPreferences>): Promise<UserPreferences> {
-    try {
-      const current = await this.getPreferences();
-      const updated = { ...current, ...preferences };
-      await AsyncStorage.setItem(STORAGE_KEYS.PREFERENCES, JSON.stringify(updated));
-      return updated;
-    } catch (e) {
-      console.warn('Failed to save preferences to storage:', e);
-      return { ...DEFAULT_PREFERENCES, ...preferences };
-    }
+    const task = prefSaveQueue.then(async () => {
+      try {
+        const current = await this.getPreferences();
+        const updated = { ...current, ...preferences };
+        await AsyncStorage.setItem(STORAGE_KEYS.PREFERENCES, JSON.stringify(updated));
+        return updated;
+      } catch (e) {
+        console.warn('Failed to save preferences to storage:', e);
+        return { ...DEFAULT_PREFERENCES, ...preferences };
+      }
+    });
+    prefSaveQueue = task.catch(() => {});
+    return task;
   },
 
   async _readProgressSnapshot(): Promise<{ key: string; base: UserProgress; streakChanged: boolean }> {

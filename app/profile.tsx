@@ -37,6 +37,7 @@ export default function ProfileScreen() {
   const { progress, updateProgress, language, ageGroup, currentUser, isAuthenticated, logoutUser, activeProfileId } = useApp();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
+  const isCompactPhone = width < 400;
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [nameInput, setNameInput] = useState(() =>
@@ -113,7 +114,11 @@ export default function ProfileScreen() {
       />
 
       <ScrollView
-        contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
+        contentContainerStyle={[
+          styles.container,
+          isMobile && styles.containerMobile,
+          isCompactPhone && styles.containerCompact,
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* Child Profile Card */}
@@ -194,6 +199,7 @@ export default function ProfileScreen() {
           <View
             style={[
               styles.statBox,
+              isCompactPhone && styles.statBoxCompact,
               webStyle({
                 boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
@@ -211,6 +217,7 @@ export default function ProfileScreen() {
           <View
             style={[
               styles.statBox,
+              isCompactPhone && styles.statBoxCompact,
               webStyle({
                 boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
@@ -228,6 +235,7 @@ export default function ProfileScreen() {
           <View
             style={[
               styles.statBox,
+              isCompactPhone && styles.statBoxCompact,
               webStyle({
                 boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
@@ -245,6 +253,7 @@ export default function ProfileScreen() {
           <View
             style={[
               styles.statBox,
+              isCompactPhone && styles.statBoxCompact,
               webStyle({
                 boxShadow: '0 4px 14px rgba(120, 72, 32, 0.04)',
               }),
@@ -274,7 +283,7 @@ export default function ProfileScreen() {
             <View style={styles.sessionAvatarBox}>
               <Art.StarArt size={36} />
             </View>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                 <Text style={styles.sessionUserNameText}>
                   {isAuthenticated
@@ -553,6 +562,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
   },
+  containerCompact: {
+    paddingHorizontal: 12,
+  },
   profileCard: {
     backgroundColor: '#FFFFFF',
     padding: 22,
@@ -613,6 +625,7 @@ const styles = StyleSheet.create({
   },
   editRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 10,
     width: '100%',
     justifyContent: 'center',
@@ -641,18 +654,23 @@ const styles = StyleSheet.create({
   statsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
-    justifyContent: 'space-between',
+    gap: 10,
     marginBottom: 20,
   },
   statBox: {
-    width: '48%',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '45%',
+    minWidth: 125,
     borderRadius: 20,
     padding: 16,
     alignItems: 'center',
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
+  },
+  statBoxCompact: {
+    padding: 12,
   },
   statEmoji: {
     fontSize: 24,
@@ -663,11 +681,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#1E293B',
     marginBottom: 2,
+    textAlign: 'center',
   },
   statLabel: {
     fontSize: 12,
     fontWeight: '700',
     color: '#64748B',
+    textAlign: 'center',
   },
   parentSessionCard: {
     backgroundColor: '#FFFFFF',
@@ -835,6 +855,7 @@ const styles = StyleSheet.create({
     padding: 16,
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
+    overflow: 'hidden',
   },
   linkEmoji: {
     fontSize: 24,
@@ -842,6 +863,8 @@ const styles = StyleSheet.create({
   },
   linkTextCol: {
     flex: 1,
+    minWidth: 0,
+    paddingRight: 8,
   },
   linkTitle: {
     fontSize: 16,

@@ -78,9 +78,9 @@ class AuthService {
         signal: controller.signal,
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
-      if (res.ok && data.token) {
+      if (res.ok && data?.token) {
         this.token = data.token;
         this.user = data.user;
         await Promise.all([
@@ -96,8 +96,10 @@ class AuthService {
       }
 
       // Format validation errors cleanly
-      let errorMsg = 'Registration failed. Please check your inputs.';
-      if (typeof data === 'object') {
+      let errorMsg = res.status >= 500
+        ? 'Authentication server is temporarily unavailable. Please try again.'
+        : 'Registration failed. Please check your inputs.';
+      if (data && typeof data === 'object') {
         const errorEntries = Object.entries(data);
         if (errorEntries.length > 0) {
           const [field, errors] = errorEntries[0];
@@ -131,9 +133,9 @@ class AuthService {
         signal: controller.signal,
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
-      if (res.ok && data.token) {
+      if (res.ok && data?.token) {
         this.token = data.token;
         this.user = data.user;
         await Promise.all([
@@ -148,12 +150,14 @@ class AuthService {
         };
       }
 
-      let errorMsg = 'Invalid username/email or password.';
+      let errorMsg = res.status >= 500
+        ? 'Authentication server is temporarily unavailable. Please try again.'
+        : 'Invalid username/email or password.';
       if (data?.non_field_errors) {
         errorMsg = Array.isArray(data.non_field_errors)
           ? data.non_field_errors[0]
           : String(data.non_field_errors);
-      } else if (typeof data === 'object') {
+      } else if (data && typeof data === 'object') {
         const errorEntries = Object.entries(data);
         if (errorEntries.length > 0) {
           const [field, errors] = errorEntries[0];

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Animated, Easing } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Animated, Easing, useWindowDimensions } from 'react-native';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
@@ -33,7 +33,7 @@ export type { RhymeItem, RhymeCategoryLang, RhymeLine } from '../src/data/rhymes
 const useNative = Platform.OS !== 'web';
 
 const LANG_TABS: { id: RhymeCategoryLang; emoji: string; label: string; tone: KidTone }[] = [
-  { id: 'en', emoji: '🇬🇧', label: 'English', tone: 'sky' },
+  { id: 'en', emoji: '🌍', label: 'English', tone: 'sky' },
   { id: 'gu', emoji: '🪔', label: 'ગુજરાતી', tone: 'sun' },
   { id: 'hi', emoji: '🌸', label: 'हिंदी', tone: 'coral' },
 ];
@@ -103,16 +103,20 @@ export default function RhymesScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ lang?: string; subjectId?: string }>();
   const { addCoins, speak, language, completeLesson, progress } = useApp();
+  const { width, fontScale } = useWindowDimensions();
+  const isCompactPlayBtn = width < 360 || width / Math.max(1, fontScale) < 320;
+  const isNarrowLangBar = width < 400 || width / Math.max(1, fontScale) < 360;
+  const shouldWrapLangTabs = width < 300 || width / Math.max(1, fontScale) < 280;
   const { dialog, notify, confirm } = useKidDialog();
 
   const appLang = language || 'en';
 
-  // Selected Rhyme Language Category (Defaults to 'en' when coming from English subject or when lang=en)
+  // Selected Rhyme Language Category (Respects explicit route param, otherwise matches current app language)
   const [selectedLang, setSelectedLang] = useState<RhymeCategoryLang>(() => {
     if (params.lang === 'en' || params.lang === 'gu' || params.lang === 'hi') {
       return params.lang as RhymeCategoryLang;
     }
-    return 'en';
+    return appLang === 'gu' || appLang === 'hi' ? appLang : 'en';
   });
 
   const [activeRhymeIndex, setActiveRhymeIndex] = useState(0);
@@ -246,19 +250,17 @@ export default function RhymesScreen() {
     notify({
       emblem: '🎶',
       tone: 'sun',
-      title:
-        appLang === 'gu'
-          ? 'ટૂંક સમયમાં આવી રહ્યું છે!'
-          : appLang === 'hi'
-            ? 'जल्द ही आ रहा है!'
-            : 'Coming Soon!',
-      message:
-        appLang === 'gu'
-          ? 'અસલી સંગીતમય બાળગીતો અને મ્યુઝિક આગામી નવા અપડેટમાં ઉપલબ્ધ થશે. જોડાયેલા રહો! 🎵'
-          : appLang === 'hi'
-            ? 'असली संगीतमय बालगीत और संगीत आगामी नए अपडेट में उपलब्ध होंगे। जुड़े रहें! 🎵'
-            : 'Full studio singing songs with real musical melodies will be released in an upcoming update! Stay tuned. 🎵',
-      okText: appLang === 'gu' ? 'સમજાઈ ગયું 👍' : appLang === 'hi' ? 'समझ गया 👍' : 'Got it 👍',
+      title: tr({
+        gu: 'ટૂંક સમયમાં આવી રહ્યું છે!',
+        hi: 'जल्द ही आ रहा है!',
+        en: 'Coming Soon!',
+      }),
+      message: tr({
+        gu: 'અસલી સંગીતમય બાળગીતો અને મ્યુઝિક આગામી નવા અપડેટમાં ઉપલબ્ધ થશે. જોડાયેલા રહો! 🎵',
+        hi: 'असली संगीतमय बालगीत और संगीत आगामी नए अपडेट में उपलब्ध होंगे। जुड़े रहें! 🎵',
+        en: 'Full studio singing songs with real musical melodies will be released in an upcoming update! Stay tuned. 🎵',
+      }),
+      okText: tr({ gu: 'સમજાઈ ગયું 👍', hi: 'समझ गया 👍', en: 'Got it 👍' }),
     });
   };
 
@@ -387,14 +389,10 @@ export default function RhymesScreen() {
 
   const headerTitle =
     selectedLang === 'en'
-      ? appLang === 'gu'
-        ? 'અંગ્રેજી બાળગીતો'
-        : appLang === 'hi'
-        ? 'अंग्रेजी बालगीत'
-        : 'English Nursery Rhymes'
+      ? 'English Nursery Rhymes'
       : selectedLang === 'gu'
-      ? 'ગુજરાતી બાળગીતો'
-      : 'हिंदी बालगीत';
+        ? 'ગુજરાતી બાળગીતો'
+        : 'हिंदी बालगीत';
 
   // Pop the karaoke line each time it changes.
   const linePop = useRef(new Animated.Value(1)).current;
@@ -409,7 +407,10 @@ export default function RhymesScreen() {
   const currentLine = activeRhyme.lines[currentLineIndex];
   const prevLine = activeRhyme.lines[currentLineIndex - 1];
   const nextLine = activeRhyme.lines[currentLineIndex + 1];
-  const tr = (s: { gu: string; hi: string; en: string }) => (appLang === 'gu' ? s.gu : appLang === 'hi' ? s.hi : s.en);
+  // Screen UI labels follow the selected rhyme language tab so header, banner, counters,
+  // and Play/Pause button always match the active rhyme language (en / gu / hi).
+  const tr = (s: { gu: string; hi: string; en: string }) =>
+    selectedLang === 'gu' ? s.gu : selectedLang === 'hi' ? s.hi : s.en;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -417,9 +418,19 @@ export default function RhymesScreen() {
       {dialog}
       <Header title={headerTitle} showBack={true} onBack={handleBack} />
 
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
+      <ScrollView
+        contentContainerStyle={[styles.container, isNarrowLangBar && styles.containerNarrow]}
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled={true}
+      >
         {/* Language tabs */}
-        <View style={styles.langTabBar}>
+        <View
+          style={[
+            styles.langTabBar,
+            isNarrowLangBar && styles.langTabBarNarrow,
+            shouldWrapLangTabs && styles.langTabBarWrap,
+          ]}
+        >
           {LANG_TABS.map((tab) => {
             const active = tab.id === selectedLang;
             return (
@@ -429,10 +440,21 @@ export default function RhymesScreen() {
                 size="sm"
                 sound={false}
                 onPress={() => handleSelectLangCategory(tab.id)}
-                icon={<Text style={styles.langTabEmoji}>{tab.emoji}</Text>}
+                icon={
+                  <Text
+                    style={[styles.langTabEmoji, isNarrowLangBar && styles.langTabEmojiNarrow]}
+                    maxFontSizeMultiplier={1.2}
+                  >
+                    {tab.emoji}
+                  </Text>
+                }
                 title={tab.label}
-                textStyle={!active ? { color: kidTones[tab.tone].text } : undefined}
-                style={styles.langTabBtn}
+                faceStyle={isNarrowLangBar ? styles.langTabFaceNarrow : undefined}
+                textStyle={[
+                  !active ? { color: kidTones[tab.tone].text } : undefined,
+                  isNarrowLangBar ? styles.langTabTextNarrow : undefined,
+                ]}
+                style={[styles.langTabBtn, shouldWrapLangTabs && styles.langTabBtnWrap]}
               />
             );
           })}
@@ -573,7 +595,7 @@ export default function RhymesScreen() {
             <View style={styles.karaokeTopRow}>
               <RhythmBars playing={isPlaying} color={stageSpec.fill} />
               <Text style={styles.lineCounter}>
-                {formatNumberDigits(currentLineIndex + 1, appLang)} / {formatNumberDigits(activeRhyme.lines.length, appLang)}
+                {formatNumberDigits(currentLineIndex + 1, selectedLang)} / {formatNumberDigits(activeRhyme.lines.length, selectedLang)}
               </Text>
             </View>
 
@@ -614,39 +636,57 @@ export default function RhymesScreen() {
             </View>
 
             {/* Chunky arcade controls */}
-            <View style={styles.controlsRow}>
-              {currentLineIndex > 0 ? (
-                <ClayButton tone="white" size="lg" sound={false} onPress={handlePreviousLine} accessibilityLabel="Previous line" style={styles.sideCtrl}>
-                  <Glyph name="back" size={24} color={kidPalette.ink} strokeWidth={3.4} />
-                </ClayButton>
-              ) : (
-                <View style={styles.sideCtrl} />
-              )}
-              <ClayButton
-                tone={isPlaying ? 'coral' : 'mint'}
-                size="lg"
-                sound={false}
-                onPress={handleTogglePlaySong}
-                style={styles.playCtrl}
-                icon={<Glyph name={isPlaying ? 'pause' : 'play'} size={22} color={kidTones[isPlaying ? 'coral' : 'mint'].onFill} strokeWidth={3.2} />}
-                title={
-                  isPlaying
-                    ? appLang === 'gu'
-                      ? 'રોકો'
-                      : appLang === 'hi'
-                        ? 'रोकें'
-                        : 'Pause'
-                    : appLang === 'gu'
-                      ? 'ગીત વગાડો'
-                      : appLang === 'hi'
-                        ? 'गीत बजाएं'
-                        : 'Play Song'
-                }
-              />
-              <ClayButton tone="white" size="lg" sound={false} onPress={handleNextLine} accessibilityLabel="Next line" style={styles.sideCtrl}>
-                <Glyph name="next" size={24} color={kidPalette.ink} strokeWidth={3.4} />
-              </ClayButton>
-            </View>
+            {(() => {
+              const playPauseLabel = isPlaying
+                ? tr({ gu: 'રોકો', hi: 'रोकें', en: 'Pause' })
+                : tr({ gu: 'ગીત વગાડો', hi: 'गीत बजाएं', en: 'Play Song' });
+              const sideCtrlCompactStyle = isCompactPlayBtn ? { width: 52, minWidth: 52 } : null;
+              return (
+                <View style={styles.controlsRow}>
+                  {currentLineIndex > 0 ? (
+                    <ClayButton
+                      tone="white"
+                      size="lg"
+                      sound={false}
+                      onPress={handlePreviousLine}
+                      accessibilityLabel="Previous line"
+                      style={[styles.sideCtrl, sideCtrlCompactStyle]}
+                    >
+                      <Glyph name="back" size={24} color={kidPalette.ink} strokeWidth={3.4} />
+                    </ClayButton>
+                  ) : (
+                    <View style={[styles.sideCtrl, sideCtrlCompactStyle]} />
+                  )}
+                  <ClayButton
+                    tone={isPlaying ? 'coral' : 'mint'}
+                    size="lg"
+                    sound={false}
+                    onPress={handleTogglePlaySong}
+                    accessibilityLabel={playPauseLabel}
+                    style={[styles.playCtrl, isCompactPlayBtn && styles.playCtrlCompact]}
+                    icon={
+                      <Glyph
+                        name={isPlaying ? 'pause' : 'play'}
+                        size={isCompactPlayBtn ? 24 : 22}
+                        color={kidTones[isPlaying ? 'coral' : 'mint'].onFill}
+                        strokeWidth={3.2}
+                      />
+                    }
+                    title={isCompactPlayBtn ? undefined : playPauseLabel}
+                  />
+                  <ClayButton
+                    tone="white"
+                    size="lg"
+                    sound={false}
+                    onPress={handleNextLine}
+                    accessibilityLabel="Next line"
+                    style={[styles.sideCtrl, sideCtrlCompactStyle]}
+                  >
+                    <Glyph name="next" size={24} color={kidPalette.ink} strokeWidth={3.4} />
+                  </ClayButton>
+                </View>
+              );
+            })()}
           </View>
         </View>
 
@@ -672,7 +712,7 @@ export default function RhymesScreen() {
               >
                 <View style={[styles.lineNum, { backgroundColor: isCurrent ? stageSpec.fill : '#F1F5F9' }]}>
                   <Text style={[styles.lineNumText, { color: isCurrent ? stageSpec.onFill : kidPalette.inkMuted }]}>
-                    {formatNumberDigits(idx + 1, appLang)}
+                    {formatNumberDigits(idx + 1, selectedLang)}
                   </Text>
                 </View>
                 <View style={styles.lineContent}>
@@ -718,6 +758,9 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: 16,
   },
+  containerNarrow: {
+    paddingHorizontal: 12,
+  },
   comingSoonBanner: {
     backgroundColor: '#FEF3C7',
     borderRadius: kidRadii.card,
@@ -761,11 +804,34 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
   },
+  langTabBarNarrow: {
+    gap: 6,
+  },
+  langTabBarWrap: {
+    flexWrap: 'wrap',
+  },
   langTabBtn: {
     flex: 1,
+    minWidth: 0,
+  },
+  langTabBtnWrap: {
+    flexGrow: 1,
+    flexBasis: '31%',
+    minWidth: 96,
+  },
+  langTabFaceNarrow: {
+    paddingHorizontal: 4,
+  },
+  langTabTextNarrow: {
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0,
   },
   langTabEmoji: {
     fontSize: 18,
+  },
+  langTabEmojiNarrow: {
+    fontSize: 14,
   },
   songsRow: {
     gap: 12,
@@ -928,6 +994,7 @@ const styles = StyleSheet.create({
   controlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 12,
     marginTop: 6,
   },
@@ -938,6 +1005,11 @@ const styles = StyleSheet.create({
   playCtrl: {
     flex: 1,
     minWidth: 0,
+  },
+  playCtrlCompact: {
+    flex: 0,
+    width: 72,
+    minWidth: 72,
   },
   lyricsCard: {
     backgroundColor: kidPalette.surface,

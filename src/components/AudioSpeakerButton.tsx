@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { TouchableOpacity, Text, StyleSheet, View, ActivityIndicator } from 'react-native';
 import { colors } from '../theme/colors';
 import { radii, shadows, spacing } from '../theme/spacing';
@@ -21,16 +21,27 @@ export const AudioSpeakerButton: React.FC<AudioSpeakerButtonProps> = ({
 }) => {
   const [isPressing, setIsPressing] = useState(false);
   const [isAudioLoading, setIsAudioLoading] = useState(false);
+  const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const unsub = audioService.addSpeechLoadingListener(setIsAudioLoading);
-    return unsub;
+    return () => {
+      unsub();
+      if (pressTimerRef.current) {
+        clearTimeout(pressTimerRef.current);
+        pressTimerRef.current = null;
+      }
+    };
   }, []);
 
   const handlePress = () => {
     setIsPressing(true);
     onPress();
-    setTimeout(() => setIsPressing(false), 500);
+    if (pressTimerRef.current) clearTimeout(pressTimerRef.current);
+    pressTimerRef.current = setTimeout(() => {
+      pressTimerRef.current = null;
+      setIsPressing(false);
+    }, 500);
   };
 
   return (

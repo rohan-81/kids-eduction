@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Platform,
   ScrollView,
@@ -6,7 +6,9 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { webStyle } from '../../utils/webStyle';
+import { webDomProps, webStyle } from '../../utils/webStyle';
+
+const HIDE_SCROLLBAR_STYLE_ID = 'kidszone-hide-horizontal-scrollbar';
 
 export interface HorizontalScrollRowProps {
   children: React.ReactNode;
@@ -34,15 +36,36 @@ export const HorizontalScrollRow: React.FC<HorizontalScrollRowProps> = ({
   showsHorizontalScrollIndicator = false,
   scrollEventThrottle,
 }) => {
+  useEffect(() => {
+    if (Platform.OS === 'web' && !showsHorizontalScrollIndicator && typeof document !== 'undefined') {
+      if (!document.getElementById(HIDE_SCROLLBAR_STYLE_ID)) {
+        const el = document.createElement('style');
+        el.id = HIDE_SCROLLBAR_STYLE_ID;
+        el.textContent = '[data-hide-scrollbar="true"]::-webkit-scrollbar { display: none; width: 0; height: 0; }';
+        document.head.appendChild(el);
+      }
+    }
+  }, [showsHorizontalScrollIndicator]);
+
   if (Platform.OS === 'web') {
+    const hideBarProps = !showsHorizontalScrollIndicator
+      ? webDomProps({ 'data-hide-scrollbar': 'true' })
+      : {};
     return (
       <View
+        {...hideBarProps}
         style={[
           // A horizontal ScrollView lays its children out in a row; the web fallback must too.
           { flexDirection: 'row', flexWrap: 'nowrap', width: '100%', alignItems: 'flex-start' },
           style,
           contentContainerStyle,
-          webStyle({ overflowX: 'auto', overflowY: 'hidden' }),
+          webStyle({
+            overflowX: 'auto',
+            overflowY: 'hidden',
+            ...(showsHorizontalScrollIndicator
+              ? {}
+              : { scrollbarWidth: 'none', msOverflowStyle: 'none' }),
+          }),
         ]}
       >
         {children}

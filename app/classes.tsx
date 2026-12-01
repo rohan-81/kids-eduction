@@ -168,19 +168,13 @@ export default function ChooseClassScreen() {
 
     const selectedOption = CLASS_OPTIONS.find((c) => c.id === selectedClassId) || CLASS_OPTIONS[0];
 
-    // Save preferences with selectedClass and mapped ageGroup
+    // Save preferences with selectedClass and persist ageGroup cleanly (finishOnboarding handles profile sync once)
     await storageService.savePreferences({
       selectedClass: selectedOption.id,
       ageGroup: selectedOption.ageGroup,
       hasCompletedOnboarding: true,
     });
-    await setAgeGroup(selectedOption.ageGroup);
     await finishOnboarding(language, selectedOption.ageGroup);
-
-    try {
-      const activeId = activeProfileId || (await backendService.getActiveProfileId()) || 1;
-      await backendService.updateProfileAgeGroup(activeId, selectedOption.ageGroup);
-    } catch {}
 
     // Speak confirmation
     const title =

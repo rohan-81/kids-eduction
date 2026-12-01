@@ -98,7 +98,7 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
       style={[
         styles.button,
         { height: height + CLAY_DEPTH, minWidth: height },
-        webStyle({ cursor: disabled ? 'default' : 'pointer', userSelect: 'none' }),
+        webStyle({ cursor: disabled ? 'default' : 'pointer', userSelect: 'none', outlineStyle: 'none' }),
         style,
       ]}
     >
@@ -119,20 +119,21 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
           faceStyle,
         ]}
       >
-        <View style={styles.contentRow} pointerEvents="none">
+        <View style={[styles.contentRow, size === 'sm' && styles.contentRowSm]} pointerEvents="none">
           {loading ? (
             <ActivityIndicator color={spec.onFill} />
           ) : children ? (
             children
           ) : (
             <View style={styles.centerRow}>
-              {icon ? <View style={title ? styles.iconWithText : undefined}>{icon}</View> : null}
+              {icon ? <View style={title ? [styles.iconWithText, size === 'sm' && styles.iconWithTextSm] : undefined}>{icon}</View> : null}
               {title ? (
                 <Text
                   style={[styles.text, { color: spec.onFill, fontSize: FONT[size], lineHeight: Math.round(FONT[size] * 1.45) }, textStyle]}
                   numberOfLines={1}
                   adjustsFontSizeToFit={true}
                   minimumFontScale={0.78}
+                  maxFontSizeMultiplier={1.35}
                 >
                   {title}
                 </Text>
@@ -174,11 +175,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 12,
   },
+  contentRowSm: {
+    paddingHorizontal: 6,
+  },
   centerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     maxWidth: '100%',
+    minWidth: 0,
   },
   gloss: {
     position: 'absolute',
@@ -191,8 +196,11 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   iconWithText: {
-    marginRight: 8,
+    marginRight: 6,
     flexShrink: 0,
+  },
+  iconWithTextSm: {
+    marginRight: 4,
   },
   text: {
     fontWeight: '500',
@@ -200,5 +208,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.2,
     // Lets a long Gujarati / Hindi label shrink inside the row instead of pushing past the pill.
     flexShrink: 1,
+    minWidth: 0,
   },
 });
