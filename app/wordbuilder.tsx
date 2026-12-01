@@ -98,6 +98,21 @@ const PUZZLES_BY_LANG: Record<string, WordPuzzle[]> = {
   hi: PUZZLES_HI,
 };
 
+function scrambleLetters(letters: string[]): string[] {
+  const arr = [...letters];
+  if (arr.length <= 1) return arr;
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  const hasDistinctLetters = new Set(arr).size > 1;
+  if (hasDistinctLetters && arr.every((ch, idx) => ch === letters[idx])) {
+    // Rotate by 1 so short 2-letter words (e.g. ઘર, नल) never start already solved.
+    arr.push(arr.shift() as string);
+  }
+  return arr;
+}
+
 const UI_TEXT = {
   en: {
     headerTitle: 'Word Builder',
@@ -140,7 +155,7 @@ export default function WordBuilderScreen() {
 
   // Scramble letters
   const [availableLetters, setAvailableLetters] = useState<string[]>(() =>
-    [...(currentPuzzle?.letters || [])].sort(() => Math.random() - 0.5)
+    scrambleLetters(currentPuzzle?.letters || [])
   );
   const [selectedLetters, setSelectedLetters] = useState<string[]>([]);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -185,7 +200,7 @@ export default function WordBuilderScreen() {
     setCurrentIndex(0);
     const p = puzzles[0];
     if (p) {
-      setAvailableLetters([...p.letters].sort(() => Math.random() - 0.5));
+      setAvailableLetters(scrambleLetters(p.letters));
       setSelectedLetters([]);
       setIsSuccess(false);
       setIsWrong(false);
@@ -199,7 +214,7 @@ export default function WordBuilderScreen() {
     const p = puzzles[index];
     if (!p) return;
     setCurrentIndex(index);
-    setAvailableLetters([...p.letters].sort(() => Math.random() - 0.5));
+    setAvailableLetters(scrambleLetters(p.letters));
     setSelectedLetters([]);
     setIsSuccess(false);
     setIsWrong(false);
@@ -241,7 +256,7 @@ export default function WordBuilderScreen() {
           retryTimerRef.current = setTimeout(() => {
             setIsWrong(false);
             setSelectedLetters([]);
-            setAvailableLetters([...currentPuzzle.letters].sort(() => Math.random() - 0.5));
+            setAvailableLetters(scrambleLetters(currentPuzzle.letters));
           }, 1100);
         }
       }, 750);

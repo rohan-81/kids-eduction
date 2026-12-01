@@ -563,8 +563,10 @@ const styles = StyleSheet.create({
     marginBottom: 22,
   },
   statCard: {
-    flex: 1,
-    minWidth: '47%',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '45%',
+    minWidth: 125,
     borderRadius: 20,
     borderWidth: 1.5,
     padding: 14,
@@ -648,6 +650,7 @@ const styles = StyleSheet.create({
     width: 54,
     height: 54,
     borderRadius: 18,
+    flexShrink: 0,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -658,6 +661,8 @@ const styles = StyleSheet.create({
   },
   badgeContentCol: {
     flex: 1,
+    minWidth: 0,
+    overflow: 'hidden',
   },
   badgeTitleRow: {
     flexDirection: 'row',
@@ -710,6 +715,7 @@ const styles = StyleSheet.create({
   // STATUS COLUMN
   statusCol: {
     alignItems: 'flex-end',
+    flexShrink: 0,
     marginLeft: 10,
   },
   unlockedMedalWrap: {
@@ -886,6 +892,7 @@ const styles = StyleSheet.create({
   },
   footerText: {
     flex: 1,
+    minWidth: 0,
     fontSize: 13,
     color: '#475569',
     fontWeight: '700',

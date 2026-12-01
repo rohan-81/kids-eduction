@@ -665,12 +665,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         completedLessons: guestLessons,
         stars: guestStars,
         coins: guestCoins,
-        seeds: 5,
-        water: 10,
+        coinsSpentTotal: isGuest && progress?.coinsSpentTotal ? progress.coinsSpentTotal : 0,
+        seeds: isGuest && typeof progress?.seeds === 'number' ? progress.seeds : 5,
+        water: isGuest && typeof progress?.water === 'number' ? progress.water : 10,
         adventureLevel: guestAdventure,
         earnedBadges: guestBadges,
         currentAvatar: guestAvatar,
         unlockedAvatarItems: guestUnlockedAvatar,
+        unlockedStickers:
+          isGuest && progress?.unlockedStickers?.length
+            ? progress.unlockedStickers
+            : DEFAULT_PROGRESS.unlockedStickers,
+        placedStickers:
+          isGuest && progress?.placedStickers?.length
+            ? progress.placedStickers
+            : DEFAULT_PROGRESS.placedStickers,
+        gardenPlants:
+          isGuest && progress?.gardenPlants?.length
+            ? progress.gardenPlants
+            : DEFAULT_PROGRESS.gardenPlants,
+        lastMysteryClaimDate: isGuest ? progress?.lastMysteryClaimDate : undefined,
+        mysteryRewardsClaimedCount: isGuest ? progress?.mysteryRewardsClaimedCount : 0,
+        lastMissionChestDate: isGuest ? progress?.lastMissionChestDate : undefined,
+        lastSpinDate: isGuest ? progress?.lastSpinDate : '',
         gameStats: isGuest && progress?.gameStats ? progress.gameStats : {},
         wrongAnswers: [],
         lastActive: new Date().toISOString(),
@@ -732,15 +749,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     setProgress(profProgress);
     const expectedProfileId = Number(profileId);
-    const hasPendingAvatar = await backendService.hasPendingAvatarSync(expectedProfileId);
-    backendService
-      .syncAllProgressWithCloud(profProgress, false, expectedProfileId, { includeAvatar: hasPendingAvatar })
-      .then((serverState) =>
-        reconcileServerSync(syncEpoch, expectedProfileId, serverState, {
-          pullAvatar: !hasPendingAvatar,
-        })
-      )
-      .catch(() => {});
+    if (authToken && !isGuest && Number.isFinite(expectedProfileId) && expectedProfileId > 0) {
+      const hasPendingAvatar = await backendService.hasPendingAvatarSync(expectedProfileId);
+      backendService
+        .syncAllProgressWithCloud(profProgress, false, expectedProfileId, { includeAvatar: hasPendingAvatar })
+        .then((serverState) =>
+          reconcileServerSync(syncEpoch, expectedProfileId, serverState, {
+            pullAvatar: !hasPendingAvatar,
+          })
+        )
+        .catch(() => {});
+    }
     return profProgress;
   };
 

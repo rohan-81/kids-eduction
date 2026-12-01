@@ -127,7 +127,7 @@ export default function MissionsScreen() {
 
     chestBusyRef.current = true;
     try {
-      const granted = await storageService.mutateProgress<boolean>((p) => {
+      const { result: granted, progress: latest } = await storageService.mutateProgress<boolean>((p) => {
         if (p.lastMissionChestDate === today) {
           return { patch: null, result: false };
         }
@@ -145,8 +145,6 @@ export default function MissionsScreen() {
 
       soundEffects.playTadaaa();
       setChestModal(true);
-      // Re-sync context progress from updated storage snapshot.
-      const latest = await storageService.getProgress();
       await updateProgress({
         coins: latest.coins,
         water: latest.water,
@@ -173,8 +171,8 @@ export default function MissionsScreen() {
   };
 
   const getMissionSubtitle = (m: MissionItem) => {
-    if (activeLang === 'gu') return m.titleEn;
-    return m.titleGu;
+    if (activeLang === 'en') return '';
+    return m.titleEn;
   };
 
   return (
@@ -260,8 +258,8 @@ export default function MissionsScreen() {
             {activeLang === 'en'
               ? `${completedCount}/${missions.length} Done`
               : activeLang === 'hi'
-              ? `${completedCount}/${missions.length} पूर्ण`
-              : `${completedCount}/${missions.length} પૂર્ણ`}
+              ? `${formatNumberDigits(completedCount, 'hi')}/${formatNumberDigits(missions.length, 'hi')} पूर्ण`
+              : `${formatNumberDigits(completedCount, 'gu')}/${formatNumberDigits(missions.length, 'gu')} પૂર્ણ`}
           </Text>
         </View>
 
@@ -269,6 +267,7 @@ export default function MissionsScreen() {
         <View style={styles.missionsList}>
           {missions.map((m) => {
             const isDone = m.current >= m.target;
+            const missionSub = getMissionSubtitle(m);
 
             return (
               <View key={m.id} style={[styles.missionCard, isDone && styles.missionCardDone, shadows.soft]}>
@@ -278,15 +277,17 @@ export default function MissionsScreen() {
                     <Text style={styles.missionCardTitle}>
                       {getMissionTitle(m)}
                     </Text>
-                    <Text style={styles.missionCardSubtitle}>
-                      {getMissionSubtitle(m)}
-                    </Text>
+                    {!!missionSub && (
+                      <Text style={styles.missionCardSubtitle}>
+                        {missionSub}
+                      </Text>
+                    )}
                     <CoinLabel size={16} iconAfter textStyle={styles.missionRewardText}>
                       {activeLang === 'en'
                         ? `Reward: +${m.rewardCoins}`
                         : activeLang === 'hi'
-                        ? `इनाम: +${m.rewardCoins}`
-                        : `ઇનામ: +${m.rewardCoins}`}
+                        ? `इनाम: +${formatNumberDigits(m.rewardCoins, 'hi')}`
+                        : `ઇનામ: +${formatNumberDigits(m.rewardCoins, 'gu')}`}
                     </CoinLabel>
                   </View>
                 </View>
@@ -294,7 +295,7 @@ export default function MissionsScreen() {
                 {isDone ? (
                   <View style={styles.doneBadge}>
                     <Text style={styles.doneText}>
-                      {activeLang === 'en' ? 'Done' : 'पूर्ण'}
+                      {activeLang === 'en' ? 'Done' : activeLang === 'gu' ? 'પૂર્ણ' : 'पूर्ण'}
                     </Text>
                   </View>
                 ) : (
@@ -466,13 +467,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     flex: 1,
+    minWidth: 0,
+    marginRight: 8,
   },
   missionIcon: {
     width: 38,
     height: 38,
+    flexShrink: 0,
   },
   missionTexts: {
     flex: 1,
+    minWidth: 0,
   },
   missionCardTitle: {
     fontSize: 16,
@@ -495,6 +500,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2,
     borderRadius: radii.full,
+    flexShrink: 0,
   },
   doneText: {
     color: '#FFFFFF',
@@ -506,6 +512,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2,
     borderRadius: radii.full,
+    flexShrink: 0,
   },
   goBtnText: {
     color: '#FFFFFF',

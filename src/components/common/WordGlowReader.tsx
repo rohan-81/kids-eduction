@@ -76,8 +76,20 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
   const activeIdxRef = useRef<number>(-1);
   const isNarratingRef = useRef<boolean>(isNarrating);
   const activeSessionIdRef = useRef<number | null>(null);
+  const onNarrationEndRef = useRef(onNarrationEnd);
+  const tappedWordTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   isNarratingRef.current = isNarrating;
+  onNarrationEndRef.current = onNarrationEnd;
+
+  useEffect(() => {
+    return () => {
+      if (tappedWordTimerRef.current) {
+        clearTimeout(tappedWordTimerRef.current);
+        tappedWordTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!isNarrating || wordSpans.length === 0) {
@@ -146,7 +158,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
       setActiveWordIdx(-1);
       setSpokenThroughIdx(wordSpans.length - 1);
       activeSessionIdRef.current = null;
-      onNarrationEnd?.();
+      onNarrationEndRef.current?.();
     };
 
     const unsubStart = audioService.addSpeechStartListener(handleSpeechStart);
@@ -158,7 +170,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
       unsubBoundary();
       unsubEnd();
     };
-  }, [isNarrating, text, wordSpans, charToWordIndex, onNarrationEnd]);
+  }, [isNarrating, text, wordSpans, charToWordIndex]);
 
   const handleWordTap = (word: string, index: number) => {
     soundEffects.playBubblePop();
@@ -170,7 +182,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
       activeIdxRef.current = -1;
       setActiveWordIdx(-1);
       activeSessionIdRef.current = null;
-      onNarrationEnd?.();
+      onNarrationEndRef.current?.();
     }
 
     // Strip trailing punctuation and quotes for clean TTS pronunciation
@@ -179,7 +191,9 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
       audioService.speak(cleanWord, language);
     }
 
-    setTimeout(() => {
+    if (tappedWordTimerRef.current) clearTimeout(tappedWordTimerRef.current);
+    tappedWordTimerRef.current = setTimeout(() => {
+      tappedWordTimerRef.current = null;
       setTappedWordIdx(-1);
     }, 1200);
   };

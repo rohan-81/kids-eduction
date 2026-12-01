@@ -55,17 +55,34 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
     setPersistentClaimedDate(today);
     await AsyncStorage.setItem(mysteryStorageKey, today).catch(() => {});
 
-    const currentUnlocked = progress.unlockedStickers || [];
-    const updatedUnlocked = stickerId && !currentUnlocked.includes(stickerId)
-      ? [...currentUnlocked, stickerId]
-      : currentUnlocked;
+    const { result: claimed, progress: latestProg } = await storageService.mutateProgress<boolean>((cur) => {
+      if (cur.lastMysteryClaimDate === today) {
+        return { patch: null, result: false };
+      }
+      const currentUnlocked = cur.unlockedStickers || [];
+      const updatedUnlocked =
+        stickerId && !currentUnlocked.includes(stickerId)
+          ? [...currentUnlocked, stickerId]
+          : currentUnlocked;
+      return {
+        patch: {
+          stars: (cur.stars || 0) + stars,
+          coins: (cur.coins || 0) + coins,
+          unlockedStickers: updatedUnlocked,
+          lastMysteryClaimDate: today,
+          mysteryRewardsClaimedCount: (cur.mysteryRewardsClaimedCount || 0) + 1,
+        },
+        result: true,
+      };
+    });
+    if (!claimed) return;
 
     await updateProgress({
-      stars: (progress.stars || 0) + stars,
-      coins: (progress.coins || 0) + coins,
-      unlockedStickers: updatedUnlocked,
+      stars: latestProg.stars,
+      coins: latestProg.coins,
+      unlockedStickers: latestProg.unlockedStickers,
       lastMysteryClaimDate: today,
-      mysteryRewardsClaimedCount: (progress.mysteryRewardsClaimedCount || 0) + 1,
+      mysteryRewardsClaimedCount: latestProg.mysteryRewardsClaimedCount,
     });
   };
 

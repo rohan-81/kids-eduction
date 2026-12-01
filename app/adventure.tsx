@@ -18,18 +18,20 @@ import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
+import { storageService } from '../src/services/storageService';
 import { formatNumberDigits } from '../src/utils/languageData';
 import { BottomNav } from '../src/components/BottomNav';
 import { FANTASY_ADVENTURE_HEADER } from '../src/utils/imageHelper';
 import { ADVENTURE_LEVELS, AdventureLevel } from '../src/data/adventureLevels';
 import { apiService } from '../src/services/apiService';
 import { AgeGroup, AppLanguage, type UserProgress } from '../src/types';
-import { is3DAvatar, normalizeAvatarEmoji, AVATAR_3D_BOY } from '../src/utils/avatarHelper';
+import { is3DAvatar, normalizeAvatarEmoji, getAvatarImageSource, get3DAvatarSource, getAvatarAccessory3DSource, AVATAR_3D_BOY } from '../src/utils/avatarHelper';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { GoldCoinIcon, CoinLabel } from '../src/components/common/GoldCoinIcon';
 import { AdventureMapSkeleton } from '../src/components/common/SkeletonCard';
 import * as Art from '../src/components/art3d/Art3D';
+import { EmojiArt } from '../src/components/art3d/ContentArt';
 import { Glyph } from '../src/components/fun/KidIcons';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset, resolveOfflineMediaSource } from '../src/utils/remoteAssets';
@@ -317,7 +319,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                 },
               ]}
             >
-              <Text style={styles.worldGateEmojiLarge}>{gateConfig.emoji}</Text>
+              <EmojiArt emoji={gateConfig.emoji} size={38} />
             </View>
 
             <View style={styles.worldGateTextCol}>
@@ -388,8 +390,12 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
           pointerEvents="none"
         >
           <View style={[styles.sceneryShadowPatch, { backgroundColor: scenery.bg }]} />
-          <Text style={styles.sceneryEmojiPrimary}>{scenery.emoji1}</Text>
-          <Text style={styles.sceneryEmojiSecondary}>{scenery.emoji2}</Text>
+          <View style={styles.sceneryEmojiPrimary}>
+            <EmojiArt emoji={scenery.emoji1} size={30} />
+          </View>
+          <View style={styles.sceneryEmojiSecondary}>
+            <EmojiArt emoji={scenery.emoji2} size={22} />
+          </View>
         </View>
       )}
 
@@ -432,20 +438,43 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
               <View style={styles.playerSpeechTail} />
             </View>
             <View style={[styles.playerAvatarPill, shadows.card]}>
-              {is3DAvatar(progress.currentAvatar?.character) ? (
-                <Image
-                  source={AVATAR_3D_BOY}
-                  style={styles.playerAvatar3DImage}
-                  resizeMode="cover"
-                />
-              ) : (
-                <Text style={styles.playerAvatarEmoji}>
-                  {normalizeAvatarEmoji(progress.currentAvatar?.character)}
-                </Text>
-              )}
-              {progress.currentAvatar?.hat && progress.currentAvatar.hat !== '❌' ? (
-                <Text style={styles.playerAvatarHat}>{progress.currentAvatar.hat}</Text>
-              ) : null}
+              {(() => {
+                const charId = progress.currentAvatar?.character;
+                const playerSrc = is3DAvatar(progress.currentAvatar?.character)
+                  ? getAvatarImageSource(charId) || AVATAR_3D_BOY
+                  : get3DAvatarSource(charId);
+                return playerSrc ? (
+                  <Remote3DImage
+                    source={playerSrc}
+                    style={styles.playerAvatar3DImage}
+                    contentFit="cover"
+                    fallback={
+                      <Text style={styles.playerAvatarEmoji}>
+                        {normalizeAvatarEmoji(charId)}
+                      </Text>
+                    }
+                  />
+                ) : (
+                  <Text style={styles.playerAvatarEmoji}>
+                    {normalizeAvatarEmoji(charId)}
+                  </Text>
+                );
+              })()}
+              {progress.currentAvatar?.hat && progress.currentAvatar.hat !== '❌' ? (() => {
+                const hatSrc = getAvatarAccessory3DSource(progress.currentAvatar.hat);
+                return hatSrc ? (
+                  <View style={styles.playerAvatarHatWrap} pointerEvents="none">
+                    <Remote3DImage
+                      source={hatSrc}
+                      style={{ width: 22, height: 18 }}
+                      contentFit="contain"
+                      fallback={<Text style={{ fontSize: 15 }}>{progress.currentAvatar.hat}</Text>}
+                    />
+                  </View>
+                ) : (
+                  <Text style={styles.playerAvatarHat}>{progress.currentAvatar.hat}</Text>
+                );
+              })() : null}
             </View>
             {progress.childName ? (
               <View style={styles.playerNamePill}>
@@ -503,7 +532,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
             ) : isCompleted ? (
               <Glyph name="check" size={22} color="#10B981" strokeWidth={3.8} />
             ) : (
-              <Text style={styles.nodeIconText}>{lvl.icon}</Text>
+              <EmojiArt emoji={lvl.icon} size={30} />
             )}
           </View>
 
@@ -544,6 +573,8 @@ export default function AdventureMapScreen() {
     completedLevel: number;
   } | null>(null);
   const nextTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const isMountedRef = useRef(true);
+  const quizSessionGenRef = useRef(0);
   // Progressive level rendering: show lightweight skeleton during navigation transition,
   // then render initial batch and expand remaining levels smoothly.
   const [isMapReady, setIsMapReady] = useState(false);
@@ -609,7 +640,10 @@ export default function AdventureMapScreen() {
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
+      quizSessionGenRef.current += 1;
       if (nextTimeoutRef.current) {
         clearTimeout(nextTimeoutRef.current);
         nextTimeoutRef.current = null;
@@ -628,6 +662,7 @@ export default function AdventureMapScreen() {
   useFocusEffect(
     useCallback(() => {
       return () => {
+        quizSessionGenRef.current += 1;
         if (nextTimeoutRef.current) {
           clearTimeout(nextTimeoutRef.current);
           nextTimeoutRef.current = null;
@@ -673,9 +708,14 @@ export default function AdventureMapScreen() {
   );
 
   const handleCloseQuizModal = () => {
+    quizSessionGenRef.current += 1;
     if (nextTimeoutRef.current) {
       clearTimeout(nextTimeoutRef.current);
       nextTimeoutRef.current = null;
+    }
+    if (feedbackTimerRef.current) {
+      clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
     }
     stopSpeaking();
     soundEffects.stopAll();
@@ -803,12 +843,15 @@ export default function AdventureMapScreen() {
     // 3. Automatically advance to the next level
     const nextLvl = adventureLevels.find((l) => l.level === finishedLevel + 1);
     if (nextLvl) {
+      quizSessionGenRef.current += 1;
+      const gen = quizSessionGenRef.current;
       setSelectedLevel(nextLvl);
       setShuffledOptions(randomizeOptions(nextLvl.question.options));
       setQuizSuccess(null);
       const prompt = getPromptText(nextLvl);
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
       feedbackTimerRef.current = setTimeout(() => {
+        if (!isMountedRef.current || gen !== quizSessionGenRef.current) return;
         speak(prompt, language);
       }, 250);
     } else {
@@ -872,15 +915,13 @@ export default function AdventureMapScreen() {
 
   const handleAnswer = async (isCorrect: boolean) => {
     if (quizSuccess !== null) return;
+    const gen = quizSessionGenRef.current;
 
     if (isCorrect) {
       soundEffects.playTadaaa();
       setQuizSuccess(true);
 
       const finishedLevel = selectedLevel?.level || 0;
-      const nextLevel = Math.max(currentLevelUnlocked, finishedLevel + 1);
-      // Completed levels stay replayable for practice, but only the first clear pays the level
-      // reward; replaying level 50 used to pay 500 coins every time.
       const isFirstClear = finishedLevel >= currentLevelUnlocked;
       const bonusCoins = !isFirstClear
         ? REPLAY_REWARD.coins
@@ -893,6 +934,7 @@ export default function AdventureMapScreen() {
       // Gentle 180ms delay allows the sparkling chime to start cleanly without drowning out speech
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
       feedbackTimerRef.current = setTimeout(() => {
+        if (!isMountedRef.current || gen !== quizSessionGenRef.current) return;
         if (language === 'gu') {
           speak('શાબાશ! સાચો જવાબ!', 'gu');
         } else if (language === 'hi') {
@@ -902,15 +944,24 @@ export default function AdventureMapScreen() {
         }
       }, 180);
 
+      const { progress: latestProg } = await storageService.mutateProgress((cur) => ({
+        patch: {
+          adventureLevel: Math.max(cur.adventureLevel || 1, finishedLevel + 1),
+          stars: (cur.stars || 0) + bonusStars,
+          coins: (cur.coins || 0) + bonusCoins,
+        },
+        result: null,
+      }));
       await updateProgress({
-        adventureLevel: nextLevel,
-        stars: (progress.stars || 0) + bonusStars,
-        coins: (progress.coins || 0) + bonusCoins,
+        adventureLevel: latestProg.adventureLevel,
+        stars: latestProg.stars,
+        coins: latestProg.coins,
       });
 
       // Automatically advance to the next level after 3.5 seconds so speech is never cut off!
       if (nextTimeoutRef.current) clearTimeout(nextTimeoutRef.current);
       nextTimeoutRef.current = setTimeout(() => {
+        if (!isMountedRef.current || gen !== quizSessionGenRef.current) return;
         goToNextLevel(finishedLevel);
       }, 3500);
     } else {
@@ -928,6 +979,7 @@ export default function AdventureMapScreen() {
       // Re-enable options after full speech completes (3.2 seconds) so voice is never cut off
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
       feedbackTimerRef.current = setTimeout(() => {
+        if (!isMountedRef.current || gen !== quizSessionGenRef.current) return;
         setQuizSuccess(null);
       }, 3200);
     }
@@ -961,65 +1013,6 @@ export default function AdventureMapScreen() {
       );
     }
   };
-
-  if (!isAuthenticated && !isGuest) {
-    return (
-      <SafeAreaView style={styles.safeArea}>
-        <AppGlobalBackground id="adventureLockBgGrad" />
-        <Header
-          title={language === 'gu' ? 'સાહસિક નકશો' : language === 'hi' ? 'સાહસિક માનચિત્ર' : 'Adventure Map'}
-          showBack={true}
-          backHref="/home"
-        />
-        <View style={styles.authLockContainer}>
-          <View style={[styles.authLockCard, shadows.card]}>
-            <View style={styles.authLockIconWrap}>
-              <Text style={{ fontSize: 48 }}>🏰</Text>
-            </View>
-            <Text style={styles.authLockTitle}>
-              {language === 'gu'
-                ? 'સાહસિક ગેમ માટે લૉગ ઇન જરૂરી છે'
-                : language === 'hi'
-                  ? 'साहसिक खेल के लिए लॉगिन आवश्यक है'
-                  : 'Login Required for Adventure'}
-            </Text>
-            <Text style={styles.authLockDesc}>
-              {language === 'gu'
-                ? '૫૦ રોમાંચક લેવલ્સ, સ્ટાર્સ અને મેળવેલ ઇનામો ક્લાઉડ પર સુરક્ષિત સાચવવા માટે કૃપા કરીને વાલી ખાતામાં લૉગ ઇન કરો.'
-                : language === 'hi'
-                  ? '५० रोमांचक स्तर, सितारे और पुरस्कार सुरक्षित रखने के लिए कृपया लॉगिन करें।'
-                  : 'Sign in to save your 50 adventure levels and rewards safely on the cloud.'}
-            </Text>
-            <TouchableOpacity
-              style={styles.authLockLoginBtn}
-              onPress={() => {
-                soundEffects.playBubblePop();
-                router.push('/login');
-              }}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.authLockLoginBtnText}>
-                {language === 'gu' ? 'લૉગ ઇન કરો' : language === 'hi' ? 'लॉग इन करें' : 'Sign In / Login'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.authLockRegisterBtn}
-              onPress={() => {
-                soundEffects.playBubblePop();
-                router.push('/register');
-              }}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.authLockRegisterBtnText}>
-                {language === 'gu' ? 'નવું ખાતું બનાવો' : language === 'hi' ? 'નયા ખાતા બનાએં' : 'Create Free Account'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-        <BottomNav activeTab="games" />
-      </SafeAreaView>
-    );
-  }
 
   const headerTitle =
     language === 'gu'
@@ -1844,13 +1837,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   sceneryEmojiPrimary: {
-    fontSize: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sceneryEmojiSecondary: {
     position: 'absolute',
     bottom: 2,
     right: -2,
-    fontSize: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   /* 3D Cobblestone Stepping Stones Path */
@@ -1976,6 +1971,12 @@ const styles = StyleSheet.create({
   },
   playerAvatarEmoji: {
     fontSize: 26,
+  },
+  playerAvatarHatWrap: {
+    position: 'absolute',
+    top: -10,
+    right: -6,
+    zIndex: 4,
   },
   playerAvatarHat: {
     position: 'absolute',

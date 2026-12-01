@@ -250,11 +250,13 @@ export default function GameRunnerScreen() {
   const memoryTimerRef = useRef<TimerHandle | null>(null);
   const isMountedRef = useRef(true);
   const loadIdRef = useRef(0);
+  const questionEpochRef = useRef(0);
 
   useEffect(() => {
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
+      questionEpochRef.current += 1;
     };
   }, []);
 
@@ -312,6 +314,7 @@ export default function GameRunnerScreen() {
   useFocusEffect(
     useCallback(() => {
       return () => {
+        questionEpochRef.current += 1;
         if (promptTimerRef.current) {
           clearTimeout(promptTimerRef.current);
         }
@@ -332,6 +335,7 @@ export default function GameRunnerScreen() {
 
   const initGame = () => {
     const thisLoadId = ++loadIdRef.current;
+    questionEpochRef.current += 1;
     if (promptTimerRef.current) {
       clearTimeout(promptTimerRef.current);
       promptTimerRef.current = null;
@@ -576,8 +580,9 @@ export default function GameRunnerScreen() {
               : `Super! That is right!`;
 
       let hasAdvanced = false;
+      const qEpoch = questionEpochRef.current;
       const advanceSafely = () => {
-        if (hasAdvanced) return;
+        if (!isMountedRef.current || qEpoch !== questionEpochRef.current || hasAdvanced) return;
         hasAdvanced = true;
         if (advanceTimerRef.current) {
           clearTimeout(advanceTimerRef.current);
@@ -589,7 +594,9 @@ export default function GameRunnerScreen() {
       // Auto-advance smoothly after celebratory audio completes (with gentle 140ms buffer so correct chime doesn't clash)
       if (speechTimerRef.current) clearTimeout(speechTimerRef.current);
       speechTimerRef.current = setTimeout(() => {
+        if (!isMountedRef.current || qEpoch !== questionEpochRef.current) return;
         speak(praise, language, () => {
+          if (!isMountedRef.current || qEpoch !== questionEpochRef.current || hasAdvanced) return;
           if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
           advanceTimerRef.current = setTimeout(advanceSafely, isBalloonPop ? BALLOON_AFTER_PRAISE_MS : 500);
         });
@@ -610,6 +617,7 @@ export default function GameRunnerScreen() {
    * move on by itself. Modes with hearts lose one, and the last heart ends the round instead.
    */
   const handleWrongAnswer = () => {
+    const qEpoch = questionEpochRef.current;
     recordWrongAnswer({
       id: currentQ.id,
       prompt: getLocalizedPrompt(currentQ),
@@ -629,9 +637,13 @@ export default function GameRunnerScreen() {
     if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
 
     if (usesLives && remaining <= 0) {
-      speechTimerRef.current = setTimeout(() => speak(wrongLabel, language), 140);
+      speechTimerRef.current = setTimeout(() => {
+        if (!isMountedRef.current || qEpoch !== questionEpochRef.current) return;
+        speak(wrongLabel, language);
+      }, 140);
       // Out of hearts: end the round kindly (score still saved & synced).
       advanceTimerRef.current = setTimeout(() => {
+        if (!isMountedRef.current || qEpoch !== questionEpochRef.current) return;
         audioService.stop();
         setOutOfLives(true);
         setIsGameOver(true);
@@ -642,7 +654,7 @@ export default function GameRunnerScreen() {
 
     let hasAdvanced = false;
     const skipSafely = () => {
-      if (hasAdvanced) return;
+      if (!isMountedRef.current || qEpoch !== questionEpochRef.current || hasAdvanced) return;
       hasAdvanced = true;
       if (advanceTimerRef.current) {
         clearTimeout(advanceTimerRef.current);
@@ -651,7 +663,9 @@ export default function GameRunnerScreen() {
       handleNextQuestion();
     };
     speechTimerRef.current = setTimeout(() => {
+      if (!isMountedRef.current || qEpoch !== questionEpochRef.current) return;
       speak(wrongLabel, language, () => {
+        if (!isMountedRef.current || qEpoch !== questionEpochRef.current || hasAdvanced) return;
         if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
         advanceTimerRef.current = setTimeout(skipSafely, WRONG_AFTER_SPEECH_MS);
       });
@@ -703,8 +717,9 @@ export default function GameRunnerScreen() {
           : `Super! That is right!`;
 
     let hasAdvanced = false;
+    const qEpoch = questionEpochRef.current;
     const advanceSafely = () => {
-      if (!isMountedRef.current || hasAdvanced) return;
+      if (!isMountedRef.current || qEpoch !== questionEpochRef.current || hasAdvanced) return;
       hasAdvanced = true;
       if (advanceTimerRef.current) {
         clearTimeout(advanceTimerRef.current);
@@ -717,13 +732,15 @@ export default function GameRunnerScreen() {
     advanceTimerRef.current = setTimeout(advanceSafely, 7000);
 
     speak(praise, language, () => {
-      if (!isMountedRef.current || hasAdvanced) return;
+      if (!isMountedRef.current || qEpoch !== questionEpochRef.current || hasAdvanced) return;
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = setTimeout(advanceSafely, 500);
     });
   };
 
   const handleNextQuestion = () => {
+    questionEpochRef.current += 1;
+    const qEpoch = questionEpochRef.current;
     isAnsweredRef.current = false;
     if (speechTimerRef.current) {
       clearTimeout(speechTimerRef.current);
@@ -750,6 +767,7 @@ export default function GameRunnerScreen() {
       if (nextAudio) {
         if (promptTimerRef.current) clearTimeout(promptTimerRef.current);
         promptTimerRef.current = setTimeout(() => {
+          if (!isMountedRef.current || qEpoch !== questionEpochRef.current) return;
           speak(nextAudio, language);
         }, 500);
       }

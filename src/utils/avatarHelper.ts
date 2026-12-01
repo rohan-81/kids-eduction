@@ -5,7 +5,7 @@
  */
 import type { ImageSourcePropType } from 'react-native';
 import { AVATAR_3D_BOY, AVATAR_3D_GIRL } from './imageHelper';
-import { characterAsset, RemoteImageSource } from './remoteAssets';
+import { characterAsset, appAsset, ImageAsset, RemoteImageSource } from './remoteAssets';
 
 export { AVATAR_3D_BOY, AVATAR_3D_GIRL };
 
@@ -50,7 +50,37 @@ const AVATAR_3D_CHARACTERS: Record<string, RemoteImageSource> = {
   '🐮': characterAsset('3d_cow'),
   horse: characterAsset('3d_horse'),
   '🐴': characterAsset('3d_horse'),
+  chick: characterAsset('3d_chick'),
+  duck: characterAsset('3d_chick'),
+  '🐥': characterAsset('3d_chick'),
+  koala: characterAsset('3d_koala'),
+  '🐨': characterAsset('3d_koala'),
+  unicorn: appAsset('magic/3d_unicorn.webp'),
+  '🦄': appAsset('magic/3d_unicorn.webp'),
+  dolphin: appAsset('magic/3d_dolphin.webp'),
+  '🐬': appAsset('magic/3d_dolphin.webp'),
 };
+
+const AVATAR_ACCESSORY_3D_ART: Record<string, ImageAsset> = {
+  // Hats
+  '👑': appAsset('magic/ui_crown.webp'),
+  '🥳': characterAsset('3d_hat_party'),
+  '🎓': characterAsset('3d_hat_grad'),
+  '🤠': characterAsset('3d_hat_cowboy'),
+  '🎀': characterAsset('3d_hat_bow'),
+  // Accessories
+  '🏅': require('../../assets/images/rewards/medal.webp'),
+  '✨': appAsset('magic/tool_wand.webp'),
+  '🎒': characterAsset('3d_backpack'),
+  '🕶️': characterAsset('3d_glasses'),
+  '🦸': appAsset('magic/tool_cape.webp'),
+};
+
+/** Returns 3D art for any avatar hat or accessory emoji (or null for ❌ / unmapped). */
+export function getAvatarAccessory3DSource(emoji?: string | null): ImageAsset | null {
+  if (!emoji || emoji === '❌') return null;
+  return AVATAR_ACCESSORY_3D_ART[emoji.trim()] ?? null;
+}
 
 const SLUG_TO_EMOJI: Record<string, string> = {
   fox: '🦊',
