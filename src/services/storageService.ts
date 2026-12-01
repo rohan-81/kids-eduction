@@ -211,16 +211,32 @@ export const storageService = {
       this.setPrimaryProfileId(saved);
       return saved;
     }
+    // Never wipe a signed-in user's real primary profile progress when getProfiles() falls back offline to DEFAULT_PROFILES ([{ id: 1 }]).
+    const isOfflineDefaultFallback =
+      currentUserId !== null &&
+      currentUserId !== undefined &&
+      profiles.length === 1 &&
+      String(profiles[0].id) === '1' &&
+      saved !== null &&
+      saved !== undefined &&
+      String(saved) !== '1';
+    if (isOfflineDefaultFallback) {
+      this.setPrimaryProfileId(saved);
+      return saved;
+    }
+
     const nextPrimary = profiles[0].id;
     if (saved !== null && saved !== undefined && String(saved) !== String(nextPrimary)) {
       try {
         const baseKey = getProgressKeyForUser(currentUserId, saved);
         const nextOldKey = getProgressKeyForUser(currentUserId, nextPrimary);
-        const nextVal = nextOldKey !== baseKey ? await AsyncStorage.getItem(nextOldKey) : null;
-        await AsyncStorage.removeItem(baseKey);
-        if (nextVal && nextOldKey !== baseKey) {
-          await AsyncStorage.setItem(baseKey, nextVal);
-          await AsyncStorage.removeItem(nextOldKey);
+        if (nextOldKey !== baseKey) {
+          const nextVal = await AsyncStorage.getItem(nextOldKey);
+          await AsyncStorage.removeItem(baseKey);
+          if (nextVal) {
+            await AsyncStorage.setItem(baseKey, nextVal);
+            await AsyncStorage.removeItem(nextOldKey);
+          }
         }
       } catch {}
     }
@@ -522,10 +538,19 @@ export const storageService = {
   async resetAllData(): Promise<void> {
     try {
       const key = this.getProgressKey();
+      primaryProfileId = 1;
       await AsyncStorage.removeItem(STORAGE_KEYS.PREFERENCES);
       await AsyncStorage.removeItem(STORAGE_KEYS.PROGRESS);
+      await AsyncStorage.removeItem(STORAGE_KEYS.PRIMARY_PROFILE);
       if (key !== STORAGE_KEYS.PROGRESS) {
         await AsyncStorage.removeItem(key);
+      }
+      if (typeof AsyncStorage.getAllKeys === 'function') {
+        const allKeys = await AsyncStorage.getAllKeys();
+        const extraProgressKeys = allKeys.filter((k) => k.startsWith('@kidszone_progress'));
+        for (const extraKey of extraProgressKeys) {
+          await AsyncStorage.removeItem(extraKey);
+        }
       }
     } catch (e) {
       console.warn('Error clearing storage:', e);

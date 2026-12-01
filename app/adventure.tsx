@@ -9,9 +9,12 @@ import {
   Image,
   useWindowDimensions,
   Platform,
+  Animated,
+  Easing,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
+import Svg, { Defs, LinearGradient, Stop, Path, Circle, Rect, Ellipse, Polygon } from 'react-native-svg';
 import { useSafeRouter } from '../src/utils/navigationHelper';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
@@ -215,6 +218,76 @@ interface LevelNodeItemProps {
   onLevelPress: (lvl: AdventureLevel) => void;
 }
 
+const getBiomePalette = (level: number) => {
+  if (level <= 10) {
+    return {
+      oceanTop: '#38BDF8',
+      oceanBot: '#0EA5E9',
+      wave: '#BAE6FD',
+      islandGrass: '#22C55E',
+      islandRim: '#16A34A',
+      islandSand: '#FDE68A',
+      islandCliff: '#D97706',
+      border: '#0284C7',
+      accent: '#FEF08A',
+    };
+  }
+  if (level <= 20) {
+    return {
+      oceanTop: '#2DD4BF',
+      oceanBot: '#0D9488',
+      wave: '#99F6E4',
+      islandGrass: '#4ADE80',
+      islandRim: '#15803D',
+      islandSand: '#FEF08A',
+      islandCliff: '#B45309',
+      border: '#0F766E',
+      accent: '#FDE047',
+    };
+  }
+  if (level <= 35) {
+    return {
+      oceanTop: '#22D3EE',
+      oceanBot: '#0284C7',
+      wave: '#A5F3FC',
+      islandGrass: '#34D399',
+      islandRim: '#059669',
+      islandSand: '#FFEDD5',
+      islandCliff: '#C2410C',
+      border: '#0369A1',
+      accent: '#E0F2FE',
+    };
+  }
+  return {
+    oceanTop: '#818CF8',
+    oceanBot: '#4F46E5',
+    wave: '#C7D2FE',
+    islandGrass: '#A78BFA',
+    islandRim: '#6D28D9',
+    islandSand: '#FEF3C7',
+    islandCliff: '#4338CA',
+    border: '#3730A3',
+    accent: '#FDE68A',
+  };
+};
+
+const useNativeAnim = Platform.OS !== 'web';
+
+const FloatingActiveBeacon: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const bob = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(bob, { toValue: -6, duration: 950, easing: Easing.inOut(Easing.sin), useNativeDriver: useNativeAnim }),
+        Animated.timing(bob, { toValue: 0, duration: 950, easing: Easing.inOut(Easing.sin), useNativeDriver: useNativeAnim }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [bob]);
+  return <Animated.View style={{ alignItems: 'center', transform: [{ translateY: bob }] }}>{children}</Animated.View>;
+};
+
 const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
   lvl,
   index,
@@ -228,16 +301,17 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
   const isUnlocked = lvl.level <= currentLevelUnlocked;
   const isCurrent = lvl.level === currentLevelUnlocked;
   const isCompleted = lvl.level < currentLevelUnlocked;
+  const biome = getBiomePalette(lvl.level);
 
   // Check if level is locked by Class Tier
   const isClassLocked =
     (ageGroup === '2-4' && lvl.level > 20) ||
     (ageGroup === '4-6' && lvl.level > 35);
 
-  // S-Curve sine wave translation for natural winding path
+  // S-Curve sine wave translation for wide archipelago zig-zag across ocean
   const prevCurveOffset =
-    index === 0 ? 0 : Math.sin(((index - 1) / 2) * Math.PI) * (isMobile ? 54 : 80);
-  const curveOffset = Math.sin((index / 2) * Math.PI) * (isMobile ? 54 : 80);
+    index === 0 ? 0 : Math.sin(((index - 1) / 2) * Math.PI) * (isMobile ? 64 : 114);
+  const curveOffset = Math.sin((index / 2) * Math.PI) * (isMobile ? 64 : 114);
 
   const gateConfig = WORLD_GATES_CONFIG[lvl.level];
   const openSide = curveOffset >= 0 ? 'left' : 'right';
@@ -252,19 +326,64 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
         styles.nodeColumnWrapper,
         styles.mapTrackRow,
         isMobile && styles.mapTrackMobile,
-        { backgroundColor: index % 2 === 0 ? '#38A149' : '#339643' },
+        { backgroundColor: biome.oceanBot },
         index === 0 && styles.mapTrackRowFirst,
         index === 49 && styles.mapTrackRowLast,
       ]}
     >
+      {/* Sparkling Ocean Lagoon / Cloud Sea Backdrop with gentle wave crests & clouds */}
       <View style={styles.terrainHillBand} pointerEvents="none">
-        <View style={[styles.terrainFleckRow, { top: 22 }]}>
-          <Text style={styles.terrainFleckEmoji}>🌸</Text>
+        <Svg width="100%" height="100%" viewBox="0 0 400 190" preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id={`oceanGrad-${lvl.level}`} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0%" stopColor={biome.oceanTop} stopOpacity="1" />
+              <Stop offset="100%" stopColor={biome.oceanBot} stopOpacity="1" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="400" height="190" fill={`url(#oceanGrad-${lvl.level})`} />
+          {/* Gentle white sea-foam wave ribbons */}
+          <Path
+            d="M 18 46 Q 55 34 92 46 T 166 46"
+            stroke="#FFFFFF"
+            strokeWidth={3}
+            strokeLinecap="round"
+            fill="none"
+            opacity={0.32}
+          />
+          <Path
+            d="M 244 134 Q 284 122 324 134 T 388 134"
+            stroke="#FFFFFF"
+            strokeWidth={3}
+            strokeLinecap="round"
+            fill="none"
+            opacity={0.32}
+          />
+          <Path
+            d={
+              index % 2 === 0
+                ? 'M 250 38 Q 290 26 330 38'
+                : 'M 32 144 Q 72 132 112 144'
+            }
+            stroke={biome.wave}
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            fill="none"
+            opacity={0.5}
+          />
+          {/* Drifting soft clouds on margins */}
+          <Circle cx={index % 2 === 0 ? 36 : 364} cy={28} r={14} fill="#FFFFFF" opacity={0.22} />
+          <Circle cx={index % 2 === 0 ? 52 : 348} cy={26} r={10} fill="#FFFFFF" opacity={0.18} />
+          {/* Starlight / water glints */}
+          <Circle cx={index % 2 === 0 ? 320 : 80} cy={78} r={4} fill={biome.accent} opacity={0.7} />
+          <Circle cx={index % 2 === 0 ? 96 : 308} cy={164} r={3.5} fill="#FFFFFF" opacity={0.55} />
+        </Svg>
+        <View style={[styles.terrainFleckRow, { top: 18 }]}>
           <Text style={styles.terrainFleckEmoji}>✨</Text>
-          <Text style={styles.terrainFleckEmoji}>🌿</Text>
+          <Text style={styles.terrainFleckEmoji}>🌊</Text>
         </View>
       </View>
-      {/* 3D MILESTONE WORLD GATEWAY */}
+
+      {/* Festive Bunting Treasure World Gateway Card */}
       {gateConfig && (
         <View
           style={[
@@ -277,13 +396,25 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
             shadows.card,
           ]}
         >
-          {/* Top Golden Ribbon Bar */}
-          <View style={styles.worldGateTopBar}>
+          {/* Decorative Festive Pennant Bunting Strip */}
+          <View style={[styles.worldGateTopBar, { backgroundColor: gateConfig.bg, borderBottomColor: gateConfig.border }]}>
+            <View style={styles.worldBuntingSvgWrap} pointerEvents="none">
+              <Svg width="100%" height="12" viewBox="0 0 360 12" preserveAspectRatio="none">
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((idx) => (
+                  <Polygon
+                    key={idx}
+                    points={`${idx * 30},0 ${idx * 30 + 15},11 ${(idx + 1) * 30},0`}
+                    fill={['#F43F5E', '#F59E0B', '#10B981', '#3B82F6'][idx % 4]}
+                    opacity={0.78}
+                  />
+                ))}
+              </Svg>
+            </View>
             <View
               style={[
                 styles.worldPillTag,
                 {
-                  backgroundColor: gateConfig.bg,
+                  backgroundColor: '#FFFFFF',
                   borderColor: gateConfig.border,
                 },
               ]}
@@ -292,17 +423,18 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                 {language === 'gu'
                   ? `વિશ્વ ${lvl.level <= 5 ? '૧' : lvl.level <= 10 ? '૨' : lvl.level <= 15 ? '૩' : lvl.level <= 20 ? '૪' : lvl.level <= 25 ? '૫' : lvl.level <= 30 ? '૬' : lvl.level <= 35 ? '૭' : lvl.level <= 40 ? '૮' : lvl.level <= 45 ? '૯' : '૧૦'}`
                   : language === 'hi'
-                    ? `विश्व ${Math.floor((lvl.level - 1) / 5) + 1}`
+                    ? `विश्व ${formatNumberDigits(Math.floor((lvl.level - 1) / 5) + 1, language)}`
                     : `World ${Math.floor((lvl.level - 1) / 5) + 1}`}
               </Text>
             </View>
             <View style={styles.rewardPillTag}>
+              <GoldCoinIcon size={15} />
               <Text style={styles.rewardPillTagText}>
                 {language === 'gu'
-                  ? 'ખજાનો: +૫૦ સિક્કા'
+                  ? '+૫૦ સિક્કા'
                   : language === 'hi'
-                    ? 'खजाना: +५० सिक्के'
-                    : '+50 Coins Reward'}
+                    ? '+५० सिक्के'
+                    : '+50 Coins'}
               </Text>
             </View>
           </View>
@@ -319,7 +451,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                 },
               ]}
             >
-              <EmojiArt emoji={gateConfig.emoji} size={38} />
+              <EmojiArt emoji={gateConfig.emoji} size={46} />
             </View>
 
             <View style={styles.worldGateTextCol}>
@@ -373,14 +505,14 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
               {currentLevelUnlocked >= lvl.level + 5
                 ? (language === 'gu' ? 'પૂર્ણ થયેલ' : language === 'hi' ? 'पूर्ण' : 'Completed')
                 : currentLevelUnlocked >= lvl.level
-                  ? (language === 'gu' ? 'ચાલુ સાહસ' : language === 'hi' ? 'સક્રિય' : 'In Progress')
+                  ? (language === 'gu' ? 'ચાલુ સાહસ' : language === 'hi' ? 'सक्रिय' : 'In Progress')
                   : (language === 'gu' ? 'લૉક' : language === 'hi' ? 'लॉक' : 'Locked')}
             </Text>
           </View>
         </View>
       )}
 
-      {/* Ambient Nature Scenery along outer margin framing the winding trail */}
+      {/* Companion Reef Mini-Island floating on the ocean flank */}
       {!gateConfig && (
         <View
           style={[
@@ -389,19 +521,63 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
           ]}
           pointerEvents="none"
         >
+          <View style={styles.miniReefBase} pointerEvents="none">
+            <Svg width="94" height="42" viewBox="0 0 94 42">
+              <Ellipse cx="47" cy="27" rx="44" ry="12" fill="#FFFFFF" opacity={0.35} />
+              <Ellipse cx="47" cy="24" rx="36" ry="11" fill={biome.islandSand} />
+              <Ellipse cx="47" cy="20" rx="31" ry="9" fill={biome.islandGrass} />
+            </Svg>
+          </View>
           <View style={[styles.sceneryShadowPatch, { backgroundColor: scenery.bg }]} />
           <View style={styles.sceneryEmojiPrimary}>
-            <EmojiArt emoji={scenery.emoji1} size={30} />
+            <EmojiArt emoji={scenery.emoji1} size={40} />
           </View>
           <View style={styles.sceneryEmojiSecondary}>
-            <EmojiArt emoji={scenery.emoji2} size={22} />
+            <EmojiArt emoji={scenery.emoji2} size={26} />
           </View>
         </View>
       )}
 
-      {/* 3D Cobblestone Stepping Stones path smoothly connecting from previous node */}
+      {/* Arched Wooden Rope Bridge & 3D Lantern Stepping Stones spanning the sea */}
       {index > 0 && !gateConfig && (
         <View style={styles.steppingDotsRow}>
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Svg width="100%" height="100%" viewBox="-180 0 360 72">
+              {/* Water shadow under wooden bridge */}
+              <Path
+                d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
+                stroke="#0F172A"
+                strokeWidth={28}
+                strokeLinecap="round"
+                fill="none"
+                opacity={0.16}
+              />
+              {/* Rope rails */}
+              <Path
+                d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
+                stroke="#78350F"
+                strokeWidth={24}
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Warm timber deck */}
+              <Path
+                d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
+                stroke="#D97706"
+                strokeWidth={18}
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Wooden plank slats */}
+              <Path
+                d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
+                stroke="#FDE68A"
+                strokeWidth={13}
+                strokeDasharray="7 5"
+                fill="none"
+              />
+            </Svg>
+          </View>
           {[0, 1, 2].map((d) => {
             const dotOffset =
               prevCurveOffset + (curveOffset - prevCurveOffset) * ((d + 1) / 4);
@@ -426,64 +602,66 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
         </View>
       )}
 
-      {/* Node with horizontal S-curve transform */}
+      {/* Floating 3D Mini-Island Node */}
       <View style={[styles.nodeContentWrap, { transform: [{ translateX: curveOffset }] }]}>
-        {/* Current Player Character Pin on Active Level */}
+        {/* Current Player Character Pin with Gentle Floating Bob */}
         {isCurrent && !isClassLocked && (
-          <View style={styles.playerAvatarBadge}>
-            <View style={styles.playerSpeechBubble}>
-              <Text style={styles.playerSpeechText}>
-                {language === 'gu' ? 'તમે અહીં છો!' : language === 'hi' ? 'आप यहाँ हैं!' : 'YOU ARE HERE!'}
-              </Text>
-              <View style={styles.playerSpeechTail} />
-            </View>
-            <View style={[styles.playerAvatarPill, shadows.card]}>
-              {(() => {
-                const charId = progress.currentAvatar?.character;
-                const playerSrc = is3DAvatar(progress.currentAvatar?.character)
-                  ? getAvatarImageSource(charId) || AVATAR_3D_BOY
-                  : get3DAvatarSource(charId);
-                return playerSrc ? (
-                  <Remote3DImage
-                    source={playerSrc}
-                    style={styles.playerAvatar3DImage}
-                    contentFit="cover"
-                    fallback={
-                      <Text style={styles.playerAvatarEmoji}>
-                        {normalizeAvatarEmoji(charId)}
-                      </Text>
-                    }
-                  />
-                ) : (
-                  <Text style={styles.playerAvatarEmoji}>
-                    {normalizeAvatarEmoji(charId)}
-                  </Text>
-                );
-              })()}
-              {progress.currentAvatar?.hat && progress.currentAvatar.hat !== '❌' ? (() => {
-                const hatSrc = getAvatarAccessory3DSource(progress.currentAvatar.hat);
-                return hatSrc ? (
-                  <View style={styles.playerAvatarHatWrap} pointerEvents="none">
-                    <Remote3DImage
-                      source={hatSrc}
-                      style={{ width: 22, height: 18 }}
-                      contentFit="contain"
-                      fallback={<Text style={{ fontSize: 15 }}>{progress.currentAvatar.hat}</Text>}
-                    />
-                  </View>
-                ) : (
-                  <Text style={styles.playerAvatarHat}>{progress.currentAvatar.hat}</Text>
-                );
-              })() : null}
-            </View>
-            {progress.childName ? (
-              <View style={styles.playerNamePill}>
-                <Text style={styles.playerNameText} numberOfLines={1}>
-                  {formatChildName(progress.childName, language)}
+          <FloatingActiveBeacon>
+            <View style={styles.playerAvatarBadge}>
+              <View style={styles.playerSpeechBubble}>
+                <Text style={styles.playerSpeechText}>
+                  {language === 'gu' ? 'તમે અહીં છો!' : language === 'hi' ? 'आप यहाँ हैं!' : 'YOU ARE HERE!'}
                 </Text>
+                <View style={styles.playerSpeechTail} />
               </View>
-            ) : null}
-          </View>
+              <View style={[styles.playerAvatarPill, shadows.card]}>
+                {(() => {
+                  const charId = progress.currentAvatar?.character;
+                  const playerSrc = is3DAvatar(progress.currentAvatar?.character)
+                    ? getAvatarImageSource(charId) || AVATAR_3D_BOY
+                    : get3DAvatarSource(charId);
+                  return playerSrc ? (
+                    <Remote3DImage
+                      source={playerSrc}
+                      style={styles.playerAvatar3DImage}
+                      contentFit="cover"
+                      fallback={
+                        <Text style={styles.playerAvatarEmoji}>
+                          {normalizeAvatarEmoji(charId)}
+                        </Text>
+                      }
+                    />
+                  ) : (
+                    <Text style={styles.playerAvatarEmoji}>
+                      {normalizeAvatarEmoji(charId)}
+                    </Text>
+                  );
+                })()}
+                {progress.currentAvatar?.hat && progress.currentAvatar.hat !== '❌' ? (() => {
+                  const hatSrc = getAvatarAccessory3DSource(progress.currentAvatar.hat);
+                  return hatSrc ? (
+                    <View style={styles.playerAvatarHatWrap} pointerEvents="none">
+                      <Remote3DImage
+                        source={hatSrc}
+                        style={{ width: 24, height: 20 }}
+                        contentFit="contain"
+                        fallback={<Text style={{ fontSize: 15 }}>{progress.currentAvatar.hat}</Text>}
+                      />
+                    </View>
+                  ) : (
+                    <Text style={styles.playerAvatarHat}>{progress.currentAvatar.hat}</Text>
+                  );
+                })() : null}
+              </View>
+              {progress.childName ? (
+                <View style={styles.playerNamePill}>
+                  <Text style={styles.playerNameText} numberOfLines={1}>
+                    {formatChildName(progress.childName, language)}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          </FloatingActiveBeacon>
         )}
 
         {/* Special Landmark Banner if landmark level */}
@@ -495,55 +673,87 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
           </View>
         )}
 
-        {/* 3D Cartoon Node Button */}
-        <TouchableOpacity
-          style={[
-            styles.nodeButton,
-            isCompleted
-              ? styles.nodeButtonCompleted
-              : isCurrent && !isClassLocked
-                ? styles.nodeButtonCurrent
-                : isClassLocked
-                  ? styles.nodeButtonClassLocked
-                  : styles.nodeButtonLocked,
-            shadows.card,
-          ]}
-          onPress={() => onLevelPress(lvl)}
-          activeOpacity={0.82}
-        >
-          {/* Glowing Aura for Current Active Quest */}
-          {isCurrent && !isClassLocked && (
-            <View style={styles.nodeCurrentGlowRing} pointerEvents="none" />
-          )}
-          {/* 3 Stars on top of completed level */}
-          {isCompleted && (
-            <View style={styles.completedStarsRow}>
-              <Art.StarArt size={13} />
-              <View style={{ marginTop: -3 }}><Art.StarArt size={17} /></View>
-              <Art.StarArt size={13} />
-            </View>
-          )}
-
-          <View style={styles.nodeIcon}>
-            {isClassLocked ? (
-              lvl.level > 35 ? <Art.TrophyArt size={26} /> : <Art.MedalArt size={26} />
-            ) : !isUnlocked ? (
-              <Glyph name="lock" size={22} color="#94A3B8" strokeWidth={2.8} />
-            ) : isCompleted ? (
-              <Glyph name="check" size={22} color="#10B981" strokeWidth={3.8} />
-            ) : (
-              <EmojiArt emoji={lvl.icon} size={30} />
-            )}
+        {/* 3D Floating Island Pedestal sitting right beneath the Gem Node */}
+        <View style={styles.islandPedestalWrap}>
+          <View style={styles.islandPedestalSvg} pointerEvents="none">
+            <Svg width="154" height="84" viewBox="0 0 154 84">
+              {/* Sparkling ocean foam ring */}
+              <Ellipse cx="77" cy="54" rx="72" ry="22" fill="#FFFFFF" opacity={0.34} />
+              {/* Tapered rocky cliff base */}
+              <Path
+                d="M 18 40 Q 28 74 77 78 Q 126 74 136 40 Z"
+                fill={biome.islandCliff}
+              />
+              {/* Sandy beach ledge */}
+              <Ellipse cx="77" cy="40" rx="62" ry="20" fill={biome.islandSand} />
+              {/* Lush biome grass top */}
+              <Ellipse cx="77" cy="34" rx="54" ry="17" fill={biome.islandRim} />
+              <Ellipse cx="77" cy="31" rx="50" ry="14" fill={biome.islandGrass} />
+            </Svg>
           </View>
 
-          <Text style={[styles.nodeNum, (!isUnlocked || isClassLocked) && styles.nodeNumLocked, isCompleted && styles.nodeNumCompleted]}>
-            {formatNumberDigits(lvl.level, language)}
-          </Text>
-        </TouchableOpacity>
+          {/* 3D Gem Node Button standing on the island */}
+          <TouchableOpacity
+            style={[
+              styles.nodeButton,
+              isCompleted
+                ? styles.nodeButtonCompleted
+                : isCurrent && !isClassLocked
+                  ? styles.nodeButtonCurrent
+                  : isClassLocked
+                    ? styles.nodeButtonClassLocked
+                    : styles.nodeButtonLocked,
+              shadows.card,
+            ]}
+            onPress={() => onLevelPress(lvl)}
+            activeOpacity={0.82}
+          >
+            {/* Glowing Sunburst Aura for Active Island */}
+            {isCurrent && !isClassLocked && (
+              <View style={styles.nodeCurrentGlowRing} pointerEvents="none" />
+            )}
+            {/* Glossy Top Specular Shine */}
+            <View style={styles.nodeGlossHighlight} pointerEvents="none" />
+
+            {/* 3 Stars on top of completed island */}
+            {isCompleted && (
+              <View style={styles.completedStarsRow}>
+                <Art.StarArt size={14} />
+                <View style={{ marginTop: -4 }}><Art.StarArt size={18} /></View>
+                <Art.StarArt size={14} />
+              </View>
+            )}
+
+            {/* Small Lock Corner Badge */}
+            {!isUnlocked && !isClassLocked && (
+              <View style={styles.nodeLockCornerBadge} pointerEvents="none">
+                <Glyph name="lock" size={12} color="#FFFFFF" strokeWidth={2.8} />
+              </View>
+            )}
+
+            <View style={[styles.nodeIcon, isCurrent && !isClassLocked && styles.nodeIconCurrentDisc]}>
+              {isClassLocked ? (
+                lvl.level > 35 ? <Art.TrophyArt size={28} /> : <Art.MedalArt size={28} />
+              ) : isCompleted ? (
+                <View style={styles.completedCheckCircle}>
+                  <Glyph name="check" size={20} color="#059669" strokeWidth={3.8} />
+                </View>
+              ) : (
+                <View style={{ opacity: isUnlocked ? 1 : 0.78 }}>
+                  <EmojiArt emoji={lvl.icon} size={32} />
+                </View>
+              )}
+            </View>
+
+            <Text style={[styles.nodeNum, (!isUnlocked || isClassLocked) && styles.nodeNumLocked, isCompleted && styles.nodeNumCompleted]}>
+              {formatNumberDigits(lvl.level, language)}
+            </Text>
+          </TouchableOpacity>
+        </View>
 
         {/* Node Subtitle Pill */}
-        <View style={[styles.nodeTitlePill, isCurrent && !isClassLocked && styles.nodeTitlePillCurrent]}>
-          <Text style={[styles.nodeTitleText, isCurrent && !isClassLocked && styles.nodeTitleTextCurrent]} numberOfLines={1}>
+        <View style={[styles.nodeTitlePill, isCurrent && !isClassLocked && styles.nodeTitlePillCurrent, isCompleted && styles.nodeTitlePillCompleted]}>
+          <Text style={[styles.nodeTitleText, isCurrent && !isClassLocked && styles.nodeTitleTextCurrent, isCompleted && styles.nodeTitleTextCompleted]} numberOfLines={1}>
             {isClassLocked
               ? (language === 'gu' ? 'વર્ગ અપગ્રેડ કરો' : language === 'hi' ? 'कक्षा अपग्रेड करें' : 'Upgrade Class')
               : levelTitle}
@@ -1051,6 +1261,18 @@ export default function AdventureMapScreen() {
             style={styles.heroPosterImage}
             resizeMode="cover"
           />
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <Svg width="100%" height="100%" preserveAspectRatio="none">
+              <Defs>
+                <LinearGradient id="advHeroGrad" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0%" stopColor="#0F172A" stopOpacity="0.15" />
+                  <Stop offset="45%" stopColor="#0F172A" stopOpacity="0.35" />
+                  <Stop offset="100%" stopColor="#0F172A" stopOpacity="0.82" />
+                </LinearGradient>
+              </Defs>
+              <Rect width="100%" height="100%" fill="url(#advHeroGrad)" />
+            </Svg>
+          </View>
           <View style={styles.heroPosterOverlay}>
             <View style={styles.heroBadgeRow}>
               <View style={styles.heroBadgePill}>
@@ -1162,11 +1384,13 @@ export default function AdventureMapScreen() {
           <View style={styles.progressBarSection}>
             <View style={styles.progressLabelRow}>
               <Text style={styles.progressTitle}>
-                {language === 'gu' ? 'ટાપુ પર પ્રગતિ:' : language === 'hi' ? 'द्वीप पर प्रगति:' : 'Island Quest Progress:'}
+                {language === 'gu' ? 'ટાપુ પર પ્રગતિ' : language === 'hi' ? 'द्वीप पर प्रगति' : 'Island Quest Progress'}
               </Text>
-              <Text style={styles.progressPercentText}>
-                {formatNumberDigits(progressPercent, language || 'gu')}%
-              </Text>
+              <View style={styles.progressPercentPill}>
+                <Text style={styles.progressPercentText}>
+                  {formatNumberDigits(progressPercent, language || 'gu')}%
+                </Text>
+              </View>
             </View>
             <View style={styles.progressBarTrack}>
               <View
@@ -1178,7 +1402,10 @@ export default function AdventureMapScreen() {
                   },
                 ]}
               />
-              <View style={{ position: 'absolute', right: -4 }}><Art.StarArt size={18} /></View>
+              {[25, 50, 75].map((tick) => (
+                <View key={tick} style={[styles.progressTickDot, { left: `${tick}%` }]} pointerEvents="none" />
+              ))}
+              <View style={{ position: 'absolute', right: -6 }}><Art.StarArt size={22} /></View>
             </View>
           </View>
         </View>
@@ -1194,10 +1421,12 @@ export default function AdventureMapScreen() {
         <AdventureMapSkeleton />
       ) : (
         <FlatList
+          style={{ flex: 1, width: '100%' }}
           data={visibleLevels}
           keyExtractor={(lvl) => `level-node-${lvl.level}`}
           renderItem={renderLevelItem}
           ListHeaderComponent={listHeader}
+          ListHeaderComponentStyle={{ width: '100%', alignItems: 'center' }}
           ListFooterComponent={<View style={{ height: 90 }} />}
           contentContainerStyle={styles.container}
           showsVerticalScrollIndicator={false}
@@ -1404,44 +1633,51 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    padding: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
     paddingBottom: 110,
   },
   listHeaderWrap: {
     width: '100%',
-    maxWidth: 780,
+    maxWidth: 880,
     alignSelf: 'center',
   },
   mapTrackRow: {
     width: '100%',
-    maxWidth: 780,
+    maxWidth: 880,
     alignSelf: 'center',
-    paddingVertical: 10,
+    paddingVertical: 14,
     overflow: 'hidden',
     position: 'relative',
+    borderLeftWidth: 3,
+    borderRightWidth: 3,
+    borderColor: 'rgba(255, 255, 255, 0.55)',
   },
   mapTrackRowFirst: {
-    paddingTop: 24,
-    borderTopLeftRadius: 36,
-    borderTopRightRadius: 36,
+    paddingTop: 26,
+    borderTopLeftRadius: 34,
+    borderTopRightRadius: 34,
+    borderTopWidth: 3,
   },
   mapTrackRowLast: {
-    paddingBottom: 24,
-    borderBottomLeftRadius: 36,
-    borderBottomRightRadius: 36,
+    paddingBottom: 34,
+    borderBottomLeftRadius: 34,
+    borderBottomRightRadius: 34,
+    borderBottomWidth: 6,
+    borderBottomColor: '#0369A1',
   },
 
   /* 1. HERO POSTER BANNER */
   heroPosterCard: {
     width: '100%',
-    maxWidth: 780,
-    height: 220,
-    borderRadius: 24,
+    maxWidth: 880,
+    height: 252,
+    borderRadius: 30,
     overflow: 'hidden',
     marginBottom: spacing.md,
-    borderWidth: 3,
-    borderColor: '#38BDF8',
-    borderBottomWidth: 6,
+    borderWidth: 3.5,
+    borderColor: '#7DD3FC',
+    borderBottomWidth: 7,
     borderBottomColor: '#0284C7',
     position: 'relative',
   },
@@ -1451,8 +1687,7 @@ const styles = StyleSheet.create({
   },
   heroPosterOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(15, 23, 42, 0.38)',
-    padding: 14,
+    padding: 16,
     justifyContent: 'space-between',
   },
   heroBadgeRow: {
@@ -1510,48 +1745,48 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   heroPlayNextBtn: {
-    backgroundColor: '#15803D',
+    backgroundColor: '#22C55E',
     borderWidth: 2,
-    borderColor: '#16A34A',
-    borderBottomWidth: 4,
+    borderColor: '#86EFAC',
+    borderBottomWidth: 5,
     borderBottomColor: '#15803D',
-    borderRadius: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    borderRadius: 16,
+    paddingVertical: 9,
+    paddingHorizontal: 18,
     alignSelf: 'flex-start',
   },
   heroPlayNextBtnText: {
     color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 13.5,
+    fontWeight: '700',
   },
   heroCertBtn: {
-    backgroundColor: '#2563EB',
+    backgroundColor: '#3B82F6',
     borderWidth: 2,
-    borderColor: '#2563EB',
-    borderBottomWidth: 4,
+    borderColor: '#93C5FD',
+    borderBottomWidth: 5,
     borderBottomColor: '#1D4ED8',
-    borderRadius: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
+    borderRadius: 16,
+    paddingVertical: 9,
+    paddingHorizontal: 16,
     alignSelf: 'flex-start',
   },
   heroCertBtnText: {
     color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 13.5,
+    fontWeight: '700',
   },
 
   /* 2. 3D CANDY HUD */
   hudContainer: {
     width: '100%',
-    maxWidth: 780,
+    maxWidth: 880,
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 14,
+    borderRadius: 26,
+    padding: 16,
     marginBottom: spacing.lg,
     borderWidth: 2.5,
-    borderBottomWidth: 5,
+    borderBottomWidth: 6,
     borderColor: '#E2E8F0',
     borderBottomColor: '#CBD5E1',
   },
@@ -1591,38 +1826,57 @@ const styles = StyleSheet.create({
     color: '#64748B',
   },
   progressBarSection: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
-    padding: 10,
+    backgroundColor: '#F0FDF4',
+    borderRadius: 18,
+    padding: 12,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#BBF7D0',
   },
   progressLabelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    alignItems: 'center',
+    marginBottom: 8,
   },
   progressTitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#166534',
+  },
+  progressPercentPill: {
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1.5,
+    borderColor: '#93C5FD',
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    borderRadius: radii.full,
   },
   progressPercentText: {
     fontSize: 12,
-    fontWeight: '700',
-    color: '#2563EB',
+    fontWeight: '800',
+    color: '#1D4ED8',
   },
   progressBarTrack: {
-    height: 14,
-    backgroundColor: '#E2E8F0',
-    borderRadius: 7,
+    height: 16,
+    backgroundColor: '#DCFCE7',
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderColor: '#86EFAC',
     position: 'relative',
     justifyContent: 'center',
   },
   progressBarFill: {
     height: '100%',
     backgroundColor: '#22C55E',
-    borderRadius: 7,
+    borderRadius: 8,
+  },
+  progressTickDot: {
+    position: 'absolute',
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    marginLeft: -3,
   },
   progressMarkerEmoji: {
     position: 'absolute',
@@ -1690,18 +1944,19 @@ const styles = StyleSheet.create({
 
   /* 3D World Gate Landmark Cards */
   worldGateCard: {
-    width: '100%',
+    width: '94%',
+    maxWidth: 680,
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 14,
-    marginTop: 18,
-    marginBottom: 52,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-  },
-  classGateSpecial: {
+    borderRadius: 26,
+    overflow: 'hidden',
+    marginTop: 14,
+    marginBottom: 38,
     borderWidth: 2.5,
     borderBottomWidth: 6,
+  },
+  classGateSpecial: {
+    borderWidth: 3,
+    borderBottomWidth: 7,
   },
   classGateBadgePill: {
     backgroundColor: '#EFF6FF',
@@ -1722,82 +1977,98 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    paddingHorizontal: 14,
+    paddingTop: 18,
+    paddingBottom: 10,
+    borderBottomWidth: 1.5,
+    position: 'relative',
+  },
+  worldBuntingSvgWrap: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 12,
+    overflow: 'hidden',
   },
   worldPillTag: {
-    paddingHorizontal: 10,
-    paddingVertical: 3.5,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
     borderRadius: radii.full,
     borderWidth: 1.5,
   },
   worldPillTagText: {
-    fontSize: 11.5,
-    fontWeight: '500',
+    fontSize: 12,
+    fontWeight: '700',
   },
   rewardPillTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
     backgroundColor: '#FEF3C7',
     paddingHorizontal: 10,
-    paddingVertical: 3.5,
+    paddingVertical: 4,
     borderRadius: radii.full,
     borderWidth: 1.5,
     borderColor: '#FACC15',
   },
   rewardPillTagText: {
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 11.5,
+    fontWeight: '700',
     color: '#B45309',
   },
   worldGateMainRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 14,
+    paddingHorizontal: 16,
+    paddingTop: 14,
   },
   worldGateIcon3DBadge: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderBottomWidth: 4,
+    width: 64,
+    height: 64,
+    borderRadius: 20,
+    borderWidth: 2.5,
+    borderBottomWidth: 5,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  worldGateEmojiLarge: {
-    fontSize: 30,
   },
   worldGateTextCol: {
     flex: 1,
   },
   worldGateTitle: {
-    fontSize: 15.5,
-    fontWeight: '700',
+    fontSize: 16.5,
+    fontWeight: '800',
     color: '#1E1B4B',
   },
   worldGateSub: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#64748B',
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#475569',
     marginTop: 2,
-    lineHeight: 16,
+    lineHeight: 17,
   },
   worldGateBottomStrip: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 12,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: '#F8FAFC',
+    borderTopWidth: 1.5,
+    borderTopColor: '#E2E8F0',
   },
   worldGateLevelRange: {
-    fontSize: 11.5,
-    fontWeight: '600',
+    fontSize: 12,
+    fontWeight: '700',
     color: '#475569',
   },
   worldGateStatusBadge: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '700',
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
     borderRadius: radii.full,
   },
   statusCompleted: {
@@ -1810,31 +2081,38 @@ const styles = StyleSheet.create({
   },
   statusLocked: {
     backgroundColor: '#F1F5F9',
-    color: '#94A3B8',
+    color: '#64748B',
   },
 
   /* Ambient Nature Scenery */
   ambientSceneryWrap: {
     position: 'absolute',
-    top: 6,
+    top: 10,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1,
-    width: 60,
-    height: 60,
+    width: 86,
+    height: 76,
   },
   sceneryLeft: {
-    left: 12,
+    left: 16,
   },
   sceneryRight: {
-    right: 12,
+    right: 16,
+  },
+  miniReefBase: {
+    position: 'absolute',
+    bottom: -4,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   sceneryShadowPatch: {
     position: 'absolute',
-    bottom: 4,
-    width: 48,
-    height: 16,
-    borderRadius: 12,
+    bottom: 6,
+    width: 68,
+    height: 22,
+    borderRadius: 16,
+    opacity: 0.2,
   },
   sceneryEmojiPrimary: {
     alignItems: 'center',
@@ -1842,35 +2120,36 @@ const styles = StyleSheet.create({
   },
   sceneryEmojiSecondary: {
     position: 'absolute',
-    bottom: 2,
-    right: -2,
+    bottom: 4,
+    right: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   /* 3D Cobblestone Stepping Stones Path */
   steppingDotsRow: {
-    height: 52,
+    height: 68,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'space-evenly',
-    marginVertical: 3,
+    marginVertical: 2,
+    position: 'relative',
     zIndex: 1,
   },
   stepDot: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: '#F8FAFC',
+    width: 19,
+    height: 19,
+    borderRadius: 9.5,
+    backgroundColor: '#FFFBEB',
     borderWidth: 2,
-    borderColor: '#CBD5E1',
-    borderBottomWidth: 3,
-    borderBottomColor: '#94A3B8',
+    borderColor: '#F59E0B',
+    borderBottomWidth: 3.5,
+    borderBottomColor: '#B45309',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 1.5 },
-    shadowOpacity: 0.12,
+    shadowOpacity: 0.14,
     shadowRadius: 2,
     elevation: 2,
   },
@@ -1907,7 +2186,20 @@ const styles = StyleSheet.create({
   nodeContentWrap: {
     alignItems: 'center',
     position: 'relative',
-    marginVertical: 4,
+    marginVertical: 6,
+  },
+  islandPedestalWrap: {
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    position: 'relative',
+    paddingBottom: 22,
+  },
+  islandPedestalSvg: {
+    position: 'absolute',
+    bottom: -14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 0,
   },
 
   /* Player Avatar Current Marker */
@@ -2033,37 +2325,45 @@ const styles = StyleSheet.create({
 
   /* Node Button */
   nodeButton: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 82,
+    height: 82,
+    borderRadius: 41,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3.5,
-    borderBottomWidth: 7,
+    borderBottomWidth: 8,
     position: 'relative',
+  },
+  nodeGlossHighlight: {
+    position: 'absolute',
+    top: 5,
+    width: 46,
+    height: 14,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.28)',
   },
   nodeCurrentGlowRing: {
     position: 'absolute',
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    borderWidth: 3,
-    borderColor: 'rgba(254, 240, 138, 0.85)',
-    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+    width: 98,
+    height: 98,
+    borderRadius: 49,
+    borderWidth: 3.5,
+    borderColor: '#FEF08A',
+    backgroundColor: 'rgba(254, 240, 138, 0.24)',
     zIndex: -1,
   },
   nodeButtonCompleted: {
     backgroundColor: '#10B981',
-    borderColor: '#059669',
+    borderColor: '#34D399',
     borderBottomColor: '#047857',
   },
   nodeButtonCurrent: {
-    backgroundColor: '#3B82F6',
-    borderColor: '#2563EB',
-    borderBottomColor: '#1D4ED8',
+    backgroundColor: '#2563EB',
+    borderColor: '#60A5FA',
+    borderBottomColor: '#1E40AF',
   },
   nodeButtonLocked: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#F1F5F9',
     borderColor: '#CBD5E1',
     borderBottomColor: '#94A3B8',
   },
@@ -2072,12 +2372,35 @@ const styles = StyleSheet.create({
     borderColor: '#FACC15',
     borderBottomColor: '#CA8A04',
   },
+  nodeLockCornerBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#64748B',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 5,
+  },
+  completedCheckCircle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   completedStarsRow: {
     position: 'absolute',
-    top: -12,
+    top: -15,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 1,
+    gap: 2,
+    zIndex: 4,
   },
   miniStar: {
     fontSize: 10,
@@ -2090,43 +2413,60 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  nodeIconCurrentDisc: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+  },
   nodeIconText: {
     fontSize: 22,
   },
   nodeNum: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 13.5,
+    fontWeight: '800',
     color: '#FFFFFF',
-    marginTop: 1,
+    marginTop: 2,
   },
   nodeNumLocked: {
-    color: '#64748B',
+    color: '#475569',
   },
   nodeNumCompleted: {
     color: '#FFFFFF',
   },
   nodeTitlePill: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    paddingHorizontal: 14,
+    paddingVertical: 5,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    marginTop: 6,
-    maxWidth: 130,
+    borderWidth: 1.5,
+    borderColor: '#CBD5E1',
+    borderBottomWidth: 3.5,
+    borderBottomColor: '#94A3B8',
+    marginTop: 7,
+    maxWidth: 185,
   },
   nodeTitlePillCurrent: {
     backgroundColor: '#EFF6FF',
-    borderColor: '#93C5FD',
+    borderColor: '#60A5FA',
+    borderBottomColor: '#2563EB',
+  },
+  nodeTitlePillCompleted: {
+    backgroundColor: '#ECFDF5',
+    borderColor: '#6EE7B7',
+    borderBottomColor: '#059669',
   },
   nodeTitleText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#475569',
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: '#334155',
     textAlign: 'center',
   },
   nodeTitleTextCurrent: {
-    color: '#2563EB',
+    color: '#1D4ED8',
+  },
+  nodeTitleTextCompleted: {
+    color: '#047857',
   },
 
   /* 4. CHALLENGE QUIZ MODAL */

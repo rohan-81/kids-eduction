@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TouchableOpacity, Platform, Animated, useWindowDimensions, Image } from 'react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../src/context/AppContext';
@@ -10,6 +10,8 @@ import { audioService } from '../src/services/audioService';
 import { apiService } from '../src/services/apiService';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
 import { ClayButton, ClayCard, ProgressRing } from '../src/components/clay';
+import { StickerSceneMaker } from '../src/components/stickers/StickerSceneMaker';
+import { formatChildName } from '../src/utils/nameTransliterator';
 import {
   STICKER_CATALOG,
   STARTER_UNLOCKED_STICKER_IDS,
@@ -179,8 +181,18 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, sele
 };
 
 export default function StickerAlbumScreen() {
-  const { progress, language } = useApp();
+  const { progress, language, ageGroup, updateProgress } = useApp();
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
   const { width: screenW } = useWindowDimensions();
+  const [activeMode, setActiveMode] = useState<'album' | 'scene'>(mode === 'scene' ? 'scene' : 'album');
+
+  useEffect(() => {
+    if (mode === 'scene') {
+      setActiveMode('scene');
+    } else if (mode === 'album') {
+      setActiveMode('album');
+    }
+  }, [mode]);
 
   // Catalogue: bundled immediately, replaced by the Django API (/api/rewards/stickers/).
   const [catalog, setCatalog] = useState<StickerItem[]>(STICKER_CATALOG);
@@ -350,12 +362,80 @@ export default function StickerAlbumScreen() {
                 })}
               </Text>
             </View>
-            <ClayButton tone="sun" size="sm" onPress={handleCheer} sound={false} accessibilityLabel="Cheer" style={styles.cheerBtn}>
+            <ClayButton tone="lavender" size="sm" onPress={handleCheer} sound={false} accessibilityLabel="Cheer" style={styles.cheerBtn}>
               <Art.StarArt size={29} />
             </ClayButton>
           </ClayCard>
 
-          {/* Showcase of the selected sticker */}
+          {/* Mode Switcher: Sticker Album vs Interactive Scene Maker */}
+          <View style={styles.modeSwitchBar}>
+            <TouchableOpacity
+              onPress={() => {
+                soundEffects.playBubblePop();
+                audioService.stop();
+                soundEffects.stopAnimalSound();
+                setActiveMode('album');
+              }}
+              activeOpacity={0.85}
+              style={[
+                styles.modePill,
+                activeMode === 'album' ? styles.modePillActiveAlbum : styles.modePillInactive,
+                webStyle({ cursor: 'pointer' }),
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activeMode === 'album' }}
+              testID="stickers-mode-album"
+            >
+              <Art.GiftArt size={22} />
+              <Text style={[styles.modePillText, activeMode === 'album' && styles.modePillTextActive]}>
+                {tr(language, { gu: 'સ્ટીકર આલ્બમ', hi: 'स्टिकर एल्बम', en: 'Sticker Album' })}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => {
+                soundEffects.playBubblePop();
+                setActiveMode('scene');
+              }}
+              activeOpacity={0.85}
+              style={[
+                styles.modePill,
+                activeMode === 'scene' ? styles.modePillActiveScene : styles.modePillInactive,
+                webStyle({ cursor: 'pointer' }),
+              ]}
+              accessibilityRole="button"
+              accessibilityState={{ selected: activeMode === 'scene' }}
+              testID="stickers-mode-scene"
+            >
+              <Art.PaletteArt size={22} />
+              <Text style={[styles.modePillText, activeMode === 'scene' && styles.modePillTextActive]}>
+                {tr(language, { gu: 'સીન મેકર 3D', hi: 'सीन मेकर 3D', en: 'Scene Maker' })}
+              </Text>
+              {(progress.placedStickers?.length || 0) > 0 && (
+                <View style={styles.modeCountBadge}>
+                  <Text style={styles.modeCountText}>
+                    {formatNumberDigits(progress.placedStickers?.length || 0, language)}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          {activeMode === 'scene' ? (
+            <StickerSceneMaker
+              catalog={catalog}
+              unlockedIds={unlockedIds}
+              language={language}
+              ageGroup={ageGroup}
+              childName={formatChildName(progress.childName || progress.firstName || '', language)}
+              savedPlacedStickers={progress.placedStickers}
+              onSavePlacedStickers={(next) => {
+                updateProgress({ placedStickers: next });
+              }}
+            />
+          ) : (
+            <>
+              {/* Showcase of the selected sticker */}
           {selected && (
             <Animated.View style={{ transform: [{ scale: previewScale }] }}>
               <ClayCard tone={isSelectedUnlocked ? selectedTone : 'plain'} style={styles.showcase}>
@@ -517,6 +597,8 @@ export default function StickerAlbumScreen() {
               />
             ))}
           </View>
+            </>
+          )}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -527,6 +609,57 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
+  },
+  modeSwitchBar: {
+    flexDirection: 'row',
+    gap: 10,
+    width: '100%',
+  },
+  modePill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: kidRadii.pill,
+    borderWidth: 2,
+    borderBottomWidth: 4,
+  },
+  modePillInactive: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E2E8F0',
+    borderBottomColor: '#CBD5E1',
+  },
+  modePillActiveAlbum: {
+    backgroundColor: kidTones.lavender.fill,
+    borderColor: kidTones.lavender.edge,
+    borderBottomColor: '#5B21B6',
+  },
+  modePillActiveScene: {
+    backgroundColor: kidTones.sky.fill,
+    borderColor: kidTones.sky.edge,
+    borderBottomColor: '#0369A1',
+  },
+  modePillText: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: kidPalette.inkSoft,
+  },
+  modePillTextActive: {
+    color: '#FFFFFF',
+  },
+  modeCountBadge: {
+    backgroundColor: '#FEF3C7',
+    borderRadius: 10,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  modeCountText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: '#B45309',
   },
   container: {
     padding: 16,

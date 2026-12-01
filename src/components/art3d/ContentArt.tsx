@@ -61,7 +61,7 @@ export const CONTENT_ART_LOCAL: Record<string, ArtSource> = {
   '🗓️': Art.YearCalendarArt, '🍬': Art.CandyArt,
   // colour swatches & everyday things used by the game banks
   '🟢': Art.GreenBallArt, '🟡': Art.YellowBallArt, '🟠': Art.OrangeBallArt, '🟣': Art.PurpleBallArt,
-  '⚪': Art.WhiteBallArt, '⚫': Art.BlackBallArt, '☂️': Art.UmbrellaArt, '☂': Art.UmbrellaArt, '🎒': Art.BackpackArt, '📓': Art.BookArt,
+  '🩷': Art.PinkBallArt, '⚪': Art.WhiteBallArt, '⚫': Art.BlackBallArt, '☂️': Art.UmbrellaArt, '☂': Art.UmbrellaArt, '🎒': Art.BackpackArt, '📓': Art.BookArt,
   '🧸': C['🐻'], '🧢': Art.CapArt, '🔍': Art.MagnifierArt, '🧼': Art.SoapArt, '🎁': Art.GiftArt,
   '🌳': Art.SproutArt, '🎧': Art.MusicArt, '🧩': Art.JigsawArt, '🐾': Art.PawArt, '⏰': Art.ClockArt, '🦷': Art.ToothArt,
   '✨': Art.StarArt, '🖊️': Art.PencilArt, '🎮': Art.GamepadArt, '🗺️': Art.TreasureMapArt, '📅': Art.CalendarArt,

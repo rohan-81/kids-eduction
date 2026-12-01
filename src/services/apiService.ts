@@ -620,7 +620,7 @@ export const apiService = {
               try {
                 await AsyncStorage.removeItem(cacheKey);
               } catch {}
-              return [];
+              return null;
             }
           }
         } catch {

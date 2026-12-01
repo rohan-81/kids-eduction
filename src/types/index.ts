@@ -207,6 +207,8 @@ export interface UserProgress {
     stickerId: string;
     x: number;
     y: number;
+    sceneId?: string;
+    scale?: number;
   }>;
   wrongAnswers: Array<{
     id: string;

@@ -293,8 +293,26 @@ class CloudSyncView(APIView):
                         ).aggregate(s=models.Sum('amount'))['s']
                         or 0
                     )
-                    # Do not let a stale device snapshot undo server-side shop_purchase deductions.
-                    effective_local_coins = max(0, local_coins - shop_spent) if (shop_spent > 0 and local_coins == wallet.total_coins + shop_spent) else local_coins
+                    # Do not let a stale device snapshot undo server-side shop_purchase deductions,
+                    # and do not let a fresh device starter allowance (50 coins, 0 spent, 0 lessons)
+                    # refund prior coins spent from another device.
+                    has_server_history = (
+                        recorded_spent > 0
+                        or shop_spent > 0
+                        or LessonProgress.objects.filter(child_profile=child).exists()
+                    )
+                    incoming_lessons = request.data.get('lessons')
+                    is_fresh_device_starter = (
+                        spent_total == 0
+                        and local_coins == 50
+                        and (not isinstance(incoming_lessons, list) or len(incoming_lessons) == 0)
+                    )
+                    if shop_spent > 0 and local_coins == wallet.total_coins + shop_spent:
+                        effective_local_coins = max(0, local_coins - shop_spent)
+                    elif has_server_history and is_fresh_device_starter and wallet.total_coins < local_coins:
+                        effective_local_coins = wallet.total_coins
+                    else:
+                        effective_local_coins = local_coins
                     wallet.total_coins = max(wallet.total_coins, effective_local_coins)
                     wallet.total_stars = max(wallet.total_stars, local_stars)
                 wallet.save()
