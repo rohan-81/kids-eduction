@@ -1,4 +1,5 @@
 import { STARTER_UNLOCKED_STICKER_IDS } from '../data/stickersData';
+import { evaluateEarnedCertificates } from '../data/certificatesData';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppLanguage, GameType, UserPreferences, UserProgress } from '../types';
 
@@ -109,6 +110,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
   water: 10,
   adventureLevel: 1,
   earnedBadges: ['badge-welcome'],
+  earnedCertificates: [],
   gameStats: {},
   lastActive: new Date().toISOString(),
   lastSpinDate: '',
@@ -286,6 +288,7 @@ export const storageService = {
           water: 10,
           adventureLevel: 1,
           earnedBadges: ['badge-welcome'],
+          earnedCertificates: [],
           gameStats: {},
           wrongAnswers: [],
           lastActive: new Date().toISOString(),
@@ -354,8 +357,14 @@ export const storageService = {
         unlockedAvatarItems: parsed.unlockedAvatarItems ?? DEFAULT_PROGRESS.unlockedAvatarItems,
         unlockedStickers: parsed.unlockedStickers ?? DEFAULT_PROGRESS.unlockedStickers,
         placedStickers: parsed.placedStickers ?? DEFAULT_PROGRESS.placedStickers,
+        earnedCertificates: parsed.earnedCertificates ?? DEFAULT_PROGRESS.earnedCertificates ?? [],
         wrongAnswers: parsed.wrongAnswers ?? DEFAULT_PROGRESS.wrongAnswers,
       };
+    }
+
+    const evaluatedCerts = evaluateEarnedCertificates(base, base.earnedCertificates || [], currentProfileId ?? '01');
+    if (evaluatedCerts.length !== (base.earnedCertificates || []).length) {
+      base.earnedCertificates = evaluatedCerts;
     }
 
     const streakResult = calculateUpdatedStreak(base.streakDays, base.lastStreakDate);
@@ -408,7 +417,13 @@ export const storageService = {
       }
       const { patch, result } = fn(current);
       if (!patch) return { progress: current, result };
-      const updated = { ...current, ...patch, lastActive: new Date().toISOString() };
+      const mergedUpdated = { ...current, ...patch, lastActive: new Date().toISOString() };
+      const earnedCertificates = evaluateEarnedCertificates(
+        mergedUpdated,
+        mergedUpdated.earnedCertificates || [],
+        currentProfileId ?? '01'
+      );
+      const updated = { ...mergedUpdated, earnedCertificates };
       try {
         await AsyncStorage.setItem(this.getProgressKey(), JSON.stringify(updated));
       } catch (e) {

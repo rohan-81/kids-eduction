@@ -142,3 +142,27 @@ class CloudSyncTest(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertTrue(res.json()['is_reset'])
         self.assertFalse(LessonProgress.objects.filter(lesson_slug='keep-me').exists())
+
+    def test_cloud_sync_awards_and_stores_milestone_certificates_in_account(self):
+        from rewards.models import Reward
+
+        # 10 Gujarati lessons -> unlocks Early Explorer (5+) and Gujarati Champion (10+)
+        gu_lessons = [{'lesson_id': f'gu-swar-{i}', 'completed': True, 'stars': 3} for i in range(1, 11)]
+        res = self.api.post('/api/sync/', _sync_payload(self.child.id, lessons=gu_lessons), format='json')
+        self.assertEqual(res.status_code, 200)
+        certs = res.json().get('certificates', [])
+        cert_ids = [c['id'] for c in certs]
+        self.assertEqual(cert_ids, ['cert-first-steps', 'cert-gu-varnamala'])
+        self.assertEqual(
+            Reward.objects.filter(child_profile=self.child, reward_type='certificate').count(),
+            2,
+        )
+
+        # Resetting progress clears earned certificates for that profile
+        reset_res = self.api.post('/api/sync/', _sync_payload(self.child.id, lessons=[], is_reset=True), format='json')
+        self.assertEqual(reset_res.status_code, 200)
+        self.assertEqual(reset_res.json().get('certificates'), [])
+        self.assertEqual(
+            Reward.objects.filter(child_profile=self.child, reward_type='certificate').count(),
+            0,
+        )

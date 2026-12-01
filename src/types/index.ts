@@ -166,6 +166,12 @@ export interface GardenPlant {
   maxStage: number;
 }
 
+export interface EarnedCertificateRecord {
+  id: string;
+  earnedAt: string;
+  serialNumber: string;
+}
+
 export interface UserProgress {
   childName?: string;
   firstName?: string;
@@ -187,6 +193,8 @@ export interface UserProgress {
   water: number;
   adventureLevel: number;
   earnedBadges: string[];
+  /** Official milestone certificates automatically unlocked and stored in this account/profile. */
+  earnedCertificates?: EarnedCertificateRecord[];
   gameStats: Record<string, { highScore: number; timesPlayed: number }>;
   lastActive: string;
   lastSpinDate?: string;

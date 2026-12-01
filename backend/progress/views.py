@@ -16,6 +16,75 @@ from gamification.serializers import ChildWalletSerializer, DailyStreakSerialize
 from personalization.models import ChildAvatar, GardenPlant
 from personalization.serializers import ChildAvatarSerializer, GardenPlantSerializer
 from parent_controls.models import ScreenTimeLog
+from rewards.models import Reward
+
+CERT_MILESTONES = (
+    ('cert-first-steps', 'EXP'),
+    ('cert-gu-varnamala', 'GUJ'),
+    ('cert-en-alphabet', 'ENG'),
+    ('cert-numbers-math', 'MTH'),
+    ('cert-games-champion', 'BRN'),
+    ('cert-all-round', 'SUP'),
+)
+
+
+def _evaluate_and_store_certificates(child, completed_slugs, total_stars, total_games_played, server_adv_level, is_reset=False):
+    """Evaluates earned certificates from authoritative child progress and stores them in the parent's account."""
+    if is_reset:
+        Reward.objects.filter(child_profile=child, reward_type='certificate').delete()
+
+    lesson_count = len(completed_slugs)
+    gu_count = sum(1 for s in completed_slugs if s.startswith('gu-'))
+    en_prefixes = ('en-alpha-', 'phonics-', 'word-', 'gram-', 'sent-', 'verb-')
+    en_count = sum(1 for s in completed_slugs if s.startswith(en_prefixes))
+    math_prefixes = ('num-', 'math-', 'ghadiya-', 'prob-')
+    math_count = sum(1 for s in completed_slugs if s.startswith(math_prefixes))
+
+    unlocked_map = {
+        'cert-first-steps': lesson_count >= 5,
+        'cert-gu-varnamala': gu_count >= 10,
+        'cert-en-alphabet': en_count >= 10,
+        'cert-numbers-math': math_count >= 10,
+        'cert-games-champion': total_games_played >= 5 or server_adv_level >= 3,
+        'cert-all-round': lesson_count >= 25 and total_stars >= 25,
+    }
+
+    existing = {
+        r.title: r
+        for r in Reward.objects.filter(child_profile=child, reward_type='certificate')
+    }
+    to_create = []
+    for cert_id, _ in CERT_MILESTONES:
+        if unlocked_map.get(cert_id) and cert_id not in existing:
+            to_create.append(
+                Reward(
+                    child_profile=child,
+                    reward_type='certificate',
+                    title=cert_id,
+                    icon='🎓',
+                    points=0,
+                )
+            )
+    if to_create:
+        Reward.objects.bulk_create(to_create)
+        existing = {
+            r.title: r
+            for r in Reward.objects.filter(child_profile=child, reward_type='certificate')
+        }
+
+    code_map = dict(CERT_MILESTONES)
+    result = []
+    for cert_id, _ in CERT_MILESTONES:
+        rec = existing.get(cert_id)
+        if rec:
+            year = rec.earned_at.year if rec.earned_at else timezone.now().year
+            serial = f"KZ-{year}-{code_map[cert_id]}-{str(child.id).zfill(4)}"
+            result.append({
+                'id': rec.title,
+                'earned_at': rec.earned_at.isoformat() if rec.earned_at else timezone.now().isoformat(),
+                'serial_number': serial,
+            })
+    return result
 
 # Upper bounds for untrusted client input (audit P0-3).
 MAX_LESSONS_PER_SYNC = 500
@@ -448,6 +517,21 @@ class CloudSyncView(APIView):
         )['level__level_number__max'] or 0
         server_adv_level = max(max_adv + 1, adv_level_in)
 
+        completed_slugs = list(
+            all_progress.filter(completed=True).values_list('lesson_slug', flat=True)
+        )
+        total_games_played = (
+            DailyActivity.objects.filter(child_profile=child).aggregate(s=models.Sum('games_played'))['s'] or 0
+        )
+        certificates_data = _evaluate_and_store_certificates(
+            child,
+            completed_slugs,
+            wallet.total_stars,
+            total_games_played,
+            server_adv_level,
+            is_reset=is_reset,
+        )
+
         return Response({
             'status': 'synchronized',
             'is_reset': is_reset,
@@ -460,4 +544,5 @@ class CloudSyncView(APIView):
             'streak': DailyStreakSerializer(streak).data,
             'avatar': ChildAvatarSerializer(avatar).data,
             'garden': GardenPlantSerializer(all_plants, many=True).data,
+            'certificates': certificates_data,
         }, status=status.HTTP_200_OK)

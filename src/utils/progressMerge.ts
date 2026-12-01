@@ -1,8 +1,12 @@
-import type { UserProgress } from '../types';
+import type { EarnedCertificateRecord, UserProgress } from '../types';
 import type { CloudSyncResponse } from '../types/api';
 import { normalizeAvatarEmoji } from './avatarHelper';
+import { evaluateEarnedCertificates } from '../data/certificatesData';
 
-export type ServerMergedFields = Pick<UserProgress, 'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal'>;
+export type ServerMergedFields = Pick<
+  UserProgress,
+  'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal'
+> & { earnedCertificates?: EarnedCertificateRecord[] };
 
 /**
  * Merges the authoritative state returned by POST /api/sync/ into local progress, using the
@@ -10,7 +14,8 @@ export type ServerMergedFields = Pick<UserProgress, 'coins' | 'stars' | 'adventu
  * Returns the fields to save, or null when nothing changed (or there is no server state).
  */
 export function mergeServerProgress(
-  local: Pick<UserProgress, 'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal'>,
+  local: Pick<UserProgress, 'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal'> &
+    Partial<Pick<UserProgress, 'earnedCertificates' | 'gameStats'>>,
   server: CloudSyncResponse | null | undefined,
   options?: { adoptServerCoinsWhenFresh?: boolean }
 ): ServerMergedFields | null {
@@ -27,7 +32,28 @@ export function mergeServerProgress(
     localSpent === 0 &&
     localLessons.length === 0;
 
-  const merged: ServerMergedFields = {
+  const localCerts = Array.isArray(local.earnedCertificates) ? local.earnedCertificates : [];
+  const serverCerts: EarnedCertificateRecord[] = Array.isArray(server.certificates)
+    ? server.certificates
+        .filter((c) => c && typeof c.id === 'string' && c.id)
+        .map((c) => ({
+          id: c.id,
+          earnedAt: c.earned_at || new Date().toISOString(),
+          serialNumber: c.serial_number || '',
+        }))
+    : [];
+
+  const certById = new Map<string, EarnedCertificateRecord>();
+  for (const c of serverCerts) {
+    certById.set(c.id, c);
+  }
+  for (const c of localCerts) {
+    if (!certById.has(c.id)) {
+      certById.set(c.id, c);
+    }
+  }
+
+  const mergedBase = {
     coins: isFreshUntouched ? serverCoins : Math.max(local.coins || 0, serverCoins),
     stars: Math.max(local.stars || 0, Number(server.wallet.total_stars) || 0),
     adventureLevel: Math.max(local.adventureLevel || 1, Number(server.adventure_level) || 1),
@@ -37,12 +63,32 @@ export function mergeServerProgress(
     coinsSpentTotal,
   };
 
+  const mergedCerts =
+    server.certificates !== undefined || localCerts.length > 0
+      ? evaluateEarnedCertificates(
+          { ...mergedBase, gameStats: local.gameStats },
+          Array.from(certById.values()),
+          server.child_profile_id || '01'
+        )
+      : undefined;
+
+  const merged: ServerMergedFields = {
+    ...mergedBase,
+    ...(mergedCerts !== undefined ? { earnedCertificates: mergedCerts } : {}),
+  };
+
+  const certsChanged =
+    mergedCerts !== undefined &&
+    (mergedCerts.length !== localCerts.length ||
+      mergedCerts.some((c, idx) => localCerts[idx]?.id !== c.id || localCerts[idx]?.serialNumber !== c.serialNumber));
+
   const changed =
     merged.coins !== local.coins ||
     merged.stars !== local.stars ||
     merged.adventureLevel !== local.adventureLevel ||
     merged.coinsSpentTotal !== localSpent ||
-    merged.completedLessons.length !== localLessons.length;
+    merged.completedLessons.length !== localLessons.length ||
+    certsChanged;
   return changed ? merged : null;
 }
 

@@ -246,6 +246,12 @@ export interface CloudSyncLessonState {
   times_played?: number;
 }
 
+export interface CloudSyncCertificateState {
+  id: string;
+  earned_at: string;
+  serial_number: string;
+}
+
 /** Response of POST /api/sync/: the authoritative server state after merging. */
 export interface CloudSyncResponse {
   status: 'synchronized';
@@ -268,6 +274,7 @@ export interface CloudSyncResponse {
     updated_at?: string;
   };
   garden: unknown[];
+  certificates?: CloudSyncCertificateState[];
 }
 
 /** POST /api/progress/ (single lesson) request body. */
