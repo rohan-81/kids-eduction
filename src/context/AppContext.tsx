@@ -541,10 +541,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const resetAll = async () => {
+    profileEpochRef.current += 1;
     await storageService.resetAllData();
     await sessionService.endSession();
+    await backendService.clearLocalProfiles();
+    await backendService.clearGuestProfiles();
     storageService.setUser(null);
     storageService.setProfile(null);
+    storageService.setPrimaryProfileId(null);
     setActiveProfileId(1);
     setPreferences(DEFAULT_PREFERENCES);
     setProgress(DEFAULT_PROGRESS);
@@ -558,6 +562,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const result = await authService.login(payload);
     if (result.success && result.user && result.token) {
       const activeSession = await sessionService.startSession(result.token, result.user);
+      await backendService.clearLocalProfiles();
       storageService.setUser(result.user.id || result.user.username);
       await storageService.savePreferences({
         hasCompletedOnboarding: true,
@@ -565,7 +570,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
 
       if (result.user.child_profiles && result.user.child_profiles.length > 0) {
-        const firstChild = result.user.child_profiles[0];
+        const normalizedProfiles: ChildProfile[] = result.user.child_profiles.map((child) => ({
+          ...child,
+          avatar: emojiToAvatarSlug(child.avatar),
+        }));
+        AsyncStorage.setItem('@kidszone_child_profiles', JSON.stringify(normalizedProfiles)).catch(() => {});
+        const firstChild = normalizedProfiles[0];
         storageService.setPrimaryProfileId(firstChild.id);
         storageService.setProfile(firstChild.id);
         setActiveProfileId(firstChild.id);

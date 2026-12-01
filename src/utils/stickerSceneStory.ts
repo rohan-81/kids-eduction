@@ -1,0 +1,243 @@
+import { soundEffects } from '../services/soundEffects';
+import { STICKER_SCENES, StickerItem, StickerScene, getStickerName } from '../data/stickersData';
+import type { AgeGroup, AppLanguage } from '../types';
+
+export interface PlacedSceneSticker {
+  id: string;
+  stickerId: string;
+  x: number;
+  y: number;
+  sceneId: string;
+  scale: number;
+}
+
+export const MIN_STICKER_SCALE = 0.65;
+export const MAX_STICKER_SCALE = 1.75;
+export const DEFAULT_STICKER_SCALE = 1.0;
+
+export function clampScenePercent(value: number): number {
+  if (!Number.isFinite(value)) return 50;
+  return Math.max(8, Math.min(92, Math.round(value * 10) / 10));
+}
+
+export function clampStickerScale(value?: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_STICKER_SCALE;
+  return Math.max(MIN_STICKER_SCALE, Math.min(MAX_STICKER_SCALE, Math.round(value * 100) / 100));
+}
+
+const ANIMAL_SOUND_BY_STICKER: Record<string, string> = {
+  'stk-lion': 'lion',
+  'stk-elephant': 'elephant',
+  'stk-bunny': 'rabbit',
+  'stk-fox': 'fox',
+  'stk-panda': 'panda',
+  'stk-monkey': 'monkey',
+  'stk-parrot': 'parrot',
+};
+
+export function getStickerAnimalSoundKey(stickerId: string): string | null {
+  return ANIMAL_SOUND_BY_STICKER[stickerId] || null;
+}
+
+const STICKER_SOUND_CUE: Record<string, { en: string; gu: string; hi: string }> = {
+  'stk-lion': { en: 'Roar! I am the brave Lion!', gu: 'ગર્જના! હું બહાદુર સિંહ છું!', hi: 'दहाड़! मैं बहादुर शेर हूँ!' },
+  'stk-elephant': { en: 'Trumpet! Happy big Elephant!', gu: 'ઘંટનાદ! ખુશખુશાલ હાથી!', hi: 'चिंघाड़! खुश हाथी दादा!' },
+  'stk-bunny': { en: 'Hop hop! Fluffy Bunny says hello!', gu: 'કૂદકા મારો! સસલું હેલો કહે છે!', hi: 'कूद-कूद! नन्हा खरगोश नमस्ते कहता है!' },
+  'stk-butterfly': { en: 'Flutter flutter! Colorful Butterfly!', gu: 'ફરર ફરર! રંગબેરંગી પતંગિયું!', hi: 'फड़फड़! रंग-बिरंगी तितली!' },
+  'stk-fox': { en: 'Yip yip! Clever Orange Fox!', gu: 'ચાલાક નારંગી શિયાળ!', hi: 'चालाक प्यारी लोमड़ी!' },
+  'stk-panda': { en: 'Munch munch! Cuddly Panda!', gu: 'મંચ મંચ! ક્યૂટ પાંડા!', hi: 'चटर-पटर! प्यारा पांडा!' },
+  'stk-monkey': { en: 'Ooh ooh aah! Playful Monkey!', gu: 'હૂપ હૂપ! મસ્તીખોર વાંદરો!', hi: 'हूप-हूप! नटखट बंदर!' },
+  'stk-parrot': { en: 'Squawk! Singing Green Parrot!', gu: 'મીઠું મીઠું! ગાયક પોપટ!', hi: 'टें-टें! मीठा गाता तोता!' },
+  'stk-rocket': { en: 'Whoosh! 3, 2, 1, blast off Rocket!', gu: 'ઝૂમ! ૩, ૨, ૧, રોકેટ ઉડ્યું!', hi: 'ज़ूम! ३, २, १, रॉकेट उड़ा!' },
+  'stk-star': { en: 'Twinkle twinkle! Golden Star glows!', gu: 'ટમટમ! સોનેરી તારો ચમકે છે!', hi: 'टिमटिम! सुनहरा तारा चमका!' },
+  'stk-moon': { en: 'Shining crescent Moon smiles!', gu: 'ચમકતો ચાંદો હસે છે!', hi: 'चमकता चंदा मुस्कुराया!' },
+  'stk-astronaut': { en: 'Floating happily in space!', gu: 'અવકાશમાં મજાથી તરે છે!', hi: 'अंतरिक्ष में मज़े से तैरते हुए!' },
+  'stk-ufo': { en: 'Beep boop! Friendly Alien UFO!', gu: 'બીપ બૂપ! દોસ્ત યુએફઓ!', hi: 'बीप-बूप! प्यारा यूएफओ!' },
+  'stk-saturn': { en: 'Spinning rings around Saturn!', gu: 'શનિના રંગીન વલયો ફરે છે!', hi: 'शनि के सुंदर छल्ले घूमते हैं!' },
+  'stk-crown': { en: 'Sparkle! Royal Golden Crown!', gu: 'ચમક ચમક! શાહી મુગટ!', hi: 'चमक! शाही सुनहरा ताज!' },
+  'stk-rainbow': { en: 'Seven bright colors in the Rainbow!', gu: 'મેઘધનુષના સાત સુંદર રંગો!', hi: 'इंद्रधनुष के सात प्यारे रंग!' },
+  'stk-unicorn': { en: 'Sparkle neigh! Magical Unicorn!', gu: 'જાદુઈ યુનિકોર્ન ચમકે છે!', hi: 'जादुई यूनिकॉर्न चमका!' },
+  'stk-wand': { en: 'Abracadabra! Magic Wand sparks!', gu: 'આબરા-કા-ડાબરા! જાદુઈ છડી!', hi: 'आबरा-का-डाबरा! जादुई छड़ी!' },
+  'stk-gem': { en: 'Shining Crystal Gem glitters!', gu: 'ચમકતું સુંદર રત્ન!', hi: 'चमकता प्यारा रत्न!' },
+  'stk-icecream': { en: 'Yum yum! Sweet Ice Cream scoop!', gu: 'યમ યમ! મીઠી આઈસ્ક્રીમ!', hi: 'यम-यम! मीठी आइसक्रीम!' },
+  'stk-teddy': { en: 'Big warm hug from Teddy Bear!', gu: 'ટેડી બેરનું મીઠું આલિંગન!', hi: 'टेडी बियर की प्यारी झप्पी!' },
+  'stk-cake': { en: 'Hooray! Sweet Celebration Cake!', gu: 'હુરે! મીઠી ઉજવણી કેક!', hi: 'हुर्रे! मीठा जश्न केक!' },
+  'stk-balloon': { en: 'Pop pop! Floating Party Balloon!', gu: 'ઊંચે ઉડતો રંગીન ફુગ્ગો!', hi: 'ऊपर उड़ता रंगीन गुब्बारा!' },
+  'stk-guitar': { en: 'Strum strum! Happy Guitar song!', gu: 'ઝણઝણ! મીઠું ગિટાર ગીત!', hi: 'झनझन! प्यारा गिटार संगीत!' },
+};
+
+/**
+ * Plays a sticker's matching real animal recording (when available) or playful WebAudio chime.
+ */
+export async function playStickerEffect(sticker: StickerItem): Promise<void> {
+  const animalKey = getStickerAnimalSoundKey(sticker.id);
+  if (animalKey) {
+    const played = await soundEffects.playAnimalSound(animalKey, 1800);
+    if (played) return;
+  }
+
+  if (sticker.category === 'space') {
+    soundEffects.playLevelUp();
+  } else if (sticker.category === 'magic') {
+    soundEffects.playWheelJackpot();
+  } else if (sticker.category === 'treats') {
+    soundEffects.playCorrectSound();
+  } else {
+    soundEffects.playTadaaa();
+  }
+}
+
+/**
+ * Generates a spoken trilingual story line tailored by standard (`2-4`, `4-6`, `6-8`) and sequence step.
+ */
+export function buildStickerStoryLine(
+  sticker: StickerItem,
+  scene: StickerScene,
+  language: AppLanguage,
+  ageGroup: AgeGroup,
+  stepIndex: number,
+  totalSteps: number
+): string {
+  const stickerName = getStickerName(sticker, language);
+  const sceneName = scene.name[language] || scene.name.en;
+  const cue = STICKER_SOUND_CUE[sticker.id]?.[language] || stickerName;
+
+  if (ageGroup === '2-4') {
+    return cue;
+  }
+
+  if (ageGroup === '4-6') {
+    if (language === 'gu') {
+      return `${sceneName} માં ${stickerName}! ${cue}`;
+    }
+    if (language === 'hi') {
+      return `${sceneName} में ${stickerName}! ${cue}`;
+    }
+    return `Look in ${sceneName}, here is ${stickerName}! ${cue}`;
+  }
+
+  // Standard 6-8 (Class 3-5): richer narrative transition words (First / Next / Finally)
+  const isFirst = stepIndex === 0;
+  const isLast = stepIndex === totalSteps - 1 && totalSteps > 1;
+  if (language === 'gu') {
+    const lead = isFirst ? 'સૌ પ્રથમ,' : isLast ? 'અને અંતે,' : 'પછી,';
+    return `${lead} ${sceneName} માં ${stickerName} આવ્યું! ${cue}`;
+  }
+  if (language === 'hi') {
+    const lead = isFirst ? 'सबसे पहले,' : isLast ? 'और आखिर में,' : 'फिर,';
+    return `${lead} ${sceneName} में ${stickerName} आया! ${cue}`;
+  }
+  const lead = isFirst ? 'First,' : isLast ? 'Finally,' : 'Next,';
+  return `${lead} ${stickerName} arrived in ${sceneName}! ${cue}`;
+}
+
+export interface SceneVisualTheme {
+  id: string;
+  skyTop: string;
+  skyBottom: string;
+  hillBack: string;
+  hillFront: string;
+  accent: string;
+  badgeBg: string;
+  badgeText: string;
+  isNight: boolean;
+}
+
+const SCENE_THEMES: Record<string, SceneVisualTheme> = {
+  park: {
+    id: 'park',
+    skyTop: '#BAE6FD',
+    skyBottom: '#ECFEFF',
+    hillBack: '#86EFAC',
+    hillFront: '#34D399',
+    accent: '#F59E0B',
+    badgeBg: '#FEF3C7',
+    badgeText: '#B45309',
+    isNight: false,
+  },
+  space: {
+    id: 'space',
+    skyTop: '#1E1B4B',
+    skyBottom: '#4338CA',
+    hillBack: '#312E81',
+    hillFront: '#4F46E5',
+    accent: '#FDE047',
+    badgeBg: '#E0E7FF',
+    badgeText: '#3730A3',
+    isNight: true,
+  },
+  ocean: {
+    id: 'ocean',
+    skyTop: '#7DD3FC',
+    skyBottom: '#22D3EE',
+    hillBack: '#0EA5E9',
+    hillFront: '#FCD34D',
+    accent: '#FFFFFF',
+    badgeBg: '#CFFAFE',
+    badgeText: '#0E7490',
+    isNight: false,
+  },
+  castle: {
+    id: 'castle',
+    skyTop: '#DDD6FE',
+    skyBottom: '#FCE7F3',
+    hillBack: '#C084FC',
+    hillFront: '#A855F7',
+    accent: '#F472B6',
+    badgeBg: '#FAE8FF',
+    badgeText: '#86198F',
+    isNight: false,
+  },
+};
+
+export function getSceneVisualTheme(sceneId: string): SceneVisualTheme {
+  return SCENE_THEMES[sceneId] || SCENE_THEMES.park;
+}
+
+export function getSceneById(sceneId: string): StickerScene {
+  return STICKER_SCENES.find((s) => s.id === sceneId) || STICKER_SCENES[0];
+}
+
+export function getStandardSceneCopy(
+  ageGroup: AgeGroup,
+  language: AppLanguage
+): { badge: string; title: string; subtitle: string; cta: string } {
+  if (ageGroup === '2-4') {
+    return {
+      badge: language === 'gu' ? 'પ્રી-સ્કૂલ સ્ટુડિયો' : language === 'hi' ? 'प्री-स्कूल स्टूडियो' : 'PRE-SCHOOL STUDIO',
+      title: language === 'gu' ? '3D સ્ટીકર સીન મેકર' : language === 'hi' ? '3D स्टिकर सीन मेकर' : '3D Sticker Scene Maker',
+      subtitle:
+        language === 'gu'
+          ? 'પ્રાણીઓ અને રમકડાં મૂકો, અવાજ સાંભળો!'
+          : language === 'hi'
+            ? 'जानवर व खिलौने लगाएं, मज़ेदार आवाज़ सुनें!'
+            : 'Place 3D stickers & tap Play Story to hear sounds!',
+      cta: language === 'gu' ? 'સીન બનાવો →' : language === 'hi' ? 'सीन बनाएं →' : 'Create Scene →',
+    };
+  }
+  if (ageGroup === '6-8') {
+    return {
+      badge: language === 'gu' ? 'ધોરણ ૩-૫ ક્રિએટિવ' : language === 'hi' ? 'कक्षा ३-५ क्रिएटिव' : 'CLASS 3-5 CREATOR',
+      title: language === 'gu' ? '3D સ્ટોરી સીન સ્ટુડિયો' : language === 'hi' ? '3D स्टोरी सीन स्टूडियो' : '3D Story Scene Studio',
+      subtitle:
+        language === 'gu'
+          ? 'પાર્ક, સ્પેસ, સમુદ્ર અને કિલ્લામાં વાર્તા રચો અને કાર્ડ સેવ કરો!'
+          : language === 'hi'
+            ? 'पार्क, अंतरिक्ष, समुद्र व महल में कहानी रचें और कार्ड सेव करें!'
+            : 'Build worlds in Park, Space, Ocean & Castle, then play story & save keepsake!',
+      cta: language === 'gu' ? 'સ્ટુડિયો ખોલો →' : language === 'hi' ? 'स्टूडियो खोलें →' : 'Open Studio →',
+    };
+  }
+  return {
+    badge: language === 'gu' ? 'ધોરણ ૧-૨ સ્ટુડિયો' : language === 'hi' ? 'कक्षा १-२ स्टूडियो' : 'CLASS 1-2 STUDIO',
+    title: language === 'gu' ? '3D સ્ટીકર સીન મેકર' : language === 'hi' ? '3D स्टिकर सीन मेकर' : '3D Sticker Scene Maker',
+    subtitle:
+      language === 'gu'
+        ? 'તમારા સ્ટીકરો ખેંચો, મોટા-નાના કરો અને વાર્તા સાંભળો!'
+        : language === 'hi'
+          ? 'अपने स्टिकर खींचें, बड़ा-छोटा करें और कहानी सुनें!'
+          : 'Drag & resize 3D stickers across 4 scenes, play your story & save card!',
+    cta: language === 'gu' ? 'સીન બનાવો →' : language === 'hi' ? 'सीन बनाएं →' : 'Make Scene →',
+  };
+}
+

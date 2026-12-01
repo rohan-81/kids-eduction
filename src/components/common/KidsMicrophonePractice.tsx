@@ -61,6 +61,7 @@ export const KidsMicrophonePractice: React.FC<KidsMicrophonePracticeProps> = ({
   const isListeningRef = useRef<boolean>(false);
   const isResolvedRef = useRef<boolean>(false);
   const voiceDetectedRef = useRef<boolean>(false);
+  const micSessionRef = useRef<number>(0);
 
   useEffect(() => {
     return () => {
@@ -69,6 +70,7 @@ export const KidsMicrophonePractice: React.FC<KidsMicrophonePracticeProps> = ({
   }, []);
 
   const cleanupAudio = () => {
+    micSessionRef.current += 1;
     isListeningRef.current = false;
     isResolvedRef.current = true;
     if (timerRef.current) clearTimeout(timerRef.current);
@@ -135,6 +137,7 @@ export const KidsMicrophonePractice: React.FC<KidsMicrophonePracticeProps> = ({
     soundEffects.playBubblePop();
     cleanupAudio();
 
+    const sessionId = ++micSessionRef.current;
     isListeningRef.current = true;
     isResolvedRef.current = false;
     voiceDetectedRef.current = false;
@@ -224,6 +227,12 @@ export const KidsMicrophonePractice: React.FC<KidsMicrophonePracticeProps> = ({
       if (typeof navigator !== 'undefined' && navigator.mediaDevices?.getUserMedia) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (!isListeningRef.current || micSessionRef.current !== sessionId) {
+            try {
+              stream.getTracks().forEach((track) => track.stop());
+            } catch {}
+            return;
+          }
           mediaStreamRef.current = stream;
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (AudioContextClass) {
@@ -275,6 +284,7 @@ export const KidsMicrophonePractice: React.FC<KidsMicrophonePracticeProps> = ({
       const ExpoAudio = loadExpoAudioRecording();
       if (ExpoAudio?.requestRecordingPermissionsAsync) {
         const perm = await ExpoAudio.requestRecordingPermissionsAsync();
+        if (!isListeningRef.current || micSessionRef.current !== sessionId) return;
         if (!perm || perm.status !== 'granted') {
           triggerRetry('permission');
           return;
@@ -296,6 +306,13 @@ export const KidsMicrophonePractice: React.FC<KidsMicrophonePracticeProps> = ({
           });
           recorderRef.current = recorder;
           await recorder.prepareToRecordAsync();
+          if (!isListeningRef.current || micSessionRef.current !== sessionId) {
+            try {
+              Promise.resolve(recorder.stop()).catch(() => {});
+            } catch {}
+            if (recorderRef.current === recorder) recorderRef.current = null;
+            return;
+          }
           recorder.record();
 
           meterIntervalRef.current = setInterval(() => {

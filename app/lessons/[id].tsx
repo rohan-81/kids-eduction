@@ -183,11 +183,16 @@ export default function LessonDetailScreen() {
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishingRef = useRef(false);
   const rewardedLessonBonusRef = useRef<Set<string>>(new Set());
+  const isFocusedRef = useRef<boolean>(true);
+  const lessonEpochRef = useRef<number>(0);
 
   // Silence all audio immediately when this screen loses focus or user navigates to another page
   useFocusEffect(
     useCallback(() => {
+      isFocusedRef.current = true;
       return () => {
+        isFocusedRef.current = false;
+        lessonEpochRef.current += 1;
         if (feedbackTimerRef.current) {
           clearTimeout(feedbackTimerRef.current);
           feedbackTimerRef.current = null;
@@ -241,6 +246,7 @@ export default function LessonDetailScreen() {
 
     return () => {
       cancelled = true;
+      lessonEpochRef.current += 1;
       if (feedbackTimerRef.current) {
         clearTimeout(feedbackTimerRef.current);
         feedbackTimerRef.current = null;
@@ -317,6 +323,7 @@ export default function LessonDetailScreen() {
 
   const handlePlayRealAnimalVoice = async () => {
     if (!animalSoundInfo) return;
+    const epoch = lessonEpochRef.current;
     try {
       audioService.stop();
       soundEffects.playBubblePop();
@@ -338,6 +345,8 @@ export default function LessonDetailScreen() {
         currentLesson?.audioUrl || currentLesson?.lessonData?.audioUrl
       );
 
+      if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
+
       // Robust fallback: if native audio playback is silenced or unavailable, speak onomatopoeia
       if (!played) {
         speak(onom, language);
@@ -345,9 +354,11 @@ export default function LessonDetailScreen() {
 
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
       feedbackTimerRef.current = setTimeout(() => {
+        if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
         setSpeechFeedback((prev) => (prev.status === 'success' ? { status: 'idle', msg: '' } : prev));
       }, 2800);
     } catch {
+      if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
       // Graceful fallback
       if (animalSoundInfo) {
         const onom =

@@ -21,6 +21,7 @@ import { formatChildName } from '../src/utils/nameTransliterator';
 import { HomeHeader } from '../src/components/home/HomeHeader';
 import { LanguageSpotlightTutorial, type SpotlightRect } from '../src/components/home/LanguageSpotlightTutorial';
 import { HomeAdventureMapBanner } from '../src/components/home/HomeAdventureMapBanner';
+import { HomeStickerSceneBanner } from '../src/components/home/HomeStickerSceneBanner';
 import { DailyMysteryBox } from '../src/components/home/DailyMysteryBox';
 import { audioService } from '../src/services/audioService';
 import { FeaturedGamesSection } from '../src/components/home/FeaturedGamesSection';
@@ -186,6 +187,9 @@ export default function HomeScreen() {
 
         {/* 3. Top Upar Adventure Map (Master User Request) */}
         <HomeAdventureMapBanner language={language} />
+
+        {/* 3b. Interactive 3D Sticker Scene Maker Studio (available across all standards) */}
+        <HomeStickerSceneBanner language={language} ageGroup={ageGroup} />
 
         {/* 3. Pachhi Majedar Games (Screenshots & Master Prompt) */}
         <FeaturedGamesSection language={language} />

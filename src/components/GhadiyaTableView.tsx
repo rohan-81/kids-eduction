@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
 import {
   View,
   Text,
@@ -107,14 +108,24 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
     };
   }, []);
 
-  const stopAutoPlay = () => {
+  const stopAutoPlay = useCallback(() => {
     if (autoPlayTimerRef.current) {
       clearTimeout(autoPlayTimerRef.current);
       autoPlayTimerRef.current = null;
     }
     setIsAutoPlaying(false);
     setActiveRowId(null);
-  };
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        stopAutoPlay();
+        audioService.stop();
+        soundEffects.stopAnimalSound();
+      };
+    }, [stopAutoPlay])
+  );
 
   const getRowPrompt = (tNum: number, rIndex: number, item: LessonItem) => {
     const rowNum = rIndex + 1;

@@ -1817,7 +1817,14 @@ export default function GameRunnerScreen() {
                       {option.visual ? (
                         <VisualArt value={option.visual} size={isQuizMode ? 30 : 36} textStyle={styles.optionVisual} />
                       ) : (
-                        <EmojiArt emoji={splitEmojiLabel(option.label || '').emoji} size={isQuizMode ? 30 : 36} />
+                        <EmojiArt
+                          emoji={
+                            option.color === '#EC4899' && splitEmojiLabel(option.label || '').emoji === '🌸'
+                              ? '🩷'
+                              : splitEmojiLabel(option.label || '').emoji
+                          }
+                          size={isQuizMode ? 30 : 36}
+                        />
                       )}
                       <Text
                         style={[
