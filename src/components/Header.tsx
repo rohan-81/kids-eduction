@@ -122,7 +122,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       <View style={[styles.center, isNarrow && styles.centerNarrow]}>
         {title ? (
-          <Text style={[styles.title, isNarrow && styles.titleNarrow]} numberOfLines={1} ellipsizeMode="tail">
+          <Text style={[styles.title, isNarrow && styles.titleNarrow]} numberOfLines={2} ellipsizeMode="tail">
             {title}
           </Text>
         ) : null}
@@ -221,6 +221,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 17,
+    lineHeight: 21,
     fontWeight: '700',
     color: '#1E293B',
     letterSpacing: -0.2,
@@ -230,6 +231,7 @@ const styles = StyleSheet.create({
   },
   titleNarrow: {
     fontSize: 15,
+    lineHeight: 19,
   },
   // Chunky tactile circle (back / sound) with a 3D lip
   circleBtn: {

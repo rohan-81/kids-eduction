@@ -38,6 +38,11 @@ class ChildWallet(models.Model):
     child_profile = models.OneToOneField(ChildProfile, on_delete=models.CASCADE, related_name='wallet')
     total_coins = models.PositiveIntegerField(default=0)
     total_stars = models.PositiveIntegerField(default=0)
+    # Earning allowance for coins reported by devices during sync (token bucket, see
+    # progress.views.CloudSyncView). Caps how fast a client can raise the balance, so a
+    # tampered payload cannot mint coins. Existing wallets start with a full bucket.
+    earn_bucket = models.PositiveIntegerField(default=3000)
+    earn_bucket_at = models.DateTimeField(null=True, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
@@ -60,6 +65,8 @@ class CoinTransaction(models.Model):
     amount = models.IntegerField(help_text="Positive for addition, negative for deduction")
     transaction_type = models.CharField(max_length=50, choices=TRANSACTION_TYPES, default='lesson_reward')
     description = models.CharField(max_length=255, blank=True)
+    # Device that reported a synced spend ('' for server-side and pre-device-tracking rows).
+    device_id = models.CharField(max_length=64, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -91,3 +98,25 @@ class LuckySpinHistory(models.Model):
 
     def __str__(self):
         return f"{self.child_profile}: Won {self.prize_value} {self.prize_type}"
+
+
+class DeviceCoinCounter(models.Model):
+    """
+    Lifetime coin counters of one device for one child, as acknowledged by the server.
+
+    Each device reports only its own lifetime `spent_total` and `earned_total`; the server applies
+    the growth of each counter exactly once. Offline purchases and earnings on several devices are
+    therefore summed instead of one device's balance overwriting another's. `earned_total` only
+    advances by what the earning allowance granted, so a capped remainder is credited later.
+    """
+    child_profile = models.ForeignKey(ChildProfile, on_delete=models.CASCADE, related_name='device_coin_counters')
+    device_id = models.CharField(max_length=64)
+    spent_total = models.PositiveIntegerField(default=0)
+    earned_total = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('child_profile', 'device_id')
+
+    def __str__(self):
+        return f"{self.child_profile} @ {self.device_id}: +{self.earned_total} / -{self.spent_total}"

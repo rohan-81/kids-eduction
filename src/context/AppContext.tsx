@@ -676,6 +676,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         stars: guestStars,
         coins: guestCoins,
         coinsSpentTotal: isGuest && progress?.coinsSpentTotal ? progress.coinsSpentTotal : 0,
+        // The new account starts its earned counter from here; the server credits the guest balance once.
+        coinsBaseline: guestCoins + (isGuest && progress?.coinsSpentTotal ? progress.coinsSpentTotal : 0),
         seeds: isGuest && typeof progress?.seeds === 'number' ? progress.seeds : 5,
         water: isGuest && typeof progress?.water === 'number' ? progress.water : 10,
         adventureLevel: guestAdventure,

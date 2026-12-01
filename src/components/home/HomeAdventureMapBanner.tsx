@@ -4,10 +4,10 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Image,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { soundEffects } from '../../services/soundEffects';
 import { Bouncy3DButton } from '../common/Bouncy3DButton';
@@ -62,7 +62,7 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
       <Image
         source={resolveOfflineMediaSource(FANTASY_ADVENTURE_HEADER)}
         style={styles.bannerImage}
-        resizeMode="cover"
+        contentFit="cover"
       />
 
       {/* Dark/Vibrant Gradient Overlay for readability */}

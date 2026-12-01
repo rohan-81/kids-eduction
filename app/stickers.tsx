@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, TouchableOpacity, Platform, Animated, useWindowDimensions, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, TouchableOpacity, Platform, Animated, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -170,7 +171,7 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, sele
           )}
           <Text
             style={[styles.cardName, !unlocked && styles.cardNameLocked, selected && { color: spec.text }]}
-            numberOfLines={1}
+            numberOfLines={2}
           >
             {name}
           </Text>
@@ -341,7 +342,7 @@ export default function StickerAlbumScreen() {
           {/* Hero: collection progress */}
           <ClayCard tone="lavender" elevation={3} style={styles.hero}>
             <ProgressRing value={ratio} size={78} stroke={9} tone="lavender">
-              <Image source={HOME_CARD_ART.storybook} resizeMode="contain" style={{ width: 46, height: 46 }} />
+              <Image source={HOME_CARD_ART.storybook} contentFit="contain" style={{ width: 46, height: 46 }} />
             </ProgressRing>
             <View style={styles.heroText}>
               <Text style={styles.heroTitle}>
@@ -644,7 +645,7 @@ const styles = StyleSheet.create({
   },
   modePillText: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '500',
     color: kidPalette.inkSoft,
   },
   modePillTextActive: {
@@ -658,7 +659,7 @@ const styles = StyleSheet.create({
   },
   modeCountText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#B45309',
   },
   container: {

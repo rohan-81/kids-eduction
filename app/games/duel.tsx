@@ -5,8 +5,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   Dimensions,
-  Image,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/theme/colors';
@@ -586,7 +586,7 @@ export default function DuelGameScreen() {
             <Image
               source={resolveOfflineMediaSource(CARTOON_BATTLE_IMAGE)}
               style={styles.modalBannerImage}
-              resizeMode="cover"
+              contentFit="cover"
             />
 
             <View style={[styles.winnerEmoji, styles.optionInner]}>

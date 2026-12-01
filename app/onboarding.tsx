@@ -3,11 +3,11 @@ import {
   View,
   Text,
   StyleSheet,
-  Image,
   Animated,
   Platform,
   TouchableOpacity,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
@@ -113,7 +113,7 @@ export default function OnboardingScreen() {
         <Image
           source={require('../assets/images/onboard_boy_jump.webp')}
           style={styles.fullBgImage}
-          resizeMode="cover"
+          contentFit="cover"
         />
         {/* Soft subtle top/bottom scrims to ensure text & buttons are perfectly readable and blend into the clouds */}
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>

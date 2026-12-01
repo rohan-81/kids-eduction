@@ -1,5 +1,6 @@
 import React from 'react';
-import { Animated, Image, StyleSheet, Text, View, useWindowDimensions, type DimensionValue } from 'react-native';
+import { Animated, StyleSheet, Text, View, useWindowDimensions, type DimensionValue } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { AppLanguage } from '../../types';
 import { SUBJECT_CARD_ART } from '../../utils/imageHelper';
@@ -57,7 +58,7 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
               style={{ width: cardWidth }}
               faceStyle={styles.cardFace}
             >
-              <Image source={SUBJECT_CARD_ART[item.id]} resizeMode="contain" style={{ width: artSize, height: artSize }} />
+              <Image source={SUBJECT_CARD_ART[item.id]} contentFit="contain" style={{ width: artSize, height: artSize }} />
               <Text style={[styles.cardTitle, { color: tone.title }]} numberOfLines={2}>
                 {item.title}
               </Text>
@@ -91,7 +92,7 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
         {(press) => (
           <>
             <View style={styles.starBubble}>
-              <Image source={SUBJECT_CARD_ART.star} resizeMode="contain" style={styles.starArt} />
+              <Image source={SUBJECT_CARD_ART.star} contentFit="contain" style={styles.starArt} />
             </View>
             <View style={styles.challengeTextCol}>
               <Text style={styles.challengeHeading} numberOfLines={1} adjustsFontSizeToFit>

@@ -5,8 +5,18 @@ import { evaluateEarnedCertificates } from '../data/certificatesData';
 
 export type ServerMergedFields = Pick<
   UserProgress,
-  'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal'
+  'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal' | 'coinsBaseline'
 > & { earnedCertificates?: EarnedCertificateRecord[] };
+
+const STARTER_COINS = 50;
+
+/** Coins this device earned itself over its lifetime (see UserProgress.coinsBaseline). */
+export function lifetimeEarnedCoins(
+  p: Partial<Pick<UserProgress, 'coins' | 'coinsSpentTotal' | 'coinsBaseline'>>
+): number {
+  const baseline = typeof p.coinsBaseline === 'number' ? p.coinsBaseline : STARTER_COINS;
+  return Math.max(0, (p.coins || 0) + (p.coinsSpentTotal || 0) - baseline);
+}
 
 /**
  * Merges the authoritative state returned by POST /api/sync/ into local progress, using the
@@ -15,7 +25,7 @@ export type ServerMergedFields = Pick<
  */
 export function mergeServerProgress(
   local: Pick<UserProgress, 'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal'> &
-    Partial<Pick<UserProgress, 'earnedCertificates' | 'gameStats'>>,
+    Partial<Pick<UserProgress, 'earnedCertificates' | 'gameStats' | 'coinsBaseline'>>,
   server: CloudSyncResponse | null | undefined,
   options?: { adoptServerCoinsWhenFresh?: boolean }
 ): ServerMergedFields | null {
@@ -24,8 +34,15 @@ export function mergeServerProgress(
   const serverLessons = (server.lessons || []).map((l) => l.lesson_slug).filter((s): s is string => !!s);
   const localSpent = local.coinsSpentTotal || 0;
   const serverSpent = Number(server.coins_spent_total) || 0;
+  // The server echoes this device's own spend counter, so this keeps the device counter monotonic.
   const coinsSpentTotal = Math.max(localSpent, serverSpent);
   const serverCoins = Number(server.wallet.total_coins) || 0;
+  const localCoins = local.coins || 0;
+  // Counter mode (current servers): the server balance is the ledger over every device. Keep the
+  // server's balance plus whatever this device earned or spent that the server has not applied yet
+  // (made after the payload was built, or earnings above the server's allowance, credited later).
+  const serverEarned = server.coins_earned_total;
+  const counterMode = typeof serverEarned === 'number' && Number.isFinite(serverEarned);
   const isFreshUntouched =
     Boolean(options?.adoptServerCoinsWhenFresh) &&
     (local.coins ?? 50) === 50 &&
@@ -54,14 +71,27 @@ export function mergeServerProgress(
   }
 
   const mergedBase = {
-    coins: isFreshUntouched ? serverCoins : Math.max(local.coins || 0, serverCoins),
+    coins: counterMode
+      ? Math.max(
+          0,
+          serverCoins +
+            Math.max(0, lifetimeEarnedCoins(local) - (serverEarned as number)) -
+            Math.max(0, localSpent - serverSpent)
+        )
+      : isFreshUntouched
+        ? serverCoins
+        : Math.max(localCoins, serverCoins),
     stars: Math.max(local.stars || 0, Number(server.wallet.total_stars) || 0),
     adventureLevel: Math.max(local.adventureLevel || 1, Number(server.adventure_level) || 1),
     completedLessons: Array.from(new Set([...localLessons, ...serverLessons])),
-    // Another device's purchases raise the shared lifetime counter; adopt it so this device's
-    // next spend is counted on top of it rather than ignored.
     coinsSpentTotal,
   };
+  // Balance changes that come from the server are not this device's earnings: fold them into the
+  // baseline so lifetimeEarnedCoins() is unchanged by a merge.
+  const coinsBaseline =
+    (typeof local.coinsBaseline === 'number' ? local.coinsBaseline : STARTER_COINS) +
+    (mergedBase.coins - localCoins) +
+    (coinsSpentTotal - localSpent);
 
   const mergedCerts =
     server.certificates !== undefined || localCerts.length > 0
@@ -74,6 +104,7 @@ export function mergeServerProgress(
 
   const merged: ServerMergedFields = {
     ...mergedBase,
+    coinsBaseline,
     ...(mergedCerts !== undefined ? { earnedCertificates: mergedCerts } : {}),
   };
 

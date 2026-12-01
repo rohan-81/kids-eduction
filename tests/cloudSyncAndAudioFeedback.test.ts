@@ -100,6 +100,7 @@ describe('Cloud Sync, Mystery Box Persistence and Adventure Challenge Speech', (
       adventureLevel: 6,
       completedLessons: ['gu-kha', 'gu-ka'],
       coinsSpentTotal: 0, // no device spending reported by either side
+      coinsBaseline: 90, // starter 50 + the 40 coins adopted from the server (not earned here)
     });
     // Nothing to change -> null (no needless storage write / re-render).
     expect(mergeServerProgress({ coins: 200, stars: 9, adventureLevel: 9, completedLessons: ['gu-ka'] }, server)).toBeNull();

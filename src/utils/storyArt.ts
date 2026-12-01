@@ -7,9 +7,12 @@
  *   2. Bundled artwork registered in STORY_IMAGE_MAP (src/utils/imageHelper.ts)
  *   3. null -> <StoryIllustration> draws an illustrated SVG scene (never a bare emoji box)
  */
-import type { ImageSourcePropType } from 'react-native';
+import type { ImageProps } from 'expo-image';
 import { StoryBook, StoryScene } from '../data/storiesData';
 import { resolveOfflineMediaSource } from './remoteAssets';
+
+/** Image sources rendered with expo-image (bundled require() ids or { uri }). */
+type ImageSourcePropType = ImageProps['source'];
 
 export type SceneSetting = 'desert' | 'river' | 'forest' | 'rain' | 'home' | 'meadow';
 

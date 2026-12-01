@@ -6,12 +6,12 @@ import {
   FlatList,
   TouchableOpacity,
   Modal,
-  Image,
   useWindowDimensions,
   Platform,
   Animated,
   Easing,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import Svg, { Defs, LinearGradient, Stop, Path, Circle, Rect, Ellipse, Polygon } from 'react-native-svg';
@@ -36,6 +36,8 @@ import { AdventureMapSkeleton } from '../src/components/common/SkeletonCard';
 import * as Art from '../src/components/art3d/Art3D';
 import { EmojiArt } from '../src/components/art3d/ContentArt';
 import { Glyph } from '../src/components/fun/KidIcons';
+import { ClayButton } from '../src/components/clay/ClayButton';
+import { kidTones } from '../src/theme/kidTheme';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset, resolveOfflineMediaSource } from '../src/utils/remoteAssets';
 
@@ -1259,7 +1261,7 @@ export default function AdventureMapScreen() {
           <Image
             source={resolveOfflineMediaSource(FANTASY_ADVENTURE_HEADER)}
             style={styles.heroPosterImage}
-            resizeMode="cover"
+            contentFit="cover"
           />
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
             <Svg width="100%" height="100%" preserveAspectRatio="none">
@@ -1312,33 +1314,37 @@ export default function AdventureMapScreen() {
 
             <View style={styles.heroActionRow}>
               {currentLevelUnlocked <= totalLevels && (
-                <TouchableOpacity
-                  style={styles.heroPlayNextBtn}
+                <ClayButton
+                  tone="mint"
+                  size="sm"
+                  icon={<Glyph name="play" size={18} color={kidTones.mint.onFill} />}
+                  title={
+                    language === 'gu'
+                      ? `લેવલ ${formatNumberDigits(currentLevelUnlocked, language)} રમો`
+                      : language === 'hi'
+                        ? `लेवल ${formatNumberDigits(currentLevelUnlocked, language)} खेलें`
+                        : `Play Level ${currentLevelUnlocked}`
+                  }
                   onPress={() => {
                     const targetLvl =
                       adventureLevels.find((l) => l.level === currentLevelUnlocked) ||
                       adventureLevels[0];
                     handleLevelPress(targetLvl);
                   }}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.heroPlayNextBtnText}>
-                    {language === 'gu' ? `લેવલ ${formatNumberDigits(currentLevelUnlocked, language)} રમો` : language === 'hi' ? `लेवल ${formatNumberDigits(currentLevelUnlocked, language)} खेलें` : `Play Level ${currentLevelUnlocked}`}
-                  </Text>
-                </TouchableOpacity>
+                  style={styles.heroActionBtn}
+                />
               )}
-              <TouchableOpacity
-                style={styles.heroCertBtn}
+              <ClayButton
+                tone="sky"
+                size="sm"
+                icon={<Glyph name="star" size={18} color={kidTones.sky.onFill} />}
+                title={language === 'gu' ? 'ચેલેન્જ ટેસ્ટ' : language === 'hi' ? 'चुनौती टेस्ट' : 'Challenge Quiz'}
                 onPress={() => {
                   soundEffects.playBubblePop();
                   router.push('/challenge');
                 }}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.heroCertBtnText}>
-                  {language === 'gu' ? 'ચેલેન્જ ટેસ્ટ' : language === 'hi' ? 'चुनौती टेस्ट' : 'Challenge Quiz'}
-                </Text>
-              </TouchableOpacity>
+                style={styles.heroActionBtn}
+              />
             </View>
           </View>
         </View>
@@ -1741,40 +1747,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 12,
     marginTop: 4,
   },
-  heroPlayNextBtn: {
-    backgroundColor: '#22C55E',
-    borderWidth: 2,
-    borderColor: '#86EFAC',
-    borderBottomWidth: 5,
-    borderBottomColor: '#15803D',
-    borderRadius: 16,
-    paddingVertical: 9,
-    paddingHorizontal: 18,
-    alignSelf: 'flex-start',
-  },
-  heroPlayNextBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '700',
-  },
-  heroCertBtn: {
-    backgroundColor: '#3B82F6',
-    borderWidth: 2,
-    borderColor: '#93C5FD',
-    borderBottomWidth: 5,
-    borderBottomColor: '#1D4ED8',
-    borderRadius: 16,
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    alignSelf: 'flex-start',
-  },
-  heroCertBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '700',
+  heroActionBtn: {
+    flexGrow: 1,
+    minWidth: 150,
   },
 
   /* 2. 3D CANDY HUD */
@@ -1999,7 +1977,7 @@ const styles = StyleSheet.create({
   },
   worldPillTagText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '500',
   },
   rewardPillTag: {
     flexDirection: 'row',
@@ -2014,7 +1992,7 @@ const styles = StyleSheet.create({
   },
   rewardPillTagText: {
     fontSize: 11.5,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#B45309',
   },
   worldGateMainRow: {

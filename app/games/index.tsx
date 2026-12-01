@@ -9,11 +9,11 @@ import {
   useWindowDimensions,
   Animated,
   Pressable,
-  Image,
   type StyleProp,
   type ViewStyle,
-  type DimensionValue
+  type DimensionValue,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -343,7 +343,7 @@ const renderGame3DIcon = (gameId: string, lang?: AppLanguage) => {
   const img = (src: ImageAsset) => (
     <Image
       source={src}
-      resizeMode="cover"
+      contentFit="cover"
       style={{ width: ART + 6, height: ART + 6, borderRadius: (ART + 6) / 2 }}
     />
   );

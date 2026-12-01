@@ -1856,7 +1856,7 @@ export default function CategoryLessonsScreen() {
                         <TouchableOpacity
                           style={[styles.quickAudioBtn, { backgroundColor: cardTheme.pillBg, borderColor: cardTheme.border }, shadows.soft]}
                           onPress={(e) => handleQuickPlay(e, item)}
-                          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
                           activeOpacity={0.7}
                           accessibilityRole="button"
                           accessibilityLabel={`Play sound for ${primaryLabel}`}

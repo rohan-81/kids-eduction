@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
-  Image,
   Modal,
   Platform,
   Pressable,
@@ -14,8 +13,9 @@ import {
   useWindowDimensions,
   type StyleProp,
   type ViewStyle,
-  type DimensionValue
+  type DimensionValue,
 } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { ClayButton } from '../clay';
 import { Glyph, PencilIcon } from '../fun';
@@ -240,7 +240,7 @@ const StarTracker: React.FC<{ step: WizardStep }> = ({ step }) => {
           <React.Fragment key={n}>
             {n > 1 ? <View style={[styles.trackerLine, reached && styles.trackerLineOn]} /> : null}
             <Animated.View style={[styles.trackerStar, current && { transform: [{ scale }] }]}>
-              <Image source={ICON_3D_STAR} resizeMode="contain" style={[styles.trackerStarImg, !reached && styles.trackerStarOff]} />
+              <Image source={ICON_3D_STAR} contentFit="contain" style={[styles.trackerStarImg, !reached && styles.trackerStarOff]} />
             </Animated.View>
           </React.Fragment>
         );
@@ -277,11 +277,11 @@ const LaunchButton: React.FC<{ label: string; onPress: () => void }> = ({ label,
       >
         <View style={styles.launchLip} />
         <Animated.View style={[styles.launchFace, { transform: [{ translateY: sink }] }]}>
-          <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wand)} resizeMode="contain" style={styles.launchIcon} />
+          <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wand)} contentFit="contain" style={styles.launchIcon} />
           <Text style={styles.launchText} numberOfLines={1} adjustsFontSizeToFit>
             {label}
           </Text>
-          <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.rocket)} resizeMode="contain" style={styles.launchIcon} />
+          <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.rocket)} contentFit="contain" style={styles.launchIcon} />
         </Animated.View>
       </Pressable>
     </Animated.View>
@@ -512,7 +512,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
             </View>
             <HeaderTwinkles />
             <View style={styles.headerRow}>
-              <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wizard)} resizeMode="contain" style={styles.headerArt} />
+              <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wizard)} contentFit="contain" style={styles.headerArt} />
               <Text style={styles.headerTitle} numberOfLines={2}>
                 {getWizardTitle(step, language)}
               </Text>
@@ -532,7 +532,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
             {step === 1 ? (
               <View style={styles.stepWrap}>
                 <Animated.View style={[styles.heroBubble, { transform: [{ translateY: heroLift }] }]}>
-                  <Image source={resolveOfflineMediaSource(selectedHeroImage)} resizeMode="contain" style={styles.heroImg} />
+                  <Image source={resolveOfflineMediaSource(selectedHeroImage)} contentFit="contain" style={styles.heroImg} />
                 </Animated.View>
                 <Text style={styles.heroName} numberOfLines={1} adjustsFontSizeToFit>
                   {displayName(heroName) || tr(language, { en: 'Little Hero', gu: 'નાનો હીરો', hi: 'नन्हा हीरो' })}
@@ -643,7 +643,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                           isCustomActive && selectedHeroImage === AVATAR_3D_BOY && styles.avatarChoicePillActive,
                         ]}
                       >
-                        <Image source={AVATAR_3D_BOY} style={styles.avatarChoiceThumb} resizeMode="contain" />
+                        <Image source={AVATAR_3D_BOY} style={styles.avatarChoiceThumb} contentFit="contain" />
                         <Text
                           style={[
                             styles.avatarChoiceText,
@@ -665,7 +665,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                           isCustomActive && selectedHeroImage === AVATAR_3D_GIRL && styles.avatarChoicePillActive,
                         ]}
                       >
-                        <Image source={AVATAR_3D_GIRL} style={styles.avatarChoiceThumb} resizeMode="contain" />
+                        <Image source={AVATAR_3D_GIRL} style={styles.avatarChoiceThumb} contentFit="contain" />
                         <Text
                           style={[
                             styles.avatarChoiceText,
@@ -687,7 +687,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                           isCustomActive && selectedHeroImage === MAGIC_UI_ART.crown && styles.avatarChoicePillActive,
                         ]}
                       >
-                        <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.crown)} style={styles.avatarChoiceThumb} resizeMode="contain" />
+                        <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.crown)} style={styles.avatarChoiceThumb} contentFit="contain" />
                         <Text
                           style={[
                             styles.avatarChoiceText,
@@ -743,7 +743,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                   })}
                 </View>
                 <View style={styles.sectionLabelRow}>
-                  <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wand)} resizeMode="contain" style={styles.sectionIcon} />
+                  <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wand)} contentFit="contain" style={styles.sectionIcon} />
                   <Text style={styles.sectionLabel}>
                     {tr(language, { en: 'Pick a Magic Tool', gu: 'જાદુઈ સાધન પસંદ કરો', hi: 'जादुई साधन चुनें' })}
                   </Text>

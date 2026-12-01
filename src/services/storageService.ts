@@ -106,6 +106,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
   completedLessons: [],
   stars: 0,
   coins: 50,
+  coinsBaseline: 50,
   seeds: 5,
   water: 10,
   adventureLevel: 1,

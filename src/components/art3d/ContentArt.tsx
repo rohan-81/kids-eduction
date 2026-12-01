@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { Image } from 'expo-image';
 import * as Art from './Art3D';
 import { STORY_CHARACTER_IMAGES, STORY_PROP_IMAGES, SUBJECT_CARD_ART } from '../../utils/imageHelper';
 import { ANIMAL_RENDERS_BY_EMOJI } from '../../utils/animalRenders';
@@ -81,7 +82,7 @@ export const renderLocalArt = (emoji: string, size: number): React.ReactNode => 
   const local = CONTENT_ART_LOCAL[emoji];
   if (local == null || isRemoteImageSource(local)) return null; // remote art can't be an offline fallback
   if (typeof local === 'function') return React.createElement(local, { size });
-  return <Image source={local} resizeMode="contain" style={{ width: size, height: size }} />;
+  return <Image source={local} contentFit="contain" style={{ width: size, height: size }} />;
 };
 
 export { splitEmojiLabel } from '../../utils/emojiLabel';
@@ -111,7 +112,7 @@ export const EmojiArt: React.FC<{ emoji?: string | null; size?: number }> = ({ e
   }
   return (
     <View style={{ width: size, height: size }}>
-      <Image source={src} resizeMode="contain" style={{ width: size, height: size }} />
+      <Image source={src} contentFit="contain" style={{ width: size, height: size }} />
     </View>
   );
 };

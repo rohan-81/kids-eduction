@@ -125,7 +125,7 @@ export interface GameQuestion {
   displayVisual?: string;
   displayVisualColor?: string;
   displayImage?: string;
-  displayImageSource?: import('react-native').ImageSourcePropType;
+  displayImageSource?: import('expo-image').ImageProps['source'];
   countTarget?: number;
   options: GameOption[];
   correctOptionId: string;
@@ -189,6 +189,12 @@ export interface UserProgress {
    * spending exactly once (a plain max(server, local) merge refunded every purchase).
    */
   coinsSpentTotal?: number;
+  /**
+   * Coins this device did not earn itself: the starter allowance plus every balance change adopted
+   * from the server. Lifetime earnings on this device are coins + coinsSpentTotal - coinsBaseline,
+   * which is sent on sync so the server can apply each device's new earnings exactly once.
+   */
+  coinsBaseline?: number;
   seeds: number;
   water: number;
   adventureLevel: number;

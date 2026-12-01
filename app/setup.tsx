@@ -3,11 +3,11 @@ import {
   View,
   Text,
   StyleSheet,
-  Image,
   Animated,
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
@@ -189,7 +189,7 @@ export default function SetupScreen() {
 
       <View style={styles.centerWrap}>
         <View style={[styles.card, claySurface('plain', 2)]}>
-          <Image source={require('../assets/icon.png')} style={styles.logo} resizeMode="contain" />
+          <Image source={require('../assets/icon.png')} style={styles.logo} contentFit="contain" />
 
           <Text style={styles.title}>
             {language === 'gu'

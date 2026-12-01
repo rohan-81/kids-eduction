@@ -6,12 +6,12 @@ import {
   ScrollView,
   TouchableOpacity,
   Modal,
-  Image,
   useWindowDimensions,
   Platform,
   Animated,
   Easing,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/theme/colors';
@@ -1164,7 +1164,7 @@ export default function GameRunnerScreen() {
                 <Image
                   source={resolveOfflineMediaSource(PUZZLE_PICTURES[puzzleIndex].imageSource)}
                   style={styles.puzzlePeekImage}
-                  resizeMode="cover"
+                  contentFit="cover"
                 />
                 <Text style={styles.puzzlePeekHint}>
                   {language === 'gu'
@@ -1204,7 +1204,7 @@ export default function GameRunnerScreen() {
                       <Image
                         source={resolveOfflineMediaSource(PUZZLE_PICTURES[puzzleIndex].imageSource)}
                         style={{ width: totalW, height: totalH }}
-                        resizeMode="cover"
+                        contentFit="cover"
                       />
                     </View>
                   ) : (
@@ -1239,7 +1239,7 @@ export default function GameRunnerScreen() {
                                 top: -origRow * pieceH,
                                 left: -origCol * pieceW,
                               }}
-                              resizeMode="cover"
+                              contentFit="cover"
                             />
                           </View>
                         </TouchableOpacity>
@@ -1529,7 +1529,7 @@ export default function GameRunnerScreen() {
                           }
                         )}
                         style={styles.gameImage}
-                        resizeMode="cover"
+                        contentFit="cover"
                       />
                     </View>
                   ) : currentQ.countTarget ? (

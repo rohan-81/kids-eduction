@@ -6,12 +6,12 @@ import {
   ScrollView,
   TouchableOpacity,
   Platform,
-  Image,
   Animated,
   Pressable,
   StyleProp,
   ViewStyle,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
@@ -1022,7 +1022,7 @@ export default function SubjectsScreen() {
         {/* Large Subject Heading & Subtitle Matching Active Language */}
         <View style={styles.titleSection}>
           <View style={styles.subjectArtBubble}>
-            <Image source={SUBJECT_CARD_ART[activeSubject]} resizeMode="contain" style={styles.subjectArt} />
+            <Image source={SUBJECT_CARD_ART[activeSubject]} contentFit="contain" style={styles.subjectArt} />
           </View>
           <View style={styles.titleTextCol}>
             <Text style={styles.subjectHeading}>{currentSubjectMeta.title}</Text>

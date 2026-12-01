@@ -222,8 +222,11 @@ export interface CloudSyncPayload {
   is_reset: boolean;
   adventure_level: number;
   lessons: CloudSyncLessonItem[];
-  /** spent_total: lifetime coins spent on the device (idempotent; the server deducts only the new part). */
-  wallet: { coins: number; stars: number; spent_total: number };
+  /**
+   * spent_total / earned_total: this device's lifetime coin counters (idempotent; the server applies
+   * only the part it has not seen for this device_id). earned_total is bounded server-side.
+   */
+  wallet: { coins: number; stars: number; spent_total: number; earned_total?: number; device_id?: string };
   streak: { current_streak: number; longest_streak: number; last_active_date?: string };
   avatar?: {
     base_avatar: string;
@@ -261,8 +264,12 @@ export interface CloudSyncResponse {
   adventure_level: number;
   lessons: CloudSyncLessonState[];
   wallet: { total_coins: number; total_stars: number };
-  /** Lifetime device spending the server has already deducted. */
+  /** This device's lifetime spending the server has already deducted. */
   coins_spent_total?: number;
+  /** This device's lifetime earnings the server has credited (absent on older servers). */
+  coins_earned_total?: number | null;
+  /** Spending deducted across all of the child's devices. */
+  coins_spent_all_devices?: number;
   streak: { current_streak: number; longest_streak: number; last_active_date?: string | null };
   avatar: {
     base_avatar?: string;

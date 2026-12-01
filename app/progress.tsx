@@ -2,13 +2,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
-  Image,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
@@ -609,7 +609,7 @@ export default function ProgressScreen() {
                     {/* Top Perched Milestone Icon */}
                     <View style={styles.topMilestoneSlot}>
                       {d.goalReached ? (
-                        <Image source={ICON_3D_STAR} style={styles.topStarIcon} resizeMode="contain" />
+                        <Image source={ICON_3D_STAR} style={styles.topStarIcon} contentFit="contain" />
                       ) : d.isToday ? (
                         <View style={styles.todayStarBadge}>
                           <Text style={styles.todayStarBadgeGlyph}>🌟</Text>
@@ -697,7 +697,7 @@ export default function ProgressScreen() {
                 {language === 'gu' ? 'આ અઠવાડિયે શિક્ષણ:' : language === 'hi' ? 'इस सप्ताह अध्ययन:' : 'This Week Learning:'}
               </Text>
               <View style={styles.weeklyFooterValueRow}>
-                <Image source={ICON_3D_STAR} style={styles.footerStarIcon} resizeMode="contain" />
+                <Image source={ICON_3D_STAR} style={styles.footerStarIcon} contentFit="contain" />
                 <Text style={styles.weeklyFooterValue} numberOfLines={1} adjustsFontSizeToFit>
                   {formatDurationMinutes(weeklyTotalMins, language)}
                 </Text>

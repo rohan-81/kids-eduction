@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, useWindowDimensions, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
@@ -31,7 +32,7 @@ export default function AboutScreen() {
       >
         <View style={[styles.aboutCard, shadows.card]}>
           <View style={styles.logoBadge}>
-            <Image source={HOME_CARD_ART.storybook} resizeMode="contain" style={{ width: 64, height: 64 }} />
+            <Image source={HOME_CARD_ART.storybook} contentFit="contain" style={{ width: 64, height: 64 }} />
           </View>
 
           <Text style={styles.appName}>KidsZone</Text>

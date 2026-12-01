@@ -695,7 +695,7 @@ const styles = StyleSheet.create({
     minWidth: 15,
     height: 15,
     borderRadius: 7.5,
-    backgroundColor: '#EF4444',
+    backgroundColor: '#DC2626', // white count text 4.83:1 (WCAG AA),
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 2,

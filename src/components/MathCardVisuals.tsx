@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import { LessonItem, AppLanguage } from '../types';
 import { toHiDigits, toGujDigits } from '../utils/languageData';
 import { clayShadow } from '../theme/kidTheme';
@@ -39,7 +40,7 @@ export const RupeeCoinVisual: React.FC<{
           height: coinSize,
           borderRadius: coinSize / 2,
         }}
-        resizeMode="contain"
+        contentFit="contain"
       />
     </View>
   );
@@ -126,7 +127,7 @@ export const RupeeNoteVisual: React.FC<{
           height: noteH,
           borderRadius: isDetail ? 10 : 5,
         }}
-        resizeMode="cover"
+        contentFit="cover"
       />
     </View>
   );

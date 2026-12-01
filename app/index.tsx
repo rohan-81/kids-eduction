@@ -4,10 +4,10 @@ import {
   Text,
   StyleSheet,
   Animated,
-  Image,
   TouchableOpacity,
   Platform,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect, Path } from 'react-native-svg';
@@ -179,7 +179,7 @@ export default function SplashScreen() {
         <Image
           source={require('../assets/images/splash_boy_pencil.webp')}
           style={styles.fullBgImage}
-          resizeMode="cover"
+          contentFit="cover"
         />
         {/* Soft subtle bottom scrim to blend into the clouds and keep SmartKids crisp */}
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>

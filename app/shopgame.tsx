@@ -277,7 +277,7 @@ export default function ShopGameScreen() {
                   <TouchableOpacity
                     style={styles.removeBtn}
                     onPress={() => removeFromCart(idx)}
-                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
                     accessibilityRole="button"
                     accessibilityLabel="Remove item"
                   >

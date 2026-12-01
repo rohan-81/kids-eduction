@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Dimensions, Image } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, Dimensions } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
@@ -104,7 +105,7 @@ export default function RewardsScreen() {
           {/* Top Decorative Sparkles */}
           <View style={styles.heroTopRow}>
             <View style={styles.trophyIconWrap}>
-              <Image source={REWARD_ART.trophy} resizeMode="contain" style={{ width: 64, height: 64 }} />
+              <Image source={REWARD_ART.trophy} contentFit="contain" style={{ width: 64, height: 64 }} />
               <View style={styles.sparkleBadge}>
                 <Art.StarArt size={18} />
               </View>
@@ -143,7 +144,7 @@ export default function RewardsScreen() {
           {/* Stars Card */}
           <View style={[styles.statCard, { backgroundColor: '#FEF9C3', borderColor: '#FDE047' }]}>
             <View style={[styles.statIconCircle, { backgroundColor: '#FEF08A' }]}>
-              <Image source={SUBJECT_CARD_ART.star} resizeMode="contain" style={{ width: 30, height: 30 }} />
+              <Image source={SUBJECT_CARD_ART.star} contentFit="contain" style={{ width: 30, height: 30 }} />
             </View>
             <Text style={[styles.statNumber, { color: '#B45309' }]}>
               {formatNumberDigits(starsCount, language)}
@@ -196,7 +197,7 @@ export default function RewardsScreen() {
         {/* 3. ACHIEVEMENT BADGES SECTION */}
         <View style={styles.sectionHeaderRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Image source={REWARD_ART.medal} resizeMode="contain" style={{ width: 30, height: 30 }} />
+            <Image source={REWARD_ART.medal} contentFit="contain" style={{ width: 30, height: 30 }} />
             <Text style={styles.sectionHeading}>
               {language === 'gu'
                 ? 'મળેલા સિદ્ધિ બેજ'
@@ -290,7 +291,7 @@ export default function RewardsScreen() {
                   {isUnlocked ? (
                     <View style={styles.unlockedMedalWrap}>
                       <View style={styles.medalPill}>
-                        <Image source={REWARD_ART.medal} resizeMode="contain" style={{ width: 18, height: 18 }} />
+                        <Image source={REWARD_ART.medal} contentFit="contain" style={{ width: 18, height: 18 }} />
                         <Text style={styles.medalPillLabel}>
                           {language === 'gu' ? 'મેળવ્યું' : language === 'hi' ? 'प्राप्त' : 'Unlocked'}
                         </Text>
@@ -321,7 +322,7 @@ export default function RewardsScreen() {
         {/* 4. PREMIUM QUICK ACTIONS & REWARD CARDS */}
         <View style={styles.actionsHeaderRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Image source={REWARD_ART.gift} resizeMode="contain" style={{ width: 28, height: 28 }} />
+            <Image source={REWARD_ART.gift} contentFit="contain" style={{ width: 28, height: 28 }} />
             <Text style={styles.sectionHeading}>
               {language === 'gu'
                 ? 'ઇનામો અને વિશેષ ફીચર્સ'

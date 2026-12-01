@@ -5,8 +5,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Image,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
@@ -180,7 +180,7 @@ export default function OfflineWarningScreen() {
         </View>
 
         <View style={[styles.card, claySurface('plain', 2)]}>
-          <Image source={require('../assets/icon.png')} style={styles.logo} resizeMode="contain" />
+          <Image source={require('../assets/icon.png')} style={styles.logo} contentFit="contain" />
 
           <Text style={styles.title}>
             {language === 'gu'

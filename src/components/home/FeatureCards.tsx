@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View, useWindowDimensions, type DimensionValue } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions, type DimensionValue } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { AppLanguage } from '../../types';
 import { HOME_CARD_ART } from '../../utils/imageHelper';
@@ -85,7 +86,7 @@ export const FeatureCards: React.FC<FeatureCardsProps> = ({ language }) => {
         faceStyle={styles.bannerFace}
       >
         <View style={styles.bannerArtBubble}>
-          <Image source={HOME_CARD_ART.storybook} resizeMode="contain" style={styles.bannerArt} />
+          <Image source={HOME_CARD_ART.storybook} contentFit="contain" style={styles.bannerArt} />
         </View>
         <View style={styles.bannerTextCol}>
           <Text style={styles.bannerTitle} numberOfLines={2} adjustsFontSizeToFit>
@@ -117,7 +118,7 @@ export const FeatureCards: React.FC<FeatureCardsProps> = ({ language }) => {
             style={{ width: cardWidth }}
             faceStyle={styles.cardFace}
           >
-            <Image source={card.art} resizeMode="contain" style={{ width: artSize, height: artSize }} />
+            <Image source={card.art} contentFit="contain" style={{ width: artSize, height: artSize }} />
             <Text style={[styles.cardTitle, { color: CARD_TONES[card.tone].title }]} numberOfLines={2}>
               {card.title}
             </Text>

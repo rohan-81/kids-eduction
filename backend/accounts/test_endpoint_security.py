@@ -5,7 +5,8 @@ End-to-end API audit: every route under /api/ is classified as public or private
 - Public routes may be read anonymously, but never written (except the auth/answer endpoints).
 - A route nobody classified fails the suite, so new endpoints cannot ship unreviewed.
 - Deleting a child purges every row that references it (no orphans).
-- Coins spent on the device are deducted once on sync (no refund, no double charge).
+- Coins spent on the device are deducted once on sync (no refund, no double charge), per device.
+- A device cannot raise the coin balance faster than the server-side earning allowance.
 """
 from django.contrib.auth.models import User
 from django.db import connection
@@ -18,8 +19,11 @@ from rest_framework.test import APIClient
 
 from child_profiles.models import ChildProfile
 from gamification.models import (
-    AdventureLevel, ChildAdventureProgress, ChildWallet, CoinTransaction, DailyStreak, LuckySpinHistory,
+    AdventureLevel, ChildAdventureProgress, ChildWallet, CoinTransaction, DailyStreak, DeviceCoinCounter,
+    LuckySpinHistory,
 )
+from datetime import timedelta
+from django.utils import timezone
 from parent_controls.models import ScreenTimeLog, ScreenTimeSetting, WrongAnswerLog
 from personalization.models import AvatarItem, ChildAvatar, GardenPlant
 from progress.models import DailyActivity, GameResult, LessonProgress
@@ -138,6 +142,7 @@ class ChildDeletionPurgeTests(_ParentFixture):
         ChildAdventureProgress.objects.create(child_profile=child, level=level)
         ChildWallet.objects.create(child_profile=child, total_coins=5)
         CoinTransaction.objects.create(child_profile=child, amount=5)
+        DeviceCoinCounter.objects.create(child_profile=child, device_id='phone', spent_total=5)
         DailyStreak.objects.create(child_profile=child)
         LuckySpinHistory.objects.create(child_profile=child)
         ScreenTimeSetting.objects.create(child_profile=child)
@@ -208,6 +213,97 @@ class WalletSpendSyncTests(_ParentFixture):
         self.sync(coins=50, spent_total=0, is_reset=True)
         state = self.sync(coins=20, spent_total=30)  # fresh lifetime counter after the reset
         self.assertEqual(state['wallet']['total_coins'], 20)
+
+    # ---- multi-device offline spending (per-device counters) ----
+    def sync_device(self, device, coins, spent_total, earned_total=0):
+        wallet = {'coins': coins, 'stars': 0, 'spent_total': spent_total, 'earned_total': earned_total, 'device_id': device}
+        return self.client.post('/api/sync/', {'child_profile_id': self.child.id, 'wallet': wallet}, format='json').json()
+
+    def _two_devices_online(self, balance=100):
+        ChildWallet.objects.create(child_profile=self.child, total_coins=balance)
+        self.sync_device('tablet-A', coins=balance, spent_total=0)
+        self.sync_device('phone-B', coins=balance, spent_total=0)
+
+    def test_offline_spends_on_two_devices_are_summed(self):
+        self._two_devices_online()
+        # Both go offline from 100: A spends 30, B spends 20.
+        self.sync_device('tablet-A', coins=70, spent_total=30)
+        state = self.sync_device('phone-B', coins=80, spent_total=20)
+        self.assertEqual(state['wallet']['total_coins'], 50)
+        self.assertEqual(state['coins_spent_total'], 20)  # B's own counter
+        self.assertEqual(state['coins_spent_all_devices'], 50)
+        # Resending either device's counters changes nothing.
+        self.sync_device('tablet-A', coins=70, spent_total=30)
+        state = self.sync_device('phone-B', coins=80, spent_total=20)
+        self.assertEqual(state['wallet']['total_coins'], 50)
+        self.assertEqual(CoinTransaction.objects.filter(child_profile=self.child, transaction_type='device_spend').count(), 2)
+
+    def test_offline_earnings_and_spends_on_two_devices_all_count(self):
+        self._two_devices_online()
+        # A: earns 40, spends 30. B: earns 15, spends 20.
+        self.sync_device('tablet-A', coins=110, spent_total=30, earned_total=40)
+        state = self.sync_device('phone-B', coins=95, spent_total=20, earned_total=15)
+        self.assertEqual(state['wallet']['total_coins'], 100 + 40 + 15 - 30 - 20)
+        self.assertEqual(state['coins_earned_total'], 15)
+
+    def test_counter_mode_client_cannot_mint_coins(self):
+        self._two_devices_online()
+        state = self.sync_device('tablet-A', coins=9_999_999, spent_total=0, earned_total=9_999_999)
+        self.assertLessEqual(state['wallet']['total_coins'], 100 + 3000)
+        self.assertLessEqual(state['coins_earned_total'], 3000)  # remainder is not acknowledged yet
+        # Inflating only the balance (without earnings) is ignored in counter mode.
+        before = state['wallet']['total_coins']
+        state = self.sync_device('phone-B', coins=9_999_999, spent_total=0, earned_total=0)
+        self.assertEqual(state['wallet']['total_coins'], before)
+
+    def test_upgrading_device_is_not_charged_twice_for_legacy_spend(self):
+        ChildWallet.objects.create(child_profile=self.child, total_coins=100)
+        self.sync(coins=60, spent_total=40)  # old client, no device id
+        # The same device upgrades: its counter (40 + 10 new) arrives with a device id.
+        state = self.sync(coins=50, spent_total=50, device_id='tablet-A')
+        self.assertEqual(state['wallet']['total_coins'], 50)  # only the new 10 is deducted
+
+    def test_device_id_is_sanitised(self):
+        ChildWallet.objects.create(child_profile=self.child, total_coins=100)
+        self.sync(coins=90, spent_total=10, device_id='<script>"x"</script>' * 10)
+        ids = list(DeviceCoinCounter.objects.filter(child_profile=self.child).values_list('device_id', flat=True))
+        self.assertEqual(len(ids), 1)
+        self.assertTrue(len(ids[0]) <= 64 and all(c.isalnum() or c in '-_' for c in ids[0]))
+
+    # ---- coin inflation guard ----
+    def test_client_cannot_mint_coins_beyond_the_earning_allowance(self):
+        ChildWallet.objects.create(child_profile=self.child, total_coins=100)
+        state = self.sync(coins=9_999_999, spent_total=0)
+        self.assertEqual(state['wallet']['total_coins'], 100 + 3000)  # one full bucket at most
+        state = self.sync(coins=9_999_999, spent_total=0)
+        self.assertLessEqual(state['wallet']['total_coins'], 100 + 3000 + 5)  # bucket is empty now
+
+    def test_allowance_refills_over_time(self):
+        ChildWallet.objects.create(child_profile=self.child, total_coins=0)
+        self.sync(coins=9_999_999, spent_total=0)
+        wallet = ChildWallet.objects.get(child_profile=self.child)
+        wallet.earn_bucket_at = timezone.now() - timedelta(minutes=30)
+        wallet.save()
+        state = self.sync(coins=9_999_999, spent_total=0)
+        self.assertAlmostEqual(state['wallet']['total_coins'], 3000 + 600, delta=5)
+
+    def test_normal_play_is_never_capped(self):
+        ChildWallet.objects.create(child_profile=self.child, total_coins=100)
+        state = self.sync(coins=340, spent_total=0)
+        self.assertEqual(state['wallet']['total_coins'], 340)
+
+    def test_newly_completed_lessons_extend_the_allowance(self):
+        wallet = ChildWallet.objects.create(child_profile=self.child, total_coins=0, earn_bucket=0)
+        wallet.earn_bucket_at = timezone.now()
+        wallet.save()
+        lessons = [{'lesson_id': f'l-{i}', 'completed': True} for i in range(3)]
+        state = self.sync(coins=1000, spent_total=0, lessons=lessons)
+        self.assertAlmostEqual(state['wallet']['total_coins'], 180, delta=2)  # 3 x 60
+
+    def test_reset_cannot_set_an_inflated_balance(self):
+        ChildWallet.objects.create(child_profile=self.child, total_coins=100)
+        state = self.sync(coins=9_999_999, spent_total=0, is_reset=True)
+        self.assertEqual(state['wallet']['total_coins'], 50)
 
     def test_many_lessons_sync_in_constant_queries(self):
         lessons = [{'lesson_id': f'l-{i}', 'completed': True, 'stars': 2} for i in range(200)]

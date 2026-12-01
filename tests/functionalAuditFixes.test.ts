@@ -28,7 +28,7 @@ import { storageService } from '../src/services/storageService';
 import { backendService } from '../src/services/backendService';
 import { apiService } from '../src/services/apiService';
 import { authService } from '../src/services/authService';
-import { mergeServerProgress } from '../src/utils/progressMerge';
+import { lifetimeEarnedCoins, mergeServerProgress } from '../src/utils/progressMerge';
 import type { CloudSyncPayload, CloudSyncResponse } from '../src/types/api';
 
 const ROOT = path.join(__dirname, '..');
@@ -119,7 +119,12 @@ describe('device spending in cloud sync', () => {
     });
     await backendService.syncAllProgressWithCloud({ coins: 50, stars: 2, coinsSpentTotal: 50 }, false, 7);
     expect(sent).not.toBeNull();
-    expect(sent!.wallet).toEqual({ coins: 50, stars: 2, spent_total: 50 });
+    expect(sent!.wallet).toMatchObject({ coins: 50, stars: 2, spent_total: 50, earned_total: 50 });
+    // A persistent, anonymous per-installation id keys this device's counters on the server.
+    expect(sent!.wallet.device_id).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+    const firstId = sent!.wallet.device_id;
+    await backendService.syncAllProgressWithCloud({ coins: 60, stars: 2, coinsSpentTotal: 50 }, false, 7);
+    expect(sent!.wallet.device_id).toBe(firstId);
   });
 
   test('a reset sync starts the server ledger from zero', async () => {
@@ -135,6 +140,36 @@ describe('device spending in cloud sync', () => {
     expect(sent!.wallet.spent_total).toBe(0);
   });
 
+  test('lifetime earnings are coins + spent - baseline (never negative)', () => {
+    expect(lifetimeEarnedCoins({ coins: 50, coinsSpentTotal: 0 })).toBe(0); // fresh install
+    expect(lifetimeEarnedCoins({ coins: 70, coinsSpentTotal: 30, coinsBaseline: 50 })).toBe(50);
+    expect(lifetimeEarnedCoins({ coins: 10, coinsSpentTotal: 0, coinsBaseline: 400 })).toBe(0);
+  });
+
+  test('counter mode: two devices spending offline end on the summed server balance', () => {
+    // Both devices were at 100 (baseline 100, nothing earned), then A spent 30 and B spent 20 offline.
+    const deviceB = { coins: 80, stars: 0, adventureLevel: 1, completedLessons: [], coinsSpentTotal: 20, coinsBaseline: 100 };
+    // The server applied A's 30 and B's 20: balance 50; it echoes B's own counters.
+    const merged = mergeServerProgress(
+      deviceB,
+      server({ wallet: { total_coins: 50, total_stars: 0 }, coins_spent_total: 20, coins_earned_total: 0 })
+    );
+    expect(merged?.coins).toBe(50); // not max(80, 50): A's purchase is not refunded
+    expect(merged?.coinsSpentTotal).toBe(20); // B keeps its own counter
+    expect(lifetimeEarnedCoins({ ...deviceB, ...merged })).toBe(lifetimeEarnedCoins(deviceB)); // a merge is not earning
+  });
+
+  test('counter mode: earnings the server has not credited yet stay visible on the device', () => {
+    // The device earned 5000 offline; the server's allowance has credited 3000 so far.
+    const local = { coins: 5100, stars: 0, adventureLevel: 1, completedLessons: [], coinsSpentTotal: 0, coinsBaseline: 100 };
+    const merged = mergeServerProgress(
+      local,
+      server({ wallet: { total_coins: 3100, total_stars: 0 }, coins_spent_total: 0, coins_earned_total: 3000 })
+    );
+    expect(merged).toBeNull(); // 3100 + (5000 - 3000) pending = 5100: nothing lost, nothing to write
+  });
+
+  // Older servers (no coins_earned_total) keep the balance-max merge.
   test('a purchase is not refunded by the merge, and other devices\' spending is adopted', () => {
     const local = { coins: 50, stars: 0, adventureLevel: 1, completedLessons: [], coinsSpentTotal: 50 };
     // Server applied the spend: balance 50, ledger 50 -> nothing to change locally.

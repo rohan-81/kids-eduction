@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   statChipText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#334155',
   },
   statChipSaved: {
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   },
   statChipSavedText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#B45309',
   },
   titleRow: {
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   },
   worldChipText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '500',
     color: '#6D28D9',
   },
   ctaPill: {
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   rightPreviewCluster: {

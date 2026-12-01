@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { LessonItem, AppLanguage } from '../types';
 import * as Art from './art3d/Art3D';
 import { CONTENT_ART, EmojiArt, renderLocalArt } from './art3d/ContentArt';
@@ -202,7 +203,7 @@ export function renderLesson3DVisual(
     const box = Math.round(size * 1.15);
     return (
       <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-        <Image source={PATTERN_3D_ART[item.id]} resizeMode="contain" style={{ width: box, height: box }} />
+        <Image source={PATTERN_3D_ART[item.id]} contentFit="contain" style={{ width: box, height: box }} />
       </View>
     );
   }

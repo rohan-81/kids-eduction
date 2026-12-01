@@ -57,6 +57,9 @@ import {
   playStickerEffect,
 } from '../../utils/stickerSceneStory';
 
+/** 38px round tool buttons + slop = 52px touch target (gap 14 keeps neighbours from overlapping) (kid-sized) without enlarging the toolbar. */
+const TOOL_CIRCLE_HIT_SLOP = { top: 7, bottom: 7, left: 7, right: 7 };
+
 type Tri = { gu: string; hi: string; en: string };
 const tr = (lang: AppLanguage, s: Tri) => (lang === 'gu' ? s.gu : lang === 'hi' ? s.hi : s.en);
 
@@ -998,6 +1001,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
           <View style={styles.inspectorActions}>
             <TouchableOpacity
               onPress={() => handleResizeSelected(-0.15)}
+              hitSlop={TOOL_CIRCLE_HIT_SLOP}
               disabled={selectedPlaced.scale <= MIN_STICKER_SCALE}
               style={[
                 styles.toolCircleBtn,
@@ -1009,6 +1013,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => handleResizeSelected(0.15)}
+              hitSlop={TOOL_CIRCLE_HIT_SLOP}
               disabled={selectedPlaced.scale >= MAX_STICKER_SCALE}
               style={[
                 styles.toolCircleBtn,
@@ -1020,6 +1025,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
             </TouchableOpacity>
             <TouchableOpacity
               onPress={handleSpeakSelected}
+              hitSlop={TOOL_CIRCLE_HIT_SLOP}
               style={[styles.toolCircleBtn, { backgroundColor: '#DCFCE7', borderColor: '#16A34A' }]}
               accessibilityLabel="Speak sticker sound"
             >
@@ -1027,6 +1033,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
             </TouchableOpacity>
             <TouchableOpacity
               onPress={handleRemoveSelected}
+              hitSlop={TOOL_CIRCLE_HIT_SLOP}
               style={[styles.toolCircleBtn, { backgroundColor: '#FFE4E6', borderColor: '#E11D48' }]}
               accessibilityLabel="Remove sticker"
             >
@@ -1276,7 +1283,7 @@ const styles = StyleSheet.create({
   },
   sceneCountChipText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#B45309',
   },
   studioTitle: {
@@ -1317,7 +1324,7 @@ const styles = StyleSheet.create({
   },
   scenePillText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '500',
     color: kidPalette.inkSoft,
   },
   sceneMiniCount: {
@@ -1331,7 +1338,7 @@ const styles = StyleSheet.create({
   },
   sceneMiniCountText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   stageFrame: {
@@ -1354,7 +1361,7 @@ const styles = StyleSheet.create({
   },
   stageTopChipText: {
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '500',
   },
   emptyStageHint: {
     ...StyleSheet.absoluteFill,
@@ -1434,7 +1441,7 @@ const styles = StyleSheet.create({
   inspectorActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 14,
   },
   toolCircleBtn: {
     width: 38,
@@ -1451,7 +1458,7 @@ const styles = StyleSheet.create({
   },
   toolSymbol: {
     fontSize: 19,
-    fontWeight: '800',
+    fontWeight: '500',
     color: kidPalette.ink,
     lineHeight: 22,
   },
@@ -1474,7 +1481,7 @@ const styles = StyleSheet.create({
   },
   btnLightLabel: {
     fontSize: 14,
-    fontWeight: '800',
+    fontWeight: '500',
     color: '#FFFFFF',
   },
   clearBtn: {

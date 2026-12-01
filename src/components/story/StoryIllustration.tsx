@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, ImageStyle, Platform, StyleProp, StyleSheet, Text, View, ViewStyle, type ImageSourcePropType } from 'react-native';
+import { Animated, Easing, ImageStyle, Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Image, type ImageProps } from 'expo-image';
+
+type ImageSourcePropType = ImageProps['source'];
 import Svg, { Defs, LinearGradient, RadialGradient, Stop, Rect, Circle, Ellipse, Path, G } from 'react-native-svg';
 import { SceneComposition, SceneSetting, castScene } from '../../utils/storyArt';
 import { STORY_CHARACTER_IMAGES, STORY_PROP_IMAGES } from '../../utils/imageHelper';
@@ -312,7 +315,7 @@ export const StoryIllustration: React.FC<StoryIllustrationProps> = ({
       {image && !failed ? (
         <Image
           source={resolveOfflineMediaSource(image)}
-          resizeMode="cover"
+          contentFit="cover"
           onError={() => setFailed(true)}
           style={[
             StyleSheet.absoluteFill,

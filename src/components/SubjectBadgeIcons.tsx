@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Image } from 'expo-image';
 import { HOME_CARD_ART, SUBJECT_CARD_ART, TOPIC_ART } from '../utils/imageHelper';
 import * as Art from './art3d/Art3D';
 import { Remote3DImage } from './common/Remote3DImage';
@@ -71,7 +72,7 @@ export const ClayBadgeToken: React.FC<{ art: BadgeArt; tone: TokenTone; size?: n
             fallback={React.createElement(fallback, { size: Math.round(size * 0.84) })}
           />
         ) : (
-          <Image source={art} resizeMode="contain" style={{ width: size * 0.86, height: size * 0.86, marginTop: -lip }} />
+          <Image source={art} contentFit="contain" style={{ width: size * 0.86, height: size * 0.86, marginTop: -lip }} />
         )}
       </View>
     </View>

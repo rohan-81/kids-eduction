@@ -208,12 +208,12 @@ export const REWARD_ART = {
 
 /** 3D high-resolution icons for Game Zone cards (assets/images/3d_style/). */
 export const GAME_3D_ART = {
-  balloonPop: require('../../assets/images/3d_style/game_3d_balloon_pop.png'),
-  colorsShapes: require('../../assets/images/3d_style/game_3d_colors_shapes.png'),
-  counting: require('../../assets/images/3d_style/game_3d_counting.png'),
-  picturePuzzle: require('../../assets/images/3d_style/game_3d_picture_puzzle.png'),
-  shopgame: require('../../assets/images/3d_style/game_3d_shopgame.png'),
-  findObject: require('../../assets/images/3d_style/game_3d_find_object.png'),
+  balloonPop: require('../../assets/images/3d_style/game_3d_balloon_pop.webp'),
+  colorsShapes: require('../../assets/images/3d_style/game_3d_colors_shapes.webp'),
+  counting: require('../../assets/images/3d_style/game_3d_counting.webp'),
+  picturePuzzle: require('../../assets/images/3d_style/game_3d_picture_puzzle.webp'),
+  shopgame: require('../../assets/images/3d_style/game_3d_shopgame.webp'),
+  findObject: require('../../assets/images/3d_style/game_3d_find_object.webp'),
   pictureMatching: require('../../assets/images/3d_style/avatar_3d_lion.webp'),
   wordbuilder: require('../../assets/images/3d_style/new_icon_words.webp'),
 };

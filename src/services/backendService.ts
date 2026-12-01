@@ -21,6 +21,34 @@ import { storageService } from './storageService';
 import { normalizeAvatarEmoji, emojiToAvatarSlug } from '../utils/avatarHelper';
 
 import { safeGetApiBaseUrl } from './apiConfig';
+import { lifetimeEarnedCoins } from '../utils/progressMerge';
+
+const DEVICE_ID_KEY = 'kidszone_device_id';
+let cachedDeviceId: string | null = null;
+
+/**
+ * A random, persistent id for this installation. It identifies the device's coin counters on the
+ * server (so offline spending on two devices is summed); it carries no personal information.
+ */
+export async function getDeviceId(): Promise<string> {
+  if (cachedDeviceId) return cachedDeviceId;
+  try {
+    const stored = await AsyncStorage.getItem(DEVICE_ID_KEY);
+    if (stored && /^[A-Za-z0-9_-]{8,64}$/.test(stored)) {
+      cachedDeviceId = stored;
+      return stored;
+    }
+  } catch {
+    // fall through and create a new id
+  }
+  const uuid = globalThis.crypto?.randomUUID?.();
+  const id = uuid
+    ? uuid.replace(/[^A-Za-z0-9-]/g, '')
+    : `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+  cachedDeviceId = id;
+  await AsyncStorage.setItem(DEVICE_ID_KEY, id).catch(() => {});
+  return id;
+}
 const LOCAL_PROFILES_KEY = '@kidszone_child_profiles';
 const GUEST_PROFILES_KEY = '@kidszone_guest_profiles';
 const ACTIVE_PROFILE_KEY = '@kidszone_active_profile_id';
@@ -769,8 +797,10 @@ class BackendService {
         wallet: {
           coins: localProgress.coins || 0,
           stars: localProgress.stars || 0,
-          // A reset starts a fresh ledger on the server, so the counter restarts with it.
+          // A reset starts a fresh ledger on the server, so the counters restart with it.
           spent_total: sendReset ? 0 : localProgress.coinsSpentTotal || 0,
+          earned_total: sendReset ? 0 : lifetimeEarnedCoins(localProgress),
+          device_id: await getDeviceId(),
         },
         streak: {
           current_streak: streak,
