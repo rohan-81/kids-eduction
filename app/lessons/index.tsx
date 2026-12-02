@@ -37,6 +37,7 @@ import { soundEffects } from '../../src/services/soundEffects';
 import { audioService } from '../../src/services/audioService';
 import { AppIcon } from '../../src/components/AppIcon';
 import { HOME_CARD_ART, SUBJECT_CARD_ART } from '../../src/utils/imageHelper';
+import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
 import { PatternCardVisual } from '../../src/components/PatternCardVisuals';
 import {
   MathBadgeIcon,
@@ -727,50 +728,54 @@ export default function CategoryLessonsScreen() {
   }, [categoryId, subcategoryId, op, language, ageGroup, currentCategory.id]);
 
   // Operation & Topic Tab Filtering (Math operations, Varnamala Vyanjan/Swar, Numbers 1-20/21-50/51-100, Alphabet)
-  const operationFilteredLessons = lessons.filter((l) => {
-    if (currentCategory.id === 'math' && mathOperation !== 'all') {
-      if (mathOperation === 'add' && !l.id.startsWith('math-add')) return false;
-      if (mathOperation === 'sub' && !l.id.startsWith('math-sub')) return false;
-      if (mathOperation === 'mul' && !l.id.startsWith('math-mul')) return false;
-      if (mathOperation === 'div' && !l.id.startsWith('math-div')) return false;
-      if (mathOperation === 'frac' && !l.id.startsWith('math-frac')) return false;
-      if (mathOperation === 'meas' && !l.id.startsWith('math-meas')) return false;
-      if (mathOperation === 'dec' && !l.id.startsWith('math-dec')) return false;
-    }
+  const operationFilteredLessons = useMemo(
+    () =>
+      lessons.filter((l) => {
+        if (currentCategory.id === 'math' && mathOperation !== 'all') {
+          if (mathOperation === 'add' && !l.id.startsWith('math-add')) return false;
+          if (mathOperation === 'sub' && !l.id.startsWith('math-sub')) return false;
+          if (mathOperation === 'mul' && !l.id.startsWith('math-mul')) return false;
+          if (mathOperation === 'div' && !l.id.startsWith('math-div')) return false;
+          if (mathOperation === 'frac' && !l.id.startsWith('math-frac')) return false;
+          if (mathOperation === 'meas' && !l.id.startsWith('math-meas')) return false;
+          if (mathOperation === 'dec' && !l.id.startsWith('math-dec')) return false;
+        }
 
-    if (currentCategory.id === 'gu-varnamala') {
-      if (activeTopicTab === 'vyanjan' && !l.id.startsWith('gu-vyan')) return false;
-      if (activeTopicTab === 'swar' && !l.id.startsWith('gu-swar')) return false;
-    }
+        if (currentCategory.id === 'gu-varnamala') {
+          if (activeTopicTab === 'vyanjan' && !l.id.startsWith('gu-vyan')) return false;
+          if (activeTopicTab === 'swar' && !l.id.startsWith('gu-swar')) return false;
+        }
 
-    if (currentCategory.id === 'hi-varnamala') {
-      if (activeTopicTab === 'vyanjan' && !l.id.startsWith('hi-vyan')) return false;
-      if (activeTopicTab === 'swar' && !l.id.startsWith('hi-swar')) return false;
-    }
+        if (currentCategory.id === 'hi-varnamala') {
+          if (activeTopicTab === 'vyanjan' && !l.id.startsWith('hi-vyan')) return false;
+          if (activeTopicTab === 'swar' && !l.id.startsWith('hi-swar')) return false;
+        }
 
-    if (currentCategory.id === 'en-alphabet') {
-      const vowels = ['en-alpha-a', 'en-alpha-e', 'en-alpha-i', 'en-alpha-o', 'en-alpha-u'];
-      if (activeTopicTab === 'vowels' && !vowels.includes(l.id)) return false;
-      if (activeTopicTab === 'consonants' && vowels.includes(l.id)) return false;
-    }
+        if (currentCategory.id === 'en-alphabet') {
+          const vowels = ['en-alpha-a', 'en-alpha-e', 'en-alpha-i', 'en-alpha-o', 'en-alpha-u'];
+          if (activeTopicTab === 'vowels' && !vowels.includes(l.id)) return false;
+          if (activeTopicTab === 'consonants' && vowels.includes(l.id)) return false;
+        }
 
-    if (currentCategory.id === 'numbers' && ageGroup !== '2-4') {
-      const match = l.id.match(/^num-(\d+)$/);
-      const n = match ? parseInt(match[1], 10) : (l.countItems || 0);
-      if (activeTopicTab === '1-20' && (n < 1 || n > 20)) return false;
-      if (activeTopicTab === '21-50' && (n < 21 || n > 50)) return false;
-      if (activeTopicTab === '51-100' && (n < 51 || n > 100)) return false;
-    }
+        if (currentCategory.id === 'numbers' && ageGroup !== '2-4') {
+          const match = l.id.match(/^num-(\d+)$/);
+          const n = match ? parseInt(match[1], 10) : (l.countItems || 0);
+          if (activeTopicTab === '1-20' && (n < 1 || n > 20)) return false;
+          if (activeTopicTab === '21-50' && (n < 21 || n > 50)) return false;
+          if (activeTopicTab === '51-100' && (n < 51 || n > 100)) return false;
+        }
 
-    if (currentCategory.id === 'animals') {
-      const bird = isBirdLesson(l);
+        if (currentCategory.id === 'animals') {
+          const bird = isBirdLesson(l);
 
-      if (activeTopicTab === 'animals' && bird) return false;
-      if (activeTopicTab === 'birds' && !bird) return false;
-    }
+          if (activeTopicTab === 'animals' && bird) return false;
+          if (activeTopicTab === 'birds' && !bird) return false;
+        }
 
-    return true;
-  });
+        return true;
+      }),
+    [lessons, currentCategory.id, mathOperation, activeTopicTab, ageGroup]
+  );
 
   const completedLessonsSet = useMemo(
     () => new Set(progress.completedLessons),
@@ -1890,6 +1895,7 @@ export default function CategoryLessonsScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <AppGlobalBackground id="lessonsIndexBgGrad" />
       <Header
         title={categoryHeaderTitle}
         showBack={true}

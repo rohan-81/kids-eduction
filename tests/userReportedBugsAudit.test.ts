@@ -449,8 +449,15 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       const lessonIdxCode = fs.readFileSync(path.resolve(__dirname, '../app/lessons/index.tsx'), 'utf-8');
       const sceneCode = fs.readFileSync(path.resolve(__dirname, '../src/components/stickers/StickerSceneMaker.tsx'), 'utf-8');
 
+      const homeCode = fs.readFileSync(path.resolve(__dirname, '../app/home.tsx'), 'utf-8');
+      const stickersCode = fs.readFileSync(path.resolve(__dirname, '../app/stickers.tsx'), 'utf-8');
+
       expect(layoutCode).toContain('freezeOnBlur: true');
+      expect(layoutCode).toContain("backgroundColor: '#FFFDF5'");
       expect(bgCode).toContain('renderToHardwareTextureAndroid={true}');
+      expect(homeCode).toContain('<AppGlobalBackground');
+      expect(lessonIdxCode).toContain('<AppGlobalBackground');
+      expect(stickersCode).toContain('<AppGlobalBackground');
       expect(lessonIdxCode).toContain('<FlatList');
       expect(lessonIdxCode).toContain('LessonGridCard = React.memo');
       expect(lessonIdxCode).toContain('new Set(progress.completedLessons)');

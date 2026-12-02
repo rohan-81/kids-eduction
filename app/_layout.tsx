@@ -234,7 +234,7 @@ export default function RootLayout() {
               screenOptions={{
                 headerShown: false,
                 freezeOnBlur: true,
-                contentStyle: { backgroundColor: 'transparent' },
+                contentStyle: { backgroundColor: '#FFFDF5' },
                 animation: 'slide_from_right',
               }}
             >

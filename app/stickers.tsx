@@ -30,6 +30,7 @@ import { Glyph } from '../src/components/fun/KidIcons';
 import { AppLanguage } from '../src/types';
 import { HOME_CARD_ART, STICKER_IMAGE_MAP, getStickerImage } from '../src/utils/imageHelper';
 import * as Art from '../src/components/art3d/Art3D';
+import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { webStyle } from '../src/utils/webStyle';
 import type { TimerHandle } from '../src/utils/runtime';
@@ -49,11 +50,11 @@ interface StickerCardProps {
   tone: KidTone;
   index: number;
   width: number;
-  onPress: () => void;
+  onSelect: (sticker: StickerItem) => void;
 }
 
 /** One collectible: springs in, presses down onto its 3D lip, wiggles when newly unlocked. */
-const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unlocked, selected, isNew, tone, index, width, onPress }) => {
+const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unlocked, selected, isNew, tone, index, width, onSelect }) => {
   const spec = kidTones[tone];
   const enter = useRef(new Animated.Value(0)).current;
   const press = useRef(new Animated.Value(0)).current;
@@ -95,7 +96,7 @@ const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unl
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => onSelect(sticker)}
       onPressIn={() => Animated.timing(press, { toValue: 1, duration: 70, useNativeDriver: useNative }).start()}
       onPressOut={() => Animated.spring(press, { toValue: 0, friction: 4, tension: 160, useNativeDriver: useNative }).start()}
       accessibilityRole="button"
@@ -298,7 +299,7 @@ export default function StickerAlbumScreen() {
   const gap = 12;
   const cardW = Math.floor((contentW - gap * (cols - 1)) / cols);
 
-  const handleSelect = (sticker: StickerItem) => {
+  const handleSelect = useCallback((sticker: StickerItem) => {
     soundEffects.playBubblePop();
     setSelectedId(sticker.id);
     previewScale.setValue(0.85);
@@ -320,7 +321,7 @@ export default function StickerAlbumScreen() {
         language
       );
     }
-  };
+  }, [language, unlockedIds, previewScale]);
 
   const handleCheer = () => {
     soundEffects.playTadaaa();
@@ -424,6 +425,7 @@ export default function StickerAlbumScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <AppGlobalBackground id="stickersBgGrad" />
       <Header title={headerTitle} showBack={true} showStars={true} backHref="/rewards" />
       <ConfettiCelebration visible={showConfetti} language={language} speakPraise={false} />
 
@@ -729,7 +731,7 @@ export default function StickerAlbumScreen() {
                 tone={toneAt(Math.max(0, categories.indexOf(stk.category)))}
                 index={i}
                 width={cardW}
-                onPress={() => handleSelect(stk)}
+                onSelect={handleSelect}
               />
             ))}
           </View>
