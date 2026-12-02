@@ -231,3 +231,64 @@ export function mergeServerAvatar(
     ...(unlockedChanged ? { unlockedAvatarItems: mergedUnlocked } : {}),
   };
 }
+
+const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function maxDateKey(localDate?: string, serverDate?: string): string | undefined {
+  const a = typeof localDate === 'string' && DATE_KEY_RE.test(localDate) ? localDate : undefined;
+  const b = typeof serverDate === 'string' && DATE_KEY_RE.test(serverDate) ? serverDate : undefined;
+  if (!a) return b;
+  if (!b) return a;
+  return a >= b ? a : b;
+}
+
+/**
+ * Merges daily once-per-day claim/completion dates (Mystery Box, Daily Challenge Quiz, Mission Chest)
+ * monotonically so logging out and back in or switching devices never unlocks them twice on the same day.
+ */
+export function mergeServerDailyClaims(
+  local: Partial<
+    Pick<
+      UserProgress,
+      'lastMysteryClaimDate' | 'lastChallengeDate' | 'lastChallengeScore' | 'lastChallengeTotal' | 'lastMissionChestDate'
+    >
+  >,
+  server: CloudSyncResponse | null | undefined
+): Partial<UserProgress> | null {
+  const dc = server?.daily_claims;
+  if (!dc || typeof dc !== 'object') return null;
+
+  const patch: Partial<UserProgress> = {};
+  const nextMystery = maxDateKey(local.lastMysteryClaimDate, dc.mystery_date);
+  if (nextMystery && nextMystery !== local.lastMysteryClaimDate) {
+    patch.lastMysteryClaimDate = nextMystery;
+  }
+
+  const nextChallenge = maxDateKey(local.lastChallengeDate, dc.challenge_date);
+  if (nextChallenge && nextChallenge !== local.lastChallengeDate) {
+    patch.lastChallengeDate = nextChallenge;
+    if (typeof dc.challenge_score === 'number' && Number.isFinite(dc.challenge_score)) {
+      patch.lastChallengeScore = dc.challenge_score;
+    }
+    if (typeof dc.challenge_total === 'number' && Number.isFinite(dc.challenge_total)) {
+      patch.lastChallengeTotal = dc.challenge_total;
+    }
+  } else if (
+    nextChallenge &&
+    nextChallenge === dc.challenge_date &&
+    local.lastChallengeScore === undefined &&
+    typeof dc.challenge_score === 'number'
+  ) {
+    patch.lastChallengeScore = dc.challenge_score;
+    if (typeof dc.challenge_total === 'number') {
+      patch.lastChallengeTotal = dc.challenge_total;
+    }
+  }
+
+  const nextMission = maxDateKey(local.lastMissionChestDate, dc.mission_chest_date);
+  if (nextMission && nextMission !== local.lastMissionChestDate) {
+    patch.lastMissionChestDate = nextMission;
+  }
+
+  return Object.keys(patch).length ? patch : null;
+}

@@ -121,7 +121,7 @@ export default function RewardsScreen() {
                     : 'Hall of Fame'}
                 </Text>
               </View>
-              <Text style={styles.heroTitleText} numberOfLines={1}>
+              <Text style={styles.heroTitleText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
                 {language === 'gu'
                   ? `શાબાશ, ${childGreeting}!`
                   : language === 'hi'

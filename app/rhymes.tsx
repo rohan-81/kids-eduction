@@ -27,6 +27,7 @@ import * as Art from '../src/components/art3d/Art3D';
 import { getRhyme3DVisual } from '../src/utils/rhymeRenders';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { webStyle } from '../src/utils/webStyle';
+import { useEyeComfortMode, BEDTIME_THEME } from '../src/utils/eyeComfortMode';
 
 export type { RhymeItem, RhymeCategoryLang, RhymeLine } from '../src/data/rhymesData';
 
@@ -124,6 +125,12 @@ export default function RhymesScreen() {
   const [isPlaying, setIsPlaying] = useState(false);
   const isPlayingRef = useRef(false);
   const isPausedRef = useRef(false);
+  const [eyeComfort, toggleEyeComfort] = useEyeComfortMode();
+
+  const handleToggleEyeComfort = useCallback(() => {
+    soundEffects.playBubblePop();
+    toggleEyeComfort();
+  }, [toggleEyeComfort]);
 
   // Sync selected category if route param changes
   useEffect(() => {
@@ -415,6 +422,12 @@ export default function RhymesScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="rhymesBgGrad" />
+      {eyeComfort ? (
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: BEDTIME_THEME.screenDimBg }]}
+        />
+      ) : null}
       {dialog}
       <Header title={headerTitle} showBack={true} onBack={handleBack} />
 
@@ -423,6 +436,39 @@ export default function RhymesScreen() {
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
       >
+        {/* Bedtime Eye-Comfort Mode Toggle */}
+        <View style={styles.eyeComfortBar}>
+          <Pressable
+            style={[
+              styles.eyeComfortPill,
+              eyeComfort && styles.eyeComfortPillActive,
+              webStyle({ cursor: 'pointer' }),
+            ]}
+            onPress={handleToggleEyeComfort}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: eyeComfort }}
+            accessibilityLabel={tr({
+              gu: 'રાત્રે વાંચન માટે આંખ-આરામ મોડ',
+              hi: 'रात में पढ़ने के लिए आई-कम्फर्ट मोड',
+              en: 'Bedtime Eye-Comfort Mode',
+            })}
+          >
+            <Text style={[styles.eyeComfortPillText, eyeComfort && styles.eyeComfortPillTextActive]}>
+              {eyeComfort
+                ? tr({
+                    gu: '🌙 નાઇટ આરામ મોડ: ચાલુ',
+                    hi: '🌙 नाइट आई-कम्फर्ट: चालू',
+                    en: '🌙 Bedtime Mode: ON',
+                  })
+                : tr({
+                    gu: '☀️ નાઇટ આરામ મોડ',
+                    hi: '☀️ नाइट आई-कम्फर्ट',
+                    en: '☀️ Bedtime Eye-Comfort',
+                  })}
+            </Text>
+          </Pressable>
+        </View>
+
         {/* Language tabs */}
         <View
           style={[
@@ -555,7 +601,14 @@ export default function RhymesScreen() {
         </Pressable>
 
         {/* ===== Performance stage ===== */}
-        <View style={[styles.stageCard, { borderBottomColor: stageSpec.edge }, clayShadow(3)]}>
+        <View
+          style={[
+            styles.stageCard,
+            { borderBottomColor: stageSpec.edge },
+            clayShadow(3),
+            eyeComfort && { backgroundColor: BEDTIME_THEME.cardBg, borderColor: BEDTIME_THEME.cardBorder },
+          ]}
+        >
           <View style={styles.stage}>
             <View pointerEvents="none" style={StyleSheet.absoluteFill}>
               <Svg width="100%" height="100%">
@@ -594,13 +647,17 @@ export default function RhymesScreen() {
           <View style={styles.karaoke}>
             <View style={styles.karaokeTopRow}>
               <RhythmBars playing={isPlaying} color={stageSpec.fill} />
-              <Text style={styles.lineCounter}>
+              <Text style={[styles.lineCounter, eyeComfort && { color: BEDTIME_THEME.textMuted }]}>
                 {formatNumberDigits(currentLineIndex + 1, selectedLang)} / {formatNumberDigits(activeRhyme.lines.length, selectedLang)}
               </Text>
             </View>
 
             {prevLine ? (
-              <Text style={styles.fadedLine} numberOfLines={2} ellipsizeMode="tail">
+              <Text
+                style={[styles.fadedLine, eyeComfort && { color: BEDTIME_THEME.textMuted }]}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
                 {prevLine.main}
               </Text>
             ) : null}
@@ -617,7 +674,11 @@ export default function RhymesScreen() {
             </Animated.View>
 
             {nextLine ? (
-              <Text style={styles.fadedLine} numberOfLines={2} ellipsizeMode="tail">
+              <Text
+                style={[styles.fadedLine, eyeComfort && { color: BEDTIME_THEME.textMuted }]}
+                numberOfLines={2}
+                ellipsizeMode="tail"
+              >
                 {nextLine.main}
               </Text>
             ) : null}
@@ -691,8 +752,14 @@ export default function RhymesScreen() {
         </View>
 
         {/* All lyrics: tap any line to hear it */}
-        <View style={[styles.lyricsCard, clayShadow(1)]}>
-          <Text style={styles.lyricsHeading}>
+        <View
+          style={[
+            styles.lyricsCard,
+            clayShadow(1),
+            eyeComfort && { backgroundColor: BEDTIME_THEME.cardBg, borderColor: BEDTIME_THEME.cardBorder },
+          ]}
+        >
+          <Text style={[styles.lyricsHeading, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
             {tr({ gu: 'આખું ગીત', hi: 'पूरा गीत', en: 'All the words' })}
           </Text>
           {activeRhyme.lines.map((line, idx) => {
@@ -702,7 +769,10 @@ export default function RhymesScreen() {
                 key={`line-${idx}`}
                 style={[
                   styles.lineRow,
-                  isCurrent && { backgroundColor: stageSpec.tint, borderColor: stageSpec.tintBorder },
+                  isCurrent && {
+                    backgroundColor: eyeComfort ? BEDTIME_THEME.paperBg : stageSpec.tint,
+                    borderColor: stageSpec.tintBorder,
+                  },
                   webStyle({ cursor: 'pointer' }),
                 ]}
                 accessibilityRole="button"
@@ -710,15 +780,33 @@ export default function RhymesScreen() {
                   jumpToLine(idx);
                 }}
               >
-                <View style={[styles.lineNum, { backgroundColor: isCurrent ? stageSpec.fill : '#F1F5F9' }]}>
-                  <Text style={[styles.lineNumText, { color: isCurrent ? stageSpec.onFill : kidPalette.inkMuted }]}>
+                <View
+                  style={[
+                    styles.lineNum,
+                    { backgroundColor: isCurrent ? stageSpec.fill : (eyeComfort ? BEDTIME_THEME.pillBg : '#F1F5F9') },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.lineNumText,
+                      { color: isCurrent ? stageSpec.onFill : (eyeComfort ? BEDTIME_THEME.textMuted : kidPalette.inkMuted) },
+                    ]}
+                  >
                     {formatNumberDigits(idx + 1, selectedLang)}
                   </Text>
                 </View>
                 <View style={styles.lineContent}>
-                  <Text style={[styles.linePrimary, isCurrent && { color: stageSpec.text }]}>{line.main}</Text>
+                  <Text
+                    style={[
+                      styles.linePrimary,
+                      eyeComfort && { color: BEDTIME_THEME.textBody },
+                      isCurrent && { color: eyeComfort ? BEDTIME_THEME.textWarm : stageSpec.text },
+                    ]}
+                  >
+                    {line.main}
+                  </Text>
                   {Boolean(getRhymeDisplaySubtitle(line, activeRhyme.categoryLang, appLang)) && (
-                    <Text style={styles.lineSub}>
+                    <Text style={[styles.lineSub, eyeComfort && { color: BEDTIME_THEME.textMuted }]}>
                       {getRhymeDisplaySubtitle(line, activeRhyme.categoryLang, appLang)}
                     </Text>
                   )}
@@ -1083,5 +1171,30 @@ const styles = StyleSheet.create({
     fontSize: 15.5,
     fontWeight: '700',
     color: kidTones.sun.onFill,
+  },
+  eyeComfortBar: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  eyeComfortPill: {
+    backgroundColor: '#FFFBEB',
+    borderWidth: 2,
+    borderColor: '#FDE68A',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  eyeComfortPillActive: {
+    backgroundColor: BEDTIME_THEME.barBg,
+    borderColor: '#FBBF24',
+  },
+  eyeComfortPillText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#92400E',
+  },
+  eyeComfortPillTextActive: {
+    color: '#FDE68A',
   },
 });

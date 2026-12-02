@@ -5,6 +5,30 @@ import {
   getRhymeDisplaySubtitle,
 } from '../src/data/rhymesData';
 import { PATTERN_PUZZLES_MAP } from '../src/data/patternsData';
+import { buildWeeklyProgressMessage } from '../src/utils/weeklyProgressShare';
+import { BEDTIME_THEME, getEyeComfortMode, setEyeComfortMode } from '../src/utils/eyeComfortMode';
+import {
+  saveDailyLockDate,
+  loadDailyLockDate,
+  getCachedDailyLockDate,
+  clearDailyLockForCurrentScope,
+} from '../src/utils/dailyLocks';
+import { mergeServerDailyClaims } from '../src/utils/progressMerge';
+import { storageService } from '../src/services/storageService';
+
+const mockEyeStorage: Record<string, string> = {};
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(async (key: string) => mockEyeStorage[key] ?? null),
+    setItem: jest.fn(async (key: string, value: string) => {
+      mockEyeStorage[key] = value;
+    }),
+    removeItem: jest.fn(async (key: string) => {
+      delete mockEyeStorage[key];
+    }),
+  },
+}));
 
 // navigationHelper imports expo-router at module level (for useSafeRouter). The real package
 // pulls in native navigation views that cannot load under Node, so stand it in here; the
@@ -287,6 +311,350 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
 
       expect(bannerCode).toContain('isNavigating');
       expect(bannerCode).toContain('useSafeRouter');
+    });
+  });
+
+  describe('Img 1-8 UI, Scene Story, Duel Audio, Brackets & Unified Lesson Speech', () => {
+    test('Sticker Album showcase buy button reserves fixed width so showcase title never squeezes to vertical letters', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const stickersCode = fs.readFileSync(path.resolve(__dirname, '../app/stickers.tsx'), 'utf-8');
+      expect(stickersCode).toContain('showcaseBuyBtn');
+      expect(stickersCode).toMatch(/showcaseBuyBtn:\s*\{[^}]*flexShrink:\s*0/);
+      expect(stickersCode).toContain('numberOfLines={2}');
+    });
+
+    test('Scene Maker elephant story uses natural Gujarati grammar and elephant trumpet instead of bell sound', () => {
+      const { buildStickerStoryLine, getSceneById } = require('../src/utils/stickerSceneStory');
+      const { STICKER_CATALOG } = require('../src/data/stickersData');
+      const elephant = STICKER_CATALOG.find((s: { id: string }) => s.id === 'stk-elephant')!;
+      const parkScene = getSceneById('park');
+
+      const lineGu = buildStickerStoryLine(elephant, parkScene, 'gu', '6-8', 1, 2);
+      expect(lineGu).toContain('તડકાવાળા બગીચામાં');
+      expect(lineGu).toContain('મોટો હાથી આવ્યો');
+      expect(lineGu).toContain('પાઉં-પાઉં!');
+      expect(lineGu).not.toContain('ઘંટનાદ');
+      expect(lineGu).not.toContain('હાથી આવ્યું');
+
+      const lineHi = buildStickerStoryLine(elephant, parkScene, 'hi', '6-8', 1, 2);
+      expect(lineHi).toContain('धूपदार बगीचे में');
+      expect(lineHi).toContain('नटखट हाथी आया');
+      expect(lineHi).toContain('चिंघाड़!');
+
+      const fs = require('fs');
+      const path = require('path');
+      const sceneCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/stickers/StickerSceneMaker.tsx'),
+        'utf-8'
+      );
+      expect(sceneCode).toContain('Math.max(14000, line.length * 165)');
+    });
+
+    test('2-Player Duel game speaks prompts automatically and offers a replay audio button', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const duelCode = fs.readFileSync(path.resolve(__dirname, '../app/games/duel.tsx'), 'utf-8');
+      expect(duelCode).toMatch(/useApp\(\)/);
+      expect(duelCode).toContain('speak } = useApp()');
+      expect(duelCode).toContain('speak(promptText, language)');
+      expect(duelCode).toContain('bannerSpeakBtn');
+    });
+
+    test('Numbers lessons (4-6 and 6-8) render knowledge without redundant bracketed copies', () => {
+      const { getLessonAgeAdaptation } = require('../src/utils/ageDetailHelper');
+      for (const id of ['num-12', 'num-13']) {
+        const lesson = LESSONS.find((l) => l.id === id)!;
+        expect(lesson).toBeDefined();
+        const factGu = getLessonAgeAdaptation(lesson, '6-8', 'gu').funFact || '';
+        expect(factGu).not.toContain('(');
+        expect(factGu).not.toContain(')');
+        expect(factGu).toContain('—');
+      }
+    });
+
+    test('False knowledge cross-matches and generic boilerplate are eliminated across all lessons', () => {
+      const { getLessonAgeAdaptation, getLessonSpeechPayload } = require('../src/utils/ageDetailHelper');
+      const checkExpectedFact = (id: string, lang: 'gu' | 'hi' | 'en', mustContain: string, mustNotContain: string) => {
+        const l = LESSONS.find((item) => item.id === id)!;
+        expect(l).toBeDefined();
+        const payload = getLessonSpeechPayload(l, lang, '6-8');
+        const fact = getLessonAgeAdaptation(l, '6-8', lang).funFact || '';
+        expect(fact).toContain(mustContain);
+        expect(fact).not.toContain(mustNotContain);
+        expect(payload.text).toContain(fact);
+      };
+
+      checkExpectedFact('cs-heart', 'gu', 'પ્રેમ', 'લોહી');
+      checkExpectedFact('cs-orange', 'gu', 'સૂર્યોદય', 'વિટામિન');
+      checkExpectedFact('geo-continents', 'en', '7 continents', '70% of its surface');
+      checkExpectedFact('geo-oceans', 'en', '5 oceans', '70% of its surface');
+      checkExpectedFact('water-drinking', 'gu', 'ફિલ્ટર', 'H₂O');
+      checkExpectedFact('time-seasons-cycle', 'gu', 'ઋતુ', 'સાયકલ');
+      checkExpectedFact('math-frac-1', 'hi', 'आधा', 'અડધું');
+      checkExpectedFact('plant-neem', 'en', 'antibacterial', 'Trees give us');
+    });
+
+    test('Varnamala cross-language audio routes accurately across Gujarati and Hindi learners', () => {
+      const guVar = LESSONS.find((l) => l.id === 'gu-swar-1')!;
+      const hiVar = LESSONS.find((l) => l.id === 'hi-swar-a')!;
+      expect(getLessonAudio(guVar, 'hi').lang).toBe('hi');
+      expect(getLessonAudio(hiVar, 'gu').lang).toBe('gu');
+    });
+  });
+
+  describe('Pre-Launch Cross-Platform (iOS + All Android ABIs) Readiness', () => {
+    test('app.json and eas.json configure iOS metadata, non-exempt encryption flag, and blocked dev permissions', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const appJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../app.json'), 'utf-8'));
+      const easJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../eas.json'), 'utf-8'));
+
+      expect(appJson.expo.ios.bundleIdentifier).toBe('com.kidszone.learning');
+      expect(appJson.expo.ios.supportsTablet).toBe(true);
+      expect(appJson.expo.ios.infoPlist.ITSAppUsesNonExemptEncryption).toBe(false);
+      expect(appJson.expo.android.blockedPermissions).toEqual(
+        expect.arrayContaining(['android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.RECORD_AUDIO'])
+      );
+
+      expect(easJson.build.preview.android.buildType).toBe('apk');
+      expect(easJson.build.production.android.buildType).toBe('app-bundle');
+      expect(easJson.build.preview.ios).toBeDefined();
+      expect(easJson.build.production.ios).toBeDefined();
+    });
+
+    test('Android Gradle, Manifest, and withSmallAndroidApk support both 32-bit and 64-bit ARM devices without SYSTEM_ALERT_WINDOW', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const pluginCode = fs.readFileSync(path.resolve(__dirname, '../plugins/withSmallAndroidApk.js'), 'utf-8');
+      expect(pluginCode).toContain("'armeabi-v7a,arm64-v8a'");
+
+      // Generated android/ files are gitignored on fresh CI clones; assert when present locally.
+      const gradlePath = path.resolve(__dirname, '../android/gradle.properties');
+      if (fs.existsSync(gradlePath)) {
+        const gradleProps = fs.readFileSync(gradlePath, 'utf-8');
+        expect(gradleProps).toContain('reactNativeArchitectures=armeabi-v7a,arm64-v8a');
+      }
+      const manifestPath = path.resolve(__dirname, '../android/app/src/main/AndroidManifest.xml');
+      if (fs.existsSync(manifestPath)) {
+        const manifest = fs.readFileSync(manifestPath, 'utf-8');
+        expect(manifest).not.toContain('SYSTEM_ALERT_WINDOW');
+      }
+    });
+
+    test('audioService uses shared resolveNativeVoiceTarget Gujarati-to-Devanagari fallback across both speak and story narration', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const audioCode = fs.readFileSync(path.resolve(__dirname, '../src/services/audioService.ts'), 'utf-8');
+
+      expect(audioCode).toContain('function resolveNativeVoiceTarget(');
+      expect((audioCode.match(/resolveNativeVoiceTarget\(/g) || []).length).toBeGreaterThanOrEqual(3);
+      expect(audioCode).toContain('Speech.speak(gujaratiToDevanagari(s.cleanText)');
+    });
+
+    test('KidModal avoids iOS keyboard occlusion and certificate/worksheets support native mobile Share', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const modalCode = fs.readFileSync(path.resolve(__dirname, '../src/components/fun/KidModal.tsx'), 'utf-8');
+      const certCode = fs.readFileSync(path.resolve(__dirname, '../app/certificate.tsx'), 'utf-8');
+      const wsCode = fs.readFileSync(path.resolve(__dirname, '../app/worksheets.tsx'), 'utf-8');
+
+      expect(modalCode).toContain('KeyboardAvoidingView');
+      expect(modalCode).toContain("Platform.OS === 'ios' ? 'padding' : undefined");
+      expect(certCode).toContain('Share.share(');
+      expect(wsCode).toContain('Share.share(');
+    });
+
+    test('60fps optimizations virtualize lesson grids, freeze blurred routes, cache background gradients, and use native spotlight animation', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const layoutCode = fs.readFileSync(path.resolve(__dirname, '../app/_layout.tsx'), 'utf-8');
+      const bgCode = fs.readFileSync(path.resolve(__dirname, '../src/components/common/AppGlobalBackground.tsx'), 'utf-8');
+      const lessonIdxCode = fs.readFileSync(path.resolve(__dirname, '../app/lessons/index.tsx'), 'utf-8');
+      const sceneCode = fs.readFileSync(path.resolve(__dirname, '../src/components/stickers/StickerSceneMaker.tsx'), 'utf-8');
+
+      const homeCode = fs.readFileSync(path.resolve(__dirname, '../app/home.tsx'), 'utf-8');
+      const stickersCode = fs.readFileSync(path.resolve(__dirname, '../app/stickers.tsx'), 'utf-8');
+
+      expect(layoutCode).toContain('freezeOnBlur: true');
+      expect(layoutCode).toContain("backgroundColor: '#FFFDF5'");
+      expect(bgCode).toContain('renderToHardwareTextureAndroid={true}');
+      expect(homeCode).toContain('<AppGlobalBackground');
+      expect(lessonIdxCode).toContain('<AppGlobalBackground');
+      expect(stickersCode).toContain('<AppGlobalBackground');
+      expect(lessonIdxCode).toContain('<FlatList');
+      expect(lessonIdxCode).toContain('LessonGridCard = React.memo');
+      expect(lessonIdxCode).toContain('new Set(progress.completedLessons)');
+      expect(sceneCode).toContain("useNativeDriver: Platform.OS !== 'web'");
+    });
+
+    test('Weekly Progress Share formats trilingual messages and is wired into Parents and Progress screens', () => {
+      const fs = require('fs');
+      const path = require('path');
+
+      const guMsg = buildWeeklyProgressMessage({
+        childName: 'આરવ',
+        language: 'gu',
+        ageGroup: '4-6',
+        completedLessonsCount: 12,
+        stars: 45,
+        coins: 210,
+        streakDays: 5,
+        activeMinutes: 35,
+        overallPercent: 48,
+        gameAccuracy: 90,
+      });
+      const hiMsg = buildWeeklyProgressMessage({
+        childName: 'आरव',
+        language: 'hi',
+        ageGroup: '6-8',
+        completedLessonsCount: 10,
+        stars: 30,
+        coins: 150,
+        streakDays: 3,
+        activeMinutes: 25,
+      });
+      const enMsg = buildWeeklyProgressMessage({
+        childName: 'Aarav',
+        language: 'en',
+        ageGroup: '2-4',
+        completedLessonsCount: 8,
+        stars: 20,
+        coins: 100,
+        streakDays: 4,
+        activeMinutes: 20,
+      });
+
+      expect(guMsg).toContain('આરવ');
+      expect(guMsg).toContain('૧૨');
+      expect(guMsg).toContain('૪૫');
+      expect(guMsg).toContain('૯૦%');
+      expect(hiMsg).toContain('आरव');
+      expect(hiMsg).toContain('१०');
+      expect(enMsg).toContain('Aarav');
+      expect(enMsg).toContain('Pre-School (Ages 2–4)');
+      expect(enMsg).toContain('8');
+
+      const parentsCode = fs.readFileSync(path.resolve(__dirname, '../app/parents.tsx'), 'utf-8');
+      const progressCode = fs.readFileSync(path.resolve(__dirname, '../app/progress.tsx'), 'utf-8');
+      expect(parentsCode).toContain('shareWeeklyProgress(');
+      expect(progressCode).toContain('shareWeeklyProgress(');
+    });
+
+    test('Bedtime Eye-Comfort Mode persists preference and preserves AppGlobalBackground across Stories, Rhymes, and WordGlowReader', async () => {
+      const fs = require('fs');
+      const path = require('path');
+
+      expect(await setEyeComfortMode(true)).toBe(true);
+      expect(await getEyeComfortMode()).toBe(true);
+      expect(await setEyeComfortMode(false)).toBe(false);
+      expect(await getEyeComfortMode()).toBe(false);
+      expect(BEDTIME_THEME.screenDimBg).toContain('rgba(');
+
+      const storiesCode = fs.readFileSync(path.resolve(__dirname, '../app/stories.tsx'), 'utf-8');
+      const rhymesCode = fs.readFileSync(path.resolve(__dirname, '../app/rhymes.tsx'), 'utf-8');
+      const readerCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/common/WordGlowReader.tsx'),
+        'utf-8',
+      );
+
+      expect(storiesCode).toContain('useEyeComfortMode()');
+      expect(storiesCode).toContain('<AppGlobalBackground');
+      expect(storiesCode).toContain('eyeComfort={eyeComfort}');
+      expect(rhymesCode).toContain('useEyeComfortMode()');
+      expect(rhymesCode).toContain('<AppGlobalBackground');
+      expect(readerCode).toContain('eyeComfort?: boolean');
+    });
+
+    test('Daily Mystery Box & Daily Challenge Quiz enforce strict 1-per-day locks scoped per account/profile and survive logout -> login', async () => {
+      const fs = require('fs');
+      const path = require('path');
+
+      storageService.setUser(42);
+      storageService.setPrimaryProfileId(7);
+      storageService.setProfile(7);
+
+      await saveDailyLockDate('mystery', '2026-12-02');
+      await saveDailyLockDate('challenge', '2026-12-02');
+      expect(getCachedDailyLockDate('mystery')).toBe('2026-12-02');
+      expect(await loadDailyLockDate('challenge')).toBe('2026-12-02');
+
+      // Simulate logout -> user becomes guest (null): user 42 lock must not leak into guest,
+      // and when logging back in as user 42, the lock is immediately restored.
+      storageService.setUser(null);
+      storageService.setProfile(1);
+      expect(getCachedDailyLockDate('mystery')).toBeNull();
+
+      storageService.setUser(42);
+      storageService.setPrimaryProfileId(7);
+      storageService.setProfile(7);
+      expect(await loadDailyLockDate('mystery')).toBe('2026-12-02');
+      expect(await loadDailyLockDate('challenge')).toBe('2026-12-02');
+
+      await clearDailyLockForCurrentScope('mystery');
+      await clearDailyLockForCurrentScope('challenge');
+      expect(await loadDailyLockDate('mystery')).toBeNull();
+      storageService.setUser(null);
+      storageService.setProfile(null);
+
+      // Verify cloud sync merge restores daily claim dates after fresh login
+      const merged = mergeServerDailyClaims(
+        { lastMysteryClaimDate: undefined, lastChallengeDate: undefined },
+        {
+          status: 'synchronized',
+          server_time: '2026-12-02T12:00:00Z',
+          child_profile_id: 7,
+          adventure_level: 1,
+          lessons: [],
+          wallet: { total_coins: 100, total_stars: 15 },
+          streak: { current_streak: 2, longest_streak: 3 },
+          avatar: {},
+          garden: [],
+          daily_claims: {
+            mystery_date: '2026-12-02',
+            challenge_date: '2026-12-02',
+            challenge_score: 5,
+            challenge_total: 5,
+            mission_chest_date: '2026-12-02',
+          },
+        }
+      );
+      expect(merged).toEqual({
+        lastMysteryClaimDate: '2026-12-02',
+        lastChallengeDate: '2026-12-02',
+        lastChallengeScore: 5,
+        lastChallengeTotal: 5,
+        lastMissionChestDate: '2026-12-02',
+      });
+
+      const mysteryBoxCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/home/DailyMysteryBox.tsx'),
+        'utf-8'
+      );
+      const mysteryModalCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/home/DailyMysteryModal.tsx'),
+        'utf-8'
+      );
+      const challengeCode = fs.readFileSync(path.resolve(__dirname, '../app/challenge.tsx'), 'utf-8');
+      const homeGridCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/home/HomeSubjectCardsGrid.tsx'),
+        'utf-8'
+      );
+      const backendSyncCode = fs.readFileSync(
+        path.resolve(__dirname, '../backend/progress/views.py'),
+        'utf-8'
+      );
+
+      expect(mysteryBoxCode).toMatch(/useDailyLock\(\s*'mystery'/);
+      expect(mysteryBoxCode).toContain('claimBusyRef');
+      expect(mysteryModalCode).toContain('claimInFlightRef');
+      expect(mysteryModalCode).toContain('isCheckingClaim');
+      expect(challengeCode).toMatch(/useDailyLock\(\s*'challenge'/);
+      expect(challengeCode).toContain('lastChallengeDate: activeToday');
+      expect(challengeCode).not.toContain('handleRestart');
+      expect(homeGridCode).toMatch(/useDailyLock\(\s*'challenge'/);
+      expect(backendSyncCode).toContain('def _merge_daily_claims(');
+      expect(backendSyncCode).toContain("'daily_claims': _merge_daily_claims(");
     });
   });
 });

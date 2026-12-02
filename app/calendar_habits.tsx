@@ -23,6 +23,7 @@ import { audioService } from '../src/services/audioService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { getTodayDateKey } from '../src/services/storageService';
+import { formatNumberDigits } from '../src/utils/languageData';
 
 type ActiveTab = 'seasons' | 'days' | 'habits';
 
@@ -549,7 +550,7 @@ export default function CalendarHabitsScreen() {
                       activeOpacity={0.8}
                     >
                       <View style={styles.monthNumCircle}>
-                        <Text style={styles.monthNumText}>{m.num}</Text>
+                        <Text style={styles.monthNumText}>{formatNumberDigits(m.num, activeLang)}</Text>
                       </View>
                       <View style={styles.monthTextCol}>
                         <Text style={styles.monthGuText}>{m.name}</Text>
@@ -567,7 +568,7 @@ export default function CalendarHabitsScreen() {
                       activeOpacity={0.8}
                     >
                       <View style={styles.monthNumCircle}>
-                        <Text style={styles.monthNumText}>{m.num}</Text>
+                        <Text style={styles.monthNumText}>{formatNumberDigits(m.num, activeLang)}</Text>
                       </View>
                       <View style={styles.monthTextCol}>
                         <Text style={styles.monthGuText}>{m.hi}</Text>
@@ -583,7 +584,7 @@ export default function CalendarHabitsScreen() {
                       activeOpacity={0.8}
                     >
                       <View style={styles.monthNumCircle}>
-                        <Text style={styles.monthNumText}>{m.num}</Text>
+                        <Text style={styles.monthNumText}>{formatNumberDigits(m.num, activeLang)}</Text>
                       </View>
                       <View style={styles.monthTextCol}>
                         <Text style={styles.monthGuText}>{m.gu}</Text>

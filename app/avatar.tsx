@@ -669,7 +669,7 @@ export default function AvatarScreen() {
                     return <Text style={styles.itemEmoji}>{item.emoji}</Text>;
                   })()
                 )}
-                <Text style={styles.itemName} numberOfLines={1}>{getItemName(item)}</Text>
+                <Text style={styles.itemName} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>{getItemName(item)}</Text>
 
                 {isEquipped ? (
                   <View style={styles.equippedBadge}>

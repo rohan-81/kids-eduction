@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   Platform,
-  Alert,
+  Share,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -21,6 +21,7 @@ import { useApp } from '../src/context/AppContext';
 import { GuestLimitationModal } from '../src/components/common/GuestLimitationModal';
 import { toHiDigits, toGujDigits, formatNumberDigits } from '../src/utils/languageData';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { useKidDialog } from '../src/components/fun';
 
 type WorksheetType = 'kakko' | 'numbers' | 'ghadiya' | 'coloring';
 
@@ -224,13 +225,14 @@ export default function WorksheetsScreen() {
   const coloringCardWidth: `${number}%` = width >= 340 ? '48%' : '100%';
   const coloringArtSize = isCompactPhone ? 84 : 104;
   const { language, ageGroup, isGuest } = useApp();
+  const { dialog, notify } = useKidDialog();
   const [showGuestLimitModal, setShowGuestLimitModal] = useState(false);
   const [selectedSheet, setSelectedSheet] = useState<WorksheetType>(
     ageGroup === '6-8' ? 'ghadiya' : ageGroup === '4-6' ? 'numbers' : 'kakko'
   );
   const [ghadiyaMode, setGhadiyaMode] = useState<'blank' | 'filled'>('blank');
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     soundEffects.playTadaaa();
     if (isGuest) {
       setShowGuestLimitModal(true);
@@ -240,14 +242,29 @@ export default function WorksheetsScreen() {
       window.print();
       return;
     }
-    Alert.alert(
-      language === 'gu' ? 'વર્કશીટ તૈયાર છે!' : language === 'hi' ? 'वर्कशीट तैयार है!' : 'Worksheet Ready!',
-      language === 'gu'
-        ? 'તમે આ વર્કશીટનો સ્ક્રીનશોટ લઈ શકો છો અથવા ફોટો સેવ કરીને પ્રિન્ટ કરી શકો છો.'
-        : language === 'hi'
-        ? 'आप इस वर्कशीट का स्क्रीनशॉट ले सकते हैं या सुरक्षित रखकर प्रिंट कर सकते हैं।'
-        : 'You can take a screenshot of this worksheet to save or print it!'
-    );
+    try {
+      const sheetName = selectedSheet.toUpperCase();
+      const shareMessage =
+        language === 'gu'
+          ? `📄 કિડ્ઝઝોન વર્કશીટ (${sheetName})\nબાળકોના ઘરે લેખન મહાવરા માટે તૈયાર!`
+          : language === 'hi'
+            ? `📄 किड्सज़ोन वर्कशीट (${sheetName})\nबच्चों के घर पर लेखन अभ्यास के लिए तैयार!`
+            : `📄 KidsZone Practice Worksheet (${sheetName})\nReady for kids' handwriting & math practice!`;
+      const res = await Share.share({ title: `KidsZone Worksheet - ${sheetName}`, message: shareMessage });
+      if (res.action === Share.sharedAction) return;
+    } catch {}
+    notify({
+      emblem: '📄',
+      tone: 'sky',
+      title: language === 'gu' ? 'વર્કશીટ તૈયાર છે!' : language === 'hi' ? 'वर्कशीट तैयार है!' : 'Worksheet Ready!',
+      message:
+        language === 'gu'
+          ? 'તમે આ વર્કશીટનો સ્ક્રીનશોટ લઈ શકો છો અથવા ફોટો સેવ કરીને પ્રિન્ટ કરી શકો છો.'
+          : language === 'hi'
+          ? 'आप इस वर्कशीट का स्क्रीनशॉट ले सकते हैं या सुरक्षित रखकर प्रिंट कर सकते हैं।'
+          : 'You can take a screenshot of this worksheet to save or print it!',
+      okText: language === 'gu' ? 'ઠીક છે' : language === 'hi' ? 'ठीक है' : 'Got It!',
+    });
   };
 
   const alphabetLetters =
@@ -484,13 +501,13 @@ export default function WorksheetsScreen() {
                   (language === 'gu'
                     ? 'ગુજરાતી મૂળાક્ષરો (કક્કો) ઘૂંટો અને લખો'
                     : language === 'hi'
-                    ? 'वर्णमाला अक्षर घूंटो और लिखो'
+                    ? 'वर्णमाला अक्षर अभ्यास करें और लिखें'
                     : 'English Alphabet (A to Z) - Trace & Write')}
                 {selectedSheet === 'numbers' &&
                   (language === 'gu'
                     ? 'ગુજરાતી અંકો ૧ થી ૨૦ ઘૂંટો અને ગણો'
                     : language === 'hi'
-                    ? 'संख्याएँ १ से २० घूंटो और गिनो'
+                    ? 'संख्याएँ १ से २० लिखें और गिनें'
                     : 'Numbers 1 to 20 - Trace, Count & Write')}
                 {selectedSheet === 'ghadiya' &&
                   (ghadiyaMode === 'blank'
@@ -685,6 +702,8 @@ export default function WorksheetsScreen() {
         language={language}
         onClose={() => setShowGuestLimitModal(false)}
       />
+
+      {dialog}
 
       <BottomNav activeTab="home" />
     </SafeAreaView>

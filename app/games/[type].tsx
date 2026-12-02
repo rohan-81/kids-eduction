@@ -1166,10 +1166,10 @@ export default function GameRunnerScreen() {
                         ? 'छिपाएं'
                         : 'Hide'
                     : language === 'gu'
-                      ? '👁️ ઝલક (Peek)'
+                      ? '👁️ ઝલક'
                       : language === 'hi'
-                        ? '👁️ झलक (Peek)'
-                        : '👁️ Original (Peek)'}
+                        ? '👁️ झलक'
+                        : '👁️ Peek'}
                 </Text>
               </TouchableOpacity>
             </View>

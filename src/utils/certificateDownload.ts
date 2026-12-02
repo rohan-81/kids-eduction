@@ -17,6 +17,8 @@ export interface CertificateExportData {
   directorName: string;
   directorLabel: string;
   parentLabel: string;
+  sealTopText?: string;
+  sealBottomText?: string;
   isEnglish: boolean;
 }
 
@@ -333,9 +335,9 @@ export function downloadCertificatePng(data: CertificateExportData): boolean {
 
   ctx.fillStyle = '#78350F';
   ctx.font = `700 11px ${sansFamily}`;
-  ctx.fillText('OFFICIAL', sealX, sealY + 22);
+  ctx.fillText(data.sealTopText || 'OFFICIAL', sealX, sealY + 22);
   ctx.fillStyle = '#92400E';
-  ctx.fillText('GOLD SEAL', sealX, sealY + 36);
+  ctx.fillText(data.sealBottomText || 'GOLD SEAL', sealX, sealY + 36);
   ctx.restore();
 
   // Right: Signatures

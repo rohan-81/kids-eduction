@@ -241,7 +241,7 @@ interface DraggablePlacedStickerProps {
 /**
  * A draggable placed 3D sticker node using PanResponder (zero nested pressables).
  */
-const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = ({
+const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = React.memo(({
   item,
   sticker,
   canvasSize,
@@ -282,8 +282,8 @@ const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = ({
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(spotlightScale, { toValue: 1.18, duration: 300, useNativeDriver: false }),
-        Animated.timing(spotlightScale, { toValue: 1.0, duration: 300, useNativeDriver: false }),
+        Animated.timing(spotlightScale, { toValue: 1.18, duration: 300, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(spotlightScale, { toValue: 1.0, duration: 300, useNativeDriver: Platform.OS !== 'web' }),
       ])
     );
     loop.start();
@@ -340,7 +340,6 @@ const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = ({
           transform: [
             { translateX: dragOffset.x },
             { translateY: dragOffset.y },
-            { scale: spotlightScale },
           ],
         },
         selected && styles.placedNodeSelected,
@@ -349,25 +348,27 @@ const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = ({
       ]}
       accessibilityLabel={sticker.name.en}
     >
-      {imgAsset ? (
-        <Remote3DImage
-          source={imgAsset}
-          style={{ width: pixelSize - 8, height: pixelSize - 8 }}
-          contentFit="contain"
-          fallback={
-            <Text style={[styles.placedFallbackEmoji, { fontSize: Math.round(pixelSize * 0.56) }]}>
-              {sticker.emoji}
-            </Text>
-          }
-        />
-      ) : (
-        <Text style={[styles.placedFallbackEmoji, { fontSize: Math.round(pixelSize * 0.56) }]}>
-          {sticker.emoji}
-        </Text>
-      )}
+      <Animated.View style={{ transform: [{ scale: spotlightScale }] }}>
+        {imgAsset ? (
+          <Remote3DImage
+            source={imgAsset}
+            style={{ width: pixelSize - 8, height: pixelSize - 8 }}
+            contentFit="contain"
+            fallback={
+              <Text style={[styles.placedFallbackEmoji, { fontSize: Math.round(pixelSize * 0.56) }]}>
+                {sticker.emoji}
+              </Text>
+            }
+          />
+        ) : (
+          <Text style={[styles.placedFallbackEmoji, { fontSize: Math.round(pixelSize * 0.56) }]}>
+            {sticker.emoji}
+          </Text>
+        )}
+      </Animated.View>
     </Animated.View>
   );
-};
+});
 
 export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
   catalog,
@@ -599,10 +600,11 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
     setSelectedPlacedId(null);
   };
 
-  const handleSpeakSelected = () => {
+  const handleSpeakSelected = async () => {
     if (!selectedPlaced || !selectedStickerItem) return;
+    const sessionId = playSessionRef.current;
     stopStoryPlayback();
-    playStickerEffect(selectedStickerItem);
+    const targetSession = playSessionRef.current;
     const line = buildStickerStoryLine(
       selectedStickerItem,
       activeScene,
@@ -612,7 +614,10 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
       1
     );
     setStoryCaption(line);
-    audioService.speak(line, language);
+    await playStickerEffect(selectedStickerItem);
+    await waitStoryMs(260);
+    if (playSessionRef.current !== targetSession || playSessionRef.current < sessionId) return;
+    audioService.speak(line, language, true);
   };
 
   const handleClearScene = () => {
@@ -670,14 +675,15 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
           storyResolversRef.current.delete(finishLine);
           resolve();
         };
-        const timeout = setTimeout(finishLine, 6800);
+        const safetyMs = Math.max(14000, line.length * 165);
+        const timeout = setTimeout(finishLine, safetyMs);
         storyTimersRef.current.add(timeout);
         storyResolversRef.current.add(finishLine);
         audioService.speak(line, language, true, finishLine);
       });
 
       if (playSessionRef.current !== sessionId) return;
-      await waitStoryMs(250);
+      await waitStoryMs(350);
     }
 
     if (playSessionRef.current === sessionId) {
@@ -1124,7 +1130,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
             </Text>
             <Text style={styles.inspectorHint}>
               {tr(language, { gu: 'કદ', hi: 'आकार', en: 'Size' })}{' '}
-              {Math.round(selectedPlaced.scale * 100)}%
+              {formatNumberDigits(Math.round(selectedPlaced.scale * 100), language)}%
             </Text>
           </View>
           <View style={styles.inspectorActions}>
@@ -1153,7 +1159,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
               <Text style={styles.toolSymbol}>＋</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              onPress={handleSpeakSelected}
+              onPress={() => { void handleSpeakSelected(); }}
               hitSlop={TOOL_CIRCLE_HIT_SLOP}
               style={[styles.toolCircleBtn, { backgroundColor: '#DCFCE7', borderColor: '#16A34A' }]}
               accessibilityLabel="Speak sticker sound"
@@ -1490,7 +1496,12 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
               >
                 <View style={styles.btnInner}>
                   <GoldCoinIcon size={18} />
-                  <Text style={styles.btnLightLabel}>
+                  <Text
+                    style={[
+                      styles.btnLightLabel,
+                      { color: canAfford ? kidTones.sun.onFill : kidTones.sky.onFill },
+                    ]}
+                  >
                     {canAfford
                       ? tr(language, {
                         gu: `${formatNumberDigits(price, 'gu')} સિક્કાથી ખોલો`,
@@ -1569,12 +1580,19 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
               >
                 <View style={styles.btnInner}>
                   <GoldCoinIcon size={18} />
-                  <Text style={styles.btnLightLabel}>
-                    {tr(language, {
-                      gu: `${formatNumberDigits(price, 'gu')} સિક્કાથી ખોલો`,
-                      hi: `${formatNumberDigits(price, 'hi')} सिक्कों में खरीदें`,
-                      en: `Unlock for ${price}`,
-                    })}
+                  <Text
+                    style={[
+                      styles.btnLightLabel,
+                      { color: canAfford ? kidTones.mint.onFill : kidTones.sky.onFill },
+                    ]}
+                  >
+                    {canAfford
+                      ? tr(language, {
+                        gu: `${formatNumberDigits(price, 'gu')} સિક્કાથી ખોલો`,
+                        hi: `${formatNumberDigits(price, 'hi')} सिक्कों में खरीदें`,
+                        en: `Unlock for ${price}`,
+                      })
+                      : tr(language, { gu: 'ઓછા સિક્કા', hi: 'कम सिक्के', en: `Need ${price}` })}
                   </Text>
                 </View>
               </ClayButton>

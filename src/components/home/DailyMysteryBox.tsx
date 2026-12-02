@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,41 +6,32 @@ import {
   TouchableOpacity,
   Platform,
 } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import Svg, { Rect, Circle, Defs, LinearGradient, Stop, Path } from 'react-native-svg';
 import { AppLanguage } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { soundEffects } from '../../services/soundEffects';
 import { getTodayDateKey, getRemainingTimeToMidnight, storageService } from '../../services/storageService';
+import { loadDailyLockDate, saveDailyLockDate, useDailyLock } from '../../utils/dailyLocks';
 import { formatMathExpression } from '../../utils/languageData';
 import { DailyMysteryModal } from './DailyMysteryModal';
 import { Glyph } from '../fun';
 import { StarArt } from '../art3d/Art3D';
 import { webStyle } from '../../utils/webStyle';
 
+// Persisted via dailyLocks (`@kidszone_mystery_last_claimed` + scoped user/profile lock + backend daily_claims)
 interface DailyMysteryBoxProps {
   language: AppLanguage;
 }
 
 export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) => {
-  const { progress, updateProgress } = useApp();
+  const { progress, updateProgress, currentUser, activeProfileId } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
-  const [persistentClaimedDate, setPersistentClaimedDate] = useState<string | null>(null);
+  const claimBusyRef = useRef(false);
 
-  const today = getTodayDateKey();
-  const mysteryStorageKey = `@kidszone_mystery_last_claimed_${storageService.getProgressKey()}`;
-  const isClaimedToday = progress.lastMysteryClaimDate === today || persistentClaimedDate === today;
+  const scopeToken = `${currentUser?.id ?? 'guest'}:${activeProfileId}`;
+  const { isClaimedToday, isHydrated } = useDailyLock('mystery', progress.lastMysteryClaimDate, scopeToken);
 
   const [countdown, setCountdown] = useState<string>(() => getRemainingTimeToMidnight());
-
-  useEffect(() => {
-    setPersistentClaimedDate(null);
-    AsyncStorage.getItem(mysteryStorageKey)
-      .then((val) => {
-        if (val) setPersistentClaimedDate(val);
-      })
-      .catch(() => {});
-  }, [mysteryStorageKey, progress.lastMysteryClaimDate]);
 
   useEffect(() => {
     if (!isClaimedToday) return;
@@ -50,40 +41,55 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
     return () => clearInterval(timer);
   }, [isClaimedToday]);
 
-  const handleClaim = async (stars: number, coins: number, stickerId?: string) => {
-    if (isClaimedToday) return;
-    setPersistentClaimedDate(today);
-    await AsyncStorage.setItem(mysteryStorageKey, today).catch(() => {});
-
-    const { result: claimed, progress: latestProg } = await storageService.mutateProgress<boolean>((cur) => {
-      if (cur.lastMysteryClaimDate === today) {
-        return { patch: null, result: false };
+  const handleClaim = async (stars: number, coins: number, stickerId?: string): Promise<boolean> => {
+    if (claimBusyRef.current) return false;
+    claimBusyRef.current = true;
+    try {
+      const today = getTodayDateKey();
+      const persistedDate = await loadDailyLockDate('mystery');
+      if (isClaimedToday || persistedDate === today) {
+        await saveDailyLockDate('mystery', today);
+        return false;
       }
-      const currentUnlocked = cur.unlockedStickers || [];
-      const updatedUnlocked =
-        stickerId && !currentUnlocked.includes(stickerId)
-          ? [...currentUnlocked, stickerId]
-          : currentUnlocked;
-      return {
-        patch: {
-          stars: (cur.stars || 0) + stars,
-          coins: (cur.coins || 0) + coins,
-          unlockedStickers: updatedUnlocked,
-          lastMysteryClaimDate: today,
-          mysteryRewardsClaimedCount: (cur.mysteryRewardsClaimedCount || 0) + 1,
-        },
-        result: true,
-      };
-    });
-    if (!claimed) return;
 
-    await updateProgress({
-      stars: latestProg.stars,
-      coins: latestProg.coins,
-      unlockedStickers: latestProg.unlockedStickers,
-      lastMysteryClaimDate: today,
-      mysteryRewardsClaimedCount: latestProg.mysteryRewardsClaimedCount,
-    });
+      const { result: claimed, progress: latestProg } = await storageService.mutateProgress<boolean>((cur) => {
+        if (cur.lastMysteryClaimDate === today) {
+          return { patch: null, result: false };
+        }
+        const currentUnlocked = cur.unlockedStickers || [];
+        const updatedUnlocked =
+          stickerId && !currentUnlocked.includes(stickerId)
+            ? [...currentUnlocked, stickerId]
+            : currentUnlocked;
+        return {
+          patch: {
+            stars: (cur.stars || 0) + stars,
+            coins: (cur.coins || 0) + coins,
+            unlockedStickers: updatedUnlocked,
+            lastMysteryClaimDate: today,
+            mysteryRewardsClaimedCount: (cur.mysteryRewardsClaimedCount || 0) + 1,
+          },
+          result: true,
+        };
+      });
+
+      if (!claimed) {
+        await saveDailyLockDate('mystery', today);
+        return false;
+      }
+
+      await saveDailyLockDate('mystery', today);
+      await updateProgress({
+        stars: latestProg.stars,
+        coins: latestProg.coins,
+        unlockedStickers: latestProg.unlockedStickers,
+        lastMysteryClaimDate: today,
+        mysteryRewardsClaimedCount: latestProg.mysteryRewardsClaimedCount,
+      });
+      return true;
+    } finally {
+      claimBusyRef.current = false;
+    }
   };
 
   const title =
@@ -116,8 +122,11 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
             cursor: 'pointer',
           }),
         ]}
-        onPress={() => {
+        onPress={async () => {
           soundEffects.playBubblePop();
+          if (!isHydrated) {
+            await loadDailyLockDate('mystery');
+          }
           setModalOpen(true);
         }}
         activeOpacity={0.88}
@@ -206,6 +215,7 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
         visible={modalOpen}
         language={language}
         isClaimedToday={isClaimedToday}
+        isCheckingClaim={!isHydrated}
         onClaim={handleClaim}
         onClose={() => setModalOpen(false)}
       />

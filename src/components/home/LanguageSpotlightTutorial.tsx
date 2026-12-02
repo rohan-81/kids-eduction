@@ -274,7 +274,9 @@ export const LanguageSpotlightTutorial: React.FC<LanguageSpotlightTutorialProps>
           <View style={styles.cardTopRow}>
             <View style={styles.badgePill}>
               <GlobeIcon size={13} color="#0284C7" />
-              <Text style={styles.badgeText}>Quick Tip</Text>
+              <Text style={styles.badgeText}>
+                {language === 'gu' ? 'ઝડપી ટિપ' : language === 'hi' ? 'त्वरित सुझाव' : 'Quick Tip'}
+              </Text>
             </View>
             <TouchableOpacity onPress={onDismiss} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
               <Text style={styles.skipText}>

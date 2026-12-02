@@ -50,11 +50,11 @@ interface StickerCardProps {
   tone: KidTone;
   index: number;
   width: number;
-  onPress: () => void;
+  onSelect: (sticker: StickerItem) => void;
 }
 
 /** One collectible: springs in, presses down onto its 3D lip, wiggles when newly unlocked. */
-const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, selected, isNew, tone, index, width, onPress }) => {
+const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unlocked, selected, isNew, tone, index, width, onSelect }) => {
   const spec = kidTones[tone];
   const enter = useRef(new Animated.Value(0)).current;
   const press = useRef(new Animated.Value(0)).current;
@@ -96,7 +96,7 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, sele
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => onSelect(sticker)}
       onPressIn={() => Animated.timing(press, { toValue: 1, duration: 70, useNativeDriver: useNative }).start()}
       onPressOut={() => Animated.spring(press, { toValue: 0, friction: 4, tension: 160, useNativeDriver: useNative }).start()}
       accessibilityRole="button"
@@ -190,7 +190,7 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, sele
       </Animated.View>
     </Pressable>
   );
-};
+});
 
 export default function StickerAlbumScreen() {
   const { progress, language, ageGroup, updateProgress, spendCoins } = useApp();
@@ -299,7 +299,7 @@ export default function StickerAlbumScreen() {
   const gap = 12;
   const cardW = Math.floor((contentW - gap * (cols - 1)) / cols);
 
-  const handleSelect = (sticker: StickerItem) => {
+  const handleSelect = useCallback((sticker: StickerItem) => {
     soundEffects.playBubblePop();
     setSelectedId(sticker.id);
     previewScale.setValue(0.85);
@@ -321,7 +321,7 @@ export default function StickerAlbumScreen() {
         language
       );
     }
-  };
+  }, [language, unlockedIds, previewScale]);
 
   const handleCheer = () => {
     soundEffects.playTadaaa();
@@ -492,7 +492,12 @@ export default function StickerAlbumScreen() {
               testID="stickers-mode-album"
             >
               <Art.GiftArt size={22} />
-              <Text style={[styles.modePillText, activeMode === 'album' && styles.modePillTextActive]}>
+              <Text
+                style={[styles.modePillText, activeMode === 'album' && styles.modePillTextActive]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.82}
+              >
                 {tr(language, { gu: 'સ્ટીકર આલ્બમ', hi: 'स्टिकर एल्बम', en: 'Sticker Album' })}
               </Text>
             </TouchableOpacity>
@@ -513,7 +518,12 @@ export default function StickerAlbumScreen() {
               testID="stickers-mode-scene"
             >
               <Art.PaletteArt size={22} />
-              <Text style={[styles.modePillText, activeMode === 'scene' && styles.modePillTextActiveScene]}>
+              <Text
+                style={[styles.modePillText, activeMode === 'scene' && styles.modePillTextActiveScene]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.82}
+              >
                 {tr(language, { gu: 'સીન મેકર 3D', hi: 'सीन मेकर 3D', en: 'Scene Maker' })}
               </Text>
               {(progress.placedStickers?.length || 0) > 0 && (
@@ -595,7 +605,7 @@ export default function StickerAlbumScreen() {
                 </View>
                 <View style={styles.showcaseText}>
                   <View style={styles.showcaseTitleRow}>
-                    <Text style={styles.showcaseTitle} numberOfLines={1}>
+                    <Text style={styles.showcaseTitle} numberOfLines={2}>
                       {getStickerName(selected, language)}
                     </Text>
                     <View style={[styles.showcaseStateBadge, isSelectedUnlocked ? styles.cornerUnlockedDone : styles.cornerLocked]}>
@@ -721,7 +731,7 @@ export default function StickerAlbumScreen() {
                 tone={toneAt(Math.max(0, categories.indexOf(stk.category)))}
                 index={i}
                 width={cardW}
-                onPress={() => handleSelect(stk)}
+                onSelect={handleSelect}
               />
             ))}
           </View>
@@ -772,6 +782,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#0369A1',
   },
   modePillText: {
+    flexShrink: 1,
     fontSize: 15,
     fontWeight: '500',
     color: kidPalette.inkSoft,
@@ -871,6 +882,7 @@ const styles = StyleSheet.create({
   showcasePlayBtn: {
     width: 56,
     flexShrink: 0,
+    flexGrow: 0,
   },
   showcaseTitleRow: {
     flexDirection: 'row',
@@ -879,6 +891,7 @@ const styles = StyleSheet.create({
   },
   showcaseTitle: {
     flexShrink: 1,
+    minWidth: 0,
     fontSize: 18,
     lineHeight: 26,
     fontWeight: '700',
@@ -1063,8 +1076,10 @@ const styles = StyleSheet.create({
     color: '#92400E',
   },
   showcaseBuyBtn: {
-    minWidth: 70,
-    paddingHorizontal: 4,
+    width: 82,
+    flexShrink: 0,
+    flexGrow: 0,
+    paddingHorizontal: 8,
   },
   showcaseBuyInner: {
     flexDirection: 'row',
@@ -1074,7 +1089,7 @@ const styles = StyleSheet.create({
   showcaseBuyText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: kidTones.sun.onFill,
   },
   cardEmoji: {
     marginBottom: 6,

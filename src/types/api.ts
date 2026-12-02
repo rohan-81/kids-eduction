@@ -238,6 +238,16 @@ export interface CloudSyncPayload {
   game_stats?: Record<string, { highScore: number; timesPlayed: number }>;
   /** Coin-shop purchases on this device; the server keeps the union across devices. */
   shop_unlocks?: CloudSyncShopUnlocks;
+  /** Daily once-per-day claim/completion dates synced monotonically across sessions/devices. */
+  daily_claims?: CloudSyncDailyClaims;
+}
+
+export interface CloudSyncDailyClaims {
+  mystery_date?: string;
+  challenge_date?: string;
+  challenge_score?: number;
+  challenge_total?: number;
+  mission_chest_date?: string;
 }
 
 export interface CloudSyncShopUnlocks {
@@ -280,6 +290,8 @@ export interface CloudSyncResponse {
   coins_spent_all_devices?: number;
   /** Coin-shop purchases from every device (absent on older servers). */
   shop_unlocks?: CloudSyncShopUnlocks;
+  /** Synced once-per-day reward/quiz dates for this profile. */
+  daily_claims?: CloudSyncDailyClaims;
   streak: { current_streak: number; longest_streak: number; last_active_date?: string | null };
   avatar: {
     base_avatar?: string;

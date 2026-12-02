@@ -1,378 +1,281 @@
 # KidsZone — Learn, Play & Grow 🌟
 
 [![React Native](https://img.shields.io/badge/React_Native-0.88.0-61DAFB?style=flat-square&logo=react&logoColor=white)](https://reactnative.dev/)
-[![Expo](https://img.shields.io/badge/Expo_SDK-58.0.0-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev/)
+[![Expo SDK](https://img.shields.io/badge/Expo_SDK-58.0.0-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Django](https://img.shields.io/badge/Django-5.x-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/)
-[![Django REST Framework](https://img.shields.io/badge/DRF-3.14+-red?style=flat-square)](https://www.django-rest-framework.org/)
-[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-16%20Passed-brightgreen?style=flat-square)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-64%20Suites%20%7C%20717%20Passed-brightgreen?style=flat-square)](tests/)
 
-A calm, joyful, offline-first educational platform for children aged **2 to 8 years**, meticulously crafted to teach **Gujarati (ગુજરાતી)**, **Hindi (हिन्दी)**, and **English** through interactive lessons, mathematical handwriting stroke validation, sing-along rhymes, moral stories, creative coloring, 7 educational games, and a comprehensive parent dashboard.
+**KidsZone** (`com.kidszone.learning`) is an offline-first, trilingual (**Gujarati • Hindi • English**) learning app for children aged **2 to 8 years**. It combines interactive lessons, handwriting tracing, 14 educational games, creative studios, coin rewards, and parent controls across **Android, iOS, and Web**.
 
 ---
 
-## 📑 Table of Contents
+## 📋 Table of Contents
 
-- [🌟 Core Highlights & Design Philosophy](#-core-highlights--design-philosophy)
-- [🎯 Age-Appropriate Learning Tiers](#-age-appropriate-learning-tiers)
-- [✍️ Advanced Handwriting Tracing Engine](#️-advanced-handwriting-tracing-engine)
-- [🎮 7 Educational Games](#-7-educational-games)
-- [🎨 Creative & Gamification Modules](#-creative--gamification-modules)
-- [👨‍👩‍👧 Comprehensive Parent Dashboard](#-comprehensive-parent-dashboard)
-- [🛠️ Technology Stack](#️-technology-stack)
-- [📁 Project Architecture](#-project-architecture)
+- [✨ Why KidsZone?](#-why-kidszone)
+- [🎯 Age-Based Learning Tiers](#-age-based-learning-tiers)
+- [📚 Curriculum & Features](#-curriculum--features)
+  - [1. Lessons, Audio & Handwriting Tracing](#1-lessons-audio--handwriting-tracing)
+  - [2. 14 Educational Games](#2-14-educational-games)
+  - [3. Creative, Coins & Rewards](#3-creative-coins--rewards)
+  - [4. Parent Corner & Child Safety](#4-parent-corner--child-safety)
+- [🛠️ Tech Stack](#️-tech-stack)
+- [📁 Project Structure](#-project-structure)
   - [📘 Full Architecture & Developer Guide](docs/PROJECT_ARCHITECTURE_AND_GUIDE.md)
-- [🚀 Quick Start Guide](#-quick-start-guide)
-  - [Prerequisites](#prerequisites)
-  - [Frontend Setup (React Native / Expo)](#1-frontend-setup-react-native--expo)
-  - [Backend Setup (Django REST Framework)](#2-backend-setup-django-rest-framework)
-- [🧪 Running Automated Tests & Quality Checks](#-running-automated-tests--quality-checks)
-- [📡 Backend API Reference](#-backend-api-reference)
-- [🔒 Child Privacy & Safety by Design](#-child-privacy--safety-by-design)
-- [📦 Production Build & Deployment](#-production-build--deployment)
+- [🚀 Quick Start (Local Development)](#-quick-start-local-development)
+  - [1. Frontend (Expo / React Native)](#1-frontend-expo--react-native)
+  - [2. Backend (Django REST + PostgreSQL / SQLite)](#2-backend-django-rest--postgresql--sqlite)
+- [🧪 Tests, Typecheck & Data Sync](#-tests-typecheck--data-sync)
+- [📡 Main Backend API Routes](#-main-backend-api-routes)
+- [📦 Building for Android & iOS](#-building-for-android--ios)
 
 ---
 
-## 🌟 Core Highlights & Design Philosophy
+## ✨ Why KidsZone?
 
-- **App Name**: KidsZone (કિડ્સઝોન / किड्सज़ोन)
-- **Tagline**: Learn, Play & Grow
-- **Android Package**: `com.kidszone.learning`
-- **Curated Soft Pastel Palette**: Specially calibrated to prevent sensory overload and eye strain (Mint `#DDEFE5`, Pale Sky `#DFEAF8`, Light Peach `#F9E5D8`, Muted Lavender `#EAE3F5`, Warm Butter `#F6EDC9`, Forest Accent `#729A85`).
-- **100% Offline-First Architecture**: Over 300+ lessons, phonetic audio synthesizers, interactive quizzes, worksheets, and games operate entirely offline without requiring an active internet connection.
-- **Multilingual Immersion**: Seamlessly switch between Gujarati, Hindi, and English across the entire UI, including authentic typography (`Baloo 2`, `Noto Sans Gujarati`, `Noto Sans Devanagari`), number formats, audio narration, and phonics prompts.
-- **Micro-Interactions & Audio**: Multi-layer sound effects (bubble pops, celebration chimes, realistic animal voices, rewarding star fanfares) designed to motivate young learners.
+- **100% Offline-First Core:** All **773 lessons** across **41 categories**, **427 quiz questions**, games, worksheets, and audio prompts work offline using bundled TypeScript datasets, syncing automatically when online.
+- **Full Trilingual Experience:** Instant switching across **Gujarati (`gu`)**, **Hindi (`hi`)**, and **English (`en`)** for UI labels, numerals, phonics, facts, and voice narration.
+- **Unified Voice + Knowledge Audio:** Every concept lesson reads out the clean topic label and age-tailored educational fact together, with automatic **Gujarati-to-Devanagari TTS fallback** so narration works reliably on both iOS and Android devices without preinstalled Gujarati voice packs.
+- **Calm, Kid-Friendly Design:** Soft pastel claymorphic cards, large touch targets, encouraging feedback, and zero third-party ads or trackers.
 
 ---
 
-## 🎯 Age-Appropriate Learning Tiers
+## 🎯 Age-Based Learning Tiers
 
-| Age Tier | Focus Areas | Key Activities |
+| Age Group | Focus | What Unlockable Views Show |
 |---|---|---|
-| **Ages 2–4: Explore** | Visual and auditory sensory discovery | Letter & sound recognition, colors, basic shapes, numbers 1–10 with visual star counters, animals with real vocalizations, fruits & birds. |
-| **Ages 4–6: Learn** | Structured literacy and foundational numeracy | Gujarati Swar & Vyanjan, Gujarati Barakhadi (ક, કા, કિ, કી...), English A–Z phonics, Hindi Varnamala, finger stroke tracing, counting 1–20, simple addition. |
-| **Ages 6–8: Practice** | Logic, vocabulary, and arithmetic | Word spelling & formation (C-A-T, ક-મ-ળ), Gujarati Ghadiya (tables 1–10), math addition/subtraction, memory matching, missing letter challenges. |
+| **Ages 2–4 (Pre-School)** | Visual & sound discovery | Alphabet, basic numbers `1–10`, colors, shapes, animals with animal voices, fruits. |
+| **Ages 4–6 (Class 1–2)** | Literacy & early math | Full Gujarati/Hindi Varnamala & Barakhadi, phonics tips, sentence examples, counting & basic math. |
+| **Ages 6–8 (Class 3–5)** | Full syllabus mastery | All **773 lessons**, Ghadiya (`1–10` tables), Fractions, Decimals, Time, Money, GK (Monuments, Geography, Inventions, Symbols), Science, and "Did You Know?" facts. |
 
 ---
 
-## ✍️ Advanced Handwriting Tracing Engine
+## 📚 Curriculum & Features
 
-KidsZone features a custom-built, high-precision geometric handwriting recognition and stroke-validation engine ([`src/utils/tracingEngine.ts`](src/utils/tracingEngine.ts)):
+### 1. Lessons, Audio & Handwriting Tracing
+- **41 Learning Categories / 773 Lessons** covering Gujarati (`gu-varnamala`, `gu-barakhadi`), Hindi (`hi-varnamala`), English (`en-alphabet`, `en-phonics`, `en-vowels`, `en-words`, `en-grammar`, `en-nouns`, `en-verbs`, `en-sentences`), Numbers (`1–100`), Math (`+ − × ÷`, Fractions, Measurement, Decimals, Missing Numbers, Word Problems, Time, Money, Ghadiya `1–10`), Science (Animals, Plants, Human Body, Water & Air, Weather, Earth, Space, Discoveries), and General Knowledge (States, Countries, Monuments, History, Geography, Vehicles, Personalities, Inventions, National Symbols, Sports).
+- **Geometric Handwriting Engine (`src/utils/tracingEngine.ts`):** Evaluates finger/stylus stroke accuracy, path coverage, and structural segments without artificial score inflation.
 
-- **Deterministic Mathematical Scoring**: Directly evaluates actual user touch/mouse/stylus coordinates against reference glyph trajectories. No artificial percentage jumps (e.g. 85% or 94% suddenly becoming 100%).
-- **Stroke Densification**: High-frequency path interpolation (`~3.5px` steps) fills gaps from rapid finger gestures, preventing dropped coordinates on touch devices.
-- **Topological Segment Decomposition**: Characters (including Gujarati vowels, consonants, conjuncts, and matras) are partitioned into mandatory structural segments (stems, loops, curves, crossbars). Omitting a required stem strictly caps the score at $\le 82\%$ and prevents premature completion.
-- **Strict 100% Certification**: 100% accuracy and 3 stars are awarded **ONLY** when all mandatory segments are visited, precision remains high ($\ge 55\%$), and reference path coverage reaches $\ge 97\%$.
-- **Off-Track Margin Filtering**: Drawing outside the glyph boundary in blank margins produces 0% score and provides gentle feedback (`"હજી થોડું ઘૂંટો! (૬૦% જરૂરી છે ✏️)"`).
-- **Dynamic Glyph Fitting**: Text auto-scales via `calculateOptimalFontSize` so multi-character words (`કમળ`, `અનાનસ`) and conjuncts never clip outside canvas boundaries.
+### 2. 14 Educational Games
+Found in `app/games/` and `src/data/gamesData.ts`:
+1. **Balloon Pop** (`balloon-pop`)
+2. **Colors & Shapes Quiz** (`colors-shapes`)
+3. **Picture Matching** (`picture-matching`)
+4. **Counting Challenge** (`counting`)
+5. **Picture Jigsaw Puzzle** (`picture-puzzle`)
+6. **Supermarket Shopping** (`shopgame`)
+7. **Find the Correct Object** (`find-object`)
+8. **Word Builder** (`wordbuilder`)
+9. **2-Player Battle Quiz** (`duel`) — face-to-face split-screen multiplayer with spoken prompts
+10. **Math Magic Quiz** (`math-quiz`)
+11. **Memory Match Cards** (`memory-match`)
+12. **Missing Letter Puzzle** (`missing-letter`)
+13. **Find the Correct Letter** (`find-letter`)
+14. **Listen & Choose** (`listen-choose`)
 
----
+### 3. Creative, Coins & Rewards
+- **Stickers & 3D Scene Maker (`app/stickers.tsx`):** 24 stickers & custom scene backdrops unlockable with earned coins, plus animated trilingual story narration.
+- **Knowledge Garden (`app/garden.tsx`):** Grow plants and unlock garden seeds & decorations with coins.
+- **Avatar Studio (`app/avatar.tsx`):** 26 customizable avatar characters & accessories.
+- **Coloring & Drawing (`app/coloring.tsx`, `app/drawing.tsx`):** 8 coloring templates + freehand guided shape drawing pad.
+- **Rhymes & Moral Stories (`app/rhymes.tsx`, `app/stories.tsx`):** 17 nursery rhymes and 8 interactive moral stories with word-glow narration sync.
+- **Adventure Map, Missions, Daily Challenge, Habits, Certificates & Worksheets:** 50-level Adventure Map (`app/adventure.tsx`), Daily Habits (`app/calendar_habits.tsx`), Daily Missions & Challenges, plus web PNG/PDF export and mobile `Share.share` for earned **Certificates** (`app/certificate.tsx`) and **Practice Worksheets** (`app/worksheets.tsx`).
 
-## 🎮 7 Educational Games
-
-Every game card in the app opens a fully interactive, state-managed educational mini-game:
-
-1. **Find the Correct Letter (અક્ષર શોધો)**: Match spoken phonics and visual letter prompts with the correct choice.
-2. **Picture Matching (ચિત્ર જોડો)**: Connect vivid illustrations of fruits, animals, and objects to their respective names.
-3. **Counting Game (ગણતરી રમત)**: Interactive counting of smiling stars, apples, and flowers with touch highlights.
-4. **Memory Match (મેમરી ગેમ)**: 3D card-flip memory game matching pairs of letters, numbers, and illustrations.
-5. **Missing Letter (ખૂટતો અક્ષર)**: Complete vocabulary words by identifying and filling in the missing character.
-6. **Colors & Shapes (રંગ અને આકાર)**: Identify primary and secondary pastel colors, geometric shapes, and real-world silhouettes.
-7. **Listen & Choose (સાંભળો અને પસંદ કરો)**: Audio-first challenge listening to spoken pronunciation and tapping the matching card.
-
-*Child-Safe Game Logic*: Double-tap protection prevents duplicate point awards. Friendly, encouraging feedback ("શાનદાર! ઉત્તમ કામ! 🎉") rewards effort with zero penalty shaming.
-
----
-
-### Guest mode limit
-
-Guests can finish **5 games a day** (shared by all games). The next one opens a sign-up prompt; signed-in families have no limit. Lessons, stories and rhymes are not limited.
-
-> The **Magic Story** maker is not available yet: its banner shows "Coming Soon".
-
-## 🎨 Creative & Gamification Modules
-
-- **Creative Coloring Book ([`app/coloring.tsx`](app/coloring.tsx))**: 8 vector line-art templates with brush, bucket fill, stroke sizing, and rich pastel color palettes.
-- **Freehand Drawing Pad ([`app/drawing.tsx`](app/drawing.tsx))**: Freeform canvas with guided shape tracing templates (Star, Sun, Apple, Balloon, Flower, Car, House, Butterfly, Fish).
-- **Rhymes & Music Player ([`app/rhymes.tsx`](app/rhymes.tsx))**: Illustrated sing-along nursery rhymes in Gujarati, Hindi, and English with live playback and animated mascots.
-- **Moral Stories ([`app/stories.tsx`](app/stories.tsx))**: Illustrated bedtime and moral stories with read-along text and soothing narration.
-- **Word Builder ([`app/wordbuilder.tsx`](app/wordbuilder.tsx))**: Drag-and-drop letter blocks to construct full words in Gujarati, Hindi, and English.
-- **Knowledge Garden ([`app/garden.tsx`](app/garden.tsx))**: Gamified virtual plant growth driven by daily learning progress and lesson completions.
-- **Adventure World Map ([`app/adventure.tsx`](app/adventure.tsx))**: Journey map guiding children across themed learning islands and levels.
-- **Custom Avatar Studio ([`app/avatar.tsx`](app/avatar.tsx))**: Customizable kid avatars with unlockable expressions, hairstyles, outfits, and accessories.
-- **Lucky Spin Wheel & Toy Shop ([`app/shopgame.tsx`](app/shopgame.tsx))**: Daily spin wheel rewarding bonus stars and coins to redeem virtual stickers and toys.
-- **Printable Certificates & Worksheets ([`app/certificate.tsx`](app/certificate.tsx), [`app/worksheets.tsx`](app/worksheets.tsx))**: Achievement certificates are earned automatically from milestones and carry the child's name; guests can view but not download them. Printable tracing worksheets.
+### 4. Parent Corner & Child Safety
+- **Math-Challenge Parent Gate (`src/components/fun/ParentGate.tsx`):** Protects parent settings, time limits, sound settings, and account actions behind a multiplication check.
+- **Screen-Time & Bedtime Lock (`src/components/ScreenWellnessOverlay.tsx`):** Tracks daily active minutes and locks the screen smoothly when limits are reached.
+- **Safe Cloud Sync (`backend/progress/`, `backend/gamification/`):** Authenticated progress sync uses per-device coin counters and bounded earn buckets to keep offline/multi-device coin balances accurate.
+- **Zero Ads & Minimal Permissions:** No ad SDKs; dev overlay (`SYSTEM_ALERT_WINDOW`) and unused recording (`RECORD_AUDIO`) permissions are blocked in release configs.
 
 ---
 
-## 👨‍👩‍👧 Comprehensive Parent Dashboard
+## 🛠️ Tech Stack
 
-Protected by an algorithmic verification gate (dynamic arithmetic multiplication challenge) to prevent accidental child access:
-
-- **Usage Analytics**: Daily and weekly screen-time tracking with visual bar charts.
-- **Screen-Time Limits**: Configurable session timers with automatic friendly break reminders.
-- **Category Controls**: Enable or disable specific learning modules based on the child's curriculum.
-- **Learning Progress & Mastery**: Detailed mastery breakdown per script (Gujarati, Hindi, English, Math).
-- **Data Management**: Clean privacy controls to reset progress or export learning summaries.
-
----
-
-## 🛠️ Technology Stack
-
-### Frontend Mobile & Web App
-- **Core Framework**: [React Native 0.88.0](https://reactnative.dev/) & [Expo SDK 58](https://expo.dev/)
-- **Programming Language**: [TypeScript ~6.0](https://www.typescriptlang.org/) (Strict type checking)
-- **Routing**: [Expo Router ~58.0](https://docs.expo.dev/router/introduction/) (File-based navigation)
-- **Vector Graphics**: `react-native-svg 15.16.0` (SVG rendering for tracing and coloring)
-- **Audio & Speech**: `expo-speech ~58.0.3` & `expo-audio ~58.0.10`
-- **Offline Storage**: `@react-native-async-storage/async-storage 2.2.0`
-- **Unit Testing**: [Jest 29.7](https://jestjs.io/) with `ts-jest 29.4`
-
-### Backend REST API
-- **Framework**: [Django 5.x](https://www.djangoproject.com/) & [Django REST Framework 3.14+](https://www.django-rest-framework.org/)
-- **Runtime**: Python 3.10+ / 3.11 / 3.12
-- **CORS Handling**: `django-cors-headers`
-- **Database**: SQLite (Zero-config local run) / PostgreSQL-ready for cloud deployments
+| Layer | Technology |
+|---|---|
+| **Mobile & Web App** | React Native `0.88.0`, Expo SDK `58`, Expo Router, TypeScript `6.0`, Hermes, New Architecture |
+| **Audio & Graphics** | `expo-audio`, `expo-speech`, `expo-image`, `react-native-svg`, custom PNG/WebP 3D renders |
+| **Backend API** | Python `3.11+`, Django `5.x`, Django REST Framework, Gunicorn, WhiteNoise |
+| **Database** | PostgreSQL (via `DATABASE_URL` / Neon in production) or SQLite (local fallback) |
+| **Testing & Lint** | Jest (`jest`), TypeScript (`tsc --noEmit`), ESLint (`eslint`) |
 
 ---
 
-## 📁 Project Architecture
+- **Guest Mode Game Limit:** Guests can finish **5 games a day** (shared across all games); signed-in families have no limit, and lessons, stories, and rhymes are unrestricted. *(The **Magic Story** maker shows a "Coming Soon" banner.)*
+- **Child-Safe Privacy & Certificates:** Guest mode needs no account; parent accounts store only username, password, optional email, and children's nicknames/progress. Earned certificates use the child's nickname and can be downloaded/printed by signed-in families.
+
+## 📁 Project Structure
 
 > 📘 **For the complete, verified map of every screen, service, API endpoint and data flow, see [`docs/PROJECT_ARCHITECTURE_AND_GUIDE.md`](docs/PROJECT_ARCHITECTURE_AND_GUIDE.md).**
 
 ```text
-kids-education/
-├── app/                          # Expo Router Navigation Pages
-│   ├── _layout.tsx               # Root application layout & providers
-│   ├── index.tsx                 # Splash screen & KidsZone branding
-│   ├── home.tsx                  # Dashboard with streak banner & categories
-│   ├── onboarding.tsx            # Multi-script language & age selector
-│   ├── adventure.tsx             # Gamified learning adventure island map
-│   ├── avatar.tsx                # Custom avatar studio & wardrobe
-│   ├── calendar_habits.tsx       # Daily habits tracker & streak calendar
-│   ├── certificate.tsx           # Printable achievement certificates
-│   ├── challenge.tsx             # Daily learning challenge
-│   ├── classes.tsx               # Interactive virtual classrooms
-│   ├── coloring.tsx              # Interactive SVG coloring book
-│   ├── drawing.tsx               # Freehand drawing & shape tracing
-│   ├── garden.tsx                # Knowledge Garden gamification
-│   ├── missions.tsx              # Daily learning missions & quests
-│   ├── parents.tsx               # Parents dashboard & screen-time controls
-│   ├── profile.tsx               # Child profile switcher
-│   ├── progress.tsx              # Comprehensive learning analytics
-│   ├── rewards.tsx               # Trophies, star counters & badges
-│   ├── rhymes.tsx                # Sing-along nursery rhymes player
-│   ├── settings.tsx              # Sound, language, & app settings
-│   ├── shopgame.tsx              # Coin reward shop & toy store
-│   ├── stories.tsx               # Illustrated moral stories with narration
-│   ├── subjects.tsx              # All curriculum subjects directory
-│   ├── wordbuilder.tsx           # Interactive spelling & word construction
-│   ├── worksheets.tsx            # Printable educational worksheets
-│   ├── games/
-│   │   ├── index.tsx             # Educational games directory
-│   │   └── [type].tsx            # Unified 7-game interactive engine
-│   └── lessons/
-│       ├── index.tsx             # Lessons grid with mastery indicators
-│       └── [id].tsx              # Interactive lesson & tracing screen
-│
-├── src/                          # Shared Source Code
-│   ├── components/               # UI Design System
-│   │   ├── home/                 # Home header, banners, subject grids
-│   │   ├── TracingCanvas.tsx     # High-precision finger tracing canvas
-│   │   ├── GhadiyaTableView.tsx  # Gujarati multiplication tables (1–10)
-│   │   ├── LuckySpinWheelModal.tsx # Daily reward spin wheel modal
-│   │   ├── MascotGuide.tsx       # Friendly animated guide mascot
-│   │   ├── PastelButton.tsx      # Calibrated touch button component
-│   │   └── PastelCard.tsx        # Pastel elevation card container
-│   ├── context/                  # AppContext & persistent state
-│   ├── data/                     # Offline datasets (300+ lessons & games)
-│   ├── localization/             # Translation files (en.json, gu.json, hi.json)
-│   ├── services/                 # Audio, sound effects, storage, backend API
-│   ├── theme/                    # Color palette, spacing, typography tokens
-│   ├── types/                    # Strict TypeScript interfaces
-│   └── utils/
-│       ├── tracingEngine.ts      # Deterministic stroke & trajectory engine
-│       ├── languageData.ts       # Script digits & transliteration
-│       ├── phonicsData.ts        # Phonics audio cues & prompts
-│       └── imageHelper.ts        # Dynamic asset resolvers
-│
-├── backend/                      # Django REST Framework Backend
-│   ├── manage.py
-│   ├── requirements.txt
-│   ├── config/                   # settings.py, urls.py, wsgi.py
-│   ├── lessons/                  # Lessons model, serializer, views, seed_data
-│   ├── questions/                # Quiz question models & endpoints
-│   ├── child_profiles/           # Multi-child profile models & views
-│   ├── progress/                 # Learning progress sync endpoints
-│   └── rewards/                  # Virtual coin & badge models
-│
-├── tests/                        # Automated Unit Test Suites
-│   ├── tracingEngine.test.ts     # 10 comprehensive tracing engine tests
-│   └── categories.test.ts        # 6 curriculum category integrity tests
-│
-├── assets/                       # App icons, splash images, and audio assets
-├── package.json
-├── tsconfig.json
-└── README.md
+kids-education-main/
+├── app/                         # Expo Router screens (40 screens)
+│   ├── _layout.tsx              # Root stack, theme background, global audio & wellness watcher
+│   ├── home.tsx                 # Main child dashboard
+│   ├── lessons/                 # Lesson explorer (index.tsx) & lesson player ([id].tsx)
+│   ├── games/                   # Game hub (index.tsx), game runner ([type].tsx), 2-player duel (duel.tsx)
+│   ├── stickers.tsx             # Sticker album, coin shop & 3D Scene Maker
+│   ├── garden.tsx               # Virtual knowledge garden & coin shop
+│   ├── adventure.tsx            # 50-level Adventure Map
+│   ├── certificate.tsx          # Milestone certificates (web PNG/print + mobile Share)
+│   ├── worksheets.tsx           # Printable / shareable practice sheets
+│   └── parents.tsx              # Parent analytics, profiles & controls
+├── src/
+│   ├── components/              # Reusable UI (clay buttons, KidModal, 3D visuals, StickerSceneMaker)
+│   ├── context/AppContext.tsx   # App state, coin spending, profile & progress storage
+│   ├── data/                    # Bundled lessons, games, categories, rhymes, stickers, challenges
+│   ├── services/                # audioService, rhymeAudioService, apiService, backendService, storageService
+│   └── utils/                   # tracingEngine, ageDetailHelper, stickerSceneStory, languageData
+├── backend/                     # Django REST backend
+│   ├── config/                  # Settings, URLs, WSGI
+│   ├── lessons/                 # Categories, lessons, TTS proxy, import_all_data command
+│   ├── gamification/            # Coins, device counters, wallet shop unlocks, adventure levels
+│   ├── progress/                # Progress sync & analytics endpoints
+│   ├── accounts/, child_profiles/, creative/, parent_controls/, personalization/, questions/, rewards/, rhymes/, stories/
+│   └── data_exports/kidszone_data.json
+├── plugins/                     # Expo config plugin (withSmallAndroidApk.js)
+├── scripts/                     # Data exporter (export_static_data.ts) & content helpers
+├── tests/                       # 64 Jest test suites (717 tests)
+├── app.json & app.config.js     # Expo app metadata & release HTTPS/media URL validation
+└── eas.json                     # EAS Build profiles (development, preview, production)
 ```
 
 ---
 
-## 🚀 Quick Start Guide
+## 🚀 Quick Start (Local Development)
 
 ### Prerequisites
-- **Node.js**: v20+ or v25+ (LTS recommended)
-- **Python**: 3.10+ (for backend)
+- **Node.js** `v20+`
+- **Python** `3.10+`
 - **Git**
 
----
+### 1. Frontend (Expo / React Native)
 
-### 1. Frontend Setup (React Native / Expo)
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/ravisenjaliya06/kids-education.git
-   cd kids-education
-   ```
-
-2. **Install frontend dependencies:**
-   ```bash
-   npm install --legacy-peer-deps
-   ```
-
-3. **Start the Expo development server:**
-   ```bash
-   npm run start
-   ```
-
-4. **Run the App:**
-   - **In Web Browser**: Press `w` in the terminal (opens `http://localhost:8081`).
-   - **On Real Android Device**: Install **Expo Go** from Google Play Store and scan the terminal QR code.
-   - **On Android Emulator**: Press `a` (requires Android Studio SDK configured).
-   - **On iOS Simulator**: Press `i` (macOS with Xcode).
-
----
-
-### 2. Backend Setup (Django REST Framework)
-
-1. **Open a new terminal and navigate to the backend directory:**
-   ```bash
-   cd kids-education/backend
-   ```
-
-2. **Create and activate a virtual environment (optional but recommended):**
-   ```bash
-   # Windows (PowerShell)
-   python -m venv venv
-   .\venv\Scripts\Activate.ps1
-
-   # macOS / Linux
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
-
-3. **Install Python dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Apply database migrations:**
-   ```bash
-   python manage.py migrate
-   ```
-
-5. **Seed initial educational lessons & quiz questions:**
-   ```bash
-   python manage.py seed_data
-   ```
-
-6. **Start the Django development server:**
-   ```bash
-   python manage.py runserver 0.0.0.0:8000
-   ```
-   The REST API will be active at: `http://127.0.0.1:8000/api/`
-
----
-
-## 🧪 Running Automated Tests & Quality Checks
-
-### 1. Frontend Unit Tests (Jest)
-Runs all unit tests, including curriculum validation and handwriting geometric trajectory validation:
 ```bash
-npm test
-```
-*Expected Result:*
-```text
-PASS tests/tracingEngine.test.ts
-PASS tests/categories.test.ts
-Test Suites: 2 passed, 2 total
-Tests:       16 passed, 16 total
+# 1. Clone the repository
+git clone https://github.com/rohan-81/kids-eduction.git
+cd kids-eduction
+
+# 2. Install dependencies
+npm install --legacy-peer-deps
+
+# 3. Optional: copy env template if connecting to a custom/live API
+cp .env.example .env
+
+# 4. Start Expo dev server
+npm run start
 ```
 
-### 2. TypeScript Compilation Check
-Ensures zero type errors across the entire codebase:
-```bash
-npx tsc --noEmit
-```
+Inside the Expo terminal:
+- Press **`w`** to open in your web browser.
+- Press **`a`** to run on an Android emulator / connected device.
+- Scan the QR code with **Expo Go** on Android or iOS.
 
-### 3. Backend Unit Tests
-Runs Django test suites verifying models, serializers, and endpoints:
+### 2. Backend (Django REST + PostgreSQL / SQLite)
+
 ```bash
 cd backend
-python manage.py test
+
+# Create & activate virtual environment
+python -m venv venv
+# Windows PowerShell:
+.\venv\Scripts\Activate.ps1
+# macOS / Linux:
+# source venv/bin/activate
+
+# Install Python packages
+pip install -r requirements.txt
+
+# Configure backend/.env (or omit DATABASE_URL to use local db.sqlite3)
+# Run migrations & load all 1,350 curriculum/game records
+python manage.py migrate
+python manage.py import_all_data
+
+# Start backend server on port 8000
+python manage.py runserver 0.0.0.0:8000
+```
+
+API will be available at `http://127.0.0.1:8000/api/`.
+
+---
+
+## 🧪 Tests, Typecheck & Data Sync
+
+```bash
+# TypeScript check
+npx tsc --noEmit
+
+# ESLint check
+npx eslint app src
+
+# Full Jest unit & audit test suite (64 suites, 717 tests)
+npm test -- --no-coverage --runInBand
+
+# Re-export static TS data to backend/data_exports/kidszone_data.json
+npm run export:data
+```
+
+In `backend/`:
+
+```bash
+python manage.py check
+python manage.py import_all_data --refresh-export
 ```
 
 ---
 
-## 📡 Backend API Reference
+## 📡 Main Backend API Routes
 
-Base URL: `http://127.0.0.1:8000/api/`
+Configured in `backend/config/urls.py`:
 
-| Method | Endpoint | Query Parameters | Description |
-|---|---|---|---|
-| `GET` | `/api/lessons/` | `language`, `category`, `age_group` | List educational lessons with filters |
-| `GET` | `/api/lessons/<id>/` | — | Retrieve full lesson details & phonetics |
-| `GET` | `/api/questions/` | `lesson_id=<id>` | Retrieve quiz questions for a lesson |
-| `GET` | `/api/progress/` | `profile_id=<id>` | Fetch child progress and stars |
-| `POST` | `/api/progress/` | Body: `{ lesson_id, score, stars }` | Sync lesson completion and score |
-| `POST` | `/api/game-results/` | Body: `{ game_type, score, accuracy }` | Record educational game session result |
-| `GET` | `/api/rewards/` | `profile_id=<id>` | List earned coins, trophies, and badges |
-| `GET` / `POST` | `/api/profiles/` | — | List or create local child profiles |
-
----
-
-## 🔒 Child Privacy & Safety by Design
-
-KidsZone is engineered strictly for early-childhood safety:
-- **Zero Third-Party Advertising**: Completely free of pop-up ads, banners, and analytics trackers.
-- **Little personal data**: Guest mode needs no account and keeps everything on the device. A parent account asks for a username, password and optional email, and stores the children's nicknames and progress. No phone number or social login.
-- **No Microphone or Camera Permissions Required**: Audio feedback utilizes client-side Text-to-Speech (TTS) and bundled recordings without capturing children's voices.
-- **Parental Security Gate**: Sensitive settings, screen-time locks, sound toggles, and data deletion are safeguarded behind a mathematical challenge.
-- **Local Data Erasure**: Complete control to reset or clear local learning history from the Parent Dashboard at any time.
+| Prefix | Purpose |
+|---|---|
+| `/api/auth/` | Parent sign-up, login, account & token endpoints |
+| `/api/profiles/` | Child profiles CRUD and active age group |
+| `/api/lessons/` | Categories, lessons, and 3D character asset metadata |
+| `/api/questions/` | Interactive quiz questions & answer submission |
+| `/api/` | Cloud progress sync, lesson completions, game results |
+| `/api/gamification/` | Coin balance, transactions, Adventure levels, wallet shop unlocks |
+| `/api/rewards/`, `/api/stories/`, `/api/rhymes/`, `/api/creative/`, `/api/personalization/`, `/api/parent/` | Badges, stories, rhymes, coloring templates, avatar shop, parent controls |
+| `/api/tts/audio.mp3` | Backend TTS audio proxy for web playback |
 
 ---
 
-## 📦 Production Build & Deployment
+## 📦 Building for Android & iOS
 
-### Generating Android APK (via Expo EAS Build)
+Release builds (`preview` and `production` in `app.config.js`) require **HTTPS** `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_MEDIA_URL` environment variables (or EAS Secrets).
 
-1. **Install EAS CLI:**
-   ```bash
-   npm install -g eas-cli
-   ```
-2. **Log in to your Expo account:**
-   ```bash
-   eas login
-   ```
-3. **Configure build profile:**
-   ```bash
-   eas build:configure
-   ```
-4. **Build standalone APK:**
-   ```bash
-   eas build -p android --profile preview
-   ```
+### Recommended: Expo EAS Build (Android + iOS)
+
+```bash
+npm install -g eas-cli
+eas login
+
+# Set release backend/media URLs in EAS
+eas secret:create --name EXPO_PUBLIC_API_URL --value https://your-api-domain.com/api
+eas secret:create --name EXPO_PUBLIC_MEDIA_URL --value https://your-api-domain.com/media
+
+# Internal testing builds (Android APK + iOS internal build)
+eas build --platform all --profile preview
+
+# Store release builds (Android .aab + iOS .ipa)
+eas build --platform all --profile production
+```
+
+### Local Android Release APK (Testing)
+
+`plugins/withSmallAndroidApk.js` and `android/gradle.properties` build dual-ABI binaries (`armeabi-v7a` + `arm64-v8a`) so both 32-bit and 64-bit Android phones are supported:
+
+```powershell
+# PowerShell example from project root
+cd android
+$env:EXPO_PUBLIC_API_URL="https://your-api-domain.com/api"
+$env:EXPO_PUBLIC_MEDIA_URL="https://your-api-domain.com/media"
+.\gradlew.bat assembleRelease
+```
+
+Output APK: `android/app/build/outputs/apk/release/app-release.apk` *(signed with debug keystore when built locally via Gradle; use EAS `production` or a dedicated release keystore for Google Play Store).*
 
 ---
 

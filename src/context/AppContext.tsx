@@ -23,8 +23,15 @@ import { authService } from '../services/authService';
 import { sessionService } from '../services/sessionService';
 import { backendService } from '../services/backendService';
 import type { CloudSyncResponse } from '../types/api';
-import { guestCoinCarryOver, mergeServerProgress, mergeServerAvatar, mergeServerShopUnlocks } from '../utils/progressMerge';
+import {
+  guestCoinCarryOver,
+  mergeServerProgress,
+  mergeServerAvatar,
+  mergeServerShopUnlocks,
+  mergeServerDailyClaims,
+} from '../utils/progressMerge';
 import { isParentNameInChildFields } from '../utils/childName';
+import { clearDailyLockForCurrentScope, saveDailyLockDate } from '../utils/dailyLocks';
 import { emojiToAvatarSlug } from '../utils/avatarHelper';
 import { getTranslation } from '../localization';
 import { audioService } from '../services/audioService';
@@ -123,9 +130,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ? null
         : mergeServerAvatar(latestLocal, serverState, options?.fallbackProfileAvatar);
     const shopUpdate = mergeServerShopUnlocks(latestLocal, serverState);
+    const dailyClaimsUpdate = mergeServerDailyClaims(latestLocal, serverState);
+    if (dailyClaimsUpdate?.lastMysteryClaimDate) {
+      void saveDailyLockDate('mystery', dailyClaimsUpdate.lastMysteryClaimDate);
+    }
+    if (dailyClaimsUpdate?.lastChallengeDate) {
+      void saveDailyLockDate('challenge', dailyClaimsUpdate.lastChallengeDate);
+    }
     const combinedUpdate =
-      progressUpdate || avatarUpdate || shopUpdate
-        ? { ...(progressUpdate || {}), ...(avatarUpdate || {}), ...(shopUpdate || {}) }
+      progressUpdate || avatarUpdate || shopUpdate || dailyClaimsUpdate
+        ? {
+            ...(progressUpdate || {}),
+            ...(avatarUpdate || {}),
+            ...(shopUpdate || {}),
+            ...(dailyClaimsUpdate || {}),
+          }
         : null;
     if (combinedUpdate) {
       const saved = await storageService.saveProgress(combinedUpdate);
@@ -551,6 +570,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       dob: cleanProgress.dob,
       hasCompletedFirstTimeName: cleanProgress.hasCompletedFirstTimeName,
     });
+    await Promise.all([
+      clearDailyLockForCurrentScope('mystery'),
+      clearDailyLockForCurrentScope('challenge'),
+    ]);
     setProgress(cleanProgress);
     if (authToken && !isGuest) {
       // backendService persists a pending-reset flag and re-sends `is_reset: true` on every
@@ -561,6 +584,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const resetAll = async () => {
     profileEpochRef.current += 1;
+    await Promise.all([
+      clearDailyLockForCurrentScope('mystery'),
+      clearDailyLockForCurrentScope('challenge'),
+    ]);
     await storageService.resetAllData();
     await sessionService.endSession();
     await backendService.clearLocalProfiles();
@@ -723,6 +750,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             : DEFAULT_PROGRESS.gardenPlants,
         lastMysteryClaimDate: isGuest ? progress?.lastMysteryClaimDate : undefined,
         mysteryRewardsClaimedCount: isGuest ? progress?.mysteryRewardsClaimedCount : 0,
+        lastChallengeDate: isGuest ? progress?.lastChallengeDate : undefined,
+        lastChallengeScore: isGuest ? progress?.lastChallengeScore : undefined,
+        lastChallengeTotal: isGuest ? progress?.lastChallengeTotal : undefined,
         lastMissionChestDate: isGuest ? progress?.lastMissionChestDate : undefined,
         lastSpinDate: isGuest ? progress?.lastSpinDate : '',
         gameStats: isGuest && progress?.gameStats ? progress.gameStats : {},

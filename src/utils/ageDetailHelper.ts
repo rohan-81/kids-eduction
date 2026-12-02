@@ -1,5 +1,12 @@
 import { AgeGroup, AppLanguage, LessonItem } from '../types';
-import { toGujDigits, toHiDigits } from './languageData';
+import {
+  ENGLISH_NUMBERS,
+  GUJARATI_NUMBERS,
+  HINDI_NUMBERS,
+  toGujDigits,
+  toHiDigits,
+} from './languageData';
+import { getLessonAudio, getLessonDisplayLabels } from '../data/lessons';
 
 export interface AgeClassBadgeInfo {
   title: string;
@@ -717,7 +724,7 @@ const EDUCATIONAL_FACTS_MAP: Record<string, EducationalFactEntry> = {
     en: 'Sailboats catch the wind in their sails to glide smoothly across lakes and rivers without polluting nature.',
   },
   'bicycle': {
-    aliases: ['cycle', 'saykal', 'veh-bicycle', 'gk-bicycle', 'સાયકલ', 'સાકલ', 'साइकिल'],
+    aliases: ['saykal', 'veh-bicycle', 'gk-bicycle', 'સાયકલ', 'સાકલ', 'साइकिल'],
     gu: 'સાયકલ ચલાવવી એ શ્રેષ્ઠ કસરત છે જે શરીરને તંદુરસ્ત રાખે છે અને તેમાં કોઈ ઈંધણ ન વપરાતું હોવાથી પર્યાવરણ એકદમ શુદ્ધ રહે છે!',
     hi: 'साइकिल चलाना एक बेहतरीन व्यायाम है जो शरीर को स्वस्थ रखता है। इसमें किसी ईंधन की जरूरत नहीं होती, इसलिए प्रदूषण शून्य रहता है!',
     en: 'Bicycles provide healthy, eco-friendly transport that strengthens your heart and muscles while generating zero emissions!',
@@ -1069,6 +1076,343 @@ const EDUCATIONAL_FACTS_MAP: Record<string, EducationalFactEntry> = {
     en: 'Rockets use powerful propulsion to overcome Earth’s gravity, launching satellites and astronauts into orbit.',
   },
 
+  // =============================================================
+  // COLORS, SHAPES, PATTERNS & OBJECTS (Exact IDs prevent false word matches)
+  // =============================================================
+  'cs-red': {
+    gu: 'લાલ રંગ ઊર્જા, ઉત્સાહ અને પ્રેમનું પ્રતીક છે. પાકેલાં સફરજન, સ્ટ્રોબેરી અને ટામેટાંનો રંગ લાલ હોય છે.',
+    hi: 'लाल रंग ऊर्जा, उत्साह और प्रेम का प्रतीक है। पके हुए सेब, स्ट्रॉबेरी और टमाटर लाल रंग के होते हैं।',
+    en: 'Red is a vibrant warm color associated with energy and strawberries, ripe apples, and stop signs.',
+  },
+  'cs-blue': {
+    gu: 'વાદળી (નીલો) રંગ શાંતિ અને વિશાળતાનું પ્રતીક છે. સ્વચ્છ આકાશ અને વિશાળ સમુદ્ર વાદળી દેખાય છે.',
+    hi: 'नीला रंग शांति और विशालता का प्रतीक है। साफ़ आकाश और गहरा समुद्र नीले दिखाई देते हैं।',
+    en: 'Blue is a calming cool color seen across sunny daytime skies and deep ocean waters.',
+  },
+  'cs-yellow': {
+    gu: 'પીળો રંગ ખુશી, પ્રકાશ અને તાજગીનું પ્રતીક છે. ચમકતો સૂર્ય, સૂર્યમુખી અને પાકી કેરી પીળાં હોય છે.',
+    hi: 'पीला रंग खुशी, रोशनी और ताज़गी का प्रतीक है। सूरज, सूरजमुखी और पका केला पीले होते हैं।',
+    en: 'Yellow is the cheerful color of bright sunshine, ripe bananas, and blooming sunflowers.',
+  },
+  'cs-green': {
+    gu: 'લીલો રંગ કુદરત, હરિયાળી અને તાજગીનું પ્રતીક છે. વૃક્ષોનાં પાંદડાં, ઘાસ અને પોપટનો રંગ લીલો હોય છે.',
+    hi: 'हरा रंग प्रकृति, हरियाली और ताज़गी का प्रतीक है। पेड़ों की पत्तियाँ, घास और तोते हरे रंग के होते हैं।',
+    en: 'Green is the refreshing color of nature, healthy leaves, lush meadows, and tall trees.',
+  },
+  'cs-orange': {
+    gu: 'નારંગી (કેસરી) રંગ ઉત્સાહ અને સૂર્યોદયનું પ્રતીક છે. આપણા રાષ્ટ્રધ્વજનો પ્રથમ પટ્ટો કેસરી છે.',
+    hi: 'नारंगी (केसरिया) रंग साहस और सूर्योदय की ऊर्जा का प्रतीक है। हमारे तिरंगे की ऊपरी पट्टी केसरिया है।',
+    en: 'Orange combines the warmth of red and yellow, shining brightly in sunsets, marigolds, and safety cones.',
+  },
+  'cs-purple': {
+    gu: 'જાંબલી રંગ કલ્પનાશક્તિ અને શાહી ઠાઠનું પ્રતીક છે. લાલ અને વાદળી રંગને ભેળવવાથી જાંબલી રંગ બને છે!',
+    hi: 'बैंगनी रंग रचनात्मकता और कल्पना का प्रतीक है। लाल और नीले रंग को मिलाने से बैंगनी रंग बनता है!',
+    en: 'Purple is created by mixing red and blue together, glowing in ripe grapes, lavender, and royal robes.',
+  },
+  'cs-pink': {
+    gu: 'ગુલાબી રંગ કોમળતા અને સ્નેહનું પ્રતીક છે. સુંદર ગુલાબ અને રાષ્ટ્રીય ફૂલ કમળ ગુલાબી રંગનાં ખીલે છે.',
+    hi: 'गुलाबी रंग कोमलता और स्नेह का प्रतीक है। सुंदर कमल और गुलाब के फूल गुलाबी रंग में खिलते हैं।',
+    en: 'Pink is a gentle pastel blend seen in blooming lotus flowers, rosebuds, and pink flamingos.',
+  },
+  'cs-brown': {
+    gu: 'કથ્થાઈ (બદામી) રંગ ધરતી અને મજબૂતીનું પ્રતીક છે. ઝાડનું થડ, માટી અને સ્વાદિષ્ટ ચોકલેટ કથ્થાઈ રંગનાં હોય છે.',
+    hi: 'भूरा रंग धरती और मजबूती का प्रतीक है। पेड़ का तना, उपजाऊ मिट्टी और चॉकलेट भूरे रंग के होते हैं।',
+    en: 'Brown is the earthy color of sturdy tree trunks, fertile soil, cocoa beans, and cuddly teddy bears.',
+  },
+  'cs-white': {
+    gu: 'સફેદ રંગ શુદ્ધતા, સત્ય અને શાંતિનું પ્રતીક છે. દૂધ, બરફ અને સફેદ કબૂતર સફેદ રંગનાં હોય છે.',
+    hi: 'सफेद रंग शांति, सच्चाई और पवित्रता का प्रतीक है। दूध, रूई, बादल और बर्फ़ सफेद होते हैं।',
+    en: 'White reflects all light equally and symbolizes peace and purity, seen in snow, milk, and fluffy clouds.',
+  },
+  'cs-black': {
+    gu: 'કાળો રંગ રાત્રિના આકાશ અને ગંભીરતાનું પ્રતીક છે. કાગડો, કોયલ અને આપણા વાળનો રંગ કાળો હોય છે.',
+    hi: 'काला रंग रात के आकाश और गहराई का प्रतीक है। कोयल, कौआ और लिखने की स्याही काले होते हैं।',
+    en: 'Black absorbs light and frames crisp text on paper, seen in night skies and sleek panther coats.',
+  },
+  'cs-circle': {
+    gu: 'ગોળ (વર્તુળ) આકારમાં કોઈ ખૂણો કે સીધી બાજુ હોતી નથી. સાયકલનું પૈડું, રોટલી અને સિક્કો ગોળ હોય છે.',
+    hi: 'गोल (वृत्त) आकार में कोई कोना नहीं होता। पहिया, चंदा मामा, रोटी और सिक्का बिल्कुल गोल होते हैं।',
+    en: 'A circle is a smooth round shape with zero corners, found in coins, bicycle wheels, and the full moon.',
+  },
+  'cs-square': {
+    gu: 'ચોરસ (વર્ગ) ને ચાર સરખી બાજુઓ અને ચાર સીધા ખૂણા હોય છે. ચેસનું બોર્ડ અને રુમાલ ચોરસ હોય છે.',
+    hi: 'चौकोर (वर्ग) की चारों भुजाएं बिल्कुल बराबर होती हैं और इसमें ४ कोने होते हैं। शतरंज का बोर्ड चौकोर होता है।',
+    en: 'A square has four equal straight sides and four right-angle corners, just like a chessboard or tile.',
+  },
+  'cs-triangle': {
+    gu: 'ત્રિકોણને ત્રણ બાજુઓ અને ત્રણ ખૂણા હોય છે. પિરામિડ, સમોસું અને પહાડની ટોચ ત્રિકોણાકાર દેખાય છે.',
+    hi: 'त्रिकोण में तीन भुजाएं और तीन कोने होते हैं। पिरामिड, समोसा और पहाड़ की चोटी त्रिकोण जैसे दिखते हैं।',
+    en: 'A triangle has three straight sides and three corners, making it the strongest shape in bridge trusses.',
+  },
+  'cs-star': {
+    gu: 'તારો આકાર પાંચ અણીદાર ખૂણાઓથી બને છે. રાત્રે આકાશમાં ચમકતા તારા અને ઇનામનો સ્ટાર સૌને ગમે છે.',
+    hi: 'तारा आकार पांच नुकीले कोनों से बनता है। रात में आसमान में टिमटिमाते तारे बहुत सुंदर लगते हैं।',
+    en: 'A classic star shape has five bright points, symbolizing achievement, night skies, and starfish.',
+  },
+  'cs-rectangle': {
+    gu: 'લંબચોરસની સામસામેની બાજુઓ સરખી લંબાઈની હોય છે. દરવાજો, પુસ્તક, મોબાઇલ અને તિરંગો લંબચોરસ હોય છે.',
+    hi: 'आयत की आमने-सामने की भुजाएं बराबर होती हैं। दरवाज़ा, किताब, ब्लैकबोर्ड और तिरंगा आयताकार होते हैं।',
+    en: 'A rectangle has four corners with equal opposite sides, used in books, doors, flags, and screens.',
+  },
+  'cs-oval': {
+    gu: 'લંબગોળ આકાર ખેંચાયેલા વર્તુળ જેવો હોય છે. ઈંડું, તડબૂચ અને રમતગમતનું સ્ટેડિયમ લંબગોળ આકારનાં હોય છે.',
+    hi: 'अंडाकार आकार खिंचे हुए गोले जैसा दिखता है। अंडा, पत्तियाँ और दौड़ के मैदान अंडाकार होते हैं।',
+    en: 'An oval looks like a gently stretched circle with smooth curves and no corners, like an egg or running track.',
+  },
+  'cs-diamond': {
+    gu: 'હીરાકાર (ચતુષ્કોણ) ને ચાર સરખી બાજુઓ હોય છે અને તે કાજુ કતરી કે પતંગ જેવો ત્રાસો સુંદર દેખાય છે.',
+    hi: 'हीरा आकार (समचतुर्भुज) की चारों भुजाएं बराबर होती हैं और यह बर्फी या पतंग की तरह सुंदर दिखता है।',
+    en: 'A diamond shape (rhombus) has four equal straight sides tilted into pointed corners like a sparkling gem.',
+  },
+  'cs-heart': {
+    gu: 'હૃદયાકાર પ્રેમ, દયા અને મિત્રતાનું સુંદર પ્રતીક છે. તેને બે ગોળાકાર વળાંકો અને નીચે એક અણી હોય છે.',
+    hi: 'दिल (हार्ट) का आकार प्यार, दया और दोस्ती का प्रतीक है। इसके ऊपर दो गोल घुमाव और नीचे एक नोक होती है।',
+    en: 'The heart shape has two symmetrical curved arches meeting at a point, symbolizing kindness, care, and love.',
+  },
+  'cs-crescent': {
+    gu: 'અર્ધચંદ્રાકાર આકાર બીજના પાતળા ચંદ્ર જેવો વળાંકવાળો હોય છે, જે સાંજના આકાશમાં ખૂબ સુંદર લાગે છે.',
+    hi: 'अर्धचंद्र आकार दूज के पतले चाँद जैसा मुड़ा हुआ होता है, जो शाम के आकाश में बेहद खूबसूरत लगता है।',
+    en: 'A crescent is a graceful curved shape formed by two arcs, just like the glowing crescent moon.',
+  },
+  'cs-pentagon': {
+    gu: 'પંચકોણને પાંચ બાજુઓ અને પાંચ ખૂણા હોય છે. ફૂટબોલ પર બનેલી કાળી ભાત અને પંચકોણ ઘર પંચકોણ આકારનાં હોય છે.',
+    hi: 'पंचकोण में पाँच सीधी भुजाएं और पाँच कोने होते हैं। फुटबॉल की डिज़ाइन में भी पंचकोण बने होते हैं।',
+    en: 'A pentagon is a five-sided polygon with five corners, famous on soccer ball panels and morning glory blooms.',
+  },
+  'cs-hexagon': {
+    gu: 'ષટ્કોણને છ સરખી બાજુઓ અને છ ખૂણા હોય છે. મધમાખીનું મધપૂડું કુદરતી રીતે જ ષટ્કોણ ખાનાંનું બનેલું હોય છે!',
+    hi: 'षट्कोण में छह बराबर भुजाएं और छह कोने होते हैं। मधुमक्खी का छत्ता प्राकृतिक रूप से षट्कोण खानों से बनता है!',
+    en: 'A hexagon has six equal sides and six corners — bees naturally build honeycombs in hexagons to save space!',
+  },
+  'cs-cube': {
+    gu: 'સમઘન (પાસો) એ છ ચોરસ સપાટીઓ ધરાવતો 3D આકાર છે. રુબિક્સ ક્યુબ અને લુડોનો પાસો સમઘન હોય છે.',
+    hi: 'घन (क्यूब) छह बराबर चौकोर सतहों वाला 3D आकार है। लूडो का पासा और आइस क्यूब घन आकार के होते हैं।',
+    en: 'A cube is a solid 3D shape made of six equal square faces, just like dice and Rubik’s cubes.',
+  },
+  'cs-cylinder': {
+    gu: 'નળાકાર 3D આકારને બે ગોળ છેડા અને વચ્ચે વળાંકવાળી સપાટી હોય છે. પાણીની બોટલ, ડ્રમ અને બેટરી સેલ નળાકાર હોય છે.',
+    hi: 'बेलन (सिलेंडर) 3D आकार के दोनों सिरे गोल होते हैं। पानी की बोतल, पेंसिल और ड्रम बेलनाकार होते हैं।',
+    en: 'A cylinder is a 3D shape with two flat circular ends connected by a curved tube, like cans and water bottles.',
+  },
+  'cs-cone': {
+    gu: 'શંકુ 3D આકારનો તળિયે ગોળ પાયો અને ઉપર એક અણીદાર ટોચ હોય છે. આઈસ્ક્રીમ કોન અને બર્થડે ટોપી શંકુ આકારનાં હોય છે.',
+    hi: 'शंकु 3D आकार का आधार गोल और ऊपर एक नुकीली चोटी होती है। आइसक्रीम कोन और जन्मदिन की टोपी शंकु जैसी होती है।',
+    en: 'A cone is a 3D shape with a flat circular base tapering smoothly to one point, like ice-cream cones and party hats.',
+  },
+  'cs-sphere': {
+    gu: 'ગોળાકાર એ દરેક બાજુથી એકદમ ગોળ 3D આકાર છે. પૃથ્વી, નારંગી અને રમવાનો દડો સંપૂર્ણ ગોળાકાર હોય છે.',
+    hi: 'गोला (स्फीयर) हर तरफ से पूरी तरह गोल 3D आकार है। हमारी पृथ्वी, चंद्रमा और फुटबॉल गोलाकार होते हैं।',
+    en: 'A sphere is a perfectly round 3D ball shape with no flat sides or edges, just like planets and sports balls.',
+  },
+  'cs-pattern-ab-color': {
+    gu: 'રંગ પૅટર્નમાં બે રંગો વારાફરતી પુનરાવર્તિત થાય છે, જેમ કે લાલ-પીળો-લાલ-પીળો — પછી શું આવે તે ધ્યાનથી શોધો!',
+    hi: 'रंग पैटर्न में दो रंग बारी-बारी से दोहराए जाते हैं, जैसे लाल-पीला-लाल-पीला — आगे क्या आएगा ध्यान से पहचानें!',
+    en: 'An AB color pattern alternates two colors in steady order (Red, Yellow, Red, Yellow) to train observation.',
+  },
+  'cs-pattern-ab-shape': {
+    gu: 'આકાર પૅટર્નમાં ગોળ અને ચોરસ જેવા આકારો ચોક્કસ ક્રમમાં ગોઠવાય છે, જે તર્કશક્તિ અને વિચારવાની ક્ષમતા વધારે છે.',
+    hi: 'आकार पैटर्न में गोल और चौकोर जैसे आकार एक तय क्रम में आते हैं, जिससे तार्किक सोच मज़बूत होती है।',
+    en: 'Shape patterns alternate circles and squares in a predictable sequence, building strong early math reasoning.',
+  },
+  'cs-pattern-abc-triple': {
+    gu: 'ત્રણ આકારના ક્રમમાં ત્રિકોણ, ગોળ અને ચોરસ એમ ત્રણ પગલાં વારંવાર આવે છે, જે યાદશક્તિ તેજ બનાવે છે.',
+    hi: 'तीन आकार वाले पैटर्न में त्रिकोण, गोल और चौकोर का तीन-चरणीय क्रम दोहराया जाता है।',
+    en: 'An ABC triple pattern repeats a three-step sequence (Triangle, Circle, Square) over and over cleanly.',
+  },
+  'cs-pattern-size': {
+    gu: 'નાના-મોટા પૅટર્નમાં વસ્તુઓનું કદ વારાફરતી બદલાય છે: મોટું, નાનું, મોટું, નાનું.',
+    hi: 'बड़े-छोटे पैटर्न में आकार बारी-बारी से बदलता है: बड़ा, छोटा, बड़ा, छोटा।',
+    en: 'Size patterns help children compare big and small objects repeating in balanced order.',
+  },
+  'cs-pattern-growing': {
+    gu: 'વધતા ક્રમની પૅટર્નમાં દરેક પગલે સંખ્યા કે કદ ધીમે ધીમે આગળ વધે છે, જેમ કે નાનાં થી મોટું!',
+    hi: 'बढ़ते क्रम के पैटर्न में हर कदम पर संख्या या आकार धीरे-धीरे बढ़ता जाता है, जैसे छोटे से बड़ा!',
+    en: 'A growing pattern increases step-by-step in size or count, teaching how numbers scale upward.',
+  },
+  'cs-pattern-daynight': {
+    gu: 'સૂર્યનો દિવસ અને ચંદ્રની રાત — પૃથ્વી ફરતી રહે છે એટલે દિવસ અને રાતનો કુદરતી ક્રમ હંમેશાં ચાલતો રહે છે.',
+    hi: 'सूरज का दिन और चाँद की रात — पृथ्वी के घूमने से दिन और रात का प्राकृतिक चक्र लगातार चलता रहता है।',
+    en: 'Day and night follow a natural 24-hour repeating cycle as Earth spins gently on its axis.',
+  },
+  'cs-pattern-direction': {
+    gu: 'દિશા પૅટર્નમાં ઉપર, નીચે, ડાબે અને જમણે તીરના નિશાન ચોક્કસ ક્રમમાં ગોઠવાય છે, જે કોડિંગ શીખવા મદદ કરે છે.',
+    hi: 'दिशा पैटर्न में ऊपर, नीचे, बाएँ और दाएँ के तीर एक निश्चित क्रम में होते हैं जो कोडिंग की नींव रखते हैं।',
+    en: 'Directional arrow patterns (up, down, left, right) build spatial awareness and early coding logic.',
+  },
+  'cs-pattern-wave': {
+    gu: 'તરંગ અને ઝિગઝેગ પૅટર્નમાં ઉપર-નીચે વળાંકવાળી અને તીક્ષ્ણ રેખાઓ લયબદ્ધ રીતે આગળ વધે છે.',
+    hi: 'लहर और ज़िगज़ैग पैटर्न में ऊपर-नीचे उठती हुई लहरें और टेढ़ी-मेढ़ी रेखाएँ लय में दोहराई जाती हैं।',
+    en: 'Wave and zigzag patterns show rhythmic curves and sharp alternating angles found in ocean waves and lightning.',
+  },
+  'obj-book': {
+    gu: 'ચોપડી (પુસ્તક) આપણી સૌથી સારી મિત્ર છે. તેમાં વાર્તાઓ, ચિત્રો અને વિશ્વનું અખૂટ જ્ઞાન સમાયેલું હોય છે.',
+    hi: 'किताब हमारी सबसे अच्छी दोस्त होती है। किताबें पढ़ने से ज्ञान बढ़ता है और नई कहानियाँ सीखने को मिलती हैं।',
+    en: 'Books are windows to knowledge, filled with stories, science, and illustrations that spark imagination.',
+  },
+  'obj-pencil': {
+    gu: 'પેન્સિલની અણી ગ્રેફાઇટમાંથી બને છે. પેન્સિલથી લખેલી ભૂલ રબર વડે સરળતાથી ભૂંસીને સુધારી શકાય છે!',
+    hi: 'पेंसिल के अंदर ग्रेफाइट होता है। पेंसिल से लिखा गया अक्षर रबर से आसानी से मिटाकर सुधारा जा सकता है!',
+    en: 'Pencils write smoothly with graphite cores encased in wood, allowing mistakes to be erased cleanly.',
+  },
+  'obj-house': {
+    gu: 'ઘર આપણને પરિવાર સાથે સુરક્ષા અને હૂંફ આપે છે. તે તડકો, ઠંડી અને વરસાદથી આપણું રક્ષણ કરે છે.',
+    hi: 'घर हमें परिवार के साथ सुरक्षा और सुकून देता है। यह तेज़ धूप, बारिश और ठंड से हमारी रक्षा करता है।',
+    en: 'A home shelters families warmly, protecting everyone inside from rain, heat, wind, and cold.',
+  },
+  'obj-car': {
+    gu: 'ગાડી ચાર પૈડાંવાળું વાહન છે જે પરિવારને સુરક્ષિત અને આરામદાયક મુસાફરી કરાવે છે. મુસાફરીમાં સીટબેલ્ટ બાંધવો જરૂરી છે.',
+    hi: 'गाड़ी (कार) चार पहियों वाला वाहन है जो परिवार को सुरक्षित यात्रा कराता है। इसमें सीटबेल्ट लगाना जरूरी है।',
+    en: 'Cars are four-wheeled vehicles that take families safely from place to place with seatbelts buckled.',
+  },
+
+  // =============================================================
+  // GK, GEOGRAPHY, PLANTS & WATER SPECIFIC FIXES
+  // =============================================================
+  'gk-doctor': {
+    gu: 'ડૉક્ટર આપણાં સ્વાસ્થ્યના રક્ષક છે. તેઓ બીમારીમાં તપાસ કરીને દવા આપે છે અને આપણને જલદી સાજા થવામાં મદદ કરે છે.',
+    hi: 'डॉक्टर हमारे स्वास्थ्य के रक्षक हैं। वे बीमारी में जांच करके सही दवा देते हैं और हमें जल्दी स्वस्थ करते हैं।',
+    en: 'Doctors use stethoscopes, medicine, and care to check our health and help us heal when we feel unwell.',
+  },
+  'gk-teacher': {
+    gu: 'શિક્ષક આપણને વાંચતા, લખતા, સારા સંસ્કાર અને જીવનમાં આગળ વધવાનું જ્ઞાન શીખવે છે. ૫ સપ્ટેમ્બરે શિક્ષક દિન ઉજવાય છે.',
+    hi: 'शिक्षक हमें पढ़ना-लिखना, अच्छे संस्कार और आगे बढ़ने का ज्ञान सिखाते हैं। ५ सितंबर को शिक्षक दिवस मनाया जाता है।',
+    en: 'Teachers guide students with knowledge, patience, and good values. Teachers’ Day in India is celebrated on September 5.',
+  },
+  'gk-police': {
+    gu: 'પોલીસ દિવસ-રાત ફરજ બજાવીને સમાજમાં કાયદો, વ્યવસ્થા અને નાગરિકોની સુરક્ષા જાળવે છે. આપાતકાલીન નંબર ૧૦૦ / ૧૧૨ છે.',
+    hi: 'पुलिस दिन-रात ड्यूटी करके समाज में शांति, कानून व्यवस्था और नागरिकों की सुरक्षा बनाए रखती है। आपात नंबर ११२ है।',
+    en: 'Police officers work day and night to keep neighborhoods safe, direct traffic, and help citizens in emergencies.',
+  },
+  'gk-firefighter': {
+    gu: 'અગ્નિશામક દળના બહાદુર જવાનો લાલ ગાડીમાં આવીને આગ ઓલવે છે અને લોકોને બચાવે છે. ફાયર હેલ્પલાઇન ૧૦૧ છે.',
+    hi: 'दमकल कर्मी बहादुर नायक होते हैं जो लाल दमकल गाड़ी में आकर आग बुझाते हैं और लोगों की जान बचाते हैं। हेल्पलाइन १०१ है।',
+    en: 'Firefighters wear heat-resistant gear and rush to rescue people and put out fires safely (Helpline: 101).',
+  },
+  'gk-rainbow': {
+    gu: 'વરસાદ પછી સૂર્યપ્રકાશ પાણીનાં ટીપાંમાંથી પસાર થાય ત્યારે આકાશમાં સાત રંગનું સુંદર મેઘધનુષ્ય રચાય છે (જાનીવાલીપીનારા).',
+    hi: 'बारिश के बाद धूप पानी की बूंदों से गुजरने पर आसमान में सात सुंदर रंगों का इंद्रधनुष (बैनीआहपीनाला) बनता है।',
+    en: 'Rainbows appear after rain when sunlight refracts through water droplets, forming 7 bright colors (VIBGYOR).',
+  },
+  'gk-mountain': {
+    gu: 'પર્વતો પૃથ્વી પરના ઊંચા અને વિશાળ શિખરો છે. હિમાલય જેવા બરફીલા પર્વતોમાંથી અનેક પવિત્ર નદીઓ નીકળે છે.',
+    hi: 'पर्वत धरती पर ऊंचे और विशाल शिखर होते हैं। हिमालय जैसे बर्फीले पहाड़ों से अनेक पवित्र नदियाँ निकलती हैं।',
+    en: 'Mountains tower above the plains and capture snow and clouds, feeding fresh freshwater rivers down below.',
+  },
+  'gk-stars': {
+    gu: 'તારાઓ અવકાશમાં આવેલા વિશાળ પ્રકાશિત ગોળા છે. તે ખૂબ દૂર હોવાથી રાત્રિના આકાશમાં ટમટમતા નાના ટપકાં જેવા દેખાય છે.',
+    hi: 'तारे अंतरिक्ष में चमकने वाले विशाल आग के गोले हैं। बहुत दूर होने के कारण रात में वे टिमटिमाते हुए दिखाई देते हैं।',
+    en: 'Stars are giant glowing spheres of hot gas shining in deep space — even our Sun is a star close to Earth!',
+  },
+  'geo-continents': {
+    gu: 'પૃથ્વી પર કુલ ૭ મોટા ખંડો છે: એશિયા, આફ્રિકા, ઉત્તર અમેરિકા, દક્ષિણ અમેરિકા, યુરોપ, ઓસ્ટ્રેલિયા અને એન્ટાર્કટિકા. આપણો ભારત એશિયામાં છે!',
+    hi: 'पृथ्वी पर ७ महाद्वीप हैं: एशिया, अफ्रीका, उत्तरी अमेरिका, दक्षिणी अमेरिका, यूरोप, ऑस्ट्रेलिया और अंटार्कटिका। भारत एशिया में है!',
+    en: 'Earth has 7 continents: Asia, Africa, North America, South America, Europe, Australia, and Antarctica.',
+  },
+  'geo-oceans': {
+    gu: 'પૃથ્વી પર ૫ વિશાળ મહાસાગરો છે: પેસિફિક (સૌથી મોટો), એટલાન્ટિક, હિંદ મહાસાગર, દક્ષિણ મહાસાગર અને આર્ક્ટિક મહાસાગર.',
+    hi: 'पृथ्वी पर ५ महासागर हैं: प्रशांत (सबसे बड़ा), अटलांटिक, हिंद महासागर, दक्षिणी महासागर और आर्कटिक महासागर।',
+    en: 'Earth’s 5 oceans are the Pacific (largest), Atlantic, Indian, Southern, and Arctic Oceans.',
+  },
+  'plant-mango-tree': {
+    gu: 'આંબો મોટું અને ઘટાદાર વૃક્ષ છે. વસંત ઋતુમાં આંબા પર મોર (ફૂલ) આવે છે અને ઉનાળામાં મીઠી કેરીઓ પાકે છે.',
+    hi: 'आम का पेड़ बहुत विशाल और घना छायादार होता है। वसंत में इस पर बौर (फूल) आते हैं और गर्मियों में मीठे आम पकते हैं।',
+    en: 'Mango trees grow tall and evergreen, blossoming in spring before producing sweet golden mangoes in summer.',
+  },
+  'sym-tree': {
+    gu: 'વડનું વૃક્ષ ભારતનું રાષ્ટ્રીય વૃક્ષ છે. તેની ડાળીઓમાંથી લટકતી વડવાઈઓ જમીનમાં ઉતરીને તેને સદીઓ સુધી મજબૂત રાખે છે!',
+    hi: 'बरगद भारत का राष्ट्रीय वृक्ष है। इसकी शाखाओं से लटकती जटाएँ इसे विशाल और सैकड़ों वर्षों तक जीवित रखती हैं!',
+    en: 'The Banyan is India’s National Tree; its aerial roots grow downward like pillars to support huge shade canopies.',
+  },
+  'plant-banyan': {
+    gu: 'વડનું ઝાડ ભારતનું રાષ્ટ્રીય વૃક્ષ છે. તે ખૂબ વિશાળ છાંયડો આપે છે અને તેની વડવાઈઓ નવા થડ જેવી બને છે.',
+    hi: 'बरगद का विशाल पेड़ भारत का राष्ट्रीय वृक्ष है। इसकी लंबी जटाएँ जमीन में जाकर इसे मज़बूत सहारा देती हैं।',
+    en: 'The Banyan tree spreads wide canopies supported by aerial prop roots, providing cool shelter for centuries.',
+  },
+  'water-cycle': {
+    gu: 'સૂર્યની ગરમીથી સમુદ્રનું પાણી વરાળ બની ઊંચે આકાશમાં જાય છે, ત્યાં ઠંડું પડી વાદળ બને છે અને ફરી વરસાદ રૂપે વરસે છે!',
+    hi: 'सूरज की गर्मी से पानी भाप बनकर ऊपर उठता है, बादल बनता है और फिर बारिश बनकर धरती पर लौट आता है — इसे जल चक्र कहते हैं!',
+    en: 'In the water cycle, sunbeams warm water into vapor, forming clouds that cool and fall back down as fresh rain.',
+  },
+  'water-drinking': {
+    gu: 'આપણા શરીરને સ્વસ્થ અને ઊર્જાવાન રાખવા માટે દરરોજ સ્વચ્છ અને ફિલ્ટર કરેલું પૂરતું પાણી પીવું ખૂબ જ જરૂરી છે.',
+    hi: 'शरीर को स्वस्थ, तरोताज़ा और ऊर्जावान रखने के लिए हर दिन साफ़ और शुद्ध पानी पीना बेहद ज़रूरी है।',
+    en: 'Drinking plenty of clean water every day keeps your body hydrated, cools your temperature, and helps digestion.',
+  },
+  'earth-water-save': {
+    gu: 'મીઠું પાણી ખૂબ અમૂલ્ય છે! બ્રશ કરતી વખતે નળ બંધ રાખવો જોઈએ અને વરસાદના પાણીનો સંગ્રહ કરીને પાણી બચાવવું જોઈએ.',
+    hi: 'मीठा पानी बहुत अनमोल है! ब्रश करते समय नल बंद रखना चाहिए और बारिश का पानी सहेजकर जल संरक्षण करना चाहिए।',
+    en: 'Freshwater is precious! Turning off taps while brushing and harvesting rainwater helps save water for everyone.',
+  },
+  'plant-neem': {
+    gu: 'લીમડો ઔષધીય ગુણોથી ભરપૂર પવિત્ર વૃક્ષ છે. તેના પાન હવા શુદ્ધ કરે છે અને આયુર્વેદમાં અનેક દવાઓ બનાવવામાં વપરાય છે.',
+    hi: 'नीम औषधीय गुणों से भरपूर अद्भुत पेड़ है। इसकी पत्तियाँ हवा को शुद्ध करती हैं और प्राकृतिक दवाओं में काम आती हैं।',
+    en: 'Neem is a medicinal tree known as a natural pharmacy; its leaves purify air and have strong antibacterial properties.',
+  },
+  'time-clock-hours': {
+    gu: 'ઘડિયાળમાં નાનો કાંટો કલાક અને મોટો કાંટો મિનિટ બતાવે છે. એક દિવસમાં ૨૪ કલાક હોય છે.',
+    hi: 'घड़ी में छोटी सुई घंटे और बड़ी सुई मिनट बताती है। एक पूरे दिन में २४ घंटे होते हैं।',
+    en: 'On a clock, the short hand shows the hour and the long hand shows the minutes. A full day has 24 hours.',
+  },
+  'time-seasons-cycle': {
+    gu: 'ભારતમાં દર વર્ષે મુખ્ય ત્રણ ઋતુઓનું ચક્ર ચાલે છે: ઉનાળો, ચોમાસું અને શિયાળો — દરેક ઋતુ કુદરત માટે અગત્યની છે.',
+    hi: 'भारत में हर साल तीन मुख्य ऋतुओं का चक्र चलता है: गर्मी, मानसून (बरसात) और सर्दी — हर मौसम प्रकृति के लिए जरूरी है।',
+    en: 'Every year follows the repeating cycle of seasons: hot Summer, rainy Monsoon, and cool Winter.',
+  },
+  'water-ice': {
+    gu: 'પાણી ખૂબ ઠંડું (૦°C) થાય ત્યારે જામીને બરફ બની જાય છે, જે પાણીનું ઘન સ્વરૂપ છે અને પાણી ઉપર તરે છે!',
+    hi: 'जब पानी बहुत ठंडा (०°C) होता है तो जमकर बर्फ बन जाता है। बर्फ पानी का ठोस रूप है और पानी पर तैरती है!',
+    en: 'Ice is water frozen solid at 0°C. Because ice is lighter than liquid water, it floats on top!',
+  },
+  'math-frac-1': {
+    gu: 'જ્યારે કોઈ એક આખી વસ્તુના બે સરખા ભાગ કરીએ, ત્યારે દરેક ભાગ અડધો (૧/૨) કહેવાય છે.',
+    hi: 'जब किसी एक पूरी वस्तु के दो बराबर हिस्से किए जाते हैं, तो हर हिस्सा आधा (१/२) कहलाता है।',
+    en: 'When one whole object is divided into two equal parts, each equal part is one half (1/2).',
+  },
+  'math-frac-2': {
+    gu: 'જ્યારે કોઈ એક આખી વસ્તુના ચાર સરખા ભાગ કરીએ, ત્યારે તેનો એક ભાગ પા અથવા ચોથો ભાગ (૧/૪) કહેવાય છે.',
+    hi: 'जब किसी पूरी वस्तु के चार बराबर हिस्से किए जाते हैं, तो उसका एक हिस्सा चौथाई (१/४) कहलाता है।',
+    en: 'When one whole object is shared into four equal pieces, one piece is called one quarter (1/4).',
+  },
+  'math-frac-3': {
+    gu: 'ચાર સરખા ભાગમાંથી ત્રણ ભાગ લઈએ એટલે પોણો ભાગ (૩/૪) કહેવાય છે.',
+    hi: 'चार बराबर हिस्सों में से तीन हिस्से लेने पर तीन चौथाई (३/४) भाग बनता है।',
+    en: 'Taking three out of four equal parts makes three quarters (3/4) of the whole.',
+  },
+  'math-frac-4': {
+    gu: 'બધા સરખા ભાગ ભેગા મળે ત્યારે એક સંપૂર્ણ એટલે કે આખું (૧) બને છે.',
+    hi: 'सभी बराबर हिस्से आपस में मिल जाएं तो एक पूरा यानी संपूर्ण (१) बन जाता है।',
+    en: 'Putting all equal pieces back together makes one complete whole (1).',
+  },
+  'math-meas-1': {
+    gu: 'માપપટ્ટી (ફૂટપટ્ટી) વડે પેન્સિલ કે ચોપડીની લંબાઈ સેન્ટીમીટરમાં મપાય છે. ૧૦૦ સેન્ટીમીટર બરાબર ૧ મીટર થાય છે.',
+    hi: 'स्केल (रूलर) से पेंसिल या किताब की लंबाई सेंटीमीटर में मापी जाती है। १०० सेंटीमीटर बराबर १ मीटर होता है।',
+    en: 'A ruler measures length in centimeters and inches. 100 centimeters equal 1 meter.',
+  },
+  'math-meas-2': {
+    gu: 'ત્રાજવું ફળ, શાકભાજી કે અનાજનું વજન ગ્રામ અને કિલોગ્રામમાં માપે છે. ૧૦૦૦ ગ્રામ બરાબર ૧ કિલોગ્રામ થાય છે.',
+    hi: 'तराजू से फल, सब्जी या अनाज का वज़न ग्राम और किलोग्राम में तौला जाता है। १००० ग्राम बराबर १ किलोग्राम होता है।',
+    en: 'A weighing scale measures mass in grams and kilograms. 1,000 grams make 1 kilogram.',
+  },
+  'math-meas-3': {
+    gu: 'દૂધ, પાણી અને તેલ જેવા પ્રવાહીનું માપન મિલીલિટર અને લિટરમાં થાય છે. ૧૦૦૦ મિલીલિટર બરાબર ૧ લિટર થાય છે.',
+    hi: 'दूध, पानी और जूस जैसे तरल पदार्थों को मिलीलीटर और लीटर में मापा जाता है। १००० मिलीलीटर बराबर १ लीटर होता है।',
+    en: 'Liquid capacity is measured in milliliters and liters. 1,000 milliliters equal 1 liter.',
+  },
+  'math-meas-4': {
+    gu: 'ઊંચાઈ એટલે જમીનથી ઉપર સુધીની લંબાઈ. જિરાફ સૌથી ઊંચું પ્રાણી છે અને ઊંચું કે નીચું કહેવા ઊંચાઈ મપાય છે.',
+    hi: 'ऊँचाई ऊपर से नीचे की लंबाई बताती है। तुलना करके हम जानते हैं कि कौन ऊँचा है और कौन नीचा।',
+    en: 'Height tells us how tall someone or something is from bottom to top.',
+  },
+  'math-meas-5': {
+    gu: 'મેઝરિંગ ટેપ વડે કપડાં, ટેબલ કે ઓરડા જેવી લાંબી વસ્તુઓની લંબાઈ અને પહોળાઈ સરળતાથી માપી શકાય છે.',
+    hi: 'मापने के फीते (टेप) से कपड़े, मेज़ या कमरे की लंबाई और चौड़ाई आसानी से नापी जा सकती है।',
+    en: 'A flexible measuring tape easily measures longer distances like tables, clothes, or rooms.',
+  },
+  'math-meas-6': {
+    gu: 'થર્મોમીટર વડે શરીરનો તાવ કે હવામાનની ગરમી-ઠંડીનું તાપમાન ડિગ્રી સેલ્સિયસમાં માપવામાં આવે છે.',
+    hi: 'थर्मामीटर से शरीर का बुखार या मौसम की गर्मी-सर्दी का तापमान डिग्री सेल्सियस में मापा जाता है।',
+    en: 'A thermometer measures how hot or cold the weather or our body is in degrees Celsius.',
+  },
 };
 
 export function getLessonAgeAdaptation(
@@ -1088,7 +1432,10 @@ export function getLessonAgeAdaptation(
     if (!lesson.title) return '';
     if (lesson.title.includes('•')) {
       const parts = lesson.title.split('•').map((p) => p.trim());
-      if (language === 'hi' && parts.length >= 3) return parts[2];
+      if (language === 'hi') {
+        if (parts.length >= 3 && !/[\u0A80-\u0AFF]/.test(parts[2])) return parts[2];
+        return lesson.exampleMeaningHi || parts[0];
+      }
       if (language === 'gu' && parts.length >= 2) return parts[1];
       return parts[0];
     }
@@ -1145,8 +1492,16 @@ export function getLessonAgeAdaptation(
       }
     }
 
-    // D. Precise Title & Word Matching (avoiding prose substrings like 'sung', 'pedal', 'oxygen', 'located')
-    if (!funFact) {
+    // D. Precise Title & Word Matching (skip grammar/puzzle rules so they keep their own instructional rule)
+    const skipFuzzyMatchCategories = new Set([
+      'en-grammar',
+      'en-nouns',
+      'en-verbs',
+      'en-sentences',
+      'math-missing',
+      'math-word-problems',
+    ]);
+    if (!funFact && !skipFuzzyMatchCategories.has(lesson.categoryId)) {
       const titleSegments = (lesson.title || '')
         .split(/[•\-–—,()]/)
         .map((s) => s.trim().toLowerCase())
@@ -1178,73 +1533,88 @@ export function getLessonAgeAdaptation(
       }
     }
 
-    // E. Intelligent, Topic-Specific Localized Fallback (NEVER leak false-match facts or generic nature text!)
+    // E. Intelligent, Topic-Specific Localized Fallback (NEVER leak false-match facts, brackets, or generic boilerplate!)
     if (!funFact) {
       if (language === 'hi') {
         if (lesson.categoryId === 'numbers') {
           const match = lesson.id.match(/^num-(\d+)$/);
-          const n = match ? match[1] : (lesson.countItems || '1');
-          const hiNum = toHiDigits(parseInt(String(n), 10) || 1);
-          const word = lesson.exampleMeaningHi || lesson.exampleWord || '';
-          funFact = `${hiNum} (${word}) - संख्या ${hiNum} को सही रूप में गिनना और लिखना सीखें।`;
+          const n = match ? parseInt(String(match[1]), 10) : parseInt(String(lesson.countItems || '1'), 10) || 1;
+          const hiNum = toHiDigits(n);
+          const rawWord = HINDI_NUMBERS[n] || lesson.exampleMeaningHi || lesson.exampleWord || '';
+          const wordOnly = rawWord.replace(/^[0-9\u0966-\u096F\u0A66-\u0A6F]+\s*/, '').trim();
+          funFact = `${hiNum}${wordOnly ? ` ${wordOnly}` : ''} — संख्या ${hiNum} को सही रूप में गिनना और लिखना सीखें।`;
         } else if (
           lesson.audioPromptHi &&
-          lesson.audioPromptHi.trim().length >= 10 &&
+          lesson.audioPromptHi.trim().length >= 16 &&
           lesson.audioPromptHi.trim() !== (lesson.exampleWord || '').trim()
         ) {
           funFact = lesson.audioPromptHi.trim();
         } else if (
           lesson.exampleMeaningHi &&
-          lesson.exampleMeaningHi.trim().length >= 10 &&
+          lesson.exampleMeaningHi.trim().length >= 16 &&
           lesson.exampleMeaningHi.trim() !== (lesson.exampleWord || '').trim()
         ) {
           funFact = lesson.exampleMeaningHi.trim();
         } else {
           const hiWord = (getLocalizedName() || lesson.exampleMeaningHi || lesson.title || '').trim();
-          funFact = `${hiWord} के बारे में रोचक और महत्वपूर्ण ज्ञान प्राप्त करें और अपनी समझ बढ़ाएं।`;
+          const hiSub = (lesson.exampleMeaningHi || '').trim();
+          funFact = hiSub && hiSub !== hiWord
+            ? `${hiWord}: ${hiSub}। इसके बारे में ध्यान से सुनें और अभ्यास करें।`
+            : `${hiWord} को पहचानने और उच्चारण करने का अभ्यास करें।`;
         }
       } else if (language === 'gu') {
         if (lesson.categoryId === 'numbers') {
           const match = lesson.id.match(/^num-(\d+)$/);
-          const n = match ? match[1] : (lesson.countItems || '1');
-          const guNum = toGujDigits(parseInt(String(n), 10) || 1);
-          const word = lesson.exampleMeaningGu || lesson.exampleWord || '';
-          funFact = `${guNum} (${word}) - અંક ${guNum} ની ગણતરી અને સુંદર લેખન મહાવરો કરો.`;
+          const n = match ? parseInt(String(match[1]), 10) : parseInt(String(lesson.countItems || '1'), 10) || 1;
+          const guNum = toGujDigits(n);
+          const rawWord = GUJARATI_NUMBERS[n] || lesson.exampleMeaningGu || lesson.exampleWord || '';
+          const wordOnly = rawWord.replace(/^[0-9\u0A66-\u0A6F\u0966-\u096F]+\s*/, '').trim();
+          funFact = `${guNum}${wordOnly ? ` ${wordOnly}` : ''} — અંક ${guNum} ની ગણતરી અને સુંદર લેખન મહાવરો કરો.`;
         } else if (
           lesson.audioPromptGu &&
-          lesson.audioPromptGu.trim().length >= 10 &&
+          lesson.audioPromptGu.trim().length >= 16 &&
           lesson.audioPromptGu.trim() !== (lesson.exampleWord || '').trim()
         ) {
           funFact = lesson.audioPromptGu.trim();
         } else if (
           lesson.exampleMeaningGu &&
-          lesson.exampleMeaningGu.trim().length >= 10 &&
+          lesson.exampleMeaningGu.trim().length >= 16 &&
           lesson.exampleMeaningGu.trim() !== (lesson.exampleWord || '').trim()
         ) {
           funFact = lesson.exampleMeaningGu.trim();
         } else {
           const guWord = (getLocalizedName() || lesson.exampleMeaningGu || lesson.title || '').trim();
-          funFact = `${guWord} વિશે અવનવું અને રસપ્રદ જ્ઞાન મેળવો અને પોતાની જિજ્ઞાસા વધારો.`;
+          const guSub = (lesson.exampleMeaningGu || '').trim();
+          funFact = guSub && guSub !== guWord
+            ? `${guWord}: ${guSub}. તેને ધ્યાનથી સાંભળો અને સમજો.`
+            : `${guWord} ને સારી રીતે ઓળખો અને બોલવાનો મહાવરો કરો.`;
         }
       } else {
         if (lesson.categoryId === 'numbers') {
           const match = lesson.id.match(/^num-(\d+)$/);
-          const n = match ? match[1] : (lesson.countItems || '1');
-          const name = lesson.exampleMeaning || lesson.phonetic || `Number ${n}`;
-          funFact = `${n} (${name}) - Learn and practice counting and writing the number ${n}.`;
+          const n = match ? parseInt(String(match[1]), 10) : parseInt(String(lesson.countItems || '1'), 10) || 1;
+          const rawWord = ENGLISH_NUMBERS[n] || lesson.exampleMeaning || lesson.phonetic || '';
+          const wordOnly = rawWord.replace(/^\d+\s*/, '').trim();
+          funFact = `${n}${wordOnly ? ` ${wordOnly}` : ''} — Learn and practice counting and writing the number ${n}.`;
         } else if (
           lesson.audioPromptEn &&
-          lesson.audioPromptEn.trim().length >= 10 &&
+          lesson.audioPromptEn.trim().length >= 16 &&
           lesson.audioPromptEn.trim() !== (lesson.exampleWord || '').trim()
         ) {
           funFact = lesson.audioPromptEn.trim();
         } else if (lesson.subtitle && !/[\u0A80-\u0AFF\u0900-\u097F]/.test(lesson.subtitle)) {
           funFact = lesson.subtitle.trim();
         } else if (lesson.exampleMeaning && !/[\u0A80-\u0AFF\u0900-\u097F]/.test(lesson.exampleMeaning)) {
-          funFact = `${lesson.exampleMeaning} - Learn and explore fascinating details about ${lesson.exampleMeaning}.`;
+          funFact = `${lesson.exampleMeaning} — Explore key details and practice pronunciation.`;
         } else {
-          const englishName = (getLocalizedName() || lesson.exampleWord || 'this topic').trim();
-          funFact = `Discover fascinating facts and enrich your learning about ${englishName}.`;
+          const englishMeaningClean = (lesson.exampleMeaning || '')
+            .replace(/\([^)]*[\u0A80-\u0AFF\u0900-\u097F][^)]*\)/g, '')
+            .trim();
+          const englishName =
+            englishMeaningClean ||
+            (!/[\u0A80-\u0AFF\u0900-\u097F]/.test(getLocalizedName()) ? getLocalizedName() : '') ||
+            'this topic';
+          funFact = `Explore ${englishName} and listen carefully to learn more.`;
         }
       }
     }
@@ -1386,4 +1756,97 @@ export function filterLessonsForClass(
 
   // 6-8: Full syllabus mastery
   return items;
+}
+
+const DRILL_AUDIO_CATEGORIES = new Set([
+  'gu-varnamala',
+  'gu-barakhadi',
+  'hi-varnamala',
+  'en-alphabet',
+  'en-phonics',
+  'en-vowels',
+  'ghadiya',
+]);
+
+function normalizeSpeechToken(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[()[\]{}.,!?;:'"•–—-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Returns unified lesson speech payload so every concept/knowledge lesson speaks
+ * both its clean label and its verified knowledge (matching what the UI displays),
+ * while letter/phonics/times-table drills preserve crisp phonetic/table audio.
+ */
+export function getLessonSpeechPayload(
+  lesson: LessonItem,
+  language: AppLanguage,
+  ageGroup: AgeGroup = '6-8'
+): { text: string; lang: AppLanguage } {
+  const baseAudio = getLessonAudio(lesson, language);
+
+  if (DRILL_AUDIO_CATEGORIES.has(lesson.categoryId) || lesson.categoryId.startsWith('en-')) {
+    return baseAudio;
+  }
+
+  // Resolve knowledge from age 4-6+ even when 2-4 is selected so spoken knowledge
+  // stays rich and uniform without altering the 2-4 visual card contract.
+  const effectiveAge: AgeGroup = ageGroup === '2-4' ? '4-6' : ageGroup;
+  const { funFact } = getLessonAgeAdaptation(lesson, effectiveAge, language);
+  const knowledge = (funFact || '').trim();
+
+  const { primaryLabel } = getLessonDisplayLabels(lesson, language);
+  let labelSource = primaryLabel || baseAudio.text || '';
+
+  // Measurement cards have emoji English exampleWords like "📏 Ruler" in displayLabels;
+  // use localized title segment for clearer speech across all 3 languages.
+  if (lesson.id.startsWith('math-meas-') && lesson.title.includes('•')) {
+    const parts = lesson.title.split('•').map((p) => p.trim());
+    labelSource =
+      language === 'gu' && parts[1]
+        ? parts[1]
+        : language === 'hi' && parts[2]
+          ? parts[2]
+          : parts[0];
+  }
+
+  let cleanLabel = labelSource
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, ' ')
+    .replace(/\(([^)]+)\)/g, ', $1')
+    .replace(/\s*,\s*/g, ', ')
+    .replace(/^,\s*|,\s*$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (lesson.categoryId === 'numbers' && baseAudio.text) {
+    cleanLabel = baseAudio.text.trim();
+  }
+
+  if (!knowledge) {
+    return { text: cleanLabel || baseAudio.text, lang: baseAudio.lang };
+  }
+
+  const normLabel = normalizeSpeechToken(cleanLabel);
+  const normKnowledge = normalizeSpeechToken(knowledge);
+
+  if (
+    normLabel &&
+    (normKnowledge.startsWith(normLabel) ||
+      normKnowledge.startsWith(normalizeSpeechToken(primaryLabel || '')))
+  ) {
+    return { text: knowledge, lang: language };
+  }
+
+  if (!cleanLabel) {
+    return { text: knowledge, lang: language };
+  }
+
+  const sep = language === 'hi' ? '। ' : '. ';
+  return {
+    text: `${cleanLabel}${sep}${knowledge}`,
+    lang: language,
+  };
 }

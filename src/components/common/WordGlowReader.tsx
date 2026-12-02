@@ -20,6 +20,7 @@ interface WordGlowReaderProps {
   speechRate?: number;
   onNarrationEnd?: () => void;
   style?: StyleProp<ViewStyle>;
+  eyeComfort?: boolean;
 }
 
 interface WordSpan {
@@ -35,6 +36,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
   speechRate,
   onNarrationEnd,
   style,
+  eyeComfort = false,
 }) => {
   const [activeWordIdx, setActiveWordIdx] = useState<number>(-1);
   const [spokenThroughIdx, setSpokenThroughIdx] = useState<number>(-1);
@@ -231,9 +233,14 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
               <Text
                 style={[
                   styles.wordText,
+                  eyeComfort && styles.eyeComfortWordText,
                   isGlowing && styles.glowingWordText,
                   isTapped && styles.tappedWordText,
-                  !isGlowing && !isTapped && isNarrating && idx <= spokenThroughIdx && styles.spokenWordText,
+                  !isGlowing &&
+                    !isTapped &&
+                    isNarrating &&
+                    idx <= spokenThroughIdx &&
+                    (eyeComfort ? styles.eyeComfortSpokenWordText : styles.spokenWordText),
                 ]}
               >
                 {w}
@@ -245,7 +252,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
 
       {/* Gentle Literacy Helper Tag */}
       <View style={styles.hintContainer}>
-        <Text style={styles.hintLabel}>{hintText}</Text>
+        <Text style={[styles.hintLabel, eyeComfort && styles.eyeComfortHintLabel]}>{hintText}</Text>
       </View>
     </View>
   );
@@ -303,6 +310,12 @@ const styles = StyleSheet.create({
   spokenWordText: {
     color: '#64748B',
   },
+  eyeComfortWordText: {
+    color: '#FEF3C7',
+  },
+  eyeComfortSpokenWordText: {
+    color: '#94A3B8',
+  },
   hintContainer: {
     marginTop: 8,
     alignItems: 'center',
@@ -316,6 +329,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 3,
     borderRadius: 12,
+  },
+  eyeComfortHintLabel: {
+    color: '#FDE68A',
+    backgroundColor: '#334155',
   },
 });
 

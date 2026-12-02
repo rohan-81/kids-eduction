@@ -895,6 +895,77 @@ export function buildWordTimings(
   return timings;
 }
 
+/**
+ * Resolves native mobile TTS locale, spoken text (transliterating Gujarati to Devanagari
+ * when the device—such as stock iOS—lacks a Gujarati voice), and optional voice identifier.
+ */
+function resolveNativeVoiceTarget(
+  voices: Speech.Voice[],
+  text: string,
+  effectiveLang: AppLanguage,
+  defaultLocale: string,
+  gender: VoiceGender
+): {
+  targetLocale: string;
+  targetText: string;
+  selectedVoiceIdentifier: string | undefined;
+  voiceIsActuallyMale: boolean;
+} {
+  const bestVoice = selectBestVoice(voices || [], effectiveLang, gender);
+  const voiceIsActuallyMale = bestVoice
+    ? isMaleVoiceName(bestVoice.name || bestVoice.identifier || '')
+    : false;
+
+  if (bestVoice) {
+    const vLang = (bestVoice.language || '').toLowerCase();
+    const vName = (bestVoice.name || '').toLowerCase();
+    const isGujaratiVoice = vLang.startsWith('gu') || vName.includes('gujarati');
+    const isHindiVoice = vLang.startsWith('hi') || vName.includes('hindi') || vName.includes('हिन्दी');
+
+    if (isGujaratiVoice) {
+      return {
+        targetLocale: 'gu-IN',
+        targetText: text,
+        selectedVoiceIdentifier: bestVoice.identifier,
+        voiceIsActuallyMale,
+      };
+    }
+    if (isHindiVoice && effectiveLang === 'gu') {
+      return {
+        targetLocale: 'hi-IN',
+        targetText: gujaratiToDevanagari(text),
+        selectedVoiceIdentifier: bestVoice.identifier,
+        voiceIsActuallyMale,
+      };
+    }
+    return {
+      targetLocale: defaultLocale,
+      targetText: text,
+      selectedVoiceIdentifier: bestVoice.identifier,
+      voiceIsActuallyMale,
+    };
+  }
+
+  if (effectiveLang === 'gu') {
+    const fallbackHindiVoice = selectBestVoice(voices || [], 'hi', gender);
+    return {
+      targetLocale: 'hi-IN',
+      targetText: gujaratiToDevanagari(text),
+      selectedVoiceIdentifier: fallbackHindiVoice?.identifier,
+      voiceIsActuallyMale: fallbackHindiVoice
+        ? isMaleVoiceName(fallbackHindiVoice.name || fallbackHindiVoice.identifier || '')
+        : false,
+    };
+  }
+
+  return {
+    targetLocale: defaultLocale,
+    targetText: text,
+    selectedVoiceIdentifier: undefined,
+    voiceIsActuallyMale: false,
+  };
+}
+
 export const audioService = {
   /** See setPrivateNames: names masked from remote TTS requests. */
   setPrivateNames,
@@ -1382,46 +1453,18 @@ export const audioService = {
         return;
       }
 
-      let targetLocale = this.getLanguageLocale(effectiveLang);
-      let targetText = normalizedText;
-      let selectedVoiceIdentifier: string | undefined = undefined;
-
-      const bestVoice = selectBestVoice(voices, effectiveLang, currentVoiceGender);
-      if (bestVoice) {
-        const vLang = (bestVoice.language || '').toLowerCase();
-        const vName = (bestVoice.name || '').toLowerCase();
-        const isGujaratiVoice = vLang.startsWith('gu') || vName.includes('gujarati');
-        const isHindiVoice = vLang.startsWith('hi') || vName.includes('hindi') || vName.includes('हिन्दी');
-
-        if (isGujaratiVoice) {
-          targetLocale = 'gu-IN';
-          targetText = normalizedText;
-          selectedVoiceIdentifier = bestVoice.identifier;
-        } else if (isHindiVoice && effectiveLang === 'gu') {
-          targetLocale = 'hi-IN';
-          targetText = gujaratiToDevanagari(normalizedText);
-          selectedVoiceIdentifier = bestVoice.identifier;
-        } else {
-          targetLocale = this.getLanguageLocale(effectiveLang);
-          targetText = normalizedText;
-          selectedVoiceIdentifier = bestVoice.identifier;
-        }
-      } else {
-        if (effectiveLang === 'gu') {
-          // Robust Indian fallback: If no Gujarati voice exists on device, use Devanagari transliteration with Hindi locale
-          const fallbackHindiVoice = selectBestVoice(voices, 'hi', currentVoiceGender);
-          targetLocale = 'hi-IN';
-          targetText = gujaratiToDevanagari(normalizedText);
-          if (fallbackHindiVoice) {
-            selectedVoiceIdentifier = fallbackHindiVoice.identifier;
-          }
-        } else {
-          targetLocale = this.getLanguageLocale(effectiveLang);
-          targetText = normalizedText;
-        }
-      }
-
-      const voiceIsActuallyMale = bestVoice ? isMaleVoiceName(bestVoice.name || bestVoice.identifier || '') : false;
+      const {
+        targetLocale,
+        targetText,
+        selectedVoiceIdentifier,
+        voiceIsActuallyMale,
+      } = resolveNativeVoiceTarget(
+        voices,
+        normalizedText,
+        effectiveLang,
+        this.getLanguageLocale(effectiveLang),
+        currentVoiceGender
+      );
       const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
       const speechRate = currentVoiceGender === 'male' ? Math.min(1.3, Math.max(0.85, currentVoiceRate * 0.96)) : currentVoiceRate;
 
@@ -2720,11 +2763,19 @@ export const audioService = {
         return;
       }
 
-      const bestVoice = selectBestVoice(voices || [], effectiveLang, currentVoiceGender);
-      const selectedVoiceIdentifier = bestVoice?.identifier || undefined;
-      const rawLocale = bestVoice?.language || this.getLanguageLocale(effectiveLang);
-      const targetLocale = Platform.OS === 'android' ? String(rawLocale).split('-')[0] : rawLocale;
-      const voiceIsActuallyMale = bestVoice ? isMaleVoiceName(bestVoice.name || bestVoice.identifier || '') : false;
+      const {
+        targetLocale: resolvedLocale,
+        targetText: sentenceSpeechText,
+        selectedVoiceIdentifier,
+        voiceIsActuallyMale,
+      } = resolveNativeVoiceTarget(
+        voices || [],
+        s.cleanText,
+        effectiveLang,
+        this.getLanguageLocale(effectiveLang),
+        currentVoiceGender
+      );
+      const targetLocale = Platform.OS === 'android' ? String(resolvedLocale).split('-')[0] : resolvedLocale;
       const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
       const speechRate = effectiveRate;
 
@@ -2883,13 +2934,33 @@ export const audioService = {
           clearSentenceTimer();
           if (isTerminated || requestId !== currentSpeechRequestId) return;
           if (IS_DEV) console.log('[AudioService] Mobile sentence speech error:', err);
+          if (effectiveLang === 'gu' && resolvedLocale !== 'hi-IN') {
+            try {
+              Speech.speak(gujaratiToDevanagari(s.cleanText), {
+                language: Platform.OS === 'android' ? 'hi' : 'hi-IN',
+                pitch: speechPitch,
+                rate: speechRate,
+                onDone: () => {
+                  if (requestId !== currentSpeechRequestId || isTerminated) return;
+                  sentenceIdx++;
+                  scheduleNextSentence(220);
+                },
+                onError: () => {
+                  if (requestId !== currentSpeechRequestId || isTerminated) return;
+                  sentenceIdx++;
+                  scheduleNextSentence(150);
+                },
+              });
+              return;
+            } catch {}
+          }
           sentenceIdx++;
           scheduleNextSentence(150);
         },
       };
 
       try {
-        Speech.speak(s.cleanText, speechOptions);
+        Speech.speak(sentenceSpeechText, speechOptions);
       } catch (e) {
         if (IS_DEV) console.log('[AudioService] Speech.speak threw:', e);
         sentenceIdx++;

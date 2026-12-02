@@ -3,6 +3,7 @@ import {
   Animated,
   Easing,
   Image,
+  KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
@@ -176,6 +177,10 @@ export const KidModal: React.FC<KidModalProps> = ({
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose ? close : () => { }} statusBarTranslucent>
       <Animated.View style={[styles.backdrop, webStyle({ willChange: 'opacity' }), { opacity: fade }]} testID={testID}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={{ width: '100%', flex: 1 }}
+        >
         <ScrollView
           scrollEnabled={scrollEnabled}
           style={!scrollEnabled ? webStyle({ overflowY: 'hidden' }) : undefined}
@@ -244,6 +249,7 @@ export const KidModal: React.FC<KidModalProps> = ({
             ) : null}
           </Animated.View>
         </ScrollView>
+        </KeyboardAvoidingView>
       </Animated.View>
     </Modal>
   );
