@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Platform,
+  Share,
   useWindowDimensions,
 } from 'react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -235,7 +236,17 @@ export default function CertificateScreen() {
   const sealTopText = language === 'gu' ? 'સત્તાવાર' : language === 'hi' ? 'आधिकारिक' : 'OFFICIAL';
   const sealBottomText = language === 'gu' ? 'ગોલ્ડ સીલ' : language === 'hi' ? 'गोल्ड सील' : 'GOLD SEAL';
 
-  const showCertificateReadyNotice = () => {
+  const showCertificateReadyNotice = async () => {
+    try {
+      const shareText =
+        language === 'gu'
+          ? `🏅 ${academyTitleText}\nપ્રમાણપત્ર: ${categoryTitle}\nવિદ્યાર્થી: ${verifiedStudentName}\nતારીખ: ${issuedDateFormatted}\nક્રમાંક: ${localizedSerial}`
+          : language === 'hi'
+            ? `🏅 ${academyTitleText}\nप्रमाणपत्र: ${categoryTitle}\nविद्यार्थी: ${verifiedStudentName}\nदिनांक: ${issuedDateFormatted}\nक्रमांक: ${localizedSerial}`
+            : `🏅 ${academyTitleText}\nCertificate: ${categoryTitle}\nStudent: ${verifiedStudentName}\nDate: ${issuedDateFormatted}\nID: ${localizedSerial}`;
+      const res = await Share.share({ title: categoryTitle, message: shareText });
+      if (res.action === Share.sharedAction) return;
+    } catch {}
     notify({
       emblem: '🏅',
       tone: 'sun',
@@ -261,7 +272,7 @@ export default function CertificateScreen() {
       window.print();
       return;
     }
-    showCertificateReadyNotice();
+    void showCertificateReadyNotice();
   };
 
   const handleDownloadPng = () => {
@@ -329,7 +340,7 @@ export default function CertificateScreen() {
       });
       if (ok) return;
     }
-    showCertificateReadyNotice();
+    void showCertificateReadyNotice();
   };
 
   return (

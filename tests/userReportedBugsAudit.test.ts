@@ -378,5 +378,61 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(getLessonAudio(hiVar, 'gu').lang).toBe('gu');
     });
   });
+
+  describe('Pre-Launch Cross-Platform (iOS + All Android ABIs) Readiness', () => {
+    test('app.json and eas.json configure iOS metadata, non-exempt encryption flag, and blocked dev permissions', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const appJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../app.json'), 'utf-8'));
+      const easJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../eas.json'), 'utf-8'));
+
+      expect(appJson.expo.ios.bundleIdentifier).toBe('com.kidszone.learning');
+      expect(appJson.expo.ios.supportsTablet).toBe(true);
+      expect(appJson.expo.ios.infoPlist.ITSAppUsesNonExemptEncryption).toBe(false);
+      expect(appJson.expo.android.blockedPermissions).toEqual(
+        expect.arrayContaining(['android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.RECORD_AUDIO'])
+      );
+
+      expect(easJson.build.preview.android.buildType).toBe('apk');
+      expect(easJson.build.production.android.buildType).toBe('app-bundle');
+      expect(easJson.build.preview.ios).toBeDefined();
+      expect(easJson.build.production.ios).toBeDefined();
+    });
+
+    test('Android Gradle, Manifest, and withSmallAndroidApk support both 32-bit and 64-bit ARM devices without SYSTEM_ALERT_WINDOW', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const gradleProps = fs.readFileSync(path.resolve(__dirname, '../android/gradle.properties'), 'utf-8');
+      const manifest = fs.readFileSync(path.resolve(__dirname, '../android/app/src/main/AndroidManifest.xml'), 'utf-8');
+      const pluginCode = fs.readFileSync(path.resolve(__dirname, '../plugins/withSmallAndroidApk.js'), 'utf-8');
+
+      expect(gradleProps).toContain('reactNativeArchitectures=armeabi-v7a,arm64-v8a');
+      expect(manifest).not.toContain('SYSTEM_ALERT_WINDOW');
+      expect(pluginCode).toContain("'armeabi-v7a,arm64-v8a'");
+    });
+
+    test('audioService uses shared resolveNativeVoiceTarget Gujarati-to-Devanagari fallback across both speak and story narration', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const audioCode = fs.readFileSync(path.resolve(__dirname, '../src/services/audioService.ts'), 'utf-8');
+
+      expect(audioCode).toContain('function resolveNativeVoiceTarget(');
+      expect((audioCode.match(/resolveNativeVoiceTarget\(/g) || []).length).toBeGreaterThanOrEqual(3);
+      expect(audioCode).toContain('Speech.speak(gujaratiToDevanagari(s.cleanText)');
+    });
+
+    test('KidModal avoids iOS keyboard occlusion and certificate/worksheets support native mobile Share', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const modalCode = fs.readFileSync(path.resolve(__dirname, '../src/components/fun/KidModal.tsx'), 'utf-8');
+      const certCode = fs.readFileSync(path.resolve(__dirname, '../app/certificate.tsx'), 'utf-8');
+      const wsCode = fs.readFileSync(path.resolve(__dirname, '../app/worksheets.tsx'), 'utf-8');
+
+      expect(modalCode).toContain('KeyboardAvoidingView');
+      expect(modalCode).toContain("Platform.OS === 'ios' ? 'padding' : undefined");
+      expect(certCode).toContain('Share.share(');
+      expect(wsCode).toContain('Share.share(');
+    });
+  });
 });
 

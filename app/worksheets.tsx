@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   Platform,
+  Share,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -231,7 +232,7 @@ export default function WorksheetsScreen() {
   );
   const [ghadiyaMode, setGhadiyaMode] = useState<'blank' | 'filled'>('blank');
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     soundEffects.playTadaaa();
     if (isGuest) {
       setShowGuestLimitModal(true);
@@ -241,6 +242,17 @@ export default function WorksheetsScreen() {
       window.print();
       return;
     }
+    try {
+      const sheetName = selectedSheet.toUpperCase();
+      const shareMessage =
+        language === 'gu'
+          ? `📄 કિડ્ઝઝોન વર્કશીટ (${sheetName})\nબાળકોના ઘરે લેખન મહાવરા માટે તૈયાર!`
+          : language === 'hi'
+            ? `📄 किड्सज़ोन वर्कशीट (${sheetName})\nबच्चों के घर पर लेखन अभ्यास के लिए तैयार!`
+            : `📄 KidsZone Practice Worksheet (${sheetName})\nReady for kids' handwriting & math practice!`;
+      const res = await Share.share({ title: `KidsZone Worksheet - ${sheetName}`, message: shareMessage });
+      if (res.action === Share.sharedAction) return;
+    } catch {}
     notify({
       emblem: '📄',
       tone: 'sky',

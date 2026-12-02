@@ -41,16 +41,19 @@ if (System.getProperty("os.name").toLowerCase().contains("windows")) {
 `;
 
 /**
- * Expo config plugin to minimize Android APK size safely and fix Windows CMake path limits:
- * - Targets arm64-v8a only (cuts ~57.5 MB of x86/x86_64/armeabi-v7a native libs)
- * - Sets expo.useLegacyPackaging=true so arm64-v8a .so libs are ZIP-compressed in the APK
- *   (shrinks ~20 MB of native libs down to ~8 MB; unpacked once at install time)
+ * Expo config plugin to optimize Android binaries and fix Windows CMake path limits:
+ * - Targets both 32-bit and 64-bit ARM phones (armeabi-v7a,arm64-v8a) on universal/release builds
+ *   so every real Android mobile is supported (or arm64-v8a only when ANDROID_ARM64_ONLY=1)
+ * - Sets expo.useLegacyPackaging=true so native .so libs are ZIP-compressed in APKs
  * - Disables unused Fresco GIF decoder and enables R8/shrinkResources with Expo keep rules
  */
 module.exports = function withSmallAndroidApk(config) {
   config = withGradleProperties(config, (cfg) => {
+    const profile = process.env.EAS_BUILD_PROFILE || '';
+    const arm64Only = process.env.ANDROID_ARM64_ONLY === '1' || profile === 'development';
+    const archList = arm64Only ? 'arm64-v8a' : 'armeabi-v7a,arm64-v8a';
     const props = [
-      { key: 'reactNativeArchitectures', value: 'arm64-v8a' },
+      { key: 'reactNativeArchitectures', value: archList },
       { key: 'expo.useLegacyPackaging', value: 'true' },
       { key: 'expo.gif.enabled', value: 'false' },
       { key: 'android.enableMinifyInReleaseBuilds', value: 'true' },
