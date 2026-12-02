@@ -26,6 +26,7 @@ import { ClayButton } from '../src/components/clay/ClayButton';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
 import { kidTones, kidPalette, claySurface, clayShadow, kidRadii } from '../src/theme/kidTheme';
 import { formatNumberDigits } from '../src/utils/languageData';
+import { resolveChildName } from '../src/utils/childName';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { webStyle } from '../src/utils/webStyle';
@@ -142,7 +143,7 @@ export default function ChallengeCertificateScreen() {
     };
   }, [currentQIndex, testFinished, language, questions]);
 
-  const rawDefaultName = [progress.firstName, progress.lastName].filter(Boolean).join(' ') || progress.childName || '';
+  const rawDefaultName = resolveChildName(progress);
   const localizedChildName =
     formatChildName(rawDefaultName, language) ||
     (language === 'gu' ? 'બાળમિત્ર' : language === 'hi' ? 'बालमित्र' : 'Little Champion');

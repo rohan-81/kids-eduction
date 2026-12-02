@@ -22,6 +22,7 @@ import { resolveOfflineMediaSource } from '../../src/utils/remoteAssets';
 import { EmojiArt, splitEmojiLabel } from '../../src/components/art3d/ContentArt';
 import { StarArt, TrophyArt } from '../../src/components/art3d/Art3D';
 import { Glyph } from '../../src/components/fun';
+import { useGuestGameGate } from '../../src/components/common/GuestGameGate';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
 
 interface DuelQuestion {
@@ -198,6 +199,11 @@ export default function DuelGameScreen() {
   const [isSwapped, setIsSwapped] = useState(false);
   const [isGameOver, setIsGameOver] = useState(false);
 
+  const guestGate = useGuestGameGate('duel', () => {
+    setIsGameOver(false);
+    audioService.stop();
+  });
+
   // Round counter + feedback-pause timer live in a controller (src/utils/duelRound.ts), not in
   // React state: Reset/Exit during the pause can't leak into the next game, game over fires once.
   const roundHandlersRef = useRef({
@@ -214,6 +220,7 @@ export default function DuelGameScreen() {
       setIsGameOver(true);
       soundEffects.playTadaaa();
       addCoins(20);
+      guestGate.countGame();
     },
   };
   const roundControllerRef = useRef<ReturnType<typeof createDuelRoundController> | null>(null);
@@ -633,7 +640,7 @@ export default function DuelGameScreen() {
             <View style={styles.modalBtnRow}>
               <TouchableOpacity
                 style={styles.rematchBtn}
-                onPress={resetGame}
+                onPress={() => guestGate.guard(resetGame)}
                 activeOpacity={0.8}
               >
                 <Text style={styles.rematchBtnText}>
@@ -675,6 +682,7 @@ export default function DuelGameScreen() {
           </View>
         </View>
       )}
+      {guestGate.modal}
     </SafeAreaView>
   );
 }

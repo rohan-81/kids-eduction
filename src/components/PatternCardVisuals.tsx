@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Glyph } from './fun/KidIcons';
 import { LessonItem, AppLanguage } from '../types';
 import { kidPalette, kidRadii, clayShadow } from '../theme/kidTheme';
 import { soundEffects } from '../services/soundEffects';
@@ -90,7 +91,7 @@ export const InteractivePatternLessonView: React.FC<{
             <View style={[styles.symBubbleDetail, clayShadow(2)]}>
               <Text style={styles.symTextDetail}>{sym}</Text>
             </View>
-            <Text style={styles.arrowIcon}>→</Text>
+            <Glyph name="next" size={18} color="#94A3B8" strokeWidth={3} />
           </React.Fragment>
         ))}
 
@@ -248,11 +249,6 @@ const styles = StyleSheet.create({
   },
   symTextDetail: {
     fontSize: 28,
-  },
-  arrowIcon: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#94A3B8',
   },
   targetSlotDetail: {
     width: 58,

@@ -296,7 +296,7 @@ class WalletSpendSyncTests(_ParentFixture):
         wallet = ChildWallet.objects.create(child_profile=self.child, total_coins=0, earn_bucket=0)
         wallet.earn_bucket_at = timezone.now()
         wallet.save()
-        lessons = [{'lesson_id': f'l-{i}', 'completed': True} for i in range(3)]
+        lessons = [{'lesson_id': f'gu-vyan-{k}', 'completed': True} for k in ('ka', 'kha', 'ga')]
         state = self.sync(coins=1000, spent_total=0, lessons=lessons)
         self.assertAlmostEqual(state['wallet']['total_coins'], 180, delta=2)  # 3 x 60
 

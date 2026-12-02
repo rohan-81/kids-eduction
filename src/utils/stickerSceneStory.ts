@@ -295,7 +295,7 @@ export function getStandardSceneCopy(
           : language === 'hi'
             ? 'जानवर व खिलौने लगाएं, मज़ेदार आवाज़ सुनें!'
             : 'Place 3D stickers & tap Play Story to hear sounds!',
-      cta: language === 'gu' ? 'સીન બનાવો →' : language === 'hi' ? 'सीन बनाएं →' : 'Create Scene →',
+      cta: language === 'gu' ? 'સીન બનાવો' : language === 'hi' ? 'सीन बनाएं' : 'Create Scene',
     };
   }
   if (ageGroup === '6-8') {
@@ -308,7 +308,7 @@ export function getStandardSceneCopy(
           : language === 'hi'
             ? 'पार्क, अंतरिक्ष, समुद्र व महल में कहानी रचें और कार्ड सेव करें!'
             : 'Build worlds in Park, Space, Ocean & Castle, then play story & save keepsake!',
-      cta: language === 'gu' ? 'સ્ટુડિયો ખોલો →' : language === 'hi' ? 'स्टूडियो खोलें →' : 'Open Studio →',
+      cta: language === 'gu' ? 'સ્ટુડિયો ખોલો' : language === 'hi' ? 'स्टूडियो खोलें' : 'Open Studio',
     };
   }
   return {
@@ -320,7 +320,7 @@ export function getStandardSceneCopy(
         : language === 'hi'
           ? 'अपने स्टिकर खींचें, बड़ा-छोटा करें और कहानी सुनें!'
           : 'Drag & resize 3D stickers across 4 scenes, play your story & save card!',
-    cta: language === 'gu' ? 'સીન બનાવો →' : language === 'hi' ? 'सीन बनाएं →' : 'Make Scene →',
+    cta: language === 'gu' ? 'સીન બનાવો' : language === 'hi' ? 'सीन बनाएं' : 'Make Scene',
   };
 }
 

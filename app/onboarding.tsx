@@ -6,6 +6,7 @@ import {
   Animated,
   Platform,
   TouchableOpacity,
+  useWindowDimensions,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -18,6 +19,10 @@ import { useApp } from '../src/context/AppContext';
 export default function OnboardingScreen() {
   const router = useRouter();
   const { language, setLanguage, t, hasCompletedOnboarding, isAuthenticated, isGuest } = useApp();
+  const { width, height } = useWindowDimensions();
+  // The artwork is 402 x 720: anything much wider than that shape gets a centred portrait copy.
+  const portraitWidth = Math.round((height * 402) / 720);
+  const isWide = width > portraitWidth * 1.25;
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(24)).current;
@@ -110,9 +115,19 @@ export default function OnboardingScreen() {
     <SafeAreaView style={styles.safeContainer} edges={['top', 'bottom']}>
       {/* Seamless full-screen illustration background */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        {isWide ? (
+          // Tablets: covering a landscape screen zoomed the portrait art until the title sat on the
+          // boy's face. Keep the phone composition in the middle, over a blurred copy of itself.
+          <Image
+            source={require('../assets/images/onboard_boy_jump.webp')}
+            style={[StyleSheet.absoluteFill, { opacity: 0.3 }]}
+            contentFit="cover"
+            blurRadius={40}
+          />
+        ) : null}
         <Image
           source={require('../assets/images/onboard_boy_jump.webp')}
-          style={styles.fullBgImage}
+          style={[styles.fullBgImage, isWide && { width: portraitWidth, alignSelf: 'center' }]}
           contentFit="cover"
         />
         {/* Soft subtle top/bottom scrims to ensure text & buttons are perfectly readable and blend into the clouds */}

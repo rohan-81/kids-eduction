@@ -22,6 +22,7 @@ import { getStandardSceneCopy } from '../../utils/stickerSceneStory';
 import { webStyle } from '../../utils/webStyle';
 import * as Art from '../art3d/Art3D';
 import { Bouncy3DButton } from '../common/Bouncy3DButton';
+import { Glyph } from '../fun/KidIcons';
 import { Remote3DImage } from '../common/Remote3DImage';
 
 interface HomeStickerSceneBannerProps {
@@ -195,6 +196,7 @@ export const HomeStickerSceneBanner: React.FC<HomeStickerSceneBannerProps> = ({
 
         <View style={styles.ctaPill}>
           <Text style={styles.ctaText}>{copy.cta}</Text>
+          <Glyph name="next" size={16} color="#FFFFFF" strokeWidth={3} />
         </View>
       </View>
     </Bouncy3DButton>
@@ -363,6 +365,8 @@ const styles = StyleSheet.create({
   },
   ctaPill: {
     width: '100%',
+    flexDirection: 'row',
+    gap: 6,
     marginTop: 2,
     backgroundColor: '#7C3AED', // white CTA text 5.7:1 (WCAG AA); #8B5CF6 was 4.23:1
     paddingHorizontal: 18,

@@ -7,6 +7,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 
 from child_profiles.utils import resolve_child_profile, safe_int, parse_bounded_pk
+from lessons.catalog import known_completion_ids
 from lessons.models import Lesson
 from .models import LessonProgress, GameResult, DailyActivity
 from .serializers import LessonProgressSerializer, GameResultSerializer, DailyActivitySerializer
@@ -123,6 +124,11 @@ EARN_RATE_PER_HOUR = 1200
 EARN_BUCKET_MAX = 3000
 EARN_PER_NEW_LESSON = 60
 
+# Star bounds, see _star_ceiling.
+STAR_BASE_ALLOWANCE = 300
+STAR_DAILY_ALLOWANCE = 60
+MAX_STAR_GAMES_PER_DAY = 50
+
 
 def _clean_device_id(value):
     """A device id is an opaque client token: letters, digits, '-' and '_' only, at most 64 chars."""
@@ -152,9 +158,9 @@ def _merge_shop_unlocks(existing, incoming):
 
 
 def _legacy_device_spend(child):
-    """Coins deducted from device spends recorded before per-device tracking (no device id)."""
+    """Coins already deducted for clients that share one account-wide counter (no device id)."""
     total = CoinTransaction.objects.filter(
-        child_profile=child, transaction_type=DEVICE_SPEND, device_id=''
+        child_profile=child, transaction_type=DEVICE_SPEND, device_id__in=('', LEGACY_DEVICE_ID)
     ).aggregate(s=models.Sum('amount'))['s']
     return -(total or 0)
 
@@ -169,6 +175,23 @@ def _refill_earn_bucket(wallet, new_completed_lessons=0):
         bucket = min(EARN_BUCKET_MAX, wallet.earn_bucket + int(elapsed_h * EARN_RATE_PER_HOUR))
     wallet.earn_bucket_at = now
     return bucket + max(0, int(new_completed_lessons)) * EARN_PER_NEW_LESSON
+
+
+def _star_ceiling(child, known_lessons):
+    """
+    The most stars this child can plausibly have: what the server's own records support (real
+    lessons, games, adventure levels), plus an allowance for rewards only the device sees (mystery
+    box, missions, drawing, colouring). Game counts are device-reported, so they are bounded too.
+    """
+    days = max(0, (timezone.now() - child.created_at).days) + 1
+    games = DailyActivity.objects.filter(child_profile=child).aggregate(s=models.Sum('games_played'))['s'] or 0
+    levels = ChildAdventureProgress.objects.filter(child_profile=child, completed=True).count()
+    return (
+        STAR_BASE_ALLOWANCE
+        + STAR_DAILY_ALLOWANCE * days
+        + min(games, MAX_STAR_GAMES_PER_DAY * days)
+        + MAX_STARS * (known_lessons + levels)
+    )
 
 
 def _recorded_device_spend(child):
@@ -378,7 +401,11 @@ class CloudSyncView(APIView):
                         to_update.append(rec)
                 if to_update:
                     LessonProgress.objects.bulk_update(to_update, ['completed', 'stars', 'best_score', 'updated_at'])
-                new_completed_lessons = sum(1 for slug, (c, _, _) in incoming.items() if c and slug not in existing)
+                # Unknown ids are stored (a newer app may know content this server does not have yet)
+                # but never extend the earning allowance.
+                new_completed_lessons = len(
+                    known_completion_ids(slug for slug, (c, _, _) in incoming.items() if c and slug not in existing)
+                )
                 LessonProgress.objects.bulk_create(
                     [
                         LessonProgress(child_profile=child, lesson_slug=slug, completed=c, stars=st, best_score=b)
@@ -387,6 +414,10 @@ class CloudSyncView(APIView):
                     ],
                     ignore_conflicts=True,
                 )
+
+            completed_slugs = known_completion_ids(
+                LessonProgress.objects.filter(child_profile=child, completed=True).values_list('lesson_slug', flat=True)
+            )
 
             # 2. Wallet
             wallet_data = request.data.get('wallet')
@@ -404,7 +435,10 @@ class CloudSyncView(APIView):
             recorded_spent = 0 if is_reset else _recorded_device_spend(child)
             if isinstance(wallet_data, dict):
                 local_coins = safe_int(wallet_data.get('coins'), default=0, lo=0, hi=MAX_COINS)
-                local_stars = safe_int(wallet_data.get('stars'), default=0, lo=0, hi=MAX_COINS)
+                local_stars = min(
+                    safe_int(wallet_data.get('stars'), default=0, lo=0, hi=MAX_COINS),
+                    _star_ceiling(child, len(completed_slugs)),
+                )
                 if is_reset:
                     # A reset starts the child over: never more than the starter allowance.
                     wallet.total_coins = min(local_coins, STARTER_COINS)
@@ -413,18 +447,23 @@ class CloudSyncView(APIView):
                     # Coins spent on this device. `spent_total` is THIS device's lifetime counter and is
                     # compared with the counter stored for the same device, so resending is a no-op and
                     # offline purchases on two devices are both deducted (summed), never overwritten.
+                    # Old apps send no device id: they all share the account-wide total and adopt it
+                    # from `coins_spent_total`, so for them it is compared with the whole ledger.
                     spent_total = safe_int(wallet_data.get('spent_total'), default=0, lo=0, hi=MAX_COINS)
-                    counter, created = DeviceCoinCounter.objects.select_for_update().get_or_create(
-                        child_profile=child, device_id=device_id
-                    )
-                    if created:
-                        # Spends recorded before per-device tracking were deducted under a shared counter
-                        # that every device adopted. Treat that much of this device's counter as already
-                        # applied so upgrading clients are not charged twice.
-                        legacy = _legacy_device_spend(child)
-                        if legacy:
-                            counter.spent_total = min(spent_total, legacy)
-                    newly_spent = max(0, spent_total - counter.spent_total)
+                    shares_counter = device_id == LEGACY_DEVICE_ID
+                    counter, created = None, False
+                    if shares_counter:
+                        already_applied = recorded_spent
+                    else:
+                        counter, created = DeviceCoinCounter.objects.select_for_update().get_or_create(
+                            child_profile=child, device_id=device_id
+                        )
+                        if created:
+                            # An upgraded app still carries the shared total it used to report. Treat that
+                            # much of its counter as applied so it is not charged twice.
+                            counter.spent_total = min(spent_total, _legacy_device_spend(child))
+                        already_applied = counter.spent_total
+                    newly_spent = max(0, spent_total - already_applied)
                     if newly_spent:
                         CoinTransaction.objects.create(
                             child_profile=child,
@@ -435,67 +474,62 @@ class CloudSyncView(APIView):
                         )
                         recorded_spent += newly_spent
                         wallet.total_coins = max(0, wallet.total_coins - newly_spent)
-                    if spent_total > counter.spent_total:
-                        counter.spent_total = spent_total
-                    earned_raw = wallet_data.get('earned_total')
+                    if counter:
+                        counter.spent_total = max(counter.spent_total, spent_total)
+
+                    earned_raw = None if shares_counter else wallet_data.get('earned_total')
+                    earned_total = safe_int(earned_raw, default=0, lo=0, hi=MAX_COINS)
                     if earned_raw is not None and not created:
                         # Counter mode (current clients): the device reports its lifetime earnings, so the
-                        # balance is the ledger (previous balance + new earnings - new spends) rather than
-                        # max(server, device). A stale balance from a device that missed another device's
-                        # purchase can no longer refund it. Earnings are bounded by the allowance and the
-                        # counter only advances by what was granted, so a capped remainder comes later.
-                        earned_total = safe_int(earned_raw, default=0, lo=0, hi=MAX_COINS)
-                        newly_earned = max(0, earned_total - counter.earned_total)
-                        if newly_earned:
-                            allowance = _refill_earn_bucket(wallet, new_completed_lessons)
-                            granted = min(newly_earned, allowance)
-                            wallet.total_coins += granted
-                            counter.earned_total += granted
-                            wallet.earn_bucket = min(EARN_BUCKET_MAX, allowance - granted)
+                        # balance is the ledger (previous balance + new earnings - new spends).
+                        requested_gain = max(0, earned_total - counter.earned_total)
                     else:
-                        # Legacy clients, and a device's first contact: merge by balance once (bounded),
-                        # then baseline this device's earned counter for counter mode from now on.
+                        # Old clients, and a device's first contact: there is no earned counter to compare
+                        # yet. Compare GROSS totals (balance + everything spent), so a stale balance from a
+                        # device that missed other devices' purchases brings nothing back.
                         shop_spent = -(
                             CoinTransaction.objects.filter(
                                 child_profile=child, transaction_type='shop_purchase'
                             ).aggregate(s=models.Sum('amount'))['s']
                             or 0
                         )
-                        # Do not let a stale device snapshot undo server-side shop_purchase deductions,
-                        # and do not let a fresh device starter allowance (50 coins, 0 spent, 0 lessons)
-                        # refund prior coins spent from another device.
                         has_server_history = (
                             recorded_spent > 0
                             or shop_spent > 0
                             or LessonProgress.objects.filter(child_profile=child).exists()
                         )
-                        incoming_lessons = request.data.get('lessons')
+                        # A fresh install's starter allowance (50 coins, 0 spent, 0 lessons) is not earnings.
                         is_fresh_device_starter = (
-                            spent_total == 0
-                            and local_coins == STARTER_COINS
-                            and (not isinstance(incoming_lessons, list) or len(incoming_lessons) == 0)
+                            spent_total == 0 and local_coins == STARTER_COINS and not lessons_batch
                         )
-                        if shop_spent > 0 and local_coins == wallet.total_coins + shop_spent:
-                            effective_local_coins = max(0, local_coins - shop_spent)
-                        elif has_server_history and is_fresh_device_starter and wallet.total_coins < local_coins:
-                            effective_local_coins = wallet.total_coins
+                        if (has_server_history and is_fresh_device_starter) or (
+                            shop_spent > 0 and local_coins == wallet.total_coins + shop_spent
+                        ):
+                            requested_gain = 0
                         else:
-                            effective_local_coins = local_coins
-                        # Coin inflation guard: a device may only raise the balance by what the child could
-                        # plausibly have earned (time-based allowance + lessons newly completed on the server).
-                        # Anything above it is not lost: the device keeps its count and the server catches
-                        # up on later syncs as the allowance refills.
-                        requested_gain = max(0, effective_local_coins - wallet.total_coins)
-                        if requested_gain:
-                            allowance = _refill_earn_bucket(wallet, new_completed_lessons)
-                            granted = min(requested_gain, allowance)
-                            wallet.total_coins += granted
-                            wallet.earn_bucket = min(EARN_BUCKET_MAX, allowance - granted)
-                        if earned_raw is not None:
-                            counter.earned_total = safe_int(earned_raw, default=0, lo=0, hi=MAX_COINS)
-                    counter.save()
-                    device_spent = counter.spent_total
-                    device_earned = counter.earned_total
+                            requested_gain = max(
+                                0, (local_coins + spent_total) - (wallet.total_coins + recorded_spent)
+                            )
+
+                    # Coin inflation guard: a device may only raise the balance by what the child could
+                    # plausibly have earned (time-based allowance + real lessons newly completed). What is
+                    # held back stays unacknowledged in the device's earned counter, so the app keeps
+                    # showing it and later syncs credit it as the allowance refills.
+                    credited = 0
+                    if requested_gain:
+                        allowance = _refill_earn_bucket(wallet, new_completed_lessons)
+                        credited = min(requested_gain, allowance)
+                        wallet.total_coins += credited
+                        wallet.earn_bucket = min(EARN_BUCKET_MAX, allowance - credited)
+                    if earned_raw is not None:
+                        counter.earned_total = max(
+                            counter.earned_total, earned_total - (requested_gain - credited)
+                        )
+                    if counter:
+                        counter.save()
+                        device_spent, device_earned = counter.spent_total, counter.earned_total
+                    else:
+                        device_spent = recorded_spent
                     wallet.total_stars = max(wallet.total_stars, local_stars)
                 wallet.save()
             elif is_reset:
@@ -636,9 +670,10 @@ class CloudSyncView(APIView):
         )['level__level_number__max'] or 0
         server_adv_level = max(max_adv + 1, adv_level_in)
 
-        completed_slugs = list(
-            all_progress.filter(completed=True).values_list('lesson_slug', flat=True)
-        )
+        # The app evaluates certificates from the lessons it receives: never send invented ids back.
+        all_progress = list(all_progress)
+        known_slugs = known_completion_ids(rec.lesson_slug for rec in all_progress)
+        all_progress = [rec for rec in all_progress if rec.lesson_slug in known_slugs]
         total_games_played = (
             DailyActivity.objects.filter(child_profile=child).aggregate(s=models.Sum('games_played'))['s'] or 0
         )

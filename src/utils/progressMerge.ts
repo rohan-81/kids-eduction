@@ -19,6 +19,24 @@ export function lifetimeEarnedCoins(
 }
 
 /**
+ * Coin fields for a newly registered account. A guest keeps the balance AND the earned history
+ * (baseline), so whatever the server's earning cap holds back at sign-up is still reported as
+ * earned and credited by later syncs. Pass null when there is no guest progress.
+ */
+export function guestCoinCarryOver(
+  guest: Partial<Pick<UserProgress, 'coins' | 'coinsSpentTotal' | 'coinsBaseline'>> | null
+): { coins: number; coinsSpentTotal: number; coinsBaseline: number } {
+  const had = guest?.coins ?? STARTER_COINS;
+  const coins = Math.max(STARTER_COINS, had);
+  return {
+    coins,
+    coinsSpentTotal: guest?.coinsSpentTotal ?? 0,
+    // Topping a low balance up to the starter allowance is a gift, not earnings.
+    coinsBaseline: (guest?.coinsBaseline ?? STARTER_COINS) + (coins - had),
+  };
+}
+
+/**
  * Merges the authoritative state returned by POST /api/sync/ into local progress, using the
  * same monotonic rules as the server (max for counters, union for completed lessons).
  * Returns the fields to save, or null when nothing changed (or there is no server state).

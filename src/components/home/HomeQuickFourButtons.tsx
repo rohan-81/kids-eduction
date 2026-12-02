@@ -11,6 +11,7 @@ import { useSafeRouter, type AppRoute } from '../../utils/navigationHelper';
 import { soundEffects } from '../../services/soundEffects';
 import { AppLanguage } from '../../types';
 import { ClayBadgeToken } from '../SubjectBadgeIcons';
+import { Glyph } from '../fun/KidIcons';
 import * as Art from '../art3d/Art3D';
 import { webStyle } from '../../utils/webStyle';
 
@@ -30,7 +31,7 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
     {
       id: 'worksheets',
       title: language === 'gu' ? 'વર્કશીટ્સ' : language === 'hi' ? 'वर्कशीट्स' : 'Worksheets',
-      sub: language === 'gu' ? 'પીડીએફ ડાઉનલોડ →' : language === 'hi' ? 'पीडीएफ डाउनलोड →' : 'Print PDF →',
+      sub: language === 'gu' ? 'પીડીએફ ડાઉનલોડ' : language === 'hi' ? 'पीडीएफ डाउनलोड' : 'Print PDF',
       badge: 'PDF',
       badgeBg: '#E0F2FE',
       badgeColor: '#0369A1',
@@ -42,7 +43,7 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
     {
       id: 'certificate',
       title: language === 'gu' ? 'પ્રમાણપત્ર' : language === 'hi' ? 'प्रमाणपत्र' : 'Certificate',
-      sub: language === 'gu' ? 'એવોર્ડ જુઓ →' : language === 'hi' ? 'अवार्ड देखें →' : 'Print Award →',
+      sub: language === 'gu' ? 'એવોર્ડ જુઓ' : language === 'hi' ? 'अवार्ड देखें' : 'Print Award',
       badge: language === 'gu' ? 'ગોલ્ડ' : language === 'hi' ? 'गोल्ड' : 'GOLD',
       badgeBg: '#FEF3C7',
       badgeColor: '#B45309',
@@ -54,7 +55,7 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
     {
       id: 'habits',
       title: language === 'gu' ? 'મોસમો' : language === 'hi' ? 'मौसम' : 'Seasons',
-      sub: language === 'gu' ? 'ઋતુઓ & આદતો →' : language === 'hi' ? 'ऋतुएं और आदतें →' : 'Seasons & Habits →',
+      sub: language === 'gu' ? 'ઋતુઓ & આદતો' : language === 'hi' ? 'ऋतुएं और आदतें' : 'Seasons & Habits',
       badge: language === 'gu' ? 'દૈનિક' : language === 'hi' ? 'दैनिक' : 'DAILY',
       badgeBg: '#DCFCE7',
       badgeColor: '#15803D',
@@ -66,7 +67,7 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
     {
       id: 'adventure',
       title: language === 'gu' ? 'સાહસ' : language === 'hi' ? 'साहस' : 'Adventure',
-      sub: language === 'gu' ? 'નકશો રમો →' : language === 'hi' ? 'नक्शा खेलें →' : 'Play Quest →',
+      sub: language === 'gu' ? 'નકશો રમો' : language === 'hi' ? 'नक्शा खेलें' : 'Play Quest',
       badge: language === 'gu' ? '૫૦ લેવલ' : language === 'hi' ? '५० स्तर' : '50 LVL',
       badgeBg: '#FFEDD5',
       badgeColor: '#C2410C',
@@ -103,18 +104,15 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
           </View>
           <View style={styles.textBox}>
             <View style={styles.titleRow}>
-              <Text style={styles.titleText} numberOfLines={1} ellipsizeMode="tail">
-                {btn.title}
-              </Text>
+              <Text style={styles.titleText}>{btn.title}</Text>
               <View style={[styles.badgePill, { backgroundColor: btn.badgeBg }]}>
-                <Text style={[styles.badgeText, { color: btn.badgeColor }]}>
-                  {btn.badge}
-                </Text>
+                <Text style={[styles.badgeText, { color: btn.badgeColor }]}>{btn.badge}</Text>
               </View>
             </View>
-            <Text style={styles.subText} numberOfLines={1} ellipsizeMode="tail">
-              {btn.sub}
-            </Text>
+            <View style={styles.subRow}>
+              <Text style={styles.subText}>{btn.sub}</Text>
+              <Glyph name="next" size={12} color="#2563EB" strokeWidth={3} />
+            </View>
           </View>
         </TouchableOpacity>
       ))}
@@ -170,18 +168,17 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    // The badge wraps under the title on phones instead of covering it.
+    flexWrap: 'wrap',
     width: '100%',
-    minWidth: 0,
-    gap: 4,
+    columnGap: 6,
+    rowGap: 2,
   },
   titleText: {
     fontSize: 12.5,
-    fontWeight: '600',
+    lineHeight: 18,
+    fontWeight: '500',
     color: '#1E293B',
-    flex: 1,
-    flexShrink: 1,
-    minWidth: 0,
     letterSpacing: -0.2,
   },
   badgePill: {
@@ -189,18 +186,23 @@ const styles = StyleSheet.create({
     paddingVertical: 1.5,
     borderRadius: 6,
     flexShrink: 0,
-    marginLeft: 2,
   },
   badgeText: {
-    fontSize: 8.5,
-    fontWeight: '600',
+    fontSize: 9,
+    fontWeight: '500',
     letterSpacing: 0.2,
   },
   subText: {
-    fontSize: 10.5,
-    fontWeight: '600',
+    fontSize: 11,
+    lineHeight: 16,
+    fontWeight: '500',
     color: '#2563EB',
-    marginTop: 2,
-    minWidth: 0,
+    flexShrink: 1,
+  },
+  subRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    marginTop: 3,
   },
 });

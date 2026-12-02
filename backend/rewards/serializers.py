@@ -61,3 +61,9 @@ class RewardSerializer(serializers.ModelSerializer):
             'earned_at',
         ]
         read_only_fields = ['id', 'earned_at']
+
+    def validate_reward_type(self, value):
+        # Certificates are only awarded by the server's own milestone evaluation (CloudSyncView).
+        if value.strip().lower() == 'certificate':
+            raise serializers.ValidationError('Certificates are awarded automatically and cannot be created.')
+        return value

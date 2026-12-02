@@ -458,7 +458,7 @@ export default function StickerAlbumScreen() {
                     {tr(language, { gu: 'સિક્કા', hi: 'सिक्के', en: 'Coins' })}
                   </Text>
                 </View>
-                <Text style={styles.heroTip} numberOfLines={1}>
+                <Text style={styles.heroTip} numberOfLines={2}>
                   {tr(language, {
                     gu: 'સિક્કાથી નવા સ્ટીકર ખોલો!',
                     hi: 'सिक्कों से नए स्टिकर खोलें!',
@@ -831,6 +831,9 @@ const styles = StyleSheet.create({
     color: kidPalette.inkMuted,
   },
   heroTip: {
+    flexShrink: 1,
+    minWidth: 0,
+    lineHeight: 17,
     fontSize: 12.5,
     fontWeight: '700',
     color: kidPalette.inkMuted,

@@ -181,7 +181,7 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
               </View>
             )}
           </View>
-          <Text style={styles.subtitleText} numberOfLines={2}>
+          <Text style={styles.subtitleText} numberOfLines={3}>
             {subtitle}
           </Text>
         </View>

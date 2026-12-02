@@ -19,6 +19,7 @@ import { formatNumberDigits, toHiDigits, toGujDigits } from '../src/utils/langua
 import { getTryAgainSpeech } from '../src/utils/feedbackSpeech';
 import { GoldCoinIcon, GoldCoinStack, CoinLabel } from '../src/components/common/GoldCoinIcon';
 import { Glyph } from '../src/components/fun/KidIcons';
+import { useGuestGameGate } from '../src/components/common/GuestGameGate';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset } from '../src/utils/remoteAssets';
@@ -132,6 +133,11 @@ export default function ShopGameScreen() {
   const [paidCoins, setPaidCoins] = useState<number[]>([]);
   const [successModal, setSuccessModal] = useState(false);
   const [isCheckoutCompleted, setIsCheckoutCompleted] = useState(false);
+  // One game = one correct checkout.
+  const guestGate = useGuestGameGate('shopgame', () => {
+    setSuccessModal(false);
+    audioService.stop();
+  });
 
   useEffect(() => {
     return () => {
@@ -197,6 +203,7 @@ export default function ShopGameScreen() {
       setSuccessModal(true);
       speak(tUI.speechExact(paidTotal), activeLang);
       addCoins(10);
+      guestGate.countGame();
     } else if (paidTotal < cartTotal) {
       soundEffects.playBuzzer();
       speak(getTryAgainSpeech(activeLang), activeLang);
@@ -349,12 +356,13 @@ export default function ShopGameScreen() {
             </Text>
             <CoinLabel align="center" size={20} textStyle={styles.rewardText}>{tUI.bonusText}</CoinLabel>
 
-            <TouchableOpacity style={styles.nextShoppingBtn} onPress={handleResetOrder}>
+            <TouchableOpacity style={styles.nextShoppingBtn} onPress={() => guestGate.guard(handleResetOrder)}>
               <Text style={styles.nextShoppingText}>{tUI.newShopping}</Text>
             </TouchableOpacity>
           </View>
         </View>
       </Modal>
+      {guestGate.modal}
     </SafeAreaView>
   );
 }

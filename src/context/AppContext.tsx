@@ -23,7 +23,8 @@ import { authService } from '../services/authService';
 import { sessionService } from '../services/sessionService';
 import { backendService } from '../services/backendService';
 import type { CloudSyncResponse } from '../types/api';
-import { mergeServerProgress, mergeServerAvatar, mergeServerShopUnlocks } from '../utils/progressMerge';
+import { guestCoinCarryOver, mergeServerProgress, mergeServerAvatar, mergeServerShopUnlocks } from '../utils/progressMerge';
+import { isParentNameInChildFields } from '../utils/childName';
 import { emojiToAvatarSlug } from '../utils/avatarHelper';
 import { getTranslation } from '../localization';
 import { audioService } from '../services/audioService';
@@ -131,6 +132,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (syncEpoch === profileEpochRef.current) setProgress(saved);
     }
   };
+
+  // Accounts created before the fix carry the parent's name in the child's first/last name.
+  useEffect(() => {
+    if (isLoading || !isParentNameInChildFields(progress, currentUser)) return;
+    void storageService.saveProgress({ firstName: '', lastName: '' });
+    setProgress((prev) => ({ ...prev, firstName: '', lastName: '' }));
+  }, [isLoading, progress, currentUser]);
 
   // Keep the remote-TTS name mask current: the child's and parent's names are replaced with a
   // neutral placeholder before any text is sent to the TTS proxy / Google (audit P1-6).
@@ -518,9 +526,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const current = await storageService.getProgress();
     const cleanProgress: UserProgress = {
       ...DEFAULT_PROGRESS,
-      childName: current.childName || currentUser?.first_name || '',
-      firstName: currentUser?.first_name || current.firstName || '',
-      lastName: currentUser?.last_name || current.lastName || '',
+      childName: current.childName || '',
+      firstName: current.firstName || '',
+      lastName: current.lastName || '',
       dob: current.dob || '',
       hasCompletedFirstTimeName: true,
       streakDays: 1,
@@ -664,7 +672,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       // If user was previously playing as guest with earned progress, preserve it seamlessly
       const guestStars = isGuest && progress?.stars ? progress.stars : 0;
-      const guestCoins = isGuest && progress?.coins ? Math.max(50, progress.coins) : 50;
       const guestAdventure = isGuest && progress?.adventureLevel ? progress.adventureLevel : 1;
       const guestLessons = isGuest && progress?.completedLessons ? progress.completedLessons : [];
       const guestBadges = isGuest && progress?.earnedBadges?.length ? progress.earnedBadges : ['badge-welcome'];
@@ -676,19 +683,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       const freshProgress: UserProgress = {
         ...DEFAULT_PROGRESS,
-        childName: payload.child_nickname || result.user.first_name || payload.parent_name || 'Little Star',
-        firstName: result.user.first_name || payload.parent_name || '',
-        lastName: result.user.last_name || '',
+        // The child's name only: the parent's account name never belongs in these fields.
+        childName: payload.child_nickname?.trim() || 'Little Star',
+        firstName: payload.child_nickname?.trim() || '',
+        lastName: '',
         dob: '',
         hasCompletedFirstTimeName: true,
         streakDays: isGuest && progress?.streakDays ? progress.streakDays : 1,
         lastStreakDate: getTodayDateKey(),
         completedLessons: guestLessons,
         stars: guestStars,
-        coins: guestCoins,
-        coinsSpentTotal: isGuest && progress?.coinsSpentTotal ? progress.coinsSpentTotal : 0,
-        // The new account starts its earned counter from here; the server credits the guest balance once.
-        coinsBaseline: guestCoins + (isGuest && progress?.coinsSpentTotal ? progress.coinsSpentTotal : 0),
+        ...guestCoinCarryOver(isGuest ? progress : null),
         seeds: isGuest && typeof progress?.seeds === 'number' ? progress.seeds : 5,
         water: isGuest && typeof progress?.water === 'number' ? progress.water : 10,
         adventureLevel: guestAdventure,

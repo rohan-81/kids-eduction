@@ -75,9 +75,9 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     bodyGu: 'નવો ક્વિઝ ટેસ્ટ રમો અને ૧૫ ગોલ્ડ કોઈન્સ જીતો!',
     bodyHi: 'नई क्विज़ खेलें और 15 गोल्ड सिक्के जीतें!',
     bodyEn: 'Play the new challenge test and earn 15 bonus coins!',
-    actionGu: 'પડકાર રમો →',
-    actionHi: 'चुनौती खेलें →',
-    actionEn: 'Play Challenge →',
+    actionGu: 'પડકાર રમો',
+    actionHi: 'चुनौती खेलें',
+    actionEn: 'Play Challenge',
     route: '/challenge',
     timeGu: 'હમણાં જ',
     timeHi: 'अभी-अभी',
@@ -95,9 +95,9 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     bodyGu: 'નવા ટાપુઓ અનલોક થયા છે, આગળ વધો!',
     bodyHi: 'नए द्वीप अनलॉक हुए हैं, आगे बढ़ें!',
     bodyEn: 'New mystery islands unlocked! Explore the quest map.',
-    actionGu: 'નકશો જુઓ →',
-    actionHi: 'नक्शा देखें →',
-    actionEn: 'Open Map →',
+    actionGu: 'નકશો જુઓ',
+    actionHi: 'नक्शा देखें',
+    actionEn: 'Open Map',
     route: '/adventure',
     timeGu: '૧ કલાક પહેલાં',
     timeHi: '1 घंटा पहले',
@@ -115,9 +115,9 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     bodyGu: 'તમારો ખાસ વિનર એવોર્ડ પ્રમાણપત્ર ડાઉનલોડ કરો.',
     bodyHi: 'अपना विशेष विजेता प्रमाणपत्र डाउनलोड करें।',
     bodyEn: 'View and download your official achievement award certificate.',
-    actionGu: 'સર્ટિફિકેટ જુઓ →',
-    actionHi: 'सर्टिफिकेट देखें →',
-    actionEn: 'View Certificate →',
+    actionGu: 'સર્ટિફિકેટ જુઓ',
+    actionHi: 'सर्टिफिकेट देखें',
+    actionEn: 'View Certificate',
     route: '/certificate',
     timeGu: 'આજે',
     timeHi: 'आज',
@@ -135,9 +135,9 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     bodyGu: 'શિયાળો, ઉનાળો અને ચોમાસાની મજાની વાતો શીખો.',
     bodyHi: 'सर्दी, गर्मी और बारिश के मौसम के बारे में जानें।',
     bodyEn: 'Explore seasons, weekdays, and healthy habits.',
-    actionGu: 'મોસમો શીખો →',
-    actionHi: 'मौसम सीखें →',
-    actionEn: 'Learn Seasons →',
+    actionGu: 'મોસમો શીખો',
+    actionHi: 'मौसम सीखें',
+    actionEn: 'Learn Seasons',
     route: '/calendar_habits',
     timeGu: 'આજે',
     timeHi: 'आज',
@@ -540,7 +540,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                         <Text style={styles.notifItemBody}>{body}</Text>
                         <View style={styles.notifItemFooter}>
                           <Text style={styles.notifTimeText}>{time}</Text>
-                          <Text style={styles.notifActionText}>{action}</Text>
+                          <View style={styles.notifAction}>
+                            <Text style={styles.notifActionText}>{action}</Text>
+                            <Glyph name="next" size={12} color="#F97316" strokeWidth={3} />
+                          </View>
                         </View>
                       </View>
                     </TouchableOpacity>
@@ -1080,6 +1083,11 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#94A3B8',
     fontWeight: '500',
+  },
+  notifAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
   },
   notifActionText: {
     fontSize: 11,

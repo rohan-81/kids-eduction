@@ -262,13 +262,13 @@ export default function RewardsScreen() {
                         styles.badgeNameText,
                         !isUnlocked && { color: '#64748B' },
                       ]}
-                      numberOfLines={1}
+                      numberOfLines={2}
                     >
                       {badgeName}
                     </Text>
                   </View>
 
-                  <Text style={styles.badgeDescText} numberOfLines={2}>
+                  <Text style={styles.badgeDescText} numberOfLines={3}>
                     {badgeDesc}
                   </Text>
 

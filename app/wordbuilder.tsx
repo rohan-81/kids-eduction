@@ -15,6 +15,7 @@ import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import { CoinLabel } from '../src/components/common/GoldCoinIcon';
+import { useGuestGameGate } from '../src/components/common/GuestGameGate';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import type { TimerHandle } from '../src/utils/runtime';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
@@ -164,6 +165,10 @@ export default function WordBuilderScreen() {
   const resultTimerRef = useRef<TimerHandle | null>(null);
   const retryTimerRef = useRef<TimerHandle | null>(null);
 
+  // One game = one pass through the word list; it counts at the first word solved in that pass.
+  const guestGate = useGuestGameGate('wordbuilder', () => audioService.stop());
+  const passCountedRef = useRef(false);
+
   const clearPendingTimers = () => {
     if (resultTimerRef.current) {
       clearTimeout(resultTimerRef.current);
@@ -249,6 +254,10 @@ export default function WordBuilderScreen() {
             addCoins(10);
             setAwardedPuzzles((prev) => ({ ...prev, [currentPuzzle.id]: true }));
           }
+          if (!passCountedRef.current) {
+            passCountedRef.current = true;
+            guestGate.countGame();
+          }
         } else {
           setIsWrong(true);
           soundEffects.playBuzzer();
@@ -276,7 +285,14 @@ export default function WordBuilderScreen() {
 
   const handleNext = () => {
     const nextIdx = (currentIndex + 1) % puzzles.length;
-    initPuzzle(nextIdx);
+    if (nextIdx !== 0) {
+      initPuzzle(nextIdx);
+      return;
+    }
+    void guestGate.guard(() => {
+      passCountedRef.current = false;
+      initPuzzle(0);
+    });
   };
 
   const handleReset = () => {
@@ -358,6 +374,7 @@ export default function WordBuilderScreen() {
           )}
         </View>
       </ScrollView>
+      {guestGate.modal}
     </SafeAreaView>
   );
 }

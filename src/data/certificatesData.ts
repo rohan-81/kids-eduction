@@ -126,7 +126,8 @@ export const CERTIFICATE_MILESTONES: CertificateMilestoneDef[] = [
     checkUnlocked: (p) => totalGamesPlayed(p) >= 5 || (p.adventureLevel || 1) >= 3,
     getProgress: (p) => {
       const games = Math.min(totalGamesPlayed(p), 5);
-      const adv = (p.adventureLevel || 1) >= 3 ? 5 : Math.min((p.adventureLevel || 1) * 2 - 1, 4);
+      // Level 1 is where everyone starts, so it is no progress yet.
+      const adv = (p.adventureLevel || 1) >= 3 ? 5 : ((p.adventureLevel || 1) - 1) * 2;
       return { current: Math.max(games, adv), total: 5 };
     },
   },

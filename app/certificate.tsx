@@ -23,6 +23,7 @@ import { HOME_CARD_ART, REWARD_ART, SUBJECT_CARD_ART } from '../src/utils/imageH
 import { Glyph, PrinterIcon, ShieldIcon, UserIcon } from '../src/components/fun';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { webDomProps } from '../src/utils/webStyle';
+import { resolveChildName } from '../src/utils/childName';
 import { downloadCertificatePng } from '../src/utils/certificateDownload';
 import {
   CERTIFICATE_MILESTONES,
@@ -55,12 +56,8 @@ export default function CertificateScreen() {
     [currentUser?.child_profiles, activeProfileId]
   );
 
-  // Verified child name comes strictly from the account profile (not editable here).
-  const rawAccountChildName =
-    [progress.firstName, progress.lastName].filter(Boolean).join(' ').trim() ||
-    progress.childName?.trim() ||
-    activeServerProfile?.nickname?.trim() ||
-    '';
+  // Verified child name comes strictly from the child's profile (not editable here).
+  const rawAccountChildName = resolveChildName(progress, activeServerProfile?.nickname);
 
   const verifiedStudentName =
     (rawAccountChildName ? formatChildName(rawAccountChildName, language) : '') ||

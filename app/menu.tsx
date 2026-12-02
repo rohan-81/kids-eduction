@@ -259,7 +259,7 @@ export default function MenuScreen() {
 
                 <View style={styles.textCol}>
                   <Text style={styles.itemTitle}>{title}</Text>
-                  <Text style={styles.itemDesc} numberOfLines={1}>
+                  <Text style={styles.itemDesc} numberOfLines={2}>
                     {desc}
                   </Text>
                 </View>
@@ -327,6 +327,7 @@ const styles = StyleSheet.create({
   },
   textCol: {
     flex: 1,
+    minWidth: 0,
     paddingRight: 10,
   },
   itemTitle: {
@@ -337,9 +338,11 @@ const styles = StyleSheet.create({
   },
   itemDesc: {
     fontSize: 12.5,
+    lineHeight: 18,
     color: '#64748B',
   },
   chevronWrap: {
+    flexShrink: 0,
     width: 32,
     height: 32,
     borderRadius: 16,

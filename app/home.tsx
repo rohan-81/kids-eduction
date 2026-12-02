@@ -17,6 +17,7 @@ import { BottomNav } from '../src/components/BottomNav';
 import { MascotGuide } from '../src/components/MascotGuide';
 import { soundEffects } from '../src/services/soundEffects';
 import { AgeGroup } from '../src/types';
+import { resolveChildName } from '../src/utils/childName';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { HomeHeader } from '../src/components/home/HomeHeader';
 import { LanguageSpotlightTutorial, type SpotlightRect } from '../src/components/home/LanguageSpotlightTutorial';
@@ -141,11 +142,7 @@ export default function HomeScreen() {
     setShowClassModal(false);
   };
 
-  let rawName =
-    progress.childName ||
-    [progress.firstName, progress.lastName].filter(Boolean).join(' ') ||
-    progress.firstName ||
-    '';
+  let rawName = resolveChildName(progress);
   if (rawName.trim().toLowerCase() === 'aa' || rawName.trim().toLowerCase() === 'bb') {
     rawName = 'Little Star';
   }

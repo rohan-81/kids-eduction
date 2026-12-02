@@ -24,6 +24,7 @@ import { storageService } from '../src/services/storageService';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import { formatNumberDigits } from '../src/utils/languageData';
+import { resolveChildName } from '../src/utils/childName';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { BottomNav } from '../src/components/BottomNav';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
@@ -130,7 +131,7 @@ export default function AvatarScreen() {
 
   const firstName = progress.firstName || '';
   const lastName = progress.lastName || '';
-  let rawFullName = [firstName, lastName].filter(Boolean).join(' ') || progress.childName || '';
+  let rawFullName = resolveChildName(progress);
   if (rawFullName.trim().toLowerCase() === 'aa' || rawFullName.trim().toLowerCase() === 'bb') {
     rawFullName = '';
   }

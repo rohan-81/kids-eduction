@@ -42,6 +42,7 @@ import {
   MegaphoneArt,
 } from '../../src/components/art3d/Art3D';
 import { HOME_CARD_ART, GAME_3D_ART } from '../../src/utils/imageHelper';
+import { isGuestDailyGamesLimitReached } from '../../src/utils/guestLimits';
 import { GuestLimitationModal, GuestLimitType } from '../../src/components/common/GuestLimitationModal';
 import * as Art from '../../src/components/art3d/Art3D';
 import { webStyle } from '../../src/utils/webStyle';
@@ -730,6 +731,11 @@ export default function GamesHubScreen() {
                   soundEffects.playBubblePop();
                   if (isGuest && game.id === 'duel') {
                     setGuestLimitType('duel');
+                    setShowGuestLimitModal(true);
+                    return;
+                  }
+                  if (isGuest && (await isGuestDailyGamesLimitReached())) {
+                    setGuestLimitType('games');
                     setShowGuestLimitModal(true);
                     return;
                   }

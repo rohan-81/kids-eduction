@@ -28,6 +28,8 @@ export const Header: React.FC<HeaderProps> = ({
   const router = useRouter();
   const { width } = useWindowDimensions();
   const isNarrow = width < 360;
+  // e.g. "Gujarati Consonants (Ka Kha Ga)" between the back button and the star/sound buttons
+  const isLongTitle = width < 480 && (title?.length ?? 0) > 22;
   const { progress, soundEnabled, toggleSound, language } = useApp();
 
   const handleToggleSound = () => {
@@ -122,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       <View style={[styles.center, isNarrow && styles.centerNarrow]}>
         {title ? (
-          <Text style={[styles.title, isNarrow && styles.titleNarrow]} numberOfLines={2} ellipsizeMode="tail">
+          <Text style={[styles.title, (isNarrow || isLongTitle) && styles.titleNarrow]} numberOfLines={3} ellipsizeMode="tail">
             {title}
           </Text>
         ) : null}

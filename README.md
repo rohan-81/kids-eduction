@@ -22,6 +22,7 @@ A calm, joyful, offline-first educational platform for children aged **2 to 8 ye
 - [👨‍👩‍👧 Comprehensive Parent Dashboard](#-comprehensive-parent-dashboard)
 - [🛠️ Technology Stack](#️-technology-stack)
 - [📁 Project Architecture](#-project-architecture)
+  - [📘 Full Architecture & Developer Guide](docs/PROJECT_ARCHITECTURE_AND_GUIDE.md)
 - [🚀 Quick Start Guide](#-quick-start-guide)
   - [Prerequisites](#prerequisites)
   - [Frontend Setup (React Native / Expo)](#1-frontend-setup-react-native--expo)
@@ -57,7 +58,7 @@ A calm, joyful, offline-first educational platform for children aged **2 to 8 ye
 
 ## ✍️ Advanced Handwriting Tracing Engine
 
-KidsZone features a custom-built, high-precision geometric handwriting recognition and stroke-validation engine ([`src/utils/tracingEngine.ts`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/src/utils/tracingEngine.ts)):
+KidsZone features a custom-built, high-precision geometric handwriting recognition and stroke-validation engine ([`src/utils/tracingEngine.ts`](src/utils/tracingEngine.ts)):
 
 - **Deterministic Mathematical Scoring**: Directly evaluates actual user touch/mouse/stylus coordinates against reference glyph trajectories. No artificial percentage jumps (e.g. 85% or 94% suddenly becoming 100%).
 - **Stroke Densification**: High-frequency path interpolation (`~3.5px` steps) fills gaps from rapid finger gestures, preventing dropped coordinates on touch devices.
@@ -84,18 +85,24 @@ Every game card in the app opens a fully interactive, state-managed educational 
 
 ---
 
+### Guest mode limit
+
+Guests can finish **5 games a day** (shared by all games). The next one opens a sign-up prompt; signed-in families have no limit. Lessons, stories and rhymes are not limited.
+
+> The **Magic Story** maker is not available yet: its banner shows "Coming Soon".
+
 ## 🎨 Creative & Gamification Modules
 
-- **Creative Coloring Book ([`app/coloring.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/coloring.tsx))**: 15+ vector line-art templates with brush, bucket fill, stroke sizing, and rich pastel color palettes.
-- **Freehand Drawing Pad ([`app/drawing.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/drawing.tsx))**: Freeform canvas with guided shape tracing templates (Star, Sun, Apple, Balloon, Flower, Car, House, Butterfly, Fish).
-- **Rhymes & Music Player ([`app/rhymes.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/rhymes.tsx))**: Illustrated sing-along nursery rhymes in Gujarati, Hindi, and English with live playback and animated mascots.
-- **Moral Stories ([`app/stories.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/stories.tsx))**: Illustrated bedtime and moral stories with read-along text and soothing narration.
-- **Word Builder ([`app/wordbuilder.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/wordbuilder.tsx))**: Drag-and-drop letter blocks to construct full words in Gujarati, Hindi, and English.
-- **Knowledge Garden ([`app/garden.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/garden.tsx))**: Gamified virtual plant growth driven by daily learning progress and lesson completions.
-- **Adventure World Map ([`app/adventure.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/adventure.tsx))**: Journey map guiding children across themed learning islands and levels.
-- **Custom Avatar Studio ([`app/avatar.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/avatar.tsx))**: Customizable kid avatars with unlockable expressions, hairstyles, outfits, and accessories.
-- **Lucky Spin Wheel & Toy Shop ([`app/shopgame.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/shopgame.tsx))**: Daily spin wheel rewarding bonus stars and coins to redeem virtual stickers and toys.
-- **Printable Certificates & Worksheets ([`app/certificate.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/certificate.tsx), [`app/worksheets.tsx`](file:///c:/Users/Ravi%20Senjaliya/Documents/GitHub/kids-education/app/worksheets.tsx))**: Printable and exportable achievement certificates and offline tracing sheets.
+- **Creative Coloring Book ([`app/coloring.tsx`](app/coloring.tsx))**: 8 vector line-art templates with brush, bucket fill, stroke sizing, and rich pastel color palettes.
+- **Freehand Drawing Pad ([`app/drawing.tsx`](app/drawing.tsx))**: Freeform canvas with guided shape tracing templates (Star, Sun, Apple, Balloon, Flower, Car, House, Butterfly, Fish).
+- **Rhymes & Music Player ([`app/rhymes.tsx`](app/rhymes.tsx))**: Illustrated sing-along nursery rhymes in Gujarati, Hindi, and English with live playback and animated mascots.
+- **Moral Stories ([`app/stories.tsx`](app/stories.tsx))**: Illustrated bedtime and moral stories with read-along text and soothing narration.
+- **Word Builder ([`app/wordbuilder.tsx`](app/wordbuilder.tsx))**: Drag-and-drop letter blocks to construct full words in Gujarati, Hindi, and English.
+- **Knowledge Garden ([`app/garden.tsx`](app/garden.tsx))**: Gamified virtual plant growth driven by daily learning progress and lesson completions.
+- **Adventure World Map ([`app/adventure.tsx`](app/adventure.tsx))**: Journey map guiding children across themed learning islands and levels.
+- **Custom Avatar Studio ([`app/avatar.tsx`](app/avatar.tsx))**: Customizable kid avatars with unlockable expressions, hairstyles, outfits, and accessories.
+- **Lucky Spin Wheel & Toy Shop ([`app/shopgame.tsx`](app/shopgame.tsx))**: Daily spin wheel rewarding bonus stars and coins to redeem virtual stickers and toys.
+- **Printable Certificates & Worksheets ([`app/certificate.tsx`](app/certificate.tsx), [`app/worksheets.tsx`](app/worksheets.tsx))**: Achievement certificates are earned automatically from milestones and carry the child's name; guests can view but not download them. Printable tracing worksheets.
 
 ---
 
@@ -131,6 +138,8 @@ Protected by an algorithmic verification gate (dynamic arithmetic multiplication
 ---
 
 ## 📁 Project Architecture
+
+> 📘 **For the complete, verified map of every screen, service, API endpoint and data flow, see [`docs/PROJECT_ARCHITECTURE_AND_GUIDE.md`](docs/PROJECT_ARCHITECTURE_AND_GUIDE.md).**
 
 ```text
 kids-education/
@@ -337,7 +346,7 @@ Base URL: `http://127.0.0.1:8000/api/`
 
 KidsZone is engineered strictly for early-childhood safety:
 - **Zero Third-Party Advertising**: Completely free of pop-up ads, banners, and analytics trackers.
-- **Zero Personal Data Harvesting**: No email addresses, phone numbers, or social media logins are requested.
+- **Little personal data**: Guest mode needs no account and keeps everything on the device. A parent account asks for a username, password and optional email, and stores the children's nicknames and progress. No phone number or social login.
 - **No Microphone or Camera Permissions Required**: Audio feedback utilizes client-side Text-to-Speech (TTS) and bundled recordings without capturing children's voices.
 - **Parental Security Gate**: Sensitive settings, screen-time locks, sound toggles, and data deletion are safeguarded behind a mathematical challenge.
 - **Local Data Erasure**: Complete control to reset or clear local learning history from the Parent Dashboard at any time.
@@ -370,5 +379,3 @@ KidsZone is engineered strictly for early-childhood safety:
 ## 📄 License
 
 This project is licensed under the **MIT License**. Free and open-source for parents, educators, and children worldwide.
-#   k i d s - e d u c t i o n  
- 

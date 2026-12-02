@@ -37,6 +37,7 @@ import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackgr
 import { GameQuestionSkeleton } from '../../src/components/common/SkeletonCard';
 import * as Art from '../../src/components/art3d/Art3D';
 import { VisualArt, EmojiArt, splitEmojiLabel } from '../../src/components/art3d/ContentArt';
+import { useGuestGameGate } from '../../src/components/common/GuestGameGate';
 import { resolveOfflineMediaSource } from '../../src/utils/remoteAssets';
 import { webStyle } from '../../src/utils/webStyle';
 import type { TimerHandle } from '../../src/utils/runtime';
@@ -259,6 +260,14 @@ export default function GameRunnerScreen() {
       questionEpochRef.current += 1;
     };
   }, []);
+
+  // Guests: 5 finished games a day. Blocking cancels the round being loaded and its spoken prompt.
+  const guestGate = useGuestGameGate(gameType, () => {
+    loadIdRef.current += 1;
+    questionEpochRef.current += 1;
+    setIsGameOver(false);
+    audioService.stop();
+  });
 
   // Cheerful praise audio once when a round ends (stars match the popup).
   useEffect(() => {
@@ -648,6 +657,7 @@ export default function GameRunnerScreen() {
         setOutOfLives(true);
         setIsGameOver(true);
         recordScore(gameType, scoreRef.current, questions.length);
+        guestGate.countGame();
       }, isBalloonPop ? BALLOON_ADVANCE_MS : 1800);
       return;
     }
@@ -777,6 +787,7 @@ export default function GameRunnerScreen() {
       soundEffects.playTadaaa();
       setIsGameOver(true);
       recordScore(gameType, finalScore, questions.length);
+      guestGate.countGame();
     }
   };
 
@@ -810,6 +821,7 @@ export default function GameRunnerScreen() {
           setScore((s) => s + earnedStars);
           celebrateCorrect();
           recordScore('picture-puzzle', earnedStars, 10);
+          guestGate.countGame();
         }
         const praise =
           language === 'gu'
@@ -888,6 +900,7 @@ export default function GameRunnerScreen() {
             soundEffects.playTadaaa();
             setIsGameOver(true);
             recordScore('memory-match', pairTotal, pairTotal);
+            guestGate.countGame();
           }
         }, 500);
       } else {
@@ -982,6 +995,7 @@ export default function GameRunnerScreen() {
           <AppGlobalBackground id="gamePlayerBgGrad" />
           <Header title={getGameTitle()} showBack={true} backHref="/games" onBack={handleBack} />
           <GameQuestionSkeleton isBalloonPop={isBalloonPop} />
+          {guestGate.modal}
         </SafeAreaView>
       );
     }
@@ -1108,7 +1122,7 @@ export default function GameRunnerScreen() {
                 return (
                   <TouchableOpacity
                     key={mode}
-                    onPress={() => handleChangePieceMode(mode)}
+                    onPress={() => guestGate.guard(() => handleChangePieceMode(mode))}
                     hitSlop={{ top: 12, bottom: 12, left: 2, right: 2 }}
                     style={[styles.puzzleModePill, isSelected && styles.puzzleModePillActive]}
                     activeOpacity={0.8}
@@ -1288,7 +1302,7 @@ export default function GameRunnerScreen() {
 
               <TouchableOpacity
                 style={[styles.puzzleActionBtn, { backgroundColor: colors.mint }]}
-                onPress={handleNextPuzzle}
+                onPress={() => guestGate.guard(handleNextPuzzle)}
                 activeOpacity={0.8}
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -1976,7 +1990,7 @@ export default function GameRunnerScreen() {
                 icon={<Glyph name="replay" size={20} color={kidTones.mint.onFill} />}
                 title={t('games.playAgain')}
                 textStyle={{ color: kidTones.mint.onFill }}
-                onPress={initGame}
+                onPress={() => guestGate.guard(initGame)}
                 style={styles.victoryBtn}
               />
               {nextGameRoute ? (
@@ -2002,6 +2016,7 @@ export default function GameRunnerScreen() {
           </KidModal>
         );
       })()}
+      {guestGate.modal}
     </SafeAreaView>
   );
 }

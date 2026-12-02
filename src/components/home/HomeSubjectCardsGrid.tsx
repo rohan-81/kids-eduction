@@ -100,7 +100,7 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
               <Image source={SUBJECT_CARD_ART.star} contentFit="contain" style={styles.starArt} />
             </View>
             <View style={styles.challengeTextCol}>
-              <Text style={styles.challengeHeading} numberOfLines={1} adjustsFontSizeToFit>
+              <Text style={styles.challengeHeading} numberOfLines={2}>
                 {tr(language, { gu: 'આજનો પડકાર', hi: 'आज की चुनौती', en: "Today's Challenge" })}
               </Text>
               <Text style={styles.challengeSub} numberOfLines={2}>
@@ -191,9 +191,12 @@ const styles = StyleSheet.create({
   },
   challengeTextCol: {
     flex: 1,
+    minWidth: 0,
+    paddingRight: 4,
   },
   challengeHeading: {
-    fontSize: 19,
+    fontSize: 18,
+    lineHeight: 25,
     fontWeight: '700',
     color: '#4C1D95',
     marginBottom: 3,
@@ -206,6 +209,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   arrowOuter: {
+    flexShrink: 0,
     width: 50,
     height: 54,
   },
