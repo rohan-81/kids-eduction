@@ -123,8 +123,9 @@ if database_url:
             conn_max_age=600,
             conn_health_checks=True,
         )
-    except ImportError:
-        pass
+    except ImportError as exc:
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured('DATABASE_URL is set, but dj_database_url is not installed.') from exc
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
@@ -190,13 +191,19 @@ REST_FRAMEWORK = {
 if TESTING:
     REST_FRAMEWORK['DEFAULT_THROTTLE_RATES'] = {k: '100000/min' for k in REST_FRAMEWORK['DEFAULT_THROTTLE_RATES']}
 
-# CORS Configuration
+# CORS & CSRF Configuration
 cors_origins_env = os.environ.get('DJANGO_CORS_ALLOWED_ORIGINS') or os.environ.get('CORS_ALLOWED_ORIGINS', '')
 if cors_origins_env:
     CORS_ALLOWED_ORIGINS = [o.strip() for o in cors_origins_env.split(',') if o.strip()]
     CORS_ALLOW_ALL_ORIGINS = False
 else:
     CORS_ALLOW_ALL_ORIGINS = DEBUG
+
+csrf_origins_env = os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS') or os.environ.get('CSRF_TRUSTED_ORIGINS', '')
+if csrf_origins_env:
+    CSRF_TRUSTED_ORIGINS = [o.strip() for o in csrf_origins_env.split(',') if o.strip()]
+elif cors_origins_env:
+    CSRF_TRUSTED_ORIGINS = [o.strip() for o in cors_origins_env.split(',') if o.strip() and o.strip().startswith('https://')]
 
 # Production Security Headers
 if not DEBUG:

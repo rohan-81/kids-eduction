@@ -25,6 +25,7 @@ import { Glyph } from '../../src/components/fun';
 import { useGuestGameGate } from '../../src/components/common/GuestGameGate';
 import { AppIcon } from '../../src/components/AppIcon';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
+import { GuestLimitationModal } from '../../src/components/common/GuestLimitationModal';
 
 interface DuelQuestion {
   promptGu: string;
@@ -291,12 +292,12 @@ export default function DuelGameScreen() {
   const pointsText = language === 'gu' ? '+૧૦!' : language === 'hi' ? '+१०!' : '+10!';
 
   useEffect(() => {
-    if (isGameOver || !promptText) return;
+    if (isGuest || isGameOver || !promptText) return;
     const speakTimer = setTimeout(() => {
       speak(promptText, language);
     }, 180);
     return () => clearTimeout(speakTimer);
-  }, [currentRound, language, isGameOver, promptText, speak]);
+  }, [currentRound, language, isGuest, isGameOver, promptText, speak]);
 
   const handleP1Answer = (isCorrect: boolean) => {
     const res = evaluateDuelAnswer(1, isCorrect, {
@@ -513,6 +514,20 @@ export default function DuelGameScreen() {
       </View>
     );
   };
+
+  if (isGuest) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <AppGlobalBackground id="duelBgGrad" />
+        <GuestLimitationModal
+          visible={true}
+          limitType="duel"
+          language={language}
+          onClose={handleExit}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>

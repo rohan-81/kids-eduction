@@ -114,41 +114,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     serverState: CloudSyncResponse | null,
     options?: { pullAvatar?: boolean; fallbackProfileAvatar?: string | null; adoptServerCoinsWhenFresh?: boolean }
   ) => {
-    if (syncEpoch !== profileEpochRef.current) return;
+    if (syncEpoch !== profileEpochRef.current || !serverState) return;
     const remappedId = serverState?.child_profile_id;
     if (typeof remappedId === 'number' && Number.isFinite(remappedId) && remappedId !== expectedProfileId) {
+      await storageService.flushSaveQueue();
+      if (syncEpoch !== profileEpochRef.current) return;
       setActiveProfileId(remappedId);
       storageService.setProfile(remappedId);
     }
-    const latestLocal = await storageService.getProgress();
-    if (syncEpoch !== profileEpochRef.current) return;
-    const progressUpdate = mergeServerProgress(latestLocal, serverState, {
-      adoptServerCoinsWhenFresh: options?.adoptServerCoinsWhenFresh,
+    // Run merge + save atomically inside storageService.saveQueue so concurrent addCoins / spendCoins / lesson writes are never clobbered.
+    const { progress: saved, result: didUpdate } = await storageService.mutateProgress<boolean>((latestLocal) => {
+      const progressUpdate = mergeServerProgress(latestLocal, serverState, {
+        adoptServerCoinsWhenFresh: options?.adoptServerCoinsWhenFresh,
+      });
+      const avatarUpdate =
+        options?.pullAvatar === false
+          ? null
+          : mergeServerAvatar(latestLocal, serverState, options?.fallbackProfileAvatar);
+      const shopUpdate = mergeServerShopUnlocks(latestLocal, serverState);
+      const dailyClaimsUpdate = mergeServerDailyClaims(latestLocal, serverState);
+      if (dailyClaimsUpdate?.lastMysteryClaimDate) {
+        void saveDailyLockDate('mystery', dailyClaimsUpdate.lastMysteryClaimDate);
+      }
+      if (dailyClaimsUpdate?.lastChallengeDate) {
+        void saveDailyLockDate('challenge', dailyClaimsUpdate.lastChallengeDate);
+      }
+      const combinedUpdate =
+        progressUpdate || avatarUpdate || shopUpdate || dailyClaimsUpdate
+          ? {
+              ...(progressUpdate || {}),
+              ...(avatarUpdate || {}),
+              ...(shopUpdate || {}),
+              ...(dailyClaimsUpdate || {}),
+            }
+          : null;
+      return { patch: combinedUpdate, result: combinedUpdate !== null };
     });
-    const avatarUpdate =
-      options?.pullAvatar === false
-        ? null
-        : mergeServerAvatar(latestLocal, serverState, options?.fallbackProfileAvatar);
-    const shopUpdate = mergeServerShopUnlocks(latestLocal, serverState);
-    const dailyClaimsUpdate = mergeServerDailyClaims(latestLocal, serverState);
-    if (dailyClaimsUpdate?.lastMysteryClaimDate) {
-      void saveDailyLockDate('mystery', dailyClaimsUpdate.lastMysteryClaimDate);
-    }
-    if (dailyClaimsUpdate?.lastChallengeDate) {
-      void saveDailyLockDate('challenge', dailyClaimsUpdate.lastChallengeDate);
-    }
-    const combinedUpdate =
-      progressUpdate || avatarUpdate || shopUpdate || dailyClaimsUpdate
-        ? {
-            ...(progressUpdate || {}),
-            ...(avatarUpdate || {}),
-            ...(shopUpdate || {}),
-            ...(dailyClaimsUpdate || {}),
-          }
-        : null;
-    if (combinedUpdate) {
-      const saved = await storageService.saveProgress(combinedUpdate);
-      if (syncEpoch === profileEpochRef.current) setProgress(saved);
+    if (didUpdate && syncEpoch === profileEpochRef.current) {
+      setProgress(saved);
     }
   };
 
@@ -325,6 +328,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const chosenAvatar = avatarChoice || 'avatar_3d_boy';
 
     // 1. Establish dedicated clean guest profile (never pollutes parent accounts)
+    await storageService.flushSaveQueue();
     const guestProfile = await backendService.setGuestProfile(chosenName, chosenAge, chosenAvatar);
     setActiveProfileId(guestProfile.id);
     storageService.setUser(null);
@@ -456,8 +460,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addCoins = async (amount: number) => {
     const epoch = profileEpochRef.current;
+    const targetProfileId = activeProfileId;
     const updated = await storageService.addCoins(amount);
     if (epoch === profileEpochRef.current) setProgress(updated);
+    if (authToken && !isGuest && targetProfileId) {
+      backendService.syncAllProgressWithCloud(updated, false, Number(targetProfileId)).catch(() => {});
+    }
   };
 
   const spendCoins = async (
@@ -607,25 +615,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const login = async (payload: LoginPayload): Promise<AuthResult> => {
     const result = await authService.login(payload);
     if (result.success && result.user && result.token) {
+      await storageService.flushSaveQueue();
       const activeSession = await sessionService.startSession(result.token, result.user);
       await backendService.clearLocalProfiles();
       storageService.setUser(result.user.id || result.user.username);
-      await storageService.savePreferences({
+      const updatedPrefs = await storageService.savePreferences({
         hasCompletedOnboarding: true,
         isGuest: false,
       });
+      setPreferences(updatedPrefs);
 
       if (result.user.child_profiles && result.user.child_profiles.length > 0) {
         const normalizedProfiles: ChildProfile[] = result.user.child_profiles.map((child) => ({
           ...child,
           avatar: emojiToAvatarSlug(child.avatar),
         }));
-        AsyncStorage.setItem('@kidszone_child_profiles', JSON.stringify(normalizedProfiles)).catch(() => {});
+        await AsyncStorage.setItem('@kidszone_child_profiles', JSON.stringify(normalizedProfiles)).catch(() => {});
         const firstChild = normalizedProfiles[0];
         storageService.setPrimaryProfileId(firstChild.id);
         storageService.setProfile(firstChild.id);
         setActiveProfileId(firstChild.id);
         await backendService.setActiveProfileId(firstChild.id);
+      } else {
+        storageService.setPrimaryProfileId(1);
+        storageService.setProfile(1);
+        setActiveProfileId(1);
+        await backendService.setActiveProfileId(1);
       }
 
       let userProg = await storageService.getProgress();
@@ -642,8 +657,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           userProg = await storageService.saveProgress(initialAvatarUpdate);
         }
         if (firstChild.age_group) {
-          await storageService.savePreferences({ ageGroup: firstChild.age_group });
-          setPreferences((prev) => ({ ...prev, ageGroup: firstChild.age_group }));
+          const prefsWithAge = await storageService.savePreferences({ ageGroup: firstChild.age_group });
+          setPreferences(prefsWithAge);
         }
       }
       setProgress(userProg);
@@ -674,12 +689,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const registerUser = async (payload: RegisterPayload): Promise<AuthResult> => {
     const result = await authService.register(payload);
     if (result.success && result.user && result.token) {
+      await storageService.flushSaveQueue();
       const activeSession = await sessionService.startSession(result.token, result.user);
+      await backendService.clearLocalProfiles();
       storageService.setUser(result.user.id || result.user.username);
-      await storageService.savePreferences({
+      const updatedPrefs = await storageService.savePreferences({
         hasCompletedOnboarding: true,
         isGuest: false,
       });
+      setPreferences(updatedPrefs);
 
       // Bind the real ChildProfile ID created by the backend
       let activeChildId: number | string = 1;
@@ -769,13 +787,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         avatar: emojiToAvatarSlug(guestAvatar?.character),
         created_at: new Date().toISOString(),
       };
-      AsyncStorage.setItem('@kidszone_child_profiles', JSON.stringify([initialProfile])).catch(() => {});
-      AsyncStorage.setItem('@kidszone_active_profile_id', String(activeChildId)).catch(() => {});
+      await Promise.all([
+        AsyncStorage.setItem('@kidszone_child_profiles', JSON.stringify([initialProfile])).catch(() => {}),
+        AsyncStorage.setItem('@kidszone_active_profile_id', String(activeChildId)).catch(() => {}),
+      ]);
 
       if (payload.child_age_group) {
         const group: AgeGroup = payload.child_age_group;
-        await storageService.savePreferences({ ageGroup: group });
-        setPreferences((prev) => ({ ...prev, ageGroup: group }));
+        const prefsWithAge = await storageService.savePreferences({ ageGroup: group });
+        setPreferences(prefsWithAge);
       }
 
       setIsGuest(false);
@@ -796,6 +816,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   ): Promise<UserProgress> => {
     profileEpochRef.current += 1;
     const syncEpoch = profileEpochRef.current;
+    await storageService.flushSaveQueue();
     setActiveProfileId(profileId);
     storageService.setProfile(profileId);
     await backendService.setActiveProfileId(
@@ -835,6 +856,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     isLoggingOutRef.current = true;
     try {
       profileEpochRef.current += 1;
+      await storageService.flushSaveQueue();
       await sessionService.endSession();
       await backendService.clearLocalProfiles();
       await backendService.clearGuestProfiles();

@@ -12,6 +12,8 @@ import {
   loadDailyLockDate,
   getCachedDailyLockDate,
   clearDailyLockForCurrentScope,
+  getScopedStorageKey,
+  claimScopedSetReward,
 } from '../src/utils/dailyLocks';
 import { mergeServerDailyClaims } from '../src/utils/progressMerge';
 import { storageService } from '../src/services/storageService';
@@ -655,6 +657,68 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(homeGridCode).toMatch(/useDailyLock\(\s*'challenge'/);
       expect(backendSyncCode).toContain('def _merge_daily_claims(');
       expect(backendSyncCode).toContain("'daily_claims': _merge_daily_claims(");
+    });
+
+    test('Full bug-sweep fixes: game soft-lock, addCoins cloud sync, logout ordering, scoped rewards, and backend safety', async () => {
+      const fs = require('fs');
+      const path = require('path');
+
+      // 1. Scoped set rewards prevent duplicate claims on the same profile while keeping profiles isolated
+      storageService.setUser(11);
+      storageService.setPrimaryProfileId(101);
+      storageService.setProfile(101);
+      const keyA = getScopedStorageKey('@kidszone_test_reward', '2026-12-02');
+      expect(await claimScopedSetReward(keyA, 'm-1')).toBe(true);
+      expect(await claimScopedSetReward(keyA, 'm-1')).toBe(false);
+
+      storageService.setProfile(102);
+      const keyB = getScopedStorageKey('@kidszone_test_reward', '2026-12-02');
+      expect(keyB).not.toBe(keyA);
+      expect(await claimScopedSetReward(keyB, 'm-1')).toBe(true);
+      storageService.setUser(null);
+      storageService.setProfile(null);
+
+      const read = (rel: string) => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf-8');
+
+      // 2. Game runner soft-lock, memory-match, numeric IDs, guest limits & duel gate
+      const gameTypeCode = read('app/games/[type].tsx');
+      const guestGateCode = read('src/components/common/GuestGameGate.tsx');
+      expect(gameTypeCode).toMatch(/const handleNextQuestion = \(\) => \{\s*\/\/.*\n\s*if \(usesLives && lives <= 0\) return;/);
+      expect(gameTypeCode).toContain("if (gameType === 'memory-match')");
+      expect(gameTypeCode).toContain('useGuestGameGate(');
+      expect(guestGateCode).toContain('isGuestDailyGamesLimitReached');
+      expect(guestGateCode).toContain('incrementDailyGuestGames');
+      expect(gameTypeCode).toContain('String(o.id) === String(currentQ.correctOptionId)');
+
+      expect(read('app/games/duel.tsx')).toContain('<GuestLimitationModal');
+      expect(read('src/components/home/FeaturedGamesSection.tsx')).toContain('isGuestDailyGamesLimitReached');
+      expect(read('src/components/fun/GameMeters.tsx')).toContain('while (popsRef.current.length < max)');
+      expect(read('src/services/rhymeAudioService.ts')).toContain('this.stop(false)');
+
+      // 3. AppContext syncs addCoins, reconciles atomically, and authService awaits storage clear before init
+      const appCtxCode = read('src/context/AppContext.tsx');
+      expect(appCtxCode).toMatch(/const addCoins = async[\s\S]*syncAllProgressWithCloud/);
+      expect(appCtxCode).toContain('await storageService.flushSaveQueue()');
+      expect(read('src/services/authService.ts')).toContain('if (this.logoutInFlight)');
+      expect(read('src/services/storageService.ts')).toContain('const targetKey = this.getProgressKey()');
+
+      // 4. Screen exploits & scoped storage keys
+      expect(read('app/missions.tsx')).toContain('claimScopedSetReward(scopeKey, m.id)');
+      expect(read('app/calendar_habits.tsx')).toContain("getScopedStorageKey('@kidszone_daily_habits'");
+      expect(read('app/stickers.tsx')).toContain('getScopedStorageKey(SEEN_KEY)');
+      expect(read('app/drawing.tsx')).toContain("getScopedStorageKey('@kidszone_drawing_best_stars'");
+      expect(read('app/wordbuilder.tsx')).toContain("getScopedStorageKey('@kidszone_wordbuilder_awarded'");
+      expect(read('app/garden.tsx')).toContain('storageService.mutateProgress');
+      expect(read('app/coloring.tsx')).toContain('if (!isMountedRef.current || !isFocusedRef.current) return;');
+
+      // 5. Backend PK bounds, concurrency, CSRF, and app.json
+      expect(read('backend/child_profiles/utils.py')).toContain('pk = parse_bounded_pk(child_id)');
+      expect(read('backend/gamification/views.py')).toContain("parse_bounded_pk(raw, lo=1, hi=2**31 - 1)");
+      expect(read('backend/accounts/serializers.py')).toContain('except IntegrityError:');
+      expect(read('backend/parent_controls/views.py')).toContain('def create(self, request');
+      expect(read('backend/rewards/views.py')).toContain('def create(self, request');
+      expect(read('backend/config/settings.py')).toContain('CSRF_TRUSTED_ORIGINS');
+      expect(read('app.json')).not.toContain('usesCleartextTraffic');
     });
   });
 });

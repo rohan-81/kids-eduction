@@ -32,6 +32,7 @@ import { HOME_CARD_ART, STICKER_IMAGE_MAP, getStickerImage } from '../src/utils/
 import * as Art from '../src/components/art3d/Art3D';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
+import { getScopedStorageKey } from '../src/utils/dailyLocks';
 import { webStyle } from '../src/utils/webStyle';
 import type { TimerHandle } from '../src/utils/runtime';
 
@@ -193,7 +194,7 @@ const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unl
 });
 
 export default function StickerAlbumScreen() {
-  const { progress, language, ageGroup, updateProgress, spendCoins } = useApp();
+  const { progress, language, ageGroup, updateProgress, spendCoins, currentUser, activeProfileId } = useApp();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const { width: screenW } = useWindowDimensions();
   const [activeMode, setActiveMode] = useState<'album' | 'scene'>(mode === 'scene' ? 'scene' : 'album');
@@ -253,13 +254,14 @@ export default function StickerAlbumScreen() {
     return ids;
   }, [catalog, progress.unlockedStickers]);
 
-  // Celebrate stickers unlocked since the last visit to the album.
+  // Celebrate stickers unlocked since the last visit to the album (scoped per user & child profile).
   useEffect(() => {
     let cancelled = false;
+    const scopedSeenKey = getScopedStorageKey(SEEN_KEY);
     (async () => {
       let seen: string[] | null = null;
       try {
-        const raw = await AsyncStorage.getItem(SEEN_KEY);
+        const raw = await AsyncStorage.getItem(scopedSeenKey);
         seen = raw ? JSON.parse(raw) : null;
       } catch { }
       const current = catalog.filter((s) => unlockedIds.has(s.id)).map((s) => s.id);
@@ -275,13 +277,13 @@ export default function StickerAlbumScreen() {
         }
       }
       try {
-        await AsyncStorage.setItem(SEEN_KEY, JSON.stringify(current));
+        await AsyncStorage.setItem(scopedSeenKey, JSON.stringify(current));
       } catch { }
     })();
     return () => {
       cancelled = true;
     };
-  }, [catalog, unlockedIds]);
+  }, [catalog, unlockedIds, activeProfileId, currentUser?.id]);
 
   const categories = useMemo(() => getStickerCategories(catalog), [catalog]);
   const categoryStickers = catalog.filter((s) => s.category === activeCategory);

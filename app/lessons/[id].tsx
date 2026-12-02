@@ -32,6 +32,8 @@ import { soundEffects } from '../../src/services/soundEffects';
 import { audioService } from '../../src/services/audioService';
 import { apiService, findBundledLesson, mergeLesson } from '../../src/services/apiService';
 import { filterLessonSiblings, getMathOperationKey } from '../../src/utils/lessonNavigation';
+import { getTodayDateKey } from '../../src/services/storageService';
+import { claimScopedSetReward, getScopedStorageKey } from '../../src/utils/dailyLocks';
 import { ClayButton, ImageFrame } from '../../src/components/clay';
 import { KidModal, Glyph } from '../../src/components/fun';
 import { ConfettiCelebration } from '../../src/components/common/ConfettiCelebration';
@@ -389,9 +391,13 @@ export default function LessonDetailScreen() {
 
     setFinishedViaTracing(!!customResult);
     const bonusKey = currentLesson ? `${currentLesson.id}:${customResult ? 'trace' : 'lesson'}` : 'unknown';
+    const lessonBonusScopeKey = getScopedStorageKey('@kidszone_lesson_bonus', getTodayDateKey());
     if (!rewardedLessonBonusRef.current.has(bonusKey)) {
       rewardedLessonBonusRef.current.add(bonusKey);
-      addCoins(coinsForStars(result.stars));
+      const freshBonus = await claimScopedSetReward(lessonBonusScopeKey, bonusKey);
+      if (freshBonus) {
+        await addCoins(coinsForStars(result.stars));
+      }
     }
 
     const praise =
@@ -434,15 +440,15 @@ export default function LessonDetailScreen() {
     });
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (nextLesson) {
       if (currentLesson) {
         // Pressing Next completes the current lesson before moving to the next sibling.
-        void completeLesson(currentLesson.id).catch(() => undefined);
+        await completeLesson(currentLesson.id).catch(() => undefined);
       }
       navigateToLesson(nextLesson.id, 'next');
     } else {
-      void handleFinish();
+      await handleFinish();
     }
   };
 

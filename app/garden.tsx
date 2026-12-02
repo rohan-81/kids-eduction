@@ -15,6 +15,7 @@ import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
+import { storageService } from '../src/services/storageService';
 import { GardenPlant } from '../src/types';
 import { GoldCoinIcon } from '../src/components/common/GoldCoinIcon';
 import * as Art from '../src/components/art3d/Art3D';
@@ -197,16 +198,33 @@ export default function VirtualGardenScreen() {
     try {
       soundEffects.playBubblePop();
       let maturedPlant: GardenPlant | null = null;
-      const updatedPlants = plants.map((p) => {
-        if (p.id === plantId) {
-          const nextStage = Math.min(p.maxStage, p.stage + 1);
-          if (nextStage === p.maxStage && p.stage < p.maxStage) {
-            maturedPlant = p;
-          }
-          return { ...p, stage: nextStage };
+      const { progress: latestProg, result: watered } = await storageService.mutateProgress<boolean>((cur) => {
+        const curWater = cur.water ?? 0;
+        if (curWater <= 0) {
+          return { patch: null, result: false };
         }
-        return p;
+        const curPlants = cur.gardenPlants && cur.gardenPlants.length > 0 ? cur.gardenPlants : plants;
+        const nextPlants = curPlants.map((p) => {
+          if (p.id === plantId) {
+            const nextStage = Math.min(p.maxStage, p.stage + 1);
+            if (nextStage === p.maxStage && p.stage < p.maxStage) {
+              maturedPlant = p;
+            }
+            return { ...p, stage: nextStage };
+          }
+          return p;
+        });
+        return {
+          patch: {
+            water: curWater - 1,
+            ...(maturedPlant ? { coins: (cur.coins || 0) + 25 } : {}),
+            gardenPlants: nextPlants,
+          },
+          result: true,
+        };
       });
+
+      if (!watered) return;
 
       if (maturedPlant) {
         const mp: GardenPlant = maturedPlant;
@@ -239,9 +257,9 @@ export default function VirtualGardenScreen() {
       }
 
       await updateProgress({
-        water: waterCount - 1,
-        ...(maturedPlant ? { coins: (progress.coins || 0) + 25 } : {}),
-        gardenPlants: updatedPlants,
+        water: latestProg.water,
+        coins: latestProg.coins,
+        gardenPlants: latestProg.gardenPlants,
       });
     } finally {
       isActionInProgressRef.current = false;

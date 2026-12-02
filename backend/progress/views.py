@@ -408,6 +408,11 @@ class CloudSyncView(APIView):
                 LuckySpinHistory.objects.filter(child_profile=child).delete()
                 CoinTransaction.objects.filter(child_profile=child).delete()
 
+            # Acquire per-child wallet row lock first so concurrent syncs serialize cleanly
+            # before computing new_completed_lessons, wallet allowance, or certificates.
+            wallet_data = request.data.get('wallet')
+            wallet, _ = ChildWallet.objects.select_for_update().get_or_create(child_profile=child)
+
             # 1. Lessons: one read + bulk writes instead of 1-2 queries per lesson (500-lesson syncs).
             incoming = {}
             for item in lessons_batch:
@@ -464,8 +469,6 @@ class CloudSyncView(APIView):
             )
 
             # 2. Wallet
-            wallet_data = request.data.get('wallet')
-            wallet, _ = ChildWallet.objects.select_for_update().get_or_create(child_profile=child)
             device_id = _clean_device_id(
                 (wallet_data.get('device_id') if isinstance(wallet_data, dict) else None) or request.data.get('device_id')
             )
@@ -712,28 +715,27 @@ class CloudSyncView(APIView):
                         p_curr.unlocked = True
                         p_curr.save(update_fields=['unlocked', 'updated_at'])
 
-        all_progress = LessonProgress.objects.filter(child_profile=child)
-        all_plants = GardenPlant.objects.filter(child_profile=child)
-        max_adv = ChildAdventureProgress.objects.filter(child_profile=child, completed=True).aggregate(
-            models.Max('level__level_number')
-        )['level__level_number__max'] or 0
-        server_adv_level = max(max_adv + 1, adv_level_in)
+            all_progress = list(LessonProgress.objects.filter(child_profile=child))
+            # The app evaluates certificates from the lessons it receives: never send invented ids back.
+            known_slugs = known_completion_ids(rec.lesson_slug for rec in all_progress)
+            all_progress = [rec for rec in all_progress if rec.lesson_slug in known_slugs]
+            all_plants = list(GardenPlant.objects.filter(child_profile=child))
+            max_adv = ChildAdventureProgress.objects.filter(child_profile=child, completed=True).aggregate(
+                models.Max('level__level_number')
+            )['level__level_number__max'] or 0
+            server_adv_level = max(max_adv + 1, adv_level_in)
 
-        # The app evaluates certificates from the lessons it receives: never send invented ids back.
-        all_progress = list(all_progress)
-        known_slugs = known_completion_ids(rec.lesson_slug for rec in all_progress)
-        all_progress = [rec for rec in all_progress if rec.lesson_slug in known_slugs]
-        total_games_played = (
-            DailyActivity.objects.filter(child_profile=child).aggregate(s=models.Sum('games_played'))['s'] or 0
-        )
-        certificates_data = _evaluate_and_store_certificates(
-            child,
-            completed_slugs,
-            wallet.total_stars,
-            total_games_played,
-            server_adv_level,
-            is_reset=is_reset,
-        )
+            total_games_played = (
+                DailyActivity.objects.filter(child_profile=child).aggregate(s=models.Sum('games_played'))['s'] or 0
+            )
+            certificates_data = _evaluate_and_store_certificates(
+                child,
+                completed_slugs,
+                wallet.total_stars,
+                total_games_played,
+                server_adv_level,
+                is_reset=is_reset,
+            )
 
         return Response({
             'status': 'synchronized',

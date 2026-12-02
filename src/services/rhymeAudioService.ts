@@ -226,7 +226,7 @@ class RhymeAudioService {
               this.isPlayingState = false;
               this.isPausedState = false;
               this.emitStatus({ didJustFinish: true, isPlaying: false });
-              this.stop();
+              this.stop(false);
             }
           };
 
@@ -284,7 +284,7 @@ class RhymeAudioService {
                   this.isPlayingState = false;
                   this.isPausedState = false;
                   this.emitStatus({ didJustFinish: true, isPlaying: false });
-                  this.stop();
+                  this.stop(false);
                   return;
                 }
                 this.emitStatus();
@@ -373,7 +373,7 @@ class RhymeAudioService {
                 this.isPlayingState = false;
                 this.isPausedState = false;
                 this.emitStatus({ didJustFinish: true, isPlaying: false });
-                this.stop();
+                this.stop(false);
                 return;
               }
               this.emitStatus();
@@ -489,7 +489,7 @@ class RhymeAudioService {
     this.emitStatus();
   }
 
-  public stop(): void {
+  public stop(emitResetStatus: boolean = true): void {
     this.playRequestId++;
     if (this.pollInterval) {
       clearInterval(this.pollInterval);
@@ -530,7 +530,9 @@ class RhymeAudioService {
     this.isPausedState = false;
     this.currentTimeState = 0;
     this.durationState = 0;
-    this.emitStatus();
+    if (emitResetStatus) {
+      this.emitStatus();
+    }
   }
 
   public isPlaying(): boolean {

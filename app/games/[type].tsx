@@ -368,6 +368,7 @@ export default function GameRunnerScreen() {
     setFeedback(null);
     setLives(maxLives);
     setOutOfLives(false);
+    setIsGameOver(false);
     popAnim.setValue(0);
     answerAnim.setValue(0);
     setCoinsEarned(0);
@@ -380,13 +381,32 @@ export default function GameRunnerScreen() {
       setShowPuzzlePeek(false);
       setPuzzleMoveCount(0);
       setScore(0);
-      setIsGameOver(false);
+      setQuestionsReady(true);
       const curPuz = PUZZLE_PICTURES[puzzleIndex];
       const puzTitle = language === 'gu' ? curPuz.titleGu : language === 'hi' ? curPuz.titleHi : curPuz.titleEn;
       promptTimerRef.current = setTimeout(() => {
         if (!isMountedRef.current || thisLoadId !== loadIdRef.current) return;
         speak(puzTitle, language);
       }, 500);
+      return;
+    }
+
+    // Initialize Memory Match locally without hitting question API (prevents mid-round score reset & Play Again modal flicker)
+    if (gameType === 'memory-match') {
+      const pairCount = ageGroup === '2-4' ? 6 : 8; // 12 cards (6 pairs) or 16 cards (8 pairs: 4x4)
+      const shuffledBank = shuffleArray(MEMORY_EMOJI_BANK);
+      const chosenSymbols = shuffledBank.slice(0, pairCount);
+      const deck = shuffleArray([...chosenSymbols, ...chosenSymbols]).map((val, idx) => ({
+        id: Date.now() + idx,
+        val,
+        isFlipped: false,
+        isMatched: false,
+      }));
+      setMemoryCards(deck);
+      setFlippedIndices([]);
+      setScore(0);
+      setQuestions([]);
+      setQuestionsReady(true);
       return;
     }
 
@@ -490,21 +510,6 @@ export default function GameRunnerScreen() {
         setFeedback(null);
         setIsGameOver(false);
       });
-
-    // Initialize Memory Match cards adapted to age group with fresh random emoji pool and sequence
-    if (gameType === 'memory-match') {
-      const pairCount = ageGroup === '2-4' ? 6 : 8; // 12 cards (6 pairs) or 16 cards (8 pairs: 4x4)
-      const shuffledBank = shuffleArray(MEMORY_EMOJI_BANK);
-      const chosenSymbols = shuffledBank.slice(0, pairCount);
-      const deck = shuffleArray([...chosenSymbols, ...chosenSymbols]).map((val, idx) => ({
-        id: Date.now() + idx,
-        val,
-        isFlipped: false,
-        isMatched: false,
-      }));
-      setMemoryCards(deck);
-      setFlippedIndices([]);
-    }
   };
 
   const getLocalizedPrompt = (q?: GameQuestion) => {
@@ -630,7 +635,7 @@ export default function GameRunnerScreen() {
     recordWrongAnswer({
       id: currentQ.id,
       prompt: getLocalizedPrompt(currentQ),
-      correctOption: currentQ.options.find((o) => o.id === currentQ.correctOptionId)?.label || '',
+      correctOption: currentQ.options.find((o) => String(o.id) === String(currentQ.correctOptionId))?.label || '',
       hint: currentQ.hint || '',
       language,
       gameType: currentQ.gameType || gameType,
@@ -749,6 +754,8 @@ export default function GameRunnerScreen() {
   };
 
   const handleNextQuestion = () => {
+    // Round is ending because hearts ran out; check BEFORE incrementing questionEpochRef so the out-of-lives timer is not aborted!
+    if (usesLives && lives <= 0) return;
     questionEpochRef.current += 1;
     const qEpoch = questionEpochRef.current;
     isAnsweredRef.current = false;
@@ -756,8 +763,6 @@ export default function GameRunnerScreen() {
       clearTimeout(speechTimerRef.current);
       speechTimerRef.current = null;
     }
-    // Round is ending because hearts ran out; the out-of-lives timer records the result once.
-    if (usesLives && lives <= 0) return;
     if (advanceTimerRef.current) {
       clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = null;
@@ -1563,9 +1568,9 @@ export default function GameRunnerScreen() {
                             );
                           }
 
-                          const selectedOpt = currentQ.options.find((o) => o.id === selectedOptionId);
-                          const isCorrect = isAnswered && selectedOptionId === currentQ.correctOptionId;
-                          const isWrong = isAnswered && selectedOptionId !== currentQ.correctOptionId;
+                          const selectedOpt = currentQ.options.find((o) => String(o.id) === String(selectedOptionId));
+                          const isCorrect = isAnswered && String(selectedOptionId) === String(currentQ.correctOptionId);
+                          const isWrong = isAnswered && String(selectedOptionId) !== String(currentQ.correctOptionId);
 
                           return (
                             <View
@@ -1892,8 +1897,8 @@ export default function GameRunnerScreen() {
                   <Text style={styles.hintText}>{currentQ.hint}</Text>
                 ) : null}
 
-                {/* Balloon Pop always advances by itself. */}
-                {!isBalloonPop ? (
+                {/* Balloon Pop always advances by itself; hide Next when out of hearts so round finishes cleanly. */}
+                {!isBalloonPop && !(usesLives && lives <= 0) ? (
                   <PastelButton
                     title={
                       currentIndex < questions.length - 1

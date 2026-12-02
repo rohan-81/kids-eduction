@@ -456,10 +456,29 @@ export default function GamesHubScreen() {
   const [guestLimitType, setGuestLimitType] = useState<GuestLimitType>('duel');
 
   useEffect(() => {
-    if (type) {
-      router.replace(`/games/${type}`);
+    if (!type) return;
+    if (isGuest && type === 'duel') {
+      setGuestLimitType('duel');
+      setShowGuestLimitModal(true);
+      return;
     }
-  }, [type, router]);
+    if (isGuest) {
+      let active = true;
+      void isGuestDailyGamesLimitReached().then((reached) => {
+        if (!active) return;
+        if (reached) {
+          setGuestLimitType('games');
+          setShowGuestLimitModal(true);
+        } else {
+          router.replace(`/games/${type}`);
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
+    router.replace(`/games/${type}`);
+  }, [type, isGuest, router]);
 
   const handleBack = () => {
     soundEffects.playBubblePop();

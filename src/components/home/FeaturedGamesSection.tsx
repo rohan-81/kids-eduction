@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,9 @@ import Svg, { Path } from 'react-native-svg';
 import { spacing, radii } from '../../theme/spacing';
 import { soundEffects } from '../../services/soundEffects';
 import { AppLanguage } from '../../types';
+import { useApp } from '../../context/AppContext';
+import { isGuestDailyGamesLimitReached } from '../../utils/guestLimits';
+import { GuestLimitationModal, GuestLimitType } from '../common/GuestLimitationModal';
 import { ClayBadgeToken } from '../SubjectBadgeIcons';
 import * as Art from '../art3d/Art3D';
 import { webStyle } from '../../utils/webStyle';
@@ -211,6 +214,8 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
   language,
 }) => {
   const router = useSafeRouter();
+  const { isGuest } = useApp();
+  const [guestModalType, setGuestModalType] = useState<GuestLimitType | null>(null);
   const { width } = useWindowDimensions();
   const isCompact = width < 360;
   const cardWidth = isCompact ? 186 : width >= 1024 ? 236 : 212;
@@ -295,11 +300,19 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
                   boxShadow: '0 4px 16px rgba(120, 72, 32, 0.04)',
                 }),
               ]}
-              onPress={() => {
+              onPress={async () => {
                 if (Platform.OS === 'web' && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
                   document.activeElement.blur();
                 }
                 soundEffects.playBubblePop();
+                if (isGuest && game.id === 'duel-battle') {
+                  setGuestModalType('duel');
+                  return;
+                }
+                if (isGuest && (await isGuestDailyGamesLimitReached())) {
+                  setGuestModalType('games');
+                  return;
+                }
                 router.push(game.route);
               }}
               activeOpacity={0.85}
@@ -338,6 +351,13 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
           );
         })}
       </HorizontalScrollRow>
+
+      <GuestLimitationModal
+        visible={guestModalType !== null}
+        limitType={guestModalType ?? 'games'}
+        language={language}
+        onClose={() => setGuestModalType(null)}
+      />
     </View>
   );
 };

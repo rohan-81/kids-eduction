@@ -76,10 +76,14 @@ class WrongAnswerLogViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(child_profile_id=safe_int(child_id, default=-1, lo=-1, hi=2**62))
         return queryset
 
-    def perform_create(self, serializer):
-        child_id = self.request.data.get('child_profile') or self.request.data.get('child_profile_id')
-        child = resolve_child_profile(self.request, child_id)
+    def create(self, request, *args, **kwargs):
+        if not isinstance(request.data, dict):
+            return Response({'error': 'Expected a JSON object.'}, status=status.HTTP_400_BAD_REQUEST)
+        child_id = request.data.get('child_profile') or request.data.get('child_profile_id')
+        child = resolve_child_profile(request, child_id)
         if not child:
-            from rest_framework.exceptions import NotFound
-            raise NotFound('Child profile not found.')
+            return _not_found()
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         serializer.save(child_profile=child)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)

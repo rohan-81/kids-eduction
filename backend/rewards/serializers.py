@@ -60,7 +60,7 @@ class RewardSerializer(serializers.ModelSerializer):
             'points',
             'earned_at',
         ]
-        read_only_fields = ['id', 'earned_at']
+        read_only_fields = ['id', 'child_profile', 'earned_at']
 
     def validate_reward_type(self, value):
         # Certificates are only awarded by the server's own milestone evaluation (CloudSyncView).

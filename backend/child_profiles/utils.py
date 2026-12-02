@@ -21,10 +21,10 @@ def resolve_child_profile(request, child_id=None):
         return owned.order_by('id').first()
     if isinstance(child_id, bool):
         return None
-    try:
-        return owned.filter(id=int(child_id)).first()
-    except (TypeError, ValueError):
+    pk = parse_bounded_pk(child_id)
+    if pk is None:
         return None
+    return owned.filter(id=pk).first()
 
 
 def parse_bounded_pk(value, lo=1, hi=2**62):

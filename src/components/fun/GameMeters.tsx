@@ -10,18 +10,24 @@ const useNative = Platform.OS !== 'web';
 
 /** Lives counter ❤️❤️❤️: the heart that is lost pops and fades to grey. */
 export const HeartMeter: React.FC<{ lives: number; max?: number; size?: number }> = ({ lives, max = 3, size = 22 }) => {
-  const pops = useRef(Array.from({ length: max }, () => new Animated.Value(1))).current;
+  const popsRef = useRef<Animated.Value[]>(Array.from({ length: max }, () => new Animated.Value(1)));
+  while (popsRef.current.length < max) {
+    popsRef.current.push(new Animated.Value(1));
+  }
+  const pops = popsRef.current.slice(0, max);
   const prev = useRef(lives);
 
   useEffect(() => {
     if (lives < prev.current) {
       for (let i = lives; i < prev.current && i < max; i++) {
-        pops[i].setValue(1.6);
-        Animated.spring(pops[i], { toValue: 1, friction: 3, tension: 140, useNativeDriver: useNative }).start();
+        popsRef.current[i]?.setValue(1.6);
+        if (popsRef.current[i]) {
+          Animated.spring(popsRef.current[i], { toValue: 1, friction: 3, tension: 140, useNativeDriver: useNative }).start();
+        }
       }
     }
     prev.current = lives;
-  }, [lives, max, pops]);
+  }, [lives, max]);
 
   return (
     <View style={styles.row} accessibilityRole="text" accessibilityLabel={`${lives} of ${max} lives`}>
