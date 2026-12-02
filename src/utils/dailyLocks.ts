@@ -20,7 +20,7 @@ function pickLatestDate(a: string | null | undefined, b: string | null | undefin
   return validA >= validB ? validA : validB;
 }
 
-function buildLockKeys(kind: DailyLockKind): string[] {
+function getActiveScopeSegment(): { userSeg: string; profileSeg: string } {
   const userId = storageService.getUser();
   const profileId = storageService.getProfile() ?? storageService.getPrimaryProfileId() ?? '1';
   const userSeg =
@@ -28,6 +28,53 @@ function buildLockKeys(kind: DailyLockKind): string[] {
       ? String(userId).trim()
       : 'guest';
   const profileSeg = String(profileId || '1').trim();
+  return { userSeg, profileSeg };
+}
+
+/** Builds an account-and-profile-scoped AsyncStorage key (optionally suffixed by a date key). */
+export function getScopedStorageKey(baseKey: string, dateKey?: string): string {
+  const { userSeg, profileSeg } = getActiveScopeSegment();
+  return dateKey
+    ? `${baseKey}_u_${userSeg}_p_${profileSeg}_${dateKey}`
+    : `${baseKey}_u_${userSeg}_p_${profileSeg}`;
+}
+
+const scopedSetCache = new Map<string, Set<string>>();
+
+/** Reads a persisted set of IDs for a scoped AsyncStorage key. */
+export async function loadScopedStringSet(storageKey: string): Promise<Set<string>> {
+  const cached = scopedSetCache.get(storageKey);
+  if (cached) return new Set(cached);
+  const next = new Set<string>();
+  try {
+    const raw = await AsyncStorage.getItem(storageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        parsed.forEach((v) => {
+          if (typeof v === 'string' && v.length > 0) next.add(v);
+        });
+      }
+    }
+  } catch {}
+  scopedSetCache.set(storageKey, next);
+  return new Set(next);
+}
+
+/** Atomically checks & marks `itemId` in a scoped AsyncStorage set; returns true only on first claim. */
+export async function claimScopedSetReward(storageKey: string, itemId: string): Promise<boolean> {
+  const set = await loadScopedStringSet(storageKey);
+  if (set.has(itemId)) return false;
+  set.add(itemId);
+  scopedSetCache.set(storageKey, set);
+  try {
+    await AsyncStorage.setItem(storageKey, JSON.stringify(Array.from(set)));
+  } catch {}
+  return true;
+}
+
+function buildLockKeys(kind: DailyLockKind): string[] {
+  const { userSeg, profileSeg } = getActiveScopeSegment();
   const progressKey = storageService.getProgressKey();
 
   const keys = [

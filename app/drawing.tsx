@@ -22,6 +22,9 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { pointsToSmoothSvgPath } from '../src/utils/shapeTracingEngine';
 import * as Art from '../src/components/art3d/Art3D';
 import { Glyph, EraserIcon, UndoIcon, TrashIcon, PencilIcon, TargetIcon } from '../src/components/fun';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getTodayDateKey, storageService } from '../src/services/storageService';
+import { getScopedStorageKey } from '../src/utils/dailyLocks';
 import { webDomNode, webStyle, type WebClientPoint } from '../src/utils/webStyle';
 
 /** Toolbar pills are 44px tall; the slop brings each touch area to 56px. */
@@ -518,7 +521,7 @@ interface RatingResult {
 
 export default function CreativeDrawingScreen() {
   const router = useRouter();
-  const { speak, language, progress, updateProgress, addCoins } = useApp();
+  const { speak, language, updateProgress, currentUser, activeProfileId } = useApp();
   const activeLang = language || 'en';
 
   const [selectedShape, setSelectedShape] = useState<TraceShapeId>('star');
@@ -553,20 +556,57 @@ export default function CreativeDrawingScreen() {
   const [coveredCount, setCoveredCount] = useState<number>(0);
   const [eraserPreview, setEraserPreview] = useState<{ x: number; y: number } | null>(null);
   const undoHistoryRef = useRef<StrokePath[][]>([]);
-  // Stars already paid for the current canvas. "Done" -> "Keep Drawing" -> "Done" used to pay
-  // the full reward every time (and the blank canvas paid even with nothing drawn); now only an
-  // improvement on the best rating so far is credited. Reset whenever the canvas is reset.
+  // Persist best rewarded stars per shape today so Clear / Trace Again cannot farm infinite stars/coins.
+  const bestStarsByShapeRef = useRef<Record<string, number>>({});
   const rewardedStarsRef = useRef(0);
-  const resetCanvasSession = () => {
+  const drawingStarsKey = getScopedStorageKey('@kidszone_drawing_best_stars', getTodayDateKey());
+
+  useEffect(() => {
+    let active = true;
+    bestStarsByShapeRef.current = {};
     rewardedStarsRef.current = 0;
+    AsyncStorage.getItem(drawingStarsKey)
+      .catch(() => null)
+      .then((raw) => {
+        if (!active || !raw) return;
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            bestStarsByShapeRef.current = parsed as Record<string, number>;
+            rewardedStarsRef.current = bestStarsByShapeRef.current[selectedShape] || 0;
+          }
+        } catch {}
+      });
+    return () => {
+      active = false;
+    };
+  }, [drawingStarsKey, currentUser?.id, activeProfileId, selectedShape]);
+
+  useEffect(() => {
+    rewardedStarsRef.current = bestStarsByShapeRef.current[selectedShape] || 0;
+  }, [selectedShape]);
+
+  const resetCanvasSession = () => {
     undoHistoryRef.current = []; // undo must not bring back the previous shape's strokes
   };
-  const creditStars = (stars: number) => {
+
+  const creditStars = async (stars: number) => {
+    const prevBest = Math.max(rewardedStarsRef.current, bestStarsByShapeRef.current[selectedShape] || 0);
+    rewardedStarsRef.current = prevBest;
     const delta = Math.max(0, stars - rewardedStarsRef.current);
     if (delta === 0) return;
     rewardedStarsRef.current = stars;
-    updateProgress({ stars: (progress.stars || 0) + delta });
-    addCoins(delta * 2);
+    bestStarsByShapeRef.current = { ...bestStarsByShapeRef.current, [selectedShape]: stars };
+    AsyncStorage.setItem(drawingStarsKey, JSON.stringify(bestStarsByShapeRef.current)).catch(() => {});
+
+    const { progress: latest } = await storageService.mutateProgress((cur) => ({
+      patch: {
+        stars: (cur.stars || 0) + delta,
+        coins: (cur.coins || 0) + delta * 2,
+      },
+      result: null,
+    }));
+    await updateProgress({ stars: latest.stars, coins: latest.coins });
   };
 
   const activeShape = TRACE_SHAPES.find((s) => s.id === selectedShape) || TRACE_SHAPES[0];

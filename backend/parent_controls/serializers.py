@@ -42,3 +42,4 @@ class WrongAnswerLogSerializer(serializers.ModelSerializer):
             'reviewed',
             'logged_at',
         ]
+        read_only_fields = ['id', 'child_profile', 'logged_at']

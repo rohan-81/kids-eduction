@@ -371,6 +371,8 @@ export default function TapToFillColoringScreen() {
   const [showCelebration, setShowCelebration] = useState<boolean>(false);
   const [showRemainingToast, setShowRemainingToast] = useState<boolean>(false);
   const isFinishingRef = useRef<boolean>(false);
+  const isMountedRef = useRef<boolean>(true);
+  const isFocusedRef = useRef<boolean>(true);
   const awardedTemplatesRef = useRef<Set<string>>(new Set());
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Pending auto-finish after the last region is filled; cancelled by Clear, a template switch
@@ -384,7 +386,9 @@ export default function TapToFillColoringScreen() {
   };
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       cancelAutoFinish();
       if (toastTimerRef.current) {
         clearTimeout(toastTimerRef.current);
@@ -398,7 +402,9 @@ export default function TapToFillColoringScreen() {
   // Silence all audio immediately when this screen loses focus or user navigates to another page
   useFocusEffect(
     useCallback(() => {
+      isFocusedRef.current = true;
       return () => {
+        isFocusedRef.current = false;
         cancelAutoFinish();
         if (toastTimerRef.current) {
           clearTimeout(toastTimerRef.current);
@@ -530,6 +536,7 @@ export default function TapToFillColoringScreen() {
       await updateProgress({ stars: latest.stars });
       await recordScore('coloring', 10);
     }
+    if (!isMountedRef.current || !isFocusedRef.current) return;
     setShowCelebration(true);
     const tplName =
       language === 'gu'

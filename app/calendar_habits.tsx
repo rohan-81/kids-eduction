@@ -22,7 +22,8 @@ import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-import { getTodayDateKey } from '../src/services/storageService';
+import { getTodayDateKey, storageService } from '../src/services/storageService';
+import { getScopedStorageKey } from '../src/utils/dailyLocks';
 import { formatNumberDigits } from '../src/utils/languageData';
 
 type ActiveTab = 'seasons' | 'days' | 'habits';
@@ -255,7 +256,7 @@ export default function CalendarHabitsScreen() {
   const dayCardWidth = width > 768 ? '13.5%' : width < 320 ? '100%' : '47.5%';
   const monthCardWidth = width > 768 ? '23.5%' : width < 320 ? '100%' : '47.5%';
   const { tab } = useLocalSearchParams<{ tab?: string }>();
-  const { addCoins, language } = useApp();
+  const { updateProgress, language, currentUser, activeProfileId } = useApp();
 
   const activeLang = language || 'en';
   const resolvedParamTab: ActiveTab =
@@ -273,31 +274,37 @@ export default function CalendarHabitsScreen() {
   // Habits already paid today. Unticking and re-ticking used to pay +2 coins every time.
   const rewardedHabitsRef = useRef<Set<string>>(new Set());
 
-  // Local calendar day (toISOString() is UTC, so in India the list reset at 5:30 AM).
+  // Local calendar day (toISOString() is UTC, so in India the list reset at 5:30 AM), scoped per user & profile.
   const todayDateStr = getTodayDateKey();
-  const habitsStorageKey = `@kidszone_daily_habits_${todayDateStr}`;
-  const rewardedStorageKey = `@kidszone_daily_habits_rewarded_${todayDateStr}`;
+  const habitsStorageKey = getScopedStorageKey('@kidszone_daily_habits', todayDateStr);
+  const rewardedStorageKey = getScopedStorageKey('@kidszone_daily_habits_rewarded', todayDateStr);
 
   useEffect(() => {
+    let active = true;
+    // Clear previous profile/day state immediately so midnight rollover or profile switches cannot leak.
+    setCompletedHabits([]);
+    rewardedHabitsRef.current = new Set();
+
     AsyncStorage.getItem(habitsStorageKey).catch(() => null).then((stored) => {
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) setCompletedHabits(parsed);
-        } catch {}
-      }
+      if (!active || !stored) return;
+      try {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) setCompletedHabits(parsed);
+      } catch {}
     });
     AsyncStorage.getItem(rewardedStorageKey).catch(() => null).then((stored) => {
+      if (!active || !stored) return;
       try {
-        const parsed = stored ? JSON.parse(stored) : [];
+        const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) parsed.forEach((id) => rewardedHabitsRef.current.add(String(id)));
       } catch {}
     });
     return () => {
+      active = false;
       audioService.stop();
       soundEffects.stopAnimalSound();
     };
-  }, [habitsStorageKey, rewardedStorageKey]);
+  }, [habitsStorageKey, rewardedStorageKey, currentUser?.id, activeProfileId]);
 
   // Silence all audio immediately when this screen loses focus or user navigates to another page
   useFocusEffect(
@@ -359,7 +366,10 @@ export default function CalendarHabitsScreen() {
       if (!rewardedHabitsRef.current.has(habit.id)) {
         rewardedHabitsRef.current.add(habit.id);
         AsyncStorage.setItem(rewardedStorageKey, JSON.stringify([...rewardedHabitsRef.current])).catch(() => {});
-        addCoins(2);
+        void storageService.mutateProgress((cur) => ({
+          patch: { coins: (cur.coins || 0) + 2 },
+          result: null,
+        })).then(({ progress: updated }) => updateProgress({ coins: updated.coins }));
       }
       const praise =
         activeLang === 'en'

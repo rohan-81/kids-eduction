@@ -253,11 +253,15 @@ export const storageService = {
     return getProgressKeyForUser(currentUserId, currentProfileId);
   },
 
+  async flushSaveQueue(): Promise<void> {
+    await saveQueue.catch(() => {});
+  },
+
   async overwriteProgress(progress: UserProgress): Promise<UserProgress> {
+    const targetKey = this.getProgressKey();
     const task = saveQueue.then(async () => {
       try {
-        const key = this.getProgressKey();
-        await AsyncStorage.setItem(key, JSON.stringify(progress));
+        await AsyncStorage.setItem(targetKey, JSON.stringify(progress));
       } catch (e) {
         console.warn('Failed to overwrite progress:', e);
       }
@@ -271,9 +275,9 @@ export const storageService = {
     preservedChildName?: string,
     preservedDetails?: Partial<Pick<UserProgress, 'firstName' | 'lastName' | 'dob' | 'hasCompletedFirstTimeName'>>
   ): Promise<UserProgress> {
+    const targetKey = this.getProgressKey();
     const task = saveQueue.then(async () => {
       try {
-        const key = this.getProgressKey();
         const fresh: UserProgress = {
           ...DEFAULT_PROGRESS,
           childName: preservedChildName || '',
@@ -296,7 +300,7 @@ export const storageService = {
           wrongAnswers: [],
           lastActive: new Date().toISOString(),
         };
-        await AsyncStorage.setItem(key, JSON.stringify(fresh));
+        await AsyncStorage.setItem(targetKey, JSON.stringify(fresh));
         return fresh;
       } catch (e) {
         console.warn('Failed to reset user progress:', e);
@@ -335,11 +339,15 @@ export const storageService = {
     return task;
   },
 
-  async _readProgressSnapshot(): Promise<{ key: string; base: UserProgress; streakChanged: boolean }> {
-    const key = this.getProgressKey();
+  async _readProgressSnapshot(
+    keyOverride?: string,
+    profileOverride?: string | number | null
+  ): Promise<{ key: string; base: UserProgress; streakChanged: boolean }> {
+    const key = keyOverride ?? this.getProgressKey();
+    const profId = profileOverride !== undefined ? profileOverride : currentProfileId;
     let data = await AsyncStorage.getItem(key);
-    if (!data && currentProfileId && String(currentProfileId) === String(primaryProfileId)) {
-      const altKey = `${key}_profile_${currentProfileId}`;
+    if (!data && profId && String(profId) === String(primaryProfileId)) {
+      const altKey = `${key}_profile_${profId}`;
       const altData = await AsyncStorage.getItem(altKey);
       if (altData) {
         data = altData;
@@ -367,7 +375,7 @@ export const storageService = {
       };
     }
 
-    const evaluatedCerts = evaluateEarnedCertificates(base, base.earnedCertificates || [], currentProfileId ?? '01');
+    const evaluatedCerts = evaluateEarnedCertificates(base, base.earnedCertificates || [], profId ?? '01');
     if (evaluatedCerts.length !== (base.earnedCertificates || []).length) {
       base.earnedCertificates = evaluatedCerts;
     }
@@ -413,10 +421,13 @@ export const storageService = {
   async mutateProgress<R>(
     fn: (current: UserProgress) => { patch: Partial<UserProgress> | null; result: R }
   ): Promise<{ progress: UserProgress; result: R }> {
+    // Capture caller's scope key & profile synchronously so profile switches or logout cannot redirect an in-flight write.
+    const targetKey = this.getProgressKey();
+    const targetProfile = currentProfileId;
     const task = saveQueue.then(async () => {
       let current: UserProgress = DEFAULT_PROGRESS;
       try {
-        current = (await this._readProgressSnapshot()).base;
+        current = (await this._readProgressSnapshot(targetKey, targetProfile)).base;
       } catch (e) {
         console.warn('Failed to read progress inside mutation:', e);
       }
@@ -426,11 +437,11 @@ export const storageService = {
       const earnedCertificates = evaluateEarnedCertificates(
         mergedUpdated,
         mergedUpdated.earnedCertificates || [],
-        currentProfileId ?? '01'
+        targetProfile ?? '01'
       );
       const updated = { ...mergedUpdated, earnedCertificates };
       try {
-        await AsyncStorage.setItem(this.getProgressKey(), JSON.stringify(updated));
+        await AsyncStorage.setItem(targetKey, JSON.stringify(updated));
       } catch (e) {
         console.warn('Failed to save progress to storage:', e);
       }

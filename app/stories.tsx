@@ -44,6 +44,8 @@ import { AppLanguage } from '../src/types';
 import * as Art from '../src/components/art3d/Art3D';
 import { VolumeIcon } from '../src/components/fun';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
+import { getTodayDateKey } from '../src/services/storageService';
+import { claimScopedSetReward, getScopedStorageKey, loadScopedStringSet } from '../src/utils/dailyLocks';
 import { webStyle } from '../src/utils/webStyle';
 import { useEyeComfortMode, BEDTIME_THEME } from '../src/utils/eyeComfortMode';
 import type { ImageAsset } from '../src/utils/remoteAssets';
@@ -460,17 +462,22 @@ export default function StoryModeScreen() {
   }, [progress?.childName, magicChildName]);
 
   useEffect(() => {
-    AsyncStorage.getItem('@kidszone_magic_stories').catch(() => null).then((val) => {
-      if (val) {
-        try {
-          const parsed = JSON.parse(val);
-          if (Array.isArray(parsed)) {
-            setSavedMagicStories(parsed);
-          }
-        } catch { }
-      }
+    const magicKey = getScopedStorageKey('@kidszone_magic_stories');
+    let active = true;
+    setSavedMagicStories([]);
+    AsyncStorage.getItem(magicKey).catch(() => null).then((val) => {
+      if (!active || !val) return;
+      try {
+        const parsed = JSON.parse(val);
+        if (Array.isArray(parsed)) {
+          setSavedMagicStories(parsed);
+        }
+      } catch { }
     });
-  }, []);
+    return () => {
+      active = false;
+    };
+  }, [progress?.childName]);
 
   const handleCreateMagicStory = async (choice?: MagicStoryChoice) => {
     stopAllAudio();
@@ -486,7 +493,7 @@ export default function StoryModeScreen() {
     const updated = [newStory, ...savedMagicStories.filter((s) => s.id !== newStory.id)].slice(0, 10);
     setSavedMagicStories(updated);
     try {
-      await AsyncStorage.setItem('@kidszone_magic_stories', JSON.stringify(updated));
+      await AsyncStorage.setItem(getScopedStorageKey('@kidszone_magic_stories'), JSON.stringify(updated));
     } catch { }
 
     setShowMagicModal(false);
@@ -497,7 +504,7 @@ export default function StoryModeScreen() {
     soundEffects.playBubblePop();
     setSavedMagicStories([]);
     try {
-      await AsyncStorage.removeItem('@kidszone_magic_stories');
+      await AsyncStorage.removeItem(getScopedStorageKey('@kidszone_magic_stories'));
     } catch { }
   };
   const pageAnim = useRef(new Animated.Value(1)).current;
@@ -648,18 +655,28 @@ export default function StoryModeScreen() {
 
   const rewardedChoicesRef = useRef<Set<string>>(new Set());
 
-  const handleChoice = (opt: StoryChoiceOption) => {
+  useEffect(() => {
+    const choiceScopeKey = getScopedStorageKey('@kidszone_story_choices', getTodayDateKey());
+    void loadScopedStringSet(choiceScopeKey).then((loaded) => {
+      rewardedChoicesRef.current = loaded;
+    });
+  }, [selectedStory?.id]);
+
+  const handleChoice = async (opt: StoryChoiceOption) => {
     const fbText = getChoiceFeedback(opt, textLang);
     if (opt.isBest) {
       soundEffects.playTadaaa();
       setChoiceFeedback({ text: fbText, good: true });
       speak(fbText, textLang);
-      // One reward per choice scene: the options stay tappable (and paging back re-arms them),
-      // so every extra tap on the right answer used to pay another +10.
+      // Persist once-per-day reward per choice scene so re-entering /stories cannot farm +10 coins.
       const choiceKey = `${selectedStory?.id ?? ''}:${currentPage}`;
+      const choiceScopeKey = getScopedStorageKey('@kidszone_story_choices', getTodayDateKey());
       if (!rewardedChoicesRef.current.has(choiceKey)) {
         rewardedChoicesRef.current.add(choiceKey);
-        addCoins(10);
+        const claimed = await claimScopedSetReward(choiceScopeKey, choiceKey);
+        if (claimed) {
+          void addCoins(10);
+        }
       }
     } else {
       soundEffects.playBuzzer();
@@ -668,23 +685,27 @@ export default function StoryModeScreen() {
     }
   };
 
-  const handleFinishStory = () => {
+  const handleFinishStory = async () => {
     if (!selectedStory || finishingStoryRef.current || isStoryFinished) return;
     finishingStoryRef.current = true;
     soundEffects.playTadaaa();
-    // Like rhymes and word builder: the completion bonus is paid on the first read only.
-    if (!progress.completedLessons?.includes(selectedStory.id)) {
-      // markLessonCompleted awards +10 coins & +1 star; add +10 more coins for 20 total.
-      addCoins(10);
-    }
-    try {
-      completeLesson(selectedStory.id);
-    } catch { }
     setIsStoryFinished(true);
     flipIn();
 
     const title = getStoryTitle(selectedStory, activeLang);
     const moral = getStoryMoral(selectedStory, activeLang);
+
+    // Pay completion bonus once per story (persisted across re-entries & profiles).
+    const storyBonusScopeKey = getScopedStorageKey('@kidszone_story_finish_bonus');
+    if (!progress.completedLessons?.includes(selectedStory.id)) {
+      const claimedFinish = await claimScopedSetReward(storyBonusScopeKey, selectedStory.id);
+      if (claimedFinish) {
+        await addCoins(10);
+      }
+    }
+    try {
+      await completeLesson(selectedStory.id);
+    } catch { }
 
     const celebrationMsg =
       activeLang === 'en'

@@ -4,7 +4,9 @@ from rest_framework import viewsets, permissions, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from django.db import transaction
+from django.http import Http404
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from .models import AdventureLevel, ChildAdventureProgress, ChildWallet, CoinTransaction, DailyStreak, LuckySpinHistory
 from .serializers import (
     AdventureLevelSerializer,
@@ -15,7 +17,7 @@ from .serializers import (
     LuckySpinHistorySerializer,
 )
 from child_profiles.models import ChildProfile
-from child_profiles.utils import resolve_child_profile
+from child_profiles.utils import resolve_child_profile, parse_bounded_pk
 
 
 class AdventureLevelViewSet(viewsets.ReadOnlyModelViewSet):
@@ -24,6 +26,13 @@ class AdventureLevelViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = None
     permission_classes = [permissions.AllowAny]
     lookup_field = 'level_number'
+
+    def get_object(self):
+        # Bound level_number to 32-bit PositiveIntegerField range so huge numbers return 404, not DB DataError (500).
+        raw = self.kwargs.get(self.lookup_field)
+        if parse_bounded_pk(raw, lo=1, hi=2**31 - 1) is None:
+            raise Http404('Adventure level not found.')
+        return super().get_object()
 
 
 class WalletView(APIView):
@@ -61,24 +70,31 @@ class DailyStreakView(APIView):
             return Response({'detail': 'Child profile not found.'}, status=status.HTTP_404_NOT_FOUND)
 
         today = timezone.localdate()
+        raw_client_date = request.data.get('client_date') if isinstance(request.data, dict) else None
+        parsed_client_date = parse_date(str(raw_client_date)) if isinstance(raw_client_date, str) else None
+        effective_today = (
+            parsed_client_date
+            if parsed_client_date and abs((parsed_client_date - today).days) <= 1
+            else today
+        )
         with transaction.atomic():
             DailyStreak.objects.get_or_create(child_profile=child)
             streak = DailyStreak.objects.select_for_update().get(child_profile=child)
 
-            if streak.last_active_date == today:
-                # Already checked in today
+            if streak.last_active_date and (streak.last_active_date == effective_today or streak.last_active_date > effective_today):
+                # Already checked in today (including when device timezone is slightly ahead of server UTC)
                 pass
-            elif streak.last_active_date and (today - streak.last_active_date).days == 1:
+            elif streak.last_active_date and (effective_today - streak.last_active_date).days == 1:
                 streak.current_streak += 1
                 if streak.current_streak > streak.longest_streak:
                     streak.longest_streak = streak.current_streak
-                streak.last_active_date = today
+                streak.last_active_date = effective_today
                 streak.save()
             else:
                 streak.current_streak = 1
                 if streak.longest_streak < 1:
                     streak.longest_streak = 1
-                streak.last_active_date = today
+                streak.last_active_date = effective_today
                 streak.save()
 
         return Response(DailyStreakSerializer(streak).data)

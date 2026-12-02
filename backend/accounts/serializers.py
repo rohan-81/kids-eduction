@@ -1,4 +1,4 @@
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -81,26 +81,29 @@ class RegisterSerializer(serializers.ModelSerializer):
         username = validated_data.get('username')
         email = validated_data.get('email', '').strip().lower()
 
-        with transaction.atomic():
-            # Create user
-            user = User.objects.create_user(
-                username=username,
-                email=email,
-                password=password,
-                first_name=parent_name
-            )
+        try:
+            with transaction.atomic():
+                # Create user
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password,
+                    first_name=parent_name
+                )
 
-            # Create auth token for seamless instant login
-            Token.objects.get_or_create(user=user)
+                # Create auth token for seamless instant login
+                Token.objects.get_or_create(user=user)
 
-            # Create initial child profile linked to this parent
-            ChildProfile.objects.create(
-                parent=user,
-                nickname=child_nickname,
-                age_group=child_age_group
-            )
+                # Create initial child profile linked to this parent
+                ChildProfile.objects.create(
+                    parent=user,
+                    nickname=child_nickname,
+                    age_group=child_age_group
+                )
 
-            return user
+                return user
+        except IntegrityError:
+            raise serializers.ValidationError({'username': ['This username is already taken. Please choose another.']})
 
 
 class LoginSerializer(serializers.Serializer):

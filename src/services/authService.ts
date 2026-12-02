@@ -10,6 +10,7 @@ class AuthService {
   private token: string | null = null;
   private user: AuthUser | null = null;
   private initialized: boolean = false;
+  private logoutInFlight: Promise<void> | null = null;
   private logoutListeners: Set<() => void> = new Set();
 
   onLogout(listener: () => void): () => void {
@@ -20,6 +21,9 @@ class AuthService {
   }
 
   async init(): Promise<{ token: string | null; user: AuthUser | null }> {
+    if (this.logoutInFlight) {
+      await this.logoutInFlight;
+    }
     if (this.initialized) {
       return { token: this.token, user: this.user };
     }
@@ -184,20 +188,31 @@ class AuthService {
     const tokenToInvalidate = this.token;
     this.token = null;
     this.user = null;
-    this.initialized = false;
+    this.initialized = true;
+
+    const clearStorage = (async () => {
+      try {
+        await Promise.all([
+          AsyncStorage.removeItem(TOKEN_KEY),
+          AsyncStorage.removeItem(USER_KEY),
+          AsyncStorage.removeItem('@kidszone_auth_session'),
+        ]);
+      } catch {}
+    })();
+    this.logoutInFlight = clearStorage;
+    try {
+      await clearStorage;
+    } finally {
+      if (this.logoutInFlight === clearStorage) {
+        this.logoutInFlight = null;
+      }
+    }
+
     this.logoutListeners.forEach((cb) => {
       try {
         cb();
       } catch {}
     });
-
-    try {
-      await Promise.all([
-        AsyncStorage.removeItem(TOKEN_KEY),
-        AsyncStorage.removeItem(USER_KEY),
-        AsyncStorage.removeItem('@kidszone_auth_session'),
-      ]);
-    } catch {}
 
     if (tokenToInvalidate) {
       try {

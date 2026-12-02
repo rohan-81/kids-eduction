@@ -15,6 +15,7 @@ import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
 import { getTodayDateKey, storageService } from '../src/services/storageService';
+import { claimScopedSetReward, getScopedStorageKey } from '../src/utils/dailyLocks';
 import { KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
 import { kidTones, kidPalette } from '../src/theme/kidTheme';
@@ -51,7 +52,7 @@ interface MissionItem {
 
 export default function MissionsScreen() {
   const router = useRouter();
-  const { progress, updateProgress, speak, language } = useApp();
+  const { progress, updateProgress, addCoins, speak, language, currentUser, activeProfileId } = useApp();
   const activeLang = language || 'en';
 
   const missions = useMemo<MissionItem[]>(() => [
@@ -107,6 +108,27 @@ export default function MissionsScreen() {
   const chestOpened = progress.lastMissionChestDate === today;
   const [chestModal, setChestModal] = useState(false);
   const chestBusyRef = useRef(false);
+
+  // Grant advertised per-mission rewardCoins once per day when a mission reaches its target.
+  React.useEffect(() => {
+    const scopeKey = getScopedStorageKey('@kidszone_mission_rewards', today);
+    let active = true;
+    void (async () => {
+      let totalGrant = 0;
+      for (const m of missions) {
+        if (m.current >= m.target) {
+          const fresh = await claimScopedSetReward(scopeKey, m.id);
+          if (fresh) totalGrant += m.rewardCoins;
+        }
+      }
+      if (active && totalGrant > 0) {
+        await addCoins(totalGrant);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [missions, today, currentUser?.id, activeProfileId, addCoins]);
 
   const completedCount = missions.filter((m) => m.current >= m.target).length;
   const canOpenChest = completedCount >= 2;

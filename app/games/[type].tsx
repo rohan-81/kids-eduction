@@ -30,6 +30,8 @@ import { ClayButton } from '../../src/components/clay';
 import { HeartMeter, StarMeter, CoinBurst, KidModal, Glyph } from '../../src/components/fun';
 import { GoldCoinIcon, GoldCoinStack } from '../../src/components/common/GoldCoinIcon';
 import { getRoundStars, getNextGameRoute } from '../../src/utils/gameRound';
+import { incrementDailyGuestGames, isGuestDailyGamesLimitReached } from '../../src/utils/guestLimits';
+import { GuestLimitationModal } from '../../src/components/common/GuestLimitationModal';
 import { formatNumberDigits } from '../../src/utils/languageData';
 import { GAMES_LIST } from './index';
 import { kidBackdrops } from '../../src/theme/kidTheme';
@@ -165,7 +167,7 @@ export default function GameRunnerScreen() {
   const { type } = useLocalSearchParams<{ type: string }>();
   const gameType = (type || 'find-letter') as GameType;
 
-  const { language, speak, recordScore, recordWrongAnswer, clearWrongAnswer, t, ageGroup, addCoins } = useApp();
+  const { language, speak, recordScore, recordWrongAnswer, clearWrongAnswer, t, ageGroup, addCoins, isGuest } = useApp();
   const { width, height, fontScale } = useWindowDimensions();
   const isCompactViewport = width < 360 || height < 720 || fontScale > 1.18;
   const quizOptionWidth: `${number}%` =
@@ -243,6 +245,8 @@ export default function GameRunnerScreen() {
   const [showPuzzlePeek, setShowPuzzlePeek] = useState(false);
   const [puzzleMoveCount, setPuzzleMoveCount] = useState(0);
   const [questionsReady, setQuestionsReady] = useState(false);
+  const [showGuestLimitModal, setShowGuestLimitModal] = useState(false);
+  const guestRoundRecordedRef = useRef(false);
   const awardedPuzzlesRef = useRef<Set<string>>(new Set());
   const promptTimerRef = useRef<TimerHandle | null>(null);
   const advanceTimerRef = useRef<TimerHandle | null>(null);
@@ -333,7 +337,14 @@ export default function GameRunnerScreen() {
     }, [])
   );
 
-  const initGame = () => {
+    const recordGuestRoundOnce = () => {
+      if (isGuest && !guestRoundRecordedRef.current) {
+        guestRoundRecordedRef.current = true;
+        void incrementDailyGuestGames();
+      }
+    };
+
+    const initGame = () => {
     const thisLoadId = ++loadIdRef.current;
     questionEpochRef.current += 1;
     if (promptTimerRef.current) {
@@ -352,6 +363,7 @@ export default function GameRunnerScreen() {
       clearTimeout(memoryTimerRef.current);
       memoryTimerRef.current = null;
     }
+    guestRoundRecordedRef.current = false;
     setQuestionsReady(false);
     isAnsweredRef.current = false;
     setSelectedOptionId(null);
@@ -359,10 +371,20 @@ export default function GameRunnerScreen() {
     setFeedback(null);
     setLives(maxLives);
     setOutOfLives(false);
+    setIsGameOver(false);
     popAnim.setValue(0);
     answerAnim.setValue(0);
     setCoinsEarned(0);
     setCoinBurst(0);
+
+    if (isGuest) {
+      void isGuestDailyGamesLimitReached().then((reached) => {
+        if (reached && isMountedRef.current && thisLoadId === loadIdRef.current) {
+          audioService.stop();
+          setShowGuestLimitModal(true);
+        }
+      });
+    }
 
     if (gameType === 'picture-puzzle') {
       setPuzzlePieces(initPuzzlePieces(puzzlePieceMode));
@@ -371,13 +393,32 @@ export default function GameRunnerScreen() {
       setShowPuzzlePeek(false);
       setPuzzleMoveCount(0);
       setScore(0);
-      setIsGameOver(false);
+      setQuestionsReady(true);
       const curPuz = PUZZLE_PICTURES[puzzleIndex];
       const puzTitle = language === 'gu' ? curPuz.titleGu : language === 'hi' ? curPuz.titleHi : curPuz.titleEn;
       promptTimerRef.current = setTimeout(() => {
         if (!isMountedRef.current || thisLoadId !== loadIdRef.current) return;
         speak(puzTitle, language);
       }, 500);
+      return;
+    }
+
+    // Initialize Memory Match locally without hitting question API (prevents mid-round score reset & Play Again modal flicker)
+    if (gameType === 'memory-match') {
+      const pairCount = ageGroup === '2-4' ? 6 : 8; // 12 cards (6 pairs) or 16 cards (8 pairs: 4x4)
+      const shuffledBank = shuffleArray(MEMORY_EMOJI_BANK);
+      const chosenSymbols = shuffledBank.slice(0, pairCount);
+      const deck = shuffleArray([...chosenSymbols, ...chosenSymbols]).map((val, idx) => ({
+        id: Date.now() + idx,
+        val,
+        isFlipped: false,
+        isMatched: false,
+      }));
+      setMemoryCards(deck);
+      setFlippedIndices([]);
+      setScore(0);
+      setQuestions([]);
+      setQuestionsReady(true);
       return;
     }
 
@@ -481,21 +522,6 @@ export default function GameRunnerScreen() {
         setFeedback(null);
         setIsGameOver(false);
       });
-
-    // Initialize Memory Match cards adapted to age group with fresh random emoji pool and sequence
-    if (gameType === 'memory-match') {
-      const pairCount = ageGroup === '2-4' ? 6 : 8; // 12 cards (6 pairs) or 16 cards (8 pairs: 4x4)
-      const shuffledBank = shuffleArray(MEMORY_EMOJI_BANK);
-      const chosenSymbols = shuffledBank.slice(0, pairCount);
-      const deck = shuffleArray([...chosenSymbols, ...chosenSymbols]).map((val, idx) => ({
-        id: Date.now() + idx,
-        val,
-        isFlipped: false,
-        isMatched: false,
-      }));
-      setMemoryCards(deck);
-      setFlippedIndices([]);
-    }
   };
 
   const getLocalizedPrompt = (q?: GameQuestion) => {
@@ -621,7 +647,7 @@ export default function GameRunnerScreen() {
     recordWrongAnswer({
       id: currentQ.id,
       prompt: getLocalizedPrompt(currentQ),
-      correctOption: currentQ.options.find((o) => o.id === currentQ.correctOptionId)?.label || '',
+      correctOption: currentQ.options.find((o) => String(o.id) === String(currentQ.correctOptionId))?.label || '',
       hint: currentQ.hint || '',
       language,
       gameType: currentQ.gameType || gameType,
@@ -647,6 +673,7 @@ export default function GameRunnerScreen() {
         audioService.stop();
         setOutOfLives(true);
         setIsGameOver(true);
+        recordGuestRoundOnce();
         recordScore(gameType, scoreRef.current, questions.length);
       }, isBalloonPop ? BALLOON_ADVANCE_MS : 1800);
       return;
@@ -739,6 +766,8 @@ export default function GameRunnerScreen() {
   };
 
   const handleNextQuestion = () => {
+    // Round is ending because hearts ran out; check BEFORE incrementing questionEpochRef so the out-of-lives timer is not aborted!
+    if (usesLives && lives <= 0) return;
     questionEpochRef.current += 1;
     const qEpoch = questionEpochRef.current;
     isAnsweredRef.current = false;
@@ -746,8 +775,6 @@ export default function GameRunnerScreen() {
       clearTimeout(speechTimerRef.current);
       speechTimerRef.current = null;
     }
-    // Round is ending because hearts ran out; the out-of-lives timer records the result once.
-    if (usesLives && lives <= 0) return;
     if (advanceTimerRef.current) {
       clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = null;
@@ -776,6 +803,7 @@ export default function GameRunnerScreen() {
       const finalScore = scoreRef.current;
       soundEffects.playTadaaa();
       setIsGameOver(true);
+      recordGuestRoundOnce();
       recordScore(gameType, finalScore, questions.length);
     }
   };
@@ -809,6 +837,7 @@ export default function GameRunnerScreen() {
           awardedPuzzlesRef.current.add(puzzleRewardKey);
           setScore((s) => s + earnedStars);
           celebrateCorrect();
+          recordGuestRoundOnce();
           recordScore('picture-puzzle', earnedStars, 10);
         }
         const praise =
@@ -887,6 +916,7 @@ export default function GameRunnerScreen() {
             const pairTotal = Math.floor(matchedList.length / 2);
             soundEffects.playTadaaa();
             setIsGameOver(true);
+            recordGuestRoundOnce();
             recordScore('memory-match', pairTotal, pairTotal);
           }
         }, 500);
@@ -1549,9 +1579,9 @@ export default function GameRunnerScreen() {
                             );
                           }
 
-                          const selectedOpt = currentQ.options.find((o) => o.id === selectedOptionId);
-                          const isCorrect = isAnswered && selectedOptionId === currentQ.correctOptionId;
-                          const isWrong = isAnswered && selectedOptionId !== currentQ.correctOptionId;
+                          const selectedOpt = currentQ.options.find((o) => String(o.id) === String(selectedOptionId));
+                          const isCorrect = isAnswered && String(selectedOptionId) === String(currentQ.correctOptionId);
+                          const isWrong = isAnswered && String(selectedOptionId) !== String(currentQ.correctOptionId);
 
                           return (
                             <View
@@ -1878,8 +1908,8 @@ export default function GameRunnerScreen() {
                   <Text style={styles.hintText}>{currentQ.hint}</Text>
                 ) : null}
 
-                {/* Balloon Pop always advances by itself. */}
-                {!isBalloonPop ? (
+                {/* Balloon Pop always advances by itself; hide Next when out of hearts so round finishes cleanly. */}
+                {!isBalloonPop && !(usesLives && lives <= 0) ? (
                   <PastelButton
                     title={
                       currentIndex < questions.length - 1
@@ -2002,6 +2032,16 @@ export default function GameRunnerScreen() {
           </KidModal>
         );
       })()}
+
+      <GuestLimitationModal
+        visible={showGuestLimitModal}
+        limitType="games"
+        language={language}
+        onClose={() => {
+          setShowGuestLimitModal(false);
+          router.replace('/games');
+        }}
+      />
     </SafeAreaView>
   );
 }

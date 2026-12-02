@@ -16,6 +16,8 @@ import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import { CoinLabel } from '../src/components/common/GoldCoinIcon';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { getTodayDateKey } from '../src/services/storageService';
+import { claimScopedSetReward, getScopedStorageKey, loadScopedStringSet } from '../src/utils/dailyLocks';
 import type { TimerHandle } from '../src/utils/runtime';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset } from '../src/utils/remoteAssets';
@@ -144,7 +146,7 @@ const UI_TEXT = {
 };
 
 export default function WordBuilderScreen() {
-  const { speak, addCoins, language } = useApp();
+  const { speak, addCoins, language, currentUser, activeProfileId } = useApp();
 
   const activeLang = language || 'en';
   const puzzles = PUZZLES_BY_LANG[activeLang] || PUZZLES_BY_LANG.en;
@@ -160,9 +162,21 @@ export default function WordBuilderScreen() {
   const [selectedLetters, setSelectedLetters] = useState<string[]>([]);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isWrong, setIsWrong] = useState(false);
-  const [awardedPuzzles, setAwardedPuzzles] = useState<Record<string, boolean>>({});
+  const awardedPuzzlesRef = useRef<Set<string>>(new Set());
+  const awardedScopeKey = getScopedStorageKey('@kidszone_wordbuilder_awarded', getTodayDateKey());
   const resultTimerRef = useRef<TimerHandle | null>(null);
   const retryTimerRef = useRef<TimerHandle | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    awardedPuzzlesRef.current = new Set();
+    void loadScopedStringSet(awardedScopeKey).then((loaded) => {
+      if (active) awardedPuzzlesRef.current = loaded;
+    });
+    return () => {
+      active = false;
+    };
+  }, [awardedScopeKey, currentUser?.id, activeProfileId]);
 
   const clearPendingTimers = () => {
     if (resultTimerRef.current) {
@@ -245,9 +259,11 @@ export default function WordBuilderScreen() {
           setIsSuccess(true);
           setIsWrong(false);
           speak(tUI.successMsg(currentPuzzle.word), activeLang);
-          if (!awardedPuzzles[currentPuzzle.id]) {
-            addCoins(10);
-            setAwardedPuzzles((prev) => ({ ...prev, [currentPuzzle.id]: true }));
+          if (!awardedPuzzlesRef.current.has(currentPuzzle.id)) {
+            awardedPuzzlesRef.current.add(currentPuzzle.id);
+            void claimScopedSetReward(awardedScopeKey, currentPuzzle.id).then((fresh) => {
+              if (fresh) void addCoins(10);
+            });
           }
         } else {
           setIsWrong(true);

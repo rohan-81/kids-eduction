@@ -43,6 +43,7 @@ import {
 } from '../../src/components/art3d/Art3D';
 import { HOME_CARD_ART, GAME_3D_ART } from '../../src/utils/imageHelper';
 import { GuestLimitationModal, GuestLimitType } from '../../src/components/common/GuestLimitationModal';
+import { isGuestDailyGamesLimitReached } from '../../src/utils/guestLimits';
 import * as Art from '../../src/components/art3d/Art3D';
 import { webStyle } from '../../src/utils/webStyle';
 import type { AppRoute } from '../../src/utils/navigationHelper';
@@ -455,10 +456,29 @@ export default function GamesHubScreen() {
   const [guestLimitType, setGuestLimitType] = useState<GuestLimitType>('duel');
 
   useEffect(() => {
-    if (type) {
-      router.replace(`/games/${type}`);
+    if (!type) return;
+    if (isGuest && type === 'duel') {
+      setGuestLimitType('duel');
+      setShowGuestLimitModal(true);
+      return;
     }
-  }, [type, router]);
+    if (isGuest) {
+      let active = true;
+      void isGuestDailyGamesLimitReached().then((reached) => {
+        if (!active) return;
+        if (reached) {
+          setGuestLimitType('games');
+          setShowGuestLimitModal(true);
+        } else {
+          router.replace(`/games/${type}`);
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
+    router.replace(`/games/${type}`);
+  }, [type, isGuest, router]);
 
   const handleBack = () => {
     soundEffects.playBubblePop();
@@ -730,6 +750,11 @@ export default function GamesHubScreen() {
                   soundEffects.playBubblePop();
                   if (isGuest && game.id === 'duel') {
                     setGuestLimitType('duel');
+                    setShowGuestLimitModal(true);
+                    return;
+                  }
+                  if (isGuest && (await isGuestDailyGamesLimitReached())) {
+                    setGuestLimitType('games');
                     setShowGuestLimitModal(true);
                     return;
                   }
