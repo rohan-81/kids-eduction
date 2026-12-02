@@ -259,7 +259,7 @@ export default function MenuScreen() {
 
                 <View style={styles.textCol}>
                   <Text style={styles.itemTitle}>{title}</Text>
-                  <Text style={styles.itemDesc} numberOfLines={1}>
+                  <Text style={styles.itemDesc} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
                     {desc}
                   </Text>
                 </View>

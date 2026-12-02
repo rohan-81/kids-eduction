@@ -103,7 +103,7 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
           </View>
           <View style={styles.textBox}>
             <View style={styles.titleRow}>
-              <Text style={styles.titleText} numberOfLines={1} ellipsizeMode="tail">
+              <Text style={styles.titleText} numberOfLines={1} ellipsizeMode="tail" adjustsFontSizeToFit minimumFontScale={0.82}>
                 {btn.title}
               </Text>
               <View style={[styles.badgePill, { backgroundColor: btn.badgeBg }]}>
@@ -112,7 +112,7 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
                 </Text>
               </View>
             </View>
-            <Text style={styles.subText} numberOfLines={1} ellipsizeMode="tail">
+            <Text style={styles.subText} numberOfLines={1} ellipsizeMode="tail" adjustsFontSizeToFit minimumFontScale={0.82}>
               {btn.sub}
             </Text>
           </View>

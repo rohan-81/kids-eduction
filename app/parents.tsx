@@ -23,7 +23,6 @@ import {
   TouchableOpacity,
   TextInput,
   Modal,
-  Alert,
   Platform,
   Image,
   ActivityIndicator,
@@ -46,7 +45,7 @@ import { formatChildName } from '../src/utils/nameTransliterator';
 import { ChildProfile, AgeGroup } from '../src/types';
 import { CATEGORIES } from '../src/data/categories';
 import { LESSONS } from '../src/data/lessons';
-import { formatNumberDigits, formatDurationMinutes } from '../src/utils/languageData';
+import { formatNumberDigits, formatDurationMinutes, formatMathExpression } from '../src/utils/languageData';
 import { filterLessonsForClass } from '../src/utils/ageDetailHelper';
 import { ParentGate, KidModal, Glyph, useKidDialog } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
@@ -1747,7 +1746,10 @@ export default function ParentsScreen() {
                 <Text style={styles.reportStudentName}>{activeProfile.nickname}</Text>
                 <Text style={styles.reportStudentGrade}>{getAgeGroupLabel(activeProfile.age_group)}</Text>
                 <Text style={styles.reportDateText}>
-                  {new Date().toLocaleDateString(language === 'gu' ? 'gu-IN' : language === 'hi' ? 'hi-IN' : 'en-IN', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  {formatMathExpression(
+                    new Date().toLocaleDateString(language === 'gu' ? 'gu-IN' : language === 'hi' ? 'hi-IN' : 'en-IN', { year: 'numeric', month: 'long', day: 'numeric' }),
+                    language
+                  )}
                 </Text>
               </View>
             </View>
@@ -1800,14 +1802,18 @@ export default function ParentsScreen() {
                     window.print();
                     return;
                   }
-                  Alert.alert(
-                    language === 'gu' ? 'રિપોર્ટ તૈયાર છે' : language === 'hi' ? 'रिपोर्ट तैयार है' : 'Report Ready',
-                    language === 'gu'
-                      ? 'તમે આ પ્રગતિ રિપોર્ટનો સ્ક્રીનશોટ લઈ શકો છો અથવા સાચવી શકો છો.'
-                      : language === 'hi'
-                      ? 'आप इस प्रगति रिपोर्ट का स्क्रीनशॉट ले सकते हैं।'
-                      : 'You can take a screenshot of this progress summary to save or share it.'
-                  );
+                  notify({
+                    emblem: '📄',
+                    tone: 'mint',
+                    title: language === 'gu' ? 'રિપોર્ટ તૈયાર છે' : language === 'hi' ? 'रिपोर्ट तैयार है' : 'Report Ready',
+                    message:
+                      language === 'gu'
+                        ? 'તમે આ પ્રગતિ રિપોર્ટનો સ્ક્રીનશોટ લઈ શકો છો અથવા સાચવી શકો છો.'
+                        : language === 'hi'
+                        ? 'आप इस प्रगति रिपोर्ट का स्क्रीनशॉट ले सकते हैं।'
+                        : 'You can take a screenshot of this progress summary to save or share it.',
+                    okText: language === 'gu' ? 'ઠીક છે' : language === 'hi' ? 'ठीक है' : 'Got It!',
+                  });
                 }}
                 activeOpacity={0.8}
               >

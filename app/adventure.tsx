@@ -755,7 +755,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
 
         {/* Node Subtitle Pill */}
         <View style={[styles.nodeTitlePill, isCurrent && !isClassLocked && styles.nodeTitlePillCurrent, isCompleted && styles.nodeTitlePillCompleted]}>
-          <Text style={[styles.nodeTitleText, isCurrent && !isClassLocked && styles.nodeTitleTextCurrent, isCompleted && styles.nodeTitleTextCompleted]} numberOfLines={1}>
+          <Text style={[styles.nodeTitleText, isCurrent && !isClassLocked && styles.nodeTitleTextCurrent, isCompleted && styles.nodeTitleTextCompleted]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
             {isClassLocked
               ? (language === 'gu' ? 'વર્ગ અપગ્રેડ કરો' : language === 'hi' ? 'कक्षा अपग्रेड करें' : 'Upgrade Class')
               : levelTitle}

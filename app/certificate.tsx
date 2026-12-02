@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Platform,
-  Alert,
   useWindowDimensions,
 } from 'react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -20,7 +19,7 @@ import { AppGlobalBackground } from '../src/components/common/AppGlobalBackgroun
 import { ClayBadgeToken, TokenTone, type BadgeArt } from '../src/components/SubjectBadgeIcons';
 import * as Art from '../src/components/art3d/Art3D';
 import { HOME_CARD_ART, REWARD_ART, SUBJECT_CARD_ART } from '../src/utils/imageHelper';
-import { Glyph, PrinterIcon, ShieldIcon, UserIcon } from '../src/components/fun';
+import { Glyph, PrinterIcon, ShieldIcon, UserIcon, useKidDialog } from '../src/components/fun';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { webDomProps } from '../src/utils/webStyle';
 import { downloadCertificatePng } from '../src/utils/certificateDownload';
@@ -46,6 +45,7 @@ export default function CertificateScreen() {
   const { from } = useLocalSearchParams<{ from?: string }>();
   const { progress, language, isGuest, currentUser, activeProfileId } = useApp();
   const [showGuestLimitModal, setShowGuestLimitModal] = useState(false);
+  const { dialog, notify } = useKidDialog();
 
   const activeServerProfile = useMemo(
     () =>
@@ -219,6 +219,36 @@ export default function CertificateScreen() {
 
   const issuedDateFormatted = formatIssueDate(earnedRecord?.earnedAt);
   const certificateSerial = earnedRecord?.serialNumber || `KZ-2026-${selectedMilestone.code}-0001`;
+  const localizedSerial = formatNumberDigits(certificateSerial, language);
+  const academyTitleText =
+    language === 'gu'
+      ? 'કિડ્ઝઝોન શ્રેષ્ઠતા એકેડેમી'
+      : language === 'hi'
+      ? 'किड्सज़ोन उत्कृष्टता अकादमी'
+      : 'KIDSZONE ACADEMY OF EXCELLENCE';
+  const directorNameText =
+    language === 'gu'
+      ? 'કિડ્ઝઝોન શૈક્ષણિક બોર્ડ'
+      : language === 'hi'
+      ? 'किड्सज़ोन शैक्षणिक बोर्ड'
+      : 'KidsZone Academic Board';
+  const sealTopText = language === 'gu' ? 'સત્તાવાર' : language === 'hi' ? 'आधिकारिक' : 'OFFICIAL';
+  const sealBottomText = language === 'gu' ? 'ગોલ્ડ સીલ' : language === 'hi' ? 'गोल्ड सील' : 'GOLD SEAL';
+
+  const showCertificateReadyNotice = () => {
+    notify({
+      emblem: '🏅',
+      tone: 'sun',
+      title: language === 'gu' ? 'પ્રમાણપત્ર તૈયાર છે!' : language === 'hi' ? 'प्रमाणपत्र तैयार है!' : 'Certificate Ready!',
+      message:
+        language === 'gu'
+          ? 'તમે તમારા ફોનમાં આ પ્રમાણપત્રનો સ્ક્રીનશોટ લઈ શકો છો અથવા ગેલેરીમાં સાચવી શકો છો.'
+          : language === 'hi'
+          ? 'आप अपने फोन में इस प्रमाणपत्र का स्क्रीनशॉट ले सकते हैं या सुरक्षित रख सकते हैं।'
+          : 'You can take a screenshot of this certificate to save or share it!',
+      okText: language === 'gu' ? 'ઠીક છે' : language === 'hi' ? 'ठीक है' : 'Got It!',
+    });
+  };
 
   const handlePrint = () => {
     soundEffects.playLevelUp();
@@ -231,14 +261,7 @@ export default function CertificateScreen() {
       window.print();
       return;
     }
-    Alert.alert(
-      language === 'gu' ? 'પ્રમાણપત્ર તૈયાર છે!' : language === 'hi' ? 'प्रमाणपत्र तैयार है!' : 'Certificate Ready!',
-      language === 'gu'
-        ? 'તમે તમારા ફોનમાં આ પ્રમાણપત્રનો સ્ક્રીનશોટ લઈ શકો છો અથવા ગેલેરીમાં સાચવી શકો છો.'
-        : language === 'hi'
-        ? 'आप अपने फोन में इस प्रमाणपत्र का स्क्रीनशॉट ले सकते हैं या सुरक्षित रख सकते हैं।'
-        : 'You can take a screenshot of this certificate to save or share it!'
-    );
+    showCertificateReadyNotice();
   };
 
   const handleDownloadPng = () => {
@@ -250,7 +273,7 @@ export default function CertificateScreen() {
     if (!isSelectedUnlocked) return;
     if (Platform.OS === 'web') {
       const ok = downloadCertificatePng({
-        academyTitle: 'KIDSZONE ACADEMY OF EXCELLENCE',
+        academyTitle: academyTitleText,
         academySubtitle:
           language === 'gu'
             ? 'બાળ શિક્ષણ અને સંસ્કાર કેન્દ્ર • માન્યતા પ્રાપ્ત ફાઉન્ડેશન'
@@ -293,25 +316,20 @@ export default function CertificateScreen() {
         dateValue: issuedDateFormatted,
         dateLabel: language === 'gu' ? 'તારીખ' : language === 'hi' ? 'दिनांक' : 'Date of Issue',
         registrationText: `${
-          language === 'gu' ? 'નોંધણી ક્રમાંક' : language === 'hi' ? 'पंजीकरण संख्या' : 'Certificate ID'
-        }: ${certificateSerial}`,
-        directorName: 'KidsZone Academic Board',
+          language === 'gu' ? 'પ્રમાણપત્ર ક્રમાંક' : language === 'hi' ? 'प्रमाणपत्र क्रमांक' : 'Certificate ID'
+        }: ${localizedSerial}`,
+        directorName: directorNameText,
         directorLabel:
           language === 'gu' ? 'શિક્ષક / એકેડેમી સંચાલક' : language === 'hi' ? 'अकादमी निदेशक' : 'Academy Director',
         parentLabel:
           language === 'gu' ? 'વાલીની સહી' : language === 'hi' ? 'अभिभावक हस्ताक्षर' : 'Parent Signature',
+        sealTopText,
+        sealBottomText,
         isEnglish: language === 'en',
       });
       if (ok) return;
     }
-    Alert.alert(
-      language === 'gu' ? 'પ્રમાણપત્ર તૈયાર છે!' : language === 'hi' ? 'प्रमाणपत्र तैयार है!' : 'Certificate Ready!',
-      language === 'gu'
-        ? 'તમે તમારા ફોનમાં આ પ્રમાણપત્રનો સ્ક્રીનશોટ લઈ શકો છો અથવા ગેલેરીમાં સાચવી શકો છો.'
-        : language === 'hi'
-        ? 'आप अपने फोन में इस प्रमाणपत्र का स्क्रीनशॉट ले सकते हैं या सुरक्षित रख सकते हैं।'
-        : 'You can take a screenshot of this certificate to save or share it!'
-    );
+    showCertificateReadyNotice();
   };
 
   return (
@@ -554,7 +572,7 @@ export default function CertificateScreen() {
                         <Art.TempleArt size={40} />
                       </View>
                       <Text style={styles.academyMainTitle}>
-                        KIDSZONE ACADEMY OF EXCELLENCE
+                        {academyTitleText}
                       </Text>
                       <Text style={styles.academySubtitle}>
                         {language === 'gu'
@@ -667,8 +685,8 @@ export default function CertificateScreen() {
                           {language === 'gu' ? 'તારીખ' : language === 'hi' ? 'दिनांक' : 'Date Earned'}
                         </Text>
                         <Text style={styles.serialNumber}>
-                          {language === 'gu' ? 'પ્રમાણપત્ર ID' : language === 'hi' ? 'प्रमाणपत्र ID' : 'Certificate ID'}:{' '}
-                          {certificateSerial}
+                          {language === 'gu' ? 'પ્રમાણપત્ર ક્રમાંક' : language === 'hi' ? 'प्रमाणपत्र क्रमांक' : 'Certificate ID'}:{' '}
+                          {localizedSerial}
                         </Text>
                       </View>
 
@@ -684,8 +702,8 @@ export default function CertificateScreen() {
                             <View style={styles.rosetteIcon}>
                               <Art.MedalArt size={22} />
                             </View>
-                            <Text style={styles.rosetteTextTop}>OFFICIAL</Text>
-                            <Text style={styles.rosetteTextBottom}>GOLD SEAL</Text>
+                            <Text style={styles.rosetteTextTop}>{sealTopText}</Text>
+                            <Text style={styles.rosetteTextBottom}>{sealBottomText}</Text>
                           </View>
                         </View>
                       </View>
@@ -694,7 +712,7 @@ export default function CertificateScreen() {
                       <View style={[styles.authColumnRight, isNarrow && styles.authColumnNarrow]}>
                         <View style={styles.sigWrap}>
                           <Text style={styles.cursiveDirectorSignature}>
-                            KidsZone Academic Board
+                            {directorNameText}
                           </Text>
                           <View style={styles.authUnderline} />
                           <Text style={styles.authLabel}>
@@ -777,6 +795,7 @@ export default function CertificateScreen() {
         language={language}
         onClose={() => setShowGuestLimitModal(false)}
       />
+      {dialog}
     </SafeAreaView>
   );
 }

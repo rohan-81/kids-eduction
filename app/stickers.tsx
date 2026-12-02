@@ -458,7 +458,7 @@ export default function StickerAlbumScreen() {
                     {tr(language, { gu: 'સિક્કા', hi: 'सिक्के', en: 'Coins' })}
                   </Text>
                 </View>
-                <Text style={styles.heroTip} numberOfLines={1}>
+                <Text style={styles.heroTip}>
                   {tr(language, {
                     gu: 'સિક્કાથી નવા સ્ટીકર ખોલો!',
                     hi: 'सिक्कों से नए स्टिकर खोलें!',
@@ -492,7 +492,12 @@ export default function StickerAlbumScreen() {
               testID="stickers-mode-album"
             >
               <Art.GiftArt size={22} />
-              <Text style={[styles.modePillText, activeMode === 'album' && styles.modePillTextActive]}>
+              <Text
+                style={[styles.modePillText, activeMode === 'album' && styles.modePillTextActive]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.82}
+              >
                 {tr(language, { gu: 'સ્ટીકર આલ્બમ', hi: 'स्टिकर एल्बम', en: 'Sticker Album' })}
               </Text>
             </TouchableOpacity>
@@ -513,7 +518,12 @@ export default function StickerAlbumScreen() {
               testID="stickers-mode-scene"
             >
               <Art.PaletteArt size={22} />
-              <Text style={[styles.modePillText, activeMode === 'scene' && styles.modePillTextActiveScene]}>
+              <Text
+                style={[styles.modePillText, activeMode === 'scene' && styles.modePillTextActiveScene]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.82}
+              >
                 {tr(language, { gu: 'સીન મેકર 3D', hi: 'सीन मेकर 3D', en: 'Scene Maker' })}
               </Text>
               {(progress.placedStickers?.length || 0) > 0 && (
@@ -595,7 +605,7 @@ export default function StickerAlbumScreen() {
                 </View>
                 <View style={styles.showcaseText}>
                   <View style={styles.showcaseTitleRow}>
-                    <Text style={styles.showcaseTitle} numberOfLines={1}>
+                    <Text style={styles.showcaseTitle} numberOfLines={2}>
                       {getStickerName(selected, language)}
                     </Text>
                     <View style={[styles.showcaseStateBadge, isSelectedUnlocked ? styles.cornerUnlockedDone : styles.cornerLocked]}>
@@ -772,6 +782,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#0369A1',
   },
   modePillText: {
+    flexShrink: 1,
     fontSize: 15,
     fontWeight: '500',
     color: kidPalette.inkSoft,
@@ -868,6 +879,7 @@ const styles = StyleSheet.create({
   showcasePlayBtn: {
     width: 56,
     flexShrink: 0,
+    flexGrow: 0,
   },
   showcaseTitleRow: {
     flexDirection: 'row',
@@ -876,6 +888,7 @@ const styles = StyleSheet.create({
   },
   showcaseTitle: {
     flexShrink: 1,
+    minWidth: 0,
     fontSize: 18,
     lineHeight: 26,
     fontWeight: '700',
@@ -1060,8 +1073,10 @@ const styles = StyleSheet.create({
     color: '#92400E',
   },
   showcaseBuyBtn: {
-    minWidth: 70,
-    paddingHorizontal: 4,
+    width: 82,
+    flexShrink: 0,
+    flexGrow: 0,
+    paddingHorizontal: 8,
   },
   showcaseBuyInner: {
     flexDirection: 'row',
@@ -1071,7 +1086,7 @@ const styles = StyleSheet.create({
   showcaseBuyText: {
     fontSize: 14,
     fontWeight: '800',
-    color: '#FFFFFF',
+    color: kidTones.sun.onFill,
   },
   cardEmoji: {
     marginBottom: 6,

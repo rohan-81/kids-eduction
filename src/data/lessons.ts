@@ -11044,6 +11044,9 @@ export function getLessonAudio(
         lang: 'en',
       };
     }
+    if (currentLanguage === 'hi') {
+      return { text: lesson.audioPromptHi || lesson.audioPromptGu || lesson.audioPrompt, lang: 'hi' };
+    }
     if (lesson.audioPromptGu) {
       return { text: lesson.audioPromptGu, lang: 'gu' };
     }
@@ -11063,6 +11066,9 @@ export function getLessonAudio(
         lang: 'en',
       };
     }
+    if (currentLanguage === 'hi') {
+      return { text: lesson.audioPromptHi || lesson.audioPromptGu || lesson.audioPrompt, lang: 'hi' };
+    }
     return { text: lesson.audioPromptGu || lesson.audioPrompt, lang: 'gu' };
   }
   if (lesson.categoryId === 'hi-varnamala') {
@@ -11074,6 +11080,9 @@ export function getLessonAudio(
         text: `${lesson.phonetic || lesson.symbol} for ${lesson.exampleMeaning || 'Pigeon'}`,
         lang: 'en',
       };
+    }
+    if (currentLanguage === 'gu') {
+      return { text: lesson.audioPromptGu || lesson.audioPromptHi || lesson.audioPrompt, lang: 'gu' };
     }
     return { text: lesson.audioPromptHi || lesson.audioPrompt, lang: 'hi' };
   }

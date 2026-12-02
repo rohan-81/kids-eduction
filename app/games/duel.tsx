@@ -22,6 +22,7 @@ import { resolveOfflineMediaSource } from '../../src/utils/remoteAssets';
 import { EmojiArt, splitEmojiLabel } from '../../src/components/art3d/ContentArt';
 import { StarArt, TrophyArt } from '../../src/components/art3d/Art3D';
 import { Glyph } from '../../src/components/fun';
+import { AppIcon } from '../../src/components/AppIcon';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
 
 interface DuelQuestion {
@@ -60,10 +61,10 @@ const DUEL_QUESTIONS: DuelQuestion[] = [
   {
     promptGu: '"ક" થી શું શરૂ થાય છે?',
     promptHi: '"क" से क्या शुरू होता है?',
-    promptEn: 'What starts with the letter "K"?',
+    promptEn: 'What starts with the letter "L"?',
     symbol: '🔤',
     options: [
-      { id: '1', textGu: 'કમળ 🌸', textHi: 'कमल 🌸', textEn: 'Kangaroo 🦘', isCorrect: true },
+      { id: '1', textGu: 'કમળ 🌸', textHi: 'कमल 🌸', textEn: 'Lotus 🌸', isCorrect: true },
       { id: '2', textGu: 'ખિસકોલી 🐿️', textHi: 'गिलहरी 🐿️', textEn: 'Squirrel 🐿️', isCorrect: false },
       { id: '3', textGu: 'ગાય 🐄', textHi: 'गाय 🐄', textEn: 'Cow 🐄', isCorrect: false },
       { id: '4', textGu: 'ચકલી 🐦', textHi: 'चिड़िया 🐦', textEn: 'Sparrow 🐦', isCorrect: false },
@@ -181,7 +182,7 @@ const DUEL_QUESTIONS: DuelQuestion[] = [
 
 export default function DuelGameScreen() {
   const router = useRouter();
-  const { language, addCoins, isGuest } = useApp();
+  const { language, addCoins, isGuest, speak } = useApp();
 
   const [currentRound, setCurrentRound] = useState(0);
   const [p1Score, setP1Score] = useState(0);
@@ -281,6 +282,14 @@ export default function DuelGameScreen() {
       : question.promptEn;
 
   const pointsText = language === 'gu' ? '+૧૦!' : language === 'hi' ? '+१०!' : '+10!';
+
+  useEffect(() => {
+    if (isGameOver || !promptText) return;
+    const speakTimer = setTimeout(() => {
+      speak(promptText, language);
+    }, 180);
+    return () => clearTimeout(speakTimer);
+  }, [currentRound, language, isGameOver, promptText, speak]);
 
   const handleP1Answer = (isCorrect: boolean) => {
     const res = evaluateDuelAnswer(1, isCorrect, {
@@ -572,6 +581,19 @@ export default function DuelGameScreen() {
             <Text style={styles.arenaTitleBadge}>
               {language === 'gu' ? 'કોણ સૌથી પહેલા દબાવશે?' : language === 'hi' ? 'सबसे पहले कौन दबाएगा?' : 'Tap the Fastest!'}
             </Text>
+            <TouchableOpacity
+              style={styles.bannerSpeakBtn}
+              onPress={() => {
+                soundEffects.playBubblePop();
+                speak(promptText, language);
+              }}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              activeOpacity={0.8}
+              accessibilityRole="button"
+              accessibilityLabel="Speak question"
+            >
+              <AppIcon name="speaker" size={18} />
+            </TouchableOpacity>
           </View>
           <Text style={styles.centerPrompt}>{promptText}</Text>
         </View>
@@ -620,7 +642,9 @@ export default function DuelGameScreen() {
                 </View>
                 <Text style={styles.scoreSub}>{language === 'gu' ? 'પ્લેયર ૧' : language === 'hi' ? 'प्लेयर १' : 'Player 1'}</Text>
               </View>
-              <Text style={styles.vsText}>VS</Text>
+              <Text style={styles.vsText}>
+                {language === 'gu' ? 'વિરુદ્ધ' : language === 'hi' ? 'बनाम' : 'VS'}
+              </Text>
               <View style={[styles.scoreCol, { backgroundColor: '#F0F9FF', borderColor: '#0284C7' }]}>
                 <View style={styles.scoreValRow}>
                   <EmojiArt emoji="🐯" size={30} />
@@ -946,6 +970,17 @@ const styles = StyleSheet.create({
     color: '#D97706',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
+  },
+  bannerSpeakBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1.5,
+    borderColor: '#FCD34D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 4,
   },
   centerPrompt: {
     fontSize: 16,

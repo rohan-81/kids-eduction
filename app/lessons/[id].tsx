@@ -22,7 +22,7 @@ import { LessonActionSection } from '../../src/components/LessonActionSection';
 import { AppIcon } from '../../src/components/AppIcon';
 import { TracingCanvas } from '../../src/components/TracingCanvas';
 import { PastelButton } from '../../src/components/PastelButton';
-import { LESSONS, getLessonAudio, getLessonDisplayLabels } from '../../src/data/lessons';
+import { LESSONS, getLessonDisplayLabels } from '../../src/data/lessons';
 import { LessonItem } from '../../src/types';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
 import { renderGKCardVisual } from '../../src/components/GKCardVisuals';
@@ -50,8 +50,11 @@ import {
   GUJARATI_TABLE_RECITATION,
 } from '../../src/utils/languageData';
 import { getAnimalSoundInfo, getPhonicsPrompt } from '../../src/utils/phonicsData';
-import { filterLessonsForClass } from '../../src/utils/ageDetailHelper';
-import { getLessonAgeAdaptation } from '../../src/utils/ageDetailHelper';
+import {
+  filterLessonsForClass,
+  getLessonAgeAdaptation,
+  getLessonSpeechPayload,
+} from '../../src/utils/ageDetailHelper';
 import { webStyle } from '../../src/utils/webStyle';
 
 /** Coins awarded for a lesson result (shared by the reward and the popup so they can't drift). */
@@ -180,6 +183,8 @@ export default function LessonDetailScreen() {
 
   const speakRef = useRef(speak);
   speakRef.current = speak;
+  const ageGroupRef = useRef(ageGroup);
+  ageGroupRef.current = ageGroup;
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishingRef = useRef(false);
   const rewardedLessonBonusRef = useRef<Set<string>>(new Set());
@@ -216,7 +221,7 @@ export default function LessonDetailScreen() {
     const lessonId = String(id || '');
     const bundled = findBundledLesson(lessonId);
     const playName = (item: LessonItem) => {
-      const audio = getLessonAudio(item, language);
+      const audio = getLessonSpeechPayload(item, language, ageGroupRef.current);
       speakRef.current(audio.text, audio.lang);
     };
 
@@ -317,7 +322,7 @@ export default function LessonDetailScreen() {
     soundEffects.stopAnimalSound();
     audioService.stop();
     soundEffects.playBubblePop();
-    const audio = getLessonAudio(currentLesson, language);
+    const audio = getLessonSpeechPayload(currentLesson, language, ageGroup);
     speakRef.current(audio.text, audio.lang);
   };
 
@@ -948,7 +953,7 @@ export default function LessonDetailScreen() {
                     setTracingKey((prev) => prev + 1);
                     setShowTracing(true);
                   }
-                  const audio = getLessonAudio(currentLesson, language);
+                  const audio = getLessonSpeechPayload(currentLesson, language, ageGroup);
                   speak(audio.text, audio.lang);
                 }}
               />

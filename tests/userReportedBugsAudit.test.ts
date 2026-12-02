@@ -289,5 +289,94 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(bannerCode).toContain('useSafeRouter');
     });
   });
+
+  describe('Img 1-8 UI, Scene Story, Duel Audio, Brackets & Unified Lesson Speech', () => {
+    test('Sticker Album showcase buy button reserves fixed width so showcase title never squeezes to vertical letters', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const stickersCode = fs.readFileSync(path.resolve(__dirname, '../app/stickers.tsx'), 'utf-8');
+      expect(stickersCode).toContain('showcaseBuyBtn');
+      expect(stickersCode).toMatch(/showcaseBuyBtn:\s*\{[^}]*flexShrink:\s*0/);
+      expect(stickersCode).toContain('numberOfLines={2}');
+    });
+
+    test('Scene Maker elephant story uses natural Gujarati grammar and elephant trumpet instead of bell sound', () => {
+      const { buildStickerStoryLine, getSceneById } = require('../src/utils/stickerSceneStory');
+      const { STICKER_CATALOG } = require('../src/data/stickersData');
+      const elephant = STICKER_CATALOG.find((s: { id: string }) => s.id === 'stk-elephant')!;
+      const parkScene = getSceneById('park');
+
+      const lineGu = buildStickerStoryLine(elephant, parkScene, 'gu', '6-8', 1, 2);
+      expect(lineGu).toContain('તડકાવાળા બગીચામાં');
+      expect(lineGu).toContain('મોટો હાથી આવ્યો');
+      expect(lineGu).toContain('પાઉં-પાઉં!');
+      expect(lineGu).not.toContain('ઘંટનાદ');
+      expect(lineGu).not.toContain('હાથી આવ્યું');
+
+      const lineHi = buildStickerStoryLine(elephant, parkScene, 'hi', '6-8', 1, 2);
+      expect(lineHi).toContain('धूपदार बगीचे में');
+      expect(lineHi).toContain('नटखट हाथी आया');
+      expect(lineHi).toContain('चिंघाड़!');
+
+      const fs = require('fs');
+      const path = require('path');
+      const sceneCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/stickers/StickerSceneMaker.tsx'),
+        'utf-8'
+      );
+      expect(sceneCode).toContain('Math.max(14000, line.length * 165)');
+    });
+
+    test('2-Player Duel game speaks prompts automatically and offers a replay audio button', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const duelCode = fs.readFileSync(path.resolve(__dirname, '../app/games/duel.tsx'), 'utf-8');
+      expect(duelCode).toMatch(/useApp\(\)/);
+      expect(duelCode).toContain('speak } = useApp()');
+      expect(duelCode).toContain('speak(promptText, language)');
+      expect(duelCode).toContain('bannerSpeakBtn');
+    });
+
+    test('Numbers lessons (4-6 and 6-8) render knowledge without redundant bracketed copies', () => {
+      const { getLessonAgeAdaptation } = require('../src/utils/ageDetailHelper');
+      for (const id of ['num-12', 'num-13']) {
+        const lesson = LESSONS.find((l) => l.id === id)!;
+        expect(lesson).toBeDefined();
+        const factGu = getLessonAgeAdaptation(lesson, '6-8', 'gu').funFact || '';
+        expect(factGu).not.toContain('(');
+        expect(factGu).not.toContain(')');
+        expect(factGu).toContain('—');
+      }
+    });
+
+    test('False knowledge cross-matches and generic boilerplate are eliminated across all lessons', () => {
+      const { getLessonAgeAdaptation, getLessonSpeechPayload } = require('../src/utils/ageDetailHelper');
+      const checkExpectedFact = (id: string, lang: 'gu' | 'hi' | 'en', mustContain: string, mustNotContain: string) => {
+        const l = LESSONS.find((item) => item.id === id)!;
+        expect(l).toBeDefined();
+        const payload = getLessonSpeechPayload(l, lang, '6-8');
+        const fact = getLessonAgeAdaptation(l, '6-8', lang).funFact || '';
+        expect(fact).toContain(mustContain);
+        expect(fact).not.toContain(mustNotContain);
+        expect(payload.text).toContain(fact);
+      };
+
+      checkExpectedFact('cs-heart', 'gu', 'પ્રેમ', 'લોહી');
+      checkExpectedFact('cs-orange', 'gu', 'સૂર્યોદય', 'વિટામિન');
+      checkExpectedFact('geo-continents', 'en', '7 continents', '70% of its surface');
+      checkExpectedFact('geo-oceans', 'en', '5 oceans', '70% of its surface');
+      checkExpectedFact('water-drinking', 'gu', 'ફિલ્ટર', 'H₂O');
+      checkExpectedFact('time-seasons-cycle', 'gu', 'ઋતુ', 'સાયકલ');
+      checkExpectedFact('math-frac-1', 'hi', 'आधा', 'અડધું');
+      checkExpectedFact('plant-neem', 'en', 'antibacterial', 'Trees give us');
+    });
+
+    test('Varnamala cross-language audio routes accurately across Gujarati and Hindi learners', () => {
+      const guVar = LESSONS.find((l) => l.id === 'gu-swar-1')!;
+      const hiVar = LESSONS.find((l) => l.id === 'hi-swar-a')!;
+      expect(getLessonAudio(guVar, 'hi').lang).toBe('hi');
+      expect(getLessonAudio(hiVar, 'gu').lang).toBe('gu');
+    });
+  });
 });
 

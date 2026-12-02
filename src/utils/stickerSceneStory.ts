@@ -41,30 +41,68 @@ export function getStickerAnimalSoundKey(stickerId: string): string | null {
 
 const STICKER_SOUND_CUE: Record<string, { en: string; gu: string; hi: string }> = {
   'stk-lion': { en: 'Roar! I am the brave Lion!', gu: 'ગર્જના! હું બહાદુર સિંહ છું!', hi: 'दहाड़! मैं बहादुर शेर हूँ!' },
-  'stk-elephant': { en: 'Trumpet! Happy big Elephant!', gu: 'ઘંટનાદ! ખુશખુશાલ હાથી!', hi: 'चिंघाड़! खुश हाथी दादा!' },
-  'stk-bunny': { en: 'Hop hop! Fluffy Bunny says hello!', gu: 'કૂદકા મારો! સસલું હેલો કહે છે!', hi: 'कूद-कूद! नन्हा खरगोश नमस्ते कहता है!' },
-  'stk-butterfly': { en: 'Flutter flutter! Colorful Butterfly!', gu: 'ફરર ફરર! રંગબેરંગી પતંગિયું!', hi: 'फड़फड़! रंग-बिरंगी तितली!' },
-  'stk-fox': { en: 'Yip yip! Clever Orange Fox!', gu: 'ચાલાક નારંગી શિયાળ!', hi: 'चालाक प्यारी लोमड़ी!' },
-  'stk-panda': { en: 'Munch munch! Cuddly Panda!', gu: 'મંચ મંચ! ક્યૂટ પાંડા!', hi: 'चटर-पटर! प्यारा पांडा!' },
-  'stk-monkey': { en: 'Ooh ooh aah! Playful Monkey!', gu: 'હૂપ હૂપ! મસ્તીખોર વાંદરો!', hi: 'हूप-हूप! नटखट बंदर!' },
-  'stk-parrot': { en: 'Squawk! Singing Green Parrot!', gu: 'મીઠું મીઠું! ગાયક પોપટ!', hi: 'टें-टें! मीठा गाता तोता!' },
-  'stk-rocket': { en: 'Whoosh! 3, 2, 1, blast off Rocket!', gu: 'ઝૂમ! ૩, ૨, ૧, રોકેટ ઉડ્યું!', hi: 'ज़ूम! ३, २, १, रॉकेट उड़ा!' },
-  'stk-star': { en: 'Twinkle twinkle! Golden Star glows!', gu: 'ટમટમ! સોનેરી તારો ચમકે છે!', hi: 'टिमटिम! सुनहरा तारा चमका!' },
-  'stk-moon': { en: 'Shining crescent Moon smiles!', gu: 'ચમકતો ચાંદો હસે છે!', hi: 'चमकता चंदा मुस्कुराया!' },
-  'stk-astronaut': { en: 'Floating happily in space!', gu: 'અવકાશમાં મજાથી તરે છે!', hi: 'अंतरिक्ष में मज़े से तैरते हुए!' },
-  'stk-ufo': { en: 'Beep boop! Friendly Alien UFO!', gu: 'બીપ બૂપ! દોસ્ત યુએફઓ!', hi: 'बीप-बूप! प्यारा यूएफओ!' },
-  'stk-saturn': { en: 'Spinning rings around Saturn!', gu: 'શનિના રંગીન વલયો ફરે છે!', hi: 'शनि के सुंदर छल्ले घूमते हैं!' },
-  'stk-crown': { en: 'Sparkle! Royal Golden Crown!', gu: 'ચમક ચમક! શાહી મુગટ!', hi: 'चमक! शाही सुनहरा ताज!' },
+  'stk-elephant': { en: 'Trumpet! Happy big Elephant!', gu: 'પાઉં-પાઉં! ખુશખુશાલ મોટો હાથી!', hi: 'चिंघाड़! खुश नटखट हाथी!' },
+  'stk-bunny': { en: 'Hop hop! Fluffy Bunny says hello!', gu: 'કૂદકા મારતું સફેદ સસલું હેલો કહે છે!', hi: 'कूद-कूद! प्यारा खरगोश नमस्ते कहता है!' },
+  'stk-butterfly': { en: 'Flutter flutter! Colorful Butterfly!', gu: 'ફરર ફરર ઉડતું રંગબેરંગી પતંગિયું!', hi: 'फड़फड़ उड़ती रंग-बिरंगी तितली!' },
+  'stk-fox': { en: 'Yip yip! Clever Orange Fox!', gu: 'ચાલાક અને ચતુર નારંગી શિયાળ!', hi: 'चालाक और प्यारी लोमड़ी!' },
+  'stk-panda': { en: 'Munch munch! Cuddly Panda!', gu: 'વાંસ ખાતું વ્હાલું પાંડા રીંછ!', hi: 'चटर-पटर खाता प्यारा पांडा!' },
+  'stk-monkey': { en: 'Ooh ooh aah! Playful Monkey!', gu: 'હૂપ હૂપ કરતો મસ્તીખોર વાંદરો!', hi: 'हूप-हूप करता नटखट बंदर!' },
+  'stk-parrot': { en: 'Squawk! Singing Green Parrot!', gu: 'મીઠું મીઠું બોલતો લીલો પોપટ!', hi: 'टें-टें कर मीठा गाता तोता!' },
+  'stk-rocket': { en: 'Whoosh! 3, 2, 1, blast off Rocket!', gu: 'ઝૂમ! ૩, ૨, ૧, રોકેટ આકાશમાં ઉડ્યું!', hi: 'ज़ूम! ३, २, १, रॉकेट अंतरिक्ष में उड़ा!' },
+  'stk-star': { en: 'Twinkle twinkle! Golden Star glows!', gu: 'ટમટમ ચમકતો સોનેરી તારો!', hi: 'टिमटिम चमकता प्यारा तारा!' },
+  'stk-moon': { en: 'Shining crescent Moon smiles!', gu: 'ચમકતા ચંદામામા મીઠું હસે છે!', hi: 'चमकते चंदा मामा मुस्कुराए!' },
+  'stk-astronaut': { en: 'Floating happily in space!', gu: 'અવકાશમાં મજાથી તરતો યાત્રી!', hi: 'अंतरिक्ष में मज़े से तैरता यात्री!' },
+  'stk-ufo': { en: 'Beep boop! Friendly Alien UFO!', gu: 'બીપ બૂપ! ચમકતી ઉડતી રકાબી!', hi: 'बीप-बूप! प्यारी उड़न तश्तरी!' },
+  'stk-saturn': { en: 'Spinning rings around Saturn!', gu: 'શનિ ગ્રહના સુંદર વલયો ફરે છે!', hi: 'शनि ग्रह के सुंदर छल्ले घूमते हैं!' },
+  'stk-crown': { en: 'Sparkle! Royal Golden Crown!', gu: 'ચમકતો શાહી સોનાનો મુગટ!', hi: 'चमकता शाही सोने का ताज!' },
   'stk-rainbow': { en: 'Seven bright colors in the Rainbow!', gu: 'મેઘધનુષના સાત સુંદર રંગો!', hi: 'इंद्रधनुष के सात प्यारे रंग!' },
-  'stk-unicorn': { en: 'Sparkle neigh! Magical Unicorn!', gu: 'જાદુઈ યુનિકોર્ન ચમકે છે!', hi: 'जादुई यूनिकॉर्न चमका!' },
-  'stk-wand': { en: 'Abracadabra! Magic Wand sparks!', gu: 'આબરા-કા-ડાબરા! જાદુઈ છડી!', hi: 'आबरा-का-डाबरा! जादुई छड़ी!' },
-  'stk-gem': { en: 'Shining Crystal Gem glitters!', gu: 'ચમકતું સુંદર રત્ન!', hi: 'चमकता प्यारा रत्न!' },
-  'stk-icecream': { en: 'Yum yum! Sweet Ice Cream scoop!', gu: 'યમ યમ! મીઠી આઈસ્ક્રીમ!', hi: 'यम-यम! मीठी आइसक्रीम!' },
-  'stk-teddy': { en: 'Big warm hug from Teddy Bear!', gu: 'ટેડી બેરનું મીઠું આલિંગન!', hi: 'टेडी बियर की प्यारी झप्पी!' },
-  'stk-cake': { en: 'Hooray! Sweet Celebration Cake!', gu: 'હુરે! મીઠી ઉજવણી કેક!', hi: 'हुर्रे! मीठा जश्न केक!' },
+  'stk-unicorn': { en: 'Sparkle neigh! Magical Unicorn!', gu: 'રંગીન પાંખોવાળો જાદુઈ ઘોડો ચમકે છે!', hi: 'चमकता हुआ जादुई यूनिकॉर्न!' },
+  'stk-wand': { en: 'Abracadabra! Magic Wand sparks!', gu: 'આબરા-કા-ડાબરા! ચમકતી જાદુઈ લાકડી!', hi: 'आबरा-का-डाबरा! जादुई छड़ी!' },
+  'stk-gem': { en: 'Shining Crystal Gem glitters!', gu: 'ચમકતો સુંદર હીરો ઝળહળે છે!', hi: 'चमकता प्यारा हीरा झिलमिलाया!' },
+  'stk-icecream': { en: 'Yum yum! Sweet Ice Cream scoop!', gu: 'યમ યમ! ઠંડી અને મીઠી આઈસ્ક્રીમ!', hi: 'यम-यम! ठंडी मीठी आइसक्रीम!' },
+  'stk-teddy': { en: 'Big warm hug from Teddy Bear!', gu: 'વ્હાલા ટેડી બેરનું મીઠું આલિંગન!', hi: 'प्यारे टेडी बियर की झप्पी!' },
+  'stk-cake': { en: 'Hooray! Sweet Celebration Cake!', gu: 'હુરે! જન્મદિવસની મીઠી કેક!', hi: 'हुर्रे! जश्न का मीठा केक!' },
   'stk-balloon': { en: 'Pop pop! Floating Party Balloon!', gu: 'ઊંચે ઉડતો રંગીન ફુગ્ગો!', hi: 'ऊपर उड़ता रंगीन गुब्बारा!' },
-  'stk-guitar': { en: 'Strum strum! Happy Guitar song!', gu: 'ઝણઝણ! મીઠું ગિટાર ગીત!', hi: 'झनझन! प्यारा गिटार संगीत!' },
+  'stk-guitar': { en: 'Strum strum! Happy Guitar song!', gu: 'ઝણઝણ વાગતું મીઠું ગીત ગિટાર!', hi: 'झनझन बजता प्यारा गिटार!' },
 };
+
+const SCENE_LOCATIVE: Record<string, { en: string; gu: string; hi: string }> = {
+  park: { en: 'in Sunny Garden Park', gu: 'તડકાવાળા બગીચામાં', hi: 'धूपदार बगीचे में' },
+  space: { en: 'in Cosmic Galaxy', gu: 'અંતરિક્ષ આકાશમાં', hi: 'अंतरिक्ष गैलेक्सी में' },
+  ocean: { en: 'at Ocean Reef', gu: 'સમુદ્ર સફારીમાં', hi: 'सागर रीफ सफारी में' },
+  castle: { en: 'at Fairy Castle', gu: 'જાદુઈ પરી મહેલમાં', hi: 'जादुई परी महल में' },
+  mountain: { en: 'on Snowy Mountain', gu: 'બર્ફીલા પર્વત પર', hi: 'बर्फीले पर्वत पर' },
+  dino: { en: 'in Dino Valley', gu: 'ડાયનાસોર ખીણમાં', hi: 'डायनासोर घाटी में' },
+};
+
+const GU_VERB_BY_STICKER: Record<string, 'આવ્યો' | 'આવી' | 'આવ્યું'> = {
+  'stk-lion': 'આવ્યો',
+  'stk-elephant': 'આવ્યો',
+  'stk-monkey': 'આવ્યો',
+  'stk-parrot': 'આવ્યો',
+  'stk-star': 'આવ્યો',
+  'stk-moon': 'આવ્યો',
+  'stk-astronaut': 'આવ્યો',
+  'stk-saturn': 'આવ્યો',
+  'stk-crown': 'આવ્યો',
+  'stk-unicorn': 'આવ્યો',
+  'stk-gem': 'આવ્યો',
+  'stk-teddy': 'આવ્યો',
+  'stk-balloon': 'આવ્યો',
+  'stk-ufo': 'આવી',
+  'stk-wand': 'આવી',
+  'stk-icecream': 'આવી',
+  'stk-cake': 'આવી',
+  'stk-bunny': 'આવ્યું',
+  'stk-butterfly': 'આવ્યું',
+  'stk-fox': 'આવ્યું',
+  'stk-panda': 'આવ્યું',
+  'stk-rocket': 'આવ્યું',
+  'stk-rainbow': 'આવ્યું',
+  'stk-guitar': 'આવ્યું',
+};
+
+const HI_FEM_STICKERS = new Set(['stk-butterfly', 'stk-fox', 'stk-ufo', 'stk-wand', 'stk-icecream']);
 
 /**
  * Plays a sticker's matching real animal recording (when available) or playful WebAudio chime.
@@ -100,6 +138,9 @@ export function buildStickerStoryLine(
 ): string {
   const stickerName = getStickerName(sticker, language);
   const sceneName = scene.name[language] || scene.name.en;
+  const locative = SCENE_LOCATIVE[scene.id]?.[language] || (
+    language === 'gu' ? `${sceneName}માં` : language === 'hi' ? `${sceneName} में` : `in ${sceneName}`
+  );
   const cue = STICKER_SOUND_CUE[sticker.id]?.[language] || stickerName;
 
   if (ageGroup === '2-4') {
@@ -108,12 +149,12 @@ export function buildStickerStoryLine(
 
   if (ageGroup === '4-6') {
     if (language === 'gu') {
-      return `${sceneName} માં ${stickerName}! ${cue}`;
+      return `જુઓ ${locative} ${stickerName}! ${cue}`;
     }
     if (language === 'hi') {
-      return `${sceneName} में ${stickerName}! ${cue}`;
+      return `देखो ${locative} ${stickerName}! ${cue}`;
     }
-    return `Look in ${sceneName}, here is ${stickerName}! ${cue}`;
+    return `Look ${locative}, here is ${stickerName}! ${cue}`;
   }
 
   // Standard 6-8 (Class 3-5): richer narrative transition words (First / Next / Finally)
@@ -121,14 +162,16 @@ export function buildStickerStoryLine(
   const isLast = stepIndex === totalSteps - 1 && totalSteps > 1;
   if (language === 'gu') {
     const lead = isFirst ? 'સૌ પ્રથમ,' : isLast ? 'અને અંતે,' : 'પછી,';
-    return `${lead} ${sceneName} માં ${stickerName} આવ્યું! ${cue}`;
+    const verb = GU_VERB_BY_STICKER[sticker.id] || 'આવ્યું';
+    return `${lead} ${locative} ${stickerName} ${verb}! ${cue}`;
   }
   if (language === 'hi') {
     const lead = isFirst ? 'सबसे पहले,' : isLast ? 'और आखिर में,' : 'फिर,';
-    return `${lead} ${sceneName} में ${stickerName} आया! ${cue}`;
+    const verb = HI_FEM_STICKERS.has(sticker.id) ? 'आई' : 'आया';
+    return `${lead} ${locative} ${stickerName} ${verb}! ${cue}`;
   }
   const lead = isFirst ? 'First,' : isLast ? 'Finally,' : 'Next,';
-  return `${lead} ${stickerName} arrived in ${sceneName}! ${cue}`;
+  return `${lead} ${stickerName} arrived ${locative}! ${cue}`;
 }
 
 export interface SceneVisualTheme {

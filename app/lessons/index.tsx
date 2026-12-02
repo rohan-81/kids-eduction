@@ -21,7 +21,7 @@ import { Header } from '../../src/components/Header';
 import { BottomNav } from '../../src/components/BottomNav';
 import { MascotGuide } from '../../src/components/MascotGuide';
 import { CATEGORIES } from '../../src/data/categories';
-import { LESSONS, getLessonAudio, getLessonDisplayLabels } from '../../src/data/lessons';
+import { LESSONS, getLessonDisplayLabels } from '../../src/data/lessons';
 import { LessonItem } from '../../src/types';
 import { apiService } from '../../src/services/apiService';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
@@ -96,7 +96,7 @@ import {
   GUJARATI_NUMBERS,
   ENGLISH_NUMBERS,
 } from '../../src/utils/languageData';
-import { filterLessonsForClass } from '../../src/utils/ageDetailHelper';
+import { filterLessonsForClass, getLessonSpeechPayload } from '../../src/utils/ageDetailHelper';
 import { isBirdLesson } from '../../src/utils/lessonNavigation';
 import * as Art from '../../src/components/art3d/Art3D';
 import { webStyle } from '../../src/utils/webStyle';
@@ -1301,7 +1301,7 @@ export default function CategoryLessonsScreen() {
     e?.stopPropagation?.();
     soundEffects.playBubblePop();
 
-    const audio = getLessonAudio(item, language);
+    const audio = getLessonSpeechPayload(item, language, ageGroup);
     speak(audio.text, audio.lang);
   };
 

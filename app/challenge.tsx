@@ -25,7 +25,7 @@ import { audioService } from '../src/services/audioService';
 import { ClayButton } from '../src/components/clay/ClayButton';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
 import { kidTones, kidPalette, claySurface, clayShadow, kidRadii } from '../src/theme/kidTheme';
-import { formatNumberDigits } from '../src/utils/languageData';
+import { formatNumberDigits, formatMathExpression } from '../src/utils/languageData';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { webStyle } from '../src/utils/webStyle';
@@ -623,8 +623,11 @@ export default function ChallengeCertificateScreen() {
                 <View style={styles.certFooterRow}>
                   <View style={styles.certFooterCol}>
                     <Text style={styles.certFooterVal}>
-                      {new Date().toLocaleDateString(
-                        language === 'gu' ? 'gu-IN' : language === 'hi' ? 'hi-IN' : 'en-US'
+                      {formatMathExpression(
+                        new Date().toLocaleDateString(
+                          language === 'gu' ? 'gu-IN' : language === 'hi' ? 'hi-IN' : 'en-US'
+                        ),
+                        language
                       )}
                     </Text>
                     <Text style={styles.certFooterLbl}>
@@ -633,7 +636,13 @@ export default function ChallengeCertificateScreen() {
                   </View>
 
                   <View style={styles.certFooterCol}>
-                    <Text style={styles.certFooterVal}>🎖️ KidsZone Certified</Text>
+                    <Text style={styles.certFooterVal}>
+                      {language === 'gu'
+                        ? '🎖️ કિડ્ઝઝોન પ્રમાણિત'
+                        : language === 'hi'
+                        ? '🎖️ किड्सज़ोन प्रमाणित'
+                        : '🎖️ KidsZone Certified'}
+                    </Text>
                     <Text style={styles.certFooterLbl}>
                       {language === 'gu' ? 'સિદ્ધિ' : language === 'hi' ? 'उपलब्धि' : 'Honor'}
                     </Text>
