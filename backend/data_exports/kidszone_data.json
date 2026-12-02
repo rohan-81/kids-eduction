@@ -1,6 +1,6 @@
 {
   "meta": {
-    "exportedAt": "2026-11-30T09:50:17.708Z",
+    "exportedAt": "2026-12-02T11:05:12.204Z",
     "generator": "KidsZone Static Data Extractor",
     "version": "1.0.0"
   },
@@ -13178,9 +13178,9 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🚗",
-        "title": "Car (Automobile) • મોટરકાર • कार",
+        "title": "Car • મોટરકાર • कार",
         "subtitle": "Four-wheeled motor vehicle with steering, seatbelts and music for family road trips",
-        "phonetic": "Car (Gaadi)",
+        "phonetic": "Car",
         "exampleWord": "Car",
         "exampleMeaning": "Motor vehicle for safe family travel on roads",
         "exampleMeaningGu": "ચાર પૈડાંવાળી ગાડી જેમાં કુટુંબ સાથે મુસાફરી કરી શકાય",
@@ -13218,7 +13218,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🚆",
-        "title": "Train (Railway) • રેલગાડી (છુક છુક) • रेलगाड़ी",
+        "title": "Train • રેલગાડી • रेलगाड़ी",
         "subtitle": "Powerful locomotive engine pulling coaches on steel railway tracks across cities",
         "phonetic": "Train (Railgaadi)",
         "exampleWord": "Train",
@@ -13298,7 +13298,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🚢",
-        "title": "Big Ship • મોટું જહાજ • पानी का जहाज़ (शिप)",
+        "title": "Big Ship • મોટું જહાજ • पानी का जहाज़",
         "subtitle": "Gigantic passenger and cargo ship floating over ocean waves with anchor and radar",
         "phonetic": "Ship (Jahaaj)",
         "exampleWord": "Ship",
@@ -13358,7 +13358,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🚒",
-        "title": "Fire Engine • અગ્નિશામક ગાડી • दमकल गाड़ी (फायर ब्रिगेड)",
+        "title": "Fire Engine • અગ્નિશામક ગાડી • दमकल गाड़ी",
         "subtitle": "Bright red emergency truck with loud sirens, water hoses and tall ladders",
         "phonetic": "Fire Engine",
         "exampleWord": "Fire Truck",
@@ -14018,7 +14018,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "⚽",
-        "title": "Football (Soccer) • ફૂટબોલ • फुटबॉल",
+        "title": "Football • ફૂટબોલ • फुटबॉल",
         "subtitle": "Worldwide sport of kicking the black and white ball into the opponent’s goal net",
         "phonetic": "Football",
         "exampleWord": "Football",
@@ -14058,7 +14058,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "♟️",
-        "title": "Chess (Mind Game) • શતરંજ (ચેસ) • शतरंज",
+        "title": "Chess • શતરંજ • शतरंज",
         "subtitle": "Ancient mind game invented in India (Chaturanga) played on 64 black and white squares",
         "phonetic": "Chess (Shataranj)",
         "exampleWord": "Chess",
@@ -14118,9 +14118,9 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🏓",
-        "title": "Table Tennis (Ping Pong) • ટેબલ ટેનિસ • टेबल टेनिस",
+        "title": "Table Tennis • ટેબલ ટેનિસ • टेबल टेनिस",
         "subtitle": "Lightning-fast sport played on a green table with small lightweight paddles and ball",
-        "phonetic": "Table Tennis (Ping Pong)",
+        "phonetic": "Table Tennis",
         "exampleWord": "Table Tennis",
         "exampleMeaning": "Fast indoor sport hitting ping pong ball over mini table net",
         "exampleMeaningGu": "ટેબલ પર નાના પેડલ વડે રમતી પિંગ-પોંગ રમત",
@@ -14138,7 +14138,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🏊",
-        "title": "Swimming • સ્વિમિંગ (તરવું) • तैराकी",
+        "title": "Swimming • તરવું • तैराकी",
         "subtitle": "Water sport of racing through pool lanes with freestyle, backstroke and breaststroke",
         "phonetic": "Swimming",
         "exampleWord": "Swimming",
@@ -15282,7 +15282,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "💨",
-        "title": "Cool Wind • પવન • पवन (हवा)",
+        "title": "Cool Wind • પવન • पवन",
         "subtitle": "Moving air that flies colorful kites and spins giant wind turbines",
         "phonetic": "Wind (Pavan)",
         "exampleWord": "Wind",
@@ -16022,7 +16022,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "⚙️",
-        "title": "The Wheel • પૈડું (ચક્ર) • पहिया",
+        "title": "The Wheel • પૈડું • पहिया",
         "subtitle": "Ancient invention that revolutionized transport from carts to bicycles and cars",
         "phonetic": "The Wheel",
         "exampleWord": "Wheel",
@@ -16082,7 +16082,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🔭",
-        "title": "Telescope (Galileo) • ટેલિસ્કોપ • दूरबीन (टेलीस्कोप)",
+        "title": "Telescope (Galileo) • ટેલિસ્કોપ • दूरबीन",
         "subtitle": "Galileo used curved glass lenses to look closely at craters on the Moon and planets",
         "phonetic": "Telescope",
         "exampleWord": "Telescope",
@@ -21076,7 +21076,7 @@
         },
         {
           "id": "2",
-          "label": "ગુલાબી 🌸",
+          "label": "ગુલાબી 🩷",
           "color": "#EC4899"
         },
         {
@@ -21456,7 +21456,7 @@
         },
         {
           "id": "2",
-          "label": "Pink 🌸",
+          "label": "Pink 🩷",
           "color": "#EC4899"
         },
         {
@@ -21836,7 +21836,7 @@
         },
         {
           "id": "2",
-          "label": "गुलाबी 🌸",
+          "label": "गुलाबी 🩷",
           "color": "#EC4899"
         },
         {
@@ -34134,6 +34134,42 @@
       "item_type": "character",
       "icon": "🦚",
       "price_coins": 40,
+      "is_premium": true,
+      "is_active": true
+    },
+    {
+      "item_id": "char-chick",
+      "name": "Chiku the Chick",
+      "item_type": "character",
+      "icon": "🐥",
+      "price_coins": 15,
+      "is_premium": false,
+      "is_active": true
+    },
+    {
+      "item_id": "char-koala",
+      "name": "Cuddly Koala",
+      "item_type": "character",
+      "icon": "🐨",
+      "price_coins": 25,
+      "is_premium": true,
+      "is_active": true
+    },
+    {
+      "item_id": "char-unicorn",
+      "name": "Sparkle Unicorn",
+      "item_type": "character",
+      "icon": "🦄",
+      "price_coins": 45,
+      "is_premium": true,
+      "is_active": true
+    },
+    {
+      "item_id": "char-dolphin",
+      "name": "Flippy Dolphin",
+      "item_type": "character",
+      "icon": "🐬",
+      "price_coins": 35,
       "is_premium": true,
       "is_active": true
     },
