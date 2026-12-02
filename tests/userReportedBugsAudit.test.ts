@@ -7,6 +7,14 @@ import {
 import { PATTERN_PUZZLES_MAP } from '../src/data/patternsData';
 import { buildWeeklyProgressMessage } from '../src/utils/weeklyProgressShare';
 import { BEDTIME_THEME, getEyeComfortMode, setEyeComfortMode } from '../src/utils/eyeComfortMode';
+import {
+  saveDailyLockDate,
+  loadDailyLockDate,
+  getCachedDailyLockDate,
+  clearDailyLockForCurrentScope,
+} from '../src/utils/dailyLocks';
+import { mergeServerDailyClaims } from '../src/utils/progressMerge';
+import { storageService } from '../src/services/storageService';
 
 const mockEyeStorage: Record<string, string> = {};
 jest.mock('@react-native-async-storage/async-storage', () => ({
@@ -556,6 +564,97 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(rhymesCode).toContain('useEyeComfortMode()');
       expect(rhymesCode).toContain('<AppGlobalBackground');
       expect(readerCode).toContain('eyeComfort?: boolean');
+    });
+
+    test('Daily Mystery Box & Daily Challenge Quiz enforce strict 1-per-day locks scoped per account/profile and survive logout -> login', async () => {
+      const fs = require('fs');
+      const path = require('path');
+
+      storageService.setUser(42);
+      storageService.setPrimaryProfileId(7);
+      storageService.setProfile(7);
+
+      await saveDailyLockDate('mystery', '2026-12-02');
+      await saveDailyLockDate('challenge', '2026-12-02');
+      expect(getCachedDailyLockDate('mystery')).toBe('2026-12-02');
+      expect(await loadDailyLockDate('challenge')).toBe('2026-12-02');
+
+      // Simulate logout -> user becomes guest (null): user 42 lock must not leak into guest,
+      // and when logging back in as user 42, the lock is immediately restored.
+      storageService.setUser(null);
+      storageService.setProfile(1);
+      expect(getCachedDailyLockDate('mystery')).toBeNull();
+
+      storageService.setUser(42);
+      storageService.setPrimaryProfileId(7);
+      storageService.setProfile(7);
+      expect(await loadDailyLockDate('mystery')).toBe('2026-12-02');
+      expect(await loadDailyLockDate('challenge')).toBe('2026-12-02');
+
+      await clearDailyLockForCurrentScope('mystery');
+      await clearDailyLockForCurrentScope('challenge');
+      expect(await loadDailyLockDate('mystery')).toBeNull();
+      storageService.setUser(null);
+      storageService.setProfile(null);
+
+      // Verify cloud sync merge restores daily claim dates after fresh login
+      const merged = mergeServerDailyClaims(
+        { lastMysteryClaimDate: undefined, lastChallengeDate: undefined },
+        {
+          status: 'synchronized',
+          server_time: '2026-12-02T12:00:00Z',
+          child_profile_id: 7,
+          adventure_level: 1,
+          lessons: [],
+          wallet: { total_coins: 100, total_stars: 15 },
+          streak: { current_streak: 2, longest_streak: 3 },
+          avatar: {},
+          garden: [],
+          daily_claims: {
+            mystery_date: '2026-12-02',
+            challenge_date: '2026-12-02',
+            challenge_score: 5,
+            challenge_total: 5,
+            mission_chest_date: '2026-12-02',
+          },
+        }
+      );
+      expect(merged).toEqual({
+        lastMysteryClaimDate: '2026-12-02',
+        lastChallengeDate: '2026-12-02',
+        lastChallengeScore: 5,
+        lastChallengeTotal: 5,
+        lastMissionChestDate: '2026-12-02',
+      });
+
+      const mysteryBoxCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/home/DailyMysteryBox.tsx'),
+        'utf-8'
+      );
+      const mysteryModalCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/home/DailyMysteryModal.tsx'),
+        'utf-8'
+      );
+      const challengeCode = fs.readFileSync(path.resolve(__dirname, '../app/challenge.tsx'), 'utf-8');
+      const homeGridCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/home/HomeSubjectCardsGrid.tsx'),
+        'utf-8'
+      );
+      const backendSyncCode = fs.readFileSync(
+        path.resolve(__dirname, '../backend/progress/views.py'),
+        'utf-8'
+      );
+
+      expect(mysteryBoxCode).toMatch(/useDailyLock\(\s*'mystery'/);
+      expect(mysteryBoxCode).toContain('claimBusyRef');
+      expect(mysteryModalCode).toContain('claimInFlightRef');
+      expect(mysteryModalCode).toContain('isCheckingClaim');
+      expect(challengeCode).toMatch(/useDailyLock\(\s*'challenge'/);
+      expect(challengeCode).toContain('lastChallengeDate: activeToday');
+      expect(challengeCode).not.toContain('handleRestart');
+      expect(homeGridCode).toMatch(/useDailyLock\(\s*'challenge'/);
+      expect(backendSyncCode).toContain('def _merge_daily_claims(');
+      expect(backendSyncCode).toContain("'daily_claims': _merge_daily_claims(");
     });
   });
 });

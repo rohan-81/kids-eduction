@@ -14,7 +14,13 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ChildProfile, AgeGroup, LessonItem, AppLanguage, UserProgress } from '../types';
-import { listFrom, type BackendChildProfile, type CloudSyncPayload, type CloudSyncResponse } from '../types/api';
+import {
+  listFrom,
+  type BackendChildProfile,
+  type CloudSyncDailyClaims,
+  type CloudSyncPayload,
+  type CloudSyncResponse,
+} from '../types/api';
 import { apiService } from './apiService';
 import { authService } from './authService';
 import { storageService } from './storageService';
@@ -786,6 +792,19 @@ class BackendService {
       const sendReset = isReset || (await this.hasPendingReset(profileId));
       const streak = Math.max(1, Number(localProgress.streakDays) || 1);
 
+      const dailyClaims: CloudSyncDailyClaims = {};
+      if (localProgress.lastMysteryClaimDate) dailyClaims.mystery_date = localProgress.lastMysteryClaimDate;
+      if (localProgress.lastChallengeDate) {
+        dailyClaims.challenge_date = localProgress.lastChallengeDate;
+        if (typeof localProgress.lastChallengeScore === 'number') {
+          dailyClaims.challenge_score = localProgress.lastChallengeScore;
+        }
+        if (typeof localProgress.lastChallengeTotal === 'number') {
+          dailyClaims.challenge_total = localProgress.lastChallengeTotal;
+        }
+      }
+      if (localProgress.lastMissionChestDate) dailyClaims.mission_chest_date = localProgress.lastMissionChestDate;
+
       const payload: CloudSyncPayload = {
         child_profile_id: profileId,
         is_reset: sendReset,
@@ -824,6 +843,7 @@ class BackendService {
           scene_backdrops: localProgress.unlockedSceneBackdrops || [],
           garden_decorations: localProgress.gardenDecorations || [],
         },
+        ...(Object.keys(dailyClaims).length > 0 ? { daily_claims: dailyClaims } : {}),
       };
 
       const serverState = await apiService.syncCloudState(payload);

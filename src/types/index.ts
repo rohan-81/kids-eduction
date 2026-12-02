@@ -205,6 +205,10 @@ export interface UserProgress {
   lastActive: string;
   lastSpinDate?: string;
   lastMysteryClaimDate?: string;
+  /** Date key (YYYY-MM-DD) the Daily Challenge Quiz was last completed. */
+  lastChallengeDate?: string;
+  lastChallengeScore?: number;
+  lastChallengeTotal?: number;
   /** Date key (YYYY-MM-DD) the Daily Missions treasure chest was last opened. */
   lastMissionChestDate?: string;
   mysteryRewardsClaimedCount?: number;

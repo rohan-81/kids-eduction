@@ -151,6 +151,50 @@ def _merge_shop_unlocks(existing, incoming):
     return merged
 
 
+def _valid_date_str(value):
+    if not isinstance(value, str):
+        return None
+    cleaned = value.strip()
+    if len(cleaned) != 10:
+        return None
+    parsed = parse_date(cleaned)
+    return parsed.isoformat() if parsed else None
+
+
+def _merge_daily_claims(existing_unlocks, incoming_claims):
+    """Monotonically tracks daily once-per-day claim dates inside ChildWallet.shop_unlocks['_daily_claims']."""
+    base = existing_unlocks.get('_daily_claims') if isinstance(existing_unlocks, dict) else {}
+    if not isinstance(base, dict):
+        base = {}
+    inc = incoming_claims if isinstance(incoming_claims, dict) else {}
+    merged = {}
+
+    for field in ('mystery_date', 'challenge_date', 'mission_chest_date'):
+        a = _valid_date_str(base.get(field))
+        b = _valid_date_str(inc.get(field))
+        winner = max(a, b) if (a and b) else (a or b)
+        if winner:
+            merged[field] = winner
+
+    base_ch = _valid_date_str(base.get('challenge_date'))
+    inc_ch = _valid_date_str(inc.get('challenge_date'))
+    merged_ch = merged.get('challenge_date')
+    if merged_ch:
+        if inc_ch == merged_ch and inc.get('challenge_score') is not None:
+            score_src = inc
+        elif base_ch == merged_ch and base.get('challenge_score') is not None:
+            score_src = base
+        else:
+            score_src = inc if inc_ch == merged_ch else base
+        ch_total = safe_int(score_src.get('challenge_total'), default=5, lo=1, hi=50)
+        ch_score = safe_int(score_src.get('challenge_score'), default=0, lo=0, hi=ch_total)
+        if score_src.get('challenge_score') is not None:
+            merged['challenge_score'] = ch_score
+            merged['challenge_total'] = ch_total
+
+    return merged
+
+
 def _legacy_device_spend(child):
     """Coins deducted from device spends recorded before per-device tracking (no device id)."""
     total = CoinTransaction.objects.filter(
@@ -503,10 +547,15 @@ class CloudSyncView(APIView):
                 wallet.total_stars = 0
                 wallet.save()
 
-            # 2b. Coin-shop unlocks (union across devices; a reset clears them with the coins)
+            # 2b. Coin-shop unlocks & once-per-day claim dates (monotonic across devices; reset clears both)
             incoming_unlocks = request.data.get('shop_unlocks')
-            if is_reset or incoming_unlocks is not None:
-                wallet.shop_unlocks = _merge_shop_unlocks({} if is_reset else wallet.shop_unlocks, incoming_unlocks)
+            incoming_daily = request.data.get('daily_claims')
+            if is_reset or incoming_unlocks is not None or incoming_daily is not None:
+                merged_unlocks = _merge_shop_unlocks({} if is_reset else wallet.shop_unlocks, incoming_unlocks)
+                merged_daily = _merge_daily_claims({} if is_reset else wallet.shop_unlocks, incoming_daily)
+                if merged_daily:
+                    merged_unlocks['_daily_claims'] = merged_daily
+                wallet.shop_unlocks = merged_unlocks
                 wallet.save(update_fields=['shop_unlocks', 'updated_at'])
 
             # 3. Daily streak
@@ -666,6 +715,7 @@ class CloudSyncView(APIView):
             # This device's acknowledged lifetime earnings (None when no wallet was sent).
             'coins_earned_total': device_earned,
             'shop_unlocks': _merge_shop_unlocks(wallet.shop_unlocks, None),
+            'daily_claims': _merge_daily_claims(wallet.shop_unlocks, None),
             'streak': DailyStreakSerializer(streak).data,
             'avatar': ChildAvatarSerializer(avatar).data,
             'garden': GardenPlantSerializer(all_plants, many=True).data,

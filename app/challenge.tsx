@@ -22,6 +22,8 @@ import { AppIcon } from '../src/components/AppIcon';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
+import { getTodayDateKey, getRemainingTimeToMidnight, storageService } from '../src/services/storageService';
+import { saveDailyLockDate, useDailyLock } from '../src/utils/dailyLocks';
 import { ClayButton } from '../src/components/clay/ClayButton';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
 import { kidTones, kidPalette, claySurface, clayShadow, kidRadii } from '../src/theme/kidTheme';
@@ -46,12 +48,21 @@ const OPTION_TONES: (keyof typeof kidTones)[] = ['sky', 'sun', 'lavender', 'cora
 
 export default function ChallengeCertificateScreen() {
   const router = useRouter();
-  const { speak, addCoins, progress, language, ageGroup, soundEnabled } = useApp();
+  const { speak, progress, updateProgress, language, ageGroup, soundEnabled, currentUser, activeProfileId } = useApp();
+
+  const scopeToken = `${currentUser?.id ?? 'guest'}:${activeProfileId}`;
+  const { isClaimedToday: isChallengeDoneToday, isHydrated: isLockHydrated } = useDailyLock(
+    'challenge',
+    progress.lastChallengeDate,
+    scopeToken
+  );
 
   const [questions, setQuestions] = useState<TestQuestion[]>(() => getRandomChallengeQuestions(5, ageGroup));
   const [currentQIndex, setCurrentQIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [testFinished, setTestFinished] = useState(false);
+  const [justCompletedSession, setJustCompletedSession] = useState(false);
+  const [countdown, setCountdown] = useState<string>(() => getRemainingTimeToMidnight());
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [isAnswered, setIsAnswered] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; text: string } | null>(null);
@@ -59,10 +70,23 @@ export default function ChallengeCertificateScreen() {
 
   const isMountedRef = useRef(true);
   const isAnsweredRef = useRef(false);
+  const scoreRef = useRef(0);
+  const finishCommittedRef = useRef(false);
   const speechTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const speakRef = useRef(speak);
   speakRef.current = speak;
+
+  const showCompletedScreen = testFinished || isChallengeDoneToday;
+
+  useEffect(() => {
+    if (!showCompletedScreen) return;
+    setCountdown(getRemainingTimeToMidnight());
+    const timer = setInterval(() => {
+      setCountdown(getRemainingTimeToMidnight());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [showCompletedScreen]);
 
   const clearPendingTimers = useCallback(() => {
     if (speechTimerRef.current) {
@@ -94,14 +118,22 @@ export default function ChallengeCertificateScreen() {
     }, [clearPendingTimers])
   );
 
-  // Every time age group changes or user restarts, generate a fresh random set of questions
+  // Every time age group changes (and challenge isn't already done today), generate a fresh set of questions
   useEffect(() => {
     clearPendingTimers();
     isAnsweredRef.current = false;
+    if (isChallengeDoneToday) {
+      audioService.stop();
+      soundEffects.stopAnimalSound();
+      return;
+    }
+    scoreRef.current = 0;
+    finishCommittedRef.current = false;
     setQuestions(getRandomChallengeQuestions(5, ageGroup));
     setCurrentQIndex(0);
     setScore(0);
     setTestFinished(false);
+    setJustCompletedSession(false);
     setSelectedOption(null);
     setIsAnswered(false);
     setFeedback(null);
@@ -111,11 +143,11 @@ export default function ChallengeCertificateScreen() {
       audioService.stop();
       soundEffects.stopAnimalSound();
     };
-  }, [ageGroup, clearPendingTimers]);
+  }, [ageGroup, clearPendingTimers, isChallengeDoneToday]);
 
   // Auto-play question audio when question index changes or test starts
   useEffect(() => {
-    if (testFinished || !questions || questions.length === 0) return;
+    if (!isLockHydrated || showCompletedScreen || !questions || questions.length === 0) return;
 
     // Stop any leftover speech or feedback immediately
     audioService.stop();
@@ -140,7 +172,7 @@ export default function ChallengeCertificateScreen() {
       clearTimeout(timer);
       audioService.stop();
     };
-  }, [currentQIndex, testFinished, language, questions]);
+  }, [currentQIndex, showCompletedScreen, isLockHydrated, language, questions]);
 
   const rawDefaultName = [progress.firstName, progress.lastName].filter(Boolean).join(' ') || progress.childName || '';
   const localizedChildName =
@@ -157,6 +189,16 @@ export default function ChallengeCertificateScreen() {
   }, [localizedChildName]);
 
   const totalQuestions = questions.length || 5;
+  const savedScore =
+    isChallengeDoneToday && typeof progress.lastChallengeScore === 'number'
+      ? progress.lastChallengeScore
+      : score;
+  const savedTotal =
+    isChallengeDoneToday && typeof progress.lastChallengeTotal === 'number' && progress.lastChallengeTotal > 0
+      ? progress.lastChallengeTotal
+      : totalQuestions;
+  const displayScore = justCompletedSession ? score : savedScore;
+  const displayTotal = justCompletedSession ? totalQuestions : savedTotal;
   const q = questions[currentQIndex] || questions[0] || TEST_QUESTIONS[0];
 
   const rawOptions =
@@ -182,7 +224,7 @@ export default function ChallengeCertificateScreen() {
       : q.correctAnswerGu;
 
   const handleSelectOption = (opt: string) => {
-    if (isAnsweredRef.current || isAnswered) return; // Prevent double taps
+    if (isAnsweredRef.current || isAnswered || showCompletedScreen) return; // Prevent double taps / replay
     isAnsweredRef.current = true;
 
     // Stop question audio and any stale timers when child answers
@@ -196,7 +238,9 @@ export default function ChallengeCertificateScreen() {
     let feedbackText: string;
     if (isCorrect) {
       soundEffects.playCorrectSound();
-      setScore((prev) => prev + 1);
+      const nextScore = scoreRef.current + 1;
+      scoreRef.current = nextScore;
+      setScore(nextScore);
       feedbackText =
         language === 'gu'
           ? 'સાચો જવાબ! શાબાશ!'
@@ -229,21 +273,53 @@ export default function ChallengeCertificateScreen() {
       if (currentQIndex < totalQuestions - 1) {
         setCurrentQIndex((prev) => prev + 1);
       } else {
-        // Test finished!
-        soundEffects.playTadaaa();
+        // Test finished! Persist daily lock & +30 coin reward atomically once per day.
+        const finalScore = scoreRef.current;
+        const activeToday = getTodayDateKey();
         setTestFinished(true);
-        addCoins(30);
-        const praiseMsg =
-          language === 'gu'
-            ? 'અભિનંદન! તમે ટેસ્ટ સફળતાપૂર્વક પાસ કરી લીધી! તમારું ગોલ્ડન સર્ટિફિકેટ તૈયાર છે!'
-            : language === 'hi'
-            ? 'बधाई हो! आपने टेस्ट सफलतापूर्वक पास कर लिया! आपका गोल्डन प्रमाणपत्र तैयार है!'
-            : 'Congratulations! You completed the challenge! Your Golden Certificate is ready!';
-        speechTimerRef.current = setTimeout(() => {
-          if (isMountedRef.current) {
-            speakRef.current(praiseMsg, language);
-          }
-        }, 250);
+        if (!finishCommittedRef.current) {
+          finishCommittedRef.current = true;
+          void (async () => {
+            const { result: awarded, progress: latestProg } = await storageService.mutateProgress<boolean>((cur) => {
+              if (cur.lastChallengeDate === activeToday) {
+                return { patch: null, result: false };
+              }
+              return {
+                patch: {
+                  coins: (cur.coins || 0) + 30,
+                  lastChallengeDate: activeToday,
+                  lastChallengeScore: finalScore,
+                  lastChallengeTotal: totalQuestions,
+                },
+                result: true,
+              };
+            });
+            await saveDailyLockDate('challenge', activeToday);
+            if (awarded) {
+              if (isMountedRef.current) {
+                setJustCompletedSession(true);
+              }
+              soundEffects.playTadaaa();
+              await updateProgress({
+                coins: latestProg.coins,
+                lastChallengeDate: activeToday,
+                lastChallengeScore: finalScore,
+                lastChallengeTotal: totalQuestions,
+              });
+              const praiseMsg =
+                language === 'gu'
+                  ? 'અભિનંદન! તમે ટેસ્ટ સફળતાપૂર્વક પાસ કરી લીધી! તમારું ગોલ્ડન સર્ટિફિકેટ તૈયાર છે!'
+                  : language === 'hi'
+                  ? 'बधाई हो! आपने टेस्ट सफलतापूर्वक पास कर लिया! आपका गोल्डन प्रमाणपत्र तैयार है!'
+                  : 'Congratulations! You completed the challenge! Your Golden Certificate is ready!';
+              speechTimerRef.current = setTimeout(() => {
+                if (isMountedRef.current) {
+                  speakRef.current(praiseMsg, language);
+                }
+              }, 250);
+            }
+          })();
+        }
       }
     };
 
@@ -265,20 +341,6 @@ export default function ChallengeCertificateScreen() {
     }, 7500);
   };
 
-  const handleRestart = () => {
-    clearPendingTimers();
-    isAnsweredRef.current = false;
-    audioService.stop();
-    soundEffects.playBubblePop();
-    setQuestions(getRandomChallengeQuestions(5, ageGroup));
-    setCurrentQIndex(0);
-    setScore(0);
-    setTestFinished(false);
-    setSelectedOption(null);
-    setIsAnswered(false);
-    setFeedback(null);
-  };
-
   const screenTitle =
     language === 'gu'
       ? 'ચેલેન્જ ટેસ્ટ'
@@ -292,15 +354,15 @@ export default function ChallengeCertificateScreen() {
       <Header title={screenTitle} showBack={true} backHref="/home" />
 
       {/* Confetti celebration when test is completed */}
-      <ConfettiCelebration visible={testFinished} language={language} speakPraise={false} />
+      <ConfettiCelebration visible={justCompletedSession} language={language} speakPraise={false} />
 
       <ScrollView
-        scrollEnabled={testFinished}
-        style={!testFinished ? webStyle({ overflowY: 'hidden' }) : undefined}
-        contentContainerStyle={[styles.container, !testFinished && styles.containerQuiz]}
+        scrollEnabled={showCompletedScreen}
+        style={!showCompletedScreen ? webStyle({ overflowY: 'hidden' }) : undefined}
+        contentContainerStyle={[styles.container, !showCompletedScreen && styles.containerQuiz]}
         showsVerticalScrollIndicator={false}
       >
-        {!testFinished ? (
+        {!showCompletedScreen ? (
           /* ========================================================= */
           /* QUIZ IN PROGRESS - 3D CLAY AESTHETIC MATCHING HOMEPAGE     */
           /* ========================================================= */
@@ -502,31 +564,49 @@ export default function ChallengeCertificateScreen() {
             <View style={[styles.completionHeader, claySurface('sun', 2), shadows.soft]}>
               <View style={{ marginBottom: 4 }}><Art.TrophyArt size={70} /></View>
               <Text style={styles.completionHeading}>
-                {score >= 4
+                {!justCompletedSession
                   ? language === 'gu'
-                    ? 'શાનદાર! ઉત્કૃષ્ટ પ્રદર્શન!'
+                    ? 'આજનો દૈનિક ક્વિઝ પૂર્ણ! કાલે ફરી રમજો!'
                     : language === 'hi'
-                    ? 'शानदार! उत्कृष्ट प्रदर्शन!'
-                    : 'Outstanding! Excellent Job!'
-                  : language === 'gu'
-                  ? 'ખૂબ સરસ પ્રયાસ! શાબાશ!'
-                  : language === 'hi'
-                  ? 'बहुत बढ़िया प्रयास! शाबाश!'
-                  : 'Great Effort! Well Done!'}
+                    ? 'आज की दैनिक क्विज़ पूरी! कल फिर खेलें!'
+                    : "Today's Challenge Complete! See you tomorrow!"
+                  : displayScore >= 4
+                    ? language === 'gu'
+                      ? 'શાનદાર! ઉત્કૃષ્ટ પ્રદર્શન!'
+                      : language === 'hi'
+                      ? 'शानदार! उत्कृष्ट प्रदर्शन!'
+                      : 'Outstanding! Excellent Job!'
+                    : language === 'gu'
+                      ? 'ખૂબ સરસ પ્રયાસ! શાબાશ!'
+                      : language === 'hi'
+                        ? 'बहुत बढ़िया प्रयास! शाबाश!'
+                        : 'Great Effort! Well Done!'}
               </Text>
               <View style={styles.completionBadgeRow}>
                 <View style={styles.completionBadgeItem}>
                   <Text style={styles.completionBadgeVal}>
-                    {formatNumberDigits(score, language)} / {formatNumberDigits(totalQuestions, language)}
+                    {formatNumberDigits(displayScore, language)} / {formatNumberDigits(displayTotal, language)}
                   </Text>
                   <Text style={styles.completionBadgeLbl}>
                     {language === 'gu' ? 'સાચા જવાબો' : language === 'hi' ? 'सही जवाब' : 'Correct'}
                   </Text>
                 </View>
                 <View style={styles.completionBadgeItem}>
-                  <Text style={styles.completionBadgeVal}>🪙 +30</Text>
+                  <Text style={styles.completionBadgeVal}>
+                    {justCompletedSession ? '🪙 +30' : '✅ ' + formatMathExpression(countdown, language)}
+                  </Text>
                   <Text style={styles.completionBadgeLbl}>
-                    {language === 'gu' ? 'સિક્કા મળ્યા' : language === 'hi' ? 'सिक्के मिले' : 'Coins Earned'}
+                    {justCompletedSession
+                      ? language === 'gu'
+                        ? 'સિક્કા મળ્યા'
+                        : language === 'hi'
+                        ? 'सिक्के मिले'
+                        : 'Coins Earned'
+                      : language === 'gu'
+                        ? 'નવો ક્વિઝ કાલે'
+                        : language === 'hi'
+                        ? 'अगली क्विज़'
+                        : 'Next Quiz'}
                   </Text>
                 </View>
               </View>
@@ -604,15 +684,15 @@ export default function ChallengeCertificateScreen() {
 
                 <Text style={styles.certDescription}>
                   {language === 'gu'
-                    ? `જેમણે દૈનિક ક્વિઝ ચેલેન્જમાં ${formatNumberDigits(totalQuestions, language)} માંથી ${formatNumberDigits(score, language)} ગુણ મેળવીને તેમની બુદ્ધિ, મહેનત અને જ્ઞાનનું શ્રેષ્ઠ પ્રદર્શન કર્યું છે.`
+                    ? `જેમણે દૈનિક ક્વિઝ ચેલેન્જમાં ${formatNumberDigits(displayTotal, language)} માંથી ${formatNumberDigits(displayScore, language)} ગુણ મેળવીને તેમની બુદ્ધિ, મહેનત અને જ્ઞાનનું શ્રેષ્ઠ પ્રદર્શન કર્યું છે.`
                     : language === 'hi'
-                    ? `जिन्होंने दैनिक क्विज चुनौती में ${formatNumberDigits(totalQuestions, language)} में से ${formatNumberDigits(score, language)} अंक प्राप्त कर अपनी बुद्धि, मेहनत और ज्ञान का उत्कृष्ट प्रदर्शन किया है।`
-                    : `For achieving ${score} out of ${totalQuestions} in the Daily Challenge Quiz, demonstrating outstanding effort, intelligence, and learning excellence.`}
+                    ? `जिन्होंने दैनिक क्विज चुनौती में ${formatNumberDigits(displayTotal, language)} में से ${formatNumberDigits(displayScore, language)} अंक प्राप्त कर अपनी बुद्धि, मेहनत और ज्ञान का उत्कृष्ट प्रदर्शन किया है।`
+                    : `For achieving ${displayScore} out of ${displayTotal} in the Daily Challenge Quiz, demonstrating outstanding effort, intelligence, and learning excellence.`}
                 </Text>
 
                 {/* Star Badges */}
                 <View style={styles.certStarsRow}>
-                  {Array.from({ length: Math.max(1, score) }).map((_, idx) => (
+                  {Array.from({ length: Math.max(1, displayScore) }).map((_, idx) => (
                     <Text key={`star-${idx}`} style={styles.certStarEmoji}>
                       ⭐
                     </Text>
@@ -651,13 +731,19 @@ export default function ChallengeCertificateScreen() {
               </View>
             </View>
 
-            {/* Action Buttons */}
+            {/* Action Buttons: Daily Challenge runs once per day; navigate to Games or Home next */}
             <View style={styles.certActionsRow}>
               <ClayButton
                 tone="mint"
                 size="lg"
-                title={`${language === 'gu' ? 'ફરીથી રમો' : language === 'hi' ? 'फिर से खेलें' : 'Play Again'}`}
-                onPress={handleRestart}
+                title={
+                  language === 'gu'
+                    ? 'રમતો રમો'
+                    : language === 'hi'
+                    ? 'खेल खेलें'
+                    : 'Play Games'
+                }
+                onPress={() => router.replace('/games')}
                 style={styles.actionBtn}
               />
               <ClayButton
@@ -670,7 +756,7 @@ export default function ChallengeCertificateScreen() {
             </View>
           </View>
         )}
-        {testFinished ? <View style={{ height: 90 }} /> : null}
+        {showCompletedScreen ? <View style={{ height: 90 }} /> : null}
       </ScrollView>
       <BottomNav activeTab="challenges" />
     </SafeAreaView>

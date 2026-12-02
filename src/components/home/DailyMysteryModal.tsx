@@ -33,7 +33,8 @@ interface DailyMysteryModalProps {
   visible: boolean;
   language: AppLanguage;
   isClaimedToday?: boolean;
-  onClaim: (stars: number, coins: number, stickerId?: string) => void;
+  isCheckingClaim?: boolean;
+  onClaim: (stars: number, coins: number, stickerId?: string) => Promise<boolean> | void;
   onClose: () => void;
 }
 
@@ -154,7 +155,14 @@ const RewardToken: React.FC<{
   );
 };
 
-export const DailyMysteryModal: React.FC<DailyMysteryModalProps> = ({ visible, language, isClaimedToday = false, onClaim, onClose }) => {
+export const DailyMysteryModal: React.FC<DailyMysteryModalProps> = ({
+  visible,
+  language,
+  isClaimedToday = false,
+  isCheckingClaim = false,
+  onClaim,
+  onClose,
+}) => {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
@@ -163,21 +171,30 @@ export const DailyMysteryModal: React.FC<DailyMysteryModalProps> = ({ visible, l
 
   const bounce = useRef(new Animated.Value(0)).current;
   const burst = useRef(new Animated.Value(0)).current;
+  const claimInFlightRef = useRef(false);
+  const claimedThisOpenRef = useRef(false);
+  const isMountedRef = useRef(true);
 
   useEffect(() => {
+    isMountedRef.current = true;
     const timer = setInterval(() => setCountdown(getRemainingTimeToMidnight()), 1000);
-    return () => clearInterval(timer);
+    return () => {
+      isMountedRef.current = false;
+      clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
     if (!visible) {
       setIsOpen(false);
       setShowConfetti(false);
+      claimInFlightRef.current = false;
+      claimedThisOpenRef.current = false;
       burst.setValue(0);
       audioService.stop();
       return;
     }
-    if (isClaimedToday && !isOpen) {
+    if (isClaimedToday && !isOpen && !claimedThisOpenRef.current) {
       audioService.speak(
         tr(language, {
           gu: 'આજનું સરપ્રાઈઝ ઇનામ મેળવી લીધું છે! કાલ ફરીથી નવું બોક્સ ખોલવા આવજો!',
@@ -188,6 +205,7 @@ export const DailyMysteryModal: React.FC<DailyMysteryModalProps> = ({ visible, l
       );
       return;
     }
+    if (isOpen || claimedThisOpenRef.current) return;
     // Bouncing treasure wiggle while waiting to be tapped
     const loop = Animated.loop(
       Animated.sequence([
@@ -201,26 +219,43 @@ export const DailyMysteryModal: React.FC<DailyMysteryModalProps> = ({ visible, l
     loop.start();
     return () => loop.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible]);
+  }, [visible, isClaimedToday, language]);
 
-  const handleOpenBox = () => {
-    if (isOpen || isClaimedToday) return;
-    setIsOpen(true);
-    // Claim immediately so the reward is never lost if the popup is closed with ✕
-    onClaim(15, 25, sticker.id);
-    soundEffects.playLevelUp(); // joyful chime
-    setShowConfetti(true);
+  const handleOpenBox = async () => {
+    if (
+      isOpen ||
+      isClaimedToday ||
+      isCheckingClaim ||
+      claimInFlightRef.current ||
+      claimedThisOpenRef.current
+    ) {
+      return;
+    }
+    claimInFlightRef.current = true;
+    try {
+      // Commit atomic daily claim first so duplicate/post-logout attempts never celebrate
+      const result = await Promise.resolve(onClaim(15, 25, sticker.id));
+      if (!isMountedRef.current || result === false) {
+        return;
+      }
+      claimedThisOpenRef.current = true;
+      setIsOpen(true);
+      soundEffects.playLevelUp(); // joyful chime
+      setShowConfetti(true);
 
-    burst.setValue(0);
-    Animated.spring(burst, { toValue: 1, friction: 5, tension: 80, useNativeDriver: useNative }).start();
-    audioService.speak(
-      tr(language, {
-        gu: 'અરે વાહ! તમને મળ્યા ૧૫ તારા અને ૨૫ ગોલ્ડ સિક્કા!',
-        hi: 'अरे वाह! आपको मिले १५ सितारे और २५ सोने के सिक्के!',
-        en: 'Hooray! You won 15 Stars and 25 Gold Coins!',
-      }),
-      language
-    );
+      burst.setValue(0);
+      Animated.spring(burst, { toValue: 1, friction: 5, tension: 80, useNativeDriver: useNative }).start();
+      audioService.speak(
+        tr(language, {
+          gu: 'અરે વાહ! તમને મળ્યા ૧૫ તારા અને ૨૫ ગોલ્ડ સિક્કા!',
+          hi: 'अरे वाह! आपको मिले १५ सितारे और २५ सोने के सिक्के!',
+          en: 'Hooray! You won 15 Stars and 25 Gold Coins!',
+        }),
+        language
+      );
+    } finally {
+      claimInFlightRef.current = false;
+    }
   };
 
   const openStickerBook = () => {
