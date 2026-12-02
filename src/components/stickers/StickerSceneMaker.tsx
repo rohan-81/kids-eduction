@@ -241,7 +241,7 @@ interface DraggablePlacedStickerProps {
 /**
  * A draggable placed 3D sticker node using PanResponder (zero nested pressables).
  */
-const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = ({
+const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = React.memo(({
   item,
   sticker,
   canvasSize,
@@ -282,8 +282,8 @@ const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = ({
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(spotlightScale, { toValue: 1.18, duration: 300, useNativeDriver: false }),
-        Animated.timing(spotlightScale, { toValue: 1.0, duration: 300, useNativeDriver: false }),
+        Animated.timing(spotlightScale, { toValue: 1.18, duration: 300, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(spotlightScale, { toValue: 1.0, duration: 300, useNativeDriver: Platform.OS !== 'web' }),
       ])
     );
     loop.start();
@@ -340,7 +340,6 @@ const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = ({
           transform: [
             { translateX: dragOffset.x },
             { translateY: dragOffset.y },
-            { scale: spotlightScale },
           ],
         },
         selected && styles.placedNodeSelected,
@@ -349,25 +348,27 @@ const DraggablePlacedSticker: React.FC<DraggablePlacedStickerProps> = ({
       ]}
       accessibilityLabel={sticker.name.en}
     >
-      {imgAsset ? (
-        <Remote3DImage
-          source={imgAsset}
-          style={{ width: pixelSize - 8, height: pixelSize - 8 }}
-          contentFit="contain"
-          fallback={
-            <Text style={[styles.placedFallbackEmoji, { fontSize: Math.round(pixelSize * 0.56) }]}>
-              {sticker.emoji}
-            </Text>
-          }
-        />
-      ) : (
-        <Text style={[styles.placedFallbackEmoji, { fontSize: Math.round(pixelSize * 0.56) }]}>
-          {sticker.emoji}
-        </Text>
-      )}
+      <Animated.View style={{ transform: [{ scale: spotlightScale }] }}>
+        {imgAsset ? (
+          <Remote3DImage
+            source={imgAsset}
+            style={{ width: pixelSize - 8, height: pixelSize - 8 }}
+            contentFit="contain"
+            fallback={
+              <Text style={[styles.placedFallbackEmoji, { fontSize: Math.round(pixelSize * 0.56) }]}>
+                {sticker.emoji}
+              </Text>
+            }
+          />
+        ) : (
+          <Text style={[styles.placedFallbackEmoji, { fontSize: Math.round(pixelSize * 0.56) }]}>
+            {sticker.emoji}
+          </Text>
+        )}
+      </Animated.View>
     </Animated.View>
   );
-};
+});
 
 export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
   catalog,

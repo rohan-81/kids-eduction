@@ -233,6 +233,7 @@ export default function RootLayout() {
             <Stack
               screenOptions={{
                 headerShown: false,
+                freezeOnBlur: true,
                 contentStyle: { backgroundColor: 'transparent' },
                 animation: 'slide_from_right',
               }}

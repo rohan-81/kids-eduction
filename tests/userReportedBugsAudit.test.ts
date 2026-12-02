@@ -440,6 +440,22 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(certCode).toContain('Share.share(');
       expect(wsCode).toContain('Share.share(');
     });
+
+    test('60fps optimizations virtualize lesson grids, freeze blurred routes, cache background gradients, and use native spotlight animation', () => {
+      const fs = require('fs');
+      const path = require('path');
+      const layoutCode = fs.readFileSync(path.resolve(__dirname, '../app/_layout.tsx'), 'utf-8');
+      const bgCode = fs.readFileSync(path.resolve(__dirname, '../src/components/common/AppGlobalBackground.tsx'), 'utf-8');
+      const lessonIdxCode = fs.readFileSync(path.resolve(__dirname, '../app/lessons/index.tsx'), 'utf-8');
+      const sceneCode = fs.readFileSync(path.resolve(__dirname, '../src/components/stickers/StickerSceneMaker.tsx'), 'utf-8');
+
+      expect(layoutCode).toContain('freezeOnBlur: true');
+      expect(bgCode).toContain('renderToHardwareTextureAndroid={true}');
+      expect(lessonIdxCode).toContain('<FlatList');
+      expect(lessonIdxCode).toContain('LessonGridCard = React.memo');
+      expect(lessonIdxCode).toContain('new Set(progress.completedLessons)');
+      expect(sceneCode).toContain("useNativeDriver: Platform.OS !== 'web'");
+    });
   });
 });
 

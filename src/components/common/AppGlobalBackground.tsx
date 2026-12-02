@@ -24,7 +24,7 @@ const BG_COLORS = {
  * Web: Uses fixed CSS linear-gradient for instant rendering on page refresh (no SVG ID caching issues)
  * Native: Uses SVG linear-gradient for crisp native vector rendering
  */
-export const AppGlobalBackground: React.FC<AppGlobalBackgroundProps> = ({ id = 'appGlobalBgGrad' }) => {
+export const AppGlobalBackground: React.FC<AppGlobalBackgroundProps> = React.memo(({ id = 'appGlobalBgGrad' }) => {
   if (Platform.OS === 'web') {
     return (
       <View
@@ -42,7 +42,12 @@ export const AppGlobalBackground: React.FC<AppGlobalBackgroundProps> = ({ id = '
   }
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+      renderToHardwareTextureAndroid={true}
+      shouldRasterizeIOS={true}
+    >
       <Svg width="100%" height="100%">
         <Defs>
           <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
@@ -56,5 +61,5 @@ export const AppGlobalBackground: React.FC<AppGlobalBackgroundProps> = ({ id = '
       </Svg>
     </View>
   );
-};
+});
 

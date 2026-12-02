@@ -1,9 +1,9 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  ScrollView,
+  FlatList,
   TouchableOpacity,
   Dimensions,
   Image,
@@ -37,7 +37,6 @@ import { soundEffects } from '../../src/services/soundEffects';
 import { audioService } from '../../src/services/audioService';
 import { AppIcon } from '../../src/components/AppIcon';
 import { HOME_CARD_ART, SUBJECT_CARD_ART } from '../../src/utils/imageHelper';
-import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
 import { PatternCardVisual } from '../../src/components/PatternCardVisuals';
 import {
   MathBadgeIcon,
@@ -373,6 +372,167 @@ const renderLessonMiniBadge = (item: LessonItem, size = 32) => {
 
 type MathOperation = 'all' | 'add' | 'sub' | 'mul' | 'div' | 'frac' | 'meas' | 'dec';
 
+interface LessonGridCardProps {
+  item: LessonItem;
+  idx: number;
+  isCompleted: boolean;
+  language: 'gu' | 'en' | 'hi';
+  gridItemWidth: DimensionValue;
+  onOpenLesson: (item: LessonItem) => void;
+  onQuickPlay: (e: GestureResponderEvent, item: LessonItem) => void;
+}
+
+const SYMBOL_ONLY_CATEGORIES = new Set([
+  'gu-varnamala',
+  'gu-barakhadi',
+  'en-alphabet',
+  'en-phonics',
+  'en-vowels',
+  'hi-varnamala',
+  'numbers',
+  'math',
+]);
+
+const LessonGridCard = React.memo<LessonGridCardProps>(({
+  item,
+  idx,
+  isCompleted,
+  language,
+  gridItemWidth,
+  onOpenLesson,
+  onQuickPlay,
+}) => {
+  const isGKCategory = item.categoryId.startsWith('gk-') || item.categoryId === 'gk';
+  const gkTitleInfo = isGKCategory ? formatGKCardTitle(item, language) : null;
+  const { primaryLabel, secondaryBracket } = getLessonDisplayLabels(item, language);
+  const cardTheme = CARD_PASTEL_THEMES[idx % CARD_PASTEL_THEMES.length];
+
+  const renderVisual = () => {
+    const isPatternLesson = item.id.startsWith('cs-pattern');
+    const visual3D = renderLesson3DVisual(item, isPatternLesson ? 72 : 58, language);
+    if (visual3D) return visual3D;
+
+    if (isGKCategory || item.categoryId === 'gk-countries' || item.id.startsWith('country-')) {
+      return renderGKCardVisual(item, 62);
+    }
+    if (item.categoryId === 'math-money' || item.categoryId === 'math-missing') {
+      return renderMathCardVisual(item, 62, language);
+    }
+    if (isPatternLesson) {
+      return <PatternCardVisual item={item} size={62} />;
+    }
+
+    const imgSource = !SYMBOL_ONLY_CATEGORIES.has(item.categoryId) ? getLessonImageSource(item) : null;
+    if (imgSource) {
+      return (
+        <ImageFrame
+          source={imgSource}
+          emoji={item.symbol}
+          variant="card"
+          tone="sky"
+          style={[styles.cardImageContainer, shadows.soft]}
+        />
+      );
+    }
+    const match = item.id.match(/^num-(\d+)$/);
+    const n = match ? parseInt(match[1], 10) : item.countItems || 0;
+    const displaySymbol =
+      item.categoryId === 'numbers'
+        ? formatNumberDigits(n, language)
+        : item.categoryId === 'math'
+          ? formatMathExpression(item.symbol, language)
+          : item.symbol;
+
+    return (
+      <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 64, marginVertical: 2 }}>
+        <Text style={styles.symbolText3D}>{displaySymbol}</Text>
+      </View>
+    );
+  };
+
+  return (
+    <TouchableOpacity
+      style={[
+        styles.card3D,
+        {
+          width: gridItemWidth,
+          backgroundColor: cardTheme.bg,
+          borderColor: cardTheme.border,
+        },
+        webStyle({
+          boxShadow: '0 4px 14px rgba(120, 72, 32, 0.05)',
+          cursor: 'pointer',
+        }),
+      ]}
+      onPress={() => onOpenLesson(item)}
+      activeOpacity={0.85}
+      accessibilityRole={Platform.OS === 'web' ? undefined : 'button'}
+      accessibilityLabel={primaryLabel}
+    >
+      <View style={styles.cardHeaderRow}>
+        <View style={[styles.cardTagPill, { backgroundColor: cardTheme.pillBg }]}>
+          <Text style={[styles.cardTagText, { color: cardTheme.pillText }]}>
+            #{formatNumberDigits(idx + 1, language)}
+          </Text>
+        </View>
+        {isCompleted && (
+          <View style={[styles.checkBadge3D, shadows.soft]}>
+            <AppIcon name="star" size={14} />
+          </View>
+        )}
+      </View>
+
+      <View style={styles.cardCenterVisualWrap}>{renderVisual()}</View>
+
+      <View style={styles.cardBottomRow}>
+        <View style={styles.cardTextCol}>
+          {isGKCategory && gkTitleInfo ? (
+            <>
+              <Text style={styles.cardPrimaryTitle} numberOfLines={2}>
+                {gkTitleInfo.primaryName}
+              </Text>
+              {gkTitleInfo.detailPill ? (
+                <View style={[styles.gkDetailPill, { backgroundColor: cardTheme.pillBg }]}>
+                  <Text style={[styles.gkDetailPillText, { color: cardTheme.pillText }]} numberOfLines={1}>
+                    {gkTitleInfo.detailPill}
+                  </Text>
+                </View>
+              ) : null}
+              {gkTitleInfo.localSub ? (
+                <Text style={styles.cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail">
+                  {gkTitleInfo.localSub}
+                </Text>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <Text style={styles.cardPrimaryTitle} numberOfLines={2} ellipsizeMode="tail">
+                {primaryLabel}
+              </Text>
+              {secondaryBracket ? (
+                <Text style={styles.cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail">
+                  {secondaryBracket}
+                </Text>
+              ) : null}
+            </>
+          )}
+        </View>
+
+        <TouchableOpacity
+          style={[styles.quickAudioBtn, { backgroundColor: cardTheme.pillBg, borderColor: cardTheme.border }, shadows.soft]}
+          onPress={(e) => onQuickPlay(e, item)}
+          hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel={`Play sound for ${primaryLabel}`}
+        >
+          <AppIcon name="speaker" size={16} />
+        </TouchableOpacity>
+      </View>
+    </TouchableOpacity>
+  );
+});
+
 export default function CategoryLessonsScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -612,12 +772,21 @@ export default function CategoryLessonsScreen() {
     return true;
   });
 
-  const displayedLessons = operationFilteredLessons.filter((l) => {
-    const isDone = progress.completedLessons.includes(l.id);
-    if (filterMode === 'done') return isDone;
-    if (filterMode === 'remaining') return !isDone;
-    return true;
-  });
+  const completedLessonsSet = useMemo(
+    () => new Set(progress.completedLessons),
+    [progress.completedLessons]
+  );
+
+  const displayedLessons = useMemo(
+    () =>
+      operationFilteredLessons.filter((l) => {
+        const isDone = completedLessonsSet.has(l.id);
+        if (filterMode === 'done') return isDone;
+        if (filterMode === 'remaining') return !isDone;
+        return true;
+      }),
+    [operationFilteredLessons, completedLessonsSet, filterMode]
+  );
 
   const lessonCount = displayedLessons.length;
   const numGridCols =
@@ -640,9 +809,10 @@ export default function CategoryLessonsScreen() {
         : Math.floor((width - containerPadding - (numGridCols - 1) * gridGap) / numGridCols);
 
   const activeTotalCount = operationFilteredLessons.length;
-  const activeCompletedCount = operationFilteredLessons.filter((l) =>
-    progress.completedLessons.includes(l.id)
-  ).length;
+  const activeCompletedCount = useMemo(
+    () => operationFilteredLessons.filter((l) => completedLessonsSet.has(l.id)).length,
+    [operationFilteredLessons, completedLessonsSet]
+  );
 
   const activePercent =
     activeTotalCount > 0 ? Math.round((activeCompletedCount / activeTotalCount) * 100) : 0;
@@ -1297,15 +1467,42 @@ export default function CategoryLessonsScreen() {
 
   const MATH_OPERATIONS = rawMathOps.filter((op) => op.id === 'all' || op.count > 0);
 
-  const handleQuickPlay = async (e: GestureResponderEvent, item: LessonItem) => {
+  const navigatingToChildRef = useRef(false);
+
+  const handleQuickPlay = useCallback((e: GestureResponderEvent, item: LessonItem) => {
     e?.stopPropagation?.();
     soundEffects.playBubblePop();
 
     const audio = getLessonSpeechPayload(item, language, ageGroup);
     speak(audio.text, audio.lang);
-  };
+  }, [language, ageGroup, speak]);
 
-  const navigatingToChildRef = useRef(false);
+  const handleOpenLesson = useCallback((item: LessonItem) => {
+    navigatingToChildRef.current = true;
+    audioService.stop();
+    soundEffects.stopAnimalSound();
+    soundEffects.stopBgm();
+    soundEffects.playBubblePop();
+    const activeScope =
+      currentCategory.id === 'math'
+        ? mathOperation
+        : [
+            'gu-varnamala',
+            'hi-varnamala',
+            'en-alphabet',
+            'numbers',
+            'animals',
+          ].includes(currentCategory.id)
+          ? activeTopicTab
+          : undefined;
+    router.push({
+      pathname: '/lessons/[id]',
+      params: {
+        id: item.id,
+        ...(activeScope ? { scope: activeScope } : {}),
+      },
+    });
+  }, [currentCategory.id, mathOperation, activeTopicTab, router]);
 
   useEffect(() => {
     return () => {
@@ -1359,16 +1556,13 @@ export default function CategoryLessonsScreen() {
     router.replace('/subjects');
   };
 
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <AppGlobalBackground id="lessonsIndexBgGrad" />
-      <Header
-        title={categoryHeaderTitle}
-        showBack={true}
-        onBack={handleBack}
-      />
+  const showLessonGrid =
+    currentCategory.id !== 'ghadiya' &&
+    !(isLoadingLessons && displayedLessons.length === 0) &&
+    displayedLessons.length > 0;
 
-      <ScrollView contentContainerStyle={[styles.container, isMobile && styles.containerMobile]} showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
+  const listHeaderElement = (
+    <>
         {/* 3D Vibrant Gamified Hero Banner Matching Screenshot 1 Design */}
         <View
           style={[
@@ -1688,190 +1882,48 @@ export default function CategoryLessonsScreen() {
                   </Text>
                 </TouchableOpacity>
               </View>
-            ) : (
-              /* 3D Tactile Grid of Lesson Cards */
-              <View style={[styles.grid, { gap: gridGap }]}>
-                {displayedLessons.map((item, idx) => {
-                  const isCompleted = progress.completedLessons.includes(item.id);
-                  const isGKCategory = item.categoryId.startsWith('gk-') || item.categoryId === 'gk';
-                  const gkTitleInfo = isGKCategory ? formatGKCardTitle(item, language) : null;
-                  const { primaryLabel, secondaryBracket } = getLessonDisplayLabels(item, language);
-                  const cardTheme = CARD_PASTEL_THEMES[idx % CARD_PASTEL_THEMES.length];
-
-                  return (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={[
-                        styles.card3D,
-                        {
-                          width: gridItemWidth,
-                          backgroundColor: cardTheme.bg,
-                          borderColor: cardTheme.border,
-                        },
-                        webStyle({
-                          boxShadow: '0 4px 14px rgba(120, 72, 32, 0.05)',
-                          cursor: 'pointer',
-                        }),
-                      ]}
-                      onPress={() => {
-                        navigatingToChildRef.current = true;
-                        audioService.stop();
-                        soundEffects.stopAnimalSound();
-                        soundEffects.stopBgm();
-                        soundEffects.playBubblePop();
-                        const activeScope =
-                          currentCategory.id === 'math'
-                            ? mathOperation
-                            : [
-                                'gu-varnamala',
-                                'hi-varnamala',
-                                'en-alphabet',
-                                'numbers',
-                                'animals',
-                              ].includes(currentCategory.id)
-                              ? activeTopicTab
-                              : undefined;
-                        router.push({
-                          pathname: '/lessons/[id]',
-                          params: {
-                            id: item.id,
-                            ...(activeScope ? { scope: activeScope } : {}),
-                          },
-                        });
-                      }}
-                      activeOpacity={0.85}
-                      accessibilityRole={Platform.OS === 'web' ? undefined : 'button'}
-                      accessibilityLabel={primaryLabel}
-                    >
-                      {/* Top Row: Clean Lesson Index Number + Star completion */}
-                      <View style={styles.cardHeaderRow}>
-                        <View style={[styles.cardTagPill, { backgroundColor: cardTheme.pillBg }]}>
-                          <Text style={[styles.cardTagText, { color: cardTheme.pillText }]}>
-                            #{formatNumberDigits(idx + 1, language)}
-                          </Text>
-                        </View>
-                        {isCompleted && (
-                          <View style={[styles.checkBadge3D, shadows.soft]}>
-                            <AppIcon name="star" size={14} />
-                          </View>
-                        )}
-                      </View>
-
-                      {/* Center: High-Definition Thematic Visual / Flag / Image / Symbol */}
-                      <View style={styles.cardCenterVisualWrap}>
-                        {(() => {
-                          const isPatternLesson = item.id.startsWith('cs-pattern');
-                          const visual3D = renderLesson3DVisual(item, isPatternLesson ? 72 : 58, language);
-                          if (visual3D) {
-                            return visual3D;
-                          }
-
-                          if (isGKCategory || item.categoryId === 'gk-countries' || item.id.startsWith('country-')) {
-                            return renderGKCardVisual(item, 62);
-                          }
-                          if (item.categoryId === 'math-money' || item.categoryId === 'math-missing') {
-                            return renderMathCardVisual(item, 62, language);
-                          }
-                          if (item.id.startsWith('cs-pattern')) {
-                            return <PatternCardVisual item={item} size={62} />;
-                          }
-
-                          const isSymbolCategory = [
-                            'gu-varnamala',
-                            'gu-barakhadi',
-                            'en-alphabet',
-                            'en-phonics',
-                            'en-vowels',
-                            'hi-varnamala',
-                            'numbers',
-                            'math',
-                          ].includes(item.categoryId);
-
-                          const imgSource = !isSymbolCategory ? getLessonImageSource(item) : null;
-                          if (imgSource) {
-                            return (
-                              // Uniform 72x72 rounded frame (radius 16, resizeMode="cover")
-                              <ImageFrame
-                                source={imgSource}
-                                emoji={item.symbol}
-                                variant="card"
-                                tone="sky"
-                                style={[styles.cardImageContainer, shadows.soft]}
-                              />
-                            );
-                          }
-                          const match = item.id.match(/^num-(\d+)$/);
-                          const n = match ? parseInt(match[1], 10) : item.countItems || 0;
-                          const displaySymbol =
-                            item.categoryId === 'numbers'
-                              ? formatNumberDigits(n, language)
-                              : item.categoryId === 'math'
-                                ? formatMathExpression(item.symbol, language)
-                                : item.symbol;
-
-                          return (
-                            <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 64, marginVertical: 2 }}>
-                              <Text style={styles.symbolText3D}>{displaySymbol}</Text>
-                            </View>
-                          );
-                        })()}
-                      </View>
-
-                      {/* Bottom: Playful Word, Detail Pill and Audio Mini Button */}
-                      <View style={styles.cardBottomRow}>
-                        <View style={styles.cardTextCol}>
-                          {isGKCategory && gkTitleInfo ? (
-                            <>
-                              <Text style={styles.cardPrimaryTitle} numberOfLines={2}>
-                                {gkTitleInfo.primaryName}
-                              </Text>
-                              {gkTitleInfo.detailPill ? (
-                                <View style={[styles.gkDetailPill, { backgroundColor: cardTheme.pillBg }]}>
-                                  <Text style={[styles.gkDetailPillText, { color: cardTheme.pillText }]} numberOfLines={1}>
-                                    {gkTitleInfo.detailPill}
-                                  </Text>
-                                </View>
-                              ) : null}
-                              {gkTitleInfo.localSub ? (
-                                <Text style={styles.cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail">
-                                  {gkTitleInfo.localSub}
-                                </Text>
-                              ) : null}
-                            </>
-                          ) : (
-                            <>
-                              <Text style={styles.cardPrimaryTitle} numberOfLines={2} ellipsizeMode="tail">
-                                {primaryLabel}
-                              </Text>
-                              {secondaryBracket ? (
-                                <Text style={styles.cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail">
-                                  {secondaryBracket}
-                                </Text>
-                              ) : null}
-                            </>
-                          )}
-                        </View>
-
-                        {/* Quick Audio Speak Button */}
-                        <TouchableOpacity
-                          style={[styles.quickAudioBtn, { backgroundColor: cardTheme.pillBg, borderColor: cardTheme.border }, shadows.soft]}
-                          onPress={(e) => handleQuickPlay(e, item)}
-                          hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
-                          activeOpacity={0.7}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Play sound for ${primaryLabel}`}
-                        >
-                          <AppIcon name="speaker" size={16} />
-                        </TouchableOpacity>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            )}
+            ) : null}
           </>
         )}
-      </ScrollView>
+    </>
+  );
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <Header
+        title={categoryHeaderTitle}
+        showBack={true}
+        onBack={handleBack}
+      />
+
+      <FlatList
+        key={`lessons-grid-${numGridCols}`}
+        data={showLessonGrid ? displayedLessons : []}
+        keyExtractor={(item) => item.id}
+        numColumns={numGridCols}
+        ListHeaderComponent={listHeaderElement}
+        columnWrapperStyle={numGridCols > 1 ? { gap: gridGap, marginBottom: gridGap } : undefined}
+        ItemSeparatorComponent={numGridCols === 1 ? () => <View style={{ height: gridGap }} /> : undefined}
+        contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled={true}
+        initialNumToRender={12}
+        maxToRenderPerBatch={10}
+        windowSize={5}
+        updateCellsBatchingPeriod={40}
+        removeClippedSubviews={Platform.OS === 'android'}
+        renderItem={({ item, index }) => (
+          <LessonGridCard
+            item={item}
+            idx={index}
+            isCompleted={completedLessonsSet.has(item.id)}
+            language={language}
+            gridItemWidth={gridItemWidth}
+            onOpenLesson={handleOpenLesson}
+            onQuickPlay={handleQuickPlay}
+          />
+        )}
+      />
 
       {/* Floating Interactive Mascot Guide */}
       <MascotGuide />

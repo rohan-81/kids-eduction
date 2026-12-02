@@ -30,7 +30,6 @@ import { Glyph } from '../src/components/fun/KidIcons';
 import { AppLanguage } from '../src/types';
 import { HOME_CARD_ART, STICKER_IMAGE_MAP, getStickerImage } from '../src/utils/imageHelper';
 import * as Art from '../src/components/art3d/Art3D';
-import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { webStyle } from '../src/utils/webStyle';
 import type { TimerHandle } from '../src/utils/runtime';
@@ -54,7 +53,7 @@ interface StickerCardProps {
 }
 
 /** One collectible: springs in, presses down onto its 3D lip, wiggles when newly unlocked. */
-const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, selected, isNew, tone, index, width, onPress }) => {
+const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unlocked, selected, isNew, tone, index, width, onPress }) => {
   const spec = kidTones[tone];
   const enter = useRef(new Animated.Value(0)).current;
   const press = useRef(new Animated.Value(0)).current;
@@ -190,7 +189,7 @@ const StickerCard: React.FC<StickerCardProps> = ({ sticker, name, unlocked, sele
       </Animated.View>
     </Pressable>
   );
-};
+});
 
 export default function StickerAlbumScreen() {
   const { progress, language, ageGroup, updateProgress, spendCoins } = useApp();
@@ -425,7 +424,6 @@ export default function StickerAlbumScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <AppGlobalBackground id="stickersBgGrad" />
       <Header title={headerTitle} showBack={true} showStars={true} backHref="/rewards" />
       <ConfettiCelebration visible={showConfetti} language={language} speakPraise={false} />
 

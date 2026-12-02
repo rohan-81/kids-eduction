@@ -31,7 +31,6 @@ import { FeatureCards } from '../src/components/home/FeatureCards';
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
 import { HomeHeroDashboard } from '../src/components/home/HomeHeroDashboard';
 import { kidPalette } from '../src/theme/kidTheme';
-import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { PaletteArt } from '../src/components/art3d/Art3D';
 import { useResponsiveLayout } from '../src/utils/responsive';
 
@@ -153,9 +152,6 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* Signature Sky-to-Sunshine Gradient Background (Image 1 Standard) */}
-      <AppGlobalBackground id="homeBgGrad" />
-
       <ScrollView
         contentContainerStyle={[
           styles.container,

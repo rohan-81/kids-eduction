@@ -31,7 +31,7 @@ function rand(seed: number) {
   return x - Math.floor(x);
 }
 
-const Sparkle: React.FC<{ emoji: string; top: DimensionValue; left: DimensionValue; delay: number; size: number; opacity: number }> = ({
+const Sparkle: React.FC<{ emoji: string; top: DimensionValue; left: DimensionValue; delay: number; size: number; opacity: number }> = React.memo(({
   emoji,
   top,
   left,
@@ -70,10 +70,10 @@ const Sparkle: React.FC<{ emoji: string; top: DimensionValue; left: DimensionVal
       </Svg>
     </Animated.View>
   );
-};
+});
 
 /** Decorative floating stars / sparkles. Purely visual: never intercepts touches. */
-export const FloatingSparkles: React.FC<FloatingSparklesProps> = ({
+const FloatingSparklesBase: React.FC<FloatingSparklesProps> = ({
   emojis = ['⭐', '✨', '🌟'],
   count = 6,
   seed = 1,
@@ -100,6 +100,7 @@ export const FloatingSparkles: React.FC<FloatingSparklesProps> = ({
     </View>
   );
 };
+export const FloatingSparkles = React.memo(FloatingSparklesBase);
 
 const styles = StyleSheet.create({
   sparkle: {
