@@ -5,6 +5,22 @@ import {
   getRhymeDisplaySubtitle,
 } from '../src/data/rhymesData';
 import { PATTERN_PUZZLES_MAP } from '../src/data/patternsData';
+import { buildWeeklyProgressMessage } from '../src/utils/weeklyProgressShare';
+import { BEDTIME_THEME, getEyeComfortMode, setEyeComfortMode } from '../src/utils/eyeComfortMode';
+
+const mockEyeStorage: Record<string, string> = {};
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  __esModule: true,
+  default: {
+    getItem: jest.fn(async (key: string) => mockEyeStorage[key] ?? null),
+    setItem: jest.fn(async (key: string, value: string) => {
+      mockEyeStorage[key] = value;
+    }),
+    removeItem: jest.fn(async (key: string) => {
+      delete mockEyeStorage[key];
+    }),
+  },
+}));
 
 // navigationHelper imports expo-router at module level (for useSafeRouter). The real package
 // pulls in native navigation views that cannot load under Node, so stand it in here; the
@@ -462,6 +478,84 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(lessonIdxCode).toContain('LessonGridCard = React.memo');
       expect(lessonIdxCode).toContain('new Set(progress.completedLessons)');
       expect(sceneCode).toContain("useNativeDriver: Platform.OS !== 'web'");
+    });
+
+    test('Weekly Progress Share formats trilingual messages and is wired into Parents and Progress screens', () => {
+      const fs = require('fs');
+      const path = require('path');
+
+      const guMsg = buildWeeklyProgressMessage({
+        childName: 'આરવ',
+        language: 'gu',
+        ageGroup: '4-6',
+        completedLessonsCount: 12,
+        stars: 45,
+        coins: 210,
+        streakDays: 5,
+        activeMinutes: 35,
+        overallPercent: 48,
+        gameAccuracy: 90,
+      });
+      const hiMsg = buildWeeklyProgressMessage({
+        childName: 'आरव',
+        language: 'hi',
+        ageGroup: '6-8',
+        completedLessonsCount: 10,
+        stars: 30,
+        coins: 150,
+        streakDays: 3,
+        activeMinutes: 25,
+      });
+      const enMsg = buildWeeklyProgressMessage({
+        childName: 'Aarav',
+        language: 'en',
+        ageGroup: '2-4',
+        completedLessonsCount: 8,
+        stars: 20,
+        coins: 100,
+        streakDays: 4,
+        activeMinutes: 20,
+      });
+
+      expect(guMsg).toContain('આરવ');
+      expect(guMsg).toContain('૧૨');
+      expect(guMsg).toContain('૪૫');
+      expect(guMsg).toContain('૯૦%');
+      expect(hiMsg).toContain('आरव');
+      expect(hiMsg).toContain('१०');
+      expect(enMsg).toContain('Aarav');
+      expect(enMsg).toContain('Pre-School (Ages 2–4)');
+      expect(enMsg).toContain('8');
+
+      const parentsCode = fs.readFileSync(path.resolve(__dirname, '../app/parents.tsx'), 'utf-8');
+      const progressCode = fs.readFileSync(path.resolve(__dirname, '../app/progress.tsx'), 'utf-8');
+      expect(parentsCode).toContain('shareWeeklyProgress(');
+      expect(progressCode).toContain('shareWeeklyProgress(');
+    });
+
+    test('Bedtime Eye-Comfort Mode persists preference and preserves AppGlobalBackground across Stories, Rhymes, and WordGlowReader', async () => {
+      const fs = require('fs');
+      const path = require('path');
+
+      expect(await setEyeComfortMode(true)).toBe(true);
+      expect(await getEyeComfortMode()).toBe(true);
+      expect(await setEyeComfortMode(false)).toBe(false);
+      expect(await getEyeComfortMode()).toBe(false);
+      expect(BEDTIME_THEME.screenDimBg).toContain('rgba(');
+
+      const storiesCode = fs.readFileSync(path.resolve(__dirname, '../app/stories.tsx'), 'utf-8');
+      const rhymesCode = fs.readFileSync(path.resolve(__dirname, '../app/rhymes.tsx'), 'utf-8');
+      const readerCode = fs.readFileSync(
+        path.resolve(__dirname, '../src/components/common/WordGlowReader.tsx'),
+        'utf-8',
+      );
+
+      expect(storiesCode).toContain('useEyeComfortMode()');
+      expect(storiesCode).toContain('<AppGlobalBackground');
+      expect(storiesCode).toContain('eyeComfort={eyeComfort}');
+      expect(rhymesCode).toContain('useEyeComfortMode()');
+      expect(rhymesCode).toContain('<AppGlobalBackground');
+      expect(readerCode).toContain('eyeComfort?: boolean');
     });
   });
 });

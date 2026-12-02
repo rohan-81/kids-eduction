@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
 import {
   View, Text, StyleSheet, ScrollView, Platform, Animated, Easing, Pressable, useWindowDimensions, Modal,
@@ -45,6 +45,7 @@ import * as Art from '../src/components/art3d/Art3D';
 import { VolumeIcon } from '../src/components/fun';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { webStyle } from '../src/utils/webStyle';
+import { useEyeComfortMode, BEDTIME_THEME } from '../src/utils/eyeComfortMode';
 import type { ImageAsset } from '../src/utils/remoteAssets';
 
 const useNative = Platform.OS !== 'web';
@@ -503,6 +504,12 @@ export default function StoryModeScreen() {
   const pillAnim = useRef(new Animated.Value(1)).current;
   const pulseAnim = useRef(new Animated.Value(0)).current;
   const finishingStoryRef = useRef(false);
+  const [eyeComfort, toggleEyeComfort] = useEyeComfortMode();
+
+  const handleToggleEyeComfort = useCallback(() => {
+    soundEffects.playBubblePop();
+    toggleEyeComfort();
+  }, [toggleEyeComfort]);
 
   // Page pill bounces in whenever the page (or finish state) changes.
   useEffect(() => {
@@ -744,6 +751,12 @@ export default function StoryModeScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="storiesBgGrad" />
+      {eyeComfort ? (
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { backgroundColor: BEDTIME_THEME.screenDimBg }]}
+        />
+      ) : null}
       <Header
         title={tr(activeLang, { gu: 'વાર્તાઓ', hi: 'कहानियां', en: 'Stories' })}
         showBack={true}
@@ -759,6 +772,39 @@ export default function StoryModeScreen() {
         {!selectedStory ? (
           /* Stories Shelf */
           <View style={styles.shelfContainer}>
+            {/* Bedtime Eye-Comfort Mode Toggle */}
+            <View style={styles.eyeComfortBar}>
+              <TouchableOpacity
+                style={[
+                  styles.eyeComfortPill,
+                  eyeComfort && styles.eyeComfortPillActive,
+                  webStyle({ cursor: 'pointer' }),
+                ]}
+                onPress={handleToggleEyeComfort}
+                activeOpacity={0.82}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: eyeComfort }}
+                accessibilityLabel={tr(activeLang, {
+                  gu: 'રાત્રે વાંચન માટે આંખ-આરામ મોડ',
+                  hi: 'रात में पढ़ने के लिए आई-कम्फर्ट मोड',
+                  en: 'Bedtime Eye-Comfort Mode',
+                })}
+              >
+                <Text style={[styles.eyeComfortPillText, eyeComfort && styles.eyeComfortPillTextActive]}>
+                  {eyeComfort
+                    ? tr(activeLang, {
+                        gu: '🌙 નાઇટ આરામ મોડ: ચાલુ',
+                        hi: '🌙 नाइट आई-कम्फर्ट: चालू',
+                        en: '🌙 Bedtime Mode: ON',
+                      })
+                    : tr(activeLang, {
+                        gu: '☀️ નાઇટ આરામ મોડ',
+                        hi: '☀️ नाइट आई-कम्फर्ट',
+                        en: '☀️ Bedtime Eye-Comfort',
+                      })}
+                </Text>
+              </TouchableOpacity>
+            </View>
             {/* 1. Dazzling AI Magic Story Maker Hero Banner - Coming Soon */}
             <TouchableOpacity
               style={[styles.magicBannerCard, shadows.card]}
@@ -888,7 +934,7 @@ export default function StoryModeScreen() {
             )}
 
             {/* 3. Standard Library Stories */}
-            <Text style={styles.shelfHeading}>
+            <Text style={[styles.shelfHeading, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
               {activeLang === 'en'
                 ? 'Classic Story Library:'
                 : activeLang === 'hi'
@@ -917,8 +963,14 @@ export default function StoryModeScreen() {
         ) : (
           /* ============ READER: open fairy-tale book ============ */
           <View>
-            {/* Floating reader top bar: 3D back button, story title, bouncy page pill */}
-            <View style={[styles.readerBar, clayShadow(2)]}>
+            {/* Floating reader top bar: 3D back button, story title, bedtime toggle, bouncy page pill */}
+            <View
+              style={[
+                styles.readerBar,
+                clayShadow(2),
+                eyeComfort && { backgroundColor: BEDTIME_THEME.barBg, borderColor: BEDTIME_THEME.barBorder },
+              ]}
+            >
               <ClayButton
                 tone="white"
                 size="md"
@@ -930,9 +982,27 @@ export default function StoryModeScreen() {
               >
                 <Glyph name="back" size={22} color={kidPalette.inkSoft} strokeWidth={3.4} />
               </ClayButton>
-              <Text style={styles.readerTitle} numberOfLines={1}>
+              <Text style={[styles.readerTitle, eyeComfort && { color: BEDTIME_THEME.textWarm }]} numberOfLines={1}>
                 {getStoryTitle(selectedStory, activeLang)}
               </Text>
+              <TouchableOpacity
+                style={[
+                  styles.readerNightBtn,
+                  eyeComfort && styles.readerNightBtnActive,
+                  webStyle({ cursor: 'pointer' }),
+                ]}
+                onPress={handleToggleEyeComfort}
+                activeOpacity={0.82}
+                accessibilityRole="switch"
+                accessibilityState={{ checked: eyeComfort }}
+                accessibilityLabel={tr(activeLang, {
+                  gu: 'આંખ-આરામ મોડ બદલો',
+                  hi: 'आई-कम्फर्ट मोड बदलें',
+                  en: 'Toggle Bedtime Eye-Comfort Mode',
+                })}
+              >
+                <Text style={styles.readerNightIcon}>{eyeComfort ? '🌙' : '☀️'}</Text>
+              </TouchableOpacity>
               <Animated.View
                 style={[
                   styles.pagePill,
@@ -959,10 +1029,10 @@ export default function StoryModeScreen() {
                   <View style={[styles.trophyBubble, clayShadow(3)]}>
                     <Art.TrophyArt size={84} />
                   </View>
-                  <Text style={styles.finishTitle}>
+                  <Text style={[styles.finishTitle, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
                     {tr(activeLang, { gu: 'વાર્તા પૂર્ણ!', hi: 'कहानी पूरी हो गई!', en: 'Story Complete!' })}
                   </Text>
-                  <Text style={styles.finishSub}>
+                  <Text style={[styles.finishSub, eyeComfort && { color: BEDTIME_THEME.textMuted }]}>
                     {tr(activeLang, {
                       gu: `શાબાશ! તમે "${getStoryTitle(selectedStory, activeLang)}" વાંચી લીધી!`,
                       hi: `शाबाश! आपने "${getStoryTitle(selectedStory, activeLang)}" पढ़ ली!`,
@@ -978,7 +1048,13 @@ export default function StoryModeScreen() {
                   </View>
 
                   {/* Golden royal scroll with ribbon header and star burst */}
-                  <View style={[styles.scroll, clayShadow(2)]}>
+                  <View
+                    style={[
+                      styles.scroll,
+                      clayShadow(2),
+                      eyeComfort && { backgroundColor: BEDTIME_THEME.paperBg, borderColor: BEDTIME_THEME.cardBorder },
+                    ]}
+                  >
                     <FloatingSparkles emojis={['⭐', '✨', '🌟']} count={7} seed={storyIndex + 21} size={16} opacity={0.75} />
                     <View style={[styles.scrollRoll, styles.scrollRollTop]} />
                     <View style={styles.scrollRibbon}>
@@ -991,7 +1067,9 @@ export default function StoryModeScreen() {
                         </Text>
                       </View>
                     </View>
-                    <Text style={styles.scrollText}>{getStoryMoral(selectedStory, activeLang)}</Text>
+                    <Text style={[styles.scrollText, eyeComfort && { color: BEDTIME_THEME.textBody }]}>
+                      {getStoryMoral(selectedStory, activeLang)}
+                    </Text>
                     <View style={styles.scrollStars}>
                       <Art.StarArt size={28} />
                       <Art.StarArt size={34} />
@@ -1034,7 +1112,17 @@ export default function StoryModeScreen() {
                     currentScene.choice && Array.isArray(currentScene.choice.options) && currentScene.choice.options.length > 0;
 
                   return (
-                    <View style={[styles.bookOpen, clayShadow(3)]}>
+                    <View
+                      style={[
+                        styles.bookOpen,
+                        clayShadow(3),
+                        eyeComfort && {
+                          backgroundColor: BEDTIME_THEME.cardBg,
+                          borderColor: BEDTIME_THEME.cardBorder,
+                          borderBottomColor: BEDTIME_THEME.barBorder,
+                        },
+                      ]}
+                    >
                       {/* Page fold down the middle of the open book */}
                       <View pointerEvents="none" style={styles.bookFold} />
 
@@ -1058,6 +1146,7 @@ export default function StoryModeScreen() {
                         isNarrating={isNarrating}
                         speechRate={voiceRate}
                         onNarrationEnd={() => setIsNarrating(false)}
+                        eyeComfort={eyeComfort}
                       />
 
                       {/* Audio Speaker & Narration Controller */}
@@ -1115,10 +1204,15 @@ export default function StoryModeScreen() {
 
                       {/* Interactive Choice (if any) */}
                       {currentScene.choice && Array.isArray(currentScene.choice.options) && currentScene.choice.options.length > 0 ? (
-                        <View style={styles.choiceBox}>
+                        <View
+                          style={[
+                            styles.choiceBox,
+                            eyeComfort && { backgroundColor: BEDTIME_THEME.paperBg, borderColor: BEDTIME_THEME.cardBorder },
+                          ]}
+                        >
                           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: spacing.md }}>
                             <Art.QuestionBubbleArt size={30} />
-                            <Text style={[styles.choicePrompt, { marginBottom: 0, flexShrink: 1 }]}>
+                            <Text style={[styles.choicePrompt, { marginBottom: 0, flexShrink: 1 }, eyeComfort && { color: BEDTIME_THEME.textBody }]}>
                               {getChoiceQuestion(currentScene.choice, activeLang)}
                             </Text>
                           </View>
@@ -2102,5 +2196,47 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     marginBottom: 6,
+  },
+  eyeComfortBar: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  eyeComfortPill: {
+    backgroundColor: '#FFFBEB',
+    borderWidth: 2,
+    borderColor: '#FDE68A',
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+  },
+  eyeComfortPillActive: {
+    backgroundColor: BEDTIME_THEME.barBg,
+    borderColor: '#FBBF24',
+  },
+  eyeComfortPillText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#92400E',
+  },
+  eyeComfortPillTextActive: {
+    color: '#FDE68A',
+  },
+  readerNightBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FEF3C7',
+    borderWidth: 2,
+    borderColor: '#FDE68A',
+  },
+  readerNightBtnActive: {
+    backgroundColor: BEDTIME_THEME.pillBg,
+    borderColor: '#FBBF24',
+  },
+  readerNightIcon: {
+    fontSize: 17,
   },
 });

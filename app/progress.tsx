@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -32,6 +32,8 @@ import { Glyph } from '../src/components/fun/KidIcons';
 import { ICON_3D_STAR } from '../src/utils/imageHelper';
 import { screenWellnessService, formatLocalDateKey } from '../src/services/screenWellnessService';
 import { webStyle } from '../src/utils/webStyle';
+import { formatChildName } from '../src/utils/nameTransliterator';
+import { shareWeeklyProgress } from '../src/utils/weeklyProgressShare';
 import type { AppRoute } from '../src/utils/navigationHelper';
 
 export default function ProgressScreen() {
@@ -42,12 +44,20 @@ export default function ProgressScreen() {
   const isCompactPhone = width < 400;
   const isNarrow = width < 360;
   const [, setUsageRefreshTick] = useState(0);
+  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const shareTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const unsubscribe = screenWellnessService.subscribeUsage(() => {
       setUsageRefreshTick((t) => t + 1);
     });
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      if (shareTimerRef.current) {
+        clearTimeout(shareTimerRef.current);
+        shareTimerRef.current = null;
+      }
+    };
   }, []);
 
   useFocusEffect(
@@ -333,6 +343,34 @@ export default function ProgressScreen() {
   // Real active foreground learning time tracked by screenWellnessService (exact minutes per calendar date)
   const totalLearningMinutes = screenWellnessService.getTotalTrackedMinutes();
 
+  const handleShareWeekly = async () => {
+    soundEffects.playBubblePop();
+    const childDisplay = formatChildName(
+      progress.childName || progress.firstName || '',
+      language
+    );
+    const outcome = await shareWeeklyProgress({
+      childName: childDisplay,
+      language,
+      ageGroup,
+      completedLessonsCount: completedCount,
+      stars: starsCount,
+      coins: coinsCount,
+      streakDays: streak,
+      activeMinutes: totalLearningMinutes,
+    });
+    if (outcome === 'copied') {
+      setShareFeedback(
+        language === 'gu' ? 'કૉપી થયું!' : language === 'hi' ? 'कॉपी हुआ!' : 'Copied!'
+      );
+      if (shareTimerRef.current) clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = setTimeout(() => {
+        setShareFeedback(null);
+        shareTimerRef.current = null;
+      }, 2200);
+    }
+  };
+
   // Real Weekly Activity (Mon–Sun of the current calendar week)
   const dayNamesGu = ['સોમ', 'મંગળ', 'બુધ', 'ગુરુ', 'શુક્ર', 'શનિ', 'રવિ'];
   const dayNamesHi = ['सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि', 'रवि'];
@@ -573,11 +611,24 @@ export default function ProgressScreen() {
                     : `Current Week (Mon – Sun) • Today is ${todayDayNameEn}`}
               </Text>
             </View>
-            <View style={styles.todayPill}>
-              <View style={styles.todayDot} />
-              <Text style={styles.todayPillText}>
-                {language === 'gu' ? 'આજે' : language === 'hi' ? 'आज' : 'Today'}
-              </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <TouchableOpacity
+                style={[styles.todayPill, { backgroundColor: '#EDE9FE', borderColor: '#C4B5FD' }]}
+                onPress={handleShareWeekly}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Share weekly progress summary"
+              >
+                <Text style={[styles.todayPillText, { color: '#6D28D9' }]}>
+                  {shareFeedback || (language === 'gu' ? '📤 શેર' : language === 'hi' ? '📤 शेयर' : '📤 Share')}
+                </Text>
+              </TouchableOpacity>
+              <View style={styles.todayPill}>
+                <View style={styles.todayDot} />
+                <Text style={styles.todayPillText}>
+                  {language === 'gu' ? 'આજે' : language === 'hi' ? 'आज' : 'Today'}
+                </Text>
+              </View>
             </View>
           </View>
 

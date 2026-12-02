@@ -53,6 +53,7 @@ import { kidTones, kidPalette, kidBackdrops } from '../src/theme/kidTheme';
 import * as Art from '../src/components/art3d/Art3D';
 import { webStyle } from '../src/utils/webStyle';
 import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
+import { shareWeeklyProgress } from '../src/utils/weeklyProgressShare';
 import type { ScreenTimeLimitId } from '../src/services/screenWellnessService';
 
 const AVATAR_OPTIONS = ['avatar_3d_boy', 'avatar_3d_girl', '🦁', '🐰', '🐼', '🦊', '🐯', '🐥', '🐨', '🦄', '🐬'];
@@ -427,6 +428,34 @@ export default function ParentsScreen() {
 
   // Real active foreground learning time tracked across active sessions
   const activeLearningMins = screenWellnessService.getTotalTrackedMinutes();
+
+  const handleShareWeeklyReport = async () => {
+    soundEffects.playBubblePop();
+    const outcome = await shareWeeklyProgress({
+      childName: activeProfile.nickname,
+      language,
+      ageGroup: activeProfile.age_group,
+      completedLessonsCount: progress.completedLessons.length,
+      stars: progress.stars || 0,
+      coins: progress.coins || 0,
+      streakDays: progress.streakDays || 1,
+      activeMinutes: activeLearningMins,
+      overallPercent: overallPercentage,
+    });
+    if (outcome === 'copied') {
+      notify({
+        emblem: '✨',
+        tone: 'mint',
+        title: language === 'gu' ? 'અહેવાલ કૉપી થયો!' : language === 'hi' ? 'रिपोर्ट कॉपी हुई!' : 'Report Copied!',
+        message:
+          language === 'gu'
+            ? 'સાપ્તાહિક પ્રગતિ અહેવાલ ક્લિપબોર્ડ પર કૉપી થઈ ગયો છે — WhatsApp પર શેર કરી શકો છો.'
+            : language === 'hi'
+              ? 'साप्ताहिक प्रगति रिपोर्ट क्लिपबोर्ड पर कॉपी हो गई है!'
+              : 'Weekly progress summary copied to clipboard — ready to paste & share!',
+      });
+    }
+  };
 
 
 
@@ -972,7 +1001,7 @@ export default function ParentsScreen() {
               </View>
 
               {/* Quick Actions inside Hero */}
-              <View style={styles.heroActionsRow}>
+              <View style={[styles.heroActionsRow, { flexWrap: 'wrap' }]}>
                 <TouchableOpacity
                   style={styles.heroActionBtn}
                   onPress={() => setIsReportCardOpen(true)}
@@ -980,6 +1009,18 @@ export default function ParentsScreen() {
                 >
                   <Text style={styles.heroActionBtnText}>
                     {language === 'gu' ? 'પ્રગતિ પત્રક જુઓ' : language === 'hi' ? 'प्रगति पत्रक देखें' : 'View Report Card'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.heroActionBtn, styles.heroActionBtnSecondary]}
+                  onPress={handleShareWeeklyReport}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Share weekly progress report"
+                >
+                  <Text style={styles.heroActionBtnSecondaryText}>
+                    📤 {language === 'gu' ? 'પ્રગતિ શેર કરો' : language === 'hi' ? 'रिपोर्ट शेयर करें' : 'Share Progress'}
                   </Text>
                 </TouchableOpacity>
 
@@ -1802,23 +1843,14 @@ export default function ParentsScreen() {
                     window.print();
                     return;
                   }
-                  notify({
-                    emblem: '📄',
-                    tone: 'mint',
-                    title: language === 'gu' ? 'રિપોર્ટ તૈયાર છે' : language === 'hi' ? 'रिपोर्ट तैयार है' : 'Report Ready',
-                    message:
-                      language === 'gu'
-                        ? 'તમે આ પ્રગતિ રિપોર્ટનો સ્ક્રીનશોટ લઈ શકો છો અથવા સાચવી શકો છો.'
-                        : language === 'hi'
-                        ? 'आप इस प्रगति रिपोर्ट का स्क्रीनशॉट ले सकते हैं।'
-                        : 'You can take a screenshot of this progress summary to save or share it.',
-                    okText: language === 'gu' ? 'ઠીક છે' : language === 'hi' ? 'ठीक है' : 'Got It!',
-                  });
+                  void handleShareWeeklyReport();
                 }}
                 activeOpacity={0.8}
               >
                 <Text style={styles.reportCloseBtnText}>
-                  {language === 'gu' ? 'પ્રિન્ટ / PDF' : language === 'hi' ? 'प्रिंट / PDF' : 'Print / PDF'}
+                  {Platform.OS === 'web'
+                    ? (language === 'gu' ? 'પ્રિન્ટ / PDF' : language === 'hi' ? 'प्रिंट / PDF' : 'Print / PDF')
+                    : (language === 'gu' ? '📤 શેર કરો' : language === 'hi' ? '📤 शेयर करें' : '📤 Share Report')}
                 </Text>
               </TouchableOpacity>
 
