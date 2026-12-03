@@ -24,7 +24,6 @@ import { sessionService } from '../services/sessionService';
 import { backendService } from '../services/backendService';
 import type { CloudSyncResponse } from '../types/api';
 import {
-  guestCoinCarryOver,
   mergeServerProgress,
   mergeServerAvatar,
   mergeServerShopUnlocks,
@@ -724,17 +723,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         await backendService.setActiveProfileId(1);
       }
 
-      // If user was previously playing as guest with earned progress, preserve it seamlessly
-      const guestStars = isGuest && progress?.stars ? progress.stars : 0;
-      const guestAdventure = isGuest && progress?.adventureLevel ? progress.adventureLevel : 1;
-      const guestLessons = isGuest && progress?.completedLessons ? progress.completedLessons : [];
-      const guestBadges = isGuest && progress?.earnedBadges?.length ? progress.earnedBadges : ['badge-welcome'];
-      const guestAvatar = isGuest && progress?.currentAvatar ? progress.currentAvatar : DEFAULT_PROGRESS.currentAvatar;
-      const guestUnlockedAvatar =
-        isGuest && progress?.unlockedAvatarItems?.length
-          ? progress.unlockedAvatarItems
-          : DEFAULT_PROGRESS.unlockedAvatarItems;
-
+      // Always start a newly registered account with completely fresh progress (do not inherit stale guest coins/lessons).
       const freshProgress: UserProgress = {
         ...DEFAULT_PROGRESS,
         // The child's name only: the parent's account name never belongs in these fields.
@@ -743,46 +732,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         lastName: '',
         dob: '',
         hasCompletedFirstTimeName: true,
-        streakDays: isGuest && progress?.streakDays ? progress.streakDays : 1,
+        streakDays: 1,
         lastStreakDate: getTodayDateKey(),
-        completedLessons: guestLessons,
-        stars: guestStars,
-        ...guestCoinCarryOver(isGuest ? progress : null),
-        seeds: isGuest && typeof progress?.seeds === 'number' ? progress.seeds : 5,
-        water: isGuest && typeof progress?.water === 'number' ? progress.water : 10,
-        adventureLevel: guestAdventure,
-        earnedBadges: guestBadges,
-        currentAvatar: guestAvatar,
-        unlockedAvatarItems: guestUnlockedAvatar,
-        unlockedStickers:
-          isGuest && progress?.unlockedStickers?.length
-            ? progress.unlockedStickers
-            : DEFAULT_PROGRESS.unlockedStickers,
-        placedStickers:
-          isGuest && progress?.placedStickers?.length
-            ? progress.placedStickers
-            : DEFAULT_PROGRESS.placedStickers,
-        // Coin-shop purchases were paid for (the coins carry over above), so they carry over too.
-        unlockedSceneBackdrops:
-          isGuest && progress?.unlockedSceneBackdrops?.length
-            ? progress.unlockedSceneBackdrops
-            : DEFAULT_PROGRESS.unlockedSceneBackdrops,
-        gardenDecorations:
-          isGuest && progress?.gardenDecorations?.length
-            ? progress.gardenDecorations
-            : DEFAULT_PROGRESS.gardenDecorations,
-        gardenPlants:
-          isGuest && progress?.gardenPlants?.length
-            ? progress.gardenPlants
-            : DEFAULT_PROGRESS.gardenPlants,
-        lastMysteryClaimDate: isGuest ? progress?.lastMysteryClaimDate : undefined,
-        mysteryRewardsClaimedCount: isGuest ? progress?.mysteryRewardsClaimedCount : 0,
-        lastChallengeDate: isGuest ? progress?.lastChallengeDate : undefined,
-        lastChallengeScore: isGuest ? progress?.lastChallengeScore : undefined,
-        lastChallengeTotal: isGuest ? progress?.lastChallengeTotal : undefined,
-        lastMissionChestDate: isGuest ? progress?.lastMissionChestDate : undefined,
-        lastSpinDate: isGuest ? progress?.lastSpinDate : '',
-        gameStats: isGuest && progress?.gameStats ? progress.gameStats : {},
+        completedLessons: [],
+        stars: 0,
+        coins: 50,
+        coinsBaseline: 50,
+        coinsSpentTotal: 0,
+        seeds: 5,
+        water: 10,
+        adventureLevel: 1,
+        earnedBadges: ['badge-welcome'],
+        currentAvatar: DEFAULT_PROGRESS.currentAvatar,
+        unlockedAvatarItems: DEFAULT_PROGRESS.unlockedAvatarItems,
+        unlockedStickers: DEFAULT_PROGRESS.unlockedStickers,
+        placedStickers: DEFAULT_PROGRESS.placedStickers,
+        unlockedSceneBackdrops: DEFAULT_PROGRESS.unlockedSceneBackdrops,
+        gardenDecorations: DEFAULT_PROGRESS.gardenDecorations,
+        gardenPlants: DEFAULT_PROGRESS.gardenPlants,
+        lastMysteryClaimDate: undefined,
+        mysteryRewardsClaimedCount: 0,
+        lastChallengeDate: undefined,
+        lastChallengeScore: undefined,
+        lastChallengeTotal: undefined,
+        lastMissionChestDate: undefined,
+        lastSpinDate: '',
+        gameStats: {},
         wrongAnswers: [],
         lastActive: new Date().toISOString(),
       };
@@ -793,7 +768,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         id: typeof activeChildId === 'number' ? activeChildId : parseInt(String(activeChildId), 10) || 1,
         nickname: payload.child_nickname || freshProgress.childName || 'Little Star',
         age_group: (payload.child_age_group as AgeGroup) || '2-4',
-        avatar: emojiToAvatarSlug(guestAvatar?.character),
+        avatar: emojiToAvatarSlug(DEFAULT_PROGRESS.currentAvatar?.character),
         created_at: new Date().toISOString(),
       };
       await Promise.all([

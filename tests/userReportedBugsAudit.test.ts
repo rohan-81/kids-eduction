@@ -755,6 +755,7 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(authSvc).toContain('async confirmPasswordReset(');
 
       expect(read('src/context/AppContext.tsx')).toContain('const deleteAccount =');
+      expect(read('src/context/AppContext.tsx')).not.toContain('guestCoinCarryOver(isGuest');
       expect(read('app/settings.tsx')).toContain("kind: 'deleteAccount'");
       expect(read('app/login.tsx')).toContain('requestPasswordReset');
       expect(read('app/login.tsx')).toContain('verifyPasswordResetOtp');
