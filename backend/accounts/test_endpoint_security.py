@@ -69,7 +69,7 @@ PUBLIC_READ = {
 
 # Public by design: they accept anonymous POSTs (credentials / answer checking) or proxy TTS.
 PUBLIC_ACTIONS = {
-    'register', 'register-send-otp', 'login', 'forgot-password', 'verify-reset-otp', 'reset-password',
+    'register', 'register-send-otp', 'login', 'google-login', 'forgot-password', 'verify-reset-otp', 'reset-password',
     'question-submit-answer', 'tts-audio', 'tts-audio-mp3', 'api-root',
 }
 

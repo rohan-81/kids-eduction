@@ -515,3 +515,79 @@ class RegistrationEmailOtpTests(TestCase):
         res = self.client.post('/api/auth/register/send-otp/', {'email': 'taken@example.com'}, format='json')
         self.assertEqual(res.status_code, 400)
         self.assertIn('email', res.data)
+
+
+class GoogleLoginTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_google_login_creates_new_user_and_child_profile(self):
+        payload = {
+            'email': 'NewGoogleParent@example.com',
+            'email_verified': 'true',
+            'name': 'Riya Patel',
+            'aud': 'client-123.apps.googleusercontent.com',
+        }
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-123.apps.googleusercontent.com']):
+            with mock.patch('accounts.views._verify_google_id_token', return_value=payload):
+                res = self.client.post('/api/auth/google/', {'id_token': 'fake-valid-token'}, format='json')
+
+        self.assertEqual(res.status_code, 201)
+        self.assertTrue(res.data['is_new_user'])
+        self.assertIn('token', res.data)
+        user = User.objects.get(email='newgoogleparent@example.com')
+        self.assertEqual(user.first_name, 'Riya Patel')
+        self.assertEqual(user.child_profiles.count(), 1)
+        self.assertEqual(user.child_profiles.first().nickname, 'Little Star')
+
+    def test_google_login_logs_in_existing_user(self):
+        user = User.objects.create_user(
+            username='existing_google',
+            email='existing@example.com',
+            password='Password#2026',
+        )
+        payload = {
+            'email': 'existing@example.com',
+            'email_verified': True,
+            'aud': 'client-123.apps.googleusercontent.com',
+        }
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-123.apps.googleusercontent.com']):
+            with mock.patch('accounts.views._verify_google_id_token', return_value=payload):
+                res = self.client.post('/api/auth/google/', {'id_token': 'fake-valid-token'}, format='json')
+
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.data['is_new_user'])
+        self.assertEqual(res.data['user']['id'], user.id)
+
+    def test_google_login_rejects_wrong_audience_and_unverified_email(self):
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['expected-client.apps.googleusercontent.com']):
+            with mock.patch(
+                'accounts.views._verify_google_id_token',
+                return_value={'email': 'a@example.com', 'email_verified': 'true', 'aud': 'other-client'},
+            ):
+                wrong_aud = self.client.post('/api/auth/google/', {'id_token': 'tok'}, format='json')
+        self.assertEqual(wrong_aud.status_code, 401)
+
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=[]):
+            with mock.patch(
+                'accounts.views._verify_google_id_token',
+                return_value={'email': 'a@example.com', 'email_verified': 'false', 'aud': 'any'},
+            ):
+                unverified = self.client.post('/api/auth/google/', {'id_token': 'tok'}, format='json')
+        self.assertEqual(unverified.status_code, 400)
+
+    def test_google_login_rejects_missing_or_invalid_token(self):
+        missing = self.client.post('/api/auth/google/', {}, format='json')
+        self.assertEqual(missing.status_code, 400)
+
+        import urllib.error
+        http_err = urllib.error.HTTPError(
+            url='https://oauth2.googleapis.com/tokeninfo',
+            code=400,
+            msg='Bad Request',
+            hdrs=None,
+            fp=None,
+        )
+        with mock.patch('accounts.views._verify_google_id_token', side_effect=http_err):
+            invalid = self.client.post('/api/auth/google/', {'id_token': 'bad-token'}, format='json')
+        self.assertEqual(invalid.status_code, 401)

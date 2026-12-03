@@ -88,6 +88,7 @@ interface AppContextValue {
   resetProgress: () => Promise<void>;
   resetAll: () => Promise<void>;
   login: (payload: LoginPayload) => Promise<AuthResult>;
+  loginWithGoogle: (idToken: string) => Promise<AuthResult>;
   registerUser: (
     payload: RegisterPayload,
     options?: { carryOverGuestProgress?: boolean }
@@ -647,8 +648,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return result;
   };
 
-  const login = async (payload: LoginPayload): Promise<AuthResult> => {
-    const result = await authService.login(payload);
+  const completeAuthenticatedLogin = async (result: AuthResult): Promise<AuthResult> => {
     if (result.success && result.user && result.token) {
       await storageService.flushSaveQueue();
       const activeSession = await sessionService.startSession(result.token, result.user);
@@ -723,6 +723,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         .catch(() => {});
     }
     return result;
+  };
+
+  const login = async (payload: LoginPayload): Promise<AuthResult> => {
+    const result = await authService.login(payload);
+    return completeAuthenticatedLogin(result);
+  };
+
+  const loginWithGoogle = async (idToken: string): Promise<AuthResult> => {
+    const result = await authService.loginWithGoogle(idToken);
+    return completeAuthenticatedLogin(result);
   };
 
   const registerUser = async (
@@ -985,6 +995,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       resetProgress,
       resetAll,
       login,
+      loginWithGoogle,
       registerUser,
       logoutUser,
       deleteAccount,

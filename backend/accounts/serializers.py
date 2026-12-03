@@ -273,3 +273,13 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         return value
 
 
+class GoogleLoginSerializer(serializers.Serializer):
+    id_token = serializers.CharField(required=True, write_only=True)
+
+    def validate_id_token(self, value):
+        token = (value or '').strip()
+        if not token:
+            raise serializers.ValidationError('Google ID token is required.')
+        return token
+
+

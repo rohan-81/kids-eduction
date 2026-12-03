@@ -3,7 +3,10 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import secrets
+import urllib.error
+import urllib.parse
 import urllib.request
 from django.conf import settings
 from django.contrib.auth import logout as django_logout
@@ -18,10 +21,12 @@ from rest_framework import status, permissions
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.authtoken.models import Token
 from .models import AccountThrottleBucket, PasswordResetOTP, RegistrationEmailOTP, UserSessionToken
+from child_profiles.models import ChildProfile
 from .serializers import (
     RegistrationOtpRequestSerializer,
     RegisterSerializer,
     LoginSerializer,
+    GoogleLoginSerializer,
     UserSerializer,
     DeleteAccountSerializer,
     ChangePasswordSerializer,
@@ -237,6 +242,111 @@ class LoginView(APIView):
 
         _increment_bucket('login_fail', raw_identifier, LOGIN_WINDOW_SECONDS)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+def _verify_google_id_token(id_token: str) -> dict:
+    url = f'https://oauth2.googleapis.com/tokeninfo?{urllib.parse.urlencode({"id_token": id_token})}'
+    req = urllib.request.Request(url, headers={'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        return json.loads(resp.read().decode('utf-8'))
+
+
+def _build_unique_username(email: str) -> str:
+    raw_prefix = email.split('@')[0] if '@' in email else 'parent'
+    base = re.sub(r'[^a-zA-Z0-9_]', '', raw_prefix)[:20] or 'parent'
+    candidate = base
+    while User.objects.filter(username__iexact=candidate).exists():
+        candidate = f'{base[:15]}_{secrets.token_hex(3)}'
+    return candidate
+
+
+class GoogleLoginView(APIView):
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'login'
+
+    def post(self, request):
+        serializer = GoogleLoginSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        id_token = serializer.validated_data['id_token']
+        try:
+            payload = _verify_google_id_token(id_token)
+        except urllib.error.HTTPError as exc:
+            if exc.code >= 500:
+                return Response(
+                    {'error': 'Unable to verify Google token right now. Please try again.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            return Response(
+                {'error': 'Invalid or expired Google sign-in token.'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        except (urllib.error.URLError, ValueError, TimeoutError):
+            return Response(
+                {'error': 'Unable to reach Google sign-in verification service.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        allowed_clients = getattr(settings, 'GOOGLE_OAUTH_CLIENT_IDS', []) or []
+        token_aud = str(payload.get('aud') or '').strip()
+        if allowed_clients and token_aud not in allowed_clients:
+            return Response(
+                {'error': 'Google token was not issued for this application.'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        email_verified = payload.get('email_verified')
+        if email_verified not in (True, 'true', 'True'):
+            return Response(
+                {'error': 'Google account email must be verified.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        email = str(payload.get('email') or '').strip().lower()
+        if not email:
+            return Response(
+                {'error': 'Google account email was not provided.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.filter(email__iexact=email).first()
+        is_new_user = False
+        if user is None:
+            is_new_user = True
+            full_name = str(payload.get('name') or payload.get('given_name') or '').strip()[:150]
+            with transaction.atomic():
+                user = User(
+                    username=_build_unique_username(email),
+                    email=email,
+                    first_name=full_name,
+                )
+                user.set_unusable_password()
+                user.save()
+                Token.objects.get_or_create(user=user)
+                ChildProfile.objects.create(
+                    parent=user,
+                    nickname='Little Star',
+                    age_group='2-4',
+                )
+        elif not user.is_active:
+            return Response(
+                {'error': 'This account is disabled.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        token_key = _issue_device_token(user)
+        return Response(
+            {
+                'token': token_key,
+                'user': UserSerializer(user).data,
+                'is_new_user': is_new_user,
+                'message': 'Signed in with Google successfully.',
+            },
+            status=status.HTTP_201_CREATED if is_new_user else status.HTTP_200_OK,
+        )
 
 
 class UserMeView(APIView):
