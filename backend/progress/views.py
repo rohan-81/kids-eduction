@@ -451,6 +451,47 @@ class DailyActivityViewSet(_ParentScopedQuerysetMixin, viewsets.ReadOnlyModelVie
     order_by = '-date'
 
 
+MISSION_REWARD_IDS = {'m-1', 'm-2', 'm-3', 'm-4'}
+
+
+class MissionRewardClaimView(APIView):
+    authentication_classes = [MultiDeviceTokenAuthentication, SessionAuthentication]
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        child = resolve_child_profile(request, request.data.get('child_profile_id'))
+        if not child:
+            return _profile_not_found()
+        date = request.data.get('date')
+        ids = request.data.get('mission_ids')
+        device = _clean_device_id(request.data.get('device_id'))
+        try:
+            valid_date = _valid_date_str(date) and _safe_client_date(date).isoformat() == date
+        except ValueError:
+            valid_date = False
+        if (
+            not valid_date or device == LEGACY_DEVICE_ID or not isinstance(ids, list)
+            or not 1 <= len(ids) <= len(MISSION_REWARD_IDS)
+            or any(not isinstance(item, str) or item not in MISSION_REWARD_IDS for item in ids)
+        ):
+            return Response({'error': 'Invalid mission claim.'}, status=400)
+
+        with transaction.atomic():
+            wallet, _ = ChildWallet.objects.select_for_update().get_or_create(child_profile=child)
+            unlocks = wallet.shop_unlocks if isinstance(wallet.shop_unlocks, dict) else {}
+            ledger = unlocks.get('_mission_rewards', {})
+            ledger = {day: owners for day, owners in ledger.items() if _safe_client_date(day).isoformat() == day}
+            owners = ledger.setdefault(date, {})
+            allowed = []
+            for mission_id in dict.fromkeys(ids):
+                if owners.setdefault(mission_id, device) == device:
+                    allowed.append(mission_id)
+            wallet.shop_unlocks = {**unlocks, '_mission_rewards': ledger}
+            wallet.save(update_fields=['shop_unlocks', 'updated_at'])
+
+        return Response({'mission_ids': allowed})
+
+
 class CloudSyncView(APIView):
     """
     Multi-Device Cloud Synchronization endpoint (signed-in parents only).
@@ -708,6 +749,8 @@ class CloudSyncView(APIView):
                 merged_wrong = [] if is_reset else _merge_wrong_answers(base_unlocks, incoming_wrong)
                 if merged_wrong or incoming_wrong is not None or is_reset:
                     merged_unlocks['_wrong_answers'] = merged_wrong
+                if isinstance(wallet.shop_unlocks, dict) and '_mission_rewards' in wallet.shop_unlocks:
+                    merged_unlocks['_mission_rewards'] = wallet.shop_unlocks['_mission_rewards']
                 wallet.shop_unlocks = merged_unlocks
                 wallet.save(update_fields=['shop_unlocks', 'updated_at'])
 

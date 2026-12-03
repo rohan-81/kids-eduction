@@ -3,7 +3,10 @@ import hashlib
 import hmac
 import json
 import logging
+import re
 import secrets
+import urllib.error
+import urllib.parse
 import urllib.request
 from django.conf import settings
 from django.contrib.auth import logout as django_logout
@@ -17,10 +20,14 @@ from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.authtoken.models import Token
-from .models import AccountThrottleBucket, PasswordResetOTP, UserSessionToken
+from .authentication import SESSION_TOKEN_DAYS
+from .models import AccountThrottleBucket, PasswordResetOTP, RegistrationEmailOTP, UserSessionToken
+from child_profiles.models import ChildProfile
 from .serializers import (
+    RegistrationOtpRequestSerializer,
     RegisterSerializer,
     LoginSerializer,
+    GoogleLoginSerializer,
     UserSerializer,
     DeleteAccountSerializer,
     ChangePasswordSerializer,
@@ -29,21 +36,14 @@ from .serializers import (
     PasswordResetConfirmSerializer,
 )
 
-SESSION_TOKEN_DAYS = 30
-
 
 def _issue_device_token(user):
     """Create a separate expiring token per login/device so multi-device sessions stay isolated."""
-    try:
-        session = UserSessionToken.objects.create(
-            user=user,
-            key=secrets.token_hex(20),
-            expires_at=timezone.now() + timedelta(days=SESSION_TOKEN_DAYS),
-        )
-        return session.key
-    except (OperationalError, ProgrammingError):
-        token, _ = Token.objects.get_or_create(user=user)
-        return token.key
+    return UserSessionToken.objects.create(
+        user=user,
+        key=secrets.token_hex(20),
+        expires_at=timezone.now() + timedelta(days=SESSION_TOKEN_DAYS),
+    ).key
 
 
 def _revoke_all_user_tokens(user) -> None:
@@ -52,6 +52,68 @@ def _revoke_all_user_tokens(user) -> None:
     except (OperationalError, ProgrammingError):
         pass
     Token.objects.filter(user=user).delete()
+
+
+class SendRegistrationOtpView(APIView):
+    """Send a 6-digit verification OTP to the parent's email before completing registration."""
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'password_reset'
+
+    def post(self, request):
+        serializer = RegistrationOtpRequestSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        if not _is_email_configured():
+            logger.warning('Registration OTP requested but no SMTP/Resend/Brevo credentials are configured.')
+            return Response(
+                {'error': 'OTP email service is not configured on the server yet. Please configure SMTP or Resend/Brevo credentials.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        email = serializer.validated_data['email']
+        if _is_bucket_limited('reg_otp_req', email, OTP_MAX_REQUESTS, OTP_WINDOW_SECONDS):
+            return Response(
+                {'error': 'Too many OTP requests. Please wait 15 minutes and try again.'},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        _increment_bucket('reg_otp_req', email, OTP_WINDOW_SECONDS)
+
+        now = timezone.now()
+        cutoff = now - timedelta(seconds=OTP_WINDOW_SECONDS)
+        if RegistrationEmailOTP.objects.filter(email=email, created_at__gte=cutoff).count() >= OTP_MAX_REQUESTS:
+            return Response(
+                {'error': 'Too many OTP requests. Please wait 15 minutes and try again.'},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
+        otp = f'{secrets.randbelow(900000) + 100000}'
+        try:
+            _send_otp_email(email, 'Parent', otp, purpose='registration')
+        except Exception:
+            logger.exception('Registration OTP email send failed')
+            return Response(
+                {'error': 'Failed to send verification OTP email. Please check email server settings.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        nonce = secrets.token_hex(8)
+        digest = RegisterSerializer._reg_otp_digest(email, otp, nonce)
+        stored_hash = f'{nonce}${digest}'
+        with transaction.atomic():
+            RegistrationEmailOTP.objects.filter(email=email, is_used=False).update(is_used=True)
+            RegistrationEmailOTP.objects.create(
+                email=email,
+                otp_hash=stored_hash,
+                expires_at=now + timedelta(minutes=10),
+            )
+
+        return Response(
+            {'message': 'A 6-digit verification OTP has been sent to your email.'},
+            status=status.HTTP_200_OK,
+        )
 
 
 class RegisterView(APIView):
@@ -176,6 +238,113 @@ class LoginView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+def _verify_google_id_token(id_token: str) -> dict:
+    url = f'https://oauth2.googleapis.com/tokeninfo?{urllib.parse.urlencode({"id_token": id_token})}'
+    req = urllib.request.Request(url, headers={'Accept': 'application/json'})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        return json.loads(resp.read().decode('utf-8'))
+
+
+def _build_unique_username(email: str) -> str:
+    raw_prefix = email.split('@')[0] if '@' in email else 'parent'
+    base = re.sub(r'[^a-zA-Z0-9_]', '', raw_prefix)[:20] or 'parent'
+    candidate = base
+    while User.objects.filter(username__iexact=candidate).exists():
+        candidate = f'{base[:15]}_{secrets.token_hex(3)}'
+    return candidate
+
+
+class GoogleLoginView(APIView):
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'login'
+
+    def post(self, request):
+        serializer = GoogleLoginSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        allowed_clients = getattr(settings, 'GOOGLE_OAUTH_CLIENT_IDS', [])
+        if not allowed_clients:
+            return Response({'error': 'Google Sign-In is unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+        id_token = serializer.validated_data['id_token']
+        try:
+            payload = _verify_google_id_token(id_token)
+        except urllib.error.HTTPError as exc:
+            if exc.code >= 500:
+                return Response(
+                    {'error': 'Unable to verify Google token right now. Please try again.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            return Response(
+                {'error': 'Invalid or expired Google sign-in token.'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        except (urllib.error.URLError, ValueError, TimeoutError):
+            return Response(
+                {'error': 'Unable to reach Google sign-in verification service.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        token_aud = str(payload.get('aud') or '').strip()
+        if token_aud not in allowed_clients:
+            return Response(
+                {'error': 'Google token was not issued for this application.'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        email_verified = payload.get('email_verified')
+        if email_verified not in (True, 'true', 'True'):
+            return Response(
+                {'error': 'Google account email must be verified.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        email = str(payload.get('email') or '').strip().lower()
+        if not email:
+            return Response(
+                {'error': 'Google account email was not provided.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.filter(email__iexact=email).first()
+        is_new_user = False
+        if user is None:
+            is_new_user = True
+            full_name = str(payload.get('name') or payload.get('given_name') or '').strip()[:150]
+            with transaction.atomic():
+                user = User(
+                    username=_build_unique_username(email),
+                    email=email,
+                    first_name=full_name,
+                )
+                user.set_unusable_password()
+                user.save()
+                ChildProfile.objects.create(
+                    parent=user,
+                    nickname='Little Star',
+                    age_group='2-4',
+                )
+        elif not user.is_active:
+            return Response(
+                {'error': 'This account is disabled.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        token_key = _issue_device_token(user)
+        return Response(
+            {
+                'token': token_key,
+                'user': UserSerializer(user).data,
+                'is_new_user': is_new_user,
+                'message': 'Signed in with Google successfully.',
+            },
+            status=status.HTTP_201_CREATED if is_new_user else status.HTTP_200_OK,
+        )
+
+
 class UserMeView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -215,9 +384,8 @@ class SessionView(APIView):
             token_key = request.auth.key
             created_str = request.auth.created.isoformat() if getattr(request.auth, 'created', None) else None
         else:
-            token, _ = Token.objects.get_or_create(user=request.user)
-            token_key = token.key
-            created_str = token.created.isoformat() if getattr(token, 'created', None) else None
+            token_key = _issue_device_token(request.user)
+            created_str = timezone.now().isoformat()
         return Response(
             {
                 'is_active': True,
@@ -259,20 +427,23 @@ class DeleteAccountView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def _delete_user(self, request):
-        serializer = DeleteAccountSerializer(data=request.data or {})
-        if not serializer.is_valid():
-            return Response(
-                {'error': 'Password is required to permanently delete your account.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        password = serializer.validated_data.get('password', '')
+        data = request.data or {}
         user = request.user
-        if not password or not user.check_password(password):
-            return Response(
-                {'error': 'Incorrect password. Account was not deleted.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        if data.get('action') == 'send_code':
+            if user.has_usable_password():
+                return Response({'error': 'Use your password to confirm deletion.'}, status=400)
+            return _send_delete_code(user)
+
+        if user.has_usable_password():
+            serializer = DeleteAccountSerializer(data=data)
+            if not serializer.is_valid():
+                return Response({'error': 'Password is required to permanently delete your account.'}, status=400)
+            if not user.check_password(serializer.validated_data['password']):
+                return Response({'error': 'Incorrect password. Account was not deleted.'}, status=400)
+        else:
+            _, error = _verify_otp_for_user(str(data.get('otp', '')), '', consume=True, user=user, purpose='delete')
+            if error is not None:
+                return error
 
         with transaction.atomic():
             _revoke_all_user_tokens(user)
@@ -333,15 +504,31 @@ def _is_email_configured() -> bool:
 logger = logging.getLogger(__name__)
 
 
-def _send_otp_email(to_email: str, greeting_name: str, otp: str) -> None:
-    """Send password reset OTP email via Resend API, Brevo API, or SMTP. Raises on missing config or delivery error."""
-    subject = 'KidsZone Password Reset OTP'
-    body = (
-        f'Hello {greeting_name},\n\n'
-        f'Your KidsZone password reset OTP is: {otp}\n\n'
-        f'This code is valid for 10 minutes. '
-        f'If you did not request this, you can safely ignore this email.'
-    )
+def _send_otp_email(to_email: str, greeting_name: str, otp: str, purpose: str = 'reset') -> None:
+    """Send password reset or registration verification OTP email via Resend API, Brevo API, or SMTP."""
+    if purpose == 'registration':
+        subject = 'Verify your KidsZone Parent Account'
+        body = (
+            f'Hello {greeting_name},\n\n'
+            f'Your KidsZone email verification OTP is: {otp}\n\n'
+            f'This code is valid for 10 minutes. '
+            f'Enter this code in the app to complete your parent account setup.'
+        )
+    elif purpose == 'delete':
+        subject = 'Confirm your KidsZone account deletion'
+        body = (
+            f'Hello {greeting_name},\n\n'
+            f'Your account deletion confirmation code is: {otp}\n\n'
+            'It expires in 10 minutes. Only enter it if you intend to permanently delete your account.'
+        )
+    else:
+        subject = 'KidsZone Password Reset OTP'
+        body = (
+            f'Hello {greeting_name},\n\n'
+            f'Your KidsZone password reset OTP is: {otp}\n\n'
+            f'This code is valid for 10 minutes. '
+            f'If you did not request this, you can safely ignore this email.'
+        )
     from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kidszone.app')
     resend_key = getattr(settings, 'RESEND_API_KEY', '')
     brevo_key = getattr(settings, 'BREVO_API_KEY', '')
@@ -469,7 +656,7 @@ class ForgotPasswordView(APIView):
             stored_hash = f'{nonce}${digest}'
             try:
                 with transaction.atomic():
-                    PasswordResetOTP.objects.filter(user=user, is_used=False, is_locked=False).update(is_locked=True)
+                    PasswordResetOTP.objects.filter(user=user, purpose='reset', is_used=False, is_locked=False).update(is_locked=True)
                     PasswordResetOTP.objects.create(
                         user=user,
                         otp_hash=stored_hash,
@@ -492,7 +679,31 @@ def _resolve_user_by_identifier(identifier: str):
     return User.objects.filter(username__iexact=identifier, is_active=True).first()
 
 
-def _verify_otp_for_user(otp: str, identifier: str, consume: bool = False):
+def _send_delete_code(user):
+    if not user.email or not _is_email_configured():
+        return Response({'error': 'Email verification is unavailable. Please contact support.'}, status=503)
+    if _increment_bucket('delete_code', str(user.pk), OTP_WINDOW_SECONDS) > OTP_MAX_REQUESTS:
+        return Response({'error': 'Too many code requests. Please wait 15 minutes.'}, status=429)
+    otp = f'{secrets.randbelow(900000) + 100000}'
+    nonce = secrets.token_hex(8)
+    digest = ForgotPasswordView._otp_digest(user, otp, nonce)
+    with transaction.atomic():
+        User.objects.select_for_update().get(pk=user.pk)
+        PasswordResetOTP.objects.filter(user=user, purpose='delete', is_used=False).update(is_locked=True)
+        record = PasswordResetOTP.objects.create(
+            user=user, purpose='delete', otp_hash=f'{nonce}${digest}',
+            expires_at=timezone.now() + timedelta(minutes=10),
+        )
+    try:
+        _send_otp_email(user.email, user.first_name or user.username, otp, purpose='delete')
+    except Exception:
+        logger.exception('Account deletion email send failed')
+        record.delete()
+        return Response({'error': 'Could not send deletion code. Please try again.'}, status=502)
+    return Response({'message': 'Account deletion code sent.'})
+
+
+def _verify_otp_for_user(otp: str, identifier: str, consume: bool = False, *, user=None, purpose='reset'):
     """
     Verify a 6-digit OTP against persistent server storage.
     Locks the OTP permanently after 5 wrong attempts.
@@ -501,7 +712,7 @@ def _verify_otp_for_user(otp: str, identifier: str, consume: bool = False):
     if not otp.isdigit() or len(otp) != 6:
         return None, Response({'error': 'Please enter a valid 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    user = _resolve_user_by_identifier(identifier)
+    user = user or _resolve_user_by_identifier(identifier)
     if not user:
         return None, Response({'error': 'Invalid or expired OTP.'}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -509,7 +720,7 @@ def _verify_otp_for_user(otp: str, identifier: str, consume: bool = False):
         with transaction.atomic():
             record = (
                 PasswordResetOTP.objects.select_for_update()
-                .filter(user=user, is_used=False, is_locked=False)
+                .filter(user=user, purpose=purpose, is_used=False, is_locked=False)
                 .order_by('-created_at')
                 .first()
             )
@@ -547,6 +758,8 @@ def _verify_otp_for_user(otp: str, identifier: str, consume: bool = False):
                 record.save(update_fields=['is_used'])
             return user, None
     except (OperationalError, ProgrammingError):
+        if purpose != 'reset':
+            return None, Response({'error': 'Email verification is unavailable.'}, status=503)
         cached = cache.get(f'pw_reset_otp:{user.pk}')
         if not cached:
             return None, Response({'error': 'OTP is invalid or has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)

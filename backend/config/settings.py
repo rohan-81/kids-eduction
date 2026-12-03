@@ -258,3 +258,13 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', 31536000))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
+
+# Google Sign-In OAuth2 Client IDs allowed to exchange ID tokens via /api/auth/google/
+GOOGLE_OAUTH_CLIENT_IDS = [
+    cid.strip()
+    for cid in os.environ.get('GOOGLE_OAUTH_CLIENT_IDS', '').split(',')
+    if cid.strip()
+]
+
+# Uses Application Default Credentials when the optional Cloud TTS fallback is enabled.
+GOOGLE_CLOUD_TTS_ENABLED = os.environ.get('GOOGLE_CLOUD_TTS_ENABLED', 'False').lower() in ('true', '1', 'yes')

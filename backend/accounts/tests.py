@@ -1,8 +1,23 @@
-from django.test import TestCase
+from datetime import timedelta
+from unittest import mock
+from django.test import TestCase, override_settings
 from django.contrib.auth.models import User
+from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework.authtoken.models import Token
 from child_profiles.models import ChildProfile
+from accounts.models import RegistrationEmailOTP
+from accounts.serializers import RegisterSerializer
+
+
+def _seed_reg_otp(email: str, otp: str = '654321'):
+    nonce = 'testnonce1'
+    digest = RegisterSerializer._reg_otp_digest(email.lower(), otp, nonce)
+    return RegistrationEmailOTP.objects.create(
+        email=email.lower(),
+        otp_hash=f'{nonce}${digest}',
+        expires_at=timezone.now() + timedelta(minutes=10),
+    )
 
 
 class AccountsAuthTests(TestCase):
@@ -10,9 +25,11 @@ class AccountsAuthTests(TestCase):
         self.client = APIClient()
 
     def test_register_success_with_child_profile(self):
+        _seed_reg_otp('sarah@example.com', '654321')
         payload = {
             'username': 'parent_sarah',
             'email': 'sarah@example.com',
+            'otp': '654321',
             'password': 'Sunflower#2026',
             'parent_name': 'Sarah Jenkins',
             'child_nickname': 'Leo',
@@ -153,12 +170,12 @@ class AuthHardeningTests(TestCase):
         self.client = APIClient()
 
     def test_common_password_rejected(self):
-        res = self.client.post('/api/auth/register/', {'username': 'weakling', 'password': 'password'}, format='json')
+        res = self.client.post('/api/auth/register/', {'username': 'weakling', 'email': 'weak@example.com', 'otp': '123456', 'password': 'password'}, format='json')
         self.assertEqual(res.status_code, 400)
         self.assertIn('password', res.data)
 
     def test_numeric_password_rejected(self):
-        res = self.client.post('/api/auth/register/', {'username': 'numbers', 'password': '83920174'}, format='json')
+        res = self.client.post('/api/auth/register/', {'username': 'numbers', 'email': 'num@example.com', 'otp': '123456', 'password': '83920174'}, format='json')
         self.assertEqual(res.status_code, 400)
         self.assertIn('password', res.data)
 
@@ -398,3 +415,222 @@ class AuthHardeningTests(TestCase):
         self.assertEqual(sync_res.data['streak']['longest_streak'], 30)
         self.assertIn('badge-abc', sync_res.data['badges'])
         self.assertEqual(sync_res.data['garden_state']['water'], 12)
+
+
+class RegistrationEmailOtpTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_register_requires_email_and_otp(self):
+        no_email = self.client.post(
+            '/api/auth/register/',
+            {'username': 'no_email_user', 'password': 'Sunflower#2026'},
+            format='json',
+        )
+        self.assertEqual(no_email.status_code, 400)
+        self.assertIn('email', no_email.data)
+        self.assertIn('otp', no_email.data)
+
+        no_otp = self.client.post(
+            '/api/auth/register/',
+            {'username': 'no_otp_user', 'email': 'valid@example.com', 'password': 'Sunflower#2026'},
+            format='json',
+        )
+        self.assertEqual(no_otp.status_code, 400)
+        self.assertIn('otp', no_otp.data)
+
+    @override_settings(EMAIL_HOST='smtp.example.com', EMAIL_HOST_USER='sender@example.com', EMAIL_HOST_PASSWORD='secret')
+    def test_send_otp_and_lockout_after_5_wrong_attempts(self):
+        sent_otps = []
+
+        def fake_send_mail(*args, **kwargs):
+            msg = kwargs.get('message', '')
+            import re
+            m = re.search(r'(\d{6})', msg)
+            if m:
+                sent_otps.append(m.group(1))
+            return 1
+
+        with mock.patch('accounts.views.send_mail', side_effect=fake_send_mail):
+            send_res = self.client.post('/api/auth/register/send-otp/', {'email': 'newparent@example.com'}, format='json')
+        self.assertEqual(send_res.status_code, 200)
+        self.assertEqual(len(sent_otps), 1)
+        real_otp = sent_otps[0]
+
+        # 5 wrong OTP attempts lock out the challenge
+        wrong_otp = '000000' if real_otp != '000000' else '111111'
+        for _ in range(5):
+            bad = self.client.post(
+                '/api/auth/register/',
+                {
+                    'username': 'verified_parent',
+                    'email': 'newparent@example.com',
+                    'otp': wrong_otp,
+                    'password': 'Sunflower#2026',
+                },
+                format='json',
+            )
+            self.assertEqual(bad.status_code, 400)
+            self.assertIn('otp', bad.data)
+
+        # Even the real OTP is now rejected because the OTP challenge is locked
+        locked_res = self.client.post(
+            '/api/auth/register/',
+            {
+                'username': 'verified_parent',
+                'email': 'newparent@example.com',
+                'otp': real_otp,
+                'password': 'Sunflower#2026',
+            },
+            format='json',
+        )
+        self.assertEqual(locked_res.status_code, 400)
+        self.assertIn('otp', locked_res.data)
+
+        # Requesting a fresh OTP unlocks the flow and succeeds
+        with mock.patch('accounts.views.send_mail', side_effect=fake_send_mail):
+            resend_res = self.client.post('/api/auth/register/send-otp/', {'email': 'newparent@example.com'}, format='json')
+        self.assertEqual(resend_res.status_code, 200)
+        fresh_otp = sent_otps[-1]
+
+        ok_res = self.client.post(
+            '/api/auth/register/',
+            {
+                'username': 'verified_parent',
+                'email': 'newparent@example.com',
+                'otp': fresh_otp,
+                'password': 'Sunflower#2026',
+                'child_nickname': 'Aarav',
+                'child_age_group': '4-6',
+            },
+            format='json',
+        )
+        self.assertEqual(ok_res.status_code, 201)
+        self.assertIn('token', ok_res.data)
+        self.assertTrue(User.objects.filter(username='verified_parent', email='newparent@example.com').exists())
+
+    @override_settings(EMAIL_HOST='smtp.example.com', EMAIL_HOST_USER='sender@example.com', EMAIL_HOST_PASSWORD='secret')
+    def test_send_otp_rejects_duplicate_email(self):
+        User.objects.create_user(username='dup', email='taken@example.com', password='Sunflower#2026')
+        res = self.client.post('/api/auth/register/send-otp/', {'email': 'taken@example.com'}, format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('email', res.data)
+
+
+class GoogleLoginTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_google_login_creates_new_user_and_child_profile(self):
+        payload = {
+            'email': 'NewGoogleParent@example.com',
+            'email_verified': 'true',
+            'name': 'Riya Patel',
+            'aud': 'client-123.apps.googleusercontent.com',
+        }
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-123.apps.googleusercontent.com']):
+            with mock.patch('accounts.views._verify_google_id_token', return_value=payload):
+                res = self.client.post('/api/auth/google/', {'id_token': 'fake-valid-token'}, format='json')
+
+        self.assertEqual(res.status_code, 201)
+        self.assertTrue(res.data['is_new_user'])
+        self.assertIn('token', res.data)
+        user = User.objects.get(email='newgoogleparent@example.com')
+        self.assertEqual(user.first_name, 'Riya Patel')
+        self.assertEqual(user.child_profiles.count(), 1)
+        self.assertEqual(user.child_profiles.first().nickname, 'Little Star')
+
+    def test_google_login_logs_in_existing_user(self):
+        user = User.objects.create_user(
+            username='existing_google',
+            email='existing@example.com',
+            password='Password#2026',
+        )
+        payload = {
+            'email': 'existing@example.com',
+            'email_verified': True,
+            'aud': 'client-123.apps.googleusercontent.com',
+        }
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-123.apps.googleusercontent.com']):
+            with mock.patch('accounts.views._verify_google_id_token', return_value=payload):
+                res = self.client.post('/api/auth/google/', {'id_token': 'fake-valid-token'}, format='json')
+
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(res.data['is_new_user'])
+        self.assertEqual(res.data['user']['id'], user.id)
+
+    def test_google_login_rejects_wrong_audience_and_unverified_email(self):
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['expected-client.apps.googleusercontent.com']):
+            with mock.patch(
+                'accounts.views._verify_google_id_token',
+                return_value={'email': 'a@example.com', 'email_verified': 'true', 'aud': 'other-client'},
+            ):
+                wrong_aud = self.client.post('/api/auth/google/', {'id_token': 'tok'}, format='json')
+        self.assertEqual(wrong_aud.status_code, 401)
+
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['any']):
+            with mock.patch(
+                'accounts.views._verify_google_id_token',
+                return_value={'email': 'a@example.com', 'email_verified': 'false', 'aud': 'any'},
+            ):
+                unverified = self.client.post('/api/auth/google/', {'id_token': 'tok'}, format='json')
+        self.assertEqual(unverified.status_code, 400)
+
+    def test_google_login_requires_an_audience_allowlist(self):
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=[]):
+            with mock.patch('accounts.views._verify_google_id_token') as verify:
+                response = self.client.post('/api/auth/google/', {'id_token': 'token'}, format='json')
+        self.assertEqual(response.status_code, 503)
+        verify.assert_not_called()
+
+    @override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-123.apps.googleusercontent.com'])
+    def test_google_login_rejects_missing_or_invalid_token(self):
+        missing = self.client.post('/api/auth/google/', {}, format='json')
+        self.assertEqual(missing.status_code, 400)
+
+        import urllib.error
+        http_err = urllib.error.HTTPError(
+            url='https://oauth2.googleapis.com/tokeninfo',
+            code=400,
+            msg='Bad Request',
+            hdrs=None,
+            fp=None,
+        )
+        with mock.patch('accounts.views._verify_google_id_token', side_effect=http_err):
+            invalid = self.client.post('/api/auth/google/', {'id_token': 'bad-token'}, format='json')
+        self.assertEqual(invalid.status_code, 401)
+
+
+class AccountDeletionAndLegacySessionRegressionTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username='google_only', email='google-only@example.com')
+        self.token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {self.token.key}')
+
+    def test_legacy_token_expires_after_thirty_days(self):
+        Token.objects.filter(pk=self.token.pk).update(created=timezone.now() - timedelta(days=31))
+        self.assertEqual(self.client.get('/api/auth/session/').status_code, 401)
+        self.assertFalse(Token.objects.filter(pk=self.token.pk).exists())
+
+    def test_google_only_account_can_delete_with_a_purpose_bound_email_code(self):
+        with mock.patch('accounts.views._is_email_configured', return_value=True), mock.patch('accounts.views._send_otp_email') as send:
+            response = self.client.post('/api/auth/delete-account/', {'action': 'send_code'}, format='json')
+        self.assertEqual(response.status_code, 200)
+        code = send.call_args.args[2]
+        self.assertEqual(send.call_args.kwargs['purpose'], 'delete')
+        reset = self.client.post('/api/auth/verify-reset-otp/', {'identifier': self.user.username, 'otp': code}, format='json')
+        self.assertEqual(reset.status_code, 400)
+        response = self.client.post('/api/auth/delete-account/', {'otp': code}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_web_google_only_account_can_delete_with_email_code(self):
+        with mock.patch('accounts.views._is_email_configured', return_value=True), mock.patch('accounts.views._send_otp_email') as send:
+            response = self.client.post('/delete-account/', {'identifier': self.user.email, 'action': 'send_code'})
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post('/delete-account/', {
+            'identifier': self.user.email, 'confirm': 'yes', 'otp': send.call_args.args[2],
+        })
+        self.assertContains(response, 'have been permanently deleted')
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())

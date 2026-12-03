@@ -419,7 +419,8 @@ export const storageService = {
    * to write nothing.
    */
   async mutateProgress<R>(
-    fn: (current: UserProgress) => { patch: Partial<UserProgress> | null; result: R }
+    fn: (current: UserProgress) => { patch: Partial<UserProgress> | null; result: R } | Promise<{ patch: Partial<UserProgress> | null; result: R }>,
+    requirePersistence = false
   ): Promise<{ progress: UserProgress; result: R }> {
     // Capture caller's scope key & profile synchronously so profile switches or logout cannot redirect an in-flight write.
     const targetKey = this.getProgressKey();
@@ -429,9 +430,10 @@ export const storageService = {
       try {
         current = (await this._readProgressSnapshot(targetKey, targetProfile)).base;
       } catch (e) {
+        if (requirePersistence) throw e;
         console.warn('Failed to read progress inside mutation:', e);
       }
-      const { patch, result } = fn(current);
+      const { patch, result } = await fn(current);
       if (!patch) return { progress: current, result };
       const mergedUpdated = { ...current, ...patch, lastActive: new Date().toISOString() };
       const earnedCertificates = evaluateEarnedCertificates(
@@ -443,12 +445,61 @@ export const storageService = {
       try {
         await AsyncStorage.setItem(targetKey, JSON.stringify(updated));
       } catch (e) {
+        if (requirePersistence) throw e;
         console.warn('Failed to save progress to storage:', e);
       }
       return { progress: updated, result };
     });
     saveQueue = task.catch(() => {});
     return task;
+  },
+
+  async claimMissionRewards(
+    date: string,
+    rewards: { id: string; coins: number }[],
+    legacyKey: string,
+    authorize?: (ids: string[]) => Promise<string[]>,
+  ) {
+    const scope = this.getProgressKey();
+    const allowed = authorize ? new Set(await authorize(rewards.map(reward => reward.id))) : null;
+    if (this.getProgressKey() !== scope) return { progress: DEFAULT_PROGRESS, result: false };
+    return this.mutateProgress(async (current) => {
+      const claims = current.missionRewards;
+      const raw = claims?.date === date ? null : await AsyncStorage.getItem(legacyKey);
+      let legacy: unknown;
+      try {
+        legacy = raw ? JSON.parse(raw) : [];
+      } catch {
+        legacy = [];
+      }
+      const claimed = new Set<string>(claims?.date === date ? claims.ids : Array.isArray(legacy) ? legacy : []);
+      let coins = 0;
+      for (const reward of rewards) {
+        if (claimed.has(reward.id) || (allowed && !allowed.has(reward.id))) continue;
+        claimed.add(reward.id);
+        coins += reward.coins;
+      }
+      if (!coins) return { patch: null, result: false };
+      return {
+        patch: { coins: current.coins + coins, missionRewards: { date, ids: [...claimed] } },
+        result: true,
+      };
+    }, true);
+  },
+
+  async claimMissionChest(date: string, reward: { coins: number; stars: number; water: number }) {
+    return this.mutateProgress((current) => {
+      if (current.lastMissionChestDate === date) return { patch: null, result: false };
+      return {
+        patch: {
+          coins: current.coins + reward.coins,
+          stars: current.stars + reward.stars,
+          water: (current.water || 0) + reward.water,
+          lastMissionChestDate: date,
+        },
+        result: true,
+      };
+    }, true);
   },
 
   async addCoins(amount: number): Promise<UserProgress> {

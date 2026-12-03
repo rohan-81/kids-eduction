@@ -1,11 +1,12 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
-import { Platform, AppState, AppStateStatus, BackHandler, ToastAndroid, View, StyleSheet } from 'react-native';
+import { Platform, AppState, AppStateStatus, BackHandler, ToastAndroid, View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Stack, usePathname } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider } from '../src/context/AppContext';
 import { kidPalette, kidSizes } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { crashReportingService } from '../src/services/crashReportingService';
 
 const shellStyles = StyleSheet.create({
   page: {
@@ -121,9 +122,84 @@ function GlobalAudioRouteWatcher() {
   return null;
 }
 
+interface CrashBoundaryState {
+  hasError: boolean;
+}
+
+class CrashErrorBoundary extends React.Component<{ children: React.ReactNode }, CrashBoundaryState> {
+  state: CrashBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): CrashBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    crashReportingService.captureException(error, {
+      screen: info?.componentStack ? 'react_error_boundary' : 'unknown',
+      isFatal: true,
+    });
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <View style={crashStyles.container}>
+          <Text style={crashStyles.title}>Oops! Something went wrong</Text>
+          <Text style={crashStyles.subtitle}>
+            Please tap Try Again to continue learning.
+          </Text>
+          <TouchableOpacity
+            style={crashStyles.button}
+            onPress={() => this.setState({ hasError: false })}
+            activeOpacity={0.85}
+          >
+            <Text style={crashStyles.buttonText}>Try Again</Text>
+          </TouchableOpacity>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const crashStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    backgroundColor: '#FFFDF5',
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#1E293B',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 15,
+    color: '#64748B',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  button: {
+    backgroundColor: '#7C3AED',
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 24,
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 15,
+  },
+});
+
 export default function RootLayout() {
-  // Initialize permanent offline media pack, pre-warm native TTS voices, wake Render backend, and prefetch if needed
+  // Initialize crash reporting, offline media pack, native TTS voices, and backend warm-up
   useEffect(() => {
+    crashReportingService.init();
     audioService.loadNativeVoices().catch(() => {});
     contentPackService.init().then((installed) => {
       apiService.warmUpBackend();
@@ -234,7 +310,8 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <SafeAreaProvider>
+    <CrashErrorBoundary>
+      <SafeAreaProvider>
       <AppProvider>
         <GlobalAudioRouteWatcher />
         <ScreenWellnessOverlay />
@@ -298,5 +375,6 @@ export default function RootLayout() {
         </View>
       </AppProvider>
     </SafeAreaProvider>
+    </CrashErrorBoundary>
   );
 }

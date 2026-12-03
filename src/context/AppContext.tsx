@@ -22,6 +22,7 @@ import {
 import { authService } from '../services/authService';
 import { sessionService } from '../services/sessionService';
 import { backendService } from '../services/backendService';
+import { screenWellnessService } from '../services/screenWellnessService';
 import type { CloudSyncResponse } from '../types/api';
 import {
   guestCoinCarryOver,
@@ -65,6 +66,8 @@ interface AppContextValue {
   recordScore: (gameType: string, score: number, totalQuestions?: number) => Promise<void>;
   updateProgress: (newProg: Partial<UserProgress>) => Promise<void>;
   addCoins: (amount: number) => Promise<void>;
+  claimMissionRewards: (date: string, rewards: { id: string; coins: number }[], legacyKey: string) => Promise<boolean>;
+  claimMissionChest: (date: string, reward: { coins: number; stars: number; water: number }) => Promise<boolean>;
   /** Spends coins; `grant` returns what was bought and is saved atomically with the deduction. */
   spendCoins: (amount: number, grant?: (current: UserProgress) => Partial<UserProgress>) => Promise<boolean>;
   recordWrongAnswer: (wrong: {
@@ -87,12 +90,13 @@ interface AppContextValue {
   resetProgress: () => Promise<void>;
   resetAll: () => Promise<void>;
   login: (payload: LoginPayload) => Promise<AuthResult>;
+  loginWithGoogle: (idToken: string) => Promise<AuthResult>;
   registerUser: (
     payload: RegisterPayload,
     options?: { carryOverGuestProgress?: boolean }
   ) => Promise<AuthResult>;
   logoutUser: (allDevices?: boolean) => Promise<void>;
-  deleteAccount: (password?: string) => Promise<{ success: boolean; error?: string }>;
+  deleteAccount: (password?: string, otp?: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);
@@ -221,6 +225,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               : parseInt(String(resolvedActiveId), 10) || 1;
           backendService.setActiveProfileId(numericId).catch(() => {});
         }
+        await screenWellnessService.setScope(
+          activeSession?.user?.id || activeSession?.user?.username || 'guest',
+          resolvedActiveId
+        );
 
         // 2. Load preferences & progress for this active child profile
         const [savedPrefs, savedProg] = await Promise.all([
@@ -474,6 +482,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const applyMissionReward = async (
+    claim: () => Promise<{ result: boolean; progress: UserProgress }>,
+  ): Promise<boolean> => {
+    const epoch = profileEpochRef.current;
+    const targetProfileId = activeProfileId;
+    const { result, progress: updated } = await claim();
+    if (!result) return false;
+    if (epoch === profileEpochRef.current) setProgress(updated);
+    if (authToken && !isGuest && targetProfileId) {
+      backendService.syncAllProgressWithCloud(updated, false, Number(targetProfileId)).catch(() => {});
+    }
+    return true;
+  };
+
+  const claimMissionRewards: AppContextValue['claimMissionRewards'] = (date, rewards, legacyKey) =>
+    applyMissionReward(() =>
+      storageService.claimMissionRewards(
+        date, rewards, legacyKey,
+        authToken && !isGuest
+          ? (ids) => backendService.authorizeMissionRewards(Number(activeProfileId), date, ids)
+          : undefined,
+      )
+    );
+
+  const claimMissionChest: AppContextValue['claimMissionChest'] = (date, reward) =>
+    applyMissionReward(() => storageService.claimMissionChest(date, reward));
+
   const addCoins = async (amount: number) => {
     const epoch = profileEpochRef.current;
     const targetProfileId = activeProfileId;
@@ -599,6 +634,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await Promise.all([
       clearDailyLockForCurrentScope('mystery'),
       clearDailyLockForCurrentScope('challenge'),
+      screenWellnessService.resetAllUsageForCurrentScope(),
     ]);
     setProgress(cleanProgress);
     if (authToken && !isGuest) {
@@ -614,6 +650,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await Promise.all([
       clearDailyLockForCurrentScope('mystery'),
       clearDailyLockForCurrentScope('challenge'),
+      screenWellnessService.resetAllUsageForCurrentScope(),
     ]);
     await storageService.resetAllData();
     await sessionService.endSession();
@@ -622,6 +659,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     storageService.setUser(null);
     storageService.setProfile(null);
     storageService.setPrimaryProfileId(null);
+    await screenWellnessService.setScope('guest', 1);
     setActiveProfileId(1);
     setPreferences(DEFAULT_PREFERENCES);
     setProgress(DEFAULT_PROGRESS);
@@ -631,16 +669,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsGuest(false);
   };
 
-  const deleteAccount = async (password?: string): Promise<{ success: boolean; error?: string }> => {
-    const result = await authService.deleteAccount(password || '');
+  const deleteAccount = async (password?: string, otp?: string): Promise<{ success: boolean; error?: string }> => {
+    const result = await authService.deleteAccount(password || '', otp);
     if (result.success) {
       await resetAll();
     }
     return result;
   };
 
-  const login = async (payload: LoginPayload): Promise<AuthResult> => {
-    const result = await authService.login(payload);
+  const completeAuthenticatedLogin = async (result: AuthResult): Promise<AuthResult> => {
     if (result.success && result.user && result.token) {
       await storageService.flushSaveQueue();
       const activeSession = await sessionService.startSession(result.token, result.user);
@@ -669,6 +706,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveProfileId(1);
         await backendService.setActiveProfileId(1);
       }
+      await screenWellnessService.setScope(
+        result.user.id || result.user.username,
+        result.user.child_profiles?.[0]?.id || 1
+      );
 
       let userProg = await storageService.getProgress();
       let firstChildAvatar: string | null = null;
@@ -713,6 +754,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return result;
   };
 
+  const login = async (payload: LoginPayload): Promise<AuthResult> => {
+    const result = await authService.login(payload);
+    return completeAuthenticatedLogin(result);
+  };
+
+  const loginWithGoogle = async (idToken: string): Promise<AuthResult> => {
+    const result = await authService.loginWithGoogle(idToken);
+    return completeAuthenticatedLogin(result);
+  };
+
   const registerUser = async (
     payload: RegisterPayload,
     options?: { carryOverGuestProgress?: boolean }
@@ -754,6 +805,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         storageService.setProfile(1);
         setActiveProfileId(1);
         await backendService.setActiveProfileId(1);
+      }
+      await screenWellnessService.setScope(result.user.id || result.user.username, activeChildId);
+      if (!shouldCarryGuest) {
+        await screenWellnessService.resetAllUsageForCurrentScope();
       }
 
       // Carry over guest progress only when the user opted to keep their active guest session
@@ -859,6 +914,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await storageService.flushSaveQueue();
     setActiveProfileId(profileId);
     storageService.setProfile(profileId);
+    await screenWellnessService.setScope(currentUser?.id || currentUser?.username || 'guest', profileId);
     await backendService.setActiveProfileId(
       typeof profileId === 'number' ? profileId : parseInt(String(profileId), 10) || 1
     );
@@ -910,6 +966,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       storageService.setUser(null);
       storageService.setProfile(null);
       storageService.setPrimaryProfileId(null);
+      await screenWellnessService.setScope('guest', 1);
       setActiveProfileId(1);
       setCurrentUser(null);
       setAuthToken(null);
@@ -953,6 +1010,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       recordScore,
       updateProgress,
       addCoins,
+      claimMissionRewards,
+      claimMissionChest,
       spendCoins,
       recordWrongAnswer,
       clearWrongAnswer,
@@ -967,6 +1026,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       resetProgress,
       resetAll,
       login,
+      loginWithGoogle,
       registerUser,
       logoutUser,
       deleteAccount,

@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LESSONS, getLessonDisplayLabels, getLessonAudio } from '../src/data/lessons';
 import {
   RHYMES_DATA,
@@ -38,6 +39,30 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }),
 }));
+
+test('a mission reward writes its claim and coins together and can retry failed persistence', async () => {
+  const date = '2026-12-03';
+  const legacyKey = '@test_missions_legacy';
+  storageService.setUser(20261203);
+  storageService.setProfile('1');
+  try {
+    await storageService.saveProgress({ coins: 100 });
+    await AsyncStorage.setItem(legacyKey, JSON.stringify(['already-paid']));
+    const rewards = [{ id: 'already-paid', coins: 10 }, { id: 'new-mission', coins: 20 }];
+    jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('Storage write failed'));
+    await expect(storageService.claimMissionRewards(date, rewards, legacyKey)).rejects.toThrow('Storage write failed');
+    expect((await storageService.getProgress()).coins).toBe(100);
+    const results = await Promise.all([
+      storageService.claimMissionRewards(date, rewards, legacyKey),
+      storageService.claimMissionRewards(date, rewards, legacyKey),
+    ]);
+    expect(results.map(result => result.result)).toEqual([true, false]);
+    expect((await storageService.getProgress()).coins).toBe(120);
+  } finally {
+    storageService.setUser(null);
+    storageService.setProfile(null);
+  }
+});
 
 describe('User Reported Bugs Audit & Regression Suite', () => {
   describe('Bug 1: Patterns Interactive Setup & Missing Question Slot', () => {
@@ -439,8 +464,9 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       }
       const manifestPath = path.resolve(__dirname, '../android/app/src/main/AndroidManifest.xml');
       if (fs.existsSync(manifestPath)) {
-        const manifest = fs.readFileSync(manifestPath, 'utf-8');
-        expect(manifest).not.toContain('SYSTEM_ALERT_WINDOW');
+        const manifest: string = fs.readFileSync(manifestPath, 'utf-8');
+        const overlayPermissions = manifest.match(/<uses-permission\b[^>]*android:name="android\.permission\.SYSTEM_ALERT_WINDOW"[^>]*>/g) ?? [];
+        expect(overlayPermissions.every(permission => /\btools:node="remove"/.test(permission))).toBe(true);
       }
     });
 
@@ -703,7 +729,7 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(read('src/services/storageService.ts')).toContain('const targetKey = this.getProgressKey()');
 
       // 4. Screen exploits & scoped storage keys
-      expect(read('app/missions.tsx')).toContain('claimScopedSetReward(scopeKey, m.id)');
+      expect(read('app/missions.tsx')).toContain('claimMissionRewards(today, rewards, legacyKey)');
       expect(read('app/calendar_habits.tsx')).toContain("getScopedStorageKey('@kidszone_daily_habits'");
       expect(read('app/stickers.tsx')).toContain('getScopedStorageKey(SEEN_KEY)');
       expect(read('app/drawing.tsx')).toContain("getScopedStorageKey('@kidszone_drawing_best_stars'");
@@ -728,9 +754,10 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       const nodePath = require('path');
       const read = (relPath: string) => nodeFs.readFileSync(nodePath.join(__dirname, '..', relPath), 'utf8');
 
-      // 1. Setup skip & mediaUrl priority over GitHub raw URL
+      // 1. Setup skip and configured media priority over the backend mirror
       const packService = read('src/services/contentPackService.ts');
-      expect(packService).toContain('[mediaUrl, cdnUrl]');
+      expect(packService).toContain('[mediaUrl, `${backendMedia}/${packName}`]');
+      expect(packService).not.toContain('raw.githubusercontent.com');
       expect(packService).toContain('markSetupSkipped');
       expect(read('app/setup.tsx')).toContain('handleSkipSetup');
       expect(read('app/index.tsx')).toContain('isSetupSkipped');
@@ -815,7 +842,7 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(mergeSrc).toContain('merged.earnedBadges');
       expect(read('app/missions.tsx')).toContain('getDailyMissionActivity');
       const authSvc = read('src/services/authService.ts');
-      expect(authSvc).toContain('35000');
+      expect(authSvc).toContain('40000');
       expect(authSvc).toContain('this.login({ username: payload.username, password: payload.password })');
 
       // Group C: @ username validation, multi-device session tokens, change password, cap=6, allowBackup=false

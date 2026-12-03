@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { AuthUser, SessionData } from '../types';
 import { authService } from './authService';
-
-const SESSION_KEY = '@kidszone_auth_session';
+import { SESSION_KEY, USER_KEY, writeToken } from './authStorage';
 import { safeGetApiBaseUrl } from './apiConfig';
 
 class SessionService {
@@ -23,13 +23,18 @@ class SessionService {
     }
 
     try {
+      const auth = await authService.init();
       const stored = await AsyncStorage.getItem(SESSION_KEY);
       if (stored) {
         const parsed: SessionData = JSON.parse(stored);
-        if (parsed.token && parsed.user && parsed.isActive) {
-          authService.setSessionCredentials(parsed.token, parsed.user);
+        const token = auth.token ?? (Platform.OS === 'web' ? parsed.token : null);
+        if (token && parsed.user && parsed.isActive) {
+          const user = auth.user?.id === parsed.user.id ? parsed.user : auth.user ?? parsed.user;
+          authService.setSessionCredentials(token, user);
           this.currentSession = {
             ...parsed,
+            token,
+            user,
             lastActiveAt: new Date().toISOString(),
           };
           await this.saveSessionToStorage(this.currentSession);
@@ -38,7 +43,6 @@ class SessionService {
         }
       } else {
         // Fallback: check if authService already has credentials stored
-        const auth = await authService.init();
         if (auth.token && auth.user) {
           this.currentSession = {
             token: auth.token,
@@ -68,6 +72,10 @@ class SessionService {
   }
 
   async startSession(token: string, user: AuthUser): Promise<SessionData> {
+    if (Platform.OS !== 'web' && authService.getToken() !== token) {
+      await AsyncStorage.setItem(USER_KEY, JSON.stringify(user));
+      await writeToken(token);
+    }
     authService.setSessionCredentials(token, user);
     const now = new Date().toISOString();
     const session: SessionData = {
@@ -102,7 +110,8 @@ class SessionService {
 
   async verifyBackendSession(): Promise<{ isValid: boolean; user?: AuthUser }> {
     const sessionSnapshot = this.currentSession;
-    if (!sessionSnapshot?.token) {
+    const token = authService.getToken();
+    if (!sessionSnapshot || !token) {
       return { isValid: false };
     }
 
@@ -112,24 +121,26 @@ class SessionService {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/session/`, {
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Token ${sessionSnapshot.token}`,
+          Authorization: `Token ${token}`,
         },
         signal: controller.signal,
       });
 
-      // Another concurrent request may have triggered logout/endSession while fetch was in flight.
-      if (!this.currentSession) {
-        return { isValid: false };
+      const data = res.ok ? await res.json() : null;
+      if (this.currentSession !== sessionSnapshot || authService.getToken() !== token) {
+        const current = this.currentSession;
+        return current ? { isValid: true, user: current.user } : { isValid: false };
       }
 
       if (res.ok) {
-        const data = await res.json();
         if (data.is_active === false) {
           await this.endSession();
           return { isValid: false };
         }
         if (data.is_active && data.user) {
+          this.currentSession.token = token;
           this.currentSession.user = data.user;
+          authService.setSessionCredentials(token, data.user);
           this.currentSession.lastActiveAt = new Date().toISOString();
           await this.saveSessionToStorage(this.currentSession);
           return { isValid: true, user: data.user };
@@ -153,7 +164,12 @@ class SessionService {
 
   private async saveSessionToStorage(session: SessionData): Promise<void> {
     try {
-      await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      if (Platform.OS === 'web') {
+        await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      } else {
+        const { token: _token, ...metadata } = session;
+        await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(metadata));
+      }
     } catch {}
   }
 }

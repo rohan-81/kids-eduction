@@ -20,6 +20,7 @@ import {
   Modal,
 } from 'react-native';
 import { useRouter, Href } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
@@ -37,13 +38,60 @@ import { authService } from '../src/services/authService';
 
 export default function LoginScreen() {
   const router = useRouter();
-  const { login, language, setLanguage, t, continueAsGuest, isAuthenticated, currentUser, logoutUser, isLoading: isAppLoading } = useApp();
+  const { login, loginWithGoogle, language, setLanguage, t, continueAsGuest, isAuthenticated, currentUser, logoutUser, isLoading: isAppLoading } = useApp();
 
   useEffect(() => {
     if (!isAppLoading && isAuthenticated) {
       router.replace('/home');
     }
   }, [isAppLoading, isAuthenticated, router]);
+
+  useEffect(() => {
+    const extractIdToken = (rawUrl: string): string | null => {
+      const hashIdx = rawUrl.indexOf('#');
+      const queryIdx = rawUrl.indexOf('?');
+      const fragment = hashIdx >= 0 ? rawUrl.slice(hashIdx + 1) : queryIdx >= 0 ? rawUrl.slice(queryIdx + 1) : '';
+      if (!fragment) return null;
+      const params = new URLSearchParams(fragment);
+      return params.get('id_token');
+    };
+
+    const completeGoogleRedirect = async (rawUrl: string) => {
+      const idToken = extractIdToken(rawUrl);
+      if (!idToken) return;
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+      setIsLoading(true);
+      setErrorMessage('');
+      try {
+        const result = await loginWithGoogle(idToken);
+        if (result.success) {
+          soundEffects.playCorrectSound();
+          router.replace('/home');
+        } else {
+          soundEffects.playWrongSound();
+          setErrorMessage(result.error || 'Google sign-in failed.');
+        }
+      } catch {
+        soundEffects.playWrongSound();
+        setErrorMessage('Google sign-in failed.');
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location.hash.includes('id_token=')) {
+      completeGoogleRedirect(window.location.href);
+    }
+    const sub = Linking.addEventListener('url', ({ url }) => {
+      if (url.includes('id_token=')) {
+        completeGoogleRedirect(url);
+      }
+    });
+    return () => sub.remove();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -122,6 +170,46 @@ export default function LoginScreen() {
       }
     } catch {}
     router.replace('/');
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (isLoading) return;
+    soundEffects.playBubblePop();
+    setErrorMessage('');
+
+    const clientId = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '').trim();
+    if (!clientId) {
+      setErrorMessage(
+        language === 'gu'
+          ? 'Google Sign-In હજી સેટઅપ નથી થયું. કૃપા કરીને EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ઉમેરો.'
+          : language === 'hi'
+          ? 'Google Sign-In अभी सेटअप नहीं है। कृपया EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID जोड़ें।'
+          : 'Google Sign-In is not configured yet. Please set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID.'
+      );
+      soundEffects.playWrongSound();
+      return;
+    }
+
+    const redirectUri =
+      Platform.OS === 'web' && typeof window !== 'undefined'
+        ? `${window.location.origin}/login`
+        : Linking.createURL('/login');
+    const nonce = `${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: 'id_token',
+      scope: 'openid email profile',
+      nonce,
+      prompt: 'select_account',
+    });
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.location.assign(authUrl);
+      return;
+    }
+    await Linking.openURL(authUrl);
   };
 
   const handleLogin = async () => {
@@ -423,6 +511,22 @@ export default function LoginScreen() {
                 />
               )}
             </View>
+
+            <TouchableOpacity
+              disabled={isLoading}
+              onPress={handleGoogleSignIn}
+              activeOpacity={0.85}
+              style={styles.googleButton}
+            >
+              <Text style={styles.googleBadge}>G</Text>
+              <Text style={styles.googleButtonText}>
+                {language === 'gu'
+                  ? 'Google સાથે આગળ વધો'
+                  : language === 'hi'
+                  ? 'Google से जारी रखें'
+                  : 'Continue with Google'}
+              </Text>
+            </TouchableOpacity>
 
             {/* Register Link */}
             <View style={styles.switchAuthRow}>
@@ -934,6 +1038,28 @@ const styles = StyleSheet.create({
   btnWrapper: {
     marginTop: 8,
     marginBottom: 18,
+  },
+  googleButton: {
+    height: 50,
+    borderRadius: 25,
+    borderWidth: 1.5,
+    borderColor: '#CBD5E1',
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    marginBottom: 18,
+  },
+  googleBadge: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#4285F4',
+  },
+  googleButtonText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#1E293B',
   },
   loadingContainer: {
     height: 56,

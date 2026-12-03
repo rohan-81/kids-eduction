@@ -69,10 +69,18 @@ class ScreenWellnessService {
   private isAppActive: boolean = true;
   private appStateSubscription: NativeEventSubscription | null = null;
   private initialized: boolean = false;
+  /** User + child profile scope for daily usage & weekly history isolation. */
+  private scopeKey: string = 'guest_1';
   /** Date key the in-memory daily counters belong to (rolls over at midnight). */
   private dailyDateKey: string = getTodayDateKey();
   /** Resolves once persisted usage has loaded, so subscribers never see a stale 0 on cold start. */
   private ready: Promise<void>;
+
+  private getDailyUsageStorageKey(): string {
+    return this.scopeKey === 'guest_1'
+      ? STORAGE_KEYS.DAILY_USAGE
+      : `${STORAGE_KEYS.DAILY_USAGE}_${this.scopeKey}`;
+  }
 
   constructor() {
     this.ready = this.init();
@@ -135,7 +143,7 @@ class ScreenWellnessService {
       const [limitVal, eyeCareVal, dailyVal] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.SCREEN_TIME_LIMIT),
         AsyncStorage.getItem(STORAGE_KEYS.EYE_CARE_ENABLED),
-        AsyncStorage.getItem(STORAGE_KEYS.DAILY_USAGE),
+        AsyncStorage.getItem(this.getDailyUsageStorageKey()),
       ]);
 
       if (limitVal) {
@@ -212,7 +220,7 @@ class ScreenWellnessService {
       });
       this.historySeconds = historyToPersist;
       await AsyncStorage.setItem(
-        STORAGE_KEYS.DAILY_USAGE,
+        this.getDailyUsageStorageKey(),
         JSON.stringify({
           date: this.dailyDateKey,
           minutes: mins,
@@ -464,6 +472,79 @@ class ScreenWellnessService {
     return () => {
       this.usageListeners.delete(listener);
     };
+  }
+
+  async setScope(
+    userId: string | number | null | undefined,
+    profileId: string | number | null | undefined
+  ): Promise<void> {
+    const nextScope = `${userId ? String(userId) : 'guest'}_${profileId ? String(profileId) : '1'}`;
+    if (nextScope === this.scopeKey) return;
+    this.scopeKey = nextScope;
+    this.todaySeconds = 0;
+    this.dailyMinutesUsed = 0;
+    this.continuousMinutes = 0;
+    this.historySeconds = {};
+    this.snoozeUntilMinute = 0;
+    this.isEyeCareAlertActive = false;
+    this.isLimitAlertActive = false;
+    this.isLimitDismissedToBedtime = false;
+    this.dailyDateKey = getTodayDateKey();
+    this.lastActiveCheckpointMs = this.isAppActive ? Date.now() : null;
+
+    try {
+      const dailyVal = await AsyncStorage.getItem(this.getDailyUsageStorageKey());
+      if (dailyVal) {
+        const parsed = JSON.parse(dailyVal);
+        const loadedHistory =
+          parsed && parsed.history && typeof parsed.history === 'object'
+            ? pruneHistorySeconds(parsed.history as Record<string, number>)
+            : {};
+        if (parsed && parsed.date === this.dailyDateKey) {
+          const secs =
+            typeof parsed.seconds === 'number' && Number.isFinite(parsed.seconds)
+              ? Math.max(0, Math.round(parsed.seconds))
+              : Math.max(0, Math.round((Number(parsed.minutes) || 0) * 60));
+          this.todaySeconds = secs;
+          this.dailyMinutesUsed = Math.floor(secs / 60);
+          this.snoozeUntilMinute = Number(parsed.snoozeUntil) || 0;
+          this.historySeconds = pruneHistorySeconds({
+            ...loadedHistory,
+            ...(secs > 0 ? { [this.dailyDateKey]: secs } : {}),
+          });
+        } else {
+          if (parsed && parsed.date) {
+            const prevSecs =
+              typeof parsed.seconds === 'number' && Number.isFinite(parsed.seconds)
+                ? Math.max(0, Math.round(parsed.seconds))
+                : Math.max(0, Math.round((Number(parsed.minutes) || 0) * 60));
+            if (prevSecs > 0) {
+              loadedHistory[String(parsed.date)] = prevSecs;
+            }
+          }
+          this.historySeconds = pruneHistorySeconds(loadedHistory);
+        }
+      }
+    } catch {}
+    this.notifyUsageListeners();
+  }
+
+  async resetAllUsageForCurrentScope(): Promise<void> {
+    this.todaySeconds = 0;
+    this.dailyMinutesUsed = 0;
+    this.continuousMinutes = 0;
+    this.historySeconds = {};
+    this.snoozeUntilMinute = 0;
+    this.isEyeCareAlertActive = false;
+    this.isLimitAlertActive = false;
+    this.isLimitDismissedToBedtime = false;
+    this.lastActiveCheckpointMs = this.isAppActive ? Date.now() : null;
+    try {
+      await AsyncStorage.removeItem(this.getDailyUsageStorageKey());
+      await AsyncStorage.removeItem(STORAGE_KEYS.DAILY_USAGE);
+    } catch {}
+    this.notifyUsageListeners();
+    this.listeners.forEach((l) => l.onDailyLimitUnlocked?.());
   }
 
   async resetDailyUsage(): Promise<void> {

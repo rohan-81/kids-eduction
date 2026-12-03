@@ -4,7 +4,12 @@ from django.contrib.auth import authenticate, get_user_model
 from django.middleware.csrf import get_token
 from django.http import HttpResponse
 from django.views import View
-from .views import _revoke_all_user_tokens
+from django.db import transaction
+from rest_framework.throttling import BaseThrottle
+from .views import (
+    LOGIN_MAX_FAILURES, LOGIN_WINDOW_SECONDS, _increment_bucket, _is_bucket_limited,
+    _clear_bucket, _revoke_all_user_tokens, _send_delete_code, _verify_otp_for_user,
+)
 
 User = get_user_model()
 
@@ -70,7 +75,7 @@ class PublicPrivacyPolicyView(View):
 
 
 class PublicDeleteAccountView(View):
-    def _render_form(self, request, message: str = '', is_error: bool = False) -> HttpResponse:
+    def _render_form(self, request, message: str = '', is_error: bool = False, status: int = 200) -> HttpResponse:
         csrf_token = html.escape(get_token(request))
         alert = ''
         if message:
@@ -86,42 +91,60 @@ class PublicDeleteAccountView(View):
           <label for="identifier">Parent Username or Email</label>
           <input id="identifier" name="identifier" type="text" required autocomplete="username" />
           <label for="password">Password</label>
-          <input id="password" name="password" type="password" required autocomplete="current-password" />
+          <input id="password" name="password" type="password" autocomplete="current-password" />
+          <p>If you signed up with Google, request a code and enter it below.</p>
+          <label for="otp">Email deletion code</label>
+          <input id="otp" name="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
           <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
             <input type="checkbox" name="confirm" value="yes" required />
             I understand this permanently deletes my account and all child data.
           </label>
           <button type="submit">Permanently Delete Account</button>
+          <button type="submit" name="action" value="send_code" formnovalidate>Email deletion code</button>
         </form>
         <p style="margin-top:20px;">Need help? Email <a href="mailto:{safe_email}">{safe_email}</a> or view our <a href="/privacy-policy/">Privacy Policy</a>.</p>
         """
-        return _html_shell('Delete Account', body)
+        response = _html_shell('Delete Account', body)
+        response.status_code = status
+        return response
 
     def get(self, request):
         return self._render_form(request)
 
     def post(self, request):
-        identifier = (request.POST.get('identifier') or '').strip()
+        identifier = (request.POST.get('identifier') or '').strip()[:254]
         password = request.POST.get('password') or ''
+        otp = (request.POST.get('otp') or '').strip()
+        send_code = request.POST.get('action') == 'send_code'
         confirm = request.POST.get('confirm') == 'yes'
-        if not identifier or not password or not confirm:
-            return self._render_form(request, 'Please enter your username/email, password, and confirmation.', is_error=True)
+        if not identifier or (not send_code and (not confirm or not (password or otp))):
+            return self._render_form(request, 'Enter your username or email and confirm with your password or email code.', is_error=True)
 
-        user_obj = User.objects.filter(username__iexact=identifier).first()
+        ip = BaseThrottle().get_ident(request)
+        if _increment_bucket('web_delete_ip', ip, LOGIN_WINDOW_SECONDS) > LOGIN_MAX_FAILURES:
+            return self._render_form(request, 'Too many attempts. Please try again later.', is_error=True, status=429)
+
+        user_obj = User.objects.filter(username__iexact=identifier, is_active=True).first()
         if not user_obj and '@' in identifier:
-            user_obj = User.objects.filter(email__iexact=identifier).order_by('id').first()
-        if not user_obj:
-            return self._render_form(request, 'Invalid username/email or password.', is_error=True)
+            user_obj = User.objects.filter(email__iexact=identifier, is_active=True).order_by('id').first()
+        if send_code:
+            if user_obj and not user_obj.has_usable_password():
+                _send_delete_code(user_obj)
+            return self._render_form(request, 'If the account uses Google sign-in, a deletion code will be emailed.')
 
-        authed = authenticate(request, username=user_obj.username, password=password)
-        if not authed:
-            return self._render_form(request, 'Invalid username/email or password.', is_error=True)
+        bucket = str(user_obj.pk) if user_obj else identifier
+        if _is_bucket_limited('web_delete_account', bucket, LOGIN_MAX_FAILURES, LOGIN_WINDOW_SECONDS):
+            return self._render_form(request, 'Too many attempts. Please try again later.', is_error=True, status=429)
+        if user_obj and not user_obj.has_usable_password():
+            authed, _ = _verify_otp_for_user(otp, '', consume=True, user=user_obj, purpose='delete')
+        else:
+            authed = authenticate(request, username=user_obj.username if user_obj else identifier, password=password) if password else None
+        if not authed or not user_obj or authed.pk != user_obj.pk:
+            _increment_bucket('web_delete_account', bucket, LOGIN_WINDOW_SECONDS)
+            return self._render_form(request, 'Invalid credentials or expired deletion code.', is_error=True)
 
-        _revoke_all_user_tokens(authed)
-        authed.delete()
-        return self._render_form(
-            request,
-            'Your KidsZone Parent account and all associated child data have been permanently deleted.',
-            is_error=False,
-        )
-
+        with transaction.atomic():
+            _revoke_all_user_tokens(authed)
+            authed.delete()
+            _clear_bucket('web_delete_account', bucket)
+        return self._render_form(request, 'Your KidsZone Parent account and all associated child data have been permanently deleted.')

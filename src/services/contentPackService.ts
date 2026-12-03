@@ -1,3 +1,4 @@
+import { safeGetApiBaseUrl } from './apiConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { getMediaBaseUrl, setLocalPackBaseUri, getLocalPackBaseUri } from '../utils/remoteAssets';
@@ -121,9 +122,10 @@ export const contentPackService = {
       return { success: false, error: 'Device storage unavailable.' };
     }
 
-    const cdnUrl = `https://raw.githubusercontent.com/rohan-81/kids-eduction/main/backend/media/content_pack_${CONTENT_PACK_VERSION}.zip`;
-    const mediaUrl = `${getMediaBaseUrl()}/content_pack_${CONTENT_PACK_VERSION}.zip`;
-    const candidateUrls = mediaUrl === cdnUrl ? [mediaUrl] : [mediaUrl, cdnUrl];
+    const packName = `content_pack_${CONTENT_PACK_VERSION}.zip`;
+    const mediaUrl = `${getMediaBaseUrl()}/${packName}`;
+    const backendMedia = safeGetApiBaseUrl().replace(/\/+$/, '').replace(/\/api$/, '') + '/media';
+    const candidateUrls = [...new Set([mediaUrl, `${backendMedia}/${packName}`])];
     const tempZipUri = `${(FileSystemLegacy.cacheDirectory || packDir)}kidszone_pack_tmp.zip`;
 
     try {

@@ -63,7 +63,7 @@ describe('Auth Error Localization and Translation', () => {
     const path = require('path');
     const regCode = fs.readFileSync(path.join(__dirname, '..', 'app/register.tsx'), 'utf8');
     const errIdx = regCode.indexOf('testID="register-error-banner"');
-    const btnIdx = regCode.indexOf('title={t(\'auth.registerBtn\')}');
+    const btnIdx = regCode.indexOf('onPress={handleRegister}');
     expect(errIdx).toBeGreaterThan(-1);
     expect(btnIdx).toBeGreaterThan(errIdx);
     expect(regCode).toContain('inputContainerError');

@@ -3,8 +3,7 @@ import { AuthUser, RegisterPayload, LoginPayload, AuthResult } from '../types';
 
 import { safeGetApiBaseUrl } from './apiConfig';
 import { unrefTimer, isAbortError } from '../utils/runtime';
-const TOKEN_KEY = '@kidszone_auth_token';
-const USER_KEY = '@kidszone_auth_user';
+import { clearCredentials, readCredentials, USER_KEY, writeToken } from './authStorage';
 
 class AuthService {
   private token: string | null = null;
@@ -28,17 +27,13 @@ class AuthService {
       return { token: this.token, user: this.user };
     }
     try {
-      const [storedToken, storedUser] = await Promise.all([
-        AsyncStorage.getItem(TOKEN_KEY),
-        AsyncStorage.getItem(USER_KEY),
-      ]);
+      const { token: storedToken, user: storedUser } = await readCredentials();
+      if (this.initialized) return { token: this.token, user: this.user };
       this.token = storedToken;
       this.user = storedUser ? JSON.parse(storedUser) : null;
       this.initialized = true;
     } catch {
-      this.token = null;
-      this.user = null;
-      this.initialized = true;
+      // Retry storage on the next init if a read or migration failed.
     }
     return { token: this.token, user: this.user };
   }
@@ -71,9 +66,43 @@ class AuthService {
     return headers;
   }
 
+  async sendRegistrationOtp(email: string): Promise<{ success: boolean; message?: string; error?: string }> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/register/send-otp/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok) {
+        return {
+          success: true,
+          message: data?.message || 'Verification OTP sent to your email.',
+        };
+      }
+      let errMsg = data?.error || data?.detail || 'Failed to send verification OTP.';
+      if (!data?.error && data && typeof data === 'object') {
+        const entries = Object.entries(data);
+        if (entries.length > 0) {
+          const [, val] = entries[0];
+          errMsg = Array.isArray(val) ? String(val[0]) : String(val);
+        }
+      }
+      return { success: false, error: errMsg };
+    } catch {
+      return { success: false, error: 'Unable to reach server to send verification OTP.' };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   async register(payload: RegisterPayload): Promise<AuthResult> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
     unrefTimer(timeoutId);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/register/`, {
@@ -89,7 +118,7 @@ class AuthService {
         this.token = data.token;
         this.user = data.user;
         await Promise.all([
-          AsyncStorage.setItem(TOKEN_KEY, data.token),
+          writeToken(data.token),
           AsyncStorage.setItem(USER_KEY, JSON.stringify(data.user)),
         ]);
         return {
@@ -136,7 +165,7 @@ class AuthService {
 
   async login(payload: LoginPayload): Promise<AuthResult> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
     unrefTimer(timeoutId);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/login/`, {
@@ -152,7 +181,7 @@ class AuthService {
         this.token = data.token;
         this.user = data.user;
         await Promise.all([
-          AsyncStorage.setItem(TOKEN_KEY, data.token),
+          writeToken(data.token),
           AsyncStorage.setItem(USER_KEY, JSON.stringify(data.user)),
         ]);
         return {
@@ -193,6 +222,58 @@ class AuthService {
     }
   }
 
+  async loginWithGoogle(idToken: string): Promise<AuthResult> {
+    const cleanToken = (idToken || '').trim();
+    if (!cleanToken) {
+      return { success: false, error: 'Google ID token is required.' };
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/google/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_token: cleanToken }),
+        signal: controller.signal,
+      });
+
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.token) {
+        this.token = data.token;
+        this.user = data.user;
+        await Promise.all([
+          writeToken(data.token),
+          AsyncStorage.setItem(USER_KEY, JSON.stringify(data.user)),
+        ]);
+        return {
+          success: true,
+          token: data.token,
+          user: data.user,
+          message: data.message || 'Signed in with Google successfully!',
+        };
+      }
+
+      const errorMsg =
+        data?.error ||
+        (res.status >= 500
+          ? 'Authentication server is temporarily unavailable. Please try again.'
+          : 'Google sign-in failed. Please try again.');
+      return { success: false, error: String(errorMsg) };
+    } catch (err: unknown) {
+      if (isAbortError(err)) {
+        return { success: false, error: 'Connection timed out. Please check your server or internet.' };
+      }
+      return {
+        success: false,
+        error: 'Unable to reach the authentication service. Please verify your connection.',
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   async logout(allDevices: boolean = false): Promise<void> {
     const tokenToInvalidate = this.token;
     this.token = null;
@@ -201,11 +282,7 @@ class AuthService {
 
     const clearStorage = (async () => {
       try {
-        await Promise.all([
-          AsyncStorage.removeItem(TOKEN_KEY),
-          AsyncStorage.removeItem(USER_KEY),
-          AsyncStorage.removeItem('@kidszone_auth_session'),
-        ]);
+        await clearCredentials();
       } catch {}
     })();
     this.logoutInFlight = clearStorage;
@@ -287,11 +364,32 @@ class AuthService {
     return fallback;
   }
 
-  async deleteAccount(password: string): Promise<{ success: boolean; error?: string }> {
+  async requestDeleteCode(): Promise<{ success: boolean; error?: string }> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/delete-account/`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({ action: 'send_code' }),
+        signal: controller.signal,
+      });
+      if (res.ok) return { success: true };
+      const data = await res.json().catch(() => null);
+      return { success: false, error: this.extractApiError(data, 'Could not send deletion code.') };
+    } catch {
+      return { success: false, error: 'Could not send deletion code. Please try again.' };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  async deleteAccount(password: string, otp?: string): Promise<{ success: boolean; error?: string }> {
     if (!this.token) {
       return { success: false, error: 'You are not signed in.' };
     }
-    if (!password || !password.trim()) {
+    if (!password.trim() && !otp) {
       return { success: false, error: 'Please enter your password to confirm account deletion.' };
     }
     const controller = new AbortController();
@@ -301,7 +399,7 @@ class AuthService {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/delete-account/`, {
         method: 'POST',
         headers: this.getAuthHeaders(),
-        body: JSON.stringify({ password }),
+        body: JSON.stringify(otp ? { otp } : { password }),
         signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
@@ -314,11 +412,7 @@ class AuthService {
       this.token = null;
       this.user = null;
       this.initialized = true;
-      await Promise.all([
-        AsyncStorage.removeItem(TOKEN_KEY),
-        AsyncStorage.removeItem(USER_KEY),
-        AsyncStorage.removeItem('@kidszone_auth_session'),
-      ]).catch(() => {});
+      await clearCredentials().catch(() => {});
       return { success: true };
     } catch (err: unknown) {
       return {
@@ -475,7 +569,7 @@ class AuthService {
       }
       if (typeof data?.token === 'string' && data.token) {
         this.token = data.token;
-        await AsyncStorage.setItem(TOKEN_KEY, data.token).catch(() => {});
+        await writeToken(data.token).catch(() => {});
       }
       return {
         success: true,
