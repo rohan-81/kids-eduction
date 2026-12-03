@@ -7,6 +7,7 @@ from .views import (
     SessionView,
     DeleteAccountView,
     ForgotPasswordView,
+    VerifyResetOtpView,
     ResetPasswordView,
 )
 
@@ -18,6 +19,7 @@ urlpatterns = [
     path('session/', SessionView.as_view(), name='session'),
     path('delete-account/', DeleteAccountView.as_view(), name='delete-account'),
     path('forgot-password/', ForgotPasswordView.as_view(), name='forgot-password'),
+    path('verify-reset-otp/', VerifyResetOtpView.as_view(), name='verify-reset-otp'),
     path('reset-password/', ResetPasswordView.as_view(), name='reset-password'),
 ]
 

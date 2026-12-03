@@ -739,22 +739,27 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       const accUrls = read('backend/accounts/urls.py');
       expect(accUrls).toContain('delete-account/');
       expect(accUrls).toContain('forgot-password/');
+      expect(accUrls).toContain('verify-reset-otp/');
       expect(accUrls).toContain('reset-password/');
 
       const accViews = read('backend/accounts/views.py');
       expect(accViews).toContain('class DeleteAccountView');
       expect(accViews).toContain('class ForgotPasswordView');
+      expect(accViews).toContain('class VerifyResetOtpView');
       expect(accViews).toContain('class ResetPasswordView');
 
       const authSvc = read('src/services/authService.ts');
       expect(authSvc).toContain('async deleteAccount(');
       expect(authSvc).toContain('async requestPasswordReset(');
+      expect(authSvc).toContain('async verifyPasswordResetOtp(');
       expect(authSvc).toContain('async confirmPasswordReset(');
 
       expect(read('src/context/AppContext.tsx')).toContain('const deleteAccount =');
       expect(read('app/settings.tsx')).toContain("kind: 'deleteAccount'");
       expect(read('app/login.tsx')).toContain('requestPasswordReset');
+      expect(read('app/login.tsx')).toContain('verifyPasswordResetOtp');
       expect(read('app/login.tsx')).toContain('confirmPasswordReset');
+      expect(read('app/login.tsx')).toContain('confirmResetPassword');
       expect(read('app/login.tsx')).toContain('6-digit OTP');
       expect(accViews).toContain('kidszone-pw-otp');
 

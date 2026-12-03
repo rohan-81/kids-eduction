@@ -359,6 +359,46 @@ class AuthService {
     }
   }
 
+  async verifyPasswordResetOtp(params: {
+    otp: string;
+    resetSession?: string;
+    identifier?: string;
+  }): Promise<{ success: boolean; message?: string; error?: string }> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/verify-reset-otp/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          otp: params.otp.trim(),
+          reset_session: params.resetSession?.trim() || '',
+          identifier: params.identifier?.trim() || '',
+        }),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        return {
+          success: false,
+          error: this.extractApiError(data, 'Invalid or expired OTP.'),
+        };
+      }
+      return {
+        success: true,
+        message: typeof data?.message === 'string' ? data.message : 'OTP verified.',
+      };
+    } catch (err: unknown) {
+      return {
+        success: false,
+        error: isAbortError(err) ? 'Request timed out. Please try again.' : 'Network error. Please check your connection.',
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   async confirmPasswordReset(params: {
     otp: string;
     newPassword: string;

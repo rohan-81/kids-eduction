@@ -171,6 +171,12 @@ class PasswordResetRequestSerializer(serializers.Serializer):
         return data
 
 
+class VerifyOtpSerializer(serializers.Serializer):
+    identifier = serializers.CharField(required=False, allow_blank=True)
+    otp = serializers.CharField(required=True)
+    reset_session = serializers.CharField(required=False, allow_blank=True)
+
+
 class PasswordResetConfirmSerializer(serializers.Serializer):
     identifier = serializers.CharField(required=False, allow_blank=True)
     otp = serializers.CharField(required=False, allow_blank=True)

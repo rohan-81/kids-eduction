@@ -22,6 +22,7 @@ from .serializers import (
     UserSerializer,
     DeleteAccountSerializer,
     PasswordResetRequestSerializer,
+    VerifyOtpSerializer,
     PasswordResetConfirmSerializer,
 )
 
@@ -191,6 +192,71 @@ class ForgotPasswordView(APIView):
         return Response(payload, status=status.HTTP_200_OK)
 
 
+def _verify_otp_for_user(otp: str, reset_session: str, identifier: str):
+    """Verify a 6-digit OTP via signed reset_session or cache and return (user, error_response)."""
+    if not otp.isdigit() or len(otp) != 6:
+        return None, Response({'error': 'Please enter a valid 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+    if reset_session:
+        try:
+            data = signing.loads(reset_session, salt='kidszone-pw-otp', max_age=600)
+            user = User.objects.get(pk=data['uid'], is_active=True)
+            expected_digest = data['digest']
+        except (signing.BadSignature, signing.SignatureExpired, KeyError, User.DoesNotExist):
+            return None, Response({'error': 'OTP has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        actual_digest = ForgotPasswordView._otp_digest(user, otp)
+        if not hmac.compare_digest(actual_digest, expected_digest):
+            return None, Response({'error': 'Incorrect OTP. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
+        return user, None
+
+    if identifier:
+        if '@' in identifier:
+            user = User.objects.filter(email__iexact=identifier, is_active=True).first()
+        else:
+            user = User.objects.filter(username__iexact=identifier, is_active=True).first()
+        if not user:
+            return None, Response({'error': 'Invalid OTP or account.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        cached = cache.get(f'pw_reset_otp:{user.pk}')
+        if not cached:
+            return None, Response({'error': 'OTP has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+        if cached.get('attempts', 0) >= 5:
+            cache.delete(f'pw_reset_otp:{user.pk}')
+            return None, Response({'error': 'Too many wrong attempts. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        actual_digest = ForgotPasswordView._otp_digest(user, otp)
+        if not hmac.compare_digest(actual_digest, cached.get('digest', '')):
+            cached['attempts'] = cached.get('attempts', 0) + 1
+            cache.set(f'pw_reset_otp:{user.pk}', cached, timeout=600)
+            return None, Response({'error': 'Incorrect OTP. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
+        return user, None
+
+    return None, Response({'error': 'Please request an OTP first.'}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class VerifyResetOtpView(APIView):
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'password_reset'
+
+    def post(self, request):
+        serializer = VerifyOtpSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        otp = (serializer.validated_data.get('otp') or '').strip()
+        reset_session = (serializer.validated_data.get('reset_session') or '').strip()
+        identifier = (serializer.validated_data.get('identifier') or '').strip()
+
+        _, error_response = _verify_otp_for_user(otp, reset_session, identifier)
+        if error_response is not None:
+            return error_response
+
+        return Response({'verified': True, 'message': 'OTP verified. Enter your new password.'}, status=status.HTTP_200_OK)
+
+
 class ResetPasswordView(APIView):
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
@@ -211,42 +277,9 @@ class ResetPasswordView(APIView):
 
         user = None
         if otp:
-            if not otp.isdigit() or len(otp) != 6:
-                return Response({'error': 'Please enter a valid 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-
-            if reset_session:
-                try:
-                    data = signing.loads(reset_session, salt='kidszone-pw-otp', max_age=600)
-                    user = User.objects.get(pk=data['uid'], is_active=True)
-                    expected_digest = data['digest']
-                except (signing.BadSignature, signing.SignatureExpired, KeyError, User.DoesNotExist):
-                    return Response({'error': 'OTP has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-
-                actual_digest = ForgotPasswordView._otp_digest(user, otp)
-                if not hmac.compare_digest(actual_digest, expected_digest):
-                    return Response({'error': 'Incorrect OTP. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
-            elif identifier:
-                if '@' in identifier:
-                    user = User.objects.filter(email__iexact=identifier, is_active=True).first()
-                else:
-                    user = User.objects.filter(username__iexact=identifier, is_active=True).first()
-                if not user:
-                    return Response({'error': 'Invalid OTP or account.'}, status=status.HTTP_400_BAD_REQUEST)
-
-                cached = cache.get(f'pw_reset_otp:{user.pk}')
-                if not cached:
-                    return Response({'error': 'OTP has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-                if cached.get('attempts', 0) >= 5:
-                    cache.delete(f'pw_reset_otp:{user.pk}')
-                    return Response({'error': 'Too many wrong attempts. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-
-                actual_digest = ForgotPasswordView._otp_digest(user, otp)
-                if not hmac.compare_digest(actual_digest, cached.get('digest', '')):
-                    cached['attempts'] = cached.get('attempts', 0) + 1
-                    cache.set(f'pw_reset_otp:{user.pk}', cached, timeout=600)
-                    return Response({'error': 'Incorrect OTP. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
-            else:
-                return Response({'error': 'Please request an OTP first.'}, status=status.HTTP_400_BAD_REQUEST)
+            user, error_response = _verify_otp_for_user(otp, reset_session, identifier)
+            if error_response is not None:
+                return error_response
         else:
             try:
                 user_id = force_str(urlsafe_base64_decode(uid))

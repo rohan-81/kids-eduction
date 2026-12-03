@@ -51,11 +51,12 @@ export default function LoginScreen() {
   const [errorMessage, setErrorMessage] = useState('');
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
-  const [forgotStep, setForgotStep] = useState<'request' | 'confirm'>('request');
+  const [forgotStep, setForgotStep] = useState<'request' | 'verify' | 'newPassword'>('request');
   const [resetIdentifier, setResetIdentifier] = useState('');
   const [resetOtp, setResetOtp] = useState('');
   const [resetSession, setResetSession] = useState('');
   const [newResetPassword, setNewResetPassword] = useState('');
+  const [confirmResetPassword, setConfirmResetPassword] = useState('');
   const [forgotStatusMsg, setForgotStatusMsg] = useState('');
   const [forgotErrorMsg, setForgotErrorMsg] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
@@ -389,6 +390,7 @@ export default function LoginScreen() {
                   setResetOtp('');
                   setResetSession('');
                   setNewResetPassword('');
+                  setConfirmResetPassword('');
                   setForgotErrorMsg('');
                   setForgotStatusMsg('');
                   setShowForgotModal(true);
@@ -549,7 +551,7 @@ export default function LoginScreen() {
                       if (res.debugOtp) {
                         setResetOtp(res.debugOtp);
                       }
-                      setForgotStep('confirm');
+                      setForgotStep('verify');
                     } else {
                       setForgotErrorMsg(res.error || 'Could not send OTP.');
                     }
@@ -568,7 +570,7 @@ export default function LoginScreen() {
                   style={styles.modalSwitchBtn}
                   onPress={() => {
                     setForgotErrorMsg('');
-                    setForgotStep('confirm');
+                    setForgotStep('verify');
                   }}
                 >
                   <Text style={styles.modalSwitchText}>
@@ -580,34 +582,101 @@ export default function LoginScreen() {
                   </Text>
                 </TouchableOpacity>
               </>
-            ) : (
+            ) : forgotStep === 'verify' ? (
               <>
-                {!resetSession ? (
-                  <TextInput
-                    style={styles.modalInput}
-                    placeholder={language === 'gu' ? 'ઈમેલ અથવા યુઝરનેમ' : language === 'hi' ? 'ईमेल या उपयोगकर्ता नाम' : 'Email or username'}
-                    placeholderTextColor="#94A3B8"
-                    value={resetIdentifier}
-                    onChangeText={setResetIdentifier}
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                  />
-                ) : null}
+                <View style={styles.modalAccountRow}>
+                  <Text style={styles.modalAccountLabel} numberOfLines={1}>
+                    {resetIdentifier.trim() || (language === 'gu' ? 'ઈમેલ/યુઝરનેમ દાખલ કરો' : language === 'hi' ? 'ईमेल/यूज़रनेम दर्ज करें' : 'No email/username')}
+                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setForgotErrorMsg('');
+                      setForgotStatusMsg('');
+                      setForgotStep('request');
+                    }}
+                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                  >
+                    <Text style={styles.modalEditLink}>
+                      {language === 'gu' ? 'બદલો (Edit)' : language === 'hi' ? 'बदलें (Edit)' : 'Edit'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
                 <TextInput
                   style={styles.modalInput}
-                  placeholder={language === 'gu' ? '૬-અંકનો OTP' : language === 'hi' ? '6-अंकों का OTP' : 'Enter 6-digit OTP'}
+                  placeholder={language === 'gu' ? '૬-અંકનો OTP દાખલ કરો' : language === 'hi' ? '6-अंकों का OTP दर्ज करें' : 'Enter 6-digit OTP'}
                   placeholderTextColor="#94A3B8"
                   value={resetOtp}
-                  onChangeText={(val) => setResetOtp(val.replace(/[^0-9]/g, '').slice(0, 6))}
+                  onChangeText={(val) => {
+                    setResetOtp(val.replace(/[^0-9]/g, '').slice(0, 6));
+                    if (forgotErrorMsg) setForgotErrorMsg('');
+                  }}
                   keyboardType="number-pad"
                   maxLength={6}
                 />
+
+                <ClayButton
+                  tone="sky"
+                  size="md"
+                  disabled={forgotLoading}
+                  onPress={async () => {
+                    if (!resetIdentifier.trim()) {
+                      setForgotErrorMsg('Please tap Edit and enter your email or username first.');
+                      return;
+                    }
+                    if (resetOtp.trim().length !== 6) {
+                      setForgotErrorMsg('Please enter the 6-digit OTP.');
+                      return;
+                    }
+                    setForgotLoading(true);
+                    setForgotErrorMsg('');
+                    const res = await authService.verifyPasswordResetOtp({
+                      otp: resetOtp,
+                      resetSession,
+                      identifier: resetIdentifier,
+                    });
+                    setForgotLoading(false);
+                    if (res.success) {
+                      setForgotStatusMsg(res.message || 'OTP verified. Enter your new password.');
+                      setForgotStep('newPassword');
+                    } else {
+                      setForgotErrorMsg(res.error || 'Incorrect or expired OTP.');
+                    }
+                  }}
+                  title={
+                    forgotLoading
+                      ? 'Verifying...'
+                      : language === 'gu'
+                      ? 'OTP ચકાસો'
+                      : language === 'hi'
+                      ? 'OTP सत्यापित करें'
+                      : 'Verify OTP'
+                  }
+                />
+              </>
+            ) : (
+              <>
                 <TextInput
                   style={styles.modalInput}
                   placeholder={language === 'gu' ? 'નવો પાસવર્ડ (૬+ અક્ષરો)' : language === 'hi' ? 'नया पासवर्ड (6+ अक्षर)' : 'New password (min 6 chars)'}
                   placeholderTextColor="#94A3B8"
                   value={newResetPassword}
-                  onChangeText={setNewResetPassword}
+                  onChangeText={(val) => {
+                    setNewResetPassword(val);
+                    if (forgotErrorMsg) setForgotErrorMsg('');
+                  }}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder={language === 'gu' ? 'નવો પાસવર્ડ ફરીથી દાખલ કરો' : language === 'hi' ? 'नया पासवर्ड फिर से दर्ज करें' : 'Confirm new password'}
+                  placeholderTextColor="#94A3B8"
+                  value={confirmResetPassword}
+                  onChangeText={(val) => {
+                    setConfirmResetPassword(val);
+                    if (forgotErrorMsg) setForgotErrorMsg('');
+                  }}
                   secureTextEntry
                   autoCapitalize="none"
                 />
@@ -616,12 +685,12 @@ export default function LoginScreen() {
                   size="md"
                   disabled={forgotLoading}
                   onPress={async () => {
-                    if (resetOtp.trim().length !== 6 || newResetPassword.length < 6) {
-                      setForgotErrorMsg('Enter the 6-digit OTP and a password of at least 6 characters.');
+                    if (newResetPassword.length < 6) {
+                      setForgotErrorMsg('Password must be at least 6 characters.');
                       return;
                     }
-                    if (!resetSession && !resetIdentifier.trim()) {
-                      setForgotErrorMsg('Enter your email or username.');
+                    if (newResetPassword !== confirmResetPassword) {
+                      setForgotErrorMsg('Passwords do not match.');
                       return;
                     }
                     setForgotLoading(true);
@@ -1046,6 +1115,30 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     fontWeight: '600',
     color: '#64748B',
+  },
+  modalAccountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F8FAFC',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 10,
+  },
+  modalAccountLabel: {
+    flex: 1,
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#334155',
+  },
+  modalEditLink: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0284C7',
+    textDecorationLine: 'underline',
   },
 });
 
