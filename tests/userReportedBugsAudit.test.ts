@@ -780,6 +780,19 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(read('app/login.tsx')).toContain("'/privacy'");
       expect(read('app/register.tsx')).toContain("'/privacy'");
     });
+
+    test('Child names and picked suggestions are preserved verbatim without script translation across languages', () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { formatChildName } = require('../src/utils/nameTransliterator');
+      expect(formatChildName('Abcd', 'en')).toBe('Abcd');
+      expect(formatChildName('Abcd', 'gu')).toBe('Abcd');
+      expect(formatChildName('Abcd', 'hi')).toBe('Abcd');
+      expect(formatChildName('અબકદ', 'en')).toBe('અબકદ');
+      expect(formatChildName('અબકદ', 'hi')).toBe('અબકદ');
+      expect(formatChildName('अबकद', 'gu')).toBe('अबकद');
+      expect(formatChildName('Aarav', 'gu')).toBe('Aarav');
+      expect(formatChildName('Super Star', 'hi')).toBe('Super Star');
+    });
   });
 });
 

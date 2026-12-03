@@ -41,17 +41,17 @@ describe('Personalized AI Magic Storyteller Audit', () => {
     expect(story.scenes.length).toBe(4);
 
     // Title checks
-    expect(story.titleGu).toContain('રોહન');
-    expect(story.titleHi).toContain('रोहन');
+    expect(story.titleGu).toContain('Rohan');
+    expect(story.titleHi).toContain('Rohan');
     expect(story.titleEn).toContain('Rohan');
 
     // Scene 1: Introduction with companion and tool
     const scene1 = story.scenes[0];
-    expect(scene1.textGu).toContain('રોહન');
+    expect(scene1.textGu).toContain('Rohan');
     expect(scene1.textGu).toContain('સિંહ શેરુ');
     expect(scene1.textGu).toContain('દયાની જાદુઈ લાકડી');
 
-    expect(scene1.textHi).toContain('रोहन');
+    expect(scene1.textHi).toContain('Rohan');
     expect(scene1.textHi).toContain('शेर शेरू');
     expect(scene1.textHi).toContain('दया की जादुई छड़ी');
 
@@ -101,7 +101,7 @@ describe('Personalized AI Magic Storyteller Audit', () => {
     expect(icecreamStory.scenes[0].textEn).toContain('chocolate');
   });
 
-  test('generatePersonalizedStory cleanly handles custom hero names with localized transliteration', () => {
+  test('generatePersonalizedStory cleanly preserves custom hero names verbatim across all languages', () => {
     const customStory = generatePersonalizedStory({
       childName: 'Kabir',
       companionId: 'lion',
@@ -110,11 +110,11 @@ describe('Personalized AI Magic Storyteller Audit', () => {
     });
 
     expect(customStory.titleEn).toContain('Kabir');
-    expect(customStory.titleGu).toContain('કબીર');
-    expect(customStory.titleHi).toContain('कबीर');
+    expect(customStory.titleGu).toContain('Kabir');
+    expect(customStory.titleHi).toContain('Kabir');
     expect(customStory.scenes[0].textEn).toContain('Kabir');
-    expect(customStory.scenes[0].textGu).toContain('કબીર');
-    expect(customStory.scenes[0].textHi).toContain('कबीर');
+    expect(customStory.scenes[0].textGu).toContain('Kabir');
+    expect(customStory.scenes[0].textHi).toContain('Kabir');
   });
 });
 
