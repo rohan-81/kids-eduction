@@ -128,6 +128,7 @@ describe('AuthService Tests', () => {
       username: 'new_parent',
       password: 'password123',
       email: 'parent@kidszone.test',
+      otp: '123456',
       parent_name: 'Ravi',
       child_nickname: 'Aarav',
       child_age_group: '2-4',
@@ -137,6 +138,23 @@ describe('AuthService Tests', () => {
     expect(result.token).toBe('new-reg-token-789');
     expect(result.user?.first_name).toBe('Ravi');
     expect(authService.getToken()).toBe('new-reg-token-789');
+  });
+
+  test('sendRegistrationOtp posts normalized email to /auth/register/send-otp/', async () => {
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ message: 'A 6-digit verification OTP has been sent to your email.' }),
+    });
+
+    const res = await authService.sendRegistrationOtp(' Parent@KidsZone.test ');
+    expect(res.success).toBe(true);
+    expect((global as any).fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/auth\/register\/send-otp\/$/),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ email: 'parent@kidszone.test' }),
+      })
+    );
   });
 
   test('logout removes token and clears storage', async () => {

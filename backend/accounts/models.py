@@ -38,3 +38,22 @@ class UserSessionToken(models.Model):
     expires_at = models.DateTimeField(db_index=True)
 
 
+class RegistrationEmailOTP(models.Model):
+    """Persistent, single-use 6-digit email verification OTP for parent registration (max 5 attempts)."""
+
+    email = models.EmailField(db_index=True)
+    otp_hash = models.CharField(max_length=128)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    max_attempts = models.PositiveSmallIntegerField(default=5)
+    is_locked = models.BooleanField(default=False)
+    is_used = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    expires_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['email', 'is_used', 'is_locked', '-created_at']),
+        ]
+
+
+

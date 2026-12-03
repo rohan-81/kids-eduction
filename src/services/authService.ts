@@ -71,6 +71,40 @@ class AuthService {
     return headers;
   }
 
+  async sendRegistrationOtp(email: string): Promise<{ success: boolean; message?: string; error?: string }> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/register/send-otp/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok) {
+        return {
+          success: true,
+          message: data?.message || 'Verification OTP sent to your email.',
+        };
+      }
+      let errMsg = data?.error || data?.detail || 'Failed to send verification OTP.';
+      if (!data?.error && data && typeof data === 'object') {
+        const entries = Object.entries(data);
+        if (entries.length > 0) {
+          const [, val] = entries[0];
+          errMsg = Array.isArray(val) ? String(val[0]) : String(val);
+        }
+      }
+      return { success: false, error: errMsg };
+    } catch {
+      return { success: false, error: 'Unable to reach server to send verification OTP.' };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   async register(payload: RegisterPayload): Promise<AuthResult> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 35000);

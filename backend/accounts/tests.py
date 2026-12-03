@@ -1,8 +1,23 @@
-from django.test import TestCase
+from datetime import timedelta
+from unittest import mock
+from django.test import TestCase, override_settings
 from django.contrib.auth.models import User
+from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework.authtoken.models import Token
 from child_profiles.models import ChildProfile
+from accounts.models import RegistrationEmailOTP
+from accounts.serializers import RegisterSerializer
+
+
+def _seed_reg_otp(email: str, otp: str = '654321'):
+    nonce = 'testnonce1'
+    digest = RegisterSerializer._reg_otp_digest(email.lower(), otp, nonce)
+    return RegistrationEmailOTP.objects.create(
+        email=email.lower(),
+        otp_hash=f'{nonce}${digest}',
+        expires_at=timezone.now() + timedelta(minutes=10),
+    )
 
 
 class AccountsAuthTests(TestCase):
@@ -10,9 +25,11 @@ class AccountsAuthTests(TestCase):
         self.client = APIClient()
 
     def test_register_success_with_child_profile(self):
+        _seed_reg_otp('sarah@example.com', '654321')
         payload = {
             'username': 'parent_sarah',
             'email': 'sarah@example.com',
+            'otp': '654321',
             'password': 'Sunflower#2026',
             'parent_name': 'Sarah Jenkins',
             'child_nickname': 'Leo',
@@ -153,12 +170,12 @@ class AuthHardeningTests(TestCase):
         self.client = APIClient()
 
     def test_common_password_rejected(self):
-        res = self.client.post('/api/auth/register/', {'username': 'weakling', 'password': 'password'}, format='json')
+        res = self.client.post('/api/auth/register/', {'username': 'weakling', 'email': 'weak@example.com', 'otp': '123456', 'password': 'password'}, format='json')
         self.assertEqual(res.status_code, 400)
         self.assertIn('password', res.data)
 
     def test_numeric_password_rejected(self):
-        res = self.client.post('/api/auth/register/', {'username': 'numbers', 'password': '83920174'}, format='json')
+        res = self.client.post('/api/auth/register/', {'username': 'numbers', 'email': 'num@example.com', 'otp': '123456', 'password': '83920174'}, format='json')
         self.assertEqual(res.status_code, 400)
         self.assertIn('password', res.data)
 
@@ -398,3 +415,103 @@ class AuthHardeningTests(TestCase):
         self.assertEqual(sync_res.data['streak']['longest_streak'], 30)
         self.assertIn('badge-abc', sync_res.data['badges'])
         self.assertEqual(sync_res.data['garden_state']['water'], 12)
+
+
+class RegistrationEmailOtpTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_register_requires_email_and_otp(self):
+        no_email = self.client.post(
+            '/api/auth/register/',
+            {'username': 'no_email_user', 'password': 'Sunflower#2026'},
+            format='json',
+        )
+        self.assertEqual(no_email.status_code, 400)
+        self.assertIn('email', no_email.data)
+        self.assertIn('otp', no_email.data)
+
+        no_otp = self.client.post(
+            '/api/auth/register/',
+            {'username': 'no_otp_user', 'email': 'valid@example.com', 'password': 'Sunflower#2026'},
+            format='json',
+        )
+        self.assertEqual(no_otp.status_code, 400)
+        self.assertIn('otp', no_otp.data)
+
+    @override_settings(EMAIL_HOST='smtp.example.com', EMAIL_HOST_USER='sender@example.com', EMAIL_HOST_PASSWORD='secret')
+    def test_send_otp_and_lockout_after_5_wrong_attempts(self):
+        sent_otps = []
+
+        def fake_send_mail(*args, **kwargs):
+            msg = kwargs.get('message', '')
+            import re
+            m = re.search(r'(\d{6})', msg)
+            if m:
+                sent_otps.append(m.group(1))
+            return 1
+
+        with mock.patch('accounts.views.send_mail', side_effect=fake_send_mail):
+            send_res = self.client.post('/api/auth/register/send-otp/', {'email': 'newparent@example.com'}, format='json')
+        self.assertEqual(send_res.status_code, 200)
+        self.assertEqual(len(sent_otps), 1)
+        real_otp = sent_otps[0]
+
+        # 5 wrong OTP attempts lock out the challenge
+        wrong_otp = '000000' if real_otp != '000000' else '111111'
+        for _ in range(5):
+            bad = self.client.post(
+                '/api/auth/register/',
+                {
+                    'username': 'verified_parent',
+                    'email': 'newparent@example.com',
+                    'otp': wrong_otp,
+                    'password': 'Sunflower#2026',
+                },
+                format='json',
+            )
+            self.assertEqual(bad.status_code, 400)
+            self.assertIn('otp', bad.data)
+
+        # Even the real OTP is now rejected because the OTP challenge is locked
+        locked_res = self.client.post(
+            '/api/auth/register/',
+            {
+                'username': 'verified_parent',
+                'email': 'newparent@example.com',
+                'otp': real_otp,
+                'password': 'Sunflower#2026',
+            },
+            format='json',
+        )
+        self.assertEqual(locked_res.status_code, 400)
+        self.assertIn('otp', locked_res.data)
+
+        # Requesting a fresh OTP unlocks the flow and succeeds
+        with mock.patch('accounts.views.send_mail', side_effect=fake_send_mail):
+            resend_res = self.client.post('/api/auth/register/send-otp/', {'email': 'newparent@example.com'}, format='json')
+        self.assertEqual(resend_res.status_code, 200)
+        fresh_otp = sent_otps[-1]
+
+        ok_res = self.client.post(
+            '/api/auth/register/',
+            {
+                'username': 'verified_parent',
+                'email': 'newparent@example.com',
+                'otp': fresh_otp,
+                'password': 'Sunflower#2026',
+                'child_nickname': 'Aarav',
+                'child_age_group': '4-6',
+            },
+            format='json',
+        )
+        self.assertEqual(ok_res.status_code, 201)
+        self.assertIn('token', ok_res.data)
+        self.assertTrue(User.objects.filter(username='verified_parent', email='newparent@example.com').exists())
+
+    @override_settings(EMAIL_HOST='smtp.example.com', EMAIL_HOST_USER='sender@example.com', EMAIL_HOST_PASSWORD='secret')
+    def test_send_otp_rejects_duplicate_email(self):
+        User.objects.create_user(username='dup', email='taken@example.com', password='Sunflower#2026')
+        res = self.client.post('/api/auth/register/send-otp/', {'email': 'taken@example.com'}, format='json')
+        self.assertEqual(res.status_code, 400)
+        self.assertIn('email', res.data)

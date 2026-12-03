@@ -90,6 +90,9 @@ export default function RegisterScreen() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [otpStep, setOtpStep] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpInfoMsg, setOtpInfoMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showGuestModal, setShowGuestModal] = useState(false);
@@ -188,13 +191,14 @@ export default function RegisterScreen() {
       return;
     }
 
-    if (email.trim() && !email.includes('@')) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setErrorMessage(
         language === 'gu'
-          ? 'કૃપા કરીને માન્ય ઈમેલ સરનામું દાખલ કરો.'
+          ? 'કૃપા કરીને માન્ય ઈમેલ સરનામું દાખલ કરો (OTP ચકાસણી જરૂરી છે).'
           : language === 'hi'
-          ? 'कृपया एक मान्य ईमेल पता दर्ज करें।'
-          : 'Please enter a valid email address.'
+          ? 'कृपया एक मान्य ईमेल पता दर्ज करें (OTP सत्यापन आवश्यक है)।'
+          : 'Please enter a valid email address (required for OTP verification).'
       );
       soundEffects.playWrongSound();
       return;
@@ -224,13 +228,56 @@ export default function RegisterScreen() {
       return;
     }
 
+    if (!otpStep) {
+      setIsLoading(true);
+      try {
+        const { authService } = require('../services/authService');
+        const otpRes = await authService.sendRegistrationOtp(cleanEmail);
+        if (otpRes.success) {
+          soundEffects.playBubblePop();
+          setOtpStep(true);
+          setOtpCode('');
+          setOtpInfoMsg(
+            language === 'gu'
+              ? `${cleanEmail} પર ૬-અંકનો OTP મોકલ્યો છે.`
+              : language === 'hi'
+              ? `${cleanEmail} पर ६-अंकों का OTP भेजा गया है।`
+              : `A 6-digit verification OTP has been sent to ${cleanEmail}.`
+          );
+        } else {
+          soundEffects.playWrongSound();
+          setErrorMessage(otpRes.error || 'Failed to send verification OTP.');
+        }
+      } catch {
+        soundEffects.playWrongSound();
+        setErrorMessage('Unable to connect to the server. Please check your network connection.');
+      } finally {
+        setIsLoading(false);
+      }
+      return;
+    }
+
+    const cleanOtp = otpCode.trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      setErrorMessage(
+        language === 'gu'
+          ? 'ઈમેલ પર આવેલો ૬-અંકનો OTP દાખલ કરો.'
+          : language === 'hi'
+          ? 'ईमेल पर आया ६-अंकों का OTP दर्ज करें।'
+          : 'Please enter the 6-digit OTP sent to your email.'
+      );
+      soundEffects.playWrongSound();
+      return;
+    }
+
     setIsLoading(true);
     try {
       const res = await registerUser(
         {
           username: cleanUser,
           password,
-          email: email.trim() || undefined,
+          email: cleanEmail,
+          otp: cleanOtp,
           parent_name: parentName.trim() || undefined,
           child_nickname: childNickname.trim() || 'Little Star',
           child_age_group: selectedAgeGroup,
@@ -426,7 +473,9 @@ export default function RegisterScreen() {
 
             {/* Email Address */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{t('auth.email')}</Text>
+              <Text style={styles.inputLabel}>
+                {t('auth.email')} <Text style={styles.requiredAsterisk}>*</Text>
+              </Text>
               <View style={[styles.inputContainer, errorField === 'email' && styles.inputContainerError]}>
                 <View style={styles.fieldIconWrap}><AuthMailIcon size={20} color={errorField === 'email' ? '#DC2626' : '#64748B'} /></View>
                 <TextInput
@@ -627,6 +676,79 @@ export default function RegisterScreen() {
               </View>
             )}
 
+            {/* Email OTP Verification Step */}
+            {otpStep && (
+              <View style={[styles.inputGroup, { backgroundColor: '#F0F9FF', padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: '#BAE6FD', marginBottom: 12 }]}>
+                <Text style={[styles.inputLabel, { color: '#0369A1', marginBottom: 4 }]}>
+                  {language === 'gu'
+                    ? 'ઈમેલ OTP ચકાસણી'
+                    : language === 'hi'
+                    ? 'ईमेल OTP सत्यापन'
+                    : 'Email OTP Verification'} <Text style={styles.requiredAsterisk}>*</Text>
+                </Text>
+                {!!otpInfoMsg && (
+                  <Text style={{ fontSize: 12.5, color: '#0C4A6E', marginBottom: 8 }}>{otpInfoMsg}</Text>
+                )}
+                <View style={styles.inputContainer}>
+                  <TextInput
+                    style={[styles.textInput, { letterSpacing: 6, fontWeight: '700', fontSize: 18 }]}
+                    placeholder="123456"
+                    placeholderTextColor="#94A3B8"
+                    value={otpCode}
+                    onChangeText={(txt) => {
+                      setOtpCode(txt.replace(/[^0-9]/g, '').slice(0, 6));
+                      if (errorMessage) setErrorMessage('');
+                    }}
+                    keyboardType="number-pad"
+                    maxLength={6}
+                    testID="register-otp-input"
+                  />
+                </View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 }}>
+                  <TouchableOpacity
+                    disabled={isLoading}
+                    onPress={() => {
+                      setOtpStep(false);
+                      setOtpCode('');
+                      setErrorMessage('');
+                    }}
+                  >
+                    <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#475569' }}>
+                      {language === 'gu' ? 'ઈમેલ બદલો' : language === 'hi' ? 'ईमेल बदलें' : 'Edit Email'}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    disabled={isLoading}
+                    onPress={async () => {
+                      setIsLoading(true);
+                      setErrorMessage('');
+                      try {
+                        const { authService } = require('../services/authService');
+                        const resend = await authService.sendRegistrationOtp(email.trim().toLowerCase());
+                        if (resend.success) {
+                          setOtpInfoMsg(
+                            language === 'gu'
+                              ? 'નવો ૬-અંકનો OTP મોકલ્યો છે.'
+                              : language === 'hi'
+                              ? 'नया ६-अंकों का OTP भेजा गया है।'
+                              : 'A new 6-digit verification OTP has been sent.'
+                          );
+                        } else {
+                          setErrorMessage(resend.error || 'Failed to resend OTP.');
+                        }
+                      } finally {
+                        setIsLoading(false);
+                      }
+                    }}
+                  >
+                    <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#0284C7' }}>
+                      {language === 'gu' ? 'OTP ફરી મોકલો' : language === 'hi' ? 'OTP पुनः भेजें' : 'Resend OTP'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+
             {/* Error Message Banner directly above Submit so it is never hidden off-screen */}
             <AuthErrorBanner message={localizedError} testID="register-error-banner" />
 
@@ -639,7 +761,19 @@ export default function RegisterScreen() {
                 </View>
               ) : (
                 <PurpleGradientButton
-                  title={t('auth.registerBtn')}
+                  title={
+                    otpStep
+                      ? language === 'gu'
+                        ? 'ચકાસો અને ખાતું બનાવો'
+                        : language === 'hi'
+                        ? 'सत्यापित करें और खाता बनाएं'
+                        : 'Verify OTP & Create Account'
+                      : language === 'gu'
+                      ? 'OTP મોકલો અને આગળ વધો'
+                      : language === 'hi'
+                      ? 'OTP भेजें और आगे बढ़ें'
+                      : 'Send Verification OTP'
+                  }
                   onPress={handleRegister}
                   height={56}
                   borderRadius={28}

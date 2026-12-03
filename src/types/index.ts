@@ -263,7 +263,8 @@ export interface AuthUser {
 export interface RegisterPayload {
   username: string;
   password: string;
-  email?: string;
+  email: string;
+  otp: string;
   parent_name?: string;
   child_nickname?: string;
   child_age_group?: AgeGroup;

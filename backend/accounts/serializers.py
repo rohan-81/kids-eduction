@@ -1,4 +1,8 @@
+import hashlib
+import hmac
+from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -7,6 +11,7 @@ from django.contrib.auth import authenticate
 from rest_framework.authtoken.models import Token
 from child_profiles.models import ChildProfile
 from child_profiles.serializers import ChildProfileSerializer
+from .models import RegistrationEmailOTP
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -22,6 +27,16 @@ class UserSerializer(serializers.ModelSerializer):
         return ChildProfileSerializer(active_profiles, many=True).data
 
 
+class RegistrationOtpRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=True)
+
+    def validate_email(self, value):
+        cleaned = value.strip().lower()
+        if User.objects.filter(email__iexact=cleaned).exists():
+            raise serializers.ValidationError('An account with this email address already exists.')
+        return cleaned
+
+
 class RegisterSerializer(serializers.ModelSerializer):
     parent_name = serializers.CharField(write_only=True, required=False, allow_blank=True, default='', max_length=150)
     child_nickname = serializers.CharField(write_only=True, required=False, allow_blank=True, default='Little Learner', max_length=60)
@@ -31,6 +46,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         required=False,
         default='2-4'
     )
+    email = serializers.EmailField(required=True, allow_blank=False)
+    otp = serializers.CharField(write_only=True, required=True, min_length=6, max_length=6)
     password = serializers.CharField(write_only=True, min_length=6, style={'input_type': 'password'})
 
     class Meta:
@@ -39,14 +56,17 @@ class RegisterSerializer(serializers.ModelSerializer):
             'id',
             'username',
             'email',
+            'otp',
             'password',
             'parent_name',
             'child_nickname',
             'child_age_group',
         ]
-        extra_kwargs = {
-            'email': {'required': False, 'allow_blank': True},
-        }
+
+    @staticmethod
+    def _reg_otp_digest(email: str, otp: str, salt_tag: str = '') -> str:
+        msg = f'reg:{email.lower()}:{salt_tag}:{otp}'.encode('utf-8')
+        return hmac.new(settings.SECRET_KEY.encode('utf-8'), msg, hashlib.sha256).hexdigest()
 
     def validate_username(self, value):
         cleaned = value.strip()
@@ -58,6 +78,12 @@ class RegisterSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('This username is already taken. Please choose another.')
         return cleaned
 
+    def validate_otp(self, value):
+        cleaned = value.strip()
+        if not cleaned.isdigit() or len(cleaned) != 6:
+            raise serializers.ValidationError('OTP must be a 6-digit code.')
+        return cleaned
+
     def validate(self, attrs):
         # Run Django's AUTH_PASSWORD_VALIDATORS (common / numeric / similarity / length).
         candidate = User(username=attrs.get('username', ''), email=attrs.get('email', '') or '')
@@ -65,26 +91,70 @@ class RegisterSerializer(serializers.ModelSerializer):
             validate_password(attrs.get('password', ''), user=candidate)
         except DjangoValidationError as exc:
             raise serializers.ValidationError({'password': list(exc.messages)})
+
+        email = (attrs.get('email') or '').strip().lower()
+        otp = (attrs.get('otp') or '').strip()
+        now = timezone.now()
+
+        err_msg = None
+        with transaction.atomic():
+            otp_row = (
+                RegistrationEmailOTP.objects.select_for_update()
+                .filter(email=email, is_used=False)
+                .order_by('-created_at')
+                .first()
+            )
+            if not otp_row:
+                err_msg = 'Please request an email verification OTP first.'
+            elif otp_row.is_locked or otp_row.attempts >= otp_row.max_attempts:
+                otp_row.is_locked = True
+                otp_row.save(update_fields=['is_locked'])
+                err_msg = 'Too many wrong OTP attempts. Please request a new OTP.'
+            elif otp_row.expires_at < now:
+                err_msg = 'Verification OTP has expired. Please request a new OTP.'
+            else:
+                salt_tag, _, digest = otp_row.otp_hash.partition('$')
+                expected = self._reg_otp_digest(email, otp, salt_tag)
+                if not hmac.compare_digest(digest, expected):
+                    otp_row.attempts += 1
+                    if otp_row.attempts >= otp_row.max_attempts:
+                        otp_row.is_locked = True
+                    otp_row.save(update_fields=['attempts', 'is_locked'])
+                    err_msg = 'Invalid verification OTP. Please check and try again.'
+                else:
+                    self._verified_otp_row_id = otp_row.pk
+
+        if err_msg:
+            raise serializers.ValidationError({'otp': [err_msg]})
         return attrs
 
     def validate_email(self, value):
-        if value:
-            cleaned = value.strip().lower()
-            if User.objects.filter(email__iexact=cleaned).exists():
-                raise serializers.ValidationError('An account with this email address already exists.')
-            return cleaned
-        return value
+        cleaned = (value or '').strip().lower()
+        if not cleaned:
+            raise serializers.ValidationError('Email address is required.')
+        if User.objects.filter(email__iexact=cleaned).exists():
+            raise serializers.ValidationError('An account with this email address already exists.')
+        return cleaned
 
     def create(self, validated_data):
         parent_name = validated_data.pop('parent_name', '').strip()
         child_nickname = validated_data.pop('child_nickname', 'Little Learner').strip() or 'Little Learner'
         child_age_group = validated_data.pop('child_age_group', '2-4')
+        validated_data.pop('otp', None)
         password = validated_data.pop('password')
         username = validated_data.get('username')
         email = validated_data.get('email', '').strip().lower()
+        otp_row_id = getattr(self, '_verified_otp_row_id', None)
 
         try:
             with transaction.atomic():
+                if otp_row_id:
+                    updated = RegistrationEmailOTP.objects.filter(
+                        pk=otp_row_id, is_used=False, is_locked=False
+                    ).update(is_used=True)
+                    if not updated:
+                        raise serializers.ValidationError({'otp': ['Verification OTP is no longer valid. Please request a new OTP.']})
+
                 # Create user
                 user = User.objects.create_user(
                     username=username,

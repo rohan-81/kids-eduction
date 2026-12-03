@@ -1,5 +1,6 @@
 from django.urls import path
 from .views import (
+    SendRegistrationOtpView,
     RegisterView,
     LoginView,
     UserMeView,
@@ -13,6 +14,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path('register/send-otp/', SendRegistrationOtpView.as_view(), name='register-send-otp'),
     path('register/', RegisterView.as_view(), name='register'),
     path('login/', LoginView.as_view(), name='login'),
     path('logout/', LogoutView.as_view(), name='logout'),

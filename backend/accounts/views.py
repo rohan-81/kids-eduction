@@ -17,8 +17,9 @@ from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.authtoken.models import Token
-from .models import AccountThrottleBucket, PasswordResetOTP, UserSessionToken
+from .models import AccountThrottleBucket, PasswordResetOTP, RegistrationEmailOTP, UserSessionToken
 from .serializers import (
+    RegistrationOtpRequestSerializer,
     RegisterSerializer,
     LoginSerializer,
     UserSerializer,
@@ -52,6 +53,68 @@ def _revoke_all_user_tokens(user) -> None:
     except (OperationalError, ProgrammingError):
         pass
     Token.objects.filter(user=user).delete()
+
+
+class SendRegistrationOtpView(APIView):
+    """Send a 6-digit verification OTP to the parent's email before completing registration."""
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'password_reset'
+
+    def post(self, request):
+        serializer = RegistrationOtpRequestSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        if not _is_email_configured():
+            logger.warning('Registration OTP requested but no SMTP/Resend/Brevo credentials are configured.')
+            return Response(
+                {'error': 'OTP email service is not configured on the server yet. Please configure SMTP or Resend/Brevo credentials.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
+        email = serializer.validated_data['email']
+        if _is_bucket_limited('reg_otp_req', email, OTP_MAX_REQUESTS, OTP_WINDOW_SECONDS):
+            return Response(
+                {'error': 'Too many OTP requests. Please wait 15 minutes and try again.'},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        _increment_bucket('reg_otp_req', email, OTP_WINDOW_SECONDS)
+
+        now = timezone.now()
+        cutoff = now - timedelta(seconds=OTP_WINDOW_SECONDS)
+        if RegistrationEmailOTP.objects.filter(email=email, created_at__gte=cutoff).count() >= OTP_MAX_REQUESTS:
+            return Response(
+                {'error': 'Too many OTP requests. Please wait 15 minutes and try again.'},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
+        otp = f'{secrets.randbelow(900000) + 100000}'
+        try:
+            _send_otp_email(email, 'Parent', otp, purpose='registration')
+        except Exception:
+            logger.exception('Registration OTP email send failed')
+            return Response(
+                {'error': 'Failed to send verification OTP email. Please check email server settings.'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        nonce = secrets.token_hex(8)
+        digest = RegisterSerializer._reg_otp_digest(email, otp, nonce)
+        stored_hash = f'{nonce}${digest}'
+        with transaction.atomic():
+            RegistrationEmailOTP.objects.filter(email=email, is_used=False).update(is_used=True)
+            RegistrationEmailOTP.objects.create(
+                email=email,
+                otp_hash=stored_hash,
+                expires_at=now + timedelta(minutes=10),
+            )
+
+        return Response(
+            {'message': 'A 6-digit verification OTP has been sent to your email.'},
+            status=status.HTTP_200_OK,
+        )
 
 
 class RegisterView(APIView):
@@ -333,15 +396,24 @@ def _is_email_configured() -> bool:
 logger = logging.getLogger(__name__)
 
 
-def _send_otp_email(to_email: str, greeting_name: str, otp: str) -> None:
-    """Send password reset OTP email via Resend API, Brevo API, or SMTP. Raises on missing config or delivery error."""
-    subject = 'KidsZone Password Reset OTP'
-    body = (
-        f'Hello {greeting_name},\n\n'
-        f'Your KidsZone password reset OTP is: {otp}\n\n'
-        f'This code is valid for 10 minutes. '
-        f'If you did not request this, you can safely ignore this email.'
-    )
+def _send_otp_email(to_email: str, greeting_name: str, otp: str, purpose: str = 'reset') -> None:
+    """Send password reset or registration verification OTP email via Resend API, Brevo API, or SMTP."""
+    if purpose == 'registration':
+        subject = 'Verify your KidsZone Parent Account'
+        body = (
+            f'Hello {greeting_name},\n\n'
+            f'Your KidsZone email verification OTP is: {otp}\n\n'
+            f'This code is valid for 10 minutes. '
+            f'Enter this code in the app to complete your parent account setup.'
+        )
+    else:
+        subject = 'KidsZone Password Reset OTP'
+        body = (
+            f'Hello {greeting_name},\n\n'
+            f'Your KidsZone password reset OTP is: {otp}\n\n'
+            f'This code is valid for 10 minutes. '
+            f'If you did not request this, you can safely ignore this email.'
+        )
     from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kidszone.app')
     resend_key = getattr(settings, 'RESEND_API_KEY', '')
     brevo_key = getattr(settings, 'BREVO_API_KEY', '')
