@@ -1037,7 +1037,7 @@ async function playRecordedStoryScene(
 
       const webUrl =
         (url.startsWith('http://') || url.startsWith('https://')) && !url.includes('?')
-          ? `${url}?v=3`
+          ? `${url}?v=4`
           : url;
 
       let audio: HTMLAudioElement | null = null;
