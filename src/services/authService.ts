@@ -263,6 +263,134 @@ class AuthService {
     }
     return this.user;
   }
+
+  private extractApiError(data: Record<string, unknown> | null, fallback: string): string {
+    if (!data) return fallback;
+    if (typeof data.error === 'string' && data.error) return data.error;
+    if (typeof data.detail === 'string' && data.detail) return data.detail;
+    const firstKey = Object.keys(data)[0];
+    if (firstKey) {
+      const val = data[firstKey];
+      if (Array.isArray(val) && typeof val[0] === 'string') return val[0];
+      if (typeof val === 'string') return val;
+    }
+    return fallback;
+  }
+
+  async deleteAccount(password?: string): Promise<{ success: boolean; error?: string }> {
+    if (!this.token) {
+      return { success: false, error: 'You are not signed in.' };
+    }
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/delete-account/`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify(password ? { password } : {}),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        return {
+          success: false,
+          error: this.extractApiError(data, 'Could not delete account.'),
+        };
+      }
+      this.token = null;
+      this.user = null;
+      this.initialized = true;
+      await Promise.all([
+        AsyncStorage.removeItem(TOKEN_KEY),
+        AsyncStorage.removeItem(USER_KEY),
+        AsyncStorage.removeItem('@kidszone_auth_session'),
+      ]).catch(() => {});
+      return { success: true };
+    } catch (err: unknown) {
+      return {
+        success: false,
+        error: isAbortError(err) ? 'Request timed out. Please try again.' : 'Network error. Please check your connection.',
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  async requestPasswordReset(
+    identifier: string
+  ): Promise<{ success: boolean; message?: string; debugReset?: { uid: string; token: string }; error?: string }> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/forgot-password/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: identifier.trim() }),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        return {
+          success: false,
+          error: this.extractApiError(data, 'Could not request password reset.'),
+        };
+      }
+      return {
+        success: true,
+        message: typeof data?.message === 'string' ? data.message : 'Reset instructions sent if email is registered.',
+        debugReset: data?.debug_reset,
+      };
+    } catch (err: unknown) {
+      return {
+        success: false,
+        error: isAbortError(err) ? 'Request timed out. Please try again.' : 'Network error. Please check your connection.',
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  async confirmPasswordReset(
+    uid: string,
+    token: string,
+    newPassword: string
+  ): Promise<{ success: boolean; message?: string; error?: string }> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/reset-password/`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid: uid.trim(),
+          token: token.trim(),
+          new_password: newPassword,
+        }),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        return {
+          success: false,
+          error: this.extractApiError(data, 'Could not reset password.'),
+        };
+      }
+      return {
+        success: true,
+        message: typeof data?.message === 'string' ? data.message : 'Password reset successfully.',
+      };
+    } catch (err: unknown) {
+      return {
+        success: false,
+        error: isAbortError(err) ? 'Request timed out. Please try again.' : 'Network error. Please check your connection.',
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
 }
 
 export const authService = new AuthService();

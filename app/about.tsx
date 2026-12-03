@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useWindowDimensions, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
+import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
@@ -13,6 +14,7 @@ import * as Art from '../src/components/art3d/Art3D';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 
 export default function AboutScreen() {
+  const router = useRouter();
   const { language } = useApp();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
@@ -64,6 +66,21 @@ export default function AboutScreen() {
               <Text style={styles.featureText}>Certificates & Milestone Badges</Text>
             </View>
           </View>
+
+          <TouchableOpacity
+            style={styles.privacyBtn}
+            onPress={() => router.push('/privacy' as Href)}
+            activeOpacity={0.75}
+            accessibilityRole="button"
+          >
+            <Text style={styles.privacyBtnText}>
+              {language === 'gu'
+                ? 'પ્રાઇવસી પોલિસી વાંચો'
+                : language === 'hi'
+                ? 'गोपनीयता नीति पढ़ें'
+                : 'Read Privacy Policy'}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <View style={{ height: 90 }} />
@@ -147,5 +164,20 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     fontWeight: '600',
     color: '#334155',
+  },
+  privacyBtn: {
+    marginTop: 20,
+    width: '100%',
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1.5,
+    borderColor: '#BFDBFE',
+    alignItems: 'center',
+  },
+  privacyBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1D4ED8',
   },
 });

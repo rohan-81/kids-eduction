@@ -720,6 +720,52 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(read('backend/config/settings.py')).toContain('CSRF_TRUSTED_ORIGINS');
       expect(read('app.json')).not.toContain('usesCleartextTraffic');
     });
+
+    test('Account delete, forgot password, privacy policy links, setup skip, and pack URL priority are wired', () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const nodeFs = require('fs');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const nodePath = require('path');
+      const read = (relPath: string) => nodeFs.readFileSync(nodePath.join(__dirname, '..', relPath), 'utf8');
+
+      // 1. Setup skip & mediaUrl priority over GitHub raw URL
+      const packService = read('src/services/contentPackService.ts');
+      expect(packService).toContain('[mediaUrl, cdnUrl]');
+      expect(packService).toContain('markSetupSkipped');
+      expect(read('app/setup.tsx')).toContain('handleSkipSetup');
+      expect(read('app/index.tsx')).toContain('isSetupSkipped');
+
+      // 2. Account Delete & Forgot/Reset Password (Backend + Frontend)
+      const accUrls = read('backend/accounts/urls.py');
+      expect(accUrls).toContain('delete-account/');
+      expect(accUrls).toContain('forgot-password/');
+      expect(accUrls).toContain('reset-password/');
+
+      const accViews = read('backend/accounts/views.py');
+      expect(accViews).toContain('class DeleteAccountView');
+      expect(accViews).toContain('class ForgotPasswordView');
+      expect(accViews).toContain('class ResetPasswordView');
+
+      const authSvc = read('src/services/authService.ts');
+      expect(authSvc).toContain('async deleteAccount(');
+      expect(authSvc).toContain('async requestPasswordReset(');
+      expect(authSvc).toContain('async confirmPasswordReset(');
+
+      expect(read('src/context/AppContext.tsx')).toContain('const deleteAccount =');
+      expect(read('app/settings.tsx')).toContain("kind: 'deleteAccount'");
+      expect(read('app/login.tsx')).toContain('requestPasswordReset');
+      expect(read('app/login.tsx')).toContain('confirmPasswordReset');
+
+      // 3. Privacy Policy accuracy & in-app links
+      const privacyHtml = read('public/privacy.html');
+      expect(privacyHtml).toContain('Google TTS');
+      expect(privacyHtml).toContain('does not request microphone permissions');
+      expect(read('app/privacy.tsx')).toContain('PrivacyPolicyScreen');
+      expect(read('app/about.tsx')).toContain("'/privacy'");
+      expect(read('app/settings.tsx')).toContain("'/privacy'");
+      expect(read('app/login.tsx')).toContain("'/privacy'");
+      expect(read('app/register.tsx')).toContain("'/privacy'");
+    });
   });
 });
 

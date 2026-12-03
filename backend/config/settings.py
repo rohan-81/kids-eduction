@@ -161,6 +161,20 @@ MEDIA_CACHE_MAX_AGE = int(os.environ.get('DJANGO_MEDIA_CACHE_MAX_AGE', str(60 * 
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Email configuration for parent password reset
+EMAIL_BACKEND = os.environ.get(
+    'DJANGO_EMAIL_BACKEND',
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG or not os.environ.get('EMAIL_HOST')
+    else 'django.core.mail.backends.smtp.EmailBackend',
+)
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ['true', '1', 'yes']
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@kidszone.app')
+
 # REST Framework Configuration
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -185,6 +199,7 @@ REST_FRAMEWORK = {
         'user': os.environ.get('DJANGO_THROTTLE_USER', '600/min'),
         'login': os.environ.get('DJANGO_THROTTLE_LOGIN', '10/min'),
         'register': os.environ.get('DJANGO_THROTTLE_REGISTER', '5/min'),
+        'password_reset': os.environ.get('DJANGO_THROTTLE_PASSWORD_RESET', '5/min'),
         'tts': os.environ.get('DJANGO_THROTTLE_TTS', '60/min'),
     },
 }

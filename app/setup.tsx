@@ -128,6 +128,14 @@ export default function SetupScreen() {
     setLanguage(next);
   };
 
+  const handleSkipSetup = async () => {
+    soundEffects.playBubblePop();
+    await contentPackService.markSetupSkipped();
+    if (!isMountedRef.current) return;
+    const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;
+    router.replace(authed || guest ? '/home' : '/login');
+  };
+
   const getStageLabel = () => {
     if (progress.stage === 'extracting') {
       return language === 'gu'
@@ -275,6 +283,21 @@ export default function SetupScreen() {
                     : 'Check Internet & Download'
                 }
               />
+              <TouchableOpacity
+                style={styles.skipBtn}
+                onPress={handleSkipSetup}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Skip setup and continue offline"
+              >
+                <Text style={styles.skipBtnText}>
+                  {language === 'gu'
+                    ? 'હમણાં સ્કિપ કરો (ઓફલાઇન ચાલુ રાખો)'
+                    : language === 'hi'
+                    ? 'अभी स्किप करें (ऑफ़लाइन जारी रखें)'
+                    : 'Skip for Now (Continue Offline)'}
+                </Text>
+              </TouchableOpacity>
             </View>
           )}
         </View>
@@ -389,6 +412,18 @@ const styles = StyleSheet.create({
   retryBtn: {
     width: '100%',
     marginTop: 6,
+  },
+  skipBtn: {
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    marginTop: 2,
+  },
+  skipBtnText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0369A1',
+    textDecorationLine: 'underline',
+    textAlign: 'center',
   },
 });
 

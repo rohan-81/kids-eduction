@@ -8,6 +8,7 @@ import { loadFileSystemLegacy, loadFileSystemNext } from './nativeModules';
 export const CONTENT_PACK_VERSION = 'v1';
 const PACK_VERSION_KEY = '@kidszone_content_pack_version';
 const PACK_DIR_KEY = '@kidszone_content_pack_dir';
+const SETUP_SKIPPED_KEY = '@kidszone_setup_skipped';
 
 const FileSystemLegacy = loadFileSystemLegacy();
 const fsNext = loadFileSystemNext();
@@ -81,6 +82,28 @@ export const contentPackService = {
     return getLocalPackBaseUri();
   },
 
+  async isSetupSkipped(): Promise<boolean> {
+    if (Platform.OS === 'web') return true;
+    try {
+      const skipped = await AsyncStorage.getItem(SETUP_SKIPPED_KEY);
+      return skipped === '1';
+    } catch {
+      return false;
+    }
+  },
+
+  async markSetupSkipped(): Promise<void> {
+    try {
+      await AsyncStorage.setItem(SETUP_SKIPPED_KEY, '1');
+    } catch {}
+  },
+
+  async clearSetupSkipped(): Promise<void> {
+    try {
+      await AsyncStorage.removeItem(SETUP_SKIPPED_KEY);
+    } catch {}
+  },
+
   /**
    * Downloads `content_pack_v1.zip` from the backend, extracts all 398 media files into
    * permanent app document storage, and caches core JSON endpoints for 100% offline usage.
@@ -100,7 +123,7 @@ export const contentPackService = {
 
     const cdnUrl = `https://raw.githubusercontent.com/rohan-81/kids-eduction/main/backend/media/content_pack_${CONTENT_PACK_VERSION}.zip`;
     const mediaUrl = `${getMediaBaseUrl()}/content_pack_${CONTENT_PACK_VERSION}.zip`;
-    const candidateUrls = mediaUrl === cdnUrl ? [cdnUrl] : [cdnUrl, mediaUrl];
+    const candidateUrls = mediaUrl === cdnUrl ? [mediaUrl] : [mediaUrl, cdnUrl];
     const tempZipUri = `${(FileSystemLegacy.cacheDirectory || packDir)}kidszone_pack_tmp.zip`;
 
     try {
@@ -251,6 +274,7 @@ export const contentPackService = {
       await Promise.all([
         AsyncStorage.setItem(PACK_VERSION_KEY, CONTENT_PACK_VERSION),
         AsyncStorage.setItem(PACK_DIR_KEY, packDir),
+        AsyncStorage.removeItem(SETUP_SKIPPED_KEY),
       ]);
 
       onProgress?.({ percent: 100, stage: 'done' });

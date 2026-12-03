@@ -20,7 +20,7 @@ import {
   Animated,
   ActivityIndicator,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
@@ -618,6 +618,23 @@ export default function RegisterScreen() {
                 : 'Play as Guest for Now'}
             </Text>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            style={styles.privacyFooterBtn}
+            onPress={() => {
+              soundEffects.playBubblePop();
+              router.push('/privacy' as Href);
+            }}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.privacyFooterText}>
+              {language === 'gu'
+                ? 'પ્રાઇવસી પોલિસી'
+                : language === 'hi'
+                ? 'गोपनीयता नीति'
+                : 'Privacy Policy'}
+            </Text>
+          </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -965,5 +982,15 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#FFFFFF',
   },
-
+  privacyFooterBtn: {
+    marginTop: 14,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  privacyFooterText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0369A1',
+    textDecorationLine: 'underline',
+  },
 });

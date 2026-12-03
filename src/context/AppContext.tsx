@@ -88,6 +88,7 @@ interface AppContextValue {
   login: (payload: LoginPayload) => Promise<AuthResult>;
   registerUser: (payload: RegisterPayload) => Promise<AuthResult>;
   logoutUser: () => Promise<void>;
+  deleteAccount: (password?: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);
@@ -612,6 +613,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsGuest(false);
   };
 
+  const deleteAccount = async (password?: string): Promise<{ success: boolean; error?: string }> => {
+    const result = await authService.deleteAccount(password);
+    if (result.success) {
+      await resetAll();
+    }
+    return result;
+  };
+
   const login = async (payload: LoginPayload): Promise<AuthResult> => {
     const result = await authService.login(payload);
     if (result.success && result.user && result.token) {
@@ -922,6 +931,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       login,
       registerUser,
       logoutUser,
+      deleteAccount,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [

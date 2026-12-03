@@ -154,3 +154,30 @@ class LoginSerializer(serializers.Serializer):
         data['user'] = user
         return data
 
+
+class DeleteAccountSerializer(serializers.Serializer):
+    password = serializers.CharField(required=False, allow_blank=True, write_only=True)
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    identifier = serializers.CharField(required=False, allow_blank=True)
+    email = serializers.CharField(required=False, allow_blank=True)
+
+    def validate(self, data):
+        identifier = (data.get('identifier') or data.get('email') or '').strip()
+        if not identifier:
+            raise serializers.ValidationError({'identifier': ['Please enter your email or username.']})
+        data['identifier'] = identifier
+        return data
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField(required=True)
+    token = serializers.CharField(required=True)
+    new_password = serializers.CharField(required=True, min_length=6, write_only=True)
+
+    def validate_new_password(self, value):
+        validate_password(value)
+        return value
+
+

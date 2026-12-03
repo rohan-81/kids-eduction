@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { screenWellnessService, ScreenTimeLimitId } from '../src/services/screenWellnessService';
 import { ParentGateModal, useKidDialog } from '../src/components/fun';
-import { useRouter } from 'expo-router';
+import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
@@ -36,6 +36,7 @@ export default function SettingsScreen() {
     speak,
     resetProgress,
     resetAll,
+    deleteAccount,
     currentUser,
     isAuthenticated,
     session,
@@ -49,7 +50,11 @@ export default function SettingsScreen() {
   const [eyeCare, setEyeCare] = useState(true);
   const [screenLimit, setScreenLimit] = useState<ScreenTimeLimitId>('unlimited');
   const [pendingChange, setPendingChange] = useState<
-    { kind: 'limit'; id: ScreenTimeLimitId } | { kind: 'eye'; value: boolean } | { kind: 'reset' } | null
+    | { kind: 'limit'; id: ScreenTimeLimitId }
+    | { kind: 'eye'; value: boolean }
+    | { kind: 'reset' }
+    | { kind: 'deleteAccount' }
+    | null
   >(null);
   const { dialog, confirm } = useKidDialog();
 
@@ -103,6 +108,49 @@ export default function SettingsScreen() {
             await resetProgress();
             soundEffects.playLevelUp();
             router.replace('/home');
+          },
+        });
+      }, 80);
+    } else if (change.kind === 'deleteAccount') {
+      const title =
+        language === 'gu'
+          ? 'એકાઉન્ટ કાયમી ડિલીટ કરો?'
+          : language === 'hi'
+          ? 'अकाउंट स्थायी रूप से हटाएं?'
+          : 'Delete Account Permanently?';
+
+      const msg =
+        language === 'gu'
+          ? 'આ તમારા પેરેન્ટ એકાઉન્ટ, બધા બાળકોની પ્રોફાઇલ અને ક્લાઉડ ડેટાને કાયમ માટે ડિલીટ કરશે. આ પાછું લાવી શકાશે નહીં.'
+          : language === 'hi'
+          ? 'यह आपके पैरेंट अकाउंट, सभी चाइल्ड प्रोफाइल और क्लाउड डेटा को हमेशा के लिए हटा देगा। इसे वापस नहीं लाया जा सकता।'
+          : 'This will permanently delete your parent account, all child profiles, and all synced progress. This cannot be undone.';
+
+      if (dialogDelayRef.current) clearTimeout(dialogDelayRef.current);
+      dialogDelayRef.current = setTimeout(() => {
+        dialogDelayRef.current = null;
+        confirm({
+          title,
+          message: msg,
+          emblem: '⚠️',
+          destructive: true,
+          cancelText: language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel',
+          confirmText: language === 'gu' ? 'કાયમી ડિલીટ કરો' : language === 'hi' ? 'हमेशा के लिए हटाएं' : 'Delete Forever',
+          onConfirm: async () => {
+            const res = await deleteAccount();
+            if (res.success) {
+              soundEffects.playBubblePop();
+              router.replace('/login');
+            } else {
+              confirm({
+                title: language === 'gu' ? 'ભૂલ' : language === 'hi' ? 'त्रुटि' : 'Error',
+                message: res.error || 'Could not delete account.',
+                emblem: '❌',
+                cancelText: language === 'gu' ? 'બંધ કરો' : language === 'hi' ? 'बंद करें' : 'Close',
+                confirmText: 'OK',
+                onConfirm: () => {},
+              });
+            }
           },
         });
       }, 80);
@@ -555,6 +603,51 @@ export default function SettingsScreen() {
               {language === 'gu' ? 'બધો પ્રગતિ ડેટા રીસેટ કરો' : language === 'hi' ? 'प्रगति डेटा रीसेट करें' : 'Reset All Progress'}
             </Text>
           </TouchableOpacity>
+
+          {isAuthenticated && (
+            <TouchableOpacity
+              style={styles.deleteAccountBtn}
+              onPress={() => {
+                soundEffects.playBubblePop();
+                setPendingChange({ kind: 'deleteAccount' });
+              }}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.deleteAccountBtnText}>
+                {language === 'gu'
+                  ? 'પેરેન્ટ એકાઉન્ટ અને ડેટા ડિલીટ કરો'
+                  : language === 'hi'
+                  ? 'पैरेंट अकाउंट और डेटा हटाएं'
+                  : 'Delete Account & All Data'}
+              </Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Privacy Policy */}
+        <View style={[styles.sectionCard, shadows.card]}>
+          <Text style={styles.sectionTitle}>
+            {language === 'gu' ? 'પ્રાઇવસી અને સુરક્ષા' : language === 'hi' ? 'गोपनीयता और सुरक्षा' : 'Privacy & Legal'}
+          </Text>
+          <Text style={styles.sectionDesc}>
+            {language === 'gu'
+              ? 'બાળકોની સુરક્ષા અને ડેટા નીતિ વિશે વાંચો'
+              : language === 'hi'
+              ? 'बच्चों की सुरक्षा और डेटा नीति के बारे में पढ़ें'
+              : 'Read how KidsZone protects children’s privacy and family data'}
+          </Text>
+          <TouchableOpacity
+            style={styles.privacyLinkBtn}
+            onPress={() => {
+              soundEffects.playBubblePop();
+              router.push('/privacy' as Href);
+            }}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.privacyLinkBtnText}>
+              {language === 'gu' ? 'પ્રાઇવસી પોલિસી જુઓ' : language === 'hi' ? 'गोपनीयता नीति देखें' : 'View Privacy Policy'}
+            </Text>
+          </TouchableOpacity>
         </View>
 
         <View style={{ height: 90 }} />
@@ -566,7 +659,13 @@ export default function SettingsScreen() {
         visible={pendingChange !== null}
         language={language}
         reason={
-          pendingChange?.kind === 'reset'
+          pendingChange?.kind === 'deleteAccount'
+            ? language === 'gu'
+              ? 'એકાઉન્ટ ડિલીટ કરવા માટે કૃપા કરીને આ સવાલનો જવાબ આપો:'
+              : language === 'hi'
+              ? 'अकाउंट हटाने के लिए कृपया इस सवाल का जवाब दें:'
+              : 'To delete your account, please solve this:'
+            : pendingChange?.kind === 'reset'
             ? language === 'gu'
               ? 'પ્રગતિ રીસેટ કરવા માટે કૃપા કરીને આ સવાલનો જવાબ આપો:'
               : language === 'hi'
@@ -950,5 +1049,32 @@ const styles = StyleSheet.create({
   speedBtnTextSelected: {
     color: '#7E22CE',
     fontWeight: '500',
+  },
+  deleteAccountBtn: {
+    marginTop: 10,
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1.5,
+    borderColor: '#FECACA',
+    borderRadius: 14,
+    paddingVertical: 13,
+    alignItems: 'center',
+  },
+  deleteAccountBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#DC2626',
+  },
+  privacyLinkBtn: {
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1.5,
+    borderColor: '#BFDBFE',
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  privacyLinkBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1D4ED8',
   },
 });

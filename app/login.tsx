@@ -17,8 +17,9 @@ import {
   Platform,
   Animated,
   ActivityIndicator,
+  Modal,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
@@ -31,6 +32,7 @@ import { GlobeIcon, UserIcon, LogoutIcon, WarningIcon } from '../src/components/
 import { AgeGroup } from '../src/types';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
 import { webStyle } from '../src/utils/webStyle';
+import { authService } from '../src/services/authService';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -48,6 +50,15 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showGuestModal, setShowGuestModal] = useState(false);
+  const [showForgotModal, setShowForgotModal] = useState(false);
+  const [forgotStep, setForgotStep] = useState<'request' | 'confirm'>('request');
+  const [resetIdentifier, setResetIdentifier] = useState('');
+  const [resetUid, setResetUid] = useState('');
+  const [resetToken, setResetToken] = useState('');
+  const [newResetPassword, setNewResetPassword] = useState('');
+  const [forgotStatusMsg, setForgotStatusMsg] = useState('');
+  const [forgotErrorMsg, setForgotErrorMsg] = useState('');
+  const [forgotLoading, setForgotLoading] = useState(false);
 
   // Entrance animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -369,6 +380,26 @@ export default function LoginScreen() {
                   {showPassword ? <AuthEyeOpenIcon size={20} color={kidTones.sky.edge} /> : <AuthEyeClosedIcon size={20} color="#94A3B8" />}
                 </TouchableOpacity>
               </View>
+              <TouchableOpacity
+                style={styles.forgotLinkBtn}
+                onPress={() => {
+                  soundEffects.playBubblePop();
+                  setForgotStep('request');
+                  setResetIdentifier(username);
+                  setForgotErrorMsg('');
+                  setForgotStatusMsg('');
+                  setShowForgotModal(true);
+                }}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.forgotLinkText}>
+                  {language === 'gu'
+                    ? 'પાસવર્ડ ભૂલી ગયા?'
+                    : language === 'hi'
+                    ? 'पासवर्ड भूल गए?'
+                    : 'Forgot Password?'}
+                </Text>
+              </TouchableOpacity>
             </View>
 
             {/* Submit Button */}
@@ -423,6 +454,23 @@ export default function LoginScreen() {
             }
             textStyle={styles.guestButtonText}
           />
+
+          <TouchableOpacity
+            style={styles.privacyFooterBtn}
+            onPress={() => {
+              soundEffects.playBubblePop();
+              router.push('/privacy' as Href);
+            }}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.privacyFooterText}>
+              {language === 'gu'
+                ? 'પ્રાઇવસી પોલિસી'
+                : language === 'hi'
+                ? 'गोपनीयता नीति'
+                : 'Privacy Policy'}
+            </Text>
+          </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
 
@@ -432,6 +480,188 @@ export default function LoginScreen() {
         onConfirm={handleConfirmGuest}
         onCancel={() => setShowGuestModal(false)}
       />
+
+      <Modal
+        visible={showForgotModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowForgotModal(false)}
+      >
+        <View style={styles.modalBackdrop}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>
+              {language === 'gu'
+                ? 'પાસવર્ડ રીસેટ કરો'
+                : language === 'hi'
+                ? 'पासवर्ड रीसेट करें'
+                : 'Reset Parent Password'}
+            </Text>
+
+            {forgotErrorMsg ? (
+              <View style={styles.modalErrorBox}>
+                <Text style={styles.modalErrorText}>{forgotErrorMsg}</Text>
+              </View>
+            ) : null}
+
+            {forgotStatusMsg ? (
+              <View style={styles.modalSuccessBox}>
+                <Text style={styles.modalSuccessText}>{forgotStatusMsg}</Text>
+              </View>
+            ) : null}
+
+            {forgotStep === 'request' ? (
+              <>
+                <Text style={styles.modalDesc}>
+                  {language === 'gu'
+                    ? 'તમારું રજિસ્ટર્ડ ઈમેલ અથવા યુઝરનેમ દાખલ કરો. અમે રીસેટ કોડ મોકલીશું.'
+                    : language === 'hi'
+                    ? 'अपना पंजीकृत ईमेल या उपयोगकर्ता नाम दर्ज करें।'
+                    : 'Enter your registered email or username to receive password reset details.'}
+                </Text>
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder={language === 'gu' ? 'ઈમેલ અથવા યુઝરનેમ' : language === 'hi' ? 'ईमेल या उपयोगकर्ता नाम' : 'Email or username'}
+                  placeholderTextColor="#94A3B8"
+                  value={resetIdentifier}
+                  onChangeText={setResetIdentifier}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <ClayButton
+                  tone="sky"
+                  size="md"
+                  disabled={forgotLoading}
+                  onPress={async () => {
+                    if (!resetIdentifier.trim()) {
+                      setForgotErrorMsg('Please enter your email or username.');
+                      return;
+                    }
+                    setForgotLoading(true);
+                    setForgotErrorMsg('');
+                    const res = await authService.requestPasswordReset(resetIdentifier);
+                    setForgotLoading(false);
+                    if (res.success) {
+                      setForgotStatusMsg(res.message || 'Check your email for reset details.');
+                      if (res.debugReset) {
+                        setResetUid(res.debugReset.uid);
+                        setResetToken(res.debugReset.token);
+                      }
+                      setForgotStep('confirm');
+                    } else {
+                      setForgotErrorMsg(res.error || 'Could not request reset.');
+                    }
+                  }}
+                  title={
+                    forgotLoading
+                      ? 'Sending...'
+                      : language === 'gu'
+                      ? 'રીસેટ કોડ મોકલો'
+                      : language === 'hi'
+                      ? 'रीसेट कोड भेजें'
+                      : 'Send Reset Instructions'
+                  }
+                />
+                <TouchableOpacity
+                  style={styles.modalSwitchBtn}
+                  onPress={() => {
+                    setForgotErrorMsg('');
+                    setForgotStep('confirm');
+                  }}
+                >
+                  <Text style={styles.modalSwitchText}>
+                    {language === 'gu'
+                      ? 'પહેલેથી રીસેટ ટોકન છે?'
+                      : language === 'hi'
+                      ? 'पहले से रीसेट टोकन है?'
+                      : 'Already have a Reset ID & Token?'}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <>
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder="Reset ID (UID)"
+                  placeholderTextColor="#94A3B8"
+                  value={resetUid}
+                  onChangeText={setResetUid}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder="Reset Token"
+                  placeholderTextColor="#94A3B8"
+                  value={resetToken}
+                  onChangeText={setResetToken}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <TextInput
+                  style={styles.modalInput}
+                  placeholder={language === 'gu' ? 'નવો પાસવર્ડ (૬+ અક્ષરો)' : language === 'hi' ? 'नया पासवर्ड (6+ अक्षर)' : 'New password (min 6 chars)'}
+                  placeholderTextColor="#94A3B8"
+                  value={newResetPassword}
+                  onChangeText={setNewResetPassword}
+                  secureTextEntry
+                  autoCapitalize="none"
+                />
+                <ClayButton
+                  tone="mint"
+                  size="md"
+                  disabled={forgotLoading}
+                  onPress={async () => {
+                    if (!resetUid.trim() || !resetToken.trim() || newResetPassword.length < 6) {
+                      setForgotErrorMsg('Enter Reset ID, Token, and a password of at least 6 characters.');
+                      return;
+                    }
+                    setForgotLoading(true);
+                    setForgotErrorMsg('');
+                    const res = await authService.confirmPasswordReset(resetUid, resetToken, newResetPassword);
+                    setForgotLoading(false);
+                    if (res.success) {
+                      setShowForgotModal(false);
+                      setErrorMessage('');
+                      setPassword('');
+                    } else {
+                      setForgotErrorMsg(res.error || 'Could not reset password.');
+                    }
+                  }}
+                  title={
+                    forgotLoading
+                      ? 'Updating...'
+                      : language === 'gu'
+                      ? 'નવો પાસવર્ડ સેટ કરો'
+                      : language === 'hi'
+                      ? 'नया पासवर्ड सेट करें'
+                      : 'Set New Password'
+                  }
+                />
+                <TouchableOpacity
+                  style={styles.modalSwitchBtn}
+                  onPress={() => {
+                    setForgotErrorMsg('');
+                    setForgotStep('request');
+                  }}
+                >
+                  <Text style={styles.modalSwitchText}>
+                    {language === 'gu' ? 'પાછા જાઓ' : language === 'hi' ? 'वापस जाएं' : 'Back to Request'}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+
+            <TouchableOpacity
+              style={styles.modalCloseBtn}
+              onPress={() => setShowForgotModal(false)}
+            >
+              <Text style={styles.modalCloseText}>
+                {language === 'gu' ? 'બંધ કરો' : language === 'hi' ? 'बंद करें' : 'Cancel'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -700,6 +930,108 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#FFFFFF',
   },
-
+  forgotLinkBtn: {
+    alignSelf: 'flex-end',
+    marginTop: 6,
+    paddingVertical: 2,
+  },
+  forgotLinkText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0284C7',
+  },
+  privacyFooterBtn: {
+    marginTop: 14,
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  privacyFooterText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#0369A1',
+    textDecorationLine: 'underline',
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 400,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 22,
+    gap: 12,
+  },
+  modalTitle: {
+    fontSize: 19,
+    fontWeight: '700',
+    color: '#1E293B',
+    textAlign: 'center',
+  },
+  modalDesc: {
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: '#475569',
+    textAlign: 'center',
+  },
+  modalInput: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.5,
+    borderColor: '#CBD5E1',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 14,
+    color: '#1E293B',
+  },
+  modalErrorBox: {
+    backgroundColor: '#FEF2F2',
+    borderRadius: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#FECACA',
+  },
+  modalErrorText: {
+    fontSize: 12.5,
+    color: '#DC2626',
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  modalSuccessBox: {
+    backgroundColor: '#F0FDF4',
+    borderRadius: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#BBF7D0',
+  },
+  modalSuccessText: {
+    fontSize: 12.5,
+    color: '#15803D',
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  modalSwitchBtn: {
+    paddingVertical: 4,
+    alignItems: 'center',
+  },
+  modalSwitchText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#0284C7',
+    textDecorationLine: 'underline',
+  },
+  modalCloseBtn: {
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  modalCloseText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#64748B',
+  },
 });
 

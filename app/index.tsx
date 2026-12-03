@@ -26,14 +26,15 @@ export default function SplashScreen() {
   const progressBarAnim = useRef(new Animated.Value(0)).current;
 
   const hasNavigated = useRef(false);
-  const bootCheckRef = useRef<Promise<{ packInstalled: boolean; online: boolean }> | null>(null);
+  const bootCheckRef = useRef<Promise<{ packInstalled: boolean; setupSkipped: boolean; online: boolean }> | null>(null);
 
   useEffect(() => {
     if (!bootCheckRef.current) {
       bootCheckRef.current = Promise.all([
         contentPackService.init().catch(() => false),
+        contentPackService.isSetupSkipped().catch(() => false),
         checkInternetAvailable(2800).catch(() => false),
-      ]).then(([packInstalled, online]) => ({ packInstalled, online }));
+      ]).then(([packInstalled, setupSkipped, online]) => ({ packInstalled, setupSkipped, online }));
     }
   }, []);
 
@@ -51,7 +52,7 @@ export default function SplashScreen() {
     if (isLoading || hasNavigated.current) return;
     hasNavigated.current = true;
 
-    const boot = await (bootCheckRef.current || Promise.resolve({ packInstalled: true, online: true }));
+    const boot = await (bootCheckRef.current || Promise.resolve({ packInstalled: true, setupSkipped: true, online: true }));
     if (!isMountedRef.current) return;
 
     Animated.parallel([
@@ -68,7 +69,7 @@ export default function SplashScreen() {
     ]).start(() => {
       if (!isMountedRef.current) return;
       const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;
-      if (Platform.OS !== 'web' && !boot.packInstalled) {
+      if (Platform.OS !== 'web' && !boot.packInstalled && !boot.setupSkipped) {
         router.replace('/setup');
       } else if (authed || guest) {
         router.replace('/home');
