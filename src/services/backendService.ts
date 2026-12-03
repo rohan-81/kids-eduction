@@ -62,7 +62,7 @@ export const PROFILE_OUTBOX_KEY = '@kidszone_profile_outbox';
 export const PENDING_RESET_PREFIX = '@kidszone_pending_reset_';
 export const PENDING_AVATAR_PREFIX = '@kidszone_pending_avatar_';
 
-export const NETWORK_TIMEOUT_MS = 5000;
+export const NETWORK_TIMEOUT_MS = 15000;
 
 const isStaleNickname = (name?: string): boolean => {
   if (!name) return true;
@@ -596,6 +596,11 @@ class BackendService {
     await this.enqueue({ kind: 'delete', id: resolvedId });
   }
 
+  async hasPendingOutbox(): Promise<boolean> {
+    const ops = await this.readOutbox();
+    return ops.length > 0;
+  }
+
   // 3b. Clear all local cached profiles on user logout
   async clearLocalProfiles(): Promise<void> {
     this.profileWriteGen += 1; // an in-flight refresh must not repopulate a logged-out cache
@@ -805,14 +810,52 @@ class BackendService {
       }
       if (localProgress.lastMissionChestDate) dailyClaims.mission_chest_date = localProgress.lastMissionChestDate;
 
+      const allLessons = (localProgress.completedLessons || []).map((id: string) => ({
+        lesson_id: id,
+        completed: true,
+      }));
+      const LESSON_CHUNK_SIZE = 400;
+      const lessonChunks: Array<Array<{ lesson_id: string; completed: boolean }>> = [];
+      for (let i = 0; i < allLessons.length; i += LESSON_CHUNK_SIZE) {
+        lessonChunks.push(allLessons.slice(i, i + LESSON_CHUNK_SIZE));
+      }
+      if (lessonChunks.length === 0) {
+        lessonChunks.push([]);
+      }
+
+      const nowLocal = new Date();
+      const localDateStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+
+      // Send earlier chunks first when >400 lessons exist; attach wallet/metadata on final chunk so serverState reflects all lessons.
+      for (let i = 0; i < lessonChunks.length - 1; i++) {
+        const chunkPayload: CloudSyncPayload = {
+          child_profile_id: profileId,
+          is_reset: i === 0 ? sendReset : false,
+          adventure_level: localProgress.adventureLevel || 1,
+          lessons: lessonChunks[i],
+          wallet: {
+            coins: localProgress.coins || 0,
+            stars: localProgress.stars || 0,
+            spent_total: sendReset ? 0 : localProgress.coinsSpentTotal || 0,
+            earned_total: sendReset ? 0 : lifetimeEarnedCoins(localProgress),
+            device_id: await getDeviceId(),
+          },
+          streak: {
+            current_streak: streak,
+            longest_streak: streak,
+            last_active_date: localProgress.lastStreakDate || localDateStr,
+          },
+        };
+        const chunkRes = await apiService.syncCloudState(chunkPayload);
+        if (!chunkRes) return null;
+      }
+
+      const finalResetFlag = lessonChunks.length === 1 ? sendReset : false;
       const payload: CloudSyncPayload = {
         child_profile_id: profileId,
-        is_reset: sendReset,
+        is_reset: finalResetFlag,
         adventure_level: localProgress.adventureLevel || 1,
-        lessons: (localProgress.completedLessons || []).map((id: string) => ({
-          lesson_id: id,
-          completed: true,
-        })),
+        lessons: lessonChunks[lessonChunks.length - 1],
         wallet: {
           coins: localProgress.coins || 0,
           stars: localProgress.stars || 0,
@@ -825,8 +868,9 @@ class BackendService {
           current_streak: streak,
           // The device does not track a separate longest streak; the server keeps the max.
           longest_streak: streak,
-          last_active_date: localProgress.lastStreakDate || undefined,
+          last_active_date: localProgress.lastStreakDate || localDateStr,
         },
+        local_date: localDateStr,
         ...(options?.includeAvatar === false
           ? {}
           : {
@@ -838,6 +882,17 @@ class BackendService {
               },
             }),
         ...(localProgress.gameStats ? { game_stats: localProgress.gameStats } : {}),
+        ...(Array.isArray(localProgress.earnedBadges) ? { badges: localProgress.earnedBadges } : {}),
+        ...(Array.isArray(localProgress.gardenPlants)
+          ? {
+              garden_state: {
+                seeds: localProgress.seeds ?? 5,
+                water: localProgress.water ?? 10,
+                plants: localProgress.gardenPlants,
+              },
+            }
+          : {}),
+        ...(Array.isArray(localProgress.wrongAnswers) ? { wrong_answers: localProgress.wrongAnswers } : {}),
         shop_unlocks: {
           stickers: localProgress.unlockedStickers || [],
           scene_backdrops: localProgress.unlockedSceneBackdrops || [],

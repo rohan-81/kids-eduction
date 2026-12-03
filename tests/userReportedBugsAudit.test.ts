@@ -796,6 +796,46 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(formatChildName('Aarav', 'gu')).toBe('Aarav');
       expect(formatChildName('Super Star', 'hi')).toBe('Super Star');
     });
+
+    test('Groups B, C, D fixes: 400-lesson chunk sync, daily missions tracker, timeouts, rate/CORS/version/quotes', () => {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const nodeFs = require('fs');
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const nodePath = require('path');
+      const read = (relPath: string) => nodeFs.readFileSync(nodePath.join(__dirname, '..', relPath), 'utf8');
+
+      // Group B: chunked sync (>400), restore fields, daily missions tracker, long timeouts & register recovery
+      expect(read('backend/progress/views.py')).toContain('MAX_LESSONS_PER_SYNC = 2000');
+      const backendSvc = read('src/services/backendService.ts');
+      expect(backendSvc).toContain('LESSON_CHUNK_SIZE = 400');
+      expect(backendSvc).toContain('garden_state');
+      const mergeSrc = read('src/utils/progressMerge.ts');
+      expect(mergeSrc).toContain('merged.streakDays');
+      expect(mergeSrc).toContain('merged.gardenPlants');
+      expect(mergeSrc).toContain('merged.earnedBadges');
+      expect(read('app/missions.tsx')).toContain('getDailyMissionActivity');
+      const authSvc = read('src/services/authService.ts');
+      expect(authSvc).toContain('35000');
+      expect(authSvc).toContain('this.login({ username: payload.username, password: payload.password })');
+
+      // Group C: @ username validation, multi-device session tokens, change password, cap=6, allowBackup=false
+      expect(read('backend/accounts/serializers.py')).toContain('Username cannot contain "@"');
+      expect(read('backend/accounts/models.py')).toContain('class UserSessionToken');
+      expect(read('backend/accounts/views.py')).toContain('class ChangePasswordView');
+      expect(read('backend/child_profiles/views.py')).toContain('MAX_PROFILES_PER_PARENT = 6');
+      expect(read('app/settings.tsx')).toContain("kind: 'changePassword'");
+      expect(read('android/app/src/main/AndroidManifest.xml')).toContain('android:allowBackup="false"');
+
+      // Group D: balanced TTS speed 1.0 + 0.8x slow, web CORS fix, About v1.0.0, quote splitter, cleanup
+      const audioSrc = read('src/services/audioService.ts');
+      expect(audioSrc).toContain('let currentVoiceRate: number = 1.0;');
+      expect(audioSrc).toContain('["”’\')\\]]*');
+      expect(read('app/settings.tsx')).toContain('0.8x');
+      expect(read('src/utils/networkCheck.ts')).toContain("Platform.OS !== 'web'");
+      expect(read('app/about.tsx')).toContain('Version 1.0.0');
+      expect(nodeFs.existsSync(nodePath.join(__dirname, '..', '--only'))).toBe(false);
+      expect(nodeFs.existsSync(nodePath.join(__dirname, '..', 'dummy'))).toBe(false);
+    });
   });
 });
 

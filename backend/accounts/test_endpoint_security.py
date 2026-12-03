@@ -34,7 +34,7 @@ PK = {'pk': 1}
 
 # name -> reverse() kwargs
 PRIVATE = {
-    'user-me': {}, 'logout': {}, 'session': {}, 'delete-account': {},
+    'user-me': {}, 'logout': {}, 'session': {}, 'delete-account': {}, 'change-password': {},
     'profile-list': {}, 'profile-detail': PK,
     'child-wallet': CHILD, 'child-streak': CHILD, 'child-spin': CHILD,
     'child-avatar': CHILD, 'purchase-avatar-item': CHILD,

@@ -26,7 +26,8 @@ export async function checkInternetAvailable(timeoutMs: number = 3500): Promise<
     }
   };
 
-  if (await probe('https://clients3.google.com/generate_204')) {
+  // On web browsers, external 204 endpoints trigger CORS console errors; check own API directly.
+  if (Platform.OS !== 'web' && (await probe('https://clients3.google.com/generate_204'))) {
     return true;
   }
   return probe(`${safeGetApiBaseUrl()}/lessons/categories/`);

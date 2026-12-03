@@ -73,7 +73,8 @@ class AuthService {
 
   async register(payload: RegisterPayload): Promise<AuthResult> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    unrefTimer(timeoutId);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/register/`, {
         method: 'POST',
@@ -115,7 +116,14 @@ class AuthService {
       return { success: false, error: errorMsg };
     } catch (err: unknown) {
       if (isAbortError(err)) {
-        return { success: false, error: 'Connection timed out. Please check your server or internet.' };
+        // If server woke up and created the account right as the client timed out, recover via login once.
+        try {
+          const recovered = await this.login({ username: payload.username, password: payload.password });
+          if (recovered.success) {
+            return recovered;
+          }
+        } catch {}
+        return { success: false, error: 'Connection timed out while server was waking up. Please try signing in or try again.' };
       }
       return {
         success: false,
@@ -128,7 +136,8 @@ class AuthService {
 
   async login(payload: LoginPayload): Promise<AuthResult> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    unrefTimer(timeoutId);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/login/`, {
         method: 'POST',
@@ -184,7 +193,7 @@ class AuthService {
     }
   }
 
-  async logout(): Promise<void> {
+  async logout(allDevices: boolean = false): Promise<void> {
     const tokenToInvalidate = this.token;
     this.token = null;
     this.user = null;
@@ -225,6 +234,7 @@ class AuthService {
             'Content-Type': 'application/json',
             Authorization: `Token ${tokenToInvalidate}`,
           },
+          body: JSON.stringify({ all_devices: allDevices }),
           signal: controller.signal,
         })
           .then(() => clearTimeout(timeoutId))
@@ -238,7 +248,7 @@ class AuthService {
   async fetchCurrentUser(): Promise<AuthUser | null> {
     if (!this.token) return null;
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3000);
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/me/`, {
         headers: this.getAuthHeaders(),
@@ -425,6 +435,51 @@ class AuthService {
       return {
         success: true,
         message: typeof data?.message === 'string' ? data.message : 'Password reset successfully.',
+      };
+    } catch (err: unknown) {
+      return {
+        success: false,
+        error: isAbortError(err) ? 'Request timed out. Please try again.' : 'Network error. Please check your connection.',
+      };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  async changePassword(
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ success: boolean; message?: string; error?: string }> {
+    if (!this.token) {
+      return { success: false, error: 'You are not signed in.' };
+    }
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/change-password/`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({
+          current_password: currentPassword,
+          new_password: newPassword,
+        }),
+        signal: controller.signal,
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        return {
+          success: false,
+          error: this.extractApiError(data, 'Could not change password.'),
+        };
+      }
+      if (typeof data?.token === 'string' && data.token) {
+        this.token = data.token;
+        await AsyncStorage.setItem(TOKEN_KEY, data.token).catch(() => {});
+      }
+      return {
+        success: true,
+        message: typeof data?.message === 'string' ? data.message : 'Password changed successfully.',
       };
     } catch (err: unknown) {
       return {

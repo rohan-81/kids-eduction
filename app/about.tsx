@@ -38,7 +38,7 @@ export default function AboutScreen() {
           </View>
 
           <Text style={styles.appName}>KidsZone</Text>
-          <Text style={styles.versionTag}>Version 2.4 • Early Childhood Edition</Text>
+          <Text style={styles.versionTag}>Version 1.0.0 • Early Childhood Edition</Text>
 
           <Text style={styles.aboutText}>
             {language === 'gu'

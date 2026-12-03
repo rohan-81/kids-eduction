@@ -89,14 +89,14 @@ class SessionService {
     await this.saveSessionToStorage(this.currentSession);
   }
 
-  async endSession(): Promise<void> {
+  async endSession(allDevices: boolean = false): Promise<void> {
     this.currentSession = null;
     this.initialized = false;
     try {
       await AsyncStorage.removeItem(SESSION_KEY);
     } catch {}
     try {
-      await authService.logout();
+      await authService.logout(allDevices);
     } catch {}
   }
 
@@ -107,7 +107,7 @@ class SessionService {
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/session/`, {
         headers: {

@@ -177,16 +177,18 @@ describe('backendService offline outbox', () => {
     expect(outbox()).toEqual([]);
   });
 
-  test('requests time out after 5 seconds instead of hanging', async () => {
+  test('requests time out after configured NETWORK_TIMEOUT_MS instead of hanging', async () => {
     jest.useFakeTimers();
     try {
       const svc = load();
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const { NETWORK_TIMEOUT_MS } = require('../src/services/backendService');
       (global as any).fetch = jest.fn(
         (_url: string, init: any) =>
           new Promise((_res, rej) => init.signal.addEventListener('abort', () => rej(new Error('aborted'))))
       );
       const p = svc.updateProfileNickname(7, 'Slow');
-      await jest.advanceTimersByTimeAsync(5001);
+      await jest.advanceTimersByTimeAsync(NETWORK_TIMEOUT_MS + 1);
       await p;
       expect(outbox()).toEqual([{ kind: 'patch', id: 7, body: { nickname: 'Slow' } }]);
     } finally {

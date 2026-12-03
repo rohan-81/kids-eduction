@@ -14,7 +14,7 @@ const VOICE_GENDER_KEY = '@kidszone_voice_gender';
 const VOICE_RATE_KEY = '@kidszone_voice_rate';
 const VOICE_PITCH_KEY = '@kidszone_voice_pitch';
 let currentVoiceGender: VoiceGender = 'female';
-let currentVoiceRate: number = 1.18; // Default to energetic, brisk speed
+let currentVoiceRate: number = 1.0; // Balanced, clear default speed for young children (Settings allows 0.8x-1.18x)
 let currentVoicePitch: number = 1.20; // Default to lively, elevated cheerful pitch
 
 // Pre-initialize voice gender, rate, and pitch from storage (default female)
@@ -195,7 +195,7 @@ export function emitSpeechStart(): void {
 
 export function splitIntoSpeechChunks(text: string, maxLen = 85): string[] {
   if (!text || text.length <= maxLen) return text ? [text] : [];
-  const sentenceRegex = /[^.!?\n।]+[.!?\n।]*/g;
+  const sentenceRegex = /[^.!?\n।]+[.!?\n।]*["”’')\]]*/g;
   const sentences = text.match(sentenceRegex) || [text];
   const chunks: string[] = [];
   let current = '';
@@ -2443,9 +2443,11 @@ export const audioService = {
       return;
     }
 
-    // 2. Split into sentences preserving word boundaries
-    const sentenceRegex = /[^।!?.\n]+[।!?.\n]*/g;
-    const rawSentences = text.match(sentenceRegex) || [text];
+    // 2. Split into sentences preserving word boundaries and keeping closing quotes attached
+    const sentenceRegex = /[^।!?.\n]+[।!?.\n]*["”’')\]]*/g;
+    const rawSentences = (text.match(sentenceRegex) || [text]).filter((chunk) =>
+      /[A-Za-z0-9\u0900-\u097F\u0A80-\u0AFF]/.test(chunk)
+    );
     interface StorySentence {
       text: string;
       cleanText: string;

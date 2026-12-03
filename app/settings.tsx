@@ -13,6 +13,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { screenWellnessService, ScreenTimeLimitId } from '../src/services/screenWellnessService';
+import { authService } from '../src/services/authService';
+import { backendService } from '../src/services/backendService';
 import { ParentGateModal, useKidDialog } from '../src/components/fun';
 import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -57,12 +59,19 @@ export default function SettingsScreen() {
     | { kind: 'eye'; value: boolean }
     | { kind: 'reset' }
     | { kind: 'deleteAccount' }
+    | { kind: 'changePassword' }
     | null
   >(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteError, setDeleteError] = useState('');
   const [deleteBusy, setDeleteBusy] = useState(false);
+  const [showChangePwModal, setShowChangePwModal] = useState(false);
+  const [curPw, setCurPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [pwError, setPwError] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
   const { dialog, confirm } = useKidDialog();
 
   const dialogDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -126,6 +135,16 @@ export default function SettingsScreen() {
         setDeleteError('');
         setShowDeleteModal(true);
       }, 80);
+    } else if (change.kind === 'changePassword') {
+      if (dialogDelayRef.current) clearTimeout(dialogDelayRef.current);
+      dialogDelayRef.current = setTimeout(() => {
+        dialogDelayRef.current = null;
+        setCurPw('');
+        setNewPw('');
+        setConfirmPw('');
+        setPwError('');
+        setShowChangePwModal(true);
+      }, 80);
     }
   };
 
@@ -155,9 +174,9 @@ export default function SettingsScreen() {
   ];
 
   const speedOptions = [
+    { rate: 0.8, label: language === 'gu' ? '૦.૮x (ધીમે)' : language === 'hi' ? '०.८x (धीमे)' : '0.8x (Slow)' },
     { rate: 1.0, label: language === 'gu' ? '૧.૦x (સામાન્ય)' : language === 'hi' ? '१.०x (सामान्य)' : '1.0x (Normal)' },
     { rate: 1.18, label: language === 'gu' ? '૧.૧૮x (ઝડપી)' : language === 'hi' ? '१.१८x (तेज़)' : '1.18x (Brisk)' },
-    { rate: 1.30, label: language === 'gu' ? '૧.૩x (ખૂબ ઝડપી)' : language === 'hi' ? '१.३x (सुपर तेज़)' : '1.3x (Fast)' },
   ];
 
 
@@ -268,19 +287,68 @@ export default function SettingsScreen() {
           )}
 
           {isAuthenticated ? (
-            <TouchableOpacity
-              style={styles.logoutBtn}
-              onPress={async () => {
-                soundEffects.playBubblePop();
-                await logoutUser();
-                router.replace('/login');
-              }}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.logoutBtnText}>
-                {language === 'gu' ? 'સેશન સમાપ્ત કરો / લૉગ આઉટ' : language === 'hi' ? 'सत्र समाप्त करें / लॉग आउट' : 'End Session / Log Out'}
-              </Text>
-            </TouchableOpacity>
+            <View style={{ gap: 8 }}>
+              <TouchableOpacity
+                style={styles.changePwBtn}
+                onPress={() => {
+                  soundEffects.playBubblePop();
+                  setPendingChange({ kind: 'changePassword' });
+                }}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.changePwBtnText}>
+                  {language === 'gu' ? 'પાસવર્ડ બદલો' : language === 'hi' ? 'पासवर्ड बदलें' : 'Change Password'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.logoutBtn}
+                onPress={async () => {
+                  soundEffects.playBubblePop();
+                  const hasPending = await backendService.hasPendingOutbox();
+                  if (hasPending) {
+                    confirm({
+                      title: language === 'gu' ? 'ઓફલાઇન પ્રોફાઇલ સિંક બાકી છે' : language === 'hi' ? 'ऑफ़लाइन प्रोफ़ाइल सिंक बाकी है' : 'Unsynced Offline Profile',
+                      message: language === 'gu'
+                        ? 'ઓફલાઇન બનાવેલ બાળકની પ્રોફાઇલ હજુ સર્વર પર અપલોડ થઈ નથી. લૉગ આઉટ કરવાથી સ્થાનિક ફેરફારો દૂર થઈ શકે છે.'
+                        : language === 'hi'
+                        ? 'ऑफ़लाइन बनाई गई चाइल्ड प्रोफ़ाइल अभी सर्वर पर सिंक नहीं हुई है। लॉग आउट करने से स्थानीय प्रोफ़ाइल हट सकती है।'
+                        : 'An offline-created child profile has not synced to the cloud yet. Logging out offline may remove unsynced local changes.',
+                      emblem: '⚠️',
+                      destructive: true,
+                      cancelText: language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Stay Signed In',
+                      confirmText: language === 'gu' ? 'લૉગ આઉટ કરો' : language === 'hi' ? 'लॉग आउट करें' : 'Log Out Anyway',
+                      onConfirm: async () => {
+                        await logoutUser(false);
+                        router.replace('/login');
+                      },
+                    });
+                    return;
+                  }
+                  await logoutUser(false);
+                  router.replace('/login');
+                }}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.logoutBtnText}>
+                  {language === 'gu' ? 'આ ફોન પરથી લૉગ આઉટ' : language === 'hi' ? 'इस फ़ोन से लॉग आउट' : 'Log Out (This Device)'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.logoutAllBtn}
+                onPress={async () => {
+                  soundEffects.playBubblePop();
+                  await logoutUser(true);
+                  router.replace('/login');
+                }}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.logoutAllBtnText}>
+                  {language === 'gu' ? 'બધા ડિવાઇસમાંથી લૉગ આઉટ' : language === 'hi' ? 'सभी डिवाइस से लॉग आउट' : 'Log Out All Devices'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           ) : (
             <View style={styles.authButtonsRow}>
               <TouchableOpacity
@@ -637,6 +705,12 @@ export default function SettingsScreen() {
               : language === 'hi'
               ? 'अकाउंट हटाने के लिए कृपया इस सवाल का जवाब दें:'
               : 'To delete your account, please solve this:'
+            : pendingChange?.kind === 'changePassword'
+            ? language === 'gu'
+              ? 'પાસવર્ડ બદલવા માટે કૃપા કરીને આ સવાલનો જવાબ આપો:'
+              : language === 'hi'
+              ? 'पासवर्ड बदलने के लिए कृपया इस सवाल का जवाब दें:'
+              : 'To change your password, please solve this:'
             : pendingChange?.kind === 'reset'
             ? language === 'gu'
               ? 'પ્રગતિ રીસેટ કરવા માટે કૃપા કરીને આ સવાલનો જવાબ આપો:'
@@ -746,6 +820,114 @@ export default function SettingsScreen() {
                       : language === 'hi'
                       ? 'स्थायी रूप से हटाएं'
                       : 'Delete Forever'}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={showChangePwModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!pwBusy) setShowChangePwModal(false);
+        }}
+      >
+        <View style={styles.deleteModalBackdrop}>
+          <View style={styles.deleteModalCard}>
+            <Text style={styles.changePwModalTitle}>
+              {language === 'gu' ? 'પેરેન્ટ પાસવર્ડ બદલો' : language === 'hi' ? 'पैरेंट पासवर्ड बदलें' : 'Change Parent Password'}
+            </Text>
+
+            {pwError ? (
+              <View style={styles.deleteErrorBox}>
+                <Text style={styles.deleteErrorText}>{pwError}</Text>
+              </View>
+            ) : null}
+
+            <TextInput
+              style={styles.deletePasswordInput}
+              placeholder={language === 'gu' ? 'હાલનો પાસવર્ડ' : language === 'hi' ? 'वर्तमान पासवर्ड' : 'Current password'}
+              placeholderTextColor="#94A3B8"
+              value={curPw}
+              onChangeText={(val) => {
+                setCurPw(val);
+                if (pwError) setPwError('');
+              }}
+              secureTextEntry
+              autoCapitalize="none"
+              editable={!pwBusy}
+            />
+            <TextInput
+              style={styles.deletePasswordInput}
+              placeholder={language === 'gu' ? 'નવો પાસવર્ડ (૬+ અક્ષરો)' : language === 'hi' ? 'नया पासवर्ड (6+ अक्षर)' : 'New password (min 6 chars)'}
+              placeholderTextColor="#94A3B8"
+              value={newPw}
+              onChangeText={(val) => {
+                setNewPw(val);
+                if (pwError) setPwError('');
+              }}
+              secureTextEntry
+              autoCapitalize="none"
+              editable={!pwBusy}
+            />
+            <TextInput
+              style={styles.deletePasswordInput}
+              placeholder={language === 'gu' ? 'નવો પાસવર્ડ ફરીથી લખો' : language === 'hi' ? 'नया पासवर्ड फिर से लिखें' : 'Confirm new password'}
+              placeholderTextColor="#94A3B8"
+              value={confirmPw}
+              onChangeText={(val) => {
+                setConfirmPw(val);
+                if (pwError) setPwError('');
+              }}
+              secureTextEntry
+              autoCapitalize="none"
+              editable={!pwBusy}
+            />
+
+            <View style={styles.deleteModalActions}>
+              <TouchableOpacity
+                style={styles.deleteCancelBtn}
+                disabled={pwBusy}
+                onPress={() => setShowChangePwModal(false)}
+              >
+                <Text style={styles.deleteCancelBtnText}>
+                  {language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.changePwConfirmBtn}
+                disabled={pwBusy}
+                onPress={async () => {
+                  if (!curPw || newPw.length < 6) {
+                    setPwError('Enter your current password and a new password of at least 6 characters.');
+                    return;
+                  }
+                  if (newPw !== confirmPw) {
+                    setPwError('New passwords do not match.');
+                    return;
+                  }
+                  setPwBusy(true);
+                  setPwError('');
+                  const res = await authService.changePassword(curPw, newPw);
+                  setPwBusy(false);
+                  if (res.success) {
+                    setShowChangePwModal(false);
+                    soundEffects.playBubblePop();
+                  } else {
+                    setPwError(res.error || 'Could not update password.');
+                  }
+                }}
+              >
+                {pwBusy ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.deleteConfirmBtnText}>
+                    {language === 'gu' ? 'અપડેટ કરો' : language === 'hi' ? 'अपडेट करें' : 'Update Password'}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -1228,5 +1410,45 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#FFFFFF',
+  },
+  changePwBtn: {
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1.5,
+    borderColor: '#BFDBFE',
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  changePwBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1D4ED8',
+  },
+  logoutAllBtn: {
+    backgroundColor: '#FFF7ED',
+    borderWidth: 1.5,
+    borderColor: '#FED7AA',
+    borderRadius: 14,
+    paddingVertical: 11,
+    alignItems: 'center',
+  },
+  logoutAllBtnText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: '#C2410C',
+  },
+  changePwModalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1E293B',
+    textAlign: 'center',
+  },
+  changePwConfirmBtn: {
+    flex: 1,
+    backgroundColor: '#0284C7',
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

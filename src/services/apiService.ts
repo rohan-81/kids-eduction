@@ -895,7 +895,7 @@ export const apiService = {
 
   async syncProgress(progressData: LessonProgressPayload): Promise<boolean> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000);
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
     try {
       await authService.init();
 
@@ -919,7 +919,7 @@ export const apiService = {
 
   async syncGameResult(resultData: GameResultPayload): Promise<boolean> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2000);
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
     try {
       await authService.init();
 
@@ -943,7 +943,7 @@ export const apiService = {
 
   async syncCloudState(syncPayload: CloudSyncPayload): Promise<CloudSyncResponse | null> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
     try {
       await authService.init();
 

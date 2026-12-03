@@ -28,3 +28,13 @@ class AccountThrottleBucket(models.Model):
     count = models.PositiveIntegerField(default=0)
     window_started_at = models.DateTimeField(default=timezone.now)
 
+
+class UserSessionToken(models.Model):
+    """Per-device expiring authentication token so logging out on one device never logs out other phones."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='session_tokens')
+    key = models.CharField(max_length=64, unique=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+
+

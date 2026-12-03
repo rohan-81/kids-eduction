@@ -52,6 +52,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         cleaned = value.strip()
         if len(cleaned) < 3:
             raise serializers.ValidationError('Username must be at least 3 characters long.')
+        if '@' in cleaned:
+            raise serializers.ValidationError('Username cannot contain "@". Put your email in the Email field instead.')
         if User.objects.filter(username__iexact=cleaned).exists():
             raise serializers.ValidationError('This username is already taken. Please choose another.')
         return cleaned
@@ -119,18 +121,15 @@ class LoginSerializer(serializers.Serializer):
 
         user = None
 
-        # Check if identifier is an email address
+        # Check if identifier is an email address; fall back to username for legacy '@' usernames.
         if '@' in identifier:
-            try:
-                matched_user = User.objects.get(email__iexact=identifier)
+            matched_user = User.objects.filter(email__iexact=identifier).first()
+            if matched_user:
                 user = authenticate(username=matched_user.username, password=password)
-            except User.DoesNotExist:
-                user = None
-            except User.MultipleObjectsReturned:
-                # If duplicate emails, fallback to username match
-                matched_user = User.objects.filter(email__iexact=identifier).first()
-                if matched_user:
-                    user = authenticate(username=matched_user.username, password=password)
+            if not user:
+                legacy_user = User.objects.filter(username__iexact=identifier).first()
+                if legacy_user:
+                    user = authenticate(username=legacy_user.username, password=password)
         else:
             # Case-insensitive username match
             try:
@@ -157,6 +156,15 @@ class LoginSerializer(serializers.Serializer):
 
 class DeleteAccountSerializer(serializers.Serializer):
     password = serializers.CharField(required=True, allow_blank=False, write_only=True)
+
+
+class ChangePasswordSerializer(serializers.Serializer):
+    current_password = serializers.CharField(required=True, allow_blank=False, write_only=True)
+    new_password = serializers.CharField(required=True, min_length=6, write_only=True)
+
+    def validate_new_password(self, value):
+        validate_password(value)
+        return value
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):

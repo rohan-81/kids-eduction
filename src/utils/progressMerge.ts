@@ -1,4 +1,4 @@
-import type { EarnedCertificateRecord, UserProgress } from '../types';
+import type { EarnedCertificateRecord, GardenPlant, UserProgress } from '../types';
 import type { CloudSyncResponse } from '../types/api';
 import { normalizeAvatarEmoji } from './avatarHelper';
 import { evaluateEarnedCertificates } from '../data/certificatesData';
@@ -6,7 +6,21 @@ import { evaluateEarnedCertificates } from '../data/certificatesData';
 export type ServerMergedFields = Pick<
   UserProgress,
   'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal' | 'coinsBaseline'
-> & { earnedCertificates?: EarnedCertificateRecord[] };
+> &
+  Partial<
+    Pick<
+      UserProgress,
+      | 'earnedCertificates'
+      | 'streakDays'
+      | 'lastStreakDate'
+      | 'earnedBadges'
+      | 'gameStats'
+      | 'gardenPlants'
+      | 'seeds'
+      | 'water'
+      | 'wrongAnswers'
+    >
+  >;
 
 const STARTER_COINS = 50;
 
@@ -43,7 +57,21 @@ export function guestCoinCarryOver(
  */
 export function mergeServerProgress(
   local: Pick<UserProgress, 'coins' | 'stars' | 'adventureLevel' | 'completedLessons' | 'coinsSpentTotal'> &
-    Partial<Pick<UserProgress, 'earnedCertificates' | 'gameStats' | 'coinsBaseline'>>,
+    Partial<
+      Pick<
+        UserProgress,
+        | 'earnedCertificates'
+        | 'gameStats'
+        | 'coinsBaseline'
+        | 'streakDays'
+        | 'lastStreakDate'
+        | 'earnedBadges'
+        | 'gardenPlants'
+        | 'seeds'
+        | 'water'
+        | 'wrongAnswers'
+      >
+    >,
   server: CloudSyncResponse | null | undefined,
   options?: { adoptServerCoinsWhenFresh?: boolean }
 ): ServerMergedFields | null {
@@ -126,6 +154,116 @@ export function mergeServerProgress(
     ...(mergedCerts !== undefined ? { earnedCertificates: mergedCerts } : {}),
   };
 
+  let extraChanged = false;
+
+  // Restore streak from server when higher than device baseline (default 1 when unpopulated)
+  if (server.streak && typeof server.streak.current_streak === 'number' && server.streak.current_streak > 0) {
+    const localStreak = typeof local.streakDays === 'number' ? local.streakDays : 1;
+    const serverStreak = server.streak.current_streak;
+    if (serverStreak > localStreak) {
+      merged.streakDays = serverStreak;
+      extraChanged = true;
+    }
+    const nextStreakDate = maxDateKey(local.lastStreakDate, server.streak.last_active_date || undefined);
+    if (nextStreakDate && nextStreakDate !== local.lastStreakDate) {
+      merged.lastStreakDate = nextStreakDate;
+      extraChanged = true;
+    }
+  }
+
+  // Restore badges (monotonic union)
+  if (Array.isArray(server.badges) && server.badges.length > 0) {
+    const localBadges = Array.isArray(local.earnedBadges) ? local.earnedBadges : [];
+    const nextBadges = Array.from(new Set([...localBadges, ...server.badges.filter((b): b is string => typeof b === 'string' && b.length > 0)]));
+    if (nextBadges.length !== localBadges.length) {
+      merged.earnedBadges = nextBadges;
+      extraChanged = true;
+    }
+  }
+
+  // Restore gameStats (max per gameType)
+  if (server.game_stats && typeof server.game_stats === 'object') {
+    const localStats = local.gameStats || {};
+    const nextStats: Record<string, { highScore: number; timesPlayed: number }> = { ...localStats };
+    let statsDiff = false;
+    for (const [gt, svSt] of Object.entries(server.game_stats)) {
+      if (!svSt || typeof svSt !== 'object') continue;
+      const cur = nextStats[gt] || { highScore: 0, timesPlayed: 0 };
+      const bestHigh = Math.max(cur.highScore || 0, Number(svSt.highScore) || 0);
+      const bestPlayed = Math.max(cur.timesPlayed || 0, Number(svSt.timesPlayed) || 0);
+      if (bestHigh !== cur.highScore || bestPlayed !== cur.timesPlayed || !localStats[gt]) {
+        nextStats[gt] = { highScore: bestHigh, timesPlayed: bestPlayed };
+        statsDiff = true;
+      }
+    }
+    if (statsDiff) {
+      merged.gameStats = nextStats;
+      extraChanged = true;
+    }
+  }
+
+  // Restore garden plants, seeds & water
+  if (server.garden_state && typeof server.garden_state === 'object') {
+    const gs = server.garden_state;
+    const localPlants = Array.isArray(local.gardenPlants) ? local.gardenPlants : [];
+    const svPlants = Array.isArray(gs.plants) ? (gs.plants as GardenPlant[]) : [];
+    if (svPlants.length > 0) {
+      const byId = new Map<string, GardenPlant>();
+      for (const p of localPlants) {
+        if (p && p.id) byId.set(p.id, p);
+      }
+      let plantChanged = false;
+      for (const sp of svPlants) {
+        if (!sp || !sp.id) continue;
+        const lp = byId.get(sp.id);
+        if (!lp || (sp.stage || 0) > (lp.stage || 0)) {
+          byId.set(sp.id, {
+            id: sp.id,
+            nameGu: sp.nameGu || lp?.nameGu || '',
+            ...(sp.nameHi || lp?.nameHi ? { nameHi: sp.nameHi || lp?.nameHi } : {}),
+            nameEn: sp.nameEn || lp?.nameEn || '',
+            icon: sp.icon || lp?.icon || '🌱',
+            stage: sp.stage || 0,
+            maxStage: sp.maxStage || lp?.maxStage || 3,
+          });
+          plantChanged = true;
+        }
+      }
+      if (plantChanged || (isFreshUntouched && byId.size > 0)) {
+        merged.gardenPlants = Array.from(byId.values());
+        extraChanged = true;
+      }
+    }
+    if (isFreshUntouched) {
+      if (typeof gs.seeds === 'number' && gs.seeds !== local.seeds) {
+        merged.seeds = gs.seeds;
+        extraChanged = true;
+      }
+      if (typeof gs.water === 'number' && gs.water !== local.water) {
+        merged.water = gs.water;
+        extraChanged = true;
+      }
+    } else {
+      if (typeof gs.seeds === 'number' && gs.seeds > (local.seeds ?? 0)) {
+        merged.seeds = gs.seeds;
+        extraChanged = true;
+      }
+      if (typeof gs.water === 'number' && gs.water > (local.water ?? 0)) {
+        merged.water = gs.water;
+        extraChanged = true;
+      }
+    }
+  }
+
+  // Restore wrong answers on fresh device
+  if (isFreshUntouched && Array.isArray(server.wrong_answers) && server.wrong_answers.length > 0) {
+    const localWrong = Array.isArray(local.wrongAnswers) ? local.wrongAnswers : [];
+    if (localWrong.length === 0) {
+      merged.wrongAnswers = server.wrong_answers as UserProgress['wrongAnswers'];
+      extraChanged = true;
+    }
+  }
+
   const certsChanged =
     mergedCerts !== undefined &&
     (mergedCerts.length !== localCerts.length ||
@@ -137,7 +275,8 @@ export function mergeServerProgress(
     merged.adventureLevel !== local.adventureLevel ||
     merged.coinsSpentTotal !== localSpent ||
     merged.completedLessons.length !== localLessons.length ||
-    certsChanged;
+    certsChanged ||
+    extraChanged;
   return changed ? merged : null;
 }
 

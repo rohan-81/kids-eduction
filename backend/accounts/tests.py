@@ -301,3 +301,100 @@ class AuthHardeningTests(TestCase):
         user.refresh_from_db()
         self.assertTrue(user.check_password('FreshPassword#2026'))
         self.assertFalse(Token.objects.filter(user=user).exists())
+
+    def test_at_username_blocked_on_register_but_legacy_at_username_logs_in(self):
+        reg = self.client.post(
+            '/api/auth/register/',
+            {'username': 'mum@home', 'password': 'Password#2026'},
+            format='json',
+        )
+        self.assertEqual(reg.status_code, 400)
+        self.assertIn('username', reg.data)
+
+        # Legacy '@' username without email should still be able to sign in.
+        User.objects.create_user(username='mum@home', email='', password='Password#2026')
+        login_res = self.client.post(
+            '/api/auth/login/',
+            {'username': 'mum@home', 'password': 'Password#2026'},
+            format='json',
+        )
+        self.assertEqual(login_res.status_code, 200)
+        self.assertIn('token', login_res.data)
+
+    def test_multi_device_tokens_isolated_logout_and_change_password(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from .models import UserSessionToken
+
+        User.objects.create_user(username='multi_parent', email='m@example.com', password='Password#2026')
+        l1 = self.client.post('/api/auth/login/', {'username': 'multi_parent', 'password': 'Password#2026'}, format='json')
+        l2 = self.client.post('/api/auth/login/', {'username': 'multi_parent', 'password': 'Password#2026'}, format='json')
+        t1, t2 = l1.data['token'], l2.data['token']
+        self.assertNotEqual(t1, t2)
+
+        # Logout device 1 only -> device 2 remains active
+        c1 = APIClient()
+        c1.credentials(HTTP_AUTHORIZATION=f'Token {t1}')
+        self.assertEqual(c1.post('/api/auth/logout/', {}, format='json').status_code, 200)
+        self.assertEqual(c1.get('/api/auth/me/').status_code, 401)
+
+        c2 = APIClient()
+        c2.credentials(HTTP_AUTHORIZATION=f'Token {t2}')
+        self.assertEqual(c2.get('/api/auth/me/').status_code, 200)
+
+        # Change password -> revokes device 2 token and returns new valid token for caller
+        cp = c2.post(
+            '/api/auth/change-password/',
+            {'current_password': 'Password#2026', 'new_password': 'NewStrong#2026'},
+            format='json',
+        )
+        self.assertEqual(cp.status_code, 200)
+        new_token = cp.data['token']
+        self.assertEqual(c2.get('/api/auth/me/').status_code, 401)
+
+        c3 = APIClient()
+        c3.credentials(HTTP_AUTHORIZATION=f'Token {new_token}')
+        self.assertEqual(c3.get('/api/auth/me/').status_code, 200)
+
+        # Logout all_devices=True revokes all sessions; expired tokens are rejected
+        sess = UserSessionToken.objects.get(key=new_token)
+        sess.expires_at = timezone.now() - timedelta(minutes=1)
+        sess.save(update_fields=['expires_at'])
+        self.assertEqual(c3.get('/api/auth/me/').status_code, 401)
+
+    def test_child_profile_cap_and_cloud_sync_600_lessons_and_streak_break(self):
+        from datetime import date, timedelta
+        from gamification.models import DailyStreak
+
+        user = User.objects.create_user(username='cap_parent', password='Password#2026')
+        token = self.client.post('/api/auth/login/', {'username': 'cap_parent', 'password': 'Password#2026'}, format='json').data['token']
+        cli = APIClient()
+        cli.credentials(HTTP_AUTHORIZATION=f'Token {token}')
+
+        for i in range(6):
+            res = cli.post('/api/profiles/', {'nickname': f'Child{i}', 'age_group': '2-4'}, format='json')
+            self.assertEqual(res.status_code, 201)
+            child_id = res.data['id']
+
+        over = cli.post('/api/profiles/', {'nickname': 'Child7', 'age_group': '2-4'}, format='json')
+        self.assertEqual(over.status_code, 400)
+
+        # >500 lessons sync succeeds cleanly and streak break resets stale streak
+        DailyStreak.objects.create(child_profile_id=child_id, current_streak=30, longest_streak=30, last_active_date=date.today() - timedelta(days=10))
+        lessons = [{'lesson_id': f'bulk-{i}', 'completed': True, 'stars': 3} for i in range(600)]
+        sync_res = cli.post(
+            '/api/sync/',
+            {
+                'child_profile_id': child_id,
+                'lessons': lessons,
+                'streak': {'current_streak': 1, 'longest_streak': 1, 'last_active_date': date.today().isoformat()},
+                'badges': ['badge-welcome', 'badge-abc'],
+                'garden_state': {'seeds': 7, 'water': 12, 'plants': [{'id': 'p1', 'nameGu': 'ગુલાબ', 'nameEn': 'Rose', 'icon': '🌹', 'stage': 2, 'maxStage': 3}]},
+            },
+            format='json',
+        )
+        self.assertEqual(sync_res.status_code, 200)
+        self.assertEqual(sync_res.data['streak']['current_streak'], 1)
+        self.assertEqual(sync_res.data['streak']['longest_streak'], 30)
+        self.assertIn('badge-abc', sync_res.data['badges'])
+        self.assertEqual(sync_res.data['garden_state']['water'], 12)

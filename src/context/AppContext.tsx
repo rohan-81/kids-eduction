@@ -31,6 +31,7 @@ import {
 } from '../utils/progressMerge';
 import { isParentNameInChildFields } from '../utils/childName';
 import { clearDailyLockForCurrentScope, saveDailyLockDate } from '../utils/dailyLocks';
+import { recordDailyMissionEvent } from '../utils/dailyMissionTracker';
 import { emojiToAvatarSlug } from '../utils/avatarHelper';
 import { getTranslation } from '../localization';
 import { audioService } from '../services/audioService';
@@ -86,7 +87,7 @@ interface AppContextValue {
   resetAll: () => Promise<void>;
   login: (payload: LoginPayload) => Promise<AuthResult>;
   registerUser: (payload: RegisterPayload) => Promise<AuthResult>;
-  logoutUser: () => Promise<void>;
+  logoutUser: (allDevices?: boolean) => Promise<void>;
   deleteAccount: (password: string) => Promise<{ success: boolean; error?: string }>;
 }
 
@@ -426,6 +427,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const epoch = profileEpochRef.current;
     const targetProfileId = activeProfileId;
     const res = await storageService.markLessonCompleted(lessonId);
+    const todayKey = getTodayDateKey();
+    if (lessonId.startsWith('ghadiya')) {
+      void recordDailyMissionEvent('ghadiya', todayKey);
+    } else {
+      void recordDailyMissionEvent('tracing', todayKey);
+    }
     const updatedProg = await storageService.getProgress();
     if (epoch === profileEpochRef.current) setProgress(updatedProg);
     // Guest progress stays on the device; only a signed-in parent's child syncs (audit P0-2).
@@ -439,6 +446,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const epoch = profileEpochRef.current;
     const targetProfileId = activeProfileId;
     await storageService.recordGameScore(gameType, score);
+    void recordDailyMissionEvent('game', getTodayDateKey());
     const updatedProg = await storageService.getProgress();
     if (epoch === profileEpochRef.current) setProgress(updatedProg);
     if (authToken && !isGuest) {
@@ -835,13 +843,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return profProgress;
   };
 
-  const logoutUser = async (): Promise<void> => {
+  const logoutUser = async (allDevices: boolean = false): Promise<void> => {
     if (isLoggingOutRef.current) return;
     isLoggingOutRef.current = true;
     try {
       profileEpochRef.current += 1;
       await storageService.flushSaveQueue();
-      await sessionService.endSession();
+      // Best-effort flush of offline child profile outbox before invalidating auth tokens.
+      try {
+        await Promise.race([
+          backendService.flushOutbox(),
+          new Promise<void>((resolve) => setTimeout(resolve, 3500)),
+        ]);
+      } catch {}
+      await sessionService.endSession(allDevices);
       await backendService.clearLocalProfiles();
       await backendService.clearGuestProfiles();
       storageService.setUser(null);

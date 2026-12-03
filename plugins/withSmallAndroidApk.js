@@ -1,4 +1,4 @@
-const { withGradleProperties, withSettingsGradle } = require('@expo/config-plugins');
+const { withGradleProperties, withSettingsGradle, withAndroidManifest } = require('@expo/config-plugins');
 
 const WINDOWS_CMAKE_SNIPPET = `
 // Fix Windows MAX_PATH (260-char) CMake/Ninja mkdir failures in deep node_modules paths
@@ -66,6 +66,14 @@ module.exports = function withSmallAndroidApk(config) {
       } else {
         cfg.modResults.push({ type: 'property', key, value });
       }
+    }
+    return cfg;
+  });
+
+  config = withAndroidManifest(config, (cfg) => {
+    const app = cfg.modResults?.manifest?.application?.[0];
+    if (app?.$) {
+      app.$['android:allowBackup'] = 'false';
     }
     return cfg;
   });

@@ -191,7 +191,7 @@ EMAIL_BACKEND = os.environ.get(
 # REST Framework Configuration
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.TokenAuthentication',
+        'accounts.authentication.MultiDeviceTokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
@@ -236,6 +236,14 @@ if csrf_origins_env:
     CSRF_TRUSTED_ORIGINS = [o.strip() for o in csrf_origins_env.split(',') if o.strip()]
 elif cors_origins_env:
     CSRF_TRUSTED_ORIGINS = [o.strip() for o in cors_origins_env.split(',') if o.strip() and o.strip().startswith('https://')]
+
+ADMIN_URL_PATH = (
+    os.environ.get('DJANGO_ADMIN_URL', 'admin/' if (DEBUG or TESTING) else 'kidszone-admin-portal/')
+    .strip()
+    .lstrip('/')
+)
+if ADMIN_URL_PATH and not ADMIN_URL_PATH.endswith('/'):
+    ADMIN_URL_PATH = f'{ADMIN_URL_PATH}/'
 
 # Production Security Headers
 if not DEBUG:

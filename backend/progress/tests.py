@@ -125,7 +125,12 @@ class CloudSyncTest(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(LessonProgress.objects.get(child_profile=self.child).stars, 3)
 
-        too_many = [{'lesson_id': f'l-{i}'} for i in range(501)]
+        # 501+ lessons (up to MAX_LESSONS_PER_SYNC=2000) must succeed; >2000 is bounded with 400.
+        ok_batch = [{'lesson_id': f'l-{i}'} for i in range(501)]
+        res_ok = self.api.post('/api/sync/', _sync_payload(self.child.id, lessons=ok_batch), format='json')
+        self.assertEqual(res_ok.status_code, 200)
+
+        too_many = [{'lesson_id': f'l-{i}'} for i in range(2001)]
         res = self.api.post('/api/sync/', _sync_payload(self.child.id, lessons=too_many), format='json')
         self.assertEqual(res.status_code, 400)
 

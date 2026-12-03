@@ -240,6 +240,18 @@ export interface CloudSyncPayload {
   shop_unlocks?: CloudSyncShopUnlocks;
   /** Daily once-per-day claim/completion dates synced monotonically across sessions/devices. */
   daily_claims?: CloudSyncDailyClaims;
+  /** Earned badge IDs, garden state, local YYYY-MM-DD date, and wrong answers synced across devices. */
+  badges?: string[];
+  garden_state?: { seeds: number; water: number; plants: unknown[] };
+  wrong_answers?: Array<{
+    id: string;
+    prompt: string;
+    correctOption: string;
+    hint?: string;
+    language?: string;
+    gameType?: string;
+  }>;
+  local_date?: string;
 }
 
 export interface CloudSyncDailyClaims {
@@ -292,6 +304,17 @@ export interface CloudSyncResponse {
   shop_unlocks?: CloudSyncShopUnlocks;
   /** Synced once-per-day reward/quiz dates for this profile. */
   daily_claims?: CloudSyncDailyClaims;
+  badges?: string[];
+  garden_state?: { seeds: number; water: number; plants: unknown[] } | null;
+  wrong_answers?: Array<{
+    id: string;
+    prompt: string;
+    correctOption: string;
+    hint?: string;
+    language?: string;
+    gameType?: string;
+  }>;
+  game_stats?: Record<string, { highScore: number; timesPlayed: number }>;
   streak: { current_streak: number; longest_streak: number; last_active_date?: string | null };
   avatar: {
     base_avatar?: string;

@@ -14,8 +14,10 @@ import { spacing, radii, shadows } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getTodayDateKey, storageService } from '../src/services/storageService';
 import { claimScopedSetReward, getScopedStorageKey } from '../src/utils/dailyLocks';
+import { getDailyMissionActivity, type DailyMissionActivity } from '../src/utils/dailyMissionTracker';
 import { KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
 import { kidTones, kidPalette } from '../src/theme/kidTheme';
@@ -55,6 +57,24 @@ export default function MissionsScreen() {
   const { progress, updateProgress, addCoins, speak, language, currentUser, activeProfileId } = useApp();
   const activeLang = language || 'en';
 
+  const today = getTodayDateKey();
+  const [dailyActivity, setDailyActivity] = useState<DailyMissionActivity>({
+    ghadiya: false,
+    game: false,
+    garden: false,
+    tracing: false,
+  });
+
+  React.useEffect(() => {
+    let active = true;
+    void getDailyMissionActivity(today).then((act) => {
+      if (active) setDailyActivity(act);
+    });
+    return () => {
+      active = false;
+    };
+  }, [today, currentUser?.id, activeProfileId, progress.completedLessons.length, progress.gameStats, progress.water]);
+
   const missions = useMemo<MissionItem[]>(() => [
     {
       id: 'm-1',
@@ -63,7 +83,7 @@ export default function MissionsScreen() {
       titleHi: '१ पहाड़ा पूरा सुनें',
       titleEn: 'Listen to 1 full math table',
       target: 1,
-      current: progress.completedLessons.some((id) => id.startsWith('ghadiya')) ? 1 : 0,
+      current: dailyActivity.ghadiya ? 1 : 0,
       rewardCoins: 15,
       route: '/lessons?categoryId=ghadiya',
     },
@@ -74,7 +94,7 @@ export default function MissionsScreen() {
       titleHi: 'कोई भी १ खेल खेलें',
       titleEn: 'Play 1 learning game',
       target: 1,
-      current: Object.keys(progress.gameStats || {}).length > 0 ? 1 : 0,
+      current: dailyActivity.game ? 1 : 0,
       rewardCoins: 15,
       route: '/games',
     },
@@ -85,7 +105,7 @@ export default function MissionsScreen() {
       titleHi: 'बगीचे में पौधों को पानी दें',
       titleEn: 'Water plants in garden',
       target: 1,
-      current: (progress.gardenPlants || []).some((p) => p.stage > 0) ? 1 : 0,
+      current: dailyActivity.garden ? 1 : 0,
       rewardCoins: 20,
       route: '/garden',
     },
@@ -96,33 +116,46 @@ export default function MissionsScreen() {
       titleHi: 'अक्षर ट्रेसिंग का अभ्यास करें',
       titleEn: 'Practice letter tracing',
       target: 1,
-      current: progress.completedLessons.length > 0 ? 1 : 0,
+      current: dailyActivity.tracing ? 1 : 0,
       rewardCoins: 10,
       route: activeLang === 'hi' ? '/lessons?categoryId=hi-varnamala' : activeLang === 'en' ? '/lessons?categoryId=en-alphabet' : '/lessons?categoryId=gu-varnamala',
     },
-  ], [progress.completedLessons, progress.gameStats, progress.gardenPlants, activeLang]);
+  ], [dailyActivity, activeLang]);
 
   // Persisted per day (was local state, so leaving and re-entering the screen let the
   // chest be opened again for another +50 coins).
-  const today = getTodayDateKey();
   const chestOpened = progress.lastMissionChestDate === today;
   const [chestModal, setChestModal] = useState(false);
   const chestBusyRef = useRef(false);
 
   // Grant advertised per-mission rewardCoins once per day when a mission reaches its target.
+  // Roll back scoped claim if addCoins fails so coins are never silently dropped.
   React.useEffect(() => {
     const scopeKey = getScopedStorageKey('@kidszone_mission_rewards', today);
     let active = true;
     void (async () => {
+      const newlyClaimed: MissionItem[] = [];
       let totalGrant = 0;
       for (const m of missions) {
         if (m.current >= m.target) {
           const fresh = await claimScopedSetReward(scopeKey, m.id);
-          if (fresh) totalGrant += m.rewardCoins;
+          if (fresh) {
+            newlyClaimed.push(m);
+            totalGrant += m.rewardCoins;
+          }
         }
       }
       if (active && totalGrant > 0) {
-        await addCoins(totalGrant);
+        try {
+          await addCoins(totalGrant);
+        } catch {
+          try {
+            const raw = await AsyncStorage.getItem(scopeKey);
+            const list: string[] = raw ? JSON.parse(raw) : [];
+            const rollback = list.filter((id) => !newlyClaimed.some((m) => m.id === id));
+            await AsyncStorage.setItem(scopeKey, JSON.stringify(rollback));
+          } catch {}
+        }
       }
     })();
     return () => {

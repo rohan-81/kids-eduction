@@ -88,7 +88,7 @@ def _evaluate_and_store_certificates(child, completed_slugs, total_stars, total_
     return result
 
 # Upper bounds for untrusted client input (audit P0-3).
-MAX_LESSONS_PER_SYNC = 500
+MAX_LESSONS_PER_SYNC = 2000
 MAX_STARS = 3
 MAX_SCORE = 100_000
 MAX_COINS = 10_000_000
@@ -99,8 +99,10 @@ MAX_UNLOCKED_ITEMS = 500
 SHOP_UNLOCK_KEYS = ('stickers', 'scene_backdrops', 'garden_decorations')
 AVATAR_TEXT_FIELDS = ('base_avatar', 'equipped_hat', 'equipped_glasses', 'equipped_outfit', 'equipped_backpack')
 
+from accounts.authentication import MultiDeviceTokenAuthentication
+
 # Progress endpoints are only for signed-in parents: guest progress stays on the device.
-AUTH_CLASSES = [TokenAuthentication, SessionAuthentication]
+AUTH_CLASSES = [MultiDeviceTokenAuthentication, SessionAuthentication]
 PARENT_ONLY = [permissions.IsAuthenticated]
 
 
@@ -199,6 +201,86 @@ def _merge_daily_claims(existing_unlocks, incoming_claims):
             merged['challenge_total'] = ch_total
 
     return merged
+
+
+def _safe_client_date(raw_value):
+    """Accept a client YYYY-MM-DD local date within +-1 day of server UTC date (prevents TZ off-by-one)."""
+    server_today = timezone.localdate()
+    parsed = parse_date(str(raw_value)) if raw_value else None
+    if parsed and abs((parsed - server_today).days) <= 1:
+        return parsed
+    return server_today
+
+
+def _merge_badges(existing_unlocks, incoming_badges):
+    base = existing_unlocks.get('_badges') if isinstance(existing_unlocks, dict) else []
+    items = [str(b)[:80] for b in (base if isinstance(base, list) else []) if isinstance(b, str)][:200]
+    seen = set(items)
+    for b in incoming_badges if isinstance(incoming_badges, list) else []:
+        if not isinstance(b, str):
+            continue
+        clean = b.strip()[:80]
+        if clean and clean not in seen and len(items) < 200:
+            items.append(clean)
+            seen.add(clean)
+    return items
+
+
+def _merge_garden_state(existing_unlocks, incoming_garden):
+    base = existing_unlocks.get('_garden_state') if isinstance(existing_unlocks, dict) else {}
+    if not isinstance(base, dict):
+        base = {}
+    inc = incoming_garden if isinstance(incoming_garden, dict) else {}
+    seeds = safe_int(inc.get('seeds') if 'seeds' in inc else base.get('seeds'), default=5, lo=0, hi=5000)
+    water = safe_int(inc.get('water') if 'water' in inc else base.get('water'), default=10, lo=0, hi=5000)
+    plants_by_id = {}
+    for src in (base.get('plants'), inc.get('plants')):
+        if not isinstance(src, list):
+            continue
+        for p in src[:50]:
+            if not isinstance(p, dict):
+                continue
+            pid = str(p.get('id') or '')[:60]
+            if not pid:
+                continue
+            stage = safe_int(p.get('stage'), default=0, lo=0, hi=10)
+            max_stage = safe_int(p.get('maxStage'), default=3, lo=1, hi=10)
+            prev = plants_by_id.get(pid)
+            if prev is None or stage >= prev['stage']:
+                plants_by_id[pid] = {
+                    'id': pid,
+                    'nameGu': str(p.get('nameGu') or '')[:80],
+                    'nameHi': str(p.get('nameHi') or '')[:80],
+                    'nameEn': str(p.get('nameEn') or '')[:80],
+                    'icon': str(p.get('icon') or '🌱')[:16],
+                    'stage': stage,
+                    'maxStage': max_stage,
+                }
+    return {'seeds': seeds, 'water': water, 'plants': list(plants_by_id.values())}
+
+
+def _merge_wrong_answers(existing_unlocks, incoming_wrong):
+    if incoming_wrong is None:
+        base = existing_unlocks.get('_wrong_answers') if isinstance(existing_unlocks, dict) else []
+        return base if isinstance(base, list) else []
+    out = []
+    seen = set()
+    for w in incoming_wrong if isinstance(incoming_wrong, list) else []:
+        if not isinstance(w, dict):
+            continue
+        wid = str(w.get('id') or '')[:80]
+        if not wid or wid in seen or len(out) >= 100:
+            continue
+        seen.add(wid)
+        out.append({
+            'id': wid,
+            'prompt': str(w.get('prompt') or '')[:300],
+            'correctOption': str(w.get('correctOption') or '')[:160],
+            **({'hint': str(w['hint'])[:240]} if w.get('hint') else {}),
+            **({'language': str(w['language'])[:10]} if w.get('language') else {}),
+            **({'gameType': str(w['gameType'])[:40]} if w.get('gameType') else {}),
+        })
+    return out
 
 
 def _legacy_device_spend(child):
@@ -584,41 +666,71 @@ class CloudSyncView(APIView):
                 wallet.total_stars = 0
                 wallet.save()
 
-            # 2b. Coin-shop unlocks & once-per-day claim dates (monotonic across devices; reset clears both)
+            # 2b. Coin-shop unlocks, daily claim dates, badges, garden state & wrong answers
             incoming_unlocks = request.data.get('shop_unlocks')
             incoming_daily = request.data.get('daily_claims')
-            if is_reset or incoming_unlocks is not None or incoming_daily is not None:
-                merged_unlocks = _merge_shop_unlocks({} if is_reset else wallet.shop_unlocks, incoming_unlocks)
-                merged_daily = _merge_daily_claims({} if is_reset else wallet.shop_unlocks, incoming_daily)
+            incoming_badges = request.data.get('badges')
+            incoming_garden_state = request.data.get('garden_state')
+            incoming_wrong = request.data.get('wrong_answers')
+            has_unlock_updates = any(
+                x is not None
+                for x in (incoming_unlocks, incoming_daily, incoming_badges, incoming_garden_state, incoming_wrong)
+            )
+            if is_reset or has_unlock_updates:
+                base_unlocks = {} if is_reset else (wallet.shop_unlocks if isinstance(wallet.shop_unlocks, dict) else {})
+                merged_unlocks = _merge_shop_unlocks(base_unlocks, incoming_unlocks)
+                merged_daily = _merge_daily_claims(base_unlocks, incoming_daily)
                 if merged_daily:
                     merged_unlocks['_daily_claims'] = merged_daily
+                merged_badges = _merge_badges(base_unlocks, incoming_badges)
+                if merged_badges:
+                    merged_unlocks['_badges'] = merged_badges
+                merged_garden_state = (
+                    {'seeds': 5, 'water': 10, 'plants': []}
+                    if is_reset
+                    else _merge_garden_state(base_unlocks, incoming_garden_state)
+                )
+                if merged_garden_state.get('plants') or incoming_garden_state is not None or is_reset:
+                    merged_unlocks['_garden_state'] = merged_garden_state
+                merged_wrong = [] if is_reset else _merge_wrong_answers(base_unlocks, incoming_wrong)
+                if merged_wrong or incoming_wrong is not None or is_reset:
+                    merged_unlocks['_wrong_answers'] = merged_wrong
                 wallet.shop_unlocks = merged_unlocks
                 wallet.save(update_fields=['shop_unlocks', 'updated_at'])
 
-            # 3. Daily streak
+            # 3. Daily streak (respects client local YYYY-MM-DD and resets broken streaks after missed days)
             streak_data = request.data.get('streak')
+            client_today = _safe_client_date(
+                request.data.get('local_date')
+                or (streak_data.get('last_active_date') if isinstance(streak_data, dict) else None)
+            )
             DailyStreak.objects.get_or_create(child_profile=child)
             streak = DailyStreak.objects.select_for_update().get(child_profile=child)
             if isinstance(streak_data, dict):
                 local_curr = safe_int(streak_data.get('current_streak'), default=0, lo=0, hi=MAX_STREAK_DAYS)
                 local_long = safe_int(streak_data.get('longest_streak'), default=local_curr, lo=0, hi=MAX_STREAK_DAYS)
                 local_long = max(local_long, local_curr)
-                raw_last_date = streak_data.get('last_active_date')
-                parsed_last_date = parse_date(str(raw_last_date)) if raw_last_date else None
+                parsed_last_date = _safe_client_date(streak_data.get('last_active_date')) if streak_data.get('last_active_date') else None
+                effective_date = parsed_last_date or client_today
                 if is_reset:
                     streak.current_streak = max(local_curr, 1)
                     streak.longest_streak = max(local_long, 1)
-                    streak.last_active_date = parsed_last_date or timezone.localdate()
+                    streak.last_active_date = effective_date
                 else:
-                    streak.current_streak = max(streak.current_streak, local_curr)
+                    gap_days = (effective_date - streak.last_active_date).days if streak.last_active_date else 0
+                    if gap_days > 1:
+                        # Streak broke during offline gap; do not cling to stale streak count.
+                        streak.current_streak = max(1, local_curr)
+                    else:
+                        streak.current_streak = max(streak.current_streak, local_curr)
                     streak.longest_streak = max(streak.longest_streak, local_long, streak.current_streak)
-                    if parsed_last_date and (not streak.last_active_date or parsed_last_date > streak.last_active_date):
-                        streak.last_active_date = parsed_last_date
+                    if not streak.last_active_date or effective_date > streak.last_active_date:
+                        streak.last_active_date = effective_date
                 streak.save()
             elif is_reset:
                 streak.current_streak = 1
                 streak.longest_streak = 1
-                streak.last_active_date = timezone.localdate()
+                streak.last_active_date = client_today
                 streak.save()
 
             # 4. Avatar
@@ -648,7 +760,7 @@ class CloudSyncView(APIView):
                 mins = safe_int(screen_time_data.get('minutes_used'), default=0, lo=0, hi=MAX_SCREEN_MINUTES_PER_SYNC)
                 if mins > 0:
                     log, _ = ScreenTimeLog.objects.select_for_update().get_or_create(
-                        child_profile=child, date=timezone.localdate()
+                        child_profile=child, date=client_today
                     )
                     log.minutes_used += mins
                     log.save()
@@ -684,7 +796,7 @@ class CloudSyncView(APIView):
                 delta_played = max(0, total_device_played - server_games_recorded)
                 if delta_played > 0:
                     act, _ = DailyActivity.objects.select_for_update().get_or_create(
-                        child_profile=child, date=timezone.localdate()
+                        child_profile=child, date=client_today
                     )
                     act.games_played += delta_played
                     act.save()
@@ -737,6 +849,20 @@ class CloudSyncView(APIView):
                 is_reset=is_reset,
             )
 
+            game_stats_out = {}
+            for row in (
+                GameResult.objects.filter(child_profile=child)
+                .values('game_type')
+                .annotate(highScore=models.Max('score'), timesPlayed=models.Count('id'))
+            ):
+                if row['game_type']:
+                    game_stats_out[row['game_type']] = {
+                        'highScore': row['highScore'] or 0,
+                        'timesPlayed': row['timesPlayed'] or 0,
+                    }
+
+            stored_unlocks = wallet.shop_unlocks if isinstance(wallet.shop_unlocks, dict) else {}
+
         return Response({
             'status': 'synchronized',
             'is_reset': is_reset,
@@ -751,8 +877,12 @@ class CloudSyncView(APIView):
             'coins_spent_all_devices': recorded_spent,
             # This device's acknowledged lifetime earnings (None when no wallet was sent).
             'coins_earned_total': device_earned,
-            'shop_unlocks': _merge_shop_unlocks(wallet.shop_unlocks, None),
-            'daily_claims': _merge_daily_claims(wallet.shop_unlocks, None),
+            'shop_unlocks': _merge_shop_unlocks(stored_unlocks, None),
+            'daily_claims': _merge_daily_claims(stored_unlocks, None),
+            'badges': stored_unlocks.get('_badges') if isinstance(stored_unlocks.get('_badges'), list) else [],
+            'garden_state': stored_unlocks.get('_garden_state') if isinstance(stored_unlocks.get('_garden_state'), dict) else None,
+            'wrong_answers': stored_unlocks.get('_wrong_answers') if isinstance(stored_unlocks.get('_wrong_answers'), list) else [],
+            'game_stats': game_stats_out,
             'streak': DailyStreakSerializer(streak).data,
             'avatar': ChildAvatarSerializer(avatar).data,
             'garden': GardenPlantSerializer(all_plants, many=True).data,

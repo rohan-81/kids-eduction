@@ -8,7 +8,7 @@ from django.conf.urls.static import static
 from lessons.views import TTSAudioView
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path(getattr(settings, 'ADMIN_URL_PATH', 'admin/'), admin.site.urls),
     path('api/tts/', TTSAudioView.as_view(), name='tts-audio'),
     path('api/tts/audio.mp3', TTSAudioView.as_view(), name='tts-audio-mp3'),
     path('api/auth/', include('accounts.urls')),

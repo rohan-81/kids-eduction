@@ -17,16 +17,41 @@ from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.authtoken.models import Token
-from .models import AccountThrottleBucket, PasswordResetOTP
+from .models import AccountThrottleBucket, PasswordResetOTP, UserSessionToken
 from .serializers import (
     RegisterSerializer,
     LoginSerializer,
     UserSerializer,
     DeleteAccountSerializer,
+    ChangePasswordSerializer,
     PasswordResetRequestSerializer,
     VerifyOtpSerializer,
     PasswordResetConfirmSerializer,
 )
+
+SESSION_TOKEN_DAYS = 30
+
+
+def _issue_device_token(user):
+    """Create a separate expiring token per login/device so multi-device sessions stay isolated."""
+    try:
+        session = UserSessionToken.objects.create(
+            user=user,
+            key=secrets.token_hex(20),
+            expires_at=timezone.now() + timedelta(days=SESSION_TOKEN_DAYS),
+        )
+        return session.key
+    except (OperationalError, ProgrammingError):
+        token, _ = Token.objects.get_or_create(user=user)
+        return token.key
+
+
+def _revoke_all_user_tokens(user) -> None:
+    try:
+        UserSessionToken.objects.filter(user=user).delete()
+    except (OperationalError, ProgrammingError):
+        pass
+    Token.objects.filter(user=user).delete()
 
 
 class RegisterView(APIView):
@@ -39,10 +64,10 @@ class RegisterView(APIView):
         serializer = RegisterSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.save()
-            token, _ = Token.objects.get_or_create(user=user)
+            token_key = _issue_device_token(user)
             return Response(
                 {
-                    'token': token.key,
+                    'token': token_key,
                     'user': UserSerializer(user).data,
                     'message': 'Account created successfully! Welcome to KidsZone.',
                 },
@@ -137,10 +162,10 @@ class LoginView(APIView):
             _clear_bucket('login_fail', user.username)
             if user.email:
                 _clear_bucket('login_fail', user.email)
-            token, _ = Token.objects.get_or_create(user=user)
+            token_key = _issue_device_token(user)
             return Response(
                 {
-                    'token': token.key,
+                    'token': token_key,
                     'user': UserSerializer(user).data,
                     'message': 'Signed in successfully.',
                 },
@@ -163,24 +188,69 @@ class LogoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        Token.objects.filter(user=request.user).delete()
+        all_devices = bool((request.data or {}).get('all_devices'))
+        if all_devices:
+            _revoke_all_user_tokens(request.user)
+        elif isinstance(request.auth, UserSessionToken):
+            request.auth.delete()
+        elif isinstance(request.auth, Token):
+            request.auth.delete()
+        else:
+            Token.objects.filter(user=request.user).delete()
         django_logout(request)
-        return Response({'message': 'Logged out successfully.'}, status=status.HTTP_200_OK)
+        return Response(
+            {'message': 'Logged out from all devices.' if all_devices else 'Logged out from this device.'},
+            status=status.HTTP_200_OK,
+        )
 
 
 class SessionView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        token, _ = Token.objects.get_or_create(user=request.user)
-        created_str = token.created.isoformat() if getattr(token, 'created', None) else None
+        if isinstance(request.auth, UserSessionToken):
+            token_key = request.auth.key
+            created_str = request.auth.created_at.isoformat() if request.auth.created_at else None
+        elif isinstance(request.auth, Token):
+            token_key = request.auth.key
+            created_str = request.auth.created.isoformat() if getattr(request.auth, 'created', None) else None
+        else:
+            token, _ = Token.objects.get_or_create(user=request.user)
+            token_key = token.key
+            created_str = token.created.isoformat() if getattr(token, 'created', None) else None
         return Response(
             {
                 'is_active': True,
-                'session_token': token.key,
+                'session_token': token_key,
                 'created_at': created_str,
                 'user': UserSerializer(request.user).data,
             },
+            status=status.HTTP_200_OK,
+        )
+
+
+class ChangePasswordView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data or {})
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        current_password = serializer.validated_data['current_password']
+        new_password = serializer.validated_data['new_password']
+        user = request.user
+        if not user.check_password(current_password):
+            return Response({'error': 'Current password is incorrect.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            user.set_password(new_password)
+            user.save(update_fields=['password'])
+            _revoke_all_user_tokens(user)
+            new_token_key = _issue_device_token(user)
+
+        return Response(
+            {'token': new_token_key, 'message': 'Password changed successfully.'},
             status=status.HTTP_200_OK,
         )
 
@@ -205,7 +275,7 @@ class DeleteAccountView(APIView):
             )
 
         with transaction.atomic():
-            Token.objects.filter(user=user).delete()
+            _revoke_all_user_tokens(user)
             django_logout(request)
             user.delete()
 
@@ -543,7 +613,7 @@ class ResetPasswordView(APIView):
         with transaction.atomic():
             user.set_password(new_password)
             user.save(update_fields=['password'])
-            Token.objects.filter(user=user).delete()
+            _revoke_all_user_tokens(user)
             try:
                 PasswordResetOTP.objects.filter(user=user, is_used=False, is_locked=False).update(is_locked=True)
             except (OperationalError, ProgrammingError):

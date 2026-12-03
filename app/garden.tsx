@@ -15,7 +15,8 @@ import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
-import { storageService } from '../src/services/storageService';
+import { storageService, getTodayDateKey } from '../src/services/storageService';
+import { recordDailyMissionEvent } from '../src/utils/dailyMissionTracker';
 import { GardenPlant } from '../src/types';
 import { GoldCoinIcon } from '../src/components/common/GoldCoinIcon';
 import * as Art from '../src/components/art3d/Art3D';
@@ -225,6 +226,7 @@ export default function VirtualGardenScreen() {
       });
 
       if (!watered) return;
+      void recordDailyMissionEvent('garden', getTodayDateKey());
 
       if (maturedPlant) {
         const mp: GardenPlant = maturedPlant;
