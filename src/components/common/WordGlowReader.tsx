@@ -272,10 +272,13 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   wordPill: {
+    minWidth: 44,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 6,
     paddingVertical: 4,
     borderRadius: 8,
-    marginVertical: 2,
     backgroundColor: 'transparent',
   },
   glowingPill: {
