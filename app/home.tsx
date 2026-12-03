@@ -218,10 +218,10 @@ export default function HomeScreen() {
             featureBtnWidth={featureBtnWidth}
           />
         </View>
-      </ScrollView>
 
-      {/* Floating Interactive Mascot Guide */}
-      <MascotGuide />
+        {/* Interactive Mascot Guide */}
+        <MascotGuide />
+      </ScrollView>
 
       {/* Modern Floating Bottom Navigation Bar (Reference 1) */}
       <BottomNav activeTab="home" />

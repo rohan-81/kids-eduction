@@ -605,6 +605,8 @@ export default function TapToFillColoringScreen() {
     Math.floor(screenWidth - 36),
     Math.max(200, Math.floor(screenHeight * 0.34))
   );
+  // Short phones: hug the drawing so the colour palette stays on screen.
+  const isShortScreen = screenHeight < 640;
 
   /* Render Interactive SVG Based on Selected Template */
   const renderSvgIllustration = () => {
@@ -1577,7 +1579,7 @@ export default function TapToFillColoringScreen() {
         )}
 
         {/* 6. Tap-To-Fill SVG Canvas */}
-        <View style={[styles.canvasCard, shadows.card]}>
+        <View style={[styles.canvasCard, isShortScreen && { aspectRatio: undefined, height: canvasSize + 12, padding: 3 }, shadows.card]}>
           {renderSvgIllustration()}
         </View>
 

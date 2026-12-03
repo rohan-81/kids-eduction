@@ -851,7 +851,8 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(read('backend/accounts/views.py')).toContain('class ChangePasswordView');
       expect(read('backend/child_profiles/views.py')).toContain('MAX_PROFILES_PER_PARENT = 6');
       expect(read('app/settings.tsx')).toContain("kind: 'changePassword'");
-      expect(read('android/app/src/main/AndroidManifest.xml')).toContain('android:allowBackup="false"');
+      // android/ is generated and gitignored, so check the config plugin that writes the manifest.
+      expect(read('plugins/withSmallAndroidApk.js')).toContain("app.$['android:allowBackup'] = 'false'");
 
       // Group D: balanced TTS speed 1.0 + 0.8x slow, web CORS fix, About v1.0.0, quote splitter, cleanup
       const audioSrc = read('src/services/audioService.ts');
