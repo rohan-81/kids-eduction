@@ -1,4 +1,35 @@
 import { getLessonImageSource, LOCAL_ANIMAL_IMAGES, INDIAN_CURRENCY_IMAGES } from '../src/utils/imageHelper';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { LESSONS } from '../src/data/lessons';
+import { setLocalPackBaseUri } from '../src/utils/remoteAssets';
+
+describe('Kakko and Varnamala illustrations', () => {
+  test('every Gujarati and Hindi letter resolves to a character WebP served by the backend', () => {
+    const letters = LESSONS.filter(lesson => ['gu-varnamala', 'hi-varnamala'].includes(lesson.categoryId));
+    expect(letters.length).toBeGreaterThan(0);
+    for (const lesson of letters) {
+      const source = getLessonImageSource(lesson);
+      const uri = typeof source === 'object' ? source?.uri : undefined;
+      const filename = uri ? new URL(uri).pathname.split('/').pop() : undefined;
+      expect({ id: lesson.id, filename }).toEqual({ id: lesson.id, filename: expect.stringMatching(/^3d_.+\.webp$/) });
+      expect(existsSync(join(__dirname, '../backend/media/characters', filename!))).toBe(true);
+    }
+  });
+
+  test('a previously installed pack uses local art only when that character file exists', () => {
+    const ganesha = { id: 'gu-vyan-ga' };
+    const lotus = { id: 'gu-vyan-ka' };
+    const remoteGanesha = getLessonImageSource(ganesha);
+    setLocalPackBaseUri('file:///content-pack/', uri => uri.endsWith('3d_lotus.webp'));
+    try {
+      expect(getLessonImageSource(ganesha)).toEqual(remoteGanesha);
+      expect(getLessonImageSource(lotus)).toEqual({ uri: 'file:///content-pack/characters/3d_lotus.webp' });
+    } finally {
+      setLocalPackBaseUri(null);
+    }
+  });
+});
 import { ANIMAL_RENDERS_BY_LESSON } from '../src/utils/animalRenders';
 import { EXTRA_RENDERS_BY_LESSON } from '../src/utils/extraRenders';
 

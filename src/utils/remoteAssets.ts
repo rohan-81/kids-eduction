@@ -35,10 +35,12 @@ export function getMediaBaseUrl(): string {
 const registry = new Map<string, RemoteImageSource>();
 const appAssetRegistry = new Map<string, RemoteImageSource>();
 let localPackBaseUri: string | null = null;
+let hasLocalPackFile: ((uri: string) => boolean) | undefined;
 
 /** Called once the permanently downloaded offline content pack is ready on device storage. */
-export function setLocalPackBaseUri(baseUri: string | null): void {
+export function setLocalPackBaseUri(baseUri: string | null, hasFile?: (uri: string) => boolean): void {
   localPackBaseUri = baseUri ? (baseUri.endsWith('/') ? baseUri : `${baseUri}/`) : null;
+  hasLocalPackFile = hasFile;
 }
 
 export function getLocalPackBaseUri(): string | null {
@@ -62,7 +64,10 @@ export function resolveOfflineMediaSource<T>(source: T): T {
   if (idx === -1) return source;
   const rel = uri.slice(idx + marker.length).split('?')[0];
   if (!rel) return source;
-  return { uri: `${localPackBaseUri}${rel}` } as unknown as T;
+  const localUri = `${localPackBaseUri}${rel}`;
+  // Older installed packs may be missing character renders added to the server later.
+  if (rel.startsWith('characters/') && hasLocalPackFile && !hasLocalPackFile(localUri)) return source;
+  return { uri: localUri } as unknown as T;
 }
 
 /** Image source for a 3D render by key, e.g. characterAsset('3d_lion'). */
