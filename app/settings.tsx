@@ -8,6 +8,9 @@ import {
   Switch,
   useWindowDimensions,
   Platform,
+  Modal,
+  TextInput,
+  ActivityIndicator,
 } from 'react-native';
 import { screenWellnessService, ScreenTimeLimitId } from '../src/services/screenWellnessService';
 import { ParentGateModal, useKidDialog } from '../src/components/fun';
@@ -56,6 +59,10 @@ export default function SettingsScreen() {
     | { kind: 'deleteAccount' }
     | null
   >(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteError, setDeleteError] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const { dialog, confirm } = useKidDialog();
 
   const dialogDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -112,47 +119,12 @@ export default function SettingsScreen() {
         });
       }, 80);
     } else if (change.kind === 'deleteAccount') {
-      const title =
-        language === 'gu'
-          ? 'એકાઉન્ટ કાયમી ડિલીટ કરો?'
-          : language === 'hi'
-          ? 'अकाउंट स्थायी रूप से हटाएं?'
-          : 'Delete Account Permanently?';
-
-      const msg =
-        language === 'gu'
-          ? 'આ તમારા પેરેન્ટ એકાઉન્ટ, બધા બાળકોની પ્રોફાઇલ અને ક્લાઉડ ડેટાને કાયમ માટે ડિલીટ કરશે. આ પાછું લાવી શકાશે નહીં.'
-          : language === 'hi'
-          ? 'यह आपके पैरेंट अकाउंट, सभी चाइल्ड प्रोफाइल और क्लाउड डेटा को हमेशा के लिए हटा देगा। इसे वापस नहीं लाया जा सकता।'
-          : 'This will permanently delete your parent account, all child profiles, and all synced progress. This cannot be undone.';
-
       if (dialogDelayRef.current) clearTimeout(dialogDelayRef.current);
       dialogDelayRef.current = setTimeout(() => {
         dialogDelayRef.current = null;
-        confirm({
-          title,
-          message: msg,
-          emblem: '⚠️',
-          destructive: true,
-          cancelText: language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel',
-          confirmText: language === 'gu' ? 'કાયમી ડિલીટ કરો' : language === 'hi' ? 'हमेशा के लिए हटाएं' : 'Delete Forever',
-          onConfirm: async () => {
-            const res = await deleteAccount();
-            if (res.success) {
-              soundEffects.playBubblePop();
-              router.replace('/login');
-            } else {
-              confirm({
-                title: language === 'gu' ? 'ભૂલ' : language === 'hi' ? 'त्रुटि' : 'Error',
-                message: res.error || 'Could not delete account.',
-                emblem: '❌',
-                cancelText: language === 'gu' ? 'બંધ કરો' : language === 'hi' ? 'बंद करें' : 'Close',
-                confirmText: 'OK',
-                onConfirm: () => {},
-              });
-            }
-          },
-        });
+        setDeletePassword('');
+        setDeleteError('');
+        setShowDeleteModal(true);
       }, 80);
     }
   };
@@ -681,6 +653,106 @@ export default function SettingsScreen() {
         onCancel={() => setPendingChange(null)}
       />
       {dialog}
+
+      <Modal
+        visible={showDeleteModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!deleteBusy) setShowDeleteModal(false);
+        }}
+      >
+        <View style={styles.deleteModalBackdrop}>
+          <View style={styles.deleteModalCard}>
+            <Text style={styles.deleteModalTitle}>
+              {language === 'gu'
+                ? 'એકાઉન્ટ કાયમી ડિલીટ કરો?'
+                : language === 'hi'
+                ? 'अकाउंट स्थायी रूप से हटाएं?'
+                : 'Delete Account Permanently?'}
+            </Text>
+            <Text style={styles.deleteModalDesc}>
+              {language === 'gu'
+                ? 'આ તમારા પેરેન્ટ એકાઉન્ટ અને બધા બાળકોનો ડેટા કાયમ માટે ડિલીટ કરશે. ખાતરી કરવા માટે તમારો પેરેન્ટ પાસવર્ડ દાખલ કરો:'
+                : language === 'hi'
+                ? 'यह आपके पैरेंट अकाउंट और सभी बच्चों का डेटा स्थायी रूप से हटा देगा। पुष्टि के लिए अपना पासवर्ड दर्ज करें:'
+                : 'This permanently deletes your parent account and all child data. Enter your parent password to confirm:'}
+            </Text>
+
+            {deleteError ? (
+              <View style={styles.deleteErrorBox}>
+                <Text style={styles.deleteErrorText}>{deleteError}</Text>
+              </View>
+            ) : null}
+
+            <TextInput
+              style={styles.deletePasswordInput}
+              placeholder={language === 'gu' ? 'પેરેન્ટ પાસવર્ડ' : language === 'hi' ? 'पैरेंट पासवर्ड' : 'Parent password'}
+              placeholderTextColor="#94A3B8"
+              value={deletePassword}
+              onChangeText={(val) => {
+                setDeletePassword(val);
+                if (deleteError) setDeleteError('');
+              }}
+              secureTextEntry
+              autoCapitalize="none"
+              editable={!deleteBusy}
+            />
+
+            <View style={styles.deleteModalActions}>
+              <TouchableOpacity
+                style={styles.deleteCancelBtn}
+                disabled={deleteBusy}
+                onPress={() => setShowDeleteModal(false)}
+              >
+                <Text style={styles.deleteCancelBtnText}>
+                  {language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.deleteConfirmBtn}
+                disabled={deleteBusy}
+                onPress={async () => {
+                  if (!deletePassword.trim()) {
+                    setDeleteError(
+                      language === 'gu'
+                        ? 'કૃપા કરીને તમારો પાસવર્ડ દાખલ કરો.'
+                        : language === 'hi'
+                        ? 'कृपया अपना पासवर्ड दर्ज करें।'
+                        : 'Please enter your password.'
+                    );
+                    return;
+                  }
+                  setDeleteBusy(true);
+                  setDeleteError('');
+                  const res = await deleteAccount(deletePassword);
+                  setDeleteBusy(false);
+                  if (res.success) {
+                    setShowDeleteModal(false);
+                    soundEffects.playBubblePop();
+                    router.replace('/login');
+                  } else {
+                    setDeleteError(res.error || 'Could not delete account.');
+                  }
+                }}
+              >
+                {deleteBusy ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.deleteConfirmBtnText}>
+                    {language === 'gu'
+                      ? 'કાયમી ડિલીટ કરો'
+                      : language === 'hi'
+                      ? 'स्थायी रूप से हटाएं'
+                      : 'Delete Forever'}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -1076,5 +1148,85 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: '#1D4ED8',
+  },
+  deleteModalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  deleteModalCard: {
+    width: '100%',
+    maxWidth: 400,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 22,
+    gap: 12,
+  },
+  deleteModalTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#991B1B',
+    textAlign: 'center',
+  },
+  deleteModalDesc: {
+    fontSize: 13.5,
+    lineHeight: 20,
+    color: '#475569',
+    textAlign: 'center',
+  },
+  deleteErrorBox: {
+    backgroundColor: '#FEF2F2',
+    borderRadius: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: '#FECACA',
+  },
+  deleteErrorText: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: '#DC2626',
+    textAlign: 'center',
+  },
+  deletePasswordInput: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1.5,
+    borderColor: '#CBD5E1',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    fontSize: 14,
+    color: '#1E293B',
+  },
+  deleteModalActions: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 4,
+  },
+  deleteCancelBtn: {
+    flex: 1,
+    backgroundColor: '#F1F5F9',
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  deleteCancelBtnText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#475569',
+  },
+  deleteConfirmBtn: {
+    flex: 1,
+    backgroundColor: '#DC2626',
+    borderRadius: 14,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  deleteConfirmBtnText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
 });

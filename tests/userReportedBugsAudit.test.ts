@@ -757,17 +757,20 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(read('src/context/AppContext.tsx')).toContain('const deleteAccount =');
       expect(read('src/context/AppContext.tsx')).not.toContain('guestCoinCarryOver(isGuest');
       expect(read('app/settings.tsx')).toContain("kind: 'deleteAccount'");
+      expect(read('app/settings.tsx')).toContain('deletePassword');
       expect(read('app/login.tsx')).toContain('requestPasswordReset');
       expect(read('app/login.tsx')).toContain('verifyPasswordResetOtp');
       expect(read('app/login.tsx')).toContain('confirmPasswordReset');
       expect(read('app/login.tsx')).toContain('confirmResetPassword');
       expect(read('app/login.tsx')).toContain('6-digit OTP');
-      expect(accViews).toContain('kidszone-pw-otp');
-      expect(accViews).toContain('_mask_email');
-      expect(accViews).toContain('masked_email');
+      expect(accViews).toContain('PasswordResetOTP');
+      expect(accViews).toContain('AccountThrottleBucket');
       expect(accViews).toContain('_send_otp_email');
       expect(accViews).not.toContain('fail_silently=True');
-      expect(read('app/login.tsx')).toContain('maskedResetEmail');
+      expect(accViews).not.toContain("payload['masked_email']");
+      expect(accViews).not.toContain("payload['reset_session']");
+      expect(read('backend/config/settings.py')).toContain("'NUM_PROXIES'");
+      expect(read('backend/accounts/test_endpoint_security.py')).toContain("'delete-account'");
       expect(read('app/login.tsx')).not.toContain('debugOtp');
 
       // 3. Privacy Policy accuracy & in-app links

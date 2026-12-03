@@ -205,6 +205,10 @@ REST_FRAMEWORK = {
         'rest_framework.throttling.AnonRateThrottle',
         'rest_framework.throttling.UserRateThrottle',
     ],
+    # Behind Render's single reverse proxy in production, use NUM_PROXIES=1 so DRF extracts
+    # the proxy-appended client IP rather than attacker-spoofed left-side X-Forwarded-For values.
+    # In direct local dev (DEBUG=True), default to 0 to ignore X-Forwarded-For completely.
+    'NUM_PROXIES': int(os.environ.get('DJANGO_NUM_PROXIES', '0' if DEBUG else '1')),
     'DEFAULT_THROTTLE_RATES': {
         # The test suite shares one in-memory cache, so it runs with generous limits;
         # accounts.tests exercises the real login limit explicitly.

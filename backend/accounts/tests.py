@@ -173,3 +173,131 @@ class AuthHardeningTests(TestCase):
             ]
         self.assertEqual(codes[:3], [400, 400, 400])
         self.assertEqual(codes[3:], [429, 429])
+
+    def test_login_rate_limit_cannot_be_bypassed_by_x_forwarded_for(self):
+        from unittest import mock
+        from rest_framework.throttling import ScopedRateThrottle
+        rates = dict(ScopedRateThrottle.THROTTLE_RATES, login='3/min')
+        # Simulate NUM_PROXIES=0 (direct server / stripped XFF) + per-account failure cap
+        with mock.patch.object(ScopedRateThrottle, 'THROTTLE_RATES', rates):
+            with self.settings(REST_FRAMEWORK=dict(__import__('django.conf').conf.settings.REST_FRAMEWORK, NUM_PROXIES=0)):
+                codes = [
+                    self.client.post(
+                        '/api/auth/login/',
+                        {'username': 'victim_user', 'password': 'wrong'},
+                        format='json',
+                        HTTP_X_FORWARDED_FOR=f'10.0.0.{i + 1}',
+                    ).status_code
+                    for i in range(5)
+                ]
+        self.assertEqual(codes[:3], [400, 400, 400])
+        self.assertEqual(codes[3:], [429, 429])
+
+    def test_login_per_account_lockout_works_even_with_different_ips(self):
+        User.objects.create_user(username='target_parent', email='target@example.com', password='ValidPassword#2026')
+        # Even if IP throttle isn't hit (e.g. rotating proxy IPs), 10 wrong attempts lock the account identifier.
+        for i in range(10):
+            res = self.client.post(
+                '/api/auth/login/',
+                {'username': 'target_parent', 'password': 'wrong'},
+                format='json',
+                REMOTE_ADDR=f'198.51.100.{i + 1}',
+            )
+            self.assertEqual(res.status_code, 400)
+        locked_res = self.client.post(
+            '/api/auth/login/',
+            {'username': 'target_parent', 'password': 'ValidPassword#2026'},
+            format='json',
+            REMOTE_ADDR='198.51.100.99',
+        )
+        self.assertEqual(locked_res.status_code, 429)
+
+    def test_delete_account_requires_valid_password(self):
+        user = User.objects.create_user(username='del_parent', email='del@example.com', password='DeletePass#2026')
+        ChildProfile.objects.create(parent=user, nickname='Kiddo')
+        token = Token.objects.create(user=user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {token.key}')
+
+        # Missing password -> rejected
+        no_pw = self.client.post('/api/auth/delete-account/', {}, format='json')
+        self.assertEqual(no_pw.status_code, 400)
+        self.assertTrue(User.objects.filter(pk=user.pk).exists())
+
+        # Wrong password -> rejected
+        bad_pw = self.client.delete('/api/auth/delete-account/', {'password': 'WrongPassword'}, format='json')
+        self.assertEqual(bad_pw.status_code, 400)
+        self.assertTrue(User.objects.filter(pk=user.pk).exists())
+
+        # Correct password -> permanently deleted with cascade
+        ok_res = self.client.post('/api/auth/delete-account/', {'password': 'DeletePass#2026'}, format='json')
+        self.assertEqual(ok_res.status_code, 200)
+        self.assertFalse(User.objects.filter(pk=user.pk).exists())
+        self.assertFalse(ChildProfile.objects.filter(parent_id=user.pk).exists())
+        self.assertFalse(Token.objects.filter(user_id=user.pk).exists())
+
+    def test_forgot_password_prevents_account_enumeration_and_locks_after_5_wrong_otps(self):
+        import re
+        from django.core import mail
+        user = User.objects.create_user(username='otp_parent', email='otp@example.com', password='OldPassword#2026')
+
+        res_real = self.client.post('/api/auth/forgot-password/', {'identifier': 'otp_parent'}, format='json')
+        res_fake = self.client.post('/api/auth/forgot-password/', {'identifier': 'nonexistent_user'}, format='json')
+        self.assertEqual(res_real.status_code, 200)
+        self.assertEqual(res_fake.status_code, 200)
+        # Identical payload shape and message; never leak masked_email or reset_session
+        self.assertEqual(res_real.data, res_fake.data)
+        self.assertNotIn('masked_email', res_real.data)
+        self.assertNotIn('reset_session', res_real.data)
+
+        self.assertEqual(len(mail.outbox), 1)
+        m = re.search(r'\b(\d{6})\b', mail.outbox[0].body)
+        self.assertIsNotNone(m)
+        real_otp = m.group(1)
+        wrong_otp = '000000' if real_otp != '000000' else '999999'
+
+        # 5 wrong OTP guesses permanently lock this OTP challenge (even if correct OTP is tried on attempt 6)
+        for idx in range(5):
+            r = self.client.post(
+                '/api/auth/verify-reset-otp/',
+                {'identifier': 'otp_parent', 'otp': wrong_otp},
+                format='json',
+            )
+            self.assertEqual(r.status_code, 429 if idx == 4 else 400)
+
+        after_lock = self.client.post(
+            '/api/auth/reset-password/',
+            {'identifier': 'otp_parent', 'otp': real_otp, 'new_password': 'NewPassword#2026'},
+            format='json',
+        )
+        self.assertIn(after_lock.status_code, (400, 429))
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('OldPassword#2026'))
+
+    def test_forgot_password_per_account_request_limit_and_valid_reset(self):
+        import re
+        from django.core import mail
+        user = User.objects.create_user(username='reset_ok', email='resetok@example.com', password='OldPassword#2026')
+        Token.objects.create(user=user)
+
+        for _ in range(5):
+            r = self.client.post('/api/auth/forgot-password/', {'identifier': 'reset_ok'}, format='json')
+            self.assertEqual(r.status_code, 200)
+
+        # 6th OTP request for same account within window is rate-limited
+        r6 = self.client.post('/api/auth/forgot-password/', {'identifier': 'reset_ok'}, format='json')
+        self.assertEqual(r6.status_code, 429)
+
+        # Latest (5th) OTP works cleanly in verify + reset and revokes old tokens
+        latest_otp = re.search(r'\b(\d{6})\b', mail.outbox[-1].body).group(1)
+        v_res = self.client.post('/api/auth/verify-reset-otp/', {'identifier': 'reset_ok', 'otp': latest_otp}, format='json')
+        self.assertEqual(v_res.status_code, 200)
+
+        reset_res = self.client.post(
+            '/api/auth/reset-password/',
+            {'identifier': 'reset_ok', 'otp': latest_otp, 'new_password': 'FreshPassword#2026'},
+            format='json',
+        )
+        self.assertEqual(reset_res.status_code, 200)
+        user.refresh_from_db()
+        self.assertTrue(user.check_password('FreshPassword#2026'))
+        self.assertFalse(Token.objects.filter(user=user).exists())

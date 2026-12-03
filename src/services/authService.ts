@@ -277,9 +277,12 @@ class AuthService {
     return fallback;
   }
 
-  async deleteAccount(password?: string): Promise<{ success: boolean; error?: string }> {
+  async deleteAccount(password: string): Promise<{ success: boolean; error?: string }> {
     if (!this.token) {
       return { success: false, error: 'You are not signed in.' };
+    }
+    if (!password || !password.trim()) {
+      return { success: false, error: 'Please enter your password to confirm account deletion.' };
     }
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -288,7 +291,7 @@ class AuthService {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/delete-account/`, {
         method: 'POST',
         headers: this.getAuthHeaders(),
-        body: JSON.stringify(password ? { password } : {}),
+        body: JSON.stringify({ password }),
         signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
@@ -322,8 +325,6 @@ class AuthService {
   ): Promise<{
     success: boolean;
     message?: string;
-    maskedEmail?: string;
-    resetSession?: string;
     error?: string;
   }> {
     const controller = new AbortController();
@@ -346,8 +347,6 @@ class AuthService {
       return {
         success: true,
         message: typeof data?.message === 'string' ? data.message : 'If an account with a registered email exists, a 6-digit OTP has been sent.',
-        maskedEmail: typeof data?.masked_email === 'string' ? data.masked_email : undefined,
-        resetSession: typeof data?.reset_session === 'string' ? data.reset_session : undefined,
       };
     } catch (err: unknown) {
       return {
@@ -361,8 +360,7 @@ class AuthService {
 
   async verifyPasswordResetOtp(params: {
     otp: string;
-    resetSession?: string;
-    identifier?: string;
+    identifier: string;
   }): Promise<{ success: boolean; message?: string; error?: string }> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -373,8 +371,7 @@ class AuthService {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           otp: params.otp.trim(),
-          reset_session: params.resetSession?.trim() || '',
-          identifier: params.identifier?.trim() || '',
+          identifier: params.identifier.trim(),
         }),
         signal: controller.signal,
       });
@@ -402,8 +399,7 @@ class AuthService {
   async confirmPasswordReset(params: {
     otp: string;
     newPassword: string;
-    resetSession?: string;
-    identifier?: string;
+    identifier: string;
   }): Promise<{ success: boolean; message?: string; error?: string }> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -415,8 +411,7 @@ class AuthService {
         body: JSON.stringify({
           otp: params.otp.trim(),
           new_password: params.newPassword,
-          reset_session: params.resetSession?.trim() || '',
-          identifier: params.identifier?.trim() || '',
+          identifier: params.identifier.trim(),
         }),
         signal: controller.signal,
       });

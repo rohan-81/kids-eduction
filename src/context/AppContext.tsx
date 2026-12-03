@@ -87,7 +87,7 @@ interface AppContextValue {
   login: (payload: LoginPayload) => Promise<AuthResult>;
   registerUser: (payload: RegisterPayload) => Promise<AuthResult>;
   logoutUser: () => Promise<void>;
-  deleteAccount: (password?: string) => Promise<{ success: boolean; error?: string }>;
+  deleteAccount: (password: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);
@@ -612,7 +612,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsGuest(false);
   };
 
-  const deleteAccount = async (password?: string): Promise<{ success: boolean; error?: string }> => {
+  const deleteAccount = async (password: string): Promise<{ success: boolean; error?: string }> => {
     const result = await authService.deleteAccount(password);
     if (result.success) {
       await resetAll();

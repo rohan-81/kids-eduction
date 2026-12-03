@@ -156,7 +156,7 @@ class LoginSerializer(serializers.Serializer):
 
 
 class DeleteAccountSerializer(serializers.Serializer):
-    password = serializers.CharField(required=False, allow_blank=True, write_only=True)
+    password = serializers.CharField(required=True, allow_blank=False, write_only=True)
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):
@@ -172,24 +172,21 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
 
 class VerifyOtpSerializer(serializers.Serializer):
-    identifier = serializers.CharField(required=False, allow_blank=True)
+    identifier = serializers.CharField(required=True)
     otp = serializers.CharField(required=True)
-    reset_session = serializers.CharField(required=False, allow_blank=True)
 
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
-    identifier = serializers.CharField(required=False, allow_blank=True)
-    otp = serializers.CharField(required=False, allow_blank=True)
-    reset_session = serializers.CharField(required=False, allow_blank=True)
-    uid = serializers.CharField(required=False, allow_blank=True)
-    token = serializers.CharField(required=False, allow_blank=True)
+    identifier = serializers.CharField(required=True)
+    otp = serializers.CharField(required=True)
     new_password = serializers.CharField(required=True, min_length=6, write_only=True)
 
     def validate(self, data):
+        identifier = (data.get('identifier') or '').strip()
         otp = (data.get('otp') or '').strip()
-        uid = (data.get('uid') or '').strip()
-        token = (data.get('token') or '').strip()
-        if not otp and not (uid and token):
+        if not identifier:
+            raise serializers.ValidationError({'identifier': ['Email or username is required.']})
+        if not otp:
             raise serializers.ValidationError({'otp': ['Please enter the 6-digit OTP.']})
         return data
 

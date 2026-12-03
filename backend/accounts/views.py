@@ -1,3 +1,4 @@
+from datetime import timedelta
 import hashlib
 import hmac
 import json
@@ -7,18 +8,16 @@ import urllib.request
 from django.conf import settings
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth.models import User
-from django.contrib.auth.tokens import default_token_generator
-from django.core import signing
 from django.core.cache import cache
 from django.core.mail import send_mail
-from django.db import transaction
-from django.utils.encoding import force_bytes, force_str
-from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from django.db import OperationalError, ProgrammingError, transaction
+from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.authtoken.models import Token
+from .models import AccountThrottleBucket, PasswordResetOTP
 from .serializers import (
     RegisterSerializer,
     LoginSerializer,
@@ -52,6 +51,71 @@ class RegisterView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+LOGIN_MAX_FAILURES = 10
+LOGIN_WINDOW_SECONDS = 900
+OTP_MAX_REQUESTS = 5
+OTP_WINDOW_SECONDS = 900
+
+
+def _bucket_key(prefix: str, identifier: str) -> str:
+    digest = hashlib.sha256(identifier.strip().lower().encode('utf-8')).hexdigest()
+    return f'{prefix}:{digest}'
+
+
+def _is_bucket_limited(prefix: str, identifier: str, limit: int, window_seconds: int) -> bool:
+    if not identifier or not identifier.strip():
+        return False
+    key = _bucket_key(prefix, identifier)
+    now = timezone.now()
+    cutoff = now - timedelta(seconds=window_seconds)
+    try:
+        bucket = AccountThrottleBucket.objects.filter(key=key).first()
+        if bucket and bucket.window_started_at >= cutoff:
+            return bucket.count >= limit
+        return False
+    except (OperationalError, ProgrammingError):
+        entry = cache.get(key)
+        return bool(entry and entry.get('count', 0) >= limit)
+
+
+def _increment_bucket(prefix: str, identifier: str, window_seconds: int) -> int:
+    if not identifier or not identifier.strip():
+        return 0
+    key = _bucket_key(prefix, identifier)
+    now = timezone.now()
+    cutoff = now - timedelta(seconds=window_seconds)
+    try:
+        with transaction.atomic():
+            bucket, created = AccountThrottleBucket.objects.select_for_update().get_or_create(
+                key=key,
+                defaults={'count': 1, 'window_started_at': now},
+            )
+            if not created:
+                if bucket.window_started_at < cutoff:
+                    bucket.count = 1
+                    bucket.window_started_at = now
+                else:
+                    bucket.count += 1
+                bucket.save(update_fields=['count', 'window_started_at'])
+            return bucket.count
+    except (OperationalError, ProgrammingError):
+        entry = cache.get(key) or {'count': 0}
+        entry['count'] = entry.get('count', 0) + 1
+        cache.set(key, entry, timeout=window_seconds)
+        return entry['count']
+
+
+def _clear_bucket(prefix: str, identifier: str) -> None:
+    if not identifier or not identifier.strip():
+        return
+    key = _bucket_key(prefix, identifier)
+    try:
+        AccountThrottleBucket.objects.filter(key=key).delete()
+    except (OperationalError, ProgrammingError):
+        pass
+    cache.delete(key)
+
+
 class LoginView(APIView):
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
@@ -59,9 +123,20 @@ class LoginView(APIView):
     throttle_scope = 'login'
 
     def post(self, request):
+        raw_identifier = str((request.data or {}).get('username') or '').strip().lower()
+        if _is_bucket_limited('login_fail', raw_identifier, LOGIN_MAX_FAILURES, LOGIN_WINDOW_SECONDS):
+            return Response(
+                {'error': 'Too many failed login attempts for this account. Please wait 15 minutes or reset your password.'},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+
         serializer = LoginSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.validated_data['user']
+            _clear_bucket('login_fail', raw_identifier)
+            _clear_bucket('login_fail', user.username)
+            if user.email:
+                _clear_bucket('login_fail', user.email)
             token, _ = Token.objects.get_or_create(user=user)
             return Response(
                 {
@@ -71,6 +146,8 @@ class LoginView(APIView):
                 },
                 status=status.HTTP_200_OK,
             )
+
+        _increment_bucket('login_fail', raw_identifier, LOGIN_WINDOW_SECONDS)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -114,11 +191,14 @@ class DeleteAccountView(APIView):
     def _delete_user(self, request):
         serializer = DeleteAccountSerializer(data=request.data or {})
         if not serializer.is_valid():
-            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'error': 'Password is required to permanently delete your account.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         password = serializer.validated_data.get('password', '')
         user = request.user
-        if password and not user.check_password(password):
+        if not password or not user.check_password(password):
             return Response(
                 {'error': 'Incorrect password. Account was not deleted.'},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -155,6 +235,29 @@ def _mask_email(email: str) -> str:
     else:
         masked_dom = domain[:2] + 'x' * max(3, len(domain) - 2)
     return f'{masked_local}@{masked_dom}'
+
+
+def _is_email_configured() -> bool:
+    if getattr(settings, 'TESTING', False):
+        return True
+    if getattr(settings, 'RESEND_API_KEY', '') or getattr(settings, 'BREVO_API_KEY', ''):
+        return True
+    backend_path = getattr(settings, 'EMAIL_BACKEND', '')
+    email_host = getattr(settings, 'EMAIL_HOST', '')
+    if 'smtp' in backend_path.lower() and email_host:
+        if email_host in ('localhost', '127.0.0.1'):
+            return True
+        smtp_user = getattr(settings, 'EMAIL_HOST_USER', '').lower()
+        smtp_pw = getattr(settings, 'EMAIL_HOST_PASSWORD', '').lower()
+        is_placeholder = (
+            not smtp_user
+            or not smtp_pw
+            or smtp_user.startswith('your_')
+            or smtp_user.startswith('tamaru_')
+            or smtp_pw in ('abcdefghijklmnop', 'your16charapppassword')
+        )
+        return not is_placeholder
+    return False
 
 
 logger = logging.getLogger(__name__)
@@ -208,34 +311,21 @@ def _send_otp_email(to_email: str, greeting_name: str, otp: str) -> None:
                 raise RuntimeError(f'Brevo HTTP {resp.status}')
         return
 
-    backend_path = getattr(settings, 'EMAIL_BACKEND', '')
-    is_testing = getattr(settings, 'TESTING', False)
-    email_host = getattr(settings, 'EMAIL_HOST', '')
-    if is_testing or ('smtp' in backend_path.lower() and email_host):
-        if not is_testing and email_host not in ('localhost', '127.0.0.1'):
-            smtp_user = getattr(settings, 'EMAIL_HOST_USER', '').lower()
-            smtp_pw = getattr(settings, 'EMAIL_HOST_PASSWORD', '').lower()
-            is_placeholder = (
-                not smtp_user
-                or not smtp_pw
-                or smtp_user.startswith('your_')
-                or smtp_user.startswith('tamaru_')
-                or smtp_pw in ('abcdefghijklmnop', 'your16charapppassword')
-            )
-            if is_placeholder:
-                raise RuntimeError('EMAIL_NOT_CONFIGURED')
-        sent = send_mail(
-            subject=subject,
-            message=body,
-            from_email=from_email,
-            recipient_list=[to_email],
-            fail_silently=False,
-        )
-        if sent < 1:
-            raise RuntimeError('SMTP did not accept message')
-        return
+    if not _is_email_configured():
+        raise RuntimeError('EMAIL_NOT_CONFIGURED')
 
-    raise RuntimeError('EMAIL_NOT_CONFIGURED')
+    sent = send_mail(
+        subject=subject,
+        message=body,
+        from_email=from_email,
+        recipient_list=[to_email],
+        fail_silently=False,
+    )
+    if sent < 1:
+        raise RuntimeError('SMTP did not accept message')
+
+
+GENERIC_OTP_SENT_MSG = 'If an account with a registered email exists, a 6-digit OTP has been sent.'
 
 
 class ForgotPasswordView(APIView):
@@ -245,9 +335,9 @@ class ForgotPasswordView(APIView):
     throttle_scope = 'password_reset'
 
     @staticmethod
-    def _otp_digest(user, otp: str) -> str:
+    def _otp_digest(user, otp: str, salt_tag: str = '') -> str:
         pw_fp = hashlib.sha256(user.password.encode('utf-8')).hexdigest()[:16]
-        msg = f'{user.pk}:{pw_fp}:{otp}'.encode('utf-8')
+        msg = f'{user.pk}:{pw_fp}:{salt_tag}:{otp}'.encode('utf-8')
         return hmac.new(settings.SECRET_KEY.encode('utf-8'), msg, hashlib.sha256).hexdigest()
 
     def post(self, request):
@@ -255,32 +345,48 @@ class ForgotPasswordView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+        if not _is_email_configured():
+            logger.warning('Password reset email requested but no SMTP/Resend/Brevo credentials are configured.')
+            return Response(
+                {'error': 'OTP email service is not configured on the server yet. Please configure SMTP or Resend/Brevo credentials.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+
         identifier = serializer.validated_data['identifier']
+        if _is_bucket_limited('otp_req', identifier, OTP_MAX_REQUESTS, OTP_WINDOW_SECONDS):
+            return Response(
+                {'error': 'Too many OTP requests. Please wait 15 minutes and try again.'},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        _increment_bucket('otp_req', identifier, OTP_WINDOW_SECONDS)
+
         if '@' in identifier:
             user = User.objects.filter(email__iexact=identifier, is_active=True).first()
         else:
             user = User.objects.filter(username__iexact=identifier, is_active=True).first()
 
-        payload = {
-            'message': 'If an account with a registered email exists, a 6-digit OTP has been sent.',
-        }
-
         if user and user.email:
+            now = timezone.now()
+            cutoff = now - timedelta(seconds=OTP_WINDOW_SECONDS)
+            # Enforce per-account limit regardless of whether requester used username or email or changed IP.
+            try:
+                recent_count = PasswordResetOTP.objects.filter(user=user, created_at__gte=cutoff).count()
+                if recent_count >= OTP_MAX_REQUESTS:
+                    return Response(
+                        {'error': 'Too many OTP requests. Please wait 15 minutes and try again.'},
+                        status=status.HTTP_429_TOO_MANY_REQUESTS,
+                    )
+            except (OperationalError, ProgrammingError):
+                if _is_bucket_limited('otp_user_req', str(user.pk), OTP_MAX_REQUESTS, OTP_WINDOW_SECONDS):
+                    return Response(
+                        {'error': 'Too many OTP requests. Please wait 15 minutes and try again.'},
+                        status=status.HTTP_429_TOO_MANY_REQUESTS,
+                    )
+                _increment_bucket('otp_user_req', str(user.pk), OTP_WINDOW_SECONDS)
+
             otp = f'{secrets.randbelow(900000) + 100000}'
             try:
                 _send_otp_email(user.email, user.first_name or user.username, otp)
-            except RuntimeError as exc:
-                if str(exc) == 'EMAIL_NOT_CONFIGURED':
-                    logger.warning('Password reset email requested but no SMTP/Resend/Brevo credentials are configured.')
-                    return Response(
-                        {'error': 'OTP email service is not configured on the server yet. Please configure SMTP or Resend/Brevo credentials.'},
-                        status=status.HTTP_503_SERVICE_UNAVAILABLE,
-                    )
-                logger.exception('OTP email send runtime error')
-                return Response(
-                    {'error': 'Could not send OTP email. Please try again later.'},
-                    status=status.HTTP_502_BAD_GATEWAY,
-                )
             except Exception:
                 logger.exception('OTP email send failed')
                 return Response(
@@ -288,61 +394,110 @@ class ForgotPasswordView(APIView):
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
 
-            digest = self._otp_digest(user, otp)
-            cache.set(f'pw_reset_otp:{user.pk}', {'digest': digest, 'attempts': 0}, timeout=600)
-            reset_session = signing.dumps(
-                {'uid': user.pk, 'digest': digest},
-                salt='kidszone-pw-otp',
-            )
-            masked_email = _mask_email(user.email)
-            payload['reset_session'] = reset_session
-            payload['masked_email'] = masked_email
-            payload['message'] = f'A 6-digit OTP has been sent to {masked_email}.'
+            nonce = secrets.token_hex(8)
+            digest = self._otp_digest(user, otp, nonce)
+            stored_hash = f'{nonce}${digest}'
+            try:
+                with transaction.atomic():
+                    PasswordResetOTP.objects.filter(user=user, is_used=False, is_locked=False).update(is_locked=True)
+                    PasswordResetOTP.objects.create(
+                        user=user,
+                        otp_hash=stored_hash,
+                        expires_at=now + timedelta(minutes=10),
+                    )
+            except (OperationalError, ProgrammingError):
+                cache.set(
+                    f'pw_reset_otp:{user.pk}',
+                    {'hash': stored_hash, 'attempts': 0, 'locked': False},
+                    timeout=600,
+                )
 
-        return Response(payload, status=status.HTTP_200_OK)
+        # Identical generic response for both existing and non-existing accounts (prevents user enumeration).
+        return Response({'message': GENERIC_OTP_SENT_MSG}, status=status.HTTP_200_OK)
 
 
-def _verify_otp_for_user(otp: str, reset_session: str, identifier: str):
-    """Verify a 6-digit OTP via signed reset_session or cache and return (user, error_response)."""
+def _resolve_user_by_identifier(identifier: str):
+    if '@' in identifier:
+        return User.objects.filter(email__iexact=identifier, is_active=True).first()
+    return User.objects.filter(username__iexact=identifier, is_active=True).first()
+
+
+def _verify_otp_for_user(otp: str, identifier: str, consume: bool = False):
+    """
+    Verify a 6-digit OTP against persistent server storage.
+    Locks the OTP permanently after 5 wrong attempts.
+    Returns (user, error_response).
+    """
     if not otp.isdigit() or len(otp) != 6:
         return None, Response({'error': 'Please enter a valid 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    if reset_session:
-        try:
-            data = signing.loads(reset_session, salt='kidszone-pw-otp', max_age=600)
-            user = User.objects.get(pk=data['uid'], is_active=True)
-            expected_digest = data['digest']
-        except (signing.BadSignature, signing.SignatureExpired, KeyError, User.DoesNotExist):
-            return None, Response({'error': 'OTP has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+    user = _resolve_user_by_identifier(identifier)
+    if not user:
+        return None, Response({'error': 'Invalid or expired OTP.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        actual_digest = ForgotPasswordView._otp_digest(user, otp)
-        if not hmac.compare_digest(actual_digest, expected_digest):
-            return None, Response({'error': 'Incorrect OTP. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
-        return user, None
+    try:
+        with transaction.atomic():
+            record = (
+                PasswordResetOTP.objects.select_for_update()
+                .filter(user=user, is_used=False, is_locked=False)
+                .order_by('-created_at')
+                .first()
+            )
+            if not record or timezone.now() > record.expires_at:
+                return None, Response({'error': 'OTP is invalid or has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
 
-    if identifier:
-        if '@' in identifier:
-            user = User.objects.filter(email__iexact=identifier, is_active=True).first()
-        else:
-            user = User.objects.filter(username__iexact=identifier, is_active=True).first()
-        if not user:
-            return None, Response({'error': 'Invalid OTP or account.'}, status=status.HTTP_400_BAD_REQUEST)
+            if record.attempts >= record.max_attempts:
+                record.is_locked = True
+                record.save(update_fields=['is_locked'])
+                return None, Response({'error': 'Too many wrong OTP attempts. Please request a new OTP.'}, status=status.HTTP_429_TOO_MANY_REQUESTS)
 
+            if '$' not in record.otp_hash:
+                record.is_locked = True
+                record.save(update_fields=['is_locked'])
+                return None, Response({'error': 'OTP is invalid. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            nonce, expected_digest = record.otp_hash.split('$', 1)
+            actual_digest = ForgotPasswordView._otp_digest(user, otp, nonce)
+            if not hmac.compare_digest(actual_digest, expected_digest):
+                record.attempts += 1
+                update_fields = ['attempts']
+                if record.attempts >= record.max_attempts:
+                    record.is_locked = True
+                    update_fields.append('is_locked')
+                record.save(update_fields=update_fields)
+                if record.is_locked:
+                    return None, Response(
+                        {'error': 'Too many wrong OTP attempts. Please request a new OTP.'},
+                        status=status.HTTP_429_TOO_MANY_REQUESTS,
+                    )
+                return None, Response({'error': 'Incorrect OTP. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            if consume:
+                record.is_used = True
+                record.save(update_fields=['is_used'])
+            return user, None
+    except (OperationalError, ProgrammingError):
         cached = cache.get(f'pw_reset_otp:{user.pk}')
         if not cached:
-            return None, Response({'error': 'OTP has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
-        if cached.get('attempts', 0) >= 5:
+            return None, Response({'error': 'OTP is invalid or has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+        if cached.get('locked') or cached.get('attempts', 0) >= 5:
             cache.delete(f'pw_reset_otp:{user.pk}')
-            return None, Response({'error': 'Too many wrong attempts. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+            return None, Response({'error': 'Too many wrong OTP attempts. Please request a new OTP.'}, status=status.HTTP_429_TOO_MANY_REQUESTS)
 
-        actual_digest = ForgotPasswordView._otp_digest(user, otp)
-        if not hmac.compare_digest(actual_digest, cached.get('digest', '')):
+        stored_hash = cached.get('hash', '')
+        nonce, expected_digest = stored_hash.split('$', 1) if '$' in stored_hash else ('', stored_hash)
+        actual_digest = ForgotPasswordView._otp_digest(user, otp, nonce)
+        if not hmac.compare_digest(actual_digest, expected_digest):
             cached['attempts'] = cached.get('attempts', 0) + 1
+            if cached['attempts'] >= 5:
+                cache.delete(f'pw_reset_otp:{user.pk}')
+                return None, Response({'error': 'Too many wrong OTP attempts. Please request a new OTP.'}, status=status.HTTP_429_TOO_MANY_REQUESTS)
             cache.set(f'pw_reset_otp:{user.pk}', cached, timeout=600)
             return None, Response({'error': 'Incorrect OTP. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
-        return user, None
 
-    return None, Response({'error': 'Please request an OTP first.'}, status=status.HTTP_400_BAD_REQUEST)
+        if consume:
+            cache.delete(f'pw_reset_otp:{user.pk}')
+        return user, None
 
 
 class VerifyResetOtpView(APIView):
@@ -356,11 +511,10 @@ class VerifyResetOtpView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        otp = (serializer.validated_data.get('otp') or '').strip()
-        reset_session = (serializer.validated_data.get('reset_session') or '').strip()
-        identifier = (serializer.validated_data.get('identifier') or '').strip()
+        otp = serializer.validated_data['otp'].strip()
+        identifier = serializer.validated_data['identifier'].strip()
 
-        _, error_response = _verify_otp_for_user(otp, reset_session, identifier)
+        _, error_response = _verify_otp_for_user(otp, identifier, consume=False)
         if error_response is not None:
             return error_response
 
@@ -378,33 +532,26 @@ class ResetPasswordView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        otp = (serializer.validated_data.get('otp') or '').strip()
-        reset_session = (serializer.validated_data.get('reset_session') or '').strip()
-        identifier = (serializer.validated_data.get('identifier') or '').strip()
-        uid = (serializer.validated_data.get('uid') or '').strip()
-        token = (serializer.validated_data.get('token') or '').strip()
+        otp = serializer.validated_data['otp'].strip()
+        identifier = serializer.validated_data['identifier'].strip()
         new_password = serializer.validated_data['new_password']
 
-        user = None
-        if otp:
-            user, error_response = _verify_otp_for_user(otp, reset_session, identifier)
-            if error_response is not None:
-                return error_response
-        else:
-            try:
-                user_id = force_str(urlsafe_base64_decode(uid))
-                user = User.objects.get(pk=user_id, is_active=True)
-            except (TypeError, ValueError, OverflowError, User.DoesNotExist):
-                return Response({'error': 'Invalid reset link or user.'}, status=status.HTTP_400_BAD_REQUEST)
-
-            if not default_token_generator.check_token(user, token):
-                return Response({'error': 'Reset token is invalid or has expired.'}, status=status.HTTP_400_BAD_REQUEST)
+        user, error_response = _verify_otp_for_user(otp, identifier, consume=True)
+        if error_response is not None:
+            return error_response
 
         with transaction.atomic():
             user.set_password(new_password)
             user.save(update_fields=['password'])
             Token.objects.filter(user=user).delete()
+            try:
+                PasswordResetOTP.objects.filter(user=user, is_used=False, is_locked=False).update(is_locked=True)
+            except (OperationalError, ProgrammingError):
+                pass
             cache.delete(f'pw_reset_otp:{user.pk}')
+            _clear_bucket('login_fail', user.username)
+            if user.email:
+                _clear_bucket('login_fail', user.email)
 
         return Response(
             {'message': 'Password reset successfully. Please log in with your new password.'},

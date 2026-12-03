@@ -53,9 +53,7 @@ export default function LoginScreen() {
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotStep, setForgotStep] = useState<'request' | 'verify' | 'newPassword'>('request');
   const [resetIdentifier, setResetIdentifier] = useState('');
-  const [maskedResetEmail, setMaskedResetEmail] = useState('');
   const [resetOtp, setResetOtp] = useState('');
-  const [resetSession, setResetSession] = useState('');
   const [newResetPassword, setNewResetPassword] = useState('');
   const [confirmResetPassword, setConfirmResetPassword] = useState('');
   const [forgotStatusMsg, setForgotStatusMsg] = useState('');
@@ -388,9 +386,7 @@ export default function LoginScreen() {
                   soundEffects.playBubblePop();
                   setForgotStep('request');
                   setResetIdentifier(username);
-                  setMaskedResetEmail('');
                   setResetOtp('');
-                  setResetSession('');
                   setNewResetPassword('');
                   setConfirmResetPassword('');
                   setForgotErrorMsg('');
@@ -548,9 +544,7 @@ export default function LoginScreen() {
                     const res = await authService.requestPasswordReset(resetIdentifier);
                     setForgotLoading(false);
                     if (res.success) {
-                      setForgotStatusMsg(res.message || 'Check your email for the 6-digit OTP.');
-                      setMaskedResetEmail(res.maskedEmail || '');
-                      setResetSession(res.resetSession || '');
+                      setForgotStatusMsg(res.message || 'If an account with a registered email exists, a 6-digit OTP has been sent.');
                       setForgotStep('verify');
                     } else {
                       setForgotErrorMsg(res.error || 'Could not send OTP.');
@@ -571,13 +565,25 @@ export default function LoginScreen() {
               <>
                 <View style={styles.modalAccountRow}>
                   <Text style={styles.modalAccountLabel} numberOfLines={1}>
-                    {maskedResetEmail ||
-                      resetIdentifier.trim() ||
-                      (language === 'gu'
-                        ? 'ઈમેલ/યુઝરનેમ દાખલ કરો'
-                        : language === 'hi'
-                        ? 'ईमेल/यूज़रनेम दर्ज करें'
-                        : 'No email/username')}
+                    {(() => {
+                      const clean = resetIdentifier.trim();
+                      if (!clean) {
+                        return language === 'gu'
+                          ? 'ઈમેલ/યુઝરનેમ દાખલ કરો'
+                          : language === 'hi'
+                          ? 'ईमेल/यूज़रनेम दर्ज करें'
+                          : 'No email/username';
+                      }
+                      if (!clean.includes('@')) return clean;
+                      const [local, domain] = clean.split('@', 2);
+                      const maskedLocal = `${local.slice(0, local.length <= 2 ? 1 : 2)}${'x'.repeat(Math.max(3, local.length - 2))}`;
+                      if (!domain.includes('.')) return `${maskedLocal}@${domain}`;
+                      const lastDot = domain.lastIndexOf('.');
+                      const domName = domain.slice(0, lastDot);
+                      const tld = domain.slice(lastDot + 1);
+                      const maskedDom = `${domName.slice(0, domName.length <= 2 ? 1 : 2)}${'x'.repeat(Math.max(3, domName.length - 2))}.${tld}`;
+                      return `${maskedLocal}@${maskedDom}`;
+                    })()}
                   </Text>
                   <TouchableOpacity
                     onPress={() => {
@@ -623,7 +629,6 @@ export default function LoginScreen() {
                     setForgotErrorMsg('');
                     const res = await authService.verifyPasswordResetOtp({
                       otp: resetOtp,
-                      resetSession,
                       identifier: resetIdentifier,
                     });
                     setForgotLoading(false);
@@ -689,7 +694,6 @@ export default function LoginScreen() {
                     const res = await authService.confirmPasswordReset({
                       otp: resetOtp,
                       newPassword: newResetPassword,
-                      resetSession,
                       identifier: resetIdentifier,
                     });
                     setForgotLoading(false);

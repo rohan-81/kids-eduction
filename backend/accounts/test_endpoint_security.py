@@ -34,7 +34,7 @@ PK = {'pk': 1}
 
 # name -> reverse() kwargs
 PRIVATE = {
-    'user-me': {}, 'logout': {}, 'session': {},
+    'user-me': {}, 'logout': {}, 'session': {}, 'delete-account': {},
     'profile-list': {}, 'profile-detail': PK,
     'child-wallet': CHILD, 'child-streak': CHILD, 'child-spin': CHILD,
     'child-avatar': CHILD, 'purchase-avatar-item': CHILD,
@@ -68,7 +68,10 @@ PUBLIC_READ = {
 }
 
 # Public by design: they accept anonymous POSTs (credentials / answer checking) or proxy TTS.
-PUBLIC_ACTIONS = {'register', 'login', 'question-submit-answer', 'tts-audio', 'tts-audio-mp3', 'api-root'}
+PUBLIC_ACTIONS = {
+    'register', 'login', 'forgot-password', 'verify-reset-otp', 'reset-password',
+    'question-submit-answer', 'tts-audio', 'tts-audio-mp3', 'api-root',
+}
 
 METHODS = ('get', 'post', 'put', 'patch', 'delete')
 
