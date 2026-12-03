@@ -5,6 +5,11 @@ import { AppLanguage } from '../types';
 import { safeGetApiBaseUrl } from './apiConfig';
 import { loadExpoAudio, loadFileSystemLegacy, type AudioPlayer, type AudioSource, type AudioStatus } from './nativeModules';
 import { PROMPT_AUDIO_MAP, WEB_PROMPT_AUDIO_MAP } from './promptAudioMap';
+import {
+  getStoryAudioCandidateUrls,
+  getStoryAudioCachePath,
+  resolveExistingStoryAudioUri,
+} from './storyAudioResolver';
 import { GUJARATI_NUMBERS, HINDI_NUMBERS } from '../utils/languageData';
 import { formatChildName } from '../utils/nameTransliterator';
 
@@ -999,6 +1004,396 @@ function resolveNativeVoiceTarget(
     selectedVoiceIdentifier: undefined,
     voiceIsActuallyMale: false,
   };
+}
+
+export interface StoryNarrationOptions {
+  storyId?: string;
+  page?: number;
+  audioUrl?: string;
+}
+
+/**
+ * Plays a pre-recorded story scene MP3 (matching the Rhymes direct-audio approach) with
+ * real-time word-glow tracking. Returns true once recorded audio takes over (or if stopped),
+ * or false if no recorded file is available so the caller can fall back to TTS.
+ */
+async function playRecordedStoryScene(
+  text: string,
+  effectiveLang: AppLanguage,
+  globalWordSpans: { word: string; start: number; end: number }[],
+  requestId: number,
+  options: StoryNarrationOptions,
+  onDone?: () => void
+): Promise<boolean> {
+  const candidates = getStoryAudioCandidateUrls(options.storyId, options.page, effectiveLang, options.audioUrl);
+  if (candidates.length === 0) return false;
+
+  const recordedRate =
+    Math.abs(currentVoiceRate - 1.18) < 0.01 ? 1.0 : Math.max(0.75, Math.min(1.4, currentVoiceRate));
+
+  // --- Web Playback ---
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.Audio !== 'undefined') {
+    for (const url of candidates) {
+      if (requestId !== currentSpeechRequestId || !globalSoundEnabled) return true;
+
+      let audio: HTMLAudioElement | null = null;
+      try {
+        audio = new Audio(url);
+      } catch {
+        continue;
+      }
+
+      activeWebAudio = audio;
+      audio.playbackRate = recordedRate;
+      try {
+        audio.preservesPitch = true;
+      } catch {}
+
+      let timings: WordTiming[] = [];
+      let lastReportedIdx = -1;
+      let trackInterval: ReturnType<typeof setInterval> | null = null;
+      let started = false;
+      let finished = false;
+
+      const ensureTimings = () => {
+        if (audio && audio.duration && audio.duration > 0 && !isNaN(audio.duration) && isFinite(audio.duration)) {
+          timings = buildWordTimings(text, audio.duration, effectiveLang);
+        } else if (timings.length === 0) {
+          const secondsPerUnit = 0.36 / Math.max(0.75, recordedRate);
+          timings = buildWordTimings(text, 0, effectiveLang, secondsPerUnit);
+        }
+      };
+
+      const updatePosition = () => {
+        if (finished || requestId !== currentSpeechRequestId || !activeWebAudio || activeWebAudio !== audio) {
+          if (trackInterval) clearInterval(trackInterval);
+          return;
+        }
+        ensureTimings();
+        if (timings.length === 0) return;
+
+        const t = audio.currentTime;
+        for (let i = 0; i < timings.length; i++) {
+          const item = timings[i];
+          const isLast = i === timings.length - 1;
+          if (t >= item.startTime && (isLast || t < item.endTime + item.pauseAfter)) {
+            if (i > lastReportedIdx && i < globalWordSpans.length) {
+              lastReportedIdx = i;
+              emitWordBoundary({
+                wordIndex: i,
+                charIndex: globalWordSpans[i].start,
+                charLength: globalWordSpans[i].end - globalWordSpans[i].start,
+                progress: i / globalWordSpans.length,
+                sessionId: requestId,
+              });
+            }
+            break;
+          }
+        }
+      };
+
+      const startedOk = await new Promise<boolean>((resolve) => {
+        let settled = false;
+        const settle = (ok: boolean) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(loadTimer);
+          resolve(ok);
+        };
+
+        const loadTimer = setTimeout(() => settle(false), 3500);
+
+        if (!audio) {
+          settle(false);
+          return;
+        }
+
+        audio.onloadedmetadata = ensureTimings;
+        audio.ondurationchange = ensureTimings;
+        audio.ontimeupdate = updatePosition;
+
+        audio.onplay = () => {
+          if (finished || requestId !== currentSpeechRequestId || activeWebAudio !== audio) {
+            settle(false);
+            return;
+          }
+          if (!started) {
+            started = true;
+            emitSpeechStart();
+            settle(true);
+          }
+          ensureTimings();
+          updatePosition();
+          if (trackInterval) clearInterval(trackInterval);
+          trackInterval = setInterval(updatePosition, 25);
+        };
+
+        audio.onpause = () => {
+          if (trackInterval) {
+            clearInterval(trackInterval);
+            trackInterval = null;
+          }
+        };
+
+        audio.onended = () => {
+          if (finished) return;
+          finished = true;
+          if (trackInterval) {
+            clearInterval(trackInterval);
+            trackInterval = null;
+          }
+          if (activeWebAudio === audio) activeWebAudio = null;
+          if (requestId === currentSpeechRequestId) {
+            const lastIdx = globalWordSpans.length - 1;
+            if (lastIdx >= 0) {
+              emitWordBoundary({
+                wordIndex: lastIdx,
+                charIndex: globalWordSpans[lastIdx].start,
+                charLength: globalWordSpans[lastIdx].end - globalWordSpans[lastIdx].start,
+                progress: 1,
+                sessionId: requestId,
+              });
+            }
+            emitSpeechEnd();
+          }
+          if (onDone) {
+            try {
+              onDone();
+            } catch {}
+          }
+        };
+
+        audio.onerror = () => {
+          if (trackInterval) {
+            clearInterval(trackInterval);
+            trackInterval = null;
+          }
+          if (activeWebAudio === audio) activeWebAudio = null;
+          if (!started) {
+            settle(false);
+            return;
+          }
+          if (!finished) {
+            finished = true;
+            if (requestId === currentSpeechRequestId) emitSpeechEnd();
+            if (onDone) {
+              try {
+                onDone();
+              } catch {}
+            }
+          }
+        };
+
+        audio.play().catch(() => {
+          if (activeWebAudio === audio) activeWebAudio = null;
+          settle(false);
+        });
+      });
+
+      if (requestId !== currentSpeechRequestId || !globalSoundEnabled) {
+        if (trackInterval) clearInterval(trackInterval);
+        try {
+          audio.pause();
+          audio.src = '';
+        } catch {}
+        if (activeWebAudio === audio) activeWebAudio = null;
+        return true;
+      }
+
+      if (startedOk) {
+        return true;
+      }
+
+      try {
+        audio.pause();
+        audio.src = '';
+      } catch {}
+      if (activeWebAudio === audio) activeWebAudio = null;
+    }
+    return false;
+  }
+
+  // --- Native Playback (expo-audio) ---
+  if (createAudioPlayerFn) {
+    let targetUri = await resolveExistingStoryAudioUri(options.storyId, options.page, effectiveLang);
+    let remoteToCache: string | null = null;
+    if (requestId !== currentSpeechRequestId || !globalSoundEnabled) return true;
+
+    if (!targetUri) {
+      for (const url of candidates) {
+        if (requestId !== currentSpeechRequestId || !globalSoundEnabled) return true;
+        if (!url.startsWith('http://') && !url.startsWith('https://')) {
+          targetUri = url;
+          break;
+        }
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 2500);
+        try {
+          const probe = await fetch(url, { method: 'HEAD', signal: controller.signal });
+          if (probe.ok || probe.status === 405) {
+            targetUri = url;
+            remoteToCache = url;
+            break;
+          }
+        } catch {
+          // Try next URL
+        } finally {
+          clearTimeout(tid);
+        }
+      }
+    }
+
+    if (!targetUri) return false;
+    if (requestId !== currentSpeechRequestId || !globalSoundEnabled) return true;
+
+    await ensureNativeAudioMode();
+    if (requestId !== currentSpeechRequestId || !globalSoundEnabled) return true;
+
+    let player: AudioPlayer | null = null;
+    try {
+      player = createAudioPlayerFn({ uri: targetUri });
+    } catch {
+      player = null;
+    }
+    if (!player) return false;
+
+    let started = false;
+    let finished = false;
+    let lastReportedIdx = -1;
+    let timings: WordTiming[] = [];
+
+    const finishOnce = () => {
+      if (finished) return;
+      finished = true;
+      if (activeNativeFinish === finishOnce) activeNativeFinish = null;
+      if (activeNativeAudio === player) activeNativeAudio = null;
+      try {
+        player?.remove?.();
+      } catch {}
+      if (requestId === currentSpeechRequestId) {
+        emitSpeechEnd();
+      }
+      if (onDone) {
+        try {
+          onDone();
+        } catch {}
+      }
+    };
+
+    const startedOk = await new Promise<boolean>((resolve) => {
+      let settled = false;
+      const settle = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(loadTimer);
+        resolve(ok);
+      };
+      const loadTimer = setTimeout(() => settle(false), 3500);
+
+      if (!player) {
+        settle(false);
+        return;
+      }
+
+      activeNativeAudio = player;
+      activeNativePaused = false;
+      activeNativeFinish = finishOnce;
+      try {
+        player.playbackRate = recordedRate;
+      } catch {}
+
+      if (typeof player.addListener === 'function') {
+        player.addListener('playbackStatusUpdate', (status: AudioStatus) => {
+          if (finished || activeNativeAudio !== player) return;
+          if (status?.playing && !started) {
+            started = true;
+            emitSpeechStart();
+            settle(true);
+          }
+          if (status?.duration && status.duration > 0 && typeof status.currentTime === 'number') {
+            if (timings.length === 0) {
+              timings = buildWordTimings(text, status.duration, effectiveLang);
+            }
+            const t = status.currentTime;
+            for (let i = 0; i < timings.length; i++) {
+              const item = timings[i];
+              const isLast = i === timings.length - 1;
+              if (t >= item.startTime && (isLast || t < item.endTime + item.pauseAfter)) {
+                if (i > lastReportedIdx && i < globalWordSpans.length) {
+                  lastReportedIdx = i;
+                  emitWordBoundary({
+                    wordIndex: i,
+                    charIndex: globalWordSpans[i].start,
+                    charLength: globalWordSpans[i].end - globalWordSpans[i].start,
+                    progress: i / globalWordSpans.length,
+                    sessionId: requestId,
+                  });
+                }
+                break;
+              }
+            }
+          }
+          if (status?.didJustFinish) {
+            if (!started) settle(true);
+            if (requestId === currentSpeechRequestId) {
+              const lastIdx = globalWordSpans.length - 1;
+              if (lastIdx >= 0) {
+                emitWordBoundary({
+                  wordIndex: lastIdx,
+                  charIndex: globalWordSpans[lastIdx].start,
+                  charLength: globalWordSpans[lastIdx].end - globalWordSpans[lastIdx].start,
+                  progress: 1,
+                  sessionId: requestId,
+                });
+              }
+            }
+            finishOnce();
+          }
+          if (status?.error || status?.playbackState === 'error') {
+            if (!started) {
+              settle(false);
+            } else {
+              finishOnce();
+            }
+          }
+        });
+      }
+
+      try {
+        player.play();
+      } catch {
+        settle(false);
+      }
+    });
+
+    if (requestId !== currentSpeechRequestId || !globalSoundEnabled) {
+      finishOnce();
+      return true;
+    }
+
+    if (startedOk) {
+      const cachePath = getStoryAudioCachePath(options.storyId, options.page, effectiveLang);
+      if (remoteToCache && cachePath && fileSystem?.makeDirectoryAsync && fileSystemDownloadAsync) {
+        const dir = cachePath.slice(0, cachePath.lastIndexOf('/') + 1);
+        fileSystem
+          .makeDirectoryAsync(dir, { intermediates: true })
+          .catch(() => {})
+          .then(() => fileSystemDownloadAsync(remoteToCache!, cachePath))
+          .catch(() => {});
+      }
+      return true;
+    }
+
+    if (activeNativeFinish === finishOnce) activeNativeFinish = null;
+    if (activeNativeAudio === player) activeNativeAudio = null;
+    try {
+      player.pause();
+      player.remove();
+    } catch {}
+    return false;
+  }
+
+  return false;
 }
 
 export const audioService = {
@@ -2444,16 +2839,14 @@ export const audioService = {
 
   /**
    * 100% Audio-Driven Story Narration Engine.
-   * Splits story scene text into natural sentences and speaks them sequentially.
-   * - On Web: Streams high-fidelity Indic MP3 audio via Audio element, mapping real hardware
-   *   currentTime to exact word timestamps without race conditions or dropped boundary events.
-   * - On Native Mobile: Speaks sentence-by-sentence with native onDone lifecycle synchronization,
-   *   calibrating real speaker latency (~450ms on Android) and completely eliminating inter-sentence drift.
+   * Uses pre-recorded neural MP3 narration when available (matching Rhymes direct audio),
+   * and falls back automatically to sentence-by-sentence TTS for offline/custom stories.
    */
   async narrateStory(
     text: string,
     lang: AppLanguage = 'gu',
-    onDone?: () => void
+    onDone?: () => void,
+    options?: StoryNarrationOptions
   ): Promise<void> {
     if (!globalSoundEnabled || !text) {
       if (onDone) try { onDone(); } catch {}
@@ -2480,6 +2873,21 @@ export const audioService = {
     if (globalWordSpans.length === 0) {
       if (onDone) try { onDone(); } catch {}
       return;
+    }
+
+    // Prefer pre-recorded story scene MP3 audio (matching Rhymes direct audio) with automatic TTS fallback.
+    if (options?.storyId && options?.page) {
+      const handledByRecorded = await playRecordedStoryScene(
+        text,
+        effectiveLang,
+        globalWordSpans,
+        requestId,
+        options,
+        onDone
+      );
+      if (handledByRecorded || requestId !== currentSpeechRequestId || !globalSoundEnabled) {
+        return;
+      }
     }
 
     // 2. Split into sentences preserving word boundaries and keeping closing quotes attached

@@ -1,5 +1,6 @@
 import { authService } from '../src/services/authService';
 import { sessionService } from '../src/services/sessionService';
+import { storageService } from '../src/services/storageService';
 
 // Mock AsyncStorage
 const mockStorage: Record<string, string> = {};
@@ -14,6 +15,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
     removeItem: jest.fn(async (key: string) => {
       delete mockStorage[key];
     }),
+    getAllKeys: jest.fn(async () => Object.keys(mockStorage)),
     clear: jest.fn(async () => {
       Object.keys(mockStorage).forEach((k) => delete mockStorage[k]);
     }),
@@ -175,5 +177,69 @@ describe('AuthService Tests', () => {
     expect(mockStorage['@kidszone_auth_session']).toBeUndefined();
     expect(mockStorage['@kidszone_auth_token']).toBeUndefined();
     expect(mockStorage['@kidszone_auth_user']).toBeUndefined();
+  });
+
+  test('deleteAccount calls /auth/delete-account/ and clears auth state on success', async () => {
+    (authService as any).token = 'del-token-123';
+    (authService as any).user = { id: 9, username: 'delete_me' };
+    mockStorage['@kidszone_auth_token'] = 'del-token-123';
+    mockStorage['@kidszone_auth_user'] = JSON.stringify({ id: 9, username: 'delete_me' });
+    mockStorage['@kidszone_auth_session'] = JSON.stringify({ token: 'del-token-123', isActive: true });
+
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ message: 'Your parent account and all child data have been permanently deleted.' }),
+    });
+
+    const res = await authService.deleteAccount('TestPass123!');
+
+    expect(res.success).toBe(true);
+    expect((global as any).fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/auth\/delete-account\/$/),
+      expect.objectContaining({
+        method: 'POST',
+        headers: expect.objectContaining({ Authorization: 'Token del-token-123' }),
+      })
+    );
+    expect(authService.getToken()).toBeNull();
+    expect(authService.getUser()).toBeNull();
+    expect(mockStorage['@kidszone_auth_token']).toBeUndefined();
+    expect(mockStorage['@kidszone_auth_user']).toBeUndefined();
+    expect(mockStorage['@kidszone_auth_session']).toBeUndefined();
+  });
+
+  test('deleteAccount keeps credentials intact if server rejects deletion', async () => {
+    (authService as any).token = 'keep-token-123';
+    (authService as any).user = { id: 9, username: 'keep_me' };
+    mockStorage['@kidszone_auth_token'] = 'keep-token-123';
+
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: async () => ({ error: 'Incorrect password. Account was not deleted.' }),
+    });
+
+    const res = await authService.deleteAccount('wrong');
+
+    expect(res.success).toBe(false);
+    expect(res.error).toBe('Incorrect password. Account was not deleted.');
+    expect(authService.getToken()).toBe('keep-token-123');
+    expect(mockStorage['@kidszone_auth_token']).toBe('keep-token-123');
+  });
+
+  test('storageService.resetAllData purges preferences, progress, and scoped account keys', async () => {
+    mockStorage['@kidszone_preferences'] = '{}';
+    mockStorage['@kidszone_progress'] = '{}';
+    mockStorage['@kidszone_progress_user_9_p1'] = '{}';
+    mockStorage['@kidszone_child_profiles'] = '[]';
+    mockStorage['@kidszone_active_profile_id'] = '1';
+    mockStorage['@kidszone_daily_lock_mystery_u9_p1'] = '2026-12-03';
+    mockStorage['@kidszone_pending_avatar_1'] = '1';
+    mockStorage['@kidszone_pending_reset_1'] = '1';
+    mockStorage['@kidszone_wordbuilder_awarded_2026-12-03'] = '[]';
+
+    await storageService.resetAllData();
+
+    expect(Object.keys(mockStorage)).toEqual([]);
   });
 });

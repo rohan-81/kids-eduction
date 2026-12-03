@@ -440,3 +440,49 @@ class BackendBugFixRegressionTests(_ParentFixture):
         self.assertEqual(res_sync.status_code, 200)
         self.assertEqual(GameResult.objects.filter(child_profile=self.child, game_type='math-quiz').count(), 1)
         self.assertEqual(GameResult.objects.get(child_profile=self.child, game_type='math-quiz').score, 95)
+
+
+class AccountDeletionPurgeTests(_ParentFixture):
+    def test_delete_account_purges_user_token_children_and_all_related_data(self):
+        child = self.child
+        level = AdventureLevel.objects.create(level_number=1, title='L1')
+        ChildAdventureProgress.objects.create(child_profile=child, level=level)
+        ChildWallet.objects.create(child_profile=child, total_coins=50)
+        CoinTransaction.objects.create(child_profile=child, amount=50)
+        DeviceCoinCounter.objects.create(child_profile=child, device_id='web', spent_total=10)
+        DailyStreak.objects.create(child_profile=child)
+        LuckySpinHistory.objects.create(child_profile=child)
+        ScreenTimeSetting.objects.create(child_profile=child)
+        ScreenTimeLog.objects.create(child_profile=child, date='2026-12-03')
+        WrongAnswerLog.objects.create(child_profile=child, question_text='q', user_answer='a', correct_answer='b')
+        ChildAvatar.objects.create(child_profile=child)
+        GardenPlant.objects.create(child_profile=child)
+        LessonProgress.objects.create(child_profile=child, lesson_slug='gu-swar-a', completed=True)
+        GameResult.objects.create(child_profile=child, game_type='quiz', score=5)
+        DailyActivity.objects.create(child_profile=child, date='2026-12-03', games_played=1)
+        Reward.objects.create(child_profile=child, reward_type='badge', title='Starter', icon='*', points=10)
+
+        # Wrong password must fail without deleting anything
+        bad_res = self.client.post('/api/auth/delete-account/', {'password': 'wrong-password'}, format='json')
+        self.assertEqual(bad_res.status_code, 400)
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+
+        # Valid deletion requires the parent's password
+        res = self.client.post('/api/auth/delete-account/', {'password': 'Password123!'}, format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+        self.assertFalse(Token.objects.filter(key=self.token.key).exists())
+        self.assertFalse(ChildProfile.objects.filter(pk=child.pk).exists())
+        related = {
+            rel.related_model for rel in ChildProfile._meta.related_objects
+            if isinstance(rel.field, (ForeignKey, OneToOneField))
+        }
+        leftovers = {m.__name__: m.objects.filter(child_profile_id=child.id).count() for m in related}
+        self.assertEqual({k: v for k, v in leftovers.items() if v}, {})
+        # Old token must no longer authenticate
+        self.assertEqual(self.client.get('/api/auth/me/').status_code, 401)
+
+    def test_delete_http_method_supported_with_matching_password(self):
+        res = self.client.delete('/api/auth/delete-account/', {'password': 'Password123!'}, format='json')
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())

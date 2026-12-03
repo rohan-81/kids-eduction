@@ -44,6 +44,14 @@ describe('guest sign-up keeps every coin', () => {
     expect(lifetimeEarnedCoins(topped)).toBe(0);
     expect(guestCoinCarryOver(null)).toEqual({ coins: 50, coinsSpentTotal: 0, coinsBaseline: 50 });
   });
+
+  test('guest progress is cleared after migrating to a new account and can be opted out', () => {
+    const ctx = read('src/context/AppContext.tsx');
+    expect(ctx).toContain("AsyncStorage.removeItem('@kidszone_progress')");
+    expect(ctx).toContain('backendService.clearGuestProfiles()');
+    expect(ctx).toContain('carryOverGuestProgress');
+    expect(read('app/register.tsx')).toContain('carryOverGuestProgress: keepGuestProgress');
+  });
 });
 
 describe('the child, not the parent, is named', () => {

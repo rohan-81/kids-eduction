@@ -626,12 +626,21 @@ export default function StoryModeScreen() {
     Animated.spring(pageAnim, { toValue: 1, friction: 6, tension: 70, useNativeDriver: useNative }).start();
   };
 
-  const narrate = (scene: StoryScene) => {
+  const narrate = (scene: StoryScene, storyOverride?: StoryBook) => {
+    const storyObj = storyOverride || selectedStory;
     setIsNarrating(true);
     const sceneText = getSceneText(scene, textLang);
-    audioService.narrateStory(sceneText, textLang, () => {
-      setIsNarrating(false);
-    });
+    audioService.narrateStory(
+      sceneText,
+      textLang,
+      () => {
+        setIsNarrating(false);
+      },
+      {
+        storyId: storyObj?.id,
+        page: scene.page,
+      }
+    );
   };
 
   const startStory = (story: StoryBook) => {
@@ -643,7 +652,7 @@ export default function StoryModeScreen() {
     setIsStoryFinished(false);
     setChoiceFeedback(null);
     flipIn();
-    narrate(story.scenes[0]);
+    narrate(story.scenes[0], story);
   };
 
   const handleToggleReadScene = (scene: StoryScene) => {

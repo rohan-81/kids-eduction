@@ -197,6 +197,19 @@ export default function RootLayout() {
           .classic-cert-signature, .classic-cert-signature * {
             font-family: 'Great Vibes', 'Brush Script MT', cursive !important;
           }
+
+          /* Prevent Chrome/Edge autofill from painting an opaque blue block inside rounded inputs */
+          input:-webkit-autofill,
+          input:-webkit-autofill:hover,
+          input:-webkit-autofill:focus,
+          input:-webkit-autofill:active {
+            -webkit-background-clip: text !important;
+            background-clip: text !important;
+            transition: background-color 99999s ease-in-out 0s !important;
+            -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+            box-shadow: 0 0 0 1000px transparent inset !important;
+            -webkit-text-fill-color: #1E293B !important;
+          }
         `;
         document.head.appendChild(style);
       }

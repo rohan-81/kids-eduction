@@ -579,24 +579,41 @@ export const storageService = {
   },
 
   async resetAllData(): Promise<void> {
-    try {
-      const key = this.getProgressKey();
-      primaryProfileId = 1;
-      await AsyncStorage.removeItem(STORAGE_KEYS.PREFERENCES);
-      await AsyncStorage.removeItem(STORAGE_KEYS.PROGRESS);
-      await AsyncStorage.removeItem(STORAGE_KEYS.PRIMARY_PROFILE);
-      if (key !== STORAGE_KEYS.PROGRESS) {
-        await AsyncStorage.removeItem(key);
-      }
-      if (typeof AsyncStorage.getAllKeys === 'function') {
-        const allKeys = await AsyncStorage.getAllKeys();
-        const extraProgressKeys = allKeys.filter((k) => k.startsWith('@kidszone_progress'));
-        for (const extraKey of extraProgressKeys) {
-          await AsyncStorage.removeItem(extraKey);
+    const task = saveQueue.then(async () => {
+      try {
+        const key = this.getProgressKey();
+        primaryProfileId = 1;
+        await AsyncStorage.removeItem(STORAGE_KEYS.PREFERENCES);
+        await AsyncStorage.removeItem(STORAGE_KEYS.PROGRESS);
+        await AsyncStorage.removeItem(STORAGE_KEYS.PRIMARY_PROFILE);
+        await AsyncStorage.removeItem('@kidszone_active_profile_id');
+        await AsyncStorage.removeItem('@kidszone_child_profiles');
+        await AsyncStorage.removeItem('@kidszone_profile_outbox');
+        if (key !== STORAGE_KEYS.PROGRESS) {
+          await AsyncStorage.removeItem(key);
         }
+        if (typeof AsyncStorage.getAllKeys === 'function') {
+          const allKeys = await AsyncStorage.getAllKeys();
+          const scopedPrefixes = [
+            '@kidszone_progress',
+            '@kidszone_daily_lock_',
+            '@kidszone_pending_avatar_',
+            '@kidszone_pending_reset_',
+            '@kidszone_wordbuilder_awarded',
+            '@kidszone_daily_habits',
+            '@kidszone_seen_unlocked_stickers',
+            '@kidszone_drawing_best_stars',
+          ];
+          const keysToRemove = allKeys.filter((k) => scopedPrefixes.some((p) => k.startsWith(p)));
+          for (const extraKey of keysToRemove) {
+            await AsyncStorage.removeItem(extraKey);
+          }
+        }
+      } catch (e) {
+        console.warn('Error clearing storage:', e);
       }
-    } catch (e) {
-      console.warn('Error clearing storage:', e);
-    }
+    });
+    saveQueue = task.catch(() => {});
+    await saveQueue;
   },
 };
