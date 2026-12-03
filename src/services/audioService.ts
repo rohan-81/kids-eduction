@@ -1028,22 +1028,27 @@ async function playRecordedStoryScene(
   const candidates = getStoryAudioCandidateUrls(options.storyId, options.page, effectiveLang, options.audioUrl);
   if (candidates.length === 0) return false;
 
-  const recordedRate =
-    Math.abs(currentVoiceRate - 1.18) < 0.01 ? 1.0 : Math.max(0.75, Math.min(1.4, currentVoiceRate));
+  const recordedRate = Math.max(0.75, Math.min(1.4, currentVoiceRate || 1.0));
 
   // --- Web Playback ---
   if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.Audio !== 'undefined') {
     for (const url of candidates) {
       if (requestId !== currentSpeechRequestId || !globalSoundEnabled) return true;
 
+      const webUrl =
+        (url.startsWith('http://') || url.startsWith('https://')) && !url.includes('?')
+          ? `${url}?v=3`
+          : url;
+
       let audio: HTMLAudioElement | null = null;
       try {
-        audio = new Audio(url);
+        audio = new Audio(webUrl);
       } catch {
         continue;
       }
 
       activeWebAudio = audio;
+      audio.defaultPlaybackRate = recordedRate;
       audio.playbackRate = recordedRate;
       try {
         audio.preservesPitch = true;
@@ -1108,7 +1113,12 @@ async function playRecordedStoryScene(
           return;
         }
 
-        audio.onloadedmetadata = ensureTimings;
+        audio.onloadedmetadata = () => {
+          if (audio) {
+            try { audio.playbackRate = recordedRate; } catch {}
+          }
+          ensureTimings();
+        };
         audio.ondurationchange = ensureTimings;
         audio.ontimeupdate = updatePosition;
 
@@ -1117,6 +1127,9 @@ async function playRecordedStoryScene(
             settle(false);
             return;
           }
+          try {
+            audio.playbackRate = recordedRate;
+          } catch {}
           if (!started) {
             started = true;
             emitSpeechStart();
