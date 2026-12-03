@@ -322,6 +322,7 @@ class AuthService {
   ): Promise<{
     success: boolean;
     message?: string;
+    maskedEmail?: string;
     resetSession?: string;
     debugOtp?: string;
     error?: string;
@@ -346,6 +347,7 @@ class AuthService {
       return {
         success: true,
         message: typeof data?.message === 'string' ? data.message : 'If an account with a registered email exists, a 6-digit OTP has been sent.',
+        maskedEmail: typeof data?.masked_email === 'string' ? data.masked_email : undefined,
         resetSession: typeof data?.reset_session === 'string' ? data.reset_session : undefined,
         debugOtp: typeof data?.debug_otp === 'string' ? data.debug_otp : undefined,
       };

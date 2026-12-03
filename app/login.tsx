@@ -53,6 +53,7 @@ export default function LoginScreen() {
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotStep, setForgotStep] = useState<'request' | 'verify' | 'newPassword'>('request');
   const [resetIdentifier, setResetIdentifier] = useState('');
+  const [maskedResetEmail, setMaskedResetEmail] = useState('');
   const [resetOtp, setResetOtp] = useState('');
   const [resetSession, setResetSession] = useState('');
   const [newResetPassword, setNewResetPassword] = useState('');
@@ -387,6 +388,7 @@ export default function LoginScreen() {
                   soundEffects.playBubblePop();
                   setForgotStep('request');
                   setResetIdentifier(username);
+                  setMaskedResetEmail('');
                   setResetOtp('');
                   setResetSession('');
                   setNewResetPassword('');
@@ -547,6 +549,7 @@ export default function LoginScreen() {
                     setForgotLoading(false);
                     if (res.success) {
                       setForgotStatusMsg(res.message || 'Check your email for the 6-digit OTP.');
+                      setMaskedResetEmail(res.maskedEmail || '');
                       setResetSession(res.resetSession || '');
                       if (res.debugOtp) {
                         setResetOtp(res.debugOtp);
@@ -586,7 +589,14 @@ export default function LoginScreen() {
               <>
                 <View style={styles.modalAccountRow}>
                   <Text style={styles.modalAccountLabel} numberOfLines={1}>
-                    {resetIdentifier.trim() || (language === 'gu' ? 'ઈમેલ/યુઝરનેમ દાખલ કરો' : language === 'hi' ? 'ईमेल/यूज़रनेम दर्ज करें' : 'No email/username')}
+                    {maskedResetEmail
+                      ? `${resetIdentifier.trim()} (${maskedResetEmail})`
+                      : resetIdentifier.trim() ||
+                        (language === 'gu'
+                          ? 'ઈમેલ/યુઝરનેમ દાખલ કરો'
+                          : language === 'hi'
+                          ? 'ईमेल/यूज़रनेम दर्ज करें'
+                          : 'No email/username')}
                   </Text>
                   <TouchableOpacity
                     onPress={() => {

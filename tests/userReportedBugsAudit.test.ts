@@ -762,6 +762,9 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(read('app/login.tsx')).toContain('confirmResetPassword');
       expect(read('app/login.tsx')).toContain('6-digit OTP');
       expect(accViews).toContain('kidszone-pw-otp');
+      expect(accViews).toContain('_mask_email');
+      expect(accViews).toContain('masked_email');
+      expect(read('app/login.tsx')).toContain('maskedResetEmail');
 
       // 3. Privacy Policy accuracy & in-app links
       const privacyHtml = read('public/privacy.html');

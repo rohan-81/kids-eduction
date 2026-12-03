@@ -138,6 +138,22 @@ class DeleteAccountView(APIView):
         return self._delete_user(request)
 
 
+def _mask_email(email: str) -> str:
+    """Mask an email address like 'rohan@gmail.com' -> 'roxxx@gmxxx.com'."""
+    if '@' not in email:
+        return email
+    local, domain = email.split('@', 1)
+    keep_local = 1 if len(local) <= 2 else 2
+    masked_local = local[:keep_local] + 'x' * max(3, len(local) - keep_local)
+    if '.' in domain:
+        dom_name, tld = domain.rsplit('.', 1)
+        keep_dom = 1 if len(dom_name) <= 2 else 2
+        masked_dom = f"{dom_name[:keep_dom]}{'x' * max(3, len(dom_name) - keep_dom)}.{tld}"
+    else:
+        masked_dom = domain[:2] + 'x' * max(3, len(domain) - 2)
+    return f'{masked_local}@{masked_dom}'
+
+
 class ForgotPasswordView(APIView):
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
@@ -173,7 +189,10 @@ class ForgotPasswordView(APIView):
                 {'uid': user.pk, 'digest': digest},
                 salt='kidszone-pw-otp',
             )
+            masked_email = _mask_email(user.email)
             payload['reset_session'] = reset_session
+            payload['masked_email'] = masked_email
+            payload['message'] = f'A 6-digit OTP has been sent to {masked_email}.'
             send_mail(
                 subject='KidsZone Password Reset OTP',
                 message=(
