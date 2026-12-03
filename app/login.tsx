@@ -566,21 +566,6 @@ export default function LoginScreen() {
                       : 'Send 6-Digit OTP'
                   }
                 />
-                <TouchableOpacity
-                  style={styles.modalSwitchBtn}
-                  onPress={() => {
-                    setForgotErrorMsg('');
-                    setForgotStep('verify');
-                  }}
-                >
-                  <Text style={styles.modalSwitchText}>
-                    {language === 'gu'
-                      ? 'પહેલેથી OTP મળી ગયો છે?'
-                      : language === 'hi'
-                      ? 'पहले से OTP मिल गया है?'
-                      : 'Already have an OTP?'}
-                  </Text>
-                </TouchableOpacity>
               </>
             ) : forgotStep === 'verify' ? (
               <>
