@@ -1,6 +1,9 @@
 import hashlib
 import hmac
+import json
+import logging
 import secrets
+import urllib.request
 from django.conf import settings
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth.models import User
@@ -154,6 +157,74 @@ def _mask_email(email: str) -> str:
     return f'{masked_local}@{masked_dom}'
 
 
+logger = logging.getLogger(__name__)
+
+
+def _send_otp_email(to_email: str, greeting_name: str, otp: str) -> None:
+    """Send password reset OTP email via Resend API, Brevo API, or SMTP. Raises on missing config or delivery error."""
+    subject = 'KidsZone Password Reset OTP'
+    body = (
+        f'Hello {greeting_name},\n\n'
+        f'Your KidsZone password reset OTP is: {otp}\n\n'
+        f'This code is valid for 10 minutes. '
+        f'If you did not request this, you can safely ignore this email.'
+    )
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kidszone.app')
+    resend_key = getattr(settings, 'RESEND_API_KEY', '')
+    brevo_key = getattr(settings, 'BREVO_API_KEY', '')
+
+    if resend_key:
+        req = urllib.request.Request(
+            'https://api.resend.com/emails',
+            data=json.dumps({'from': from_email, 'to': [to_email], 'subject': subject, 'text': body}).encode('utf-8'),
+            headers={
+                'Authorization': f'Bearer {resend_key}',
+                'Content-Type': 'application/json',
+            },
+            method='POST',
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            if resp.status >= 400:
+                raise RuntimeError(f'Resend HTTP {resp.status}')
+        return
+
+    if brevo_key:
+        req = urllib.request.Request(
+            'https://api.brevo.com/v3/smtp/email',
+            data=json.dumps({
+                'sender': {'name': 'KidsZone', 'email': from_email},
+                'to': [{'email': to_email}],
+                'subject': subject,
+                'textContent': body,
+            }).encode('utf-8'),
+            headers={
+                'api-key': brevo_key,
+                'Content-Type': 'application/json',
+            },
+            method='POST',
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            if resp.status >= 400:
+                raise RuntimeError(f'Brevo HTTP {resp.status}')
+        return
+
+    backend_path = getattr(settings, 'EMAIL_BACKEND', '')
+    is_testing = getattr(settings, 'TESTING', False)
+    if is_testing or ('smtp' in backend_path.lower() and getattr(settings, 'EMAIL_HOST', '')):
+        sent = send_mail(
+            subject=subject,
+            message=body,
+            from_email=from_email,
+            recipient_list=[to_email],
+            fail_silently=False,
+        )
+        if sent < 1:
+            raise RuntimeError('SMTP did not accept message')
+        return
+
+    raise RuntimeError('EMAIL_NOT_CONFIGURED')
+
+
 class ForgotPasswordView(APIView):
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
@@ -183,6 +254,27 @@ class ForgotPasswordView(APIView):
 
         if user and user.email:
             otp = f'{secrets.randbelow(900000) + 100000}'
+            try:
+                _send_otp_email(user.email, user.first_name or user.username, otp)
+            except RuntimeError as exc:
+                if str(exc) == 'EMAIL_NOT_CONFIGURED':
+                    logger.warning('Password reset email requested but no SMTP/Resend/Brevo credentials are configured.')
+                    return Response(
+                        {'error': 'OTP email service is not configured on the server yet. Please configure SMTP or Resend/Brevo credentials.'},
+                        status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    )
+                logger.exception('OTP email send runtime error')
+                return Response(
+                    {'error': 'Could not send OTP email. Please try again later.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+            except Exception:
+                logger.exception('OTP email send failed')
+                return Response(
+                    {'error': 'Failed to send OTP email. Please check email server settings.'},
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+
             digest = self._otp_digest(user, otp)
             cache.set(f'pw_reset_otp:{user.pk}', {'digest': digest, 'attempts': 0}, timeout=600)
             reset_session = signing.dumps(
@@ -193,20 +285,6 @@ class ForgotPasswordView(APIView):
             payload['reset_session'] = reset_session
             payload['masked_email'] = masked_email
             payload['message'] = f'A 6-digit OTP has been sent to {masked_email}.'
-            send_mail(
-                subject='KidsZone Password Reset OTP',
-                message=(
-                    f'Hello {user.first_name or user.username},\n\n'
-                    f'Your KidsZone password reset OTP is: {otp}\n\n'
-                    f'This code is valid for 10 minutes. '
-                    f'If you did not request this, you can safely ignore this email.'
-                ),
-                from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kidszone.app'),
-                recipient_list=[user.email],
-                fail_silently=True,
-            )
-            if getattr(settings, 'DEBUG', False) or getattr(settings, 'TESTING', False):
-                payload['debug_otp'] = otp
 
         return Response(payload, status=status.HTTP_200_OK)
 

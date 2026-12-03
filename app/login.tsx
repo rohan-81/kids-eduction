@@ -551,9 +551,6 @@ export default function LoginScreen() {
                       setForgotStatusMsg(res.message || 'Check your email for the 6-digit OTP.');
                       setMaskedResetEmail(res.maskedEmail || '');
                       setResetSession(res.resetSession || '');
-                      if (res.debugOtp) {
-                        setResetOtp(res.debugOtp);
-                      }
                       setForgotStep('verify');
                     } else {
                       setForgotErrorMsg(res.error || 'Could not send OTP.');
@@ -589,14 +586,13 @@ export default function LoginScreen() {
               <>
                 <View style={styles.modalAccountRow}>
                   <Text style={styles.modalAccountLabel} numberOfLines={1}>
-                    {maskedResetEmail
-                      ? `${resetIdentifier.trim()} (${maskedResetEmail})`
-                      : resetIdentifier.trim() ||
-                        (language === 'gu'
-                          ? 'ઈમેલ/યુઝરનેમ દાખલ કરો'
-                          : language === 'hi'
-                          ? 'ईमेल/यूज़रनेम दर्ज करें'
-                          : 'No email/username')}
+                    {maskedResetEmail ||
+                      resetIdentifier.trim() ||
+                      (language === 'gu'
+                        ? 'ઈમેલ/યુઝરનેમ દાખલ કરો'
+                        : language === 'hi'
+                        ? 'ईमेल/यूज़रनेम दर्ज करें'
+                        : 'No email/username')}
                   </Text>
                   <TouchableOpacity
                     onPress={() => {
