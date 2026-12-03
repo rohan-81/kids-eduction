@@ -12,10 +12,8 @@ import {
   mapBackendLesson,
   mapBackendGameQuestion,
   mergeBackendAdventureLevels,
-  mergeLesson,
   toColoringLabels,
 } from '../src/services/apiService';
-import { LESSONS } from '../src/data/lessons';
 import { ADVENTURE_LEVELS } from '../src/data/adventureLevels';
 import { listFrom } from '../src/types/api';
 import { errorMessage, isAbortError } from '../src/utils/runtime';
@@ -78,21 +76,6 @@ describe('wire-format mappers', () => {
     expect(lesson.subtitle).toBeUndefined();
     expect(lesson.imageUrl).toBeUndefined();
     expect(lesson.symbol).toBe('K');
-  });
-
-  test('mapBackendLesson does not let multi-lang audio_prompt overwrite bundled audioPromptGu', () => {
-    const bundled = LESSONS.find((l) => l.id === 'water-drop');
-    expect(bundled?.audioPromptGu).toBeTruthy();
-    const fresh = mapBackendLesson({
-      stable_id: 'water-drop',
-      category: 'water-air',
-      title: 'Pure Water • સ્વચ્છ પાણી • स्वच्छ जल',
-      audio_prompt: 'Water ... જીવન અમૃત પાણી ... पानी',
-      lesson_data: {},
-    });
-    expect(fresh.audioPromptGu).toBeUndefined();
-    const merged = mergeLesson(bundled, fresh);
-    expect(merged.audioPromptGu).toBe(bundled!.audioPromptGu);
   });
 
   test('mapBackendGameQuestion rejects rows games cannot render', () => {

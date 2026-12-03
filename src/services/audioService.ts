@@ -21,10 +21,15 @@ const VOICE_PITCH_KEY = '@kidszone_voice_pitch';
 let currentVoiceGender: VoiceGender = 'female';
 let currentVoiceRate: number = 1.0; // Balanced, clear default speed for young children (Settings allows 0.8x-1.18x)
 let currentVoicePitch: number = 1.20; // Default to lively, elevated cheerful pitch
-let webProxyTtsUnavailable: boolean = false;
 
-// Clear any legacy non-default voice gender left from removed Settings cards so pitch stays natural (1.00)
-AsyncStorage.removeItem(VOICE_GENDER_KEY).catch(() => {});
+// Pre-initialize voice gender, rate, and pitch from storage (default female)
+AsyncStorage.getItem(VOICE_GENDER_KEY)
+  .then((val) => {
+    if (val === 'male' || val === 'female' || val === 'child') {
+      currentVoiceGender = val;
+    }
+  })
+  .catch(() => {});
 
 AsyncStorage.getItem(VOICE_RATE_KEY)
   .then((val) => {
@@ -706,10 +711,10 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
 
     // 2. High-Quality Neural / Natural / Online voices (Edge, Chrome, Windows, Android)
     if (name.includes('natural') || name.includes('neural') || name.includes('online')) {
-      score += 3500;
+      score += 800;
     }
     if (name.includes('google')) {
-      score += 3000;
+      score += 600;
     }
 
     // 3. Gender classification
@@ -791,7 +796,7 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
 
     // 4. Heavily penalize legacy robotic desktop SAPI voices (Kalpana, Desktop)
     if (name.includes('desktop') || name.includes('kalpana')) {
-      score -= 4000;
+      score -= 1500;
     }
 
     return score;
@@ -1458,10 +1463,11 @@ export const audioService = {
   },
 
   async initVoiceGender(): Promise<VoiceGender> {
-    currentVoiceGender = 'female';
-    voiceCache.clear();
     try {
-      await AsyncStorage.removeItem(VOICE_GENDER_KEY);
+      const stored = await AsyncStorage.getItem(VOICE_GENDER_KEY);
+      if (stored === 'male' || stored === 'female' || stored === 'child') {
+        currentVoiceGender = stored;
+      }
     } catch {}
     return currentVoiceGender;
   },
@@ -2254,16 +2260,7 @@ export const audioService = {
         return;
       }
 
-      // Dynamic Story / Sentence audio streaming via Google Cloud TTS proxy
-      if (webProxyTtsUnavailable) {
-        if (allowFallback && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-          this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
-        } else {
-          finishOnce();
-        }
-        return;
-      }
-
+      // Dynamic Story / Sentence audio streaming via Google TTS proxy or direct endpoint
       const chunks = this.splitIntoSpeechChunks(text, 180);
       if (chunks.length === 0) {
         finishOnce();
@@ -2400,7 +2397,6 @@ export const audioService = {
         const handleChunkFallbackOrAdvance = () => {
           if (chunkErrored || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
           chunkErrored = true;
-          webProxyTtsUnavailable = true;
           if (trackInterval) clearInterval(trackInterval);
           fallbackChunkOrAdvance();
         };

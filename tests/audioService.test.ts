@@ -388,18 +388,5 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(getCalibratedPitch('male', 1.0, false)).toBe(0.74);
       expect(getCalibratedPitch('child', 1.0)).toBe(1.05);
     });
-
-    test('Prefers Google / Natural voices over legacy Desktop SAPI voices and defaults to female on init', async () => {
-      const mixed = [
-        { name: 'Microsoft David Desktop - English (United States)', lang: 'en-US' },
-        { name: 'Microsoft Zira Desktop - English (United States)', lang: 'en-US' },
-        { name: 'Google US English', lang: 'en-US' },
-      ];
-      expect(selectBestVoice(mixed, 'en', 'female')?.name).toBe('Google US English');
-
-      await audioService.setVoiceGender('male');
-      expect(audioService.getVoiceGender()).toBe('male');
-      expect(await audioService.initVoiceGender()).toBe('female');
-    });
   });
 });

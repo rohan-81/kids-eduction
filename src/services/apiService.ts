@@ -84,7 +84,7 @@ export function mapBackendLesson(item: BackendLesson): LessonItem {
     exampleImage: image,
     imageUrl: image,
     audioPrompt: audioPrompt || item.title,
-    audioPromptGu: extra.audioPromptGu,
+    audioPromptGu: extra.audioPromptGu || audioPrompt,
     audioPromptHi: extra.audioPromptHi,
     audioPromptEn: extra.audioPromptEn,
     subType: extra.subType,
