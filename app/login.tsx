@@ -53,8 +53,8 @@ export default function LoginScreen() {
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotStep, setForgotStep] = useState<'request' | 'confirm'>('request');
   const [resetIdentifier, setResetIdentifier] = useState('');
-  const [resetUid, setResetUid] = useState('');
-  const [resetToken, setResetToken] = useState('');
+  const [resetOtp, setResetOtp] = useState('');
+  const [resetSession, setResetSession] = useState('');
   const [newResetPassword, setNewResetPassword] = useState('');
   const [forgotStatusMsg, setForgotStatusMsg] = useState('');
   const [forgotErrorMsg, setForgotErrorMsg] = useState('');
@@ -386,6 +386,9 @@ export default function LoginScreen() {
                   soundEffects.playBubblePop();
                   setForgotStep('request');
                   setResetIdentifier(username);
+                  setResetOtp('');
+                  setResetSession('');
+                  setNewResetPassword('');
                   setForgotErrorMsg('');
                   setForgotStatusMsg('');
                   setShowForgotModal(true);
@@ -513,10 +516,10 @@ export default function LoginScreen() {
               <>
                 <Text style={styles.modalDesc}>
                   {language === 'gu'
-                    ? 'તમારું રજિસ્ટર્ડ ઈમેલ અથવા યુઝરનેમ દાખલ કરો. અમે રીસેટ કોડ મોકલીશું.'
+                    ? 'તમારું રજિસ્ટર્ડ ઈમેલ અથવા યુઝરનેમ દાખલ કરો. અમે ૬-અંકનો OTP મોકલીશું.'
                     : language === 'hi'
-                    ? 'अपना पंजीकृत ईमेल या उपयोगकर्ता नाम दर्ज करें।'
-                    : 'Enter your registered email or username to receive password reset details.'}
+                    ? 'अपना पंजीकृत ईमेल या उपयोगकर्ता नाम दर्ज करें। हम 6-अंकों का OTP भेजेंगे।'
+                    : 'Enter your registered email or username to receive a 6-digit OTP.'}
                 </Text>
                 <TextInput
                   style={styles.modalInput}
@@ -541,24 +544,24 @@ export default function LoginScreen() {
                     const res = await authService.requestPasswordReset(resetIdentifier);
                     setForgotLoading(false);
                     if (res.success) {
-                      setForgotStatusMsg(res.message || 'Check your email for reset details.');
-                      if (res.debugReset) {
-                        setResetUid(res.debugReset.uid);
-                        setResetToken(res.debugReset.token);
+                      setForgotStatusMsg(res.message || 'Check your email for the 6-digit OTP.');
+                      setResetSession(res.resetSession || '');
+                      if (res.debugOtp) {
+                        setResetOtp(res.debugOtp);
                       }
                       setForgotStep('confirm');
                     } else {
-                      setForgotErrorMsg(res.error || 'Could not request reset.');
+                      setForgotErrorMsg(res.error || 'Could not send OTP.');
                     }
                   }}
                   title={
                     forgotLoading
                       ? 'Sending...'
                       : language === 'gu'
-                      ? 'રીસેટ કોડ મોકલો'
+                      ? 'OTP મોકલો'
                       : language === 'hi'
-                      ? 'रीसेट कोड भेजें'
-                      : 'Send Reset Instructions'
+                      ? 'OTP भेजें'
+                      : 'Send 6-Digit OTP'
                   }
                 />
                 <TouchableOpacity
@@ -570,32 +573,34 @@ export default function LoginScreen() {
                 >
                   <Text style={styles.modalSwitchText}>
                     {language === 'gu'
-                      ? 'પહેલેથી રીસેટ ટોકન છે?'
+                      ? 'પહેલેથી OTP મળી ગયો છે?'
                       : language === 'hi'
-                      ? 'पहले से रीसेट टोकन है?'
-                      : 'Already have a Reset ID & Token?'}
+                      ? 'पहले से OTP मिल गया है?'
+                      : 'Already have an OTP?'}
                   </Text>
                 </TouchableOpacity>
               </>
             ) : (
               <>
+                {!resetSession ? (
+                  <TextInput
+                    style={styles.modalInput}
+                    placeholder={language === 'gu' ? 'ઈમેલ અથવા યુઝરનેમ' : language === 'hi' ? 'ईमेल या उपयोगकर्ता नाम' : 'Email or username'}
+                    placeholderTextColor="#94A3B8"
+                    value={resetIdentifier}
+                    onChangeText={setResetIdentifier}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                ) : null}
                 <TextInput
                   style={styles.modalInput}
-                  placeholder="Reset ID (UID)"
+                  placeholder={language === 'gu' ? '૬-અંકનો OTP' : language === 'hi' ? '6-अंकों का OTP' : 'Enter 6-digit OTP'}
                   placeholderTextColor="#94A3B8"
-                  value={resetUid}
-                  onChangeText={setResetUid}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-                <TextInput
-                  style={styles.modalInput}
-                  placeholder="Reset Token"
-                  placeholderTextColor="#94A3B8"
-                  value={resetToken}
-                  onChangeText={setResetToken}
-                  autoCapitalize="none"
-                  autoCorrect={false}
+                  value={resetOtp}
+                  onChangeText={(val) => setResetOtp(val.replace(/[^0-9]/g, '').slice(0, 6))}
+                  keyboardType="number-pad"
+                  maxLength={6}
                 />
                 <TextInput
                   style={styles.modalInput}
@@ -611,13 +616,22 @@ export default function LoginScreen() {
                   size="md"
                   disabled={forgotLoading}
                   onPress={async () => {
-                    if (!resetUid.trim() || !resetToken.trim() || newResetPassword.length < 6) {
-                      setForgotErrorMsg('Enter Reset ID, Token, and a password of at least 6 characters.');
+                    if (resetOtp.trim().length !== 6 || newResetPassword.length < 6) {
+                      setForgotErrorMsg('Enter the 6-digit OTP and a password of at least 6 characters.');
+                      return;
+                    }
+                    if (!resetSession && !resetIdentifier.trim()) {
+                      setForgotErrorMsg('Enter your email or username.');
                       return;
                     }
                     setForgotLoading(true);
                     setForgotErrorMsg('');
-                    const res = await authService.confirmPasswordReset(resetUid, resetToken, newResetPassword);
+                    const res = await authService.confirmPasswordReset({
+                      otp: resetOtp,
+                      newPassword: newResetPassword,
+                      resetSession,
+                      identifier: resetIdentifier,
+                    });
                     setForgotLoading(false);
                     if (res.success) {
                       setShowForgotModal(false);

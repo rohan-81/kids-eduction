@@ -319,7 +319,13 @@ class AuthService {
 
   async requestPasswordReset(
     identifier: string
-  ): Promise<{ success: boolean; message?: string; debugReset?: { uid: string; token: string }; error?: string }> {
+  ): Promise<{
+    success: boolean;
+    message?: string;
+    resetSession?: string;
+    debugOtp?: string;
+    error?: string;
+  }> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
     unrefTimer(timeoutId);
@@ -334,13 +340,14 @@ class AuthService {
       if (!res.ok) {
         return {
           success: false,
-          error: this.extractApiError(data, 'Could not request password reset.'),
+          error: this.extractApiError(data, 'Could not request password reset OTP.'),
         };
       }
       return {
         success: true,
-        message: typeof data?.message === 'string' ? data.message : 'Reset instructions sent if email is registered.',
-        debugReset: data?.debug_reset,
+        message: typeof data?.message === 'string' ? data.message : 'If an account with a registered email exists, a 6-digit OTP has been sent.',
+        resetSession: typeof data?.reset_session === 'string' ? data.reset_session : undefined,
+        debugOtp: typeof data?.debug_otp === 'string' ? data.debug_otp : undefined,
       };
     } catch (err: unknown) {
       return {
@@ -352,11 +359,12 @@ class AuthService {
     }
   }
 
-  async confirmPasswordReset(
-    uid: string,
-    token: string,
-    newPassword: string
-  ): Promise<{ success: boolean; message?: string; error?: string }> {
+  async confirmPasswordReset(params: {
+    otp: string;
+    newPassword: string;
+    resetSession?: string;
+    identifier?: string;
+  }): Promise<{ success: boolean; message?: string; error?: string }> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
     unrefTimer(timeoutId);
@@ -365,9 +373,10 @@ class AuthService {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          uid: uid.trim(),
-          token: token.trim(),
-          new_password: newPassword,
+          otp: params.otp.trim(),
+          new_password: params.newPassword,
+          reset_session: params.resetSession?.trim() || '',
+          identifier: params.identifier?.trim() || '',
         }),
         signal: controller.signal,
       });

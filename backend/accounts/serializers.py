@@ -172,9 +172,20 @@ class PasswordResetRequestSerializer(serializers.Serializer):
 
 
 class PasswordResetConfirmSerializer(serializers.Serializer):
-    uid = serializers.CharField(required=True)
-    token = serializers.CharField(required=True)
+    identifier = serializers.CharField(required=False, allow_blank=True)
+    otp = serializers.CharField(required=False, allow_blank=True)
+    reset_session = serializers.CharField(required=False, allow_blank=True)
+    uid = serializers.CharField(required=False, allow_blank=True)
+    token = serializers.CharField(required=False, allow_blank=True)
     new_password = serializers.CharField(required=True, min_length=6, write_only=True)
+
+    def validate(self, data):
+        otp = (data.get('otp') or '').strip()
+        uid = (data.get('uid') or '').strip()
+        token = (data.get('token') or '').strip()
+        if not otp and not (uid and token):
+            raise serializers.ValidationError({'otp': ['Please enter the 6-digit OTP.']})
+        return data
 
     def validate_new_password(self, value):
         validate_password(value)

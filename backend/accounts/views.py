@@ -1,7 +1,12 @@
+import hashlib
+import hmac
+import secrets
 from django.conf import settings
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
+from django.core import signing
+from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import transaction
 from django.utils.encoding import force_bytes, force_str
@@ -138,32 +143,42 @@ class ForgotPasswordView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'password_reset'
 
+    @staticmethod
+    def _otp_digest(user, otp: str) -> str:
+        pw_fp = hashlib.sha256(user.password.encode('utf-8')).hexdigest()[:16]
+        msg = f'{user.pk}:{pw_fp}:{otp}'.encode('utf-8')
+        return hmac.new(settings.SECRET_KEY.encode('utf-8'), msg, hashlib.sha256).hexdigest()
+
     def post(self, request):
         serializer = PasswordResetRequestSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
         identifier = serializer.validated_data['identifier']
-        user = None
         if '@' in identifier:
             user = User.objects.filter(email__iexact=identifier, is_active=True).first()
         else:
             user = User.objects.filter(username__iexact=identifier, is_active=True).first()
 
         payload = {
-            'message': 'If an account with a registered email exists, password reset instructions have been sent.',
+            'message': 'If an account with a registered email exists, a 6-digit OTP has been sent.',
         }
 
         if user and user.email:
-            uid = urlsafe_base64_encode(force_bytes(user.pk))
-            token = default_token_generator.make_token(user)
+            otp = f'{secrets.randbelow(900000) + 100000}'
+            digest = self._otp_digest(user, otp)
+            cache.set(f'pw_reset_otp:{user.pk}', {'digest': digest, 'attempts': 0}, timeout=600)
+            reset_session = signing.dumps(
+                {'uid': user.pk, 'digest': digest},
+                salt='kidszone-pw-otp',
+            )
+            payload['reset_session'] = reset_session
             send_mail(
-                subject='KidsZone Password Reset',
+                subject='KidsZone Password Reset OTP',
                 message=(
                     f'Hello {user.first_name or user.username},\n\n'
-                    f'Use the following reset details in the KidsZone app to reset your password:\n'
-                    f'Reset ID (UID): {uid}\n'
-                    f'Reset Token: {token}\n\n'
+                    f'Your KidsZone password reset OTP is: {otp}\n\n'
+                    f'This code is valid for 10 minutes. '
                     f'If you did not request this, you can safely ignore this email.'
                 ),
                 from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kidszone.app'),
@@ -171,7 +186,7 @@ class ForgotPasswordView(APIView):
                 fail_silently=True,
             )
             if getattr(settings, 'DEBUG', False) or getattr(settings, 'TESTING', False):
-                payload['debug_reset'] = {'uid': uid, 'token': token}
+                payload['debug_otp'] = otp
 
         return Response(payload, status=status.HTTP_200_OK)
 
@@ -187,23 +202,66 @@ class ResetPasswordView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-        uid = serializer.validated_data['uid'].strip()
-        token = serializer.validated_data['token'].strip()
+        otp = (serializer.validated_data.get('otp') or '').strip()
+        reset_session = (serializer.validated_data.get('reset_session') or '').strip()
+        identifier = (serializer.validated_data.get('identifier') or '').strip()
+        uid = (serializer.validated_data.get('uid') or '').strip()
+        token = (serializer.validated_data.get('token') or '').strip()
         new_password = serializer.validated_data['new_password']
 
-        try:
-            user_id = force_str(urlsafe_base64_decode(uid))
-            user = User.objects.get(pk=user_id, is_active=True)
-        except (TypeError, ValueError, OverflowError, User.DoesNotExist):
-            return Response({'error': 'Invalid reset link or user.'}, status=status.HTTP_400_BAD_REQUEST)
+        user = None
+        if otp:
+            if not otp.isdigit() or len(otp) != 6:
+                return Response({'error': 'Please enter a valid 6-digit OTP.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        if not default_token_generator.check_token(user, token):
-            return Response({'error': 'Reset token is invalid or has expired.'}, status=status.HTTP_400_BAD_REQUEST)
+            if reset_session:
+                try:
+                    data = signing.loads(reset_session, salt='kidszone-pw-otp', max_age=600)
+                    user = User.objects.get(pk=data['uid'], is_active=True)
+                    expected_digest = data['digest']
+                except (signing.BadSignature, signing.SignatureExpired, KeyError, User.DoesNotExist):
+                    return Response({'error': 'OTP has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+                actual_digest = ForgotPasswordView._otp_digest(user, otp)
+                if not hmac.compare_digest(actual_digest, expected_digest):
+                    return Response({'error': 'Incorrect OTP. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
+            elif identifier:
+                if '@' in identifier:
+                    user = User.objects.filter(email__iexact=identifier, is_active=True).first()
+                else:
+                    user = User.objects.filter(username__iexact=identifier, is_active=True).first()
+                if not user:
+                    return Response({'error': 'Invalid OTP or account.'}, status=status.HTTP_400_BAD_REQUEST)
+
+                cached = cache.get(f'pw_reset_otp:{user.pk}')
+                if not cached:
+                    return Response({'error': 'OTP has expired. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+                if cached.get('attempts', 0) >= 5:
+                    cache.delete(f'pw_reset_otp:{user.pk}')
+                    return Response({'error': 'Too many wrong attempts. Please request a new OTP.'}, status=status.HTTP_400_BAD_REQUEST)
+
+                actual_digest = ForgotPasswordView._otp_digest(user, otp)
+                if not hmac.compare_digest(actual_digest, cached.get('digest', '')):
+                    cached['attempts'] = cached.get('attempts', 0) + 1
+                    cache.set(f'pw_reset_otp:{user.pk}', cached, timeout=600)
+                    return Response({'error': 'Incorrect OTP. Please try again.'}, status=status.HTTP_400_BAD_REQUEST)
+            else:
+                return Response({'error': 'Please request an OTP first.'}, status=status.HTTP_400_BAD_REQUEST)
+        else:
+            try:
+                user_id = force_str(urlsafe_base64_decode(uid))
+                user = User.objects.get(pk=user_id, is_active=True)
+            except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+                return Response({'error': 'Invalid reset link or user.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            if not default_token_generator.check_token(user, token):
+                return Response({'error': 'Reset token is invalid or has expired.'}, status=status.HTTP_400_BAD_REQUEST)
 
         with transaction.atomic():
             user.set_password(new_password)
             user.save(update_fields=['password'])
             Token.objects.filter(user=user).delete()
+            cache.delete(f'pw_reset_otp:{user.pk}')
 
         return Response(
             {'message': 'Password reset successfully. Please log in with your new password.'},
