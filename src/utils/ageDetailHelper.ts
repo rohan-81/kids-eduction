@@ -923,9 +923,9 @@ const EDUCATIONAL_FACTS_MAP: Record<string, EducationalFactEntry> = {
   },
   'india-gate': {
     aliases: ['mon-india-gate', 'ઇન્ડિયા ગેટ', 'इंडिया गेट'],
-    gu: 'ઇન્ડિયા ગેટ નવી દિલ્હીમાં આવેલું ૪૨ મીટર ઊંચું રાષ્ટ્રીય સ્મારક છે, જ્યાં દેશના અમર શહીદ જવાનોની સ્મૃતિમાં જ્યોત પ્રજ્વલિત રહે છે.',
-    hi: 'इंडिया गेट नई दिल्ली में स्थित ४२ मीटर ऊंचा राष्ट्रीय स्मारक है, जो देश के वीर सैनिकों के बलिदान की याद में बनाया गया है।',
-    en: 'India Gate in New Delhi is an imposing 42-meter-tall arch commemorating the courage and sacrifice of Indian soldiers.',
+    gu: 'ઇન્ડિયા ગેટ નવી દિલ્હીમાં આવેલું ૪૨ મીટર ઊંચું ઐતિહાસિક સ્મારક છે; તેની અમર જવાન જ્યોત ૨૦૨૨માં નેશનલ વોર મેમોરિયલમાં વિલીન કરવામાં આવી.',
+    hi: 'इंडिया गेट नई दिल्ली में स्थित ४२ मीटर ऊंचा ऐतिहासिक स्मारक है; इसकी अमर जवान ज्योति २०२२ में राष्ट्रीय समर स्मारक में विलीन हो गई।',
+    en: 'India Gate in New Delhi is a 42-meter war memorial; its Amar Jawan Jyoti merged with the National War Memorial in 2022.',
   },
   'gateway': {
     aliases: ['mon-gateway', 'gateway of india', 'ગેટવે ઓફ ઇન્ડિયા', 'गेटवे ऑफ इंडिया'],
@@ -1007,9 +1007,9 @@ const EDUCATIONAL_FACTS_MAP: Record<string, EducationalFactEntry> = {
   },
   'hockey': {
     aliases: ['sport-hockey', 'હોકી', 'हૉકી', 'हॉकी'],
-    gu: 'હોકી ભારતની રાષ્ટ્રીય રમત છે. ભારતે ઓલિમ્પિકમાં હોકીમાં ૮ ગોલ્ડ મેડલ જીતીને વિશ્વમાં અજોડ ઇતિહાસ રચેલો છે!',
-    hi: 'हॉकी भारत का राष्ट्रीय खेल है। भारतीय टीम ने ओलंपिक में ८ स्वर्ण पदक जीतकर विश्व रिकॉर्ड बनाया है!',
-    en: 'Field hockey is India’s National Sport, celebrated for unmatched artistry and a record 8 Olympic Gold medals.',
+    gu: 'હોકી ભારતની અત્યંત લોકપ્રિય રમત છે જેમાં ભારતે ઓલિમ્પિકમાં ૮ ગોલ્ડ મેડલ જીત્યા છે (ભારતની કોઈ સત્તાવાર રાષ્ટ્રીય રમત જાહેર નથી).',
+    hi: 'हॉकी भारत का अत्यंत लोकप्रिय खेल है जिसमें भारतीय टीम ने ओलंपिक में ८ स्वर्ण पदक जीते हैं (भारत का कोई आधिकारिक राष्ट्रीय खेल नहीं है)।',
+    en: 'Field hockey is hugely popular in India with a record 8 Olympic Gold medals (India has no officially declared national sport).',
   },
   'chess': {
     aliases: ['sport-chess', 'શતરંજ', 'ચેસ', 'शतरंज'],

@@ -702,21 +702,31 @@ export default function LessonDetailScreen() {
           {/* Real Photo Image or Large Readable Symbol */}
           <TouchableOpacity style={styles.imageTouchable} onPress={handleSpeak} activeOpacity={0.85}>
             {(() => {
-              // For all Alphabet / Varnamala / Phonics lessons: NO image, only BIG SIZE ALPHABET!
+              // For Alphabet / Varnamala / Phonics lessons: show BIG letter + 3D example visual when available.
               if (isLetterCategory) {
+                const letterImgSrc = getLessonImageSource(currentLesson);
                 return (
-                  <Text
-                    style={[
-                      styles.hugeSymbol,
-                      isNarrow && {
-                        fontSize: Math.max(76, Math.round(width * 0.28)),
-                        // ~1.36x keeps tall matras (કી, कि) and descenders (કુ, कृ) inside the line box.
-                        lineHeight: Math.max(104, Math.round(width * 0.38)),
-                      },
-                    ]}
-                  >
-                    {displayedSymbol}
-                  </Text>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
+                    <Text
+                      style={[
+                        styles.hugeSymbol,
+                        isNarrow && {
+                          fontSize: Math.max(76, Math.round(width * 0.28)),
+                          // ~1.36x keeps tall matras (કી, कि) and descenders (કુ, कृ) inside the line box.
+                          lineHeight: Math.max(104, Math.round(width * 0.38)),
+                        },
+                      ]}
+                    >
+                      {displayedSymbol}
+                    </Text>
+                    {letterImgSrc ? (
+                      <Image
+                        source={letterImgSrc}
+                        style={{ width: isNarrow ? 76 : 92, height: isNarrow ? 76 : 92, borderRadius: 16 }}
+                        resizeMode="contain"
+                      />
+                    ) : null}
+                  </View>
                 );
               }
 
@@ -1455,67 +1465,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: '#6B21A8',
-  },
-  speechPracticeBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#EEF2FF',
-    borderWidth: 1.5,
-    borderColor: '#0284C7',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 20,
-    gap: 6,
-  },
-  speechPracticeBtnActive: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#EF4444',
-  },
-  speechPracticeEmoji: {
-    fontSize: 18,
-  },
-  speechPracticeText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#0284C7',
-  },
-  speechPracticeTextActive: {
-    color: '#DC2626',
-  },
-  speechBubble: {
-    marginTop: spacing.md,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    maxWidth: '92%',
-    alignItems: 'center',
-  },
-  speechBubbleListening: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#818CF8',
-  },
-  speechBubbleSuccess: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#22C55E',
-  },
-  speechBubbleTryAgain: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
-  },
-  speechBubbleText: {
-    fontSize: 13,
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-  speechBubbleTextListening: {
-    color: '#4338CA',
-  },
-  speechBubbleTextSuccess: {
-    color: '#15803D',
-  },
-  speechBubbleTextTryAgain: {
-    color: '#B45309',
   },
   modalOverlay: {
     flex: 1,

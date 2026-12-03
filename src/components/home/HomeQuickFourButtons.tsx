@@ -188,8 +188,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   badgeText: {
-    fontSize: 9,
-    fontWeight: '500',
+    fontSize: 11,
+    fontWeight: '600',
     letterSpacing: 0.2,
   },
   subText: {

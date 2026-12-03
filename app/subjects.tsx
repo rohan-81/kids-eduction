@@ -558,20 +558,20 @@ export default function SubjectsScreen() {
       id: 'rhymes',
       name:
         language === 'gu'
-          ? 'અંગ્રેજી બાળગીતો'
+          ? 'બાળગીતો અને ગીતો'
           : language === 'hi'
-            ? 'अंग्रेजी बालगीत'
-            : 'English Rhymes & Songs',
+            ? 'बालगीत और गाने'
+            : 'Rhymes & Songs',
       subtitle:
         language === 'gu'
-          ? 'સંગીતમય ગીતો આગામી અપડેટમાં'
+          ? 'સંગીતમય ગીતો અને વાર્તાઓ'
           : language === 'hi'
-            ? 'संगीतमय बालगीत नए अपडेट में'
-            : 'Musical songs in next update',
+            ? 'संगीतमय बालगीत और गीत'
+            : 'Musical rhymes and songs',
       count: '8',
       totalCount: 8,
       icon: <TopicRhymesBadge size={56} />,
-      route: '/rhymes?lang=en',
+      route: '/rhymes',
       minAge: '2-4',
     },
     {

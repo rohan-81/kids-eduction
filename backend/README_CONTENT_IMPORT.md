@@ -109,7 +109,7 @@ python backend/add_content_tool.py add-question \
 
 If you prefer a graphical user interface (no terminal needed):
 
-1. Open your browser: **[http://localhost:8000/admin/](http://localhost:8000/admin/)**
+1. Open your browser: **[http://localhost:8000/admin/](http://localhost:8000/admin/)** (when `DJANGO_DEBUG=True`, or your configured `ADMIN_URL_PATH` in production — default `kidszone-admin-portal/`).
 2. Login with your administrator account (or create one locally via `python backend/manage.py createsuperuser`).
 3. Click on:
    * **`Questions`** -> Click **`+ Add`** to create game questions.

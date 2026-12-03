@@ -1,0 +1,127 @@
+import html
+from django.conf import settings
+from django.contrib.auth import authenticate, get_user_model
+from django.middleware.csrf import get_token
+from django.http import HttpResponse
+from django.views import View
+from .views import _revoke_all_user_tokens
+
+User = get_user_model()
+
+SUPPORT_EMAIL = getattr(settings, 'DEFAULT_FROM_EMAIL', '') or 'omray576@gmail.com'
+
+
+def _html_shell(title: str, body: str) -> HttpResponse:
+    page = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{html.escape(title)} - KidsZone</title>
+  <style>
+    body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FAF9F6; color: #1E293B; margin: 0; padding: 24px 16px; }}
+    .card {{ max-width: 760px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); }}
+    h1 {{ margin-top: 0; color: #0F172A; font-size: 26px; }}
+    h2 {{ color: #1E293B; font-size: 18px; margin-top: 22px; }}
+    p, li {{ line-height: 1.6; color: #475569; }}
+    .badge {{ display: inline-block; background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE; border-radius: 999px; padding: 6px 14px; font-weight: 700; font-size: 13px; margin-bottom: 12px; }}
+    .alert {{ padding: 12px 14px; border-radius: 12px; margin: 14px 0; font-weight: 600; }}
+    .alert-ok {{ background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }}
+    .alert-err {{ background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }}
+    label {{ display: block; font-weight: 600; margin-top: 12px; margin-bottom: 6px; }}
+    input[type="text"], input[type="password"] {{ width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 15px; }}
+    button {{ margin-top: 18px; background: #DC2626; color: #FFFFFF; border: none; border-radius: 12px; padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer; }}
+    a {{ color: #0284C7; }}
+  </style>
+</head>
+<body>
+  <div class="card">
+    {body}
+  </div>
+</body>
+</html>"""
+    return HttpResponse(page, content_type='text/html; charset=utf-8')
+
+
+class PublicPrivacyPolicyView(View):
+    def get(self, request):
+        safe_email = html.escape(SUPPORT_EMAIL)
+        body = f"""
+        <div class="badge">KidsZone Family Privacy Policy (COPPA, GDPR-K &amp; India DPDP Aligned)</div>
+        <h1>Privacy Policy</h1>
+        <p><strong>Zero Ads &amp; Zero Tracking:</strong> KidsZone contains no third-party advertisements, no behavioral analytics, and never sells personal data.</p>
+        <h2>1. Information We Collect</h2>
+        <ul>
+          <li><strong>Guest Mode:</strong> Child nicknames, age group, avatar, and learning progress stay strictly on your device.</li>
+          <li><strong>Parent Account:</strong> Parent username, email address (for cloud sync &amp; OTP password reset), hashed password, and child learning progress.</li>
+        </ul>
+        <h2>2. Permissions &amp; Voice (TTS)</h2>
+        <p>KidsZone does not request microphone or camera permissions and never records children&apos;s voices. Educational text sent to our Google TTS proxy masks child names beforehand.</p>
+        <h2>3. Infrastructure &amp; Data Hosting</h2>
+        <p>Cloud account data is hosted on managed cloud infrastructure (Render application server and managed PostgreSQL database) with HTTPS encryption in transit.</p>
+        <h2>4. Parental Consent (India DPDP Act, COPPA &amp; GDPR-K)</h2>
+        <p>Account creation, settings, and data deletion are protected behind a Parent Gate for verifiable adult supervision. This policy is provided for transparency and does not substitute formal legal counsel review.</p>
+        <h2>5. Account &amp; Data Deletion</h2>
+        <p>Parents can permanently delete their account and all associated child profiles inside the app (<strong>Settings &gt; Data Management</strong>) or via our <a href="/delete-account/">Public Account Deletion Page</a>.</p>
+        <h2>6. Contact Support</h2>
+        <p>Email: <a href="mailto:{safe_email}">{safe_email}</a></p>
+        """
+        return _html_shell('Privacy Policy', body)
+
+
+class PublicDeleteAccountView(View):
+    def _render_form(self, request, message: str = '', is_error: bool = False) -> HttpResponse:
+        csrf_token = html.escape(get_token(request))
+        alert = ''
+        if message:
+            cls = 'alert-err' if is_error else 'alert-ok'
+            alert = f'<div class="alert {cls}">{html.escape(message)}</div>'
+        safe_email = html.escape(SUPPORT_EMAIL)
+        body = f"""
+        <h1>Delete KidsZone Parent Account</h1>
+        <p>This permanently deletes your Parent account, all child profiles, learning progress, coins, stars, and session tokens.</p>
+        {alert}
+        <form method="post" action="/delete-account/">
+          <input type="hidden" name="csrfmiddlewaretoken" value="{csrf_token}" />
+          <label for="identifier">Parent Username or Email</label>
+          <input id="identifier" name="identifier" type="text" required autocomplete="username" />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" />
+          <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
+            <input type="checkbox" name="confirm" value="yes" required />
+            I understand this permanently deletes my account and all child data.
+          </label>
+          <button type="submit">Permanently Delete Account</button>
+        </form>
+        <p style="margin-top:20px;">Need help? Email <a href="mailto:{safe_email}">{safe_email}</a> or view our <a href="/privacy-policy/">Privacy Policy</a>.</p>
+        """
+        return _html_shell('Delete Account', body)
+
+    def get(self, request):
+        return self._render_form(request)
+
+    def post(self, request):
+        identifier = (request.POST.get('identifier') or '').strip()
+        password = request.POST.get('password') or ''
+        confirm = request.POST.get('confirm') == 'yes'
+        if not identifier or not password or not confirm:
+            return self._render_form(request, 'Please enter your username/email, password, and confirmation.', is_error=True)
+
+        user_obj = User.objects.filter(username__iexact=identifier).first()
+        if not user_obj and '@' in identifier:
+            user_obj = User.objects.filter(email__iexact=identifier).order_by('id').first()
+        if not user_obj:
+            return self._render_form(request, 'Invalid username/email or password.', is_error=True)
+
+        authed = authenticate(request, username=user_obj.username, password=password)
+        if not authed:
+            return self._render_form(request, 'Invalid username/email or password.', is_error=True)
+
+        _revoke_all_user_tokens(authed)
+        authed.delete()
+        return self._render_form(
+            request,
+            'Your KidsZone Parent account and all associated child data have been permanently deleted.',
+            is_error=False,
+        )
+

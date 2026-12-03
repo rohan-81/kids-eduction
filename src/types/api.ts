@@ -234,7 +234,7 @@ export interface CloudSyncPayload {
     equipped_backpack: string;
     unlocked_items: string[];
   };
-  screen_time?: { minutes_used: number };
+  screen_time?: { minutes_used: number; daily_limit_minutes?: number };
   game_stats?: Record<string, { highScore: number; timesPlayed: number }>;
   /** Coin-shop purchases on this device; the server keeps the union across devices. */
   shop_unlocks?: CloudSyncShopUnlocks;
@@ -315,6 +315,7 @@ export interface CloudSyncResponse {
     gameType?: string;
   }>;
   game_stats?: Record<string, { highScore: number; timesPlayed: number }>;
+  screen_time?: { minutes_used: number; daily_limit_minutes?: number };
   streak: { current_streak: number; longest_streak: number; last_active_date?: string | null };
   avatar: {
     base_avatar?: string;

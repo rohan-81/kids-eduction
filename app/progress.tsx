@@ -613,7 +613,7 @@ export default function ProgressScreen() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <TouchableOpacity
-                style={[styles.todayPill, { backgroundColor: '#EDE9FE', borderColor: '#C4B5FD' }]}
+                style={[styles.todayPill, { backgroundColor: '#EDE9FE', borderColor: '#C4B5FD', minHeight: 48, paddingHorizontal: 14 }]}
                 onPress={handleShareWeekly}
                 activeOpacity={0.8}
                 accessibilityRole="button"
@@ -1197,7 +1197,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   dayMins: {
-    fontSize: 9.5,
+    fontSize: 11,
     color: '#64748B',
     fontWeight: '700',
   },

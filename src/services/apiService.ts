@@ -456,12 +456,25 @@ export const apiService = {
           if (ageGroup && !category) params.append('age_group', ageGroup);
           if (category) params.append('category', category);
 
+          const etagKey = `${cacheKey}_etag`;
+          const storedEtag = await AsyncStorage.getItem(etagKey).catch(() => null);
+          const reqHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+          if (storedEtag) reqHeaders['If-None-Match'] = storedEtag;
+
           const response = await fetch(`${API_BASE_URL}/lessons/?${params.toString()}`, {
-            headers: { 'Content-Type': 'application/json' },
+            headers: reqHeaders,
             signal: controller.signal,
           });
 
+          if (response.status === 304) {
+            return null;
+          }
+
           if (response.ok) {
+            const respEtag = response.headers?.get?.('ETag');
+            if (respEtag) {
+              await AsyncStorage.setItem(etagKey, respEtag).catch(() => {});
+            }
             const results = listFrom<BackendLesson>(await response.json());
             if (results.length > 0) {
               const mapped: LessonItem[] = results.map(mapBackendLesson);

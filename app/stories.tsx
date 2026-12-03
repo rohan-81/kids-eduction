@@ -511,6 +511,7 @@ export default function StoryModeScreen() {
   const pillAnim = useRef(new Animated.Value(1)).current;
   const pulseAnim = useRef(new Animated.Value(0)).current;
   const finishingStoryRef = useRef(false);
+  const [storyCoinsEarned, setStoryCoinsEarned] = useState(false);
   const [eyeComfort, toggleEyeComfort] = useEyeComfortMode();
 
   const handleToggleEyeComfort = useCallback(() => {
@@ -636,6 +637,7 @@ export default function StoryModeScreen() {
   const startStory = (story: StoryBook) => {
     soundEffects.playBubblePop();
     finishingStoryRef.current = false;
+    setStoryCoinsEarned(false);
     setSelectedStory(story);
     setCurrentPage(1);
     setIsStoryFinished(false);
@@ -696,23 +698,34 @@ export default function StoryModeScreen() {
     const moral = getStoryMoral(selectedStory, activeLang);
 
     // Pay completion bonus once per story (persisted across re-entries & profiles).
+    let earnedNow = false;
     const storyBonusScopeKey = getScopedStorageKey('@kidszone_story_finish_bonus');
     if (!progress.completedLessons?.includes(selectedStory.id)) {
       const claimedFinish = await claimScopedSetReward(storyBonusScopeKey, selectedStory.id);
       if (claimedFinish) {
         await addCoins(10);
+        earnedNow = true;
       }
     }
+    setStoryCoinsEarned(earnedNow);
     try {
       await completeLesson(selectedStory.id);
     } catch { }
 
+    const coinText = earnedNow
+      ? activeLang === 'en'
+        ? ' You earned 20 coins!'
+        : activeLang === 'hi'
+          ? ' आपने २० सिक्के जीते!'
+          : ' તમને ૨૦ સિક્કા મળ્યા!'
+      : '';
+
     const celebrationMsg =
       activeLang === 'en'
-        ? `Congratulations! You finished ${title}! You earned 20 coins! ${moral}`
+        ? `Congratulations! You finished ${title}!${coinText} ${moral}`
         : activeLang === 'hi'
-          ? `बधाई हो! आपने ${title} पूरी कर ली! आपने २० सिक्के जीते! ${moral}`
-          : `અભિનંદન! તમે ${title} સફળતાપૂર્વક પૂર્ણ કરી લીધી! તમને ૨૦ સિક્કા મળ્યા! ${moral}`;
+          ? `बधाई हो! आपने ${title} पूरी कर ली!${coinText} ${moral}`
+          : `અભિનંદન! તમે ${title} સફળતાપૂર્વક પૂર્ણ કરી લીધી!${coinText} ${moral}`;
 
     speak(celebrationMsg, activeLang);
   };
@@ -826,88 +839,6 @@ export default function StoryModeScreen() {
                 </Text>
               </TouchableOpacity>
             </View>
-            {/* 1. Dazzling AI Magic Story Maker Hero Banner - Coming Soon */}
-            <TouchableOpacity
-              style={[styles.magicBannerCard, shadows.card]}
-              onPress={() => {
-                soundEffects.playBubblePop();
-                notify({
-                  emblem: '✨',
-                  tone: 'sun',
-                  title:
-                    activeLang === 'gu'
-                      ? 'ટૂંક સમયમાં આવી રહ્યું છે!'
-                      : activeLang === 'hi'
-                        ? 'जल्द ही आ रहा है!'
-                        : 'Coming Soon!',
-                  message:
-                    activeLang === 'gu'
-                      ? 'જાદુઈ વાર્તા સર્જક ફીચર આગામી નવા અપડેટમાં ઉપલબ્ધ થશે. જોડાયેલા રહો!'
-                      : activeLang === 'hi'
-                        ? 'जादुई कहानी क्रिएटर फीचर आगामी नए अपडेट में उपलब्ध होगा। जुड़े रहें!'
-                        : 'The AI Magic Story Maker feature will be available in an upcoming update. Stay tuned!',
-                  okText: activeLang === 'gu' ? 'સમજાઈ ગયું' : activeLang === 'hi' ? 'समझ गया' : 'Got it!',
-                });
-              }}
-              activeOpacity={0.88}
-              accessibilityRole="button"
-              accessibilityLabel="AI Magic Story Maker - Coming Soon"
-            >
-              <View style={styles.magicBannerTopStrip}>
-                <View style={styles.magicAiTag}>
-                  <Glyph name="sparkle" size={12} color="#6D28D9" strokeWidth={2.8} />
-                  <Text style={styles.magicAiTagText}>
-                    {tr(activeLang, {
-                      gu: 'AI જાદુઈ વાર્તાકાર',
-                      hi: 'AI जादुई कथाकार',
-                      en: 'AI MAGIC STORYTELLER',
-                    })}
-                  </Text>
-                </View>
-                <View style={styles.comingSoonBadge}>
-                  <Glyph name="sparkle" size={12} color="#854D0E" strokeWidth={2.8} />
-                  <Text style={styles.comingSoonBadgeText}>
-                    {activeLang === 'gu' ? 'ટૂંક સમયમાં' : activeLang === 'hi' ? 'जल्द आ रहा है' : 'COMING SOON'}
-                  </Text>
-                </View>
-              </View>
-
-              <View style={styles.magicBannerMainRow}>
-                <View style={styles.magicBannerIconBadge}>
-                  <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wizard)} resizeMode="contain" style={styles.magicBannerArt} />
-                </View>
-                <View style={{ flex: 1, paddingRight: 6 }}>
-                  <Text style={styles.magicBannerTitle}>
-                    {activeLang === 'gu'
-                      ? 'તમારી પોતાની જાદુઈ વાર્તા બનાવો!'
-                      : activeLang === 'hi'
-                        ? 'अपनी खुद की जादुई कहानी बनाएं!'
-                        : 'Create Your Own Magic Story!'}
-                  </Text>
-                  <Text style={styles.magicBannerSub}>
-                    {activeLang === 'gu'
-                      ? 'બાળકો માટે અદ્ભુત AI જાદુઈ વાર્તા સર્જક ટૂંક સમયમાં આવી રહ્યું છે! નવી અપડેટમાં જોડાયેલા રહો.'
-                      : activeLang === 'hi'
-                        ? 'बच्चों के लिए शानदार AI जादुई कहानी क्रिएटर जल्द ही आ रहा है! नए अपडेट में जुड़े रहें।'
-                        : 'Exciting AI-powered custom story creation is coming soon in the next update! Stay tuned.'}
-                  </Text>
-                </View>
-                <View style={styles.magicBannerArtDecor}>
-                  <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wand)} resizeMode="contain" style={styles.magicDecorWand} />
-                </View>
-              </View>
-
-              <View style={styles.magicBannerCtaBtn}>
-                <Glyph name="sparkle" size={16} color="#FFFFFF" strokeWidth={2.8} />
-                <Text style={styles.magicBannerCtaText}>
-                  {activeLang === 'gu'
-                    ? '✨ ટૂંક સમયમાં આવી રહ્યું છે'
-                    : activeLang === 'hi'
-                      ? '✨ जल्द ही आ रहा है'
-                      : '✨ Coming Soon, Stay Tuned!'}
-                </Text>
-              </View>
-            </TouchableOpacity>
 
             {/* 2. My Created Stories (if any) */}
             {savedMagicStories.length > 0 && (
@@ -1061,12 +992,14 @@ export default function StoryModeScreen() {
                     })}
                   </Text>
 
-                  <View style={styles.coinPile}>
-                    <GoldCoinStack size={36} />
-                    <Text style={styles.coinPileText}>
-                      +{formatNumberDigits(20, activeLang)} {tr(activeLang, { gu: 'સિક્કા', hi: 'सिक्के', en: 'coins' })}
-                    </Text>
-                  </View>
+                  {storyCoinsEarned && (
+                    <View style={styles.coinPile}>
+                      <GoldCoinStack size={36} />
+                      <Text style={styles.coinPileText}>
+                        +{formatNumberDigits(20, activeLang)} {tr(activeLang, { gu: 'સિક્કા', hi: 'सिक्के', en: 'coins' })}
+                      </Text>
+                    </View>
+                  )}
 
                   {/* Golden royal scroll with ribbon header and star burst */}
                   <View

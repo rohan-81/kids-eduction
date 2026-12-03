@@ -510,6 +510,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await storageService.recordWrongAnswer(wrong);
     const updated = await storageService.getProgress();
     if (epoch === profileEpochRef.current) setProgress(updated);
+    void backendService.syncAllProgressWithCloud(updated);
   };
 
   const clearWrongAnswer = async (id: string) => {
@@ -521,6 +522,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await storageService.clearWrongAnswer(id);
     const updated = await storageService.getProgress();
     if (epoch === profileEpochRef.current) setProgress(updated);
+    void backendService.syncAllProgressWithCloud(updated);
   };
 
   const prefsRef = React.useRef(preferences);

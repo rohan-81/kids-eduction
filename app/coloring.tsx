@@ -314,7 +314,7 @@ const PALETTE = [
 
 export default function TapToFillColoringScreen() {
   const router = useRouter();
-  const { width: screenWidth } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
   const { language, speak, progress, updateProgress, recordScore, ageGroup } = useApp();
 
   const [allTemplates, setAllTemplates] = useState<TemplateDef[]>(TEMPLATES);
@@ -600,7 +600,11 @@ export default function TapToFillColoringScreen() {
     };
   };
 
-  const canvasSize = Math.min(screenWidth >= 768 ? 420 : 340, Math.floor(screenWidth - 36));
+  const canvasSize = Math.min(
+    screenWidth >= 768 ? 420 : 320,
+    Math.floor(screenWidth - 36),
+    Math.max(200, Math.floor(screenHeight * 0.34))
+  );
 
   /* Render Interactive SVG Based on Selected Template */
   const renderSvgIllustration = () => {
@@ -1441,7 +1445,7 @@ export default function TapToFillColoringScreen() {
               <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
                 <Path
                   d="M19 12H5M12 19L5 12L12 5"
-                  stroke="#FFFFFF"
+                  stroke="#0284C7"
                   strokeWidth={2.8}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -1756,14 +1760,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#FDFBF7',
   },
   headerBar: {
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
+    borderBottomWidth: 1.5,
+    borderBottomColor: '#E2E8F0',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -1771,10 +1775,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   homeCircleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#EFF6FF',
+    borderWidth: 1.5,
+    borderColor: '#BFDBFE',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1784,13 +1790,13 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: '#0F172A',
     lineHeight: 24,
   },
   headerSubtitle: {
     fontSize: 11,
     fontWeight: '500',
-    color: '#E9D5FF',
+    color: '#64748B',
     marginTop: 1,
     lineHeight: 16,
   },
@@ -1911,7 +1917,7 @@ const styles = StyleSheet.create({
   canvasCard: {
     width: '100%',
     aspectRatio: 1,
-    maxHeight: 380,
+    maxHeight: 340,
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     borderWidth: 3,

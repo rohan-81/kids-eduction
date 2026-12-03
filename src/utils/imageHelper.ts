@@ -19,12 +19,9 @@ export const ADVENTURE_SEAMLESS_BG = appAsset('adventure_seamless_bg.webp');
 
 // 3D Pixar / Claymorphic Studio Style Assets Matching Reference Design
 export const HERO_3D_BANNER = require('../../assets/images/3d_style/hero_3d_banner.webp');
-export const HERO_PENCIL_BOY = require('../../assets/images/3d_style/hero_pencil_boy.webp');
 export const AVATAR_3D_BOY = require('../../assets/images/3d_style/avatar_3d_boy.webp');
 export const AVATAR_3D_GIRL = require('../../assets/images/3d_style/avatar_3d_girl.webp');
-export const MILESTONE_BANNER = require('../../assets/images/3d_style/milestone_banner.webp');
 export const ICON_3D_STAR = require('../../assets/images/subjects/star.webp');
-export const ICON_3D_MOUNTAIN = require('../../assets/images/3d_style/3d_mountain_flag.webp');
 
 export const ICONS_3D = {
   math: require('../../assets/images/3d_style/new_icon_math.webp'),
@@ -335,12 +332,12 @@ export const LOCAL_ANIMAL_IMAGES: Record<string, ImageAsset> = {
   'an-ox': appAsset('ox.webp'),
   'an-crocodile': appAsset('crocodile.webp'),
   'an-crow': appAsset('crow.webp'),
-  'an-frog': appAsset('frog.webp'),
-  'an-koel': appAsset('koel.webp'),
+  'an-frog': characterAsset('3d_frog'),
+  'an-koel': characterAsset('3d_koel'),
   'an-woodpecker': appAsset('woodpecker.webp'),
   'an-ostrich': appAsset('ostrich.webp'),
   'an-kingfisher': appAsset('kingfisher.webp'),
-  'an-crane': appAsset('crane.webp'),
+  'an-crane': characterAsset('3d_crane'),
   'an-swan': appAsset('swan.webp'),
   'an-eagle': appAsset('eagle.webp'),
   'an-rhino': appAsset('rhino.jpg'),
@@ -348,21 +345,34 @@ export const LOCAL_ANIMAL_IMAGES: Record<string, ImageAsset> = {
   'an-sheep': appAsset('sheep.webp'),
   'an-zebra': characterAsset('3d_zebra'),
 
-  // Alphabet lessons mappings
+  // Alphabet & Kakko-Varnamala 3D mappings
   'gu-swar-1': characterAsset('3d_fr_pineapple'),
+  'gu-swar-5': characterAsset('3d_mouse'),
   'gu-swar-6': appAsset('camel.webp'),
+  'gu-vyan-ka': characterAsset('3d_lotus'),
+  'gu-vyan-kha': characterAsset('3d_khal'),
+  'gu-vyan-gha': characterAsset('3d_house'),
   'gu-vyan-cha': characterAsset('3d_sparrow'),
+  'gu-vyan-pa': characterAsset('3d_kite'),
   'gu-vyan-ba': appAsset('duck.webp'),
+  'gu-vyan-da2': characterAsset('3d_ball'),
+  'gu-vyan-va': characterAsset('3d_ship'),
   'gu-vyan-sa': characterAsset('3d_hare'),
   'gu-vyan-ha': characterAsset('3d_deer'),
   'hi-swar-aa': characterAsset('3d_fr_mango'),
+  'hi-swar-u': characterAsset('3d_owl'),
   'hi-vyan-ka': appAsset('pigeon.webp'),
   'hi-vyan-kha': characterAsset('3d_hare'),
-  'hi-vyan-va': appAsset('crane.webp'),
+  'hi-vyan-gha': characterAsset('3d_house'),
+  'hi-vyan-pa': characterAsset('3d_kite'),
+  'hi-vyan-bha': characterAsset('3d_bear'),
+  'hi-vyan-ma': characterAsset('3d_fish'),
+  'hi-vyan-va': characterAsset('3d_crane'),
+  'hi-vyan-ha': characterAsset('3d_elephant'),
   'gu-bk-ku': characterAsset('3d_dog'),
   'gu-bk-ke': characterAsset('3d_fr_banana'),
   'gu-bk-kaa': appAsset('crow.webp'),
-  'gu-bk-ko': appAsset('koel.webp'),
+  'gu-bk-ko': characterAsset('3d_koel'),
   'en-c': appAsset('cat.webp'),
   'en-d': appAsset('dog.webp'),
   'en-l': appAsset('lion.webp'),

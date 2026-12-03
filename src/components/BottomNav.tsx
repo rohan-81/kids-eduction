@@ -344,12 +344,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
   },
   tabLabel: {
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: '500',
     color: MUTED,
     marginTop: 1,
   },
   tabLabelCompact: {
-    fontSize: 10.5,
+    fontSize: 12,
   },
 });

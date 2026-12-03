@@ -28,6 +28,7 @@ import { normalizeAvatarEmoji, emojiToAvatarSlug } from '../utils/avatarHelper';
 
 import { safeGetApiBaseUrl } from './apiConfig';
 import { lifetimeEarnedCoins } from '../utils/progressMerge';
+import { screenWellnessService } from './screenWellnessService';
 
 const DEVICE_ID_KEY = 'kidszone_device_id';
 let cachedDeviceId: string | null = null;
@@ -893,6 +894,10 @@ class BackendService {
             }
           : {}),
         ...(Array.isArray(localProgress.wrongAnswers) ? { wrong_answers: localProgress.wrongAnswers } : {}),
+        screen_time: {
+          minutes_used: typeof screenWellnessService?.getTodayUsageMinutes === 'function' ? screenWellnessService.getTodayUsageMinutes() : 0,
+          daily_limit_minutes: typeof screenWellnessService?.getLimitMinutes === 'function' ? screenWellnessService.getLimitMinutes() : 0,
+        },
         shop_unlocks: {
           stickers: localProgress.unlockedStickers || [],
           scene_backdrops: localProgress.unlockedSceneBackdrops || [],
@@ -902,6 +907,12 @@ class BackendService {
       };
 
       const serverState = await apiService.syncCloudState(payload);
+      if (serverState?.screen_time && typeof screenWellnessService?.applyServerScreenTime === 'function') {
+        await screenWellnessService.applyServerScreenTime(
+          serverState.screen_time.minutes_used,
+          serverState.screen_time.daily_limit_minutes
+        ).catch(() => {});
+      }
       if (serverState && sendReset) {
         await AsyncStorage.removeItem(resetKey);
       }

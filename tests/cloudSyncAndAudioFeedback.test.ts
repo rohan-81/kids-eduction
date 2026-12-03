@@ -107,24 +107,9 @@ describe('Cloud Sync, Mystery Box Persistence and Adventure Challenge Speech', (
     expect(mergeServerProgress({ coins: 1, stars: 1, adventureLevel: 1, completedLessons: [] }, null)).toBeNull();
   });
 
-  test('Say It Loud / KidsMicrophonePractice does not blindly grant stars without speech', () => {
-    const micFile = fs.readFileSync(
-      path.join(__dirname, '../src/components/common/KidsMicrophonePractice.tsx'),
-      'utf8'
-    );
-
-    // Verify retry state exists for silence or permission failure
-    expect(micFile).toContain("status, setStatus] = useState<'idle' | 'listening' | 'success' | 'retry'>('idle')");
-    expect(micFile).toContain('triggerRetry');
-    expect(micFile).toContain('retryReason');
-    expect(micFile).toContain('playWrongSound');
-
-    // Verify explicit manual speech confirmation button exists
-    expect(micFile).toContain('handleManualSpokeConfirmation');
-    expect(micFile).toContain('મેં બોલી લીધું');
-
-    // Verify silence does not trigger celebration blindly
-    expect(micFile).not.toContain('setTimeout(() => {\n      if (!isResolvedRef.current && isListeningRef.current) {\n        triggerCelebration(targetWord);\n      }\n    }, 3200);');
+  test('Unused KidsMicrophonePractice component is removed since RECORD_AUDIO is blocked', () => {
+    const micPath = path.join(__dirname, '../src/components/common/KidsMicrophonePractice.tsx');
+    expect(fs.existsSync(micPath)).toBe(false);
   });
 
   test('CloudSyncView in backend handles token auth and adventure level synchronization', () => {

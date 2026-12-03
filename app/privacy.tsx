@@ -1,11 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useWindowDimensions, TouchableOpacity, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { safeGetApiBaseUrl } from '../src/services/apiConfig';
 import { shadows } from '../src/theme/spacing';
 import { ShieldIcon } from '../src/components/fun';
+
+const SUPPORT_EMAIL = 'omray576@gmail.com';
 
 interface PolicySection {
   title: string;
@@ -24,12 +27,16 @@ export default function PrivacyPolicyScreen() {
       ? 'गोपनीयता नीति'
       : 'Privacy Policy';
 
+  const webOrigin = safeGetApiBaseUrl().replace(/\/api\/?$/, '');
+  const privacyWebUrl = `${webOrigin}/privacy-policy/`;
+  const deleteWebUrl = `${webOrigin}/delete-account/`;
+
   const badgeText =
     language === 'gu'
-      ? 'બાળકો અને પરિવાર માટે સુરક્ષિત (COPPA & GDPR-K)'
+      ? 'બાળકો અને પરિવાર માટે સુરક્ષિત (COPPA, GDPR-K & DPDP Aligned)'
       : language === 'hi'
-      ? 'परिवार और बच्चों के लिए सुरक्षित (COPPA & GDPR-K)'
-      : 'Designed for Families & Kids (COPPA & GDPR-K Compliant)';
+      ? 'परिवार और बच्चों के लिए सुरक्षित (COPPA, GDPR-K & DPDP Aligned)'
+      : 'Designed for Families & Kids (COPPA, GDPR-K & DPDP Aligned)';
 
   const sections: PolicySection[] =
     language === 'gu'
@@ -51,8 +58,8 @@ export default function PrivacyPolicyScreen() {
             body: 'પાઠ અને વાર્તાઓ વાંચવા માટે ડિવાઇસ TTS અથવા રિમોટ Google TTS નો ઉપયોગ થઈ શકે છે. રિમોટ TTS મોકલતા પહેલા બાળકનું નામ સુરક્ષિત રીતે માસ્ક ("મિત્ર") કરવામાં આવે છે.',
           },
           {
-            title: '૫. પેરેન્ટલ કંટ્રોલ અને એકાઉન્ટ ડિલીટ',
-            body: 'સેટિંગ્સ અને પેરેન્ટ ઝોન ગણિત આધારિત પેરેન્ટલ ગેટથી સુરક્ષિત છે. માતાપિતા સેટિંગ્સ > ડેટા મેનેજમેન્ટમાંથી ગમે ત્યારે પ્રગતિ રીસેટ કરી શકે છે અથવા સંપૂર્ણ એકાઉન્ટ અને ડેટા કાયમી ડિલીટ કરી શકે છે.',
+            title: '૫. પેરેન્ટલ સંમતિ (DPDP Act) અને એકાઉન્ટ ડિલીટ',
+            body: 'ભારતના DPDP કાયદા અને પરિવાર સુરક્ષા માટે સેટિંગ્સ તથા એકાઉન્ટ ક્રિયાઓ પેરેન્ટલ ગેટ અને ઓપ્શનલ PIN થી સુરક્ષિત છે. ક્લાઉડ ડેટા Render/PostgreSQL સર્વર પર સુરક્ષિત રીતે રહે છે. માતાપિતા Settings > Data Management અથવા નીચેની વેબ લિંકથી એકાઉન્ટ કાયમી ડિલીટ કરી શકે છે.',
           },
         ]
       : language === 'hi'
@@ -74,8 +81,8 @@ export default function PrivacyPolicyScreen() {
             body: 'पाठ और कहानियाँ सुनाने के लिए डिवाइस TTS या रिमोट Google TTS का उपयोग हो सकता है। रिमोट TTS भेजने से पहले बच्चे का नाम सुरक्षित रूप से मास्क ("दोस्त") किया जाता है।',
           },
           {
-            title: '५. पैरेंटल कंट्रोल और अकाउंट डिलीट',
-            body: 'सेटिंग्स और पैरेंट ज़ोन गणित आधारित पैरेंटल गेट से सुरक्षित हैं। माता-पिता सेटिंग्स > डेटा प्रबंधन से कभी भी प्रगति रीसेट कर सकते हैं या पूरा अकाउंट और डेटा स्थायी रूप से हटा सकते हैं।',
+            title: '५. पैरेंटल सहमति (DPDP Act) और अकाउंट डिलीट',
+            body: 'भारत के DPDP अधिनियम और परिवार सुरक्षा के लिए सेटिंग्स व अकाउंट क्रियाएँ पैरेंटल गेट और वैकल्पिक PIN से सुरक्षित हैं। क्लाउड डेटा Render/PostgreSQL सर्वर पर सुरक्षित रहता है। माता-पिता Settings > Data Management या नीचे दिए गए वेब लिंक से पूरा अकाउंट स्थायी रूप से हटा सकते हैं।',
           },
         ]
       : [
@@ -96,8 +103,8 @@ export default function PrivacyPolicyScreen() {
             body: 'Educational narration uses your device TTS engine or our secure Google TTS proxy. Before any phrase is sent to remote TTS, the child’s nickname is masked so personal names are not transmitted.',
           },
           {
-            title: '5. Parental Gate & Account Deletion',
-            body: 'Parent controls and sensitive actions are protected by a mathematical Parental Gate (plus optional profile PIN support). Parents can reset progress or permanently delete their entire account and all child data directly inside Settings > Data Management.',
+            title: '5. Parental Consent (DPDP Act), Hosting & Account Deletion',
+            body: 'Parent controls and cloud actions require passing a Parental Gate (plus optional profile PIN) for adult supervision in line with COPPA, GDPR-K, and India’s DPDP principles (not a substitute for formal legal counsel). Cloud sync runs on Render with a managed PostgreSQL database over HTTPS. Parents can permanently delete their account inside Settings > Data Management or via the public web deletion link below.',
           },
         ];
 
@@ -123,12 +130,36 @@ export default function PrivacyPolicyScreen() {
             </View>
           ))}
 
+          <View style={styles.linksRow}>
+            <TouchableOpacity
+              style={styles.linkBtn}
+              onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.linkBtnText}>📧 {SUPPORT_EMAIL}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.linkBtn}
+              onPress={() => void Linking.openURL(privacyWebUrl)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.linkBtnText}>🌐 Public Privacy URL</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.linkBtn, styles.deleteLinkBtn]}
+              onPress={() => void Linking.openURL(deleteWebUrl)}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.linkBtnText, { color: '#B91C1C' }]}>🗑️ Delete Account Web Link</Text>
+            </TouchableOpacity>
+          </View>
+
           <Text style={styles.footerText}>
             {language === 'gu'
-              ? 'સહાય માટે: એપ સ્ટોર લિસ્ટિંગ પર આપેલા સપોર્ટ ઈમેલ દ્વારા સંપર્ક કરો.'
+              ? `સહાય માટે સંપર્ક: ${SUPPORT_EMAIL}`
               : language === 'hi'
-              ? 'सहायता के लिए: ऐप स्टोर लिस्टिंग पर दिए गए सपोर्ट ईमेल पर संपर्क करें।'
-              : 'Support: Contact the developer via the support email listed on the app store page.'}
+              ? `सहायता संपर्क: ${SUPPORT_EMAIL}`
+              : `Support Contact: ${SUPPORT_EMAIL}`}
           </Text>
         </View>
 
@@ -203,6 +234,31 @@ const styles = StyleSheet.create({
     color: '#64748B',
     textAlign: 'center',
     fontWeight: '600',
+  },
+  linksRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 6,
+  },
+  linkBtn: {
+    backgroundColor: '#F0F9FF',
+    borderWidth: 1,
+    borderColor: '#BAE6FD',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  deleteLinkBtn: {
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+  },
+  linkBtnText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: '#0369A1',
   },
 });
 

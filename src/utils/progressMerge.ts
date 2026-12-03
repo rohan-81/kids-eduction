@@ -255,11 +255,16 @@ export function mergeServerProgress(
     }
   }
 
-  // Restore wrong answers on fresh device
-  if (isFreshUntouched && Array.isArray(server.wrong_answers) && server.wrong_answers.length > 0) {
+  // Restore & union wrong answers across devices by id
+  if (Array.isArray(server.wrong_answers) && server.wrong_answers.length > 0) {
     const localWrong = Array.isArray(local.wrongAnswers) ? local.wrongAnswers : [];
-    if (localWrong.length === 0) {
-      merged.wrongAnswers = server.wrong_answers as UserProgress['wrongAnswers'];
+    const seenWrong = new Set(localWrong.map((w) => w.id));
+    const missingFromLocal = server.wrong_answers.filter((w) => w?.id && !seenWrong.has(w.id));
+    if (missingFromLocal.length > 0) {
+      merged.wrongAnswers = [
+        ...localWrong,
+        ...(missingFromLocal as UserProgress['wrongAnswers']),
+      ].slice(0, 100);
       extraChanged = true;
     }
   }

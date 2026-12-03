@@ -260,26 +260,28 @@ def _merge_garden_state(existing_unlocks, incoming_garden):
 
 
 def _merge_wrong_answers(existing_unlocks, incoming_wrong):
+    base = existing_unlocks.get('_wrong_answers') if isinstance(existing_unlocks, dict) else []
+    base_list = base if isinstance(base, list) else []
     if incoming_wrong is None:
-        base = existing_unlocks.get('_wrong_answers') if isinstance(existing_unlocks, dict) else []
-        return base if isinstance(base, list) else []
+        return base_list
     out = []
     seen = set()
-    for w in incoming_wrong if isinstance(incoming_wrong, list) else []:
-        if not isinstance(w, dict):
-            continue
-        wid = str(w.get('id') or '')[:80]
-        if not wid or wid in seen or len(out) >= 100:
-            continue
-        seen.add(wid)
-        out.append({
-            'id': wid,
-            'prompt': str(w.get('prompt') or '')[:300],
-            'correctOption': str(w.get('correctOption') or '')[:160],
-            **({'hint': str(w['hint'])[:240]} if w.get('hint') else {}),
-            **({'language': str(w['language'])[:10]} if w.get('language') else {}),
-            **({'gameType': str(w['gameType'])[:40]} if w.get('gameType') else {}),
-        })
+    for source in (incoming_wrong if isinstance(incoming_wrong, list) else [], base_list):
+        for w in source:
+            if not isinstance(w, dict):
+                continue
+            wid = str(w.get('id') or '')[:80]
+            if not wid or wid in seen or len(out) >= 100:
+                continue
+            seen.add(wid)
+            out.append({
+                'id': wid,
+                'prompt': str(w.get('prompt') or '')[:300],
+                'correctOption': str(w.get('correctOption') or '')[:160],
+                **({'hint': str(w['hint'])[:240]} if w.get('hint') else {}),
+                **({'language': str(w['language'])[:10]} if w.get('language') else {}),
+                **({'gameType': str(w['gameType'])[:40]} if w.get('gameType') else {}),
+            })
     return out
 
 
@@ -679,6 +681,17 @@ class CloudSyncView(APIView):
             if is_reset or has_unlock_updates:
                 base_unlocks = {} if is_reset else (wallet.shop_unlocks if isinstance(wallet.shop_unlocks, dict) else {})
                 merged_unlocks = _merge_shop_unlocks(base_unlocks, incoming_unlocks)
+                if not is_reset and isinstance(incoming_unlocks, dict):
+                    from rewards.models import Sticker
+                    prev_stickers = set(base_unlocks.get('stickers') or [])
+                    new_stickers = [s for s in merged_unlocks.get('stickers', []) if s not in prev_stickers]
+                    if new_stickers:
+                        paid_stickers_count = Sticker.objects.filter(slug__in=new_stickers, default_unlocked=False).count()
+                        if paid_stickers_count > 0 and wallet.total_coins < paid_stickers_count * 10 and not wallet_data:
+                            return Response(
+                                {'detail': 'Not enough coins to unlock paid sticker(s).'},
+                                status=status.HTTP_400_BAD_REQUEST,
+                            )
                 merged_daily = _merge_daily_claims(base_unlocks, incoming_daily)
                 if merged_daily:
                     merged_unlocks['_daily_claims'] = merged_daily
@@ -746,24 +759,58 @@ class CloudSyncView(APIView):
                     clean_items = sorted({str(i)[:60] for i in (incoming_unlocked or [])[:MAX_UNLOCKED_ITEMS]}) if isinstance(incoming_unlocked, list) else []
                     avatar.unlocked_items = clean_items
                 elif isinstance(incoming_unlocked, list) and incoming_unlocked:
+                    from personalization.models import AvatarItem
                     current_items = set(avatar.unlocked_items or [])
-                    current_items.update(str(i)[:60] for i in incoming_unlocked[:MAX_UNLOCKED_ITEMS])
+                    incoming_clean = [str(i)[:60] for i in incoming_unlocked[:MAX_UNLOCKED_ITEMS]]
+                    new_items = [i for i in incoming_clean if i not in current_items]
+                    if new_items:
+                        paid_items = list(AvatarItem.objects.filter(item_id__in=new_items, is_active=True, price_coins__gt=0))
+                        item_cost = sum(p.price_coins for p in paid_items)
+                        if item_cost > 0 and wallet.total_coins < item_cost and not wallet_data:
+                            return Response(
+                                {'detail': f'Not enough coins to unlock avatar item(s). Need {item_cost}.'},
+                                status=status.HTTP_400_BAD_REQUEST,
+                            )
+                    current_items.update(incoming_clean)
                     avatar.unlocked_items = sorted(current_items)[:MAX_UNLOCKED_ITEMS]
                 avatar.save()
             elif is_reset:
                 avatar.unlocked_items = []
                 avatar.save()
 
-            # 5. Screen time
+            # 5. Screen time & daily limit (only allocate/lock rows when client sends screen_time)
+            from parent_controls.models import ScreenTimeSetting
             screen_time_data = request.data.get('screen_time')
             if isinstance(screen_time_data, dict):
+                screen_setting, _ = ScreenTimeSetting.objects.get_or_create(child_profile=child)
+                screen_log, _ = ScreenTimeLog.objects.select_for_update().get_or_create(
+                    child_profile=child, date=client_today
+                )
                 mins = safe_int(screen_time_data.get('minutes_used'), default=0, lo=0, hi=MAX_SCREEN_MINUTES_PER_SYNC)
-                if mins > 0:
-                    log, _ = ScreenTimeLog.objects.select_for_update().get_or_create(
-                        child_profile=child, date=client_today
-                    )
-                    log.minutes_used += mins
-                    log.save()
+                if mins > screen_log.minutes_used:
+                    screen_log.minutes_used = mins
+                    screen_log.save()
+                if 'daily_limit_minutes' in screen_time_data:
+                    limit_in = safe_int(screen_time_data.get('daily_limit_minutes'), default=screen_setting.daily_limit_minutes, lo=0, hi=1440)
+                    if limit_in != screen_setting.daily_limit_minutes:
+                        screen_setting.daily_limit_minutes = limit_in
+                        screen_setting.save(update_fields=['daily_limit_minutes', 'updated_at'])
+                screen_minutes_out = screen_log.minutes_used
+                screen_limit_out = screen_setting.daily_limit_minutes
+            else:
+                screen_minutes_out = (
+                    ScreenTimeLog.objects.filter(child_profile=child, date=client_today)
+                    .values_list('minutes_used', flat=True)
+                    .first()
+                    or 0
+                )
+                screen_limit_out = (
+                    ScreenTimeSetting.objects.filter(child_profile=child)
+                    .values_list('daily_limit_minutes', flat=True)
+                    .first()
+                )
+                if screen_limit_out is None:
+                    screen_limit_out = 30
 
             # 5b. Offline game stats sync (ensures offline games aren't lost without quadratic DailyActivity inflation)
             game_stats_data = request.data.get('game_stats')
@@ -882,6 +929,10 @@ class CloudSyncView(APIView):
             'badges': stored_unlocks.get('_badges') if isinstance(stored_unlocks.get('_badges'), list) else [],
             'garden_state': stored_unlocks.get('_garden_state') if isinstance(stored_unlocks.get('_garden_state'), dict) else None,
             'wrong_answers': stored_unlocks.get('_wrong_answers') if isinstance(stored_unlocks.get('_wrong_answers'), list) else [],
+            'screen_time': {
+                'minutes_used': screen_minutes_out,
+                'daily_limit_minutes': screen_limit_out,
+            },
             'game_stats': game_stats_out,
             'streak': DailyStreakSerializer(streak).data,
             'avatar': ChildAvatarSerializer(avatar).data,

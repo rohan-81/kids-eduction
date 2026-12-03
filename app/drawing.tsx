@@ -2268,50 +2268,50 @@ export default function CreativeDrawingScreen() {
         </View>
 
         {/* ==================== 2. DOTTED TRACE CANVAS ==================== */}
-        <View style={[styles.canvasCard, shadows.card]}>
-          {/* Subtle guide instruction badge at top of canvas */}
-          {selectedShape !== 'blank' && (
-            <View style={styles.canvasGuidePromptRow}>
-              <View style={[styles.canvasGuidePrompt, styles.rowCenter]}>
-                <PencilIcon size={13} color="#334155" />
-                <Text style={styles.canvasGuidePromptText}>
-                  {activeLang === 'gu'
-                    ? 'લીલા ટપકાથી શરૂ કરી ટપકાં (dots) જોડો!'
-                    : activeLang === 'hi'
-                    ? 'हरे बिंदु से शुरू कर डॉट्स को जोड़ें!'
-                    : 'Start at the green dot & trace the dots!'}
-                </Text>
-              </View>
-
-              {/* Live Dot Tracking Indicator & Stars */}
-              {targetDots.length > 0 && (
-                <View style={styles.liveProgressBadge}>
-                  <View style={styles.liveProgressBarTrack}>
-                    <View
-                      style={[
-                        styles.liveProgressBarFill,
-                        {
-                          width: `${progressPct}%`,
-                          backgroundColor:
-                            progressPct >= 75
-                              ? '#10B981'
-                              : progressPct >= 45
-                              ? '#F59E0B'
-                              : '#3B82F6',
-                        },
-                      ]}
-                    />
-                  </View>
-                  <View style={styles.rowCenter}>
-                    <Glyph name="star" size={12} color="#F59E0B" strokeWidth={1.5} />
-                    <Text style={styles.liveProgressText}>
-                      {coveredCount}/{targetDots.length} ({progressPct}%)
-                    </Text>
-                  </View>
-                </View>
-              )}
+        {selectedShape !== 'blank' && (
+          <View style={styles.canvasGuidePromptRow}>
+            <View style={[styles.canvasGuidePrompt, styles.rowCenter]}>
+              <PencilIcon size={13} color="#334155" />
+              <Text style={styles.canvasGuidePromptText}>
+                {activeLang === 'gu'
+                  ? 'લીલા ટપકાથી શરૂ કરી ટપકાં (dots) જોડો!'
+                  : activeLang === 'hi'
+                  ? 'हरे बिंदु से शुरू कर डॉट्स को जोड़ें!'
+                  : 'Start at the green dot & trace the dots!'}
+              </Text>
             </View>
-          )}
+
+            {/* Live Dot Tracking Indicator & Stars */}
+            {targetDots.length > 0 && (
+              <View style={styles.liveProgressBadge}>
+                <View style={styles.liveProgressBarTrack}>
+                  <View
+                    style={[
+                      styles.liveProgressBarFill,
+                      {
+                        width: `${progressPct}%`,
+                        backgroundColor:
+                          progressPct >= 75
+                            ? '#10B981'
+                            : progressPct >= 45
+                            ? '#F59E0B'
+                            : '#3B82F6',
+                      },
+                    ]}
+                  />
+                </View>
+                <View style={styles.rowCenter}>
+                  <Glyph name="star" size={12} color="#F59E0B" strokeWidth={1.5} />
+                  <Text style={styles.liveProgressText}>
+                    {coveredCount}/{targetDots.length} ({progressPct}%)
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+        )}
+
+        <View style={[styles.canvasCard, shadows.card]}>
 
           {/* Svg Layer: Background Dotted Guide + User Drawn Vector Strokes */}
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -2650,14 +2650,11 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   canvasGuidePromptRow: {
-    position: 'absolute',
-    top: 8,
-    left: 8,
-    right: 8,
-    zIndex: 10,
+    width: '100%',
     flexDirection: 'column',
     alignItems: 'center',
     gap: 4,
+    marginBottom: 8,
   },
   canvasGuidePrompt: {
     backgroundColor: 'rgba(255, 255, 255, 0.94)',

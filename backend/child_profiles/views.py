@@ -10,6 +10,7 @@ MAX_PROFILES_PER_PARENT = 6
 class ChildProfileViewSet(viewsets.ModelViewSet):
     serializer_class = ChildProfileSerializer
     permission_classes = [ParentalProtectedPermission]
+    pagination_class = None
 
     def get_queryset(self):
         user = self.request.user

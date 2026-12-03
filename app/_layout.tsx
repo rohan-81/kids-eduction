@@ -279,6 +279,7 @@ export default function RootLayout() {
           <Stack.Screen name="settings" />
           <Stack.Screen name="help" />
           <Stack.Screen name="about" />
+          <Stack.Screen name="+not-found" />
         </Stack>
           </View>
         </View>

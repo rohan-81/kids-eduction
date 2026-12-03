@@ -392,9 +392,43 @@ export function detectContentLanguage(text: string, preferredLang: AppLanguage =
  * - Strips parenthetical English translations in Indian language texts (e.g. "(Tiger)" or "(Apple)")
  */
 /**
- * Parses a Latin, Gujarati, or Devanagari integer token and returns its 0-100 spoken word in `lang`,
- * or null if outside 0-100 / not a plain integer.
+ * Parses a Latin, Gujarati, or Devanagari integer token and returns its 0-9999 spoken word in `lang`,
+ * or null if outside 0-9999 / not a plain integer.
  */
+function integerToWords(n: number, lang: 'gu' | 'hi'): string | null {
+  if (!Number.isInteger(n) || n < 0 || n > 9999) return null;
+  const table = lang === 'gu' ? GUJARATI_NUMBERS : HINDI_NUMBERS;
+  if (n <= 100) return table[n] ?? null;
+
+  const hundredWord = lang === 'gu' ? 'સો' : 'सौ';
+  const thousandWord = lang === 'gu' ? 'હજાર' : 'हज़ार';
+  const parts: string[] = [];
+
+  const thousands = Math.floor(n / 1000);
+  const remAfterThousands = n % 1000;
+  if (thousands > 0) {
+    const thWord = table[thousands] ?? integerToWords(thousands, lang);
+    if (!thWord) return null;
+    parts.push(`${thWord} ${thousandWord}`);
+  }
+
+  const hundreds = Math.floor(remAfterThousands / 100);
+  const tail = remAfterThousands % 100;
+  if (hundreds > 0) {
+    const hWord = table[hundreds];
+    if (!hWord) return null;
+    parts.push(`${hWord} ${hundredWord}`);
+  }
+
+  if (tail > 0) {
+    const tWord = table[tail];
+    if (!tWord) return null;
+    parts.push(tWord);
+  }
+
+  return parts.join(' ');
+}
+
 function numberTokenToWord(token: string, lang: 'gu' | 'hi'): string | null {
   const ascii = token
     .replace(/[૦-૯]/g, (d) => String(d.charCodeAt(0) - 0x0ae6))
@@ -403,8 +437,8 @@ function numberTokenToWord(token: string, lang: 'gu' | 'hi'): string | null {
   // Preserve leading-zero multi-digit codes such as "05" as-is
   if (ascii.length > 1 && ascii.startsWith('0')) return null;
   const n = parseInt(ascii, 10);
-  if (Number.isNaN(n) || n < 0 || n > 100) return null;
-  return lang === 'gu' ? GUJARATI_NUMBERS[n] ?? null : HINDI_NUMBERS[n] ?? null;
+  if (Number.isNaN(n) || n < 0 || n > 9999) return null;
+  return integerToWords(n, lang);
 }
 
 /**
@@ -431,11 +465,12 @@ function normalizeMathAndNumbers(text: string, lang: AppLanguage): string {
   out = out.replace(new RegExp(`(${numPat})\\s*=\\s*(${numPat})`, 'g'), `$1${ops.eq}$2`);
 
   if (lang === 'gu' || lang === 'hi') {
+    const suffixPat = 'મી|મો|મું|માં|નો|ની|નું|ના|થી|वाँ|वीं|में|का|की|के|को|से';
     out = out.replace(
-      /(^|[\s,.:;!?("'“”‘’–—\[\-])([0-9]+|[૦-૯]+|[०-९]+)(?=$|[\s,.:;!?)("'“”‘’–—\]\-])/g,
-      (full, prefix: string, numToken: string) => {
+      new RegExp(`(^|[\\s,.:;!?("'“”‘’–—\\[\\-])([0-9]+|[૦-૯]+|[०-९]+)(${suffixPat})?(?=$|[\\s,.:;!?)("'“”‘’–—\\]\\-])`, 'g'),
+      (full, prefix: string, numToken: string, suffix?: string) => {
         const word = numberTokenToWord(numToken, lang);
-        return word ? `${prefix}${word}` : full;
+        return word ? `${prefix}${word}${suffix || ''}` : full;
       }
     );
   }
@@ -1327,7 +1362,7 @@ export const audioService = {
       return;
     }
 
-    const rate = Math.min(1.35, Math.max(0.85, Math.round(currentVoiceRate * 100) / 100));
+    const rate = this.getEffectiveSpeechRate(lang);
 
     try {
       // Interrupt the previous phrase; its onDone still fires so its caller does not hang.
@@ -1466,7 +1501,11 @@ export const audioService = {
         currentVoiceGender
       );
       const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
-      const speechRate = currentVoiceGender === 'male' ? Math.min(1.3, Math.max(0.85, currentVoiceRate * 0.96)) : currentVoiceRate;
+      const baseEffectiveRate = this.getEffectiveSpeechRate(effectiveLang);
+      const speechRate =
+        currentVoiceGender === 'male'
+          ? Math.min(1.3, Math.max(0.85, Math.round(baseEffectiveRate * 0.96 * 100) / 100))
+          : baseEffectiveRate;
 
       let hasReceivedNativeBoundary = false;
       let nativeBoundaryFallbackInterval: ReturnType<typeof setInterval> | null = null;

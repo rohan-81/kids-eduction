@@ -413,6 +413,28 @@ class ScreenWellnessService {
     return this.dailyMinutesUsed;
   }
 
+  getLimitMinutes(): number {
+    return SCREEN_TIME_MINUTES_MAP[this.currentLimit] ?? 0;
+  }
+
+  async applyServerScreenTime(serverMinutesUsed?: number, serverLimitMinutes?: number): Promise<void> {
+    this.rollOverIfNewDay();
+    if (typeof serverMinutesUsed === 'number' && Number.isFinite(serverMinutesUsed) && serverMinutesUsed > this.dailyMinutesUsed) {
+      this.dailyMinutesUsed = Math.round(serverMinutesUsed);
+      this.todaySeconds = Math.max(this.todaySeconds, this.dailyMinutesUsed * 60);
+      await this.saveDailyUsage(this.dailyMinutesUsed);
+      this.notifyUsageListeners();
+    }
+    if (typeof serverLimitMinutes === 'number' && Number.isFinite(serverLimitMinutes)) {
+      const matched = (Object.entries(SCREEN_TIME_MINUTES_MAP) as Array<[ScreenTimeLimitId, number]>).find(
+        ([, mins]) => mins === serverLimitMinutes
+      );
+      if (matched && matched[0] !== this.currentLimit) {
+        await this.setScreenTimeLimit(matched[0]);
+      }
+    }
+  }
+
   getTodayUsageSeconds(): number {
     this.rollOverIfNewDay();
     return this.todaySeconds;

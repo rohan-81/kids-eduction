@@ -795,23 +795,19 @@ export default function CategoryLessonsScreen() {
 
   const lessonCount = displayedLessons.length;
   const numGridCols =
-    width < 380
-      ? 1
-      : width < 720
-        ? 2
-        : lessonCount === 6
-          ? 3
-          : lessonCount === 8
-            ? (width < 1050 ? 2 : 4)
-            : width < 1050
-              ? 3
-              : 4;
+    width < 720
+      ? 2
+      : lessonCount === 6
+        ? 3
+        : lessonCount === 8
+          ? (width < 1050 ? 2 : 4)
+          : width < 1050
+            ? 3
+            : 4;
   const gridItemWidth: DimensionValue =
-    numGridCols === 1
-      ? '100%'
-      : Platform.OS === 'web'
-        ? `calc(${100 / numGridCols}% - ${((numGridCols - 1) * gridGap) / numGridCols}px)`
-        : Math.floor((width - containerPadding - (numGridCols - 1) * gridGap) / numGridCols);
+    Platform.OS === 'web'
+      ? `calc(${100 / numGridCols}% - ${((numGridCols - 1) * gridGap) / numGridCols}px)`
+      : Math.floor((width - containerPadding - (numGridCols - 1) * gridGap) / numGridCols);
 
   const activeTotalCount = operationFilteredLessons.length;
   const activeCompletedCount = useMemo(
@@ -1908,8 +1904,7 @@ export default function CategoryLessonsScreen() {
         keyExtractor={(item) => item.id}
         numColumns={numGridCols}
         ListHeaderComponent={listHeaderElement}
-        columnWrapperStyle={numGridCols > 1 ? { gap: gridGap, marginBottom: gridGap } : undefined}
-        ItemSeparatorComponent={numGridCols === 1 ? () => <View style={{ height: gridGap }} /> : undefined}
+        columnWrapperStyle={{ gap: gridGap, marginBottom: gridGap }}
         contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
@@ -2195,9 +2190,9 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   quickAudioBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     flexShrink: 0,
     backgroundColor: '#F5EEFE',
     alignItems: 'center',

@@ -239,6 +239,21 @@ export default function SetupScreen() {
                   ? 'यह केवल एक बार डाउनलोड होगा — फिर बिना इंटरनेट के भी सब चलेगा!'
                   : 'One-time download — after this, all new 3D art & sounds work offline!'}
               </Text>
+              <TouchableOpacity
+                style={styles.skipBtn}
+                onPress={handleSkipSetup}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel="Download later and continue offline"
+              >
+                <Text style={styles.skipBtnText}>
+                  {language === 'gu'
+                    ? 'પછી ડાઉનલોડ કરો (ઓફલાઇન ચાલુ રાખો)'
+                    : language === 'hi'
+                    ? 'बाद में डाउनलोड करें (ऑफ़लाइन जारी रखें)'
+                    : 'Download Later (Continue Offline)'}
+                </Text>
+              </TouchableOpacity>
             </View>
           )}
 

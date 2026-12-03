@@ -65,7 +65,30 @@ class ChildAvatarView(APIView):
 
             if 'unlocked_items' in request.data and isinstance(request.data['unlocked_items'], list):
                 current = set(avatar.unlocked_items or [])
-                current.update(str(i)[:60] for i in request.data['unlocked_items'][:MAX_UNLOCKED_ITEMS] if isinstance(i, (str, int)))
+                incoming_clean = [
+                    str(i)[:60] for i in request.data['unlocked_items'][:MAX_UNLOCKED_ITEMS] if isinstance(i, (str, int))
+                ]
+                new_items = [i for i in incoming_clean if i not in current]
+                if new_items:
+                    paid_items = list(AvatarItem.objects.filter(item_id__in=new_items, is_active=True, price_coins__gt=0))
+                    total_cost = sum(p.price_coins for p in paid_items)
+                    if total_cost > 0:
+                        ChildWallet.objects.get_or_create(child_profile=child)
+                        wallet = ChildWallet.objects.select_for_update().get(child_profile=child)
+                        if wallet.total_coins < total_cost:
+                            return Response(
+                                {'detail': f'Not enough coins. Need {total_cost}, have {wallet.total_coins}.'},
+                                status=status.HTTP_400_BAD_REQUEST,
+                            )
+                        wallet.total_coins -= total_cost
+                        wallet.save(update_fields=['total_coins', 'updated_at'])
+                        CoinTransaction.objects.create(
+                            child_profile=child,
+                            amount=-total_cost,
+                            transaction_type='shop_purchase',
+                            description=f"Unlocked avatar items: {', '.join(p.item_id for p in paid_items)}"[:255],
+                        )
+                current.update(incoming_clean)
                 avatar.unlocked_items = sorted(current)[:MAX_UNLOCKED_ITEMS]
 
             avatar.save()

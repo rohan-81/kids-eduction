@@ -486,11 +486,16 @@ export default function GameRunnerScreen() {
 
         // Auto-prompt sound with gentle delay
         if (finalRoundQuestions.length > 0) {
-          const firstAudio = getLocalizedAudioText(finalRoundQuestions[0]);
+          const q0 = finalRoundQuestions[0];
+          const firstAudio = getLocalizedAudioText(q0);
           if (firstAudio) {
+            const spokenIntro =
+              gameType === 'listen-choose' && q0.prompt && q0.prompt !== firstAudio
+                ? `${q0.prompt.replace(/[:：]\s*$/, '')} ... ${firstAudio}`
+                : firstAudio;
             promptTimerRef.current = setTimeout(() => {
               if (!isMountedRef.current || thisLoadId !== loadIdRef.current) return;
-              speak(firstAudio, language);
+              speak(spokenIntro, language);
             }, 500);
           }
         }
@@ -1595,6 +1600,64 @@ export default function GameRunnerScreen() {
                         })}
                       </View>
                     </View>
+                  ) : currentQ.gameType === 'math-quiz' ? (
+                    (() => {
+                      const normalizedPrompt = String(currentQ.prompt || '')
+                        .replace(/[૦-૯]/g, (d) => String(d.charCodeAt(0) - 0x0ae6))
+                        .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
+                      const eqMatch = normalizedPrompt.match(/(\d+)\s*([+\-−])\s*(\d+)/);
+                      const countEmojis = ['🍎', '⭐', '🎈', '🍓', '🐥'];
+                      const objEmoji = countEmojis[currentIndex % countEmojis.length];
+                      if (eqMatch) {
+                        const leftCount = Math.min(10, Math.max(0, parseInt(eqMatch[1], 10)));
+                        const op = eqMatch[2] === '+' ? '+' : '−';
+                        const rightCount = Math.min(10, Math.max(0, parseInt(eqMatch[3], 10)));
+                        return (
+                          <View
+                            style={[
+                              styles.visualBox,
+                              isQuizMode && styles.quizVisualBox,
+                              { paddingHorizontal: 14, paddingVertical: 10, minHeight: 84, maxWidth: '100%' },
+                            ]}
+                          >
+                            {op === '+' ? (
+                              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                                <Text style={{ fontSize: width >= 768 ? 28 : 22, letterSpacing: 2 }}>
+                                  {objEmoji.repeat(leftCount)}
+                                </Text>
+                                <Text style={{ fontSize: width >= 768 ? 26 : 22, fontWeight: '900', color: '#0284C7' }}>+</Text>
+                                <Text style={{ fontSize: width >= 768 ? 28 : 22, letterSpacing: 2 }}>
+                                  {objEmoji.repeat(rightCount)}
+                                </Text>
+                              </View>
+                            ) : (
+                              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                                {Array.from({ length: leftCount }).map((_, idx) => {
+                                  const isRemoved = idx >= leftCount - rightCount;
+                                  return (
+                                    <Text
+                                      key={idx}
+                                      style={{
+                                        fontSize: width >= 768 ? 28 : 22,
+                                        opacity: isRemoved ? 0.28 : 1,
+                                        textDecorationLine: isRemoved ? 'line-through' : 'none',
+                                      }}
+                                    >
+                                      {objEmoji}
+                                    </Text>
+                                  );
+                                })}
+                              </View>
+                            )}
+                          </View>
+                        );
+                      }
+                      return currentQ.displayVisual ? (
+                        <View style={[styles.visualBox, isQuizMode && styles.quizVisualBox]}>
+                          <VisualArt value={currentQ.displayVisual} size={isQuizMode ? 42 : 54} textStyle={styles.visualText} />
+                        </View>
+                      ) : null;
+                    })()
                   ) : currentQ.displayVisual ? (
                     <View
                       style={[
@@ -2347,21 +2410,21 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   quizOptionCard: {
-    minHeight: 62,
-    paddingVertical: 10,
-    paddingHorizontal: 10,
+    minHeight: 74,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
     borderBottomWidth: 5,
   },
   quizOptionCardCompact: {
-    minHeight: 52,
-    paddingVertical: 8,
-    paddingHorizontal: 8,
+    minHeight: 62,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
   },
   quizOptionLabel: {
-    fontSize: 19,
+    fontSize: 23,
   },
   quizOptionLabelCompact: {
-    fontSize: 17,
+    fontSize: 20,
   },
   quizFeedbackBanner: {
     marginTop: 10,

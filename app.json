@@ -24,7 +24,8 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#FAF9F6"
+        "monochromeImage": "./assets/monochrome-icon.png",
+        "backgroundColor": "#FFE4B5"
       },
       "package": "com.kidszone.learning",
       "versionCode": 1,

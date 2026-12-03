@@ -104,14 +104,15 @@ export const MascotGuide: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 96,
-    right: 14,
+    bottom: 92,
+    right: 10,
     zIndex: 899,
     alignItems: 'flex-end',
+    opacity: 0.9,
   },
   containerCompact: {
-    bottom: 84,
-    right: 10,
+    bottom: 82,
+    right: 8,
   },
   speechBubble: {
     backgroundColor: '#FFFFFF',
