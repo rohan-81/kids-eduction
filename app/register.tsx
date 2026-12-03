@@ -19,6 +19,7 @@ import {
   Platform,
   Animated,
   ActivityIndicator,
+  Switch,
 } from 'react-native';
 import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -52,6 +53,7 @@ export default function RegisterScreen() {
     isLoading: isAppLoading,
     ageGroup,
     progress,
+    isGuest,
   } = useApp();
 
   useEffect(() => {
@@ -91,6 +93,12 @@ export default function RegisterScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showGuestModal, setShowGuestModal] = useState(false);
+  const hasGuestProgressToCarry =
+    isGuest &&
+    ((progress?.stars || 0) > 0 ||
+      (progress?.completedLessons?.length || 0) > 0 ||
+      (progress?.coins || 0) > (progress?.coinsBaseline ?? 50));
+  const [keepGuestProgress, setKeepGuestProgress] = useState(true);
 
   // Entrance animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -204,14 +212,17 @@ export default function RegisterScreen() {
 
     setIsLoading(true);
     try {
-      const res = await registerUser({
-        username: cleanUser,
-        password,
-        email: email.trim() || undefined,
-        parent_name: parentName.trim() || undefined,
-        child_nickname: childNickname.trim() || 'Little Star',
-        child_age_group: selectedAgeGroup,
-      });
+      const res = await registerUser(
+        {
+          username: cleanUser,
+          password,
+          email: email.trim() || undefined,
+          parent_name: parentName.trim() || undefined,
+          child_nickname: childNickname.trim() || 'Little Star',
+          child_age_group: selectedAgeGroup,
+        },
+        { carryOverGuestProgress: keepGuestProgress }
+      );
 
       if (res.success) {
         soundEffects.playTadaaa();
@@ -568,6 +579,34 @@ export default function RegisterScreen() {
                 </View>
               </View>
             </View>
+
+            {/* Optional Guest Progress Carry-Over Toggle */}
+            {hasGuestProgressToCarry && (
+              <View style={styles.carryOverBox}>
+                <View style={styles.carryOverTextCol}>
+                  <Text style={styles.carryOverTitle}>
+                    {language === 'gu'
+                      ? 'ગેસ્ટ મોડની પ્રગતિ આ એકાઉન્ટમાં લાવવી?'
+                      : language === 'hi'
+                      ? 'गेस्ट मोड की प्रगति इस खाते में लाएं?'
+                      : 'Keep existing Guest progress?'}
+                  </Text>
+                  <Text style={styles.carryOverDesc}>
+                    {language === 'gu'
+                      ? `આ ઉપકરણ પર ${progress?.stars || 0} સ્ટાર્સ, ${progress?.coins || 0} સિક્કા અને ${progress?.completedLessons?.length || 0} પાઠ છે. નવા ખાતા માટે OFF કરો.`
+                      : language === 'hi'
+                      ? `इस डिवाइस पर ${progress?.stars || 0} सितारे, ${progress?.coins || 0} सिक्के और ${progress?.completedLessons?.length || 0} पाठ हैं। बिल्कुल नए खाते के लिए OFF करें।`
+                      : `This device has ${progress?.stars || 0} stars, ${progress?.coins || 0} coins & ${progress?.completedLessons?.length || 0} lessons. Turn OFF for a fresh start.`}
+                  </Text>
+                </View>
+                <Switch
+                  value={keepGuestProgress}
+                  onValueChange={setKeepGuestProgress}
+                  trackColor={{ false: '#CBD5E1', true: '#8B5CF6' }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+            )}
 
             {/* Submit Button */}
             <View style={styles.btnWrapper}>
@@ -992,5 +1031,33 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#0369A1',
     textDecorationLine: 'underline',
+  },
+  carryOverBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#F5F3FF',
+    borderWidth: 1.5,
+    borderColor: '#DDD6FE',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginBottom: 14,
+    gap: 10,
+  },
+  carryOverTextCol: {
+    flex: 1,
+  },
+  carryOverTitle: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: '#4C1D95',
+    marginBottom: 2,
+  },
+  carryOverDesc: {
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#5B21B6',
+    fontWeight: '500',
   },
 });

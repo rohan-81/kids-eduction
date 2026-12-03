@@ -86,7 +86,10 @@ interface AppContextValue {
   resetProgress: () => Promise<void>;
   resetAll: () => Promise<void>;
   login: (payload: LoginPayload) => Promise<AuthResult>;
-  registerUser: (payload: RegisterPayload) => Promise<AuthResult>;
+  registerUser: (
+    payload: RegisterPayload,
+    options?: { carryOverGuestProgress?: boolean }
+  ) => Promise<AuthResult>;
   logoutUser: () => Promise<void>;
   deleteAccount: (password?: string) => Promise<{ success: boolean; error?: string }>;
 }
@@ -251,7 +254,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
         setPreferences(savedPrefs);
-        setProgress(activeProg);
+        if (!activeSession?.token && savedPrefs.isGuest !== true) {
+          setProgress(DEFAULT_PROGRESS);
+        } else {
+          setProgress(activeProg);
+        }
         soundEffects.setSoundEnabled(savedPrefs.soundEnabled);
         audioService.setSoundEnabled(savedPrefs.soundEnabled);
 
@@ -696,10 +703,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return result;
   };
 
-  const registerUser = async (payload: RegisterPayload): Promise<AuthResult> => {
+  const registerUser = async (
+    payload: RegisterPayload,
+    options?: { carryOverGuestProgress?: boolean }
+  ): Promise<AuthResult> => {
+    const wasGuest = isGuest;
+    const shouldCarryGuest = wasGuest && (options?.carryOverGuestProgress ?? true);
     const result = await authService.register(payload);
     if (result.success && result.user && result.token) {
       await storageService.flushSaveQueue();
+      if (shouldCarryGuest) {
+        // Move guest progress once into the new account so it never leaks back into future guest or new-user sessions.
+        await Promise.all([
+          clearDailyLockForCurrentScope('mystery'),
+          clearDailyLockForCurrentScope('challenge'),
+          AsyncStorage.removeItem('@kidszone_progress').catch(() => {}),
+          backendService.clearGuestProfiles(),
+        ]);
+      }
       const activeSession = await sessionService.startSession(result.token, result.user);
       await backendService.clearLocalProfiles();
       storageService.setUser(result.user.id || result.user.username);
@@ -725,14 +746,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         await backendService.setActiveProfileId(1);
       }
 
-      // If user was previously playing as guest with earned progress, preserve it seamlessly
-      const guestStars = isGuest && progress?.stars ? progress.stars : 0;
-      const guestAdventure = isGuest && progress?.adventureLevel ? progress.adventureLevel : 1;
-      const guestLessons = isGuest && progress?.completedLessons ? progress.completedLessons : [];
-      const guestBadges = isGuest && progress?.earnedBadges?.length ? progress.earnedBadges : ['badge-welcome'];
-      const guestAvatar = isGuest && progress?.currentAvatar ? progress.currentAvatar : DEFAULT_PROGRESS.currentAvatar;
+      // Carry over guest progress only when the user opted to keep their active guest session
+      const guestStars = shouldCarryGuest && progress?.stars ? progress.stars : 0;
+      const guestAdventure = shouldCarryGuest && progress?.adventureLevel ? progress.adventureLevel : 1;
+      const guestLessons = shouldCarryGuest && progress?.completedLessons ? progress.completedLessons : [];
+      const guestBadges = shouldCarryGuest && progress?.earnedBadges?.length ? progress.earnedBadges : ['badge-welcome'];
+      const guestAvatar = shouldCarryGuest && progress?.currentAvatar ? progress.currentAvatar : DEFAULT_PROGRESS.currentAvatar;
       const guestUnlockedAvatar =
-        isGuest && progress?.unlockedAvatarItems?.length
+        shouldCarryGuest && progress?.unlockedAvatarItems?.length
           ? progress.unlockedAvatarItems
           : DEFAULT_PROGRESS.unlockedAvatarItems;
 
@@ -744,46 +765,46 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         lastName: '',
         dob: '',
         hasCompletedFirstTimeName: true,
-        streakDays: isGuest && progress?.streakDays ? progress.streakDays : 1,
+        streakDays: shouldCarryGuest && progress?.streakDays ? progress.streakDays : 1,
         lastStreakDate: getTodayDateKey(),
         completedLessons: guestLessons,
         stars: guestStars,
-        ...guestCoinCarryOver(isGuest ? progress : null),
-        seeds: isGuest && typeof progress?.seeds === 'number' ? progress.seeds : 5,
-        water: isGuest && typeof progress?.water === 'number' ? progress.water : 10,
+        ...guestCoinCarryOver(shouldCarryGuest ? progress : null),
+        seeds: shouldCarryGuest && typeof progress?.seeds === 'number' ? progress.seeds : 5,
+        water: shouldCarryGuest && typeof progress?.water === 'number' ? progress.water : 10,
         adventureLevel: guestAdventure,
         earnedBadges: guestBadges,
         currentAvatar: guestAvatar,
         unlockedAvatarItems: guestUnlockedAvatar,
         unlockedStickers:
-          isGuest && progress?.unlockedStickers?.length
+          shouldCarryGuest && progress?.unlockedStickers?.length
             ? progress.unlockedStickers
             : DEFAULT_PROGRESS.unlockedStickers,
         placedStickers:
-          isGuest && progress?.placedStickers?.length
+          shouldCarryGuest && progress?.placedStickers?.length
             ? progress.placedStickers
             : DEFAULT_PROGRESS.placedStickers,
         // Coin-shop purchases were paid for (the coins carry over above), so they carry over too.
         unlockedSceneBackdrops:
-          isGuest && progress?.unlockedSceneBackdrops?.length
+          shouldCarryGuest && progress?.unlockedSceneBackdrops?.length
             ? progress.unlockedSceneBackdrops
             : DEFAULT_PROGRESS.unlockedSceneBackdrops,
         gardenDecorations:
-          isGuest && progress?.gardenDecorations?.length
+          shouldCarryGuest && progress?.gardenDecorations?.length
             ? progress.gardenDecorations
             : DEFAULT_PROGRESS.gardenDecorations,
         gardenPlants:
-          isGuest && progress?.gardenPlants?.length
+          shouldCarryGuest && progress?.gardenPlants?.length
             ? progress.gardenPlants
             : DEFAULT_PROGRESS.gardenPlants,
-        lastMysteryClaimDate: isGuest ? progress?.lastMysteryClaimDate : undefined,
-        mysteryRewardsClaimedCount: isGuest ? progress?.mysteryRewardsClaimedCount : 0,
-        lastChallengeDate: isGuest ? progress?.lastChallengeDate : undefined,
-        lastChallengeScore: isGuest ? progress?.lastChallengeScore : undefined,
-        lastChallengeTotal: isGuest ? progress?.lastChallengeTotal : undefined,
-        lastMissionChestDate: isGuest ? progress?.lastMissionChestDate : undefined,
-        lastSpinDate: isGuest ? progress?.lastSpinDate : '',
-        gameStats: isGuest && progress?.gameStats ? progress.gameStats : {},
+        lastMysteryClaimDate: shouldCarryGuest ? progress?.lastMysteryClaimDate : undefined,
+        mysteryRewardsClaimedCount: shouldCarryGuest ? progress?.mysteryRewardsClaimedCount : 0,
+        lastChallengeDate: shouldCarryGuest ? progress?.lastChallengeDate : undefined,
+        lastChallengeScore: shouldCarryGuest ? progress?.lastChallengeScore : undefined,
+        lastChallengeTotal: shouldCarryGuest ? progress?.lastChallengeTotal : undefined,
+        lastMissionChestDate: shouldCarryGuest ? progress?.lastMissionChestDate : undefined,
+        lastSpinDate: shouldCarryGuest ? progress?.lastSpinDate : '',
+        gameStats: shouldCarryGuest && progress?.gameStats ? progress.gameStats : {},
         wrongAnswers: [],
         lastActive: new Date().toISOString(),
       };
