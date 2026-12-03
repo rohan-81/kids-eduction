@@ -17,6 +17,8 @@ const FileClass = fsNext?.File ?? null;
 const DirectoryClass = fsNext?.Directory ?? null;
 const PathsObj = fsNext?.Paths ?? null;
 
+const hasPackFile = FileClass ? (uri: string) => new FileClass(uri).exists : undefined;
+
 let initialized = false;
 let initPromise: Promise<boolean> | null = null;
 
@@ -57,12 +59,12 @@ export const contentPackService = {
           if (typeof FileSystemLegacy?.getInfoAsync === 'function') {
             const manifestInfo = await FileSystemLegacy.getInfoAsync(`${expectedDir}manifest.json`);
             if (manifestInfo?.exists) {
-              setLocalPackBaseUri(expectedDir);
+              setLocalPackBaseUri(expectedDir, hasPackFile);
               initialized = true;
               return true;
             }
           } else {
-            setLocalPackBaseUri(expectedDir);
+            setLocalPackBaseUri(expectedDir, hasPackFile);
             initialized = true;
             return true;
           }
@@ -272,7 +274,7 @@ export const contentPackService = {
       ]);
       finishedInstall = true;
 
-      setLocalPackBaseUri(packDir);
+      setLocalPackBaseUri(packDir, hasPackFile);
       await Promise.all([
         AsyncStorage.setItem(PACK_VERSION_KEY, CONTENT_PACK_VERSION),
         AsyncStorage.setItem(PACK_DIR_KEY, packDir),
