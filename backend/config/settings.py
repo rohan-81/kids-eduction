@@ -265,3 +265,6 @@ GOOGLE_OAUTH_CLIENT_IDS = [
     for cid in os.environ.get('GOOGLE_OAUTH_CLIENT_IDS', '').split(',')
     if cid.strip()
 ]
+
+# Uses Application Default Credentials when the optional Cloud TTS fallback is enabled.
+GOOGLE_CLOUD_TTS_ENABLED = os.environ.get('GOOGLE_CLOUD_TTS_ENABLED', 'False').lower() in ('true', '1', 'yes')

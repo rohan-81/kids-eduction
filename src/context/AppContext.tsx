@@ -497,7 +497,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const claimMissionRewards: AppContextValue['claimMissionRewards'] = (date, rewards, legacyKey) =>
-    applyMissionReward(() => storageService.claimMissionRewards(date, rewards, legacyKey));
+    applyMissionReward(() =>
+      storageService.claimMissionRewards(
+        date, rewards, legacyKey,
+        authToken && !isGuest
+          ? (ids) => backendService.authorizeMissionRewards(Number(activeProfileId), date, ids)
+          : undefined,
+      )
+    );
 
   const claimMissionChest: AppContextValue['claimMissionChest'] = (date, reward) =>
     applyMissionReward(() => storageService.claimMissionChest(date, reward));

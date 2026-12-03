@@ -454,7 +454,15 @@ export const storageService = {
     return task;
   },
 
-  async claimMissionRewards(date: string, rewards: { id: string; coins: number }[], legacyKey: string) {
+  async claimMissionRewards(
+    date: string,
+    rewards: { id: string; coins: number }[],
+    legacyKey: string,
+    authorize?: (ids: string[]) => Promise<string[]>,
+  ) {
+    const scope = this.getProgressKey();
+    const allowed = authorize ? new Set(await authorize(rewards.map(reward => reward.id))) : null;
+    if (this.getProgressKey() !== scope) return { progress: DEFAULT_PROGRESS, result: false };
     return this.mutateProgress(async (current) => {
       const claims = current.missionRewards;
       const raw = claims?.date === date ? null : await AsyncStorage.getItem(legacyKey);
@@ -467,7 +475,7 @@ export const storageService = {
       const claimed = new Set<string>(claims?.date === date ? claims.ids : Array.isArray(legacy) ? legacy : []);
       let coins = 0;
       for (const reward of rewards) {
-        if (claimed.has(reward.id)) continue;
+        if (claimed.has(reward.id) || (allowed && !allowed.has(reward.id))) continue;
         claimed.add(reward.id);
         coins += reward.coins;
       }

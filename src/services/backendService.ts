@@ -48,6 +48,7 @@ export async function getDeviceId(): Promise<string> {
   } catch {
     // fall through and create a new id
   }
+  if (cachedDeviceId) return cachedDeviceId;
   const uuid = globalThis.crypto?.randomUUID?.();
   const id = uuid
     ? uuid.replace(/[^A-Za-z0-9-]/g, '')
@@ -759,6 +760,24 @@ class BackendService {
     if (res) {
       await AsyncStorage.removeItem(pendingKey).catch(() => {});
     }
+  }
+
+  async authorizeMissionRewards(profileId: number, date: string, missionIds: string[]): Promise<string[]> {
+    const headers = authService.getAuthHeaders();
+    const deviceId = await getDeviceId();
+    const result = await fetchJson(`${safeGetApiBaseUrl()}/progress/mission-rewards/`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        child_profile_id: profileId,
+        date,
+        mission_ids: missionIds,
+        device_id: deviceId,
+      }),
+    });
+    const allowed = (result.data as { mission_ids?: unknown })?.mission_ids;
+    if (!result.ok || !Array.isArray(allowed)) throw new Error('Could not sync mission rewards.');
+    return allowed.filter((id): id is string => typeof id === 'string' && missionIds.includes(id));
   }
 
   // 8. Full Multi-device cloud synchronization (signed-in parents only)

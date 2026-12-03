@@ -108,7 +108,7 @@ export default function RhymesScreen() {
   const isCompactPlayBtn = width < 360 || width / Math.max(1, fontScale) < 320;
   const isNarrowLangBar = width < 400 || width / Math.max(1, fontScale) < 360;
   const shouldWrapLangTabs = width < 300 || width / Math.max(1, fontScale) < 280;
-  const { dialog, notify, confirm } = useKidDialog();
+  const { dialog, confirm } = useKidDialog();
 
   const appLang = language || 'en';
 
@@ -125,6 +125,13 @@ export default function RhymesScreen() {
   const [isPlaying, setIsPlaying] = useState(false);
   const isPlayingRef = useRef(false);
   const isPausedRef = useRef(false);
+  const recitationRef = useRef(0);
+  const isRecitingRef = useRef(false);
+  const stopRecitation = useCallback(() => {
+    recitationRef.current++;
+    isRecitingRef.current = false;
+    void audioService.stop();
+  }, []);
   const [eyeComfort, toggleEyeComfort] = useEyeComfortMode();
 
   const handleToggleEyeComfort = useCallback(() => {
@@ -141,10 +148,10 @@ export default function RhymesScreen() {
       isPlayingRef.current = false;
       isPausedRef.current = false;
       setIsPlaying(false);
-      audioService.stop();
+      stopRecitation();
       rhymeAudioService.stop();
     }
-  }, [params.lang]);
+  }, [params.lang, stopRecitation]);
 
   // Rhymes catalogue: bundled data renders instantly, then the Django API (/api/rhymes/) replaces it.
   const [rhymes, setRhymes] = useState<RhymeItem[]>(RHYMES_DATA);
@@ -172,10 +179,10 @@ export default function RhymesScreen() {
     return () => {
       isPlayingRef.current = false;
       if (t) clearTimeout(t);
-      audioService.stop();
+      stopRecitation();
       rhymeAudioService.stop();
     };
-  }, []);
+  }, [stopRecitation]);
 
   // Silence all audio immediately when this screen loses focus or user navigates to another page
   useFocusEffect(
@@ -187,16 +194,17 @@ export default function RhymesScreen() {
         if (timerRef.current) {
           clearTimeout(timerRef.current);
         }
-        audioService.stop();
+        stopRecitation();
         soundEffects.stopAnimalSound();
         rhymeAudioService.stop();
       };
-    }, [])
+    }, [stopRecitation])
   );
 
   // Synchronize playback status with karaoke lyrics and reward on completion
   useEffect(() => {
     const unsub = rhymeAudioService.addListener((status) => {
+      if (isRecitingRef.current) return;
       if (status.rhymeId && status.rhymeId !== activeRhyme.id) {
         return;
       }
@@ -230,7 +238,7 @@ export default function RhymesScreen() {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
-    audioService.stop();
+    stopRecitation();
     rhymeAudioService.stop();
     setIsPlaying(false);
     setSelectedLang(cat);
@@ -245,46 +253,53 @@ export default function RhymesScreen() {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
-    audioService.stop();
+    stopRecitation();
     rhymeAudioService.stop();
     setIsPlaying(false);
     setActiveRhymeIndex(index);
     setCurrentLineIndex(0);
   };
 
-  const handleComingSoon = () => {
-    soundEffects.playBubblePop();
-    notify({
-      emblem: '🎶',
-      tone: 'sun',
-      title: tr({
-        gu: 'ટૂંક સમયમાં આવી રહ્યું છે!',
-        hi: 'जल्द ही आ रहा है!',
-        en: 'Coming Soon!',
-      }),
-      message: tr({
-        gu: 'અસલી સંગીતમય બાળગીતો અને મ્યુઝિક આગામી નવા અપડેટમાં ઉપલબ્ધ થશે. જોડાયેલા રહો! 🎵',
-        hi: 'असली संगीतमय बालगीत और संगीत आगामी नए अपडेट में उपलब्ध होंगे। जुड़े रहें! 🎵',
-        en: 'Full studio singing songs with real musical melodies will be released in an upcoming update! Stay tuned. 🎵',
-      }),
-      okText: tr({ gu: 'સમજાઈ ગયું 👍', hi: 'समझ गया 👍', en: 'Got it 👍' }),
-    });
-  };
+  const [unavailableRhymeId, setUnavailableRhymeId] = useState<string>();
+  const hasStudioAudio = Boolean(activeRhyme.audioUrl) && unavailableRhymeId !== activeRhyme.id;
 
-  const hasStudioAudio = Boolean(activeRhyme.audioUrl);
+  const startRecitation = (startIndex = currentLineIndex) => {
+    const run = ++recitationRef.current;
+    isPlayingRef.current = true;
+    isRecitingRef.current = true;
+    setIsPlaying(true);
+    const readLine = (index: number) => {
+      if (run !== recitationRef.current) return;
+      const line = activeRhyme.lines[index];
+      if (!line) {
+        isPlayingRef.current = false;
+        isRecitingRef.current = false;
+        setIsPlaying(false);
+        setCurrentLineIndex(0);
+        return;
+      }
+      setCurrentLineIndex(index);
+      void audioService.speak(line.main, activeRhyme.categoryLang, () => readLine(index + 1));
+    };
+    readLine(startIndex);
+  };
 
   const handleTogglePlaySong = async () => {
     soundEffects.playBubblePop();
     if (isPlaying) {
-      rhymeAudioService.pause();
-      isPausedRef.current = true;
+      if (isRecitingRef.current) {
+        stopRecitation();
+      } else {
+        rhymeAudioService.pause();
+        isPausedRef.current = true;
+      }
       setIsPlaying(false);
       isPlayingRef.current = false;
       return;
     }
 
-    if (!activeRhyme.audioUrl) {
-      handleComingSoon();
+    if (!hasStudioAudio) {
+      startRecitation();
       return;
     }
 
@@ -308,7 +323,8 @@ export default function RhymesScreen() {
     if (outcome === 'network-error') {
       handlePlaybackNetworkError();
     } else {
-      handleComingSoon();
+      setUnavailableRhymeId(activeRhyme.id);
+      startRecitation();
     }
   };
 
@@ -338,27 +354,22 @@ export default function RhymesScreen() {
   const jumpToLine = (idx: number) => {
     soundEffects.playBubblePop();
     setCurrentLineIndex(idx);
+    if (isRecitingRef.current) {
+      stopRecitation();
+      startRecitation(idx);
+      return;
+    }
     if (activeRhyme.cueTimestamps && activeRhyme.cueTimestamps[idx] !== undefined && isPlaying) {
       rhymeAudioService.seek(activeRhyme.cueTimestamps[idx]);
     }
   };
 
   const handlePreviousLine = () => {
-    soundEffects.playBubblePop();
-    const newIdx = Math.max(0, currentLineIndex - 1);
-    setCurrentLineIndex(newIdx);
-    if (activeRhyme.cueTimestamps && activeRhyme.cueTimestamps[newIdx] !== undefined && isPlaying) {
-      rhymeAudioService.seek(activeRhyme.cueTimestamps[newIdx]);
-    }
+    jumpToLine(Math.max(0, currentLineIndex - 1));
   };
 
   const handleNextLine = () => {
-    soundEffects.playBubblePop();
-    const newIdx = Math.min(activeRhyme.lines.length - 1, currentLineIndex + 1);
-    setCurrentLineIndex(newIdx);
-    if (activeRhyme.cueTimestamps && activeRhyme.cueTimestamps[newIdx] !== undefined && isPlaying) {
-      rhymeAudioService.seek(activeRhyme.cueTimestamps[newIdx]);
-    }
+    jumpToLine(Math.min(activeRhyme.lines.length - 1, currentLineIndex + 1));
   };
 
   const handleBack = () => {
@@ -366,7 +377,7 @@ export default function RhymesScreen() {
     isPlayingRef.current = false;
     setIsPlaying(false);
     if (timerRef.current) clearTimeout(timerRef.current);
-    audioService.stop();
+    stopRecitation();
     rhymeAudioService.stop();
     if (Platform.OS === 'web') {
       const currentPath = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '';
@@ -418,6 +429,7 @@ export default function RhymesScreen() {
   // and Play/Pause button always match the active rhyme language (en / gu / hi).
   const tr = (s: { gu: string; hi: string; en: string }) =>
     selectedLang === 'gu' ? s.gu : selectedLang === 'hi' ? s.hi : s.en;
+  const readAloudLabel = tr({ gu: 'બાળગીત સાંભળો', hi: 'बालगीत सुनें', en: 'Read Aloud' });
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -557,46 +569,16 @@ export default function RhymesScreen() {
           })}
         </HorizontalScrollRow>
 
-        {/* Coming Soon or Studio Singing Banner */}
         <Pressable
-          style={[styles.comingSoonBanner, clayShadow(2), webStyle({ cursor: 'pointer' })]}
-          onPress={hasStudioAudio ? handleTogglePlaySong : handleComingSoon}
+          style={[styles.playbackBanner, clayShadow(2), webStyle({ cursor: 'pointer' })]}
+          onPress={handleTogglePlaySong}
           accessibilityRole="button"
-          accessibilityLabel="Singing Rhymes Banner"
+          accessibilityLabel={hasStudioAudio ? undefined : readAloudLabel}
         >
-          <View style={styles.comingSoonBadge}>
-            <Glyph name="sparkle" size={13} color="#854D0E" strokeWidth={2.8} />
-            <Text style={styles.comingSoonBadgeText}>
-              {hasStudioAudio
-                ? tr({ gu: 'અસલી ગીત ઉપલબ્ધ', hi: 'असली गीत उपलब्ध', en: 'STUDIO AUDIO' })
-                : tr({ gu: 'ટૂંક સમયમાં આવી રહ્યું છે', hi: 'जल्द आ रहा है', en: 'COMING SOON' })}
-            </Text>
-          </View>
-          <Text style={styles.comingSoonTitle}>
+          <Text style={styles.playbackBannerTitle}>
             {hasStudioAudio
-              ? tr({
-                  gu: '🎶 અસલી સંગીતમય બાળગીતો સાથે ગાઓ!',
-                  hi: '🎶 असली संगीतमय बालगीत के साथ गाएं!',
-                  en: '🎶 Real Musical Singing Songs!',
-                })
-              : tr({
-                  gu: '✨ અસલી સંગીતમય બાળગીતો ટૂંક સમયમાં!',
-                  hi: '✨ असली संगीतमय बालगीत जल्द ही!',
-                  en: '✨ Real Singing Rhymes & Music Coming Soon!',
-                })}
-          </Text>
-          <Text style={styles.comingSoonDesc}>
-            {hasStudioAudio
-              ? tr({
-                  gu: 'નીચે આપેલ "ગીત વગાડો" બટન દબાવો અને સંગીત સાથે મજેદાર બાળગીતો માણો! 🎵',
-                  hi: 'नीचे दिए गए "गीत बजाएं" बटन को दबाएं और संगीत के साथ प्यारे बालगीत सुनें! 🎵',
-                  en: 'Press "Play Song" below to enjoy authentic musical nursery rhymes with synchronized karaoke lyrics! 🎵',
-                })
-              : tr({
-                  gu: 'બાળકો માટે અસલી સંગીત અને મીઠા અવાજ સાથેના ગીતો આગામી અપડેટમાં ઉપલબ્ધ થશે. જોડાયેલા રહો!',
-                  hi: 'बच्चों के लिए असली संगीत और मधुर आवाज के साथ बालगीत नए अपडेट में उपलब्ध होंगे। बने रहें!',
-                  en: 'Full studio singing songs with real musical melodies will be released in an upcoming update! Stay tuned.',
-                })}
+              ? tr({ gu: 'સ્ટુડિયો રેકોર્ડિંગ', hi: 'स्टूडियो रिकॉर्डिंग', en: 'Studio Recording' })
+              : readAloudLabel}
           </Text>
         </Pressable>
 
@@ -700,7 +682,7 @@ export default function RhymesScreen() {
             {(() => {
               const playPauseLabel = isPlaying
                 ? tr({ gu: 'રોકો', hi: 'रोकें', en: 'Pause' })
-                : tr({ gu: 'ગીત વગાડો', hi: 'गीत बजाएं', en: 'Play Song' });
+                : hasStudioAudio ? tr({ gu: 'ગીત વગાડો', hi: 'गीत बजाएं', en: 'Play Song' }) : readAloudLabel;
               const sideCtrlCompactStyle = isCompactPlayBtn ? { width: 52, minWidth: 52 } : null;
               return (
                 <View style={styles.controlsRow}>
@@ -849,7 +831,7 @@ const styles = StyleSheet.create({
   containerNarrow: {
     paddingHorizontal: 12,
   },
-  comingSoonBanner: {
+  playbackBanner: {
     backgroundColor: '#FEF3C7',
     borderRadius: kidRadii.card,
     borderWidth: 2,
@@ -859,34 +841,10 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 8,
   },
-  comingSoonBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FEF08A',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: '#FDE047',
-    alignSelf: 'flex-start',
-  },
-  comingSoonBadgeText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#854D0E',
-    letterSpacing: 0.5,
-  },
-  comingSoonTitle: {
+  playbackBannerTitle: {
     fontSize: 17,
     fontWeight: '700',
     color: '#78350F',
-  },
-  comingSoonDesc: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#92400E',
-    lineHeight: 18,
   },
   langTabBar: {
     flexDirection: 'row',

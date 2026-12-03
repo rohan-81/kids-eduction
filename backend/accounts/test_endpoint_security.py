@@ -40,7 +40,7 @@ PRIVATE = {
     'child-avatar': CHILD, 'purchase-avatar-item': CHILD,
     'garden-plants-list': {}, 'garden-plants-detail': PK,
     'reward-list': {}, 'reward-detail': PK,
-    'cloud-sync': {},
+    'cloud-sync': {}, 'mission-reward-claim': {},
     'lesson-progress-root-list': {}, 'lesson-progress-root-detail': PK,
     'lesson-progress-nested-list': {}, 'lesson-progress-nested-detail': PK,
     'game-results-root-list': {}, 'game-results-root-detail': PK,
@@ -136,6 +136,27 @@ class _ParentFixture(TestCase):
         self.client = APIClient()
         self.client.credentials(HTTP_AUTHORIZATION=f'Token {self.token.key}')
         self.child = ChildProfile.objects.create(parent=self.user, nickname='Kid')
+
+
+class MissionRewardClaimTests(_ParentFixture):
+    def test_claim_survives_wallet_sync_and_only_first_device_is_authorized(self):
+        from django.utils import timezone
+        url = '/api/progress/mission-rewards/'
+        claim = {
+            'child_profile_id': self.child.pk,
+            'mission_ids': ['m-1', 'm-2'],
+            'date': timezone.localdate().isoformat(),
+            'device_id': 'device_alpha',
+        }
+        self.assertEqual(self.client.post(url, claim, format='json').json(), {'mission_ids': ['m-1', 'm-2']})
+        sync = self.client.post('/api/sync/', {
+            'child_profile_id': self.child.pk,
+            'daily_claims': {'mission_chest_date': claim['date']},
+        }, format='json')
+        self.assertEqual(sync.status_code, 200)
+        other_device = self.client.post(url, {**claim, 'device_id': 'device_beta'}, format='json')
+        self.assertEqual(other_device.json(), {'mission_ids': []})
+        self.assertEqual(self.client.post(url, claim, format='json').json(), {'mission_ids': ['m-1', 'm-2']})
 
 
 class ChildDeletionPurgeTests(_ParentFixture):

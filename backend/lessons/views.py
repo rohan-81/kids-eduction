@@ -8,10 +8,12 @@ from django.db.models import Max
 from django.conf import settings
 from pathlib import Path
 import hashlib
+from functools import lru_cache
 import re
 import threading
 import urllib.request
-import urllib.parse
+import base64
+import json
 import logging
 from .models import Category, Lesson, CharacterAsset
 from .serializers import CategorySerializer, LessonSerializer, CharacterAssetSerializer
@@ -63,9 +65,31 @@ class AnimalAudioView(APIView):
             logger.exception('Failed to read animal audio %s', target_file.name)
             return Response({'error': 'Audio could not be loaded.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+_CLOUD_TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize'
+_CLOUD_TTS_AUTH_LOCK = threading.Lock()
+
+
+@lru_cache(maxsize=1)
+def _cloud_tts_credentials():
+    import google.auth
+
+    credentials, _ = google.auth.default(scopes=['https://www.googleapis.com/auth/cloud-platform'])
+    return credentials
+
+
+def _cloud_tts_headers():
+    from google.auth.transport.requests import Request
+
+    headers = {'Content-Type': 'application/json'}
+    with _CLOUD_TTS_AUTH_LOCK:
+        credentials = _cloud_tts_credentials()
+        credentials.before_request(Request(), 'POST', _CLOUD_TTS_URL, headers)
+    return headers
+
+
 class TTSAudioView(APIView):
     """
-    Proxies native audio pronunciation from Google TTS for the web build.
+    Synthesizes speech through the official Google Cloud Text-to-Speech API.
 
     Hardening (audit P1-6):
     - `lang` is restricted to the app's three languages (it is interpolated into the upstream URL).
@@ -95,22 +119,28 @@ class TTSAudioView(APIView):
         with _TTS_CACHE_LOCK:
             content = _TTS_CACHE.get(cache_key)
         if content is None:
-            query = urllib.parse.urlencode({'ie': 'UTF-8', 'client': 'tw-ob', 'tl': lang, 'q': text})
-            url = f"https://translate.google.com/translate_tts?{query}"
+            if not settings.GOOGLE_CLOUD_TTS_ENABLED:
+                return Response({'error': 'Speech service unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            locale = {'gu': 'gu-IN', 'hi': 'hi-IN', 'en': 'en-US'}[lang]
+            payload = {
+                'input': {'text': text},
+                'voice': {'languageCode': locale},
+                'audioConfig': {'audioEncoding': 'MP3'},
+            }
             try:
                 req = urllib.request.Request(
-                    url,
-                    headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+                    _CLOUD_TTS_URL,
+                    method='POST',
+                    headers=_cloud_tts_headers(),
+                    data=json.dumps(payload).encode('utf-8'),
                 )
                 with urllib.request.urlopen(req, timeout=4.0) as res:
-                    upstream_ct = (res.headers.get('Content-Type') or '').lower()
-                    if upstream_ct and not (upstream_ct.startswith('audio/') or upstream_ct.startswith('application/octet-stream')):
-                        return Response({'error': 'Speech service unavailable.'}, status=status.HTTP_502_BAD_GATEWAY)
-                    content = res.read(2 * 1024 * 1024)  # an utterance is a few KB; cap runaway bodies
+                    encoded = json.loads(res.read(2 * 1024 * 1024)).get('audioContent')
+                    content = base64.b64decode(encoded or '', validate=True)
                     if not content:
                         return Response({'error': 'Speech service unavailable.'}, status=status.HTTP_502_BAD_GATEWAY)
             except Exception:
-                logger.warning('TTS upstream request failed', exc_info=True)
+                logger.warning('Cloud Text-to-Speech request failed')
                 return Response({'error': 'Speech service unavailable.'}, status=status.HTTP_502_BAD_GATEWAY)
             with _TTS_CACHE_LOCK:
                 if len(_TTS_CACHE) >= self.MAX_CACHE_ENTRIES:

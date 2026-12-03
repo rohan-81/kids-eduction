@@ -63,7 +63,7 @@ let globalSoundEnabled: boolean = true;
 
 // ---------------------------------------------------------------------------------------------
 // Child-name privacy for remote TTS (audit P1-6, COPPA / GDPR-K).
-// Text sent to the backend TTS proxy or to translate.google.com must never contain the child's
+// Text sent to the backend TTS proxy must never contain the child's
 // (or parent's) name. Names are registered by AppContext; every remote URL builder passes its
 // text through maskPrivateNames(). On-device speech and bundled audio are unaffected.
 // ---------------------------------------------------------------------------------------------
@@ -1701,16 +1701,13 @@ export const audioService = {
 
     // High-fidelity Google TTS endpoints
     const apiBase = safeGetApiBaseUrl();
-    const proxyUrl = apiBase
-      ? `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(text, lang))}`
-      : null;
-    const directUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(maskPrivateNames(text, lang))}`;
+    const proxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(text, lang))}`;
 
     // Check if we can download/cache to local file for instant native ExoPlayer playback
     if (!targetSource && fileSystemDownloadAsync && fileSystemCacheDir) {
       try {
         let hash = 0;
-        const key = `${lang}:${text}`;
+        const key = `cloud-tts-v1:${lang}:${text}`;
         for (let i = 0; i < key.length; i++) {
           hash = ((hash << 5) - hash) + key.charCodeAt(i);
           hash |= 0;
@@ -1731,37 +1728,17 @@ export const audioService = {
 
         if (!exists) {
           emitSpeechLoading(true);
-          // Priority 1: Django LAN proxy (serves full MP3 headers & bypasses mobile Google 403)
-          // Priority 2: Direct Google TTS endpoint
-          const candidateUrls: string[] = [];
-          if (proxyUrl) candidateUrls.push(proxyUrl);
-          candidateUrls.push(directUrl);
-
-          for (const url of candidateUrls) {
-            try {
-              const res = await fileSystemDownloadAsync(url, localTarget, {
-                headers: {
-                  'User-Agent':
-                    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                },
-              });
-              if (res && res.status === 200 && res.uri) {
-                targetSource = res.uri;
-                break;
-              }
-            } catch (dlErr) {
-              if (IS_DEV) console.log('[AudioService] FileSystem download error from:', url, dlErr);
-            }
-          }
+          const res = await fileSystemDownloadAsync(proxyUrl, localTarget, {});
+          if (res?.status === 200 && res.uri) targetSource = res.uri;
         }
       } catch (err) {
         if (IS_DEV) console.log('[AudioService] Local disk cache download exception:', err);
       }
     }
 
-    // If local caching was unavailable, stream directly via proxyUrl or directUrl
+    // If local caching was unavailable, stream directly via the backend
     if (!targetSource) {
-      targetSource = proxyUrl || directUrl;
+      targetSource = proxyUrl;
     }
 
     if (requestId !== currentSpeechRequestId || !globalSoundEnabled) {
@@ -2310,13 +2287,9 @@ export const audioService = {
         const wordsMatch = chunkText.match(/\S+/g);
         const chunkWordCount = wordsMatch ? wordsMatch.length : 0;
 
-        const proxyUrl = apiBase
-          ? `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`
-          : null;
-        const directUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`;
-        const targetUrl = proxyUrl || directUrl;
+        const proxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`;
 
-        const audio = new Audio(targetUrl);
+        const audio = new Audio(proxyUrl);
         activeWebAudio = audio;
         audio.playbackRate = effectiveRate;
         try {
@@ -2393,7 +2366,7 @@ export const audioService = {
         };
 
         let chunkErrored = false;
-        let usingProxy = Boolean(proxyUrl);
+
         const advanceChunk = () => {
           if (requestId !== currentSpeechRequestId) return;
           cumulativeWords += chunkWordCount;
@@ -2425,18 +2398,6 @@ export const audioService = {
           if (chunkErrored || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
           chunkErrored = true;
           if (trackInterval) clearInterval(trackInterval);
-          // If proxy failed, try direct Google TTS
-          if (usingProxy && directUrl) {
-            usingProxy = false;
-            chunkErrored = false;
-            audio.src = directUrl;
-            audio.play().catch((err) => {
-              const errName = (err as { name?: string } | null)?.name;
-              if (errName === 'AbortError' || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
-              fallbackChunkOrAdvance();
-            });
-            return;
-          }
           fallbackChunkOrAdvance();
         };
 
@@ -3020,15 +2981,11 @@ export const audioService = {
       // --- PATH A: WEB BROWSER (Audio Element streaming from backend proxy / Google TTS) ---
       if (Platform.OS === 'web' && typeof window !== 'undefined') {
         const apiBase = safeGetApiBaseUrl();
-        const proxyUrl = apiBase
-          ? `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(effectiveLang)}&text=${encodeURIComponent(maskPrivateNames(s.cleanText, effectiveLang))}`
-          : null;
-        const directUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(effectiveLang)}&q=${encodeURIComponent(maskPrivateNames(s.cleanText, effectiveLang))}`;
-        const targetUrl = proxyUrl || directUrl;
+        const proxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(effectiveLang)}&text=${encodeURIComponent(maskPrivateNames(s.cleanText, effectiveLang))}`;
 
         let audio: HTMLAudioElement | null = null;
         try {
-          audio = new Audio(targetUrl);
+          audio = new Audio(proxyUrl);
         } catch {
           audio = null;
         }
@@ -3122,12 +3079,9 @@ export const audioService = {
           // Preload upcoming sentence audio in background to eliminate transition latency
           if (sentenceIdx + 1 < sentences.length) {
             const nextS = sentences[sentenceIdx + 1];
-            const nextProxyUrl = apiBase
-              ? `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(effectiveLang)}&text=${encodeURIComponent(maskPrivateNames(nextS.cleanText, effectiveLang))}`
-              : null;
-            const nextDirectUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(effectiveLang)}&q=${encodeURIComponent(maskPrivateNames(nextS.cleanText, effectiveLang))}`;
+            const nextProxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(effectiveLang)}&text=${encodeURIComponent(maskPrivateNames(nextS.cleanText, effectiveLang))}`;
             try {
-              const preloader = new Audio(nextProxyUrl || nextDirectUrl);
+              const preloader = new Audio(nextProxyUrl);
               preloader.preload = 'auto';
             } catch {}
           }
@@ -3159,7 +3113,7 @@ export const audioService = {
         audio.onended = onSentenceFinish;
 
         let sentenceHandledError = false;
-        let usingSentenceProxy = Boolean(proxyUrl);
+
         const fallbackSentenceToWebSpeech = () => {
           if (sentenceHandledError || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
           sentenceHandledError = true;
@@ -3183,24 +3137,13 @@ export const audioService = {
           );
         };
 
-        const handleSentenceErrorOrProxy = () => {
+        const handleSentenceError = () => {
           if (sentenceHandledError || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
           if (trackInterval) clearInterval(trackInterval);
-          // Try direct URL if proxy failed
-          if (usingSentenceProxy && audio && directUrl) {
-            usingSentenceProxy = false;
-            audio.src = directUrl;
-            audio.play().catch((err) => {
-              const errName = (err as { name?: string } | null)?.name;
-              if (errName === 'AbortError' || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
-              fallbackSentenceToWebSpeech();
-            });
-            return;
-          }
           fallbackSentenceToWebSpeech();
         };
 
-        audio.onerror = handleSentenceErrorOrProxy;
+        audio.onerror = handleSentenceError;
 
         audio.play().catch((err) => {
           const errName = (err as { name?: string } | null)?.name;
@@ -3208,7 +3151,7 @@ export const audioService = {
             return;
           }
           if (IS_DEV) console.log('[AudioService] audio.play() caught:', err);
-          handleSentenceErrorOrProxy();
+          handleSentenceError();
         });
 
         return;

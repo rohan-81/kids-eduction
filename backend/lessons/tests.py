@@ -1,3 +1,5 @@
+import json
+from django.test import override_settings
 from django.test import TestCase
 from lessons.models import Category, Lesson
 
@@ -92,6 +94,7 @@ class MediaUrlAndCharacterAssetTest(TestCase):
         self.assertEqual(mimetypes.guess_type('x.webp')[0], 'image/webp')
 
 
+@override_settings(GOOGLE_CLOUD_TTS_ENABLED=True)
 class TTSProxyHardeningTest(TestCase):
     """Audit P1-6: the TTS proxy validates language and does not leak upstream errors."""
 
@@ -104,18 +107,31 @@ class TTSProxyHardeningTest(TestCase):
 
     def test_upstream_error_is_not_echoed(self):
         from unittest import mock
-        with mock.patch('lessons.views.urllib.request.urlopen', side_effect=OSError('secret internal detail')):
+        with mock.patch('lessons.views._cloud_tts_headers', return_value={}), mock.patch(
+            'lessons.views.urllib.request.urlopen', side_effect=OSError('secret internal detail'),
+        ):
             res = self.client.get('/api/tts/', {'text': 'namaste unique-1', 'lang': 'hi'})
         self.assertEqual(res.status_code, 502)
         self.assertNotIn('secret internal detail', res.content.decode())
 
-    def test_language_and_text_are_url_encoded(self):
+    def test_language_and_text_are_sent_in_a_json_request(self):
         from unittest import mock
         fake = mock.MagicMock()
-        fake.__enter__.return_value.read.return_value = b'ID3'
-        with mock.patch('lessons.views.urllib.request.urlopen', return_value=fake) as urlopen:
+        fake.__enter__.return_value.read.return_value = b'{"audioContent":"SUQz"}'
+        with mock.patch('lessons.views._cloud_tts_headers', return_value={'authorization': 'Bearer test'}), mock.patch(
+            'lessons.views.urllib.request.urlopen', return_value=fake,
+        ) as urlopen:
             res = self.client.get('/api/tts/', {'text': 'a&tl=xx unique-2', 'lang': 'gu'})
         self.assertEqual(res.status_code, 200)
-        url = urlopen.call_args[0][0].full_url
-        self.assertIn('tl=gu', url)
-        self.assertNotIn('tl=xx', url)
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, 'https://texttospeech.googleapis.com/v1/text:synthesize')
+        self.assertEqual(request.get_method(), 'POST')
+        payload = json.loads(request.data)
+        self.assertEqual(payload['voice']['languageCode'], 'gu-IN')
+        self.assertEqual(payload['input']['text'], 'a&tl=xx unique-2')
+        self.assertEqual(res.content, b'ID3')
+
+    @override_settings(GOOGLE_CLOUD_TTS_ENABLED=False)
+    def test_unconfigured_cloud_fallback_returns_unavailable(self):
+        response = self.client.get('/api/tts/', {'text': 'unconfigured-test', 'lang': 'en'})
+        self.assertEqual(response.status_code, 503)

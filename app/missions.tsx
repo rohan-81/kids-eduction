@@ -131,10 +131,21 @@ export default function MissionsScreen() {
     const rewards = missions
       .filter(mission => mission.current >= mission.target)
       .map(mission => ({ id: mission.id, coins: mission.rewardCoins }));
-    if (rewards.length) {
-      const legacyKey = getScopedStorageKey('@kidszone_mission_rewards', today);
-      void claimMissionRewards(today, rewards, legacyKey).catch(() => {});
-    }
+    if (!rewards.length) return;
+    const legacyKey = getScopedStorageKey('@kidszone_mission_rewards', today);
+    let active = true;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const claim = () => {
+      if (!active || getTodayDateKey() !== today) return;
+      void claimMissionRewards(today, rewards, legacyKey).catch(() => {
+        if (active) retry = setTimeout(claim, 20000);
+      });
+    };
+    claim();
+    return () => {
+      active = false;
+      clearTimeout(retry);
+    };
   }, [missions, today, currentUser?.id, activeProfileId, claimMissionRewards]);
 
   const completedCount = missions.filter((m) => m.current >= m.target).length;

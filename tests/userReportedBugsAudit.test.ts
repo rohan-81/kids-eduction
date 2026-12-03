@@ -754,9 +754,10 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       const nodePath = require('path');
       const read = (relPath: string) => nodeFs.readFileSync(nodePath.join(__dirname, '..', relPath), 'utf8');
 
-      // 1. Setup skip & mediaUrl priority over GitHub raw URL
+      // 1. Setup skip and configured media priority over the backend mirror
       const packService = read('src/services/contentPackService.ts');
-      expect(packService).toContain('[mediaUrl, cdnUrl]');
+      expect(packService).toContain('[mediaUrl, `${backendMedia}/${packName}`]');
+      expect(packService).not.toContain('raw.githubusercontent.com');
       expect(packService).toContain('markSetupSkipped');
       expect(read('app/setup.tsx')).toContain('handleSkipSetup');
       expect(read('app/index.tsx')).toContain('isSetupSkipped');

@@ -192,10 +192,11 @@ describe('Web-safe dialogs and navigation', () => {
     }
   );
 
-  test('rhymes song playback is safely gated as Coming Soon with KidDialog (no robotic speech)', () => {
+  test('rhymes can read lyrics aloud when a studio recording is absent', () => {
     const code = read('app/rhymes.tsx');
-    expect(code).not.toMatch(/audioService\.speak/);
-    expect(code).toContain('handleComingSoon');
+    expect(code).toContain('audioService.speak(line.main');
+    expect(code).not.toContain('handleComingSoon');
+    expect(code).toContain('rhymeAudioService.play(activeRhyme)');
     expect(code).toContain('useKidDialog');
   });
 
