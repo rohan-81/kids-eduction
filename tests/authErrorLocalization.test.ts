@@ -36,6 +36,30 @@ describe('Auth Error Localization and Translation', () => {
     expect(hi).toContain('पासवर्ड मेल नहीं खाते');
   });
 
+  test('translates existing username and weak password errors across all 3 languages', () => {
+    const dupUser = 'username: A user with that username already exists.';
+    expect(localizeAuthError(dupUser, 'en')).toContain('username already exists');
+    expect(localizeAuthError(dupUser, 'gu')).toContain('પહેલેથી વપરાયેલું');
+    expect(localizeAuthError(dupUser, 'hi')).toContain('पहले से मौजूद');
+
+    const weakPw = 'password: The password is too similar to the username.';
+    expect(localizeAuthError(weakPw, 'en')).toContain('stronger password');
+    expect(localizeAuthError(weakPw, 'gu')).toContain('મજબૂત પાસવર્ડ');
+    expect(localizeAuthError(weakPw, 'hi')).toContain('मज़बूत पासवर्ड');
+  });
+
+  test('register screen places error banner right above submit button and highlights fields', () => {
+    const fs = require('fs');
+    const path = require('path');
+    const regCode = fs.readFileSync(path.join(__dirname, '..', 'app/register.tsx'), 'utf8');
+    const errIdx = regCode.indexOf('testID="register-error-banner"');
+    const btnIdx = regCode.indexOf('title={t(\'auth.registerBtn\')}');
+    expect(errIdx).toBeGreaterThan(-1);
+    expect(btnIdx).toBeGreaterThan(errIdx);
+    expect(regCode).toContain('inputContainerError');
+    expect(regCode).toContain('fieldErrorText');
+  });
+
   test('resolves api base url dynamically', () => {
     const url = getApiBaseUrl();
     expect(typeof url).toBe('string');

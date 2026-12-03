@@ -100,6 +100,20 @@ export default function RegisterScreen() {
       (progress?.coins || 0) > (progress?.coinsBaseline ?? 50));
   const [keepGuestProgress, setKeepGuestProgress] = useState(true);
 
+  const localizedError = errorMessage ? localizeAuthError(errorMessage, language) : '';
+  const lowerErr = errorMessage.toLowerCase();
+  const errorField: 'username' | 'email' | 'password' | 'confirmPassword' | null = !errorMessage
+    ? null
+    : lowerErr.includes('match') || lowerErr.includes('confirm')
+    ? 'confirmPassword'
+    : lowerErr.includes('password') || lowerErr.includes('at least 6') || lowerErr.includes('too common') || lowerErr.includes('numeric')
+    ? 'password'
+    : lowerErr.includes('email')
+    ? 'email'
+    : lowerErr.includes('username')
+    ? 'username'
+    : null;
+
   // Entrance animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(20)).current;
@@ -357,16 +371,6 @@ export default function RegisterScreen() {
               },
             ]}
           >
-            {/* Error Message Banner */}
-            {!!errorMessage && (
-              <View style={styles.errorBanner}>
-                <Glyph name="warning" size={17} color={'#475569'} strokeWidth={3} />
-                <Text style={styles.errorText}>
-                  {localizeAuthError(errorMessage, language)}
-                </Text>
-              </View>
-            )}
-
             {/* Parent Full Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.parentName')}</Text>
@@ -394,8 +398,8 @@ export default function RegisterScreen() {
               <Text style={styles.inputLabel}>
                 {t('auth.username')} <Text style={styles.requiredAsterisk}>*</Text>
               </Text>
-              <View style={styles.inputContainer}>
-                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color="#64748B" /></View>
+              <View style={[styles.inputContainer, errorField === 'username' && styles.inputContainerError]}>
+                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={errorField === 'username' ? '#DC2626' : '#64748B'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -415,13 +419,16 @@ export default function RegisterScreen() {
                   autoCorrect={false}
                 />
               </View>
+              {errorField === 'username' && !!localizedError && (
+                <Text style={styles.fieldErrorText}>{localizedError}</Text>
+              )}
             </View>
 
             {/* Email Address */}
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.email')}</Text>
-              <View style={styles.inputContainer}>
-                <View style={styles.fieldIconWrap}><AuthMailIcon size={20} color="#64748B" /></View>
+              <View style={[styles.inputContainer, errorField === 'email' && styles.inputContainerError]}>
+                <View style={styles.fieldIconWrap}><AuthMailIcon size={20} color={errorField === 'email' ? '#DC2626' : '#64748B'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -433,12 +440,18 @@ export default function RegisterScreen() {
                   }
                   placeholderTextColor="#94A3B8"
                   value={email}
-                  onChangeText={setEmail}
+                  onChangeText={(text) => {
+                    setEmail(text);
+                    if (errorMessage) setErrorMessage('');
+                  }}
                   keyboardType="email-address"
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
               </View>
+              {errorField === 'email' && !!localizedError && (
+                <Text style={styles.fieldErrorText}>{localizedError}</Text>
+              )}
             </View>
 
             {/* Password */}
@@ -446,8 +459,8 @@ export default function RegisterScreen() {
               <Text style={styles.inputLabel}>
                 {t('auth.password')} <Text style={styles.requiredAsterisk}>*</Text>
               </Text>
-              <View style={styles.inputContainer}>
-                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color="#64748B" /></View>
+              <View style={[styles.inputContainer, errorField === 'password' && styles.inputContainerError]}>
+                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={errorField === 'password' ? '#DC2626' : '#64748B'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -476,6 +489,9 @@ export default function RegisterScreen() {
                   {showPassword ? <AuthEyeOpenIcon size={20} color="#7C3AED" /> : <AuthEyeClosedIcon size={20} color="#94A3B8" />}
                 </TouchableOpacity>
               </View>
+              {errorField === 'password' && !!localizedError && (
+                <Text style={styles.fieldErrorText}>{localizedError}</Text>
+              )}
             </View>
 
             {/* Confirm Password */}
@@ -483,8 +499,8 @@ export default function RegisterScreen() {
               <Text style={styles.inputLabel}>
                 {t('auth.confirmPassword')} <Text style={styles.requiredAsterisk}>*</Text>
               </Text>
-              <View style={styles.inputContainer}>
-                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color="#64748B" /></View>
+              <View style={[styles.inputContainer, errorField === 'confirmPassword' && styles.inputContainerError]}>
+                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={errorField === 'confirmPassword' ? '#DC2626' : '#64748B'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -513,6 +529,9 @@ export default function RegisterScreen() {
                   {showConfirmPassword ? <AuthEyeOpenIcon size={20} color="#7C3AED" /> : <AuthEyeClosedIcon size={20} color="#94A3B8" />}
                 </TouchableOpacity>
               </View>
+              {errorField === 'confirmPassword' && !!localizedError && (
+                <Text style={styles.fieldErrorText}>{localizedError}</Text>
+              )}
             </View>
 
             {/* Child Profile Section Card */}
@@ -605,6 +624,14 @@ export default function RegisterScreen() {
                   trackColor={{ false: '#CBD5E1', true: '#8B5CF6' }}
                   thumbColor="#FFFFFF"
                 />
+              </View>
+            )}
+
+            {/* Error Message Banner directly above Submit so it is never hidden off-screen */}
+            {!!localizedError && (
+              <View style={styles.errorBanner} testID="register-error-banner" accessibilityLiveRegion="polite">
+                <Glyph name="warning" size={17} color="#DC2626" strokeWidth={3} />
+                <Text style={styles.errorText}>{localizedError}</Text>
               </View>
             )}
 
@@ -851,6 +878,18 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     height: 52,
     overflow: 'hidden',
+  },
+  inputContainerError: {
+    borderColor: '#EF4444',
+    backgroundColor: '#FEF2F2',
+  },
+  fieldErrorText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#DC2626',
+    marginTop: 5,
+    marginLeft: 4,
+    lineHeight: 16,
   },
   fieldIconWrap: {
     marginRight: 10,

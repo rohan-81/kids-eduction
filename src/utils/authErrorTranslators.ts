@@ -82,7 +82,21 @@ export function localizeAuthError(
     return 'Passwords do not match. Please re-enter.';
   }
 
-  // 6. Password too short
+  // 6. Password strength & length
+  if (
+    lower.includes('too common') ||
+    lower.includes('entirely numeric') ||
+    lower.includes('too similar')
+  ) {
+    if (language === 'gu') {
+      return 'કૃપા કરીને અક્ષરો અને અંકો સાથેનો વધુ મજબૂત પાસવર્ડ પસંદ કરો.';
+    }
+    if (language === 'hi') {
+      return 'कृपया अक्षरों और अंकों के साथ एक मज़बूत पासवर्ड चुनें।';
+    }
+    return 'Please choose a stronger password with a mix of letters and numbers.';
+  }
+
   if (lower.includes('at least 6') || lower.includes('short') || lower.includes('characters')) {
     if (language === 'gu') {
       return 'પાસવર્ડ ઓછામાં ઓછો ૬ અક્ષરનો હોવો જોઈએ.';
@@ -104,7 +118,17 @@ export function localizeAuthError(
     return 'A user with that username already exists. Please choose another.';
   }
 
-  // 8. Email already exists
+  // 8. Email validation & already exists
+  if (lower.includes('valid email') || (lower.includes('email') && lower.includes('valid'))) {
+    if (language === 'gu') {
+      return 'કૃપા કરીને માન્ય ઈમેલ સરનામું દાખલ કરો.';
+    }
+    if (language === 'hi') {
+      return 'कृपया एक मान्य ईमेल पता दर्ज करें।';
+    }
+    return 'Please enter a valid email address.';
+  }
+
   if (lower.includes('email') && (lower.includes('exist') || lower.includes('already') || lower.includes('registered'))) {
     if (language === 'gu') {
       return 'આ ઇમેઇલ સરનામું પહેલેથી નોંધાયેલું છે. કૃપા કરીને લૉગિન કરો.';
@@ -113,6 +137,17 @@ export function localizeAuthError(
       return 'यह ईमेल पता पहले से पंजीकृत है। कृपया लॉगिन करें।';
     }
     return 'This email address is already registered. Please sign in instead.';
+  }
+
+  // 9. Rate limit
+  if (lower.includes('throttl') || lower.includes('too many') || lower.includes('expected available')) {
+    if (language === 'gu') {
+      return 'ઘણા બધા પ્રયાસો થયા છે. કૃપા કરીને થોડીવાર પછી ફરી પ્રયાસ કરો.';
+    }
+    if (language === 'hi') {
+      return 'बहुत अधिक प्रयास किए गए हैं। कृपया थोड़ी देर बाद फिर प्रयास करें।';
+    }
+    return 'Too many attempts. Please wait a minute and try again.';
   }
 
   // 9. Registration failed
