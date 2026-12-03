@@ -210,7 +210,11 @@ def _send_otp_email(to_email: str, greeting_name: str, otp: str) -> None:
 
     backend_path = getattr(settings, 'EMAIL_BACKEND', '')
     is_testing = getattr(settings, 'TESTING', False)
-    if is_testing or ('smtp' in backend_path.lower() and getattr(settings, 'EMAIL_HOST', '')):
+    email_host = getattr(settings, 'EMAIL_HOST', '')
+    if is_testing or ('smtp' in backend_path.lower() and email_host):
+        if not is_testing and email_host not in ('localhost', '127.0.0.1'):
+            if not getattr(settings, 'EMAIL_HOST_USER', '') or not getattr(settings, 'EMAIL_HOST_PASSWORD', ''):
+                raise RuntimeError('EMAIL_NOT_CONFIGURED')
         sent = send_mail(
             subject=subject,
             message=body,
