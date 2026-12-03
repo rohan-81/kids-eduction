@@ -593,6 +593,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const resetAll = async () => {
     profileEpochRef.current += 1;
+    await storageService.flushSaveQueue();
     await Promise.all([
       clearDailyLockForCurrentScope('mystery'),
       clearDailyLockForCurrentScope('challenge'),
