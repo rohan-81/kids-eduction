@@ -270,6 +270,25 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(selected?.name).toBe('Google US English');
     });
 
+    test('Prioritizes Indian English (en-IN) over US/UK English and UK English over US English for Indian children', () => {
+      const englishVoices = [
+        { name: 'Google US English', lang: 'en-US' },
+        { name: 'Google UK English Female', lang: 'en-GB' },
+        { name: 'Microsoft Neerja Online (Natural) - English (India)', lang: 'en-IN' },
+      ];
+      expect(selectBestFemaleVoice(englishVoices, 'en')?.name).toBe(
+        'Microsoft Neerja Online (Natural) - English (India)'
+      );
+      const withoutIndian = englishVoices.filter((v) => v.lang !== 'en-IN');
+      expect(selectBestFemaleVoice(withoutIndian, 'en')?.name).toBe('Google UK English Female');
+    });
+
+    test('Uses slower child-friendly English cadence (0.86x at normal 1.0x setting)', () => {
+      expect(audioService.getEffectiveSpeechRate('en', 1.0)).toBe(0.86);
+      expect(audioService.getEffectiveSpeechRate('en', 0.8)).toBe(0.72);
+      expect(audioService.getEffectiveSpeechRate('en', 1.18)).toBe(1.01);
+    });
+
     test('Strictly avoids Android male boy voices (-gub, -hib, -gud) when female is requested', () => {
       const androidVoices = [
         { name: 'gu-in-x-gub-local', lang: 'gu-IN' }, // Android Gujarati Male (Voice B)

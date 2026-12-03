@@ -271,12 +271,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         soundEffects.setSoundEnabled(savedPrefs.soundEnabled);
         audioService.setSoundEnabled(savedPrefs.soundEnabled);
 
-        const [storedGender, storedRate, storedPitch] = await Promise.all([
-          audioService.initVoiceGender(),
+        const [, storedRate, storedPitch] = await Promise.all([
+          audioService.setVoiceGender('female'),
           audioService.initVoiceRate(),
           audioService.initVoicePitch(),
         ]);
-        setVoiceGenderState(storedGender);
+        setVoiceGenderState('female');
         setVoiceRateState(storedRate);
         setVoicePitchState(storedPitch);
 

@@ -704,6 +704,22 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
     } else {
       if (vLang.startsWith('en')) {
         score += 6000;
+        // Strongly prefer Indian English voices so Indian children hear familiar, clear pronunciation
+        if (
+          vLang.startsWith('en-in') ||
+          name.includes('india') ||
+          name.includes('neerja') ||
+          name.includes('heera') ||
+          name.includes('prabhat') ||
+          name.includes('ravi') ||
+          name.includes('-ena') ||
+          name.includes('-ene')
+        ) {
+          score += 2500;
+        } else if (vLang.startsWith('en-gb') || name.includes('uk english') || name.includes('british')) {
+          // UK English aligns much more closely with Indian school pronunciation than nasal US English
+          score += 400;
+        }
       } else {
         return -50000;
       }
@@ -796,7 +812,7 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
 
     // 4. Heavily penalize legacy robotic desktop SAPI voices (Kalpana, Desktop)
     if (name.includes('desktop') || name.includes('kalpana')) {
-      score -= 1500;
+      score -= 4500;
     }
 
     return score;
@@ -1443,11 +1459,12 @@ export const audioService = {
   getEffectiveSpeechRate(lang: AppLanguage = 'en', baseRate?: number): number {
     const rateToUse = typeof baseRate === 'number' && !isNaN(baseRate) ? baseRate : currentVoiceRate;
     if (lang === 'gu') {
-      return Math.min(1.35, Math.max(0.85, Math.round(0.95 * rateToUse * 100) / 100));
+      return Math.min(1.35, Math.max(0.75, Math.round(0.95 * rateToUse * 100) / 100));
     } else if (lang === 'hi') {
-      return Math.min(1.35, Math.max(0.85, Math.round(0.96 * rateToUse * 100) / 100));
+      return Math.min(1.35, Math.max(0.75, Math.round(0.96 * rateToUse * 100) / 100));
     }
-    return Math.min(1.35, Math.max(0.85, Math.round(rateToUse * 100) / 100));
+    // Calibrated slower, clearer English cadence so Indian children (ages 2-8) catch every word
+    return Math.min(1.35, Math.max(0.72, Math.round(0.86 * rateToUse * 100) / 100));
   },
 
   getVoiceGender(): VoiceGender {
@@ -1638,9 +1655,19 @@ export const audioService = {
           return;
         }
 
-        // Check if Web Speech Synthesis actually has a compatible voice for this language
+        // Check if Web Speech Synthesis actually has a compatible high-quality voice for this language
         const voices = this.getAvailableWebVoices();
-        const hasCompatibleVoice = !!selectBestVoice(voices, effectiveLang, currentVoiceGender);
+        const bestWebVoice = selectBestVoice(voices, effectiveLang, currentVoiceGender);
+        const bestName = (bestWebVoice?.name || '').toLowerCase();
+        const bestLang = (bestWebVoice?.lang || '').toLowerCase();
+        const isLegacyDesktopOnly =
+          bestName.includes('desktop') &&
+          !bestName.includes('natural') &&
+          !bestName.includes('neural') &&
+          !bestName.includes('online') &&
+          !bestName.includes('google') &&
+          !bestLang.startsWith('en-in');
+        const hasCompatibleVoice = !!bestWebVoice && !isLegacyDesktopOnly;
 
         // For stories, sentences, dynamic reading, or male/child voices:
         // When a compatible native voice is available, use zero-latency Web SpeechSynthesis
@@ -2211,12 +2238,17 @@ export const audioService = {
       if (localAudioUrl) {
         const audio = new Audio(localAudioUrl);
         activeWebAudio = audio;
+        audio.defaultPlaybackRate = effectiveRate;
         audio.playbackRate = effectiveRate;
         try {
           audio.preservesPitch = true;
         } catch {}
 
+        audio.onloadedmetadata = () => {
+          try { audio.playbackRate = effectiveRate; } catch {}
+        };
         audio.onplay = () => {
+          try { audio.playbackRate = effectiveRate; } catch {}
           emitSpeechStart();
         };
 
@@ -2291,6 +2323,7 @@ export const audioService = {
 
         const audio = new Audio(proxyUrl);
         activeWebAudio = audio;
+        audio.defaultPlaybackRate = effectiveRate;
         audio.playbackRate = effectiveRate;
         try {
           audio.preservesPitch = true;
@@ -2333,10 +2366,14 @@ export const audioService = {
           }
         };
 
-        audio.onloadedmetadata = ensureTimings;
+        audio.onloadedmetadata = () => {
+          try { audio.playbackRate = effectiveRate; } catch {}
+          ensureTimings();
+        };
         audio.ondurationchange = ensureTimings;
 
         audio.onplay = () => {
+          try { audio.playbackRate = effectiveRate; } catch {}
           if (currentChunkIdx === 0) {
             emitSpeechStart();
           }
@@ -2546,7 +2583,20 @@ export const audioService = {
         // Language-calibrated natural pitch and storytelling pace for kids
         const voiceIsActuallyMale = selectedVoice ? isMaleVoiceName(selectedVoice.name || '') : false;
         const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
-        const speechRate = this.getEffectiveSpeechRate(lang);
+        const baseEffectiveRate = this.getEffectiveSpeechRate(lang);
+        const selectedName = (selectedVoice?.name || '').toLowerCase();
+        const selectedLang = (selectedVoice?.lang || '').toLowerCase();
+        const isIndianEnglishVoice =
+          selectedLang.startsWith('en-in') ||
+          selectedName.includes('india') ||
+          selectedName.includes('neerja') ||
+          selectedName.includes('heera') ||
+          selectedName.includes('prabhat');
+        // Foreign browser voices (US/UK) speak noticeably faster than Indian voices at the same rate
+        const speechRate =
+          lang === 'en' && !isIndianEnglishVoice
+            ? Math.max(0.70, Math.round(baseEffectiveRate * 0.94 * 100) / 100)
+            : baseEffectiveRate;
 
         utterance.pitch = speechPitch;
         utterance.rate = speechRate;
