@@ -63,7 +63,7 @@ export const PROFILE_OUTBOX_KEY = '@kidszone_profile_outbox';
 export const PENDING_RESET_PREFIX = '@kidszone_pending_reset_';
 export const PENDING_AVATAR_PREFIX = '@kidszone_pending_avatar_';
 
-export const NETWORK_TIMEOUT_MS = 15000;
+export const NETWORK_TIMEOUT_MS = 20000;
 
 const isStaleNickname = (name?: string): boolean => {
   if (!name) return true;

@@ -211,6 +211,7 @@ export interface UserProgress {
   lastChallengeTotal?: number;
   /** Date key (YYYY-MM-DD) the Daily Missions treasure chest was last opened. */
   lastMissionChestDate?: string;
+  missionRewards?: { date: string; ids: string[] };
   mysteryRewardsClaimedCount?: number;
   gardenPlants: GardenPlant[];
   currentAvatar: {
@@ -251,6 +252,7 @@ export interface ChildProfile {
 }
 
 export interface AuthUser {
+  has_password?: boolean;
   id: number;
   username: string;
   email?: string;

@@ -568,7 +568,7 @@ class GoogleLoginTests(TestCase):
                 wrong_aud = self.client.post('/api/auth/google/', {'id_token': 'tok'}, format='json')
         self.assertEqual(wrong_aud.status_code, 401)
 
-        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=[]):
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['any']):
             with mock.patch(
                 'accounts.views._verify_google_id_token',
                 return_value={'email': 'a@example.com', 'email_verified': 'false', 'aud': 'any'},
@@ -576,6 +576,14 @@ class GoogleLoginTests(TestCase):
                 unverified = self.client.post('/api/auth/google/', {'id_token': 'tok'}, format='json')
         self.assertEqual(unverified.status_code, 400)
 
+    def test_google_login_requires_an_audience_allowlist(self):
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=[]):
+            with mock.patch('accounts.views._verify_google_id_token') as verify:
+                response = self.client.post('/api/auth/google/', {'id_token': 'token'}, format='json')
+        self.assertEqual(response.status_code, 503)
+        verify.assert_not_called()
+
+    @override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-123.apps.googleusercontent.com'])
     def test_google_login_rejects_missing_or_invalid_token(self):
         missing = self.client.post('/api/auth/google/', {}, format='json')
         self.assertEqual(missing.status_code, 400)
@@ -591,3 +599,38 @@ class GoogleLoginTests(TestCase):
         with mock.patch('accounts.views._verify_google_id_token', side_effect=http_err):
             invalid = self.client.post('/api/auth/google/', {'id_token': 'bad-token'}, format='json')
         self.assertEqual(invalid.status_code, 401)
+
+
+class AccountDeletionAndLegacySessionRegressionTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username='google_only', email='google-only@example.com')
+        self.token = Token.objects.create(user=self.user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {self.token.key}')
+
+    def test_legacy_token_expires_after_thirty_days(self):
+        Token.objects.filter(pk=self.token.pk).update(created=timezone.now() - timedelta(days=31))
+        self.assertEqual(self.client.get('/api/auth/session/').status_code, 401)
+        self.assertFalse(Token.objects.filter(pk=self.token.pk).exists())
+
+    def test_google_only_account_can_delete_with_a_purpose_bound_email_code(self):
+        with mock.patch('accounts.views._is_email_configured', return_value=True), mock.patch('accounts.views._send_otp_email') as send:
+            response = self.client.post('/api/auth/delete-account/', {'action': 'send_code'}, format='json')
+        self.assertEqual(response.status_code, 200)
+        code = send.call_args.args[2]
+        self.assertEqual(send.call_args.kwargs['purpose'], 'delete')
+        reset = self.client.post('/api/auth/verify-reset-otp/', {'identifier': self.user.username, 'otp': code}, format='json')
+        self.assertEqual(reset.status_code, 400)
+        response = self.client.post('/api/auth/delete-account/', {'otp': code}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+
+    def test_web_google_only_account_can_delete_with_email_code(self):
+        with mock.patch('accounts.views._is_email_configured', return_value=True), mock.patch('accounts.views._send_otp_email') as send:
+            response = self.client.post('/delete-account/', {'identifier': self.user.email, 'action': 'send_code'})
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post('/delete-account/', {
+            'identifier': self.user.email, 'confirm': 'yes', 'otp': send.call_args.args[2],
+        })
+        self.assertContains(response, 'have been permanently deleted')
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())

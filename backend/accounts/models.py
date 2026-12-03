@@ -7,6 +7,7 @@ class PasswordResetOTP(models.Model):
     """Persistent, single-use 6-digit OTP challenge with strict attempt lockout."""
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='password_reset_otps')
+    purpose = models.CharField(max_length=8, default='reset')
     otp_hash = models.CharField(max_length=128)
     attempts = models.PositiveSmallIntegerField(default=0)
     max_attempts = models.PositiveSmallIntegerField(default=5)

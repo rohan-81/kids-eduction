@@ -14,9 +14,8 @@ import { spacing, radii, shadows } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getTodayDateKey, storageService } from '../src/services/storageService';
-import { claimScopedSetReward, getScopedStorageKey } from '../src/utils/dailyLocks';
+import { getTodayDateKey } from '../src/services/storageService';
+import { getScopedStorageKey } from '../src/utils/dailyLocks';
 import { getDailyMissionActivity, type DailyMissionActivity } from '../src/utils/dailyMissionTracker';
 import { KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
@@ -54,7 +53,7 @@ interface MissionItem {
 
 export default function MissionsScreen() {
   const router = useRouter();
-  const { progress, updateProgress, addCoins, speak, language, currentUser, activeProfileId } = useApp();
+  const { progress, claimMissionRewards, claimMissionChest, speak, language, currentUser, activeProfileId } = useApp();
   const activeLang = language || 'en';
 
   const today = getTodayDateKey();
@@ -128,40 +127,15 @@ export default function MissionsScreen() {
   const [chestModal, setChestModal] = useState(false);
   const chestBusyRef = useRef(false);
 
-  // Grant advertised per-mission rewardCoins once per day when a mission reaches its target.
-  // Roll back scoped claim if addCoins fails so coins are never silently dropped.
   React.useEffect(() => {
-    const scopeKey = getScopedStorageKey('@kidszone_mission_rewards', today);
-    let active = true;
-    void (async () => {
-      const newlyClaimed: MissionItem[] = [];
-      let totalGrant = 0;
-      for (const m of missions) {
-        if (m.current >= m.target) {
-          const fresh = await claimScopedSetReward(scopeKey, m.id);
-          if (fresh) {
-            newlyClaimed.push(m);
-            totalGrant += m.rewardCoins;
-          }
-        }
-      }
-      if (active && totalGrant > 0) {
-        try {
-          await addCoins(totalGrant);
-        } catch {
-          try {
-            const raw = await AsyncStorage.getItem(scopeKey);
-            const list: string[] = raw ? JSON.parse(raw) : [];
-            const rollback = list.filter((id) => !newlyClaimed.some((m) => m.id === id));
-            await AsyncStorage.setItem(scopeKey, JSON.stringify(rollback));
-          } catch {}
-        }
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [missions, today, currentUser?.id, activeProfileId, addCoins]);
+    const rewards = missions
+      .filter(mission => mission.current >= mission.target)
+      .map(mission => ({ id: mission.id, coins: mission.rewardCoins }));
+    if (rewards.length) {
+      const legacyKey = getScopedStorageKey('@kidszone_mission_rewards', today);
+      void claimMissionRewards(today, rewards, legacyKey).catch(() => {});
+    }
+  }, [missions, today, currentUser?.id, activeProfileId, claimMissionRewards]);
 
   const completedCount = missions.filter((m) => m.current >= m.target).length;
   const canOpenChest = completedCount >= 2;
@@ -182,30 +156,9 @@ export default function MissionsScreen() {
 
     chestBusyRef.current = true;
     try {
-      const { result: granted, progress: latest } = await storageService.mutateProgress<boolean>((p) => {
-        if (p.lastMissionChestDate === today) {
-          return { patch: null, result: false };
-        }
-        return {
-          patch: {
-            coins: (p.coins || 0) + CHEST_REWARD.coins,
-            water: (p.water || 0) + CHEST_REWARD.water,
-            stars: (p.stars || 0) + CHEST_REWARD.stars,
-            lastMissionChestDate: today,
-          },
-          result: true,
-        };
-      });
-      if (!granted) return;
-
+      if (!(await claimMissionChest(today, CHEST_REWARD))) return;
       soundEffects.playTadaaa();
       setChestModal(true);
-      await updateProgress({
-        coins: latest.coins,
-        water: latest.water,
-        stars: latest.stars,
-        lastMissionChestDate: today,
-      });
       speak(
         activeLang === 'en'
           ? 'Woohoo! Secret treasure chest opened! You earned 50 coins!'
@@ -214,6 +167,8 @@ export default function MissionsScreen() {
           : 'અરે વાહ! સરપ્રાઈઝ તિજોરી ખુલી ગઈ! તમને ૫૦ સિક્કા મળ્યા!',
         activeLang
       );
+    } catch {
+      speak(activeLang === 'gu' ? '??? ?????? ???.' : activeLang === 'hi' ? '??? ?? ????? ?????' : 'Please try again.', activeLang);
     } finally {
       chestBusyRef.current = false;
     }

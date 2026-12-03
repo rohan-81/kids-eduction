@@ -8,7 +8,6 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
-from rest_framework.authtoken.models import Token
 from child_profiles.models import ChildProfile
 from child_profiles.serializers import ChildProfileSerializer
 from .models import RegistrationEmailOTP
@@ -16,10 +15,11 @@ from .models import RegistrationEmailOTP
 
 class UserSerializer(serializers.ModelSerializer):
     child_profiles = serializers.SerializerMethodField()
+    has_password = serializers.BooleanField(source='has_usable_password', read_only=True)
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'date_joined', 'child_profiles']
+        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'date_joined', 'child_profiles', 'has_password']
         read_only_fields = ['id', 'date_joined']
 
     def get_child_profiles(self, obj):
@@ -164,7 +164,6 @@ class RegisterSerializer(serializers.ModelSerializer):
                 )
 
                 # Create auth token for seamless instant login
-                Token.objects.get_or_create(user=user)
 
                 # Create initial child profile linked to this parent
                 ChildProfile.objects.create(

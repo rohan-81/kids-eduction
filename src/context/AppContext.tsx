@@ -66,6 +66,8 @@ interface AppContextValue {
   recordScore: (gameType: string, score: number, totalQuestions?: number) => Promise<void>;
   updateProgress: (newProg: Partial<UserProgress>) => Promise<void>;
   addCoins: (amount: number) => Promise<void>;
+  claimMissionRewards: (date: string, rewards: { id: string; coins: number }[], legacyKey: string) => Promise<boolean>;
+  claimMissionChest: (date: string, reward: { coins: number; stars: number; water: number }) => Promise<boolean>;
   /** Spends coins; `grant` returns what was bought and is saved atomically with the deduction. */
   spendCoins: (amount: number, grant?: (current: UserProgress) => Partial<UserProgress>) => Promise<boolean>;
   recordWrongAnswer: (wrong: {
@@ -94,7 +96,7 @@ interface AppContextValue {
     options?: { carryOverGuestProgress?: boolean }
   ) => Promise<AuthResult>;
   logoutUser: (allDevices?: boolean) => Promise<void>;
-  deleteAccount: (password?: string) => Promise<{ success: boolean; error?: string }>;
+  deleteAccount: (password?: string, otp?: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);
@@ -480,6 +482,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const applyMissionReward = async (
+    claim: () => Promise<{ result: boolean; progress: UserProgress }>,
+  ): Promise<boolean> => {
+    const epoch = profileEpochRef.current;
+    const targetProfileId = activeProfileId;
+    const { result, progress: updated } = await claim();
+    if (!result) return false;
+    if (epoch === profileEpochRef.current) setProgress(updated);
+    if (authToken && !isGuest && targetProfileId) {
+      backendService.syncAllProgressWithCloud(updated, false, Number(targetProfileId)).catch(() => {});
+    }
+    return true;
+  };
+
+  const claimMissionRewards: AppContextValue['claimMissionRewards'] = (date, rewards, legacyKey) =>
+    applyMissionReward(() => storageService.claimMissionRewards(date, rewards, legacyKey));
+
+  const claimMissionChest: AppContextValue['claimMissionChest'] = (date, reward) =>
+    applyMissionReward(() => storageService.claimMissionChest(date, reward));
+
   const addCoins = async (amount: number) => {
     const epoch = profileEpochRef.current;
     const targetProfileId = activeProfileId;
@@ -640,8 +662,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setIsGuest(false);
   };
 
-  const deleteAccount = async (password?: string): Promise<{ success: boolean; error?: string }> => {
-    const result = await authService.deleteAccount(password || '');
+  const deleteAccount = async (password?: string, otp?: string): Promise<{ success: boolean; error?: string }> => {
+    const result = await authService.deleteAccount(password || '', otp);
     if (result.success) {
       await resetAll();
     }
@@ -981,6 +1003,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       recordScore,
       updateProgress,
       addCoins,
+      claimMissionRewards,
+      claimMissionChest,
       spendCoins,
       recordWrongAnswer,
       clearWrongAnswer,

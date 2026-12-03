@@ -1,9 +1,21 @@
 import { authService } from '../src/services/authService';
 import { sessionService } from '../src/services/sessionService';
 import { storageService } from '../src/services/storageService';
+import { Platform } from 'react-native';
 
 // Mock AsyncStorage
 const mockStorage: Record<string, string> = {};
+const mockSecureStorage: Record<string, string> = {};
+
+jest.mock('expo-secure-store', () => ({
+  getItemAsync: async (key: string) => mockSecureStorage[key] ?? null,
+  setItemAsync: async (key: string, value: string) => {
+    mockSecureStorage[key] = value;
+  },
+  deleteItemAsync: async (key: string) => {
+    delete mockSecureStorage[key];
+  },
+}));
 
 jest.mock('@react-native-async-storage/async-storage', () => ({
   __esModule: true,
@@ -49,6 +61,35 @@ describe('AuthService Tests', () => {
     expect(state.user?.username).toBe('parent_user');
     expect(authService.isAuthenticated()).toBe(true);
     expect(authService.getToken()).toBe('test-token-123');
+  });
+
+  test.each([true, false])('Android migrates a legacy session (standalone token: %s)', async (hasStandaloneToken) => {
+    const previousPlatform = Platform.OS;
+    Object.assign(Platform, { OS: 'android' });
+    const user = { id: 5, username: 'parent_user', email: 'parent@test.com' };
+    const token = hasStandaloneToken ? 'newer-token' : 'session-token';
+    if (hasStandaloneToken) mockStorage['@kidszone_auth_token'] = token;
+    mockStorage['@kidszone_auth_session'] = JSON.stringify({
+      token: 'session-token',
+      user,
+      isActive: true,
+      createdAt: '2026-01-01T00:00:00.000Z',
+    });
+    (authService as any).initialized = false;
+
+    try {
+      expect(await sessionService.init()).toMatchObject({ token, user });
+      expect(mockSecureStorage.kidszone_auth_token).toBe(token);
+      expect(mockStorage['@kidszone_auth_token']).toBeUndefined();
+      expect(JSON.parse(mockStorage['@kidszone_auth_session'])).not.toHaveProperty('token');
+      await sessionService.updateActivity();
+      expect(JSON.parse(mockStorage['@kidszone_auth_session'])).not.toHaveProperty('token');
+      await authService.logout();
+      expect(mockSecureStorage.kidszone_auth_token).toBeUndefined();
+      expect(mockStorage['@kidszone_auth_session']).toBeUndefined();
+    } finally {
+      Object.assign(Platform, { OS: previousPlatform });
+    }
   });
 
   test('getAuthHeaders returns Authorization header when token is set', () => {

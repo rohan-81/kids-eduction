@@ -68,7 +68,7 @@ class AuthService {
 
   async sendRegistrationOtp(email: string): Promise<{ success: boolean; message?: string; error?: string }> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
     unrefTimer(timeoutId);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/register/send-otp/`, {
@@ -102,7 +102,7 @@ class AuthService {
 
   async register(payload: RegisterPayload): Promise<AuthResult> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
     unrefTimer(timeoutId);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/register/`, {
@@ -165,7 +165,7 @@ class AuthService {
 
   async login(payload: LoginPayload): Promise<AuthResult> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
     unrefTimer(timeoutId);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/login/`, {
@@ -229,7 +229,7 @@ class AuthService {
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 35000);
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
     unrefTimer(timeoutId);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/google/`, {
@@ -364,11 +364,32 @@ class AuthService {
     return fallback;
   }
 
-  async deleteAccount(password: string): Promise<{ success: boolean; error?: string }> {
+  async requestDeleteCode(): Promise<{ success: boolean; error?: string }> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
+    unrefTimer(timeoutId);
+    try {
+      const res = await fetch(`${safeGetApiBaseUrl()}/auth/delete-account/`, {
+        method: 'POST',
+        headers: this.getAuthHeaders(),
+        body: JSON.stringify({ action: 'send_code' }),
+        signal: controller.signal,
+      });
+      if (res.ok) return { success: true };
+      const data = await res.json().catch(() => null);
+      return { success: false, error: this.extractApiError(data, 'Could not send deletion code.') };
+    } catch {
+      return { success: false, error: 'Could not send deletion code. Please try again.' };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  async deleteAccount(password: string, otp?: string): Promise<{ success: boolean; error?: string }> {
     if (!this.token) {
       return { success: false, error: 'You are not signed in.' };
     }
-    if (!password || !password.trim()) {
+    if (!password.trim() && !otp) {
       return { success: false, error: 'Please enter your password to confirm account deletion.' };
     }
     const controller = new AbortController();
@@ -378,7 +399,7 @@ class AuthService {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/delete-account/`, {
         method: 'POST',
         headers: this.getAuthHeaders(),
-        body: JSON.stringify({ password }),
+        body: JSON.stringify(otp ? { otp } : { password }),
         signal: controller.signal,
       });
       const data = await res.json().catch(() => null);
