@@ -83,18 +83,34 @@ export function localizeAuthError(
   }
 
   // 6. Password strength & length
-  if (
-    lower.includes('too common') ||
-    lower.includes('entirely numeric') ||
-    lower.includes('too similar')
-  ) {
+  if (lower.includes('too similar')) {
     if (language === 'gu') {
-      return 'કૃપા કરીને અક્ષરો અને અંકો સાથેનો વધુ મજબૂત પાસવર્ડ પસંદ કરો.';
+      return 'પાસવર્ડ તમારા નામ, યુઝરનેમ કે ઈમેલ જેવો જ છે. કૃપા કરીને અલગ પાસવર્ડ વાપરો.';
     }
     if (language === 'hi') {
-      return 'कृपया अक्षरों और अंकों के साथ एक मज़बूत पासवर्ड चुनें।';
+      return 'पासवर्ड आपके नाम, उपयोगकर्ता नाम या ईमेल से मिलता-जुलता है। कृपया अलग पासवर्ड चुनें।';
     }
-    return 'Please choose a stronger password with a mix of letters and numbers.';
+    return 'Password is too similar to your username or email. Please use a different word.';
+  }
+
+  if (lower.includes('entirely numeric')) {
+    if (language === 'gu') {
+      return 'પાસવર્ડ ફક્ત અંકોનો ન હોઈ શકે. કૃપા કરીને અક્ષરો પણ ઉમેરો.';
+    }
+    if (language === 'hi') {
+      return 'पासवर्ड केवल अंकों का नहीं हो सकता। कृपया अक्षर भी शामिल करें।';
+    }
+    return 'Password cannot be numbers only. Please include letters as well.';
+  }
+
+  if (lower.includes('too common')) {
+    if (language === 'gu') {
+      return 'આ પાસવર્ડ ખૂબ સામાન્ય છે. કૃપા કરીને વધુ સુરક્ષિત અને અલગ પાસવર્ડ પસંદ કરો.';
+    }
+    if (language === 'hi') {
+      return 'यह पासवर्ड बहुत आम है। कृपया कोई अलग और सुरक्षित पासवर्ड चुनें।';
+    }
+    return 'This password is too easy to guess. Please choose a more unique password.';
   }
 
   if (lower.includes('at least 6') || lower.includes('short') || lower.includes('characters')) {

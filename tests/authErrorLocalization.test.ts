@@ -43,9 +43,19 @@ describe('Auth Error Localization and Translation', () => {
     expect(localizeAuthError(dupUser, 'hi')).toContain('पहले से मौजूद');
 
     const weakPw = 'password: The password is too similar to the username.';
-    expect(localizeAuthError(weakPw, 'en')).toContain('stronger password');
-    expect(localizeAuthError(weakPw, 'gu')).toContain('મજબૂત પાસવર્ડ');
-    expect(localizeAuthError(weakPw, 'hi')).toContain('मज़बूत पासवर्ड');
+    expect(localizeAuthError(weakPw, 'en')).toContain('similar to your username or email');
+    expect(localizeAuthError(weakPw, 'gu')).toContain('યુઝરનેમ કે ઈમેલ જેવો');
+    expect(localizeAuthError(weakPw, 'hi')).toContain('मिलता-जुलता');
+
+    const commonPw = 'password: This password is too common.';
+    expect(localizeAuthError(commonPw, 'en')).toContain('too easy to guess');
+    expect(localizeAuthError(commonPw, 'gu')).toContain('ખૂબ સામાન્ય');
+    expect(localizeAuthError(commonPw, 'hi')).toContain('बहुत आम');
+
+    const numericPw = 'password: This password is entirely numeric.';
+    expect(localizeAuthError(numericPw, 'en')).toContain('numbers only');
+    expect(localizeAuthError(numericPw, 'gu')).toContain('ફક્ત અંકોનો');
+    expect(localizeAuthError(numericPw, 'hi')).toContain('केवल अंकों');
   });
 
   test('register screen places error banner right above submit button and highlights fields', () => {
