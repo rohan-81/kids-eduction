@@ -168,8 +168,13 @@ EMAIL_HOST = os.environ.get('EMAIL_HOST', '').strip()
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ['true', '1', 'yes']
 EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '').strip()
-_raw_email_password = os.environ.get('EMAIL_HOST_PASSWORD', '').strip()
-EMAIL_HOST_PASSWORD = _raw_email_password.replace(' ', '') if EMAIL_HOST == 'smtp.gmail.com' else _raw_email_password
+import re as _re  # noqa: E402
+_raw_email_password = os.environ.get('EMAIL_HOST_PASSWORD', '').strip().strip('"').strip("'")
+EMAIL_HOST_PASSWORD = (
+    _re.sub(r'[\s_-]+', '', _raw_email_password)
+    if EMAIL_HOST == 'smtp.gmail.com'
+    else _raw_email_password
+)
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'noreply@kidszone.app')
 EMAIL_BACKEND = os.environ.get(

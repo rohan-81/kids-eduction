@@ -213,7 +213,16 @@ def _send_otp_email(to_email: str, greeting_name: str, otp: str) -> None:
     email_host = getattr(settings, 'EMAIL_HOST', '')
     if is_testing or ('smtp' in backend_path.lower() and email_host):
         if not is_testing and email_host not in ('localhost', '127.0.0.1'):
-            if not getattr(settings, 'EMAIL_HOST_USER', '') or not getattr(settings, 'EMAIL_HOST_PASSWORD', ''):
+            smtp_user = getattr(settings, 'EMAIL_HOST_USER', '').lower()
+            smtp_pw = getattr(settings, 'EMAIL_HOST_PASSWORD', '').lower()
+            is_placeholder = (
+                not smtp_user
+                or not smtp_pw
+                or smtp_user.startswith('your_')
+                or smtp_user.startswith('tamaru_')
+                or smtp_pw in ('abcdefghijklmnop', 'your16charapppassword')
+            )
+            if is_placeholder:
                 raise RuntimeError('EMAIL_NOT_CONFIGURED')
         sent = send_mail(
             subject=subject,
