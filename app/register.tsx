@@ -29,8 +29,8 @@ import { PurpleGradientButton } from '../src/components/PurpleGradientButton';
 import { soundEffects } from '../src/services/soundEffects';
 import { AgeGroup } from '../src/types';
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
+import { AuthErrorBanner } from '../src/components/common/AuthErrorBanner';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
-import { Glyph } from '../src/components/fun/KidIcons';
 import { webStyle } from '../src/utils/webStyle';
 
 const AGE_GROUP_OPTIONS: { id: AgeGroup; labelEn: string; labelGu: string; labelHi: string; icon: string }[] = [
@@ -628,12 +628,7 @@ export default function RegisterScreen() {
             )}
 
             {/* Error Message Banner directly above Submit so it is never hidden off-screen */}
-            {!!localizedError && (
-              <View style={styles.errorBanner} testID="register-error-banner" accessibilityLiveRegion="polite">
-                <Glyph name="warning" size={17} color="#DC2626" strokeWidth={3} />
-                <Text style={styles.errorText}>{localizedError}</Text>
-              </View>
-            )}
+            <AuthErrorBanner message={localizedError} testID="register-error-banner" />
 
             {/* Submit Button */}
             <View style={styles.btnWrapper}>
@@ -880,13 +875,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   inputContainerError: {
-    borderColor: '#EF4444',
-    backgroundColor: '#FEF2F2',
+    borderColor: '#FB7185',
+    backgroundColor: '#FFF1F2',
   },
   fieldErrorText: {
     fontSize: 12,
-    fontWeight: '600',
-    color: '#DC2626',
+    fontWeight: '500',
+    color: '#BE123C',
     marginTop: 5,
     marginLeft: 4,
     lineHeight: 16,

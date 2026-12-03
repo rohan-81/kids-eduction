@@ -28,7 +28,8 @@ import { ClayButton } from '../src/components/clay/ClayButton';
 import { kidPalette, kidTones, claySurface } from '../src/theme/kidTheme';
 import { soundEffects } from '../src/services/soundEffects';
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
-import { GlobeIcon, UserIcon, LogoutIcon, WarningIcon } from '../src/components/fun';
+import { AuthErrorBanner } from '../src/components/common/AuthErrorBanner';
+import { GlobeIcon, UserIcon, LogoutIcon } from '../src/components/fun';
 import { AgeGroup } from '../src/types';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
 import { webStyle } from '../src/utils/webStyle';
@@ -50,6 +51,13 @@ export default function LoginScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [showGuestModal, setShowGuestModal] = useState(false);
+  const localizedError = errorMessage ? localizeAuthError(errorMessage, language) : '';
+  const lowerLoginErr = errorMessage.toLowerCase();
+  const isLoginFieldError =
+    !!errorMessage &&
+    !lowerLoginErr.includes('network') &&
+    !lowerLoginErr.includes('connect') &&
+    !lowerLoginErr.includes('time');
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotStep, setForgotStep] = useState<'request' | 'verify' | 'newPassword'>('request');
   const [resetIdentifier, setResetIdentifier] = useState('');
@@ -310,20 +318,13 @@ export default function LoginScreen() {
             )}
 
             {/* Error Message Banner */}
-            {!!errorMessage && (
-              <View style={styles.errorBanner}>
-                <WarningIcon size={18} color="#DC2626" />
-                <Text style={styles.errorText}>
-                  {localizeAuthError(errorMessage, language)}
-                </Text>
-              </View>
-            )}
+            <AuthErrorBanner message={localizedError} testID="login-error-banner" />
 
             {/* Username or Email Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.usernameOrEmail')}</Text>
-              <View style={styles.inputContainer}>
-                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color="#64748B" /></View>
+              <View style={[styles.inputContainer, isLoginFieldError && styles.inputContainerError]}>
+                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={isLoginFieldError ? '#E11D48' : '#64748B'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -349,8 +350,8 @@ export default function LoginScreen() {
             {/* Password Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.password')}</Text>
-              <View style={styles.inputContainer}>
-                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color="#64748B" /></View>
+              <View style={[styles.inputContainer, isLoginFieldError && styles.inputContainerError]}>
+                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={isLoginFieldError ? '#E11D48' : '#64748B'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -504,11 +505,7 @@ export default function LoginScreen() {
                 : 'Reset Parent Password'}
             </Text>
 
-            {forgotErrorMsg ? (
-              <View style={styles.modalErrorBox}>
-                <Text style={styles.modalErrorText}>{forgotErrorMsg}</Text>
-              </View>
-            ) : null}
+            <AuthErrorBanner message={forgotErrorMsg} style={{ marginBottom: 12 }} />
 
             {forgotStatusMsg ? (
               <View style={styles.modalSuccessBox}>
@@ -892,6 +889,10 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     height: 52,
     overflow: 'hidden',
+  },
+  inputContainerError: {
+    borderColor: '#FB7185',
+    backgroundColor: '#FFF1F2',
   },
   fieldIconWrap: {
     marginRight: 10,
