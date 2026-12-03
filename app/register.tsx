@@ -25,6 +25,7 @@ import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
+import { authService } from '../src/services/authService';
 import { PurpleGradientButton } from '../src/components/PurpleGradientButton';
 import { soundEffects } from '../src/services/soundEffects';
 import { AgeGroup } from '../src/types';
@@ -231,7 +232,6 @@ export default function RegisterScreen() {
     if (!otpStep) {
       setIsLoading(true);
       try {
-        const { authService } = require('../services/authService');
         const otpRes = await authService.sendRegistrationOtp(cleanEmail);
         if (otpRes.success) {
           soundEffects.playBubblePop();
@@ -723,7 +723,6 @@ export default function RegisterScreen() {
                       setIsLoading(true);
                       setErrorMessage('');
                       try {
-                        const { authService } = require('../services/authService');
                         const resend = await authService.sendRegistrationOtp(email.trim().toLowerCase());
                         if (resend.success) {
                           setOtpInfoMsg(
