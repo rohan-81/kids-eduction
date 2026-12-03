@@ -5,6 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
@@ -153,6 +154,7 @@ export default function WordBuilderScreen() {
   const puzzles = PUZZLES_BY_LANG[activeLang] || PUZZLES_BY_LANG.en;
   const tUI = UI_TEXT[activeLang as keyof typeof UI_TEXT] || UI_TEXT.en;
 
+  const isTablet = useWindowDimensions().width >= 768;
   const [currentIndex, setCurrentIndex] = useState(0);
   const currentPuzzle = puzzles[currentIndex] || puzzles[0];
 
@@ -328,13 +330,13 @@ export default function WordBuilderScreen() {
           {PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon] ? (
             <Remote3DImage
               source={characterAsset(PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon])}
-              style={styles.picture3DImage}
+              style={[styles.picture3DImage, isTablet && styles.picture3DImageTablet]}
               fallback={<Text style={styles.pictureEmoji}>{currentPuzzle.icon}</Text>}
             />
           ) : (
             <Text style={styles.pictureEmoji}>{currentPuzzle.icon}</Text>
           )}
-          <Text style={styles.pictureTitle}>{currentPuzzle.displayTitle}</Text>
+          <Text style={[styles.pictureTitle, isTablet && styles.pictureTitleTablet]}>{currentPuzzle.displayTitle}</Text>
           <Text style={styles.pictureSubtitle}>{tUI.subtitle}</Text>
         </View>
 
@@ -348,6 +350,7 @@ export default function WordBuilderScreen() {
                 key={`slot-${idx}`}
                 style={[
                   styles.slotBox,
+                  isTablet && styles.tileTablet,
                   letter && styles.slotBoxFilled,
                   isSuccess && styles.slotBoxSuccess,
                   isWrong && styles.slotBoxWrong,
@@ -356,7 +359,7 @@ export default function WordBuilderScreen() {
                 onPress={() => letter && handleRemoveLetter(idx)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.slotLetter}>{letter || '_'}</Text>
+                <Text style={[styles.slotLetter, isTablet && styles.letterTablet]}>{letter || '_'}</Text>
               </TouchableOpacity>
             );
           })}
@@ -368,11 +371,11 @@ export default function WordBuilderScreen() {
           {availableLetters.map((char, lIdx) => (
             <TouchableOpacity
               key={`letter-${lIdx}-${char}`}
-              style={[styles.letterTile, shadows.soft]}
+              style={[styles.letterTile, isTablet && styles.tileTablet, shadows.soft]}
               onPress={() => handleSelectLetter(char, lIdx)}
               activeOpacity={0.7}
             >
-              <Text style={styles.letterTileText}>{char}</Text>
+              <Text style={[styles.letterTileText, isTablet && styles.letterTablet]}>{char}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -424,6 +427,20 @@ const styles = StyleSheet.create({
     width: 112,
     height: 112,
     marginBottom: spacing.sm,
+  },
+  picture3DImageTablet: {
+    width: 240,
+    height: 240,
+  },
+  pictureTitleTablet: {
+    fontSize: 34,
+  },
+  tileTablet: {
+    width: 108,
+    height: 108,
+  },
+  letterTablet: {
+    fontSize: 50,
   },
   pictureEmoji: {
     fontSize: 72,

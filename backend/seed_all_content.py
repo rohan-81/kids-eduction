@@ -208,21 +208,21 @@ def seed_stories():
             "title": "The Clever Crow",
             "title_gujarati": "ચતુર કાગડો",
             "title_hindi": "चतुर कौआ",
-            "cover_image": "🦅",
+            "cover_image": "🐦‍⬛",
             "moral": "Where there is a will and patience, there is always a way.",
             "moral_gujarati": "જ્યાં બુદ્ધિ અને ધીરજ છે, ત્યાં મુશ્કેલીનો ઉકેલ મળે છે.",
             "moral_hindi": "जहाँ बुद्धि और धैर्य है, वहाँ हर मुश्किल का हल मिल जाता है।",
             "scenes": [
                 {
                     "scene_number": 1,
-                    "illustration": "☀️ 🦅 🏜️",
+                    "illustration": "☀️ 🐦‍⬛ 🏜️",
                     "text_english": "On a hot summer afternoon, a thirsty crow flew across the fields looking for water.",
                     "text_gujarati": "ઉનાળાના ધોમધખતા બપોરે એક તરસ્યો કાગડો પાણીની શોધમાં આમતેમ ઊડી રહ્યો હતો.",
                     "text_hindi": "गर्मियों की एक तपती दोपहर में एक प्यासा कौआ पानी की तलाश में इधर-उधर भटक रहा था।"
                 },
                 {
                     "scene_number": 2,
-                    "illustration": "🏺 💧 🦅",
+                    "illustration": "🏺 💧 🐦‍⬛",
                     "text_english": "He spotted a pitcher in a garden. But there was very little water at the very bottom!",
                     "text_gujarati": "એકાએક તેને બગીચામાં એક કૂંજો દેખાયો. પણ કૂંજાના તળિયે ખૂબ જ ઓછું પાણી હતું!",
                     "text_hindi": "अचानक उसे एक बगीचे में एक घड़ा दिखाई दिया। लेकिन घड़े के तलवे में बहुत कम पानी था!"
@@ -236,7 +236,7 @@ def seed_stories():
                 },
                 {
                     "scene_number": 4,
-                    "illustration": "🌊 🦅 🎉",
+                    "illustration": "🌊 🐦‍⬛ 🎉",
                     "text_english": "Slowly the water rose to the top. The crow drank happily and flew away feeling refreshed!",
                     "text_gujarati": "ધીમે ધીમે પાણી ઉપર આવ્યું. કાગડાએ ધરાઈને મીઠું પાણી પીધું અને ખુશીથી ઉડી ગયો!",
                     "text_hindi": "धीरे-धीरे पानी ऊपर आ गया। कौए ने जी भरकर ठंडा पानी पिया और खुशी से उड़ गया!"

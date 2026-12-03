@@ -8,7 +8,7 @@ import { safeGetApiBaseUrl } from '../src/services/apiConfig';
 import { shadows } from '../src/theme/spacing';
 import { ShieldIcon } from '../src/components/fun';
 
-const SUPPORT_EMAIL = 'omray576@gmail.com';
+const SUPPORT_EMAIL = process.env.EXPO_PUBLIC_SUPPORT_EMAIL || 'omray576@gmail.com';
 
 interface PolicySection {
   title: string;

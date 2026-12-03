@@ -21,7 +21,7 @@ from rest_framework import status, permissions
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.authtoken.models import Token
 from .authentication import SESSION_TOKEN_DAYS
-from .models import AccountThrottleBucket, PasswordResetOTP, RegistrationEmailOTP, UserSessionToken
+from .models import AccountThrottleBucket, PasswordResetOTP, RegistrationEmailOTP, UserSessionToken, VerifiedEmail
 from child_profiles.models import ChildProfile
 from .serializers import (
     RegistrationOtpRequestSerializer,
@@ -140,6 +140,7 @@ class RegisterView(APIView):
 
 LOGIN_MAX_FAILURES = 10
 LOGIN_WINDOW_SECONDS = 900
+KNOWN_LOGIN_IP_SECONDS = 30 * 24 * 3600
 OTP_MAX_REQUESTS = 5
 OTP_WINDOW_SECONDS = 900
 
@@ -203,6 +204,14 @@ def _clear_bucket(prefix: str, identifier: str) -> None:
     cache.delete(key)
 
 
+def _remember_login_ip(user, ip: str) -> None:
+    """Networks a parent has signed in from are not shut out when a stranger guesses their password."""
+    for name in {user.username, user.email or ''}:
+        if name:
+            _clear_bucket('login_known_ip', f'{name}|{ip}')
+            _increment_bucket('login_known_ip', f'{name}|{ip}', KNOWN_LOGIN_IP_SECONDS)
+
+
 class LoginView(APIView):
     authentication_classes = []
     permission_classes = [permissions.AllowAny]
@@ -211,7 +220,12 @@ class LoginView(APIView):
 
     def post(self, request):
         raw_identifier = str((request.data or {}).get('username') or '').strip().lower()
-        if _is_bucket_limited('login_fail', raw_identifier, LOGIN_MAX_FAILURES, LOGIN_WINDOW_SECONDS):
+        ip = self.get_throttles()[0].get_ident(request)
+        ip_identifier = f'{raw_identifier}|{ip}'
+        # Known network: only its own failures count. Any other network: the account-wide count applies.
+        is_known_ip = _is_bucket_limited('login_known_ip', ip_identifier, 1, KNOWN_LOGIN_IP_SECONDS)
+        limit_key = ip_identifier if is_known_ip else raw_identifier
+        if _is_bucket_limited('login_fail', limit_key, LOGIN_MAX_FAILURES, LOGIN_WINDOW_SECONDS):
             return Response(
                 {'error': 'Too many failed login attempts for this account. Please wait 15 minutes or reset your password.'},
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -221,6 +235,8 @@ class LoginView(APIView):
         if serializer.is_valid():
             user = serializer.validated_data['user']
             _clear_bucket('login_fail', raw_identifier)
+            _clear_bucket('login_fail', ip_identifier)
+            _remember_login_ip(user, ip)
             _clear_bucket('login_fail', user.username)
             if user.email:
                 _clear_bucket('login_fail', user.email)
@@ -234,7 +250,9 @@ class LoginView(APIView):
                 status=status.HTTP_200_OK,
             )
 
-        _increment_bucket('login_fail', raw_identifier, LOGIN_WINDOW_SECONDS)
+        if raw_identifier:
+            _increment_bucket('login_fail', raw_identifier, LOGIN_WINDOW_SECONDS)
+            _increment_bucket('login_fail', ip_identifier, LOGIN_WINDOW_SECONDS)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -322,6 +340,7 @@ class GoogleLoginView(APIView):
                 )
                 user.set_unusable_password()
                 user.save()
+                VerifiedEmail.mark(user)
                 ChildProfile.objects.create(
                     parent=user,
                     nickname='Little Star',
@@ -332,6 +351,15 @@ class GoogleLoginView(APIView):
                 {'error': 'This account is disabled.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
+        elif not VerifiedEmail.is_verified(user):
+            # Whoever created this account never proved they own the email; Google just did.
+            # Drop the old password and sessions so that person cannot keep access.
+            with transaction.atomic():
+                if not user.is_staff:
+                    user.set_unusable_password()
+                    user.save(update_fields=['password'])
+                    _revoke_all_user_tokens(user)
+                VerifiedEmail.mark(user)
 
         token_key = _issue_device_token(user)
         return Response(
@@ -826,6 +854,7 @@ class ResetPasswordView(APIView):
         with transaction.atomic():
             user.set_password(new_password)
             user.save(update_fields=['password'])
+            VerifiedEmail.mark(user)
             _revoke_all_user_tokens(user)
             try:
                 PasswordResetOTP.objects.filter(user=user, is_used=False, is_locked=False).update(is_locked=True)

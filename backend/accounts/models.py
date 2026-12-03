@@ -30,6 +30,22 @@ class AccountThrottleBucket(models.Model):
     window_started_at = models.DateTimeField(default=timezone.now)
 
 
+class VerifiedEmail(models.Model):
+    """The email address this account has proven it owns (OTP, password reset or Google)."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='verified_email')
+    email = models.EmailField()
+    verified_at = models.DateTimeField(auto_now=True)
+
+    @classmethod
+    def mark(cls, user):
+        cls.objects.update_or_create(user=user, defaults={'email': (user.email or '').strip().lower()})
+
+    @classmethod
+    def is_verified(cls, user):
+        return cls.objects.filter(user=user, email=(user.email or '').strip().lower()).exists()
+
+
 class UserSessionToken(models.Model):
     """Per-device expiring authentication token so logging out on one device never logs out other phones."""
 

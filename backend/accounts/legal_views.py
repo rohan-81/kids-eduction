@@ -13,7 +13,7 @@ from .views import (
 
 User = get_user_model()
 
-SUPPORT_EMAIL = getattr(settings, 'DEFAULT_FROM_EMAIL', '') or 'omray576@gmail.com'
+SUPPORT_EMAIL = settings.SUPPORT_EMAIL
 
 
 def _html_shell(title: str, body: str) -> HttpResponse:
