@@ -5,7 +5,7 @@ from django.urls import path, include, re_path
 from django.views.static import serve
 from django.conf import settings
 from django.conf.urls.static import static
-from lessons.views import TTSAudioView
+from lessons.views import TTSAudioView, IndianEnglishTTSView
 from accounts.legal_views import PublicPrivacyPolicyView, PublicDeleteAccountView
 
 urlpatterns = [
@@ -14,6 +14,7 @@ urlpatterns = [
     path('delete-account/', PublicDeleteAccountView.as_view(), name='public-delete-account'),
     path('api/tts/', TTSAudioView.as_view(), name='tts-audio'),
     path('api/tts/audio.mp3', TTSAudioView.as_view(), name='tts-audio-mp3'),
+    path('api/tts/indian.mp3', IndianEnglishTTSView.as_view(), name='tts-indian-mp3'),
     path('api/auth/', include('accounts.urls')),
     path('api/lessons/', include('lessons.urls')),
     path('api/questions/', include('questions.urls')),

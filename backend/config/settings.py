@@ -219,7 +219,7 @@ REST_FRAMEWORK = {
         'login': os.environ.get('DJANGO_THROTTLE_LOGIN', '10/min'),
         'register': os.environ.get('DJANGO_THROTTLE_REGISTER', '5/min'),
         'password_reset': os.environ.get('DJANGO_THROTTLE_PASSWORD_RESET', '5/min'),
-        'tts': os.environ.get('DJANGO_THROTTLE_TTS', '60/min'),
+        'tts': os.environ.get('DJANGO_THROTTLE_TTS', '240/min'),
     },
 }
 if TESTING:

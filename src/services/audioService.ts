@@ -261,6 +261,78 @@ export async function ensureNativeAudioMode(): Promise<void> {
   }
 }
 
+const MAX_PRELOADED_AUDIO_BLOBS = 80;
+const preloadedWebAudioBlobs = new Map<string, string>();
+const preloadedWebAudioInFlight = new Set<string>();
+const webPreloadQueue: string[] = [];
+let activeWebPreloads = 0;
+
+function isIndianEnglishWebVoice(voice: SpeechSynthesisVoice | null): boolean {
+  if (!voice) return false;
+  const vName = (voice.name || '').toLowerCase();
+  const vLang = (voice.lang || '').toLowerCase();
+  return (
+    vLang.startsWith('en-in') ||
+    vName.includes('india') ||
+    vName.includes('neerja') ||
+    vName.includes('heera') ||
+    vName.includes('prabhat') ||
+    vName.includes('ravi') ||
+    vName.includes('-ena') ||
+    vName.includes('-ene')
+  );
+}
+
+function pumpWebAudioPreloadQueue(): void {
+  if (
+    Platform.OS !== 'web' ||
+    typeof fetch !== 'function' ||
+    typeof URL === 'undefined' ||
+    typeof URL.createObjectURL !== 'function'
+  ) {
+    return;
+  }
+  while (activeWebPreloads < 2 && webPreloadQueue.length > 0) {
+    const url = webPreloadQueue.shift();
+    if (!url || preloadedWebAudioBlobs.has(url) || preloadedWebAudioInFlight.has(url)) {
+      continue;
+    }
+    preloadedWebAudioInFlight.add(url);
+    activeWebPreloads++;
+    fetch(url)
+      .then((res) => (res.ok ? res.blob() : null))
+      .then((blob) => {
+        if (!blob || blob.size <= 200) return;
+        const blobUrl = URL.createObjectURL(blob);
+        if (preloadedWebAudioBlobs.size >= MAX_PRELOADED_AUDIO_BLOBS) {
+          const oldestKey = preloadedWebAudioBlobs.keys().next().value;
+          if (oldestKey) {
+            const oldBlob = preloadedWebAudioBlobs.get(oldestKey);
+            preloadedWebAudioBlobs.delete(oldestKey);
+            if (oldBlob) {
+              try { URL.revokeObjectURL(oldBlob); } catch {}
+            }
+          }
+        }
+        preloadedWebAudioBlobs.set(url, blobUrl);
+      })
+      .catch(() => {})
+      .finally(() => {
+        preloadedWebAudioInFlight.delete(url);
+        activeWebPreloads = Math.max(0, activeWebPreloads - 1);
+        pumpWebAudioPreloadQueue();
+      });
+  }
+}
+
+function enqueueWebAudioPreload(url: string): void {
+  if (!url || preloadedWebAudioBlobs.has(url) || preloadedWebAudioInFlight.has(url)) return;
+  if (!webPreloadQueue.includes(url)) {
+    webPreloadQueue.push(url);
+  }
+  pumpWebAudioPreloadQueue();
+}
+
 if (Platform.OS !== 'web') {
   ensureNativeAudioMode().catch(() => {});
 }
@@ -695,6 +767,22 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
     const vLang = (v.lang || v.language || '').toLowerCase().replace(/_/g, '-');
     if (vLang.split('-')[0] !== lang) return -50000;
     let score = vLang === `${lang}-in` ? 6300 : 6000;
+    if (lang === 'en') {
+      if (
+        vLang.startsWith('en-in') ||
+        name.includes('india') ||
+        name.includes('neerja') ||
+        name.includes('heera') ||
+        name.includes('prabhat') ||
+        name.includes('ravi') ||
+        name.includes('-ena') ||
+        name.includes('-ene')
+      ) {
+        score += 2500;
+      } else if (vLang.startsWith('en-gb') || name.includes('uk english') || name.includes('british')) {
+        score -= 150;
+      }
+    }
 
     // 2. High-Quality Neural / Natural / Online voices (Edge, Chrome, Windows, Android)
     if (name.includes('natural') || name.includes('neural') || name.includes('online')) {
@@ -783,7 +871,7 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
 
     // 4. Heavily penalize legacy robotic desktop SAPI voices (Kalpana, Desktop)
     if (name.includes('desktop') || name.includes('kalpana')) {
-      score -= 1500;
+      score -= 4500;
     }
 
     return score;
@@ -1381,11 +1469,12 @@ export const audioService = {
   getEffectiveSpeechRate(lang: AppLanguage = 'en', baseRate?: number): number {
     const rateToUse = typeof baseRate === 'number' && !isNaN(baseRate) ? baseRate : currentVoiceRate;
     if (lang === 'gu') {
-      return Math.min(1.35, Math.max(0.85, Math.round(0.95 * rateToUse * 100) / 100));
+      return Math.min(1.35, Math.max(0.75, Math.round(0.95 * rateToUse * 100) / 100));
     } else if (lang === 'hi') {
-      return Math.min(1.35, Math.max(0.85, Math.round(0.96 * rateToUse * 100) / 100));
+      return Math.min(1.35, Math.max(0.75, Math.round(0.96 * rateToUse * 100) / 100));
     }
-    return Math.min(1.35, Math.max(0.85, Math.round(rateToUse * 100) / 100));
+    // Calibrated slower, clearer English cadence so Indian children (ages 2-8) catch every word
+    return Math.min(1.35, Math.max(0.72, Math.round(0.86 * rateToUse * 100) / 100));
   },
 
   getVoiceGender(): VoiceGender {
@@ -1574,9 +1663,28 @@ export const audioService = {
           return;
         }
 
-        // Check if Web Speech Synthesis actually has a compatible voice for this language
+        // Check if Web Speech Synthesis actually has a compatible high-quality voice for this language
         const voices = this.getAvailableWebVoices();
-        const preferredVoices = effectiveLang === 'en' ? voices : voices.filter((voice) =>
+        if (effectiveLang === 'en') {
+          const bestWebVoice = selectBestVoice(voices, effectiveLang, currentVoiceGender);
+          const bestName = (bestWebVoice?.name || '').toLowerCase();
+          const bestLang = (bestWebVoice?.lang || '').toLowerCase();
+          const isWebIndianEnglish = isIndianEnglishWebVoice(bestWebVoice);
+          const isLegacyDesktopOnly =
+            bestName.includes('desktop') &&
+            !bestName.includes('natural') &&
+            !bestName.includes('neural') &&
+            !bestName.includes('online') &&
+            !bestName.includes('google') &&
+            !bestLang.startsWith('en-in');
+          if (bestWebVoice && !isLegacyDesktopOnly && isWebIndianEnglish) {
+            this.speakWebSynthesis(normalizedText, effectiveLang, requestId, doneCb, undefined, true, true, bestWebVoice);
+          } else {
+            this.speakWebNativeAudio(normalizedText, effectiveLang, requestId, doneCb);
+          }
+          return;
+        }
+        const preferredVoices = voices.filter((voice) =>
           voice.lang.toLowerCase().replace(/_/g, '-') === this.getLanguageLocale(effectiveLang).toLowerCase() &&
           /google|neural|natural|online|dhwani|niranjan|swara|madhur/i.test(voice.name) &&
           (currentVoiceGender !== 'male' || isMaleVoiceName(voice.name))
@@ -1797,12 +1905,20 @@ export const audioService = {
         doneCb?.();
         return;
       }
-      const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
+      const isIndianNativeEnglish = targetLocale.toLowerCase().startsWith('en-in');
+      const speechPitch =
+        effectiveLang === 'en' && !isIndianNativeEnglish && currentVoiceGender === 'female'
+          ? 0.94
+          : getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
       const baseEffectiveRate = this.getEffectiveSpeechRate(effectiveLang);
-      const speechRate =
-        currentVoiceGender === 'male'
-          ? Math.min(1.3, Math.max(0.85, Math.round(baseEffectiveRate * 0.96 * 100) / 100))
-          : baseEffectiveRate;
+      let speechRate = baseEffectiveRate;
+      if (effectiveLang === 'en') {
+        speechRate = isIndianNativeEnglish
+          ? Math.max(0.70, Math.round(baseEffectiveRate * 0.92 * 100) / 100)
+          : Math.max(0.68, Math.round(baseEffectiveRate * 0.85 * 100) / 100);
+      } else if (currentVoiceGender === 'male') {
+        speechRate = Math.min(1.3, Math.max(0.85, Math.round(baseEffectiveRate * 0.96 * 100) / 100));
+      }
 
       let hasReceivedNativeBoundary = false;
       let nativeBoundaryFallbackInterval: ReturnType<typeof setInterval> | null = null;
@@ -2108,12 +2224,17 @@ export const audioService = {
       if (localAudioUrl && currentVoiceGender === 'female' && !skipBundled) {
         const audio = new Audio(localAudioUrl);
         activeWebAudio = audio;
+        audio.defaultPlaybackRate = effectiveRate;
         audio.playbackRate = effectiveRate;
         try {
           audio.preservesPitch = true;
         } catch {}
 
+        audio.onloadedmetadata = () => {
+          try { audio.playbackRate = effectiveRate; } catch {}
+        };
         audio.onplay = () => {
+          try { audio.playbackRate = effectiveRate; } catch {}
           emitSpeechStart();
         };
 
@@ -2150,12 +2271,17 @@ export const audioService = {
       }
 
       // Request bounded chunks from the backend for longer prompts.
-      const chunks = this.splitIntoSpeechChunks(text, 180, (chunk) => maskPrivateNames(chunk, lang).length);
+      const chunks = this.splitIntoSpeechChunks(text, lang === 'en' ? 240 : 180, (chunk) => maskPrivateNames(chunk, lang).length);
       if (chunks.length === 0) {
         finishOnce();
         return;
       }
 
+      const apiBase = safeGetApiBaseUrl();
+      const chunkRate =
+        lang === 'en'
+          ? Math.max(0.72, Math.min(1.15, Math.round((currentVoiceRate || 1.0) * 0.90 * 100) / 100))
+          : effectiveRate;
       const totalGlobalWords = Math.max(1, (text.match(/\S+/g) || []).length);
       let currentChunkIdx = 0;
       let cumulativeChars = 0;
@@ -2176,9 +2302,15 @@ export const audioService = {
         const wordsMatch = chunkText.match(/\S+/g);
         const chunkWordCount = wordsMatch ? wordsMatch.length : 0;
 
-        const audio = new Audio(buildTtsUrl(chunkText, lang));
+        const proxyUrl =
+          lang === 'en'
+            ? `${apiBase}/tts/indian.mp3?v=2&lang=en&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`
+            : buildTtsUrl(chunkText, lang);
+        const cachedBlobUrl = preloadedWebAudioBlobs.get(proxyUrl);
+        const audio = new Audio(cachedBlobUrl || proxyUrl);
         activeWebAudio = audio;
-        audio.playbackRate = effectiveRate;
+        audio.defaultPlaybackRate = chunkRate;
+        audio.playbackRate = chunkRate;
         try {
           audio.preservesPitch = true;
         } catch {}
@@ -2220,10 +2352,14 @@ export const audioService = {
           }
         };
 
-        audio.onloadedmetadata = ensureTimings;
+        audio.onloadedmetadata = () => {
+          try { audio.playbackRate = chunkRate; } catch {}
+          ensureTimings();
+        };
         audio.ondurationchange = ensureTimings;
 
         audio.onplay = () => {
+          try { audio.playbackRate = chunkRate; } catch {}
           if (currentChunkIdx === 0) {
             emitSpeechStart();
           }
@@ -2384,7 +2520,11 @@ export const audioService = {
         }
 
         const finalText = text;
-        const utterance = new SpeechSynthesisUtterance(finalText);
+        const spokenText =
+          lang === 'en'
+            ? finalText.replace(/\s*[;—–]\s*/g, ', ').replace(/\.\s+/g, ', ')
+            : finalText;
+        const utterance = new SpeechSynthesisUtterance(spokenText);
         activeUtterance = utterance;
         window.__activeUtterance = utterance;
         window.__kidsUtterance = utterance;
@@ -2393,8 +2533,27 @@ export const audioService = {
 
         // Language-calibrated natural pitch and storytelling pace for kids
         const voiceIsActuallyMale = selectedVoice ? isMaleVoiceName(selectedVoice.name || '') : false;
-        const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
-        const speechRate = this.getEffectiveSpeechRate(lang);
+        const basePitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
+        const baseEffectiveRate = this.getEffectiveSpeechRate(lang);
+        const selectedName = (selectedVoice?.name || '').toLowerCase();
+        const selectedLang = (selectedVoice?.lang || '').toLowerCase();
+        const isIndianEnglishVoice =
+          selectedLang.startsWith('en-in') ||
+          selectedName.includes('india') ||
+          selectedName.includes('neerja') ||
+          selectedName.includes('heera') ||
+          selectedName.includes('prabhat');
+        // Foreign browser voices (US/UK) speak noticeably faster & higher-pitched than Indian teachers
+        const speechRate =
+          lang === 'en'
+            ? isIndianEnglishVoice
+              ? Math.max(0.70, Math.round(baseEffectiveRate * 0.90 * 100) / 100)
+              : Math.max(0.66, Math.round(baseEffectiveRate * 0.80 * 100) / 100)
+            : baseEffectiveRate;
+        const speechPitch =
+          lang === 'en' && !isIndianEnglishVoice && currentVoiceGender === 'female'
+            ? 0.94
+            : basePitch;
 
         utterance.pitch = speechPitch;
         utterance.rate = speechRate;
@@ -3244,10 +3403,21 @@ export const audioService = {
     try {
       if (!text || typeof text !== 'string') return;
       const detectedLang = detectContentLanguage(text, lang);
-      normalizeSpeechText(text, detectedLang);
-      if (Platform.OS === 'web' && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        if (cachedWebVoices.length === 0) {
+      const normalized = normalizeSpeechText(text, detectedLang);
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        if ('speechSynthesis' in window && cachedWebVoices.length === 0) {
           cachedWebVoices = window.speechSynthesis.getVoices();
+        }
+        if (detectedLang === 'en' && normalized) {
+          const bestVoice = selectBestVoice(this.getAvailableWebVoices(), 'en', currentVoiceGender);
+          if (!isIndianEnglishWebVoice(bestVoice)) {
+            const apiBase = safeGetApiBaseUrl();
+            const chunks = this.splitIntoSpeechChunks(normalized, 240);
+            for (const chunk of chunks) {
+              const url = `${apiBase}/tts/indian.mp3?v=2&lang=en&text=${encodeURIComponent(maskPrivateNames(chunk, 'en'))}`;
+              enqueueWebAudioPreload(url);
+            }
+          }
         }
       }
     } catch {}

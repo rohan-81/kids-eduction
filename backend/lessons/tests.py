@@ -179,3 +179,24 @@ class TTSProxyHardeningTest(TestCase):
             })
         self.assertEqual(response.status_code, 400)
         communicate.assert_not_called()
+
+
+class IndianEnglishTTSTest(TestCase):
+    def test_rejects_empty_text_or_non_english_lang(self):
+        self.assertEqual(self.client.get('/api/tts/indian.mp3', {'text': ''}).status_code, 400)
+        self.assertEqual(self.client.get('/api/tts/indian.mp3', {'text': 'hello', 'lang': 'gu'}).status_code, 400)
+
+    def test_streams_indian_english_mp3_and_hides_synthesis_errors(self):
+        from unittest import mock
+
+        fake_mp3 = b'\xff\xf3d\xc4' + (b'\x00' * 300)
+        with mock.patch('lessons.views._synthesize_indian_english', return_value=fake_mp3):
+            res = self.client.get('/api/tts/indian.mp3', {'text': 'Pure water unique 1'})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res['Content-Type'], 'audio/mpeg')
+        self.assertEqual(res.content, fake_mp3)
+
+        with mock.patch('lessons.views._synthesize_indian_english', side_effect=RuntimeError('secret edge error')):
+            err_res = self.client.get('/api/tts/indian.mp3', {'text': 'Pure water unique 2'})
+        self.assertEqual(err_res.status_code, 503)
+        self.assertNotIn('secret edge error', err_res.content.decode())

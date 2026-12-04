@@ -96,7 +96,7 @@ import {
   GUJARATI_NUMBERS,
   ENGLISH_NUMBERS,
 } from '../../src/utils/languageData';
-import { filterLessonsForClass } from '../../src/utils/ageDetailHelper';
+import { filterLessonsForClass, getLessonSpeechPayload } from '../../src/utils/ageDetailHelper';
 import { isBirdLesson } from '../../src/utils/lessonNavigation';
 import * as Art from '../../src/components/art3d/Art3D';
 import { webStyle } from '../../src/utils/webStyle';
@@ -1529,6 +1529,19 @@ export default function CategoryLessonsScreen() {
       },
     });
   }, [currentCategory.id, mathOperation, activeTopicTab, router]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || displayedLessons.length === 0) return;
+    const tid = setTimeout(() => {
+      for (const item of displayedLessons.slice(0, 10)) {
+        const audio = getLessonSpeechPayload(item, language, ageGroup);
+        if (audio.lang === 'en' && audio.text) {
+          audioService.preloadSpeech(audio.text, 'en');
+        }
+      }
+    }, 150);
+    return () => clearTimeout(tid);
+  }, [displayedLessons, language, ageGroup]);
 
   useEffect(() => {
     return () => {
