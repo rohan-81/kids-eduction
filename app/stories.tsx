@@ -482,7 +482,7 @@ export default function StoryModeScreen() {
   const handleCreateMagicStory = async (choice?: MagicStoryChoice) => {
     stopAllAudio();
     soundEffects.playLevelUp();
-    const heroName = (choice?.childName || magicChildName || '').trim() || progress?.childName || 'Rohan';
+    const heroName = (choice?.childName || magicChildName || '').trim() || progress?.childName || '';
     const newStory = generatePersonalizedStory({
       childName: heroName,
       companionId: choice?.companionId || selectedCompanionId,

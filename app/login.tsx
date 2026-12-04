@@ -30,6 +30,7 @@ import { kidPalette, kidTones, claySurface } from '../src/theme/kidTheme';
 import { soundEffects } from '../src/services/soundEffects';
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
 import { AuthErrorBanner } from '../src/components/common/AuthErrorBanner';
+import { WebForm } from '../src/components/common/WebForm';
 import { GlobeIcon, UserIcon, LogoutIcon } from '../src/components/fun';
 import { AgeGroup } from '../src/types';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
@@ -406,6 +407,7 @@ export default function LoginScreen() {
             {/* Error Message Banner */}
             <AuthErrorBanner message={localizedError} testID="login-error-banner" />
 
+            <WebForm testID="login-form">
             {/* Username or Email Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.usernameOrEmail')}</Text>
@@ -422,6 +424,8 @@ export default function LoginScreen() {
                   }
                   placeholderTextColor="#94A3B8"
                   value={username}
+                  autoComplete="username"
+                  textContentType="username"
                   onChangeText={(text) => {
                     setUsername(text);
                     if (errorMessage) setErrorMessage('');
@@ -449,6 +453,8 @@ export default function LoginScreen() {
                   }
                   placeholderTextColor="#94A3B8"
                   value={password}
+                  autoComplete="current-password"
+                  textContentType="password"
                   onChangeText={(text) => {
                     setPassword(text);
                     if (errorMessage) setErrorMessage('');
@@ -493,6 +499,7 @@ export default function LoginScreen() {
                 </Text>
               </TouchableOpacity>
             </View>
+            </WebForm>
 
             {/* Submit Button */}
             <View style={styles.btnWrapper}>

@@ -327,7 +327,7 @@ export interface GenerateStoryOptions {
 }
 
 export function generatePersonalizedStory(options: GenerateStoryOptions): StoryBook {
-  const rawName = (options.childName || '').trim() || 'Rohan';
+  const rawName = (options.childName || '').trim() || 'Little Star'; // formatChildName localizes it per language
   const nameGu = formatChildName(rawName, 'gu');
   const nameHi = formatChildName(rawName, 'hi');
   const nameEn = formatChildName(rawName, 'en');

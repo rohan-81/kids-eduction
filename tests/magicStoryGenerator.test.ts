@@ -116,5 +116,14 @@ describe('Personalized AI Magic Storyteller Audit', () => {
     expect(customStory.scenes[0].textGu).toContain('Kabir');
     expect(customStory.scenes[0].textHi).toContain('Kabir');
   });
+
+  test('without a child name the hero is the localized Little Star, never a real name', () => {
+    const story = generatePersonalizedStory({ childName: '', companionId: 'lion', themeId: 'rainbow', toolId: 'wand' });
+    const all = JSON.stringify(story);
+    expect(all).not.toContain('Rohan');
+    expect(story.titleGu).toContain('નાનો તારો');
+    expect(story.titleHi).toContain('छोटा तारा');
+    expect(story.titleEn).toContain('Little Star');
+  });
 });
 

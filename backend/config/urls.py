@@ -2,9 +2,8 @@ from django.contrib import admin
 import re
 
 from django.urls import path, include, re_path
-from django.views.static import serve
 from django.conf import settings
-from django.conf.urls.static import static
+from config.media import serve_media
 from lessons.views import TTSAudioView, IndianEnglishTTSView
 from accounts.legal_views import PublicPrivacyPolicyView, PublicDeleteAccountView
 
@@ -29,18 +28,8 @@ urlpatterns = [
     path('api/parent/', include('parent_controls.urls')),
 ]
 
-def _serve_media_cached(request, path):
-    """Serves a media file with long-lived cache headers so CDNs and the app's disk cache keep it."""
-    response = serve(request, path, document_root=settings.MEDIA_ROOT)
-    response['Cache-Control'] = f'public, max-age={settings.MEDIA_CACHE_MAX_AGE}'
-    response['Access-Control-Allow-Origin'] = '*'  # web build loads renders cross-origin
-    return response
-
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-elif getattr(settings, 'SERVE_MEDIA', False) and settings.MEDIA_URL.startswith('/'):
-    # django.conf.urls.static.static() is a no-op when DEBUG is False, so production needs this route.
+if (settings.DEBUG or getattr(settings, 'SERVE_MEDIA', False)) and settings.MEDIA_URL.startswith('/'):
+    # One route for local and production, so byte ranges and cache headers behave the same in both.
     urlpatterns += [
-        re_path(r'^%s(?P<path>.*)$' % re.escape(settings.MEDIA_URL.lstrip('/')), _serve_media_cached),
+        re_path(r'^%s(?P<path>.*)$' % re.escape(settings.MEDIA_URL.lstrip('/')), serve_media),
     ]

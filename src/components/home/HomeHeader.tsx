@@ -360,7 +360,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                 {
                   group: '4-6' as AgeGroup,
                   icon: Art.WordTilesArt,
-                  badge: language === 'gu' ? '૪-૬ વર્ષ' : language === 'hi' ? '४-૬ वर्ष' : '4-6 yrs',
+                  badge: language === 'gu' ? '૪-૬ વર્ષ' : language === 'hi' ? '४-६ वर्ष' : '4-6 yrs',
                   title: language === 'gu' ? '📘 વર્ગ ૧-૨' : language === 'hi' ? '📘 कक्षा १-२' : '📘 Class 1-2',
                   sub:
                     language === 'gu'

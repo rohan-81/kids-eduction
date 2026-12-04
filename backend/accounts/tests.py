@@ -683,6 +683,18 @@ class SupportEmailOnLegalPagesTests(TestCase):
             self.assertNotIn('mailto:', body, url)
             self.assertNotIn('@gmail.com', body, url)
 
+    @override_settings(SUPPORT_EMAIL=None)
+    def test_pages_do_not_crash_when_the_setting_is_none(self):
+        for url in ('/privacy-policy/', '/delete-account/'):
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 200, url)
+            self.assertNotIn('mailto:', response.content.decode(), url)
+
+    def test_settings_define_the_support_email_once(self):
+        from pathlib import Path
+        source = (Path(__file__).resolve().parent.parent / 'config' / 'settings.py').read_text(encoding='utf-8')
+        self.assertEqual(source.count('SUPPORT_EMAIL ='), 1)
+
     @override_settings(SUPPORT_EMAIL='help@kidszone.example')
     def test_pages_show_the_configured_address(self):
         for url in ('/privacy-policy/', '/delete-account/'):

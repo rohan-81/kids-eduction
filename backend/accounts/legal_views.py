@@ -49,7 +49,7 @@ def _html_shell(title: str, body: str) -> HttpResponse:
 
 class PublicPrivacyPolicyView(View):
     def get(self, request):
-        safe_email = html.escape(settings.SUPPORT_EMAIL)
+        safe_email = html.escape(settings.SUPPORT_EMAIL or '')
         body = f"""
         <div class="badge">KidsZone Family Privacy Policy (COPPA, GDPR-K &amp; India DPDP Aligned)</div>
         <h1>Privacy Policy</h1>
@@ -79,7 +79,7 @@ class PublicDeleteAccountView(View):
         if message:
             cls = 'alert-err' if is_error else 'alert-ok'
             alert = f'<div class="alert {cls}">{html.escape(message)}</div>'
-        safe_email = html.escape(settings.SUPPORT_EMAIL)
+        safe_email = html.escape(settings.SUPPORT_EMAIL or '')
         body = f"""
         <h1>Delete KidsZone Parent Account</h1>
         <p>This permanently deletes your Parent account, all child profiles, learning progress, coins, stars, and session tokens.</p>

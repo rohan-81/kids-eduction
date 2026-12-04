@@ -31,6 +31,7 @@ import { soundEffects } from '../src/services/soundEffects';
 import { AgeGroup } from '../src/types';
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
 import { AuthErrorBanner } from '../src/components/common/AuthErrorBanner';
+import { WebForm } from '../src/components/common/WebForm';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
 import { webStyle } from '../src/utils/webStyle';
 
@@ -418,6 +419,7 @@ export default function RegisterScreen() {
               },
             ]}
           >
+            <WebForm testID="register-form">
             {/* Parent Full Name */}
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.parentName')}</Text>
@@ -434,6 +436,8 @@ export default function RegisterScreen() {
                   }
                   placeholderTextColor="#94A3B8"
                   value={parentName}
+                  autoComplete="name"
+                  textContentType="name"
                   onChangeText={setParentName}
                   autoCapitalize="words"
                 />
@@ -458,6 +462,8 @@ export default function RegisterScreen() {
                   }
                   placeholderTextColor="#94A3B8"
                   value={username}
+                  autoComplete="username"
+                  textContentType="username"
                   onChangeText={(text) => {
                     setUsername(text);
                     if (errorMessage) setErrorMessage('');
@@ -489,6 +495,8 @@ export default function RegisterScreen() {
                   }
                   placeholderTextColor="#94A3B8"
                   value={email}
+                  autoComplete="email"
+                  textContentType="emailAddress"
                   onChangeText={(text) => {
                     setEmail(text);
                     if (errorMessage) setErrorMessage('');
@@ -521,6 +529,8 @@ export default function RegisterScreen() {
                   }
                   placeholderTextColor="#94A3B8"
                   value={password}
+                  autoComplete="new-password"
+                  textContentType="newPassword"
                   onChangeText={(text) => {
                     setPassword(text);
                     if (errorMessage) setErrorMessage('');
@@ -561,6 +571,8 @@ export default function RegisterScreen() {
                   }
                   placeholderTextColor="#94A3B8"
                   value={confirmPassword}
+                  autoComplete="new-password"
+                  textContentType="newPassword"
                   onChangeText={(text) => {
                     setConfirmPassword(text);
                     if (errorMessage) setErrorMessage('');
@@ -582,6 +594,7 @@ export default function RegisterScreen() {
                 <Text style={styles.fieldErrorText}>{localizedError}</Text>
               )}
             </View>
+            </WebForm>
 
             {/* Child Profile Section Card */}
             <View style={styles.childSectionCard}>
@@ -614,6 +627,7 @@ export default function RegisterScreen() {
                     }
                     placeholderTextColor="#94A3B8"
                     value={childNickname}
+                    autoComplete="off"
                     onChangeText={setChildNickname}
                   />
                 </View>
@@ -695,6 +709,8 @@ export default function RegisterScreen() {
                     placeholder="123456"
                     placeholderTextColor="#94A3B8"
                     value={otpCode}
+                    autoComplete="one-time-code"
+                    textContentType="oneTimeCode"
                     onChangeText={(txt) => {
                       setOtpCode(txt.replace(/[^0-9]/g, '').slice(0, 6));
                       if (errorMessage) setErrorMessage('');

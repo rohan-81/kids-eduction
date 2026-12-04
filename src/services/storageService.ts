@@ -94,6 +94,28 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   isGuest: false,
 };
 
+/**
+ * Per-user / per-child keys removed by resetAllData() (account deletion). Every key built with
+ * getScopedStorageKey() must be covered here; tests/accountDeletionCleanup.test.ts checks that.
+ * Magic stories include the child's name, so leaving them behind would keep personal data on the device.
+ */
+export const CHILD_DATA_KEY_PREFIXES: readonly string[] = [
+  '@kidszone_progress',
+  '@kidszone_daily_lock_',
+  '@kidszone_pending_avatar_',
+  '@kidszone_pending_reset_',
+  '@kidszone_wordbuilder_awarded',
+  '@kidszone_daily_habits',
+  '@kidszone_seen_unlocked_stickers',
+  '@kidszone_drawing_best_stars',
+  '@kidszone_magic_stories',
+  '@kidszone_story_choices',
+  '@kidszone_story_finish_bonus',
+  '@kidszone_lesson_bonus',
+  '@kidszone_mission_rewards',
+  '@kidszone_daily_mission_activity',
+];
+
 export const DEFAULT_PROGRESS: UserProgress = {
   childName: '',
   firstName: '',
@@ -645,17 +667,7 @@ export const storageService = {
         }
         if (typeof AsyncStorage.getAllKeys === 'function') {
           const allKeys = await AsyncStorage.getAllKeys();
-          const scopedPrefixes = [
-            '@kidszone_progress',
-            '@kidszone_daily_lock_',
-            '@kidszone_pending_avatar_',
-            '@kidszone_pending_reset_',
-            '@kidszone_wordbuilder_awarded',
-            '@kidszone_daily_habits',
-            '@kidszone_seen_unlocked_stickers',
-            '@kidszone_drawing_best_stars',
-          ];
-          const keysToRemove = allKeys.filter((k) => scopedPrefixes.some((p) => k.startsWith(p)));
+          const keysToRemove = allKeys.filter((k) => CHILD_DATA_KEY_PREFIXES.some((p) => k.startsWith(p)));
           for (const extraKey of keysToRemove) {
             await AsyncStorage.removeItem(extraKey);
           }

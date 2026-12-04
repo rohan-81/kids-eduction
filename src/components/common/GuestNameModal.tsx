@@ -84,8 +84,8 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
     {
       group: '6-8',
       icon: Art.TrophyArt,
-      label: language === 'gu' ? 'ધોરણ ૩-૫' : language === 'hi' ? 'कक्षा ३-૫' : 'Class 3-5',
-      range: language === 'gu' ? '૬-૮ વર્ષ' : language === 'hi' ? '૬-૮ वर्ष' : '6-8 yrs',
+      label: language === 'gu' ? 'ધોરણ ૩-૫' : language === 'hi' ? 'कक्षा ३-५' : 'Class 3-5',
+      range: language === 'gu' ? '૬-૮ વર્ષ' : language === 'hi' ? '६-८ वर्ष' : '6-8 yrs',
     },
   ];
 
