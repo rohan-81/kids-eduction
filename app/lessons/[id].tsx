@@ -534,8 +534,18 @@ export default function LessonDetailScreen() {
     }
   } else {
     const labels = getLessonDisplayLabels(currentLesson, language);
-    primaryWord = labels.primaryLabel;
-    secondaryTranslation = labels.secondaryBracket;
+    if (currentLesson.categoryId === 'math-missing' && missingSolved) {
+      primaryWord =
+        language === 'gu'
+          ? currentLesson.exampleMeaningGu || currentLesson.audioPromptGu || labels.primaryLabel
+          : language === 'hi'
+          ? currentLesson.exampleMeaningHi || currentLesson.audioPromptHi || labels.primaryLabel
+          : currentLesson.audioPromptEn || currentLesson.exampleMeaning || labels.primaryLabel;
+      secondaryTranslation = '';
+    } else {
+      primaryWord = labels.primaryLabel;
+      secondaryTranslation = labels.secondaryBracket;
+    }
   }
 
   const adaptation = getLessonAgeAdaptation(currentLesson, ageGroup, language);
@@ -937,8 +947,8 @@ export default function LessonDetailScreen() {
             );
           })() : null}
 
-          {/* Class 3-5: In-Depth Educational Fun Fact Card */}
-          {adaptation?.funFact && (currentLesson.categoryId !== 'math-missing' || missingSolved) ? (
+          {/* Class 3-5: In-Depth Educational Fun Fact Card (hidden for interactive missing-number puzzles) */}
+          {adaptation?.funFact && currentLesson.categoryId !== 'math-missing' ? (
             <View style={[styles.funFactCard, isNarrow && styles.funFactCardNarrow, shadows.soft]}>
               <View style={styles.funFactHeaderRow}>
                 <Text style={styles.funFactTitle}>
