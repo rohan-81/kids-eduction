@@ -138,7 +138,7 @@ export const STORIES_DATA: StoryBook[] = [
       {
         page: 2,
         illustration: '🦁 😠 🐭 🙏',
-        textGu: 'સિંહ ગુસ્સે થઈને ઉંદરને પોતાના પંજામાં પકડી લીધો. ઉંદરે હાથ જોડીને કહ્યું: "હે રાજા, મને માફ કરો! ક્યારેક હું પણ તમારા કામમાં આવીશ!"',
+        textGu: 'સિંહે ગુસ્સે થઈને ઉંદરને પોતાના પંજામાં પકડી લીધો. ઉંદરે હાથ જોડીને કહ્યું: "હે રાજા, મને માફ કરો! ક્યારેક હું પણ તમારા કામમાં આવીશ!"',
         textHi: 'शेर ने गुस्से में दहाड़ मारकर चूहे को अपने पंजे में पकड़ लिया। चूहे ने हाथ जोड़कर कहा: "हे महाराज! मुझे माफ कर दीजिए, कभी मैं भी आपकी मदद करूँगा!"',
         textEn: 'The lion roared in anger and trapped the mouse. The mouse begged: "Please spare me, mighty king! Someday I might help you!"',
         choice: {
@@ -381,7 +381,7 @@ export const STORIES_DATA: StoryBook[] = [
       {
         page: 4,
         illustration: '🐜 🦶 💥 🏹 🕊️ ✨',
-        textGu: 'કીડીએ દોડીને શિકારીના પગમાં જોરથી બટકું ભર્યું! શિકારી દર્દથી બૂમ પાડી ઊઠ્યો: "ઓય બાપ રે!" તેનો નિશાન ચૂકી ગયો અને કબૂતર સુરક્ષિત ઉડી ગયું! બંનેની મિત્રતા અમર બની ગઈ!',
+        textGu: 'કીડીએ દોડીને શિકારીના પગમાં જોરથી બટકું ભર્યું! શિકારી દર્દથી બૂમ પાડી ઊઠ્યો: "ઓય બાપ રે!" તેનું નિશાન ચૂકી ગયું અને કબૂતર સુરક્ષિત ઉડી ગયું! બંનેની મિત્રતા અમર બની ગઈ!',
         textHi: 'चींटी ने दौड़कर शिकारी के पैर पर जोर से काट लिया! शिकारी दर्द से चीख पड़ा: "आह!" उसका निशाना चूक गया और कबूतर उड़कर बच गया! दोनों पक्के दोस्त बन गए!',
         textEn: 'The ant rushed and bit the hunter hard on the ankle! The hunter yelled in pain, dropping his arrow. The dove woke up and flew safely away!',
       },
@@ -478,7 +478,7 @@ export const STORIES_DATA: StoryBook[] = [
       {
         page: 2,
         illustration: '🦊 🦘 🍇 🧗‍♂️ 💨',
-        textGu: 'દ્રાક્ષના ઝૂમખાં ખૂબ ઊંચાઈ પર હતા. શિયાળે પાછળ હટીને ઊંચો કૂદકો માર્યો, પણ તે પહોંચી શક્યું નહીં. તેણે ફરીથી જોર કરીને કૂદકો માર્યો.',
+        textGu: 'દ્રાક્ષના ઝૂમખાં ખૂબ ઊંચાઈ પર હતાં. શિયાળે પાછળ હટીને ઊંચો કૂદકો માર્યો, પણ તે પહોંચી શક્યું નહીં. તેણે ફરીથી જોર કરીને કૂદકો માર્યો.',
         textHi: 'अंगूर काफी ऊँचाई पर लटके थे। लोमड़ी थोड़ा पीछे हटी और जोर से उछली, लेकिन उसके हाथ कुछ न लगा। उसने फिर से पूरी ताकत लगाकर छलांग लगाई।',
         textEn: 'The juicy grapes hung high out of reach. The fox took a running start and jumped high, but missed by inches. He tried again with all his might.',
         choice: {
