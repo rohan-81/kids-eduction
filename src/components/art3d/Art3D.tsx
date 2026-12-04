@@ -714,11 +714,8 @@ export const SproutArt = art((g) => (
 
 export const HeartArt = art((g) => (
   <>
-    <Shadow cx={50} cy={93} rx={26} />
-    <Clay g={g} c="red" depth={4} shape={(p) => <Path {...p} d="M50 86 C20 66 8 50 10 34 C12 18 32 12 50 30 C68 12 88 18 90 34 C92 50 80 66 50 86 Z" />} />
-    <Shine cx={26} cy={30} rx={7} ry={4} rot={-35} />
-    <Face cx={50} cy={46} s={1.1} />
-    <Sparkle x={88} y={10} r={5} />
+    <Clay g={g} c="red" depth={4} shape={(p) => <Path {...p} d="M50 88 C20 68 8 50 10 33 C12 16 32 11 50 28 C68 11 88 16 90 33 C92 50 80 68 50 88 Z" />} />
+    <Shine cx={27} cy={30} rx={8} ry={4.5} rot={-35} />
   </>
 ));
 
