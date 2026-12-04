@@ -1506,6 +1506,19 @@ export default function CategoryLessonsScreen() {
   }, [currentCategory.id, mathOperation, activeTopicTab, router]);
 
   useEffect(() => {
+    if (Platform.OS !== 'web' || displayedLessons.length === 0) return;
+    const tid = setTimeout(() => {
+      for (const item of displayedLessons.slice(0, 10)) {
+        const audio = getLessonSpeechPayload(item, language, ageGroup);
+        if (audio.lang === 'en' && audio.text) {
+          audioService.preloadSpeech(audio.text, 'en');
+        }
+      }
+    }, 150);
+    return () => clearTimeout(tid);
+  }, [displayedLessons, language, ageGroup]);
+
+  useEffect(() => {
     return () => {
       if (!navigatingToChildRef.current) {
         audioService.stop();

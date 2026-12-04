@@ -309,6 +309,18 @@ export default function LessonDetailScreen() {
     };
   }, [categoryId, language, ageGroup]);
 
+  useEffect(() => {
+    if (Platform.OS !== 'web' || categoryLessons.length === 0 || !currentLesson) return;
+    const idx = categoryLessons.findIndex((item) => item.id === currentLesson.id);
+    const upcoming = idx >= 0 ? categoryLessons.slice(idx, idx + 4) : categoryLessons.slice(0, 4);
+    for (const item of upcoming) {
+      const audio = getLessonSpeechPayload(item, language, ageGroup);
+      if (audio.lang === 'en' && audio.text) {
+        audioService.preloadSpeech(audio.text, 'en');
+      }
+    }
+  }, [categoryLessons, currentLesson, language, ageGroup]);
+
   if (!currentLesson) {
     return (
       <SafeAreaView style={styles.lookupContainer}>
