@@ -1902,7 +1902,7 @@ export function getLessonSpeechPayload(
   lesson: LessonItem,
   language: AppLanguage,
   ageGroup: AgeGroup = '6-8'
-): { text: string; lang: AppLanguage } {
+): { text: string; lang: AppLanguage; labelText?: string; knowledgeText?: string } {
   const baseAudio = getLessonAudio(lesson, language);
 
   if (DRILL_AUDIO_CATEGORIES.has(lesson.categoryId) || lesson.categoryId.startsWith('en-')) {
@@ -1949,11 +1949,14 @@ export function getLessonSpeechPayload(
   const normLabel = normalizeSpeechToken(cleanLabel);
   const normKnowledge = normalizeSpeechToken(knowledge);
 
-  if (
-    normLabel &&
-    (normKnowledge.startsWith(normLabel) ||
-      normKnowledge.startsWith(normalizeSpeechToken(primaryLabel || '')))
-  ) {
+  const sep = language === 'hi' ? '। ' : '. ';
+  const startsWithExactLabel =
+    !!normLabel &&
+    (normKnowledge === normLabel ||
+      knowledge.trim().startsWith(`${cleanLabel} —`) ||
+      knowledge.trim().startsWith(`${cleanLabel}:`));
+
+  if (startsWithExactLabel) {
     return { text: knowledge, lang: language };
   }
 
@@ -1961,9 +1964,10 @@ export function getLessonSpeechPayload(
     return { text: knowledge, lang: language };
   }
 
-  const sep = language === 'hi' ? '। ' : '. ';
   return {
     text: `${cleanLabel}${sep}${knowledge}`,
     lang: language,
+    labelText: cleanLabel,
+    knowledgeText: knowledge,
   };
 }

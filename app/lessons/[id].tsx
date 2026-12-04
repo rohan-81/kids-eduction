@@ -23,7 +23,7 @@ import { AppIcon } from '../../src/components/AppIcon';
 import { TracingCanvas } from '../../src/components/TracingCanvas';
 import { PastelButton } from '../../src/components/PastelButton';
 import { LESSONS, getLessonDisplayLabels } from '../../src/data/lessons';
-import { LessonItem } from '../../src/types';
+import { AgeGroup, AppLanguage, LessonItem } from '../../src/types';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
 import { Remote3DImage } from '../../src/components/common/Remote3DImage';
 import { renderGKCardVisual } from '../../src/components/GKCardVisuals';
@@ -218,10 +218,41 @@ export default function LessonDetailScreen() {
   const ageGroupRef = useRef(ageGroup);
   ageGroupRef.current = ageGroup;
   const feedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const knowledgePauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishingRef = useRef(false);
   const rewardedLessonBonusRef = useRef<Set<string>>(new Set());
   const isFocusedRef = useRef<boolean>(true);
   const lessonEpochRef = useRef<number>(0);
+
+  const clearKnowledgePauseTimer = useCallback(() => {
+    if (knowledgePauseTimerRef.current) {
+      clearTimeout(knowledgePauseTimerRef.current);
+      knowledgePauseTimerRef.current = null;
+    }
+  }, []);
+
+  const speakLessonWithPause = useCallback(
+    (item: LessonItem, activeLang: AppLanguage, activeAge: AgeGroup) => {
+      clearKnowledgePauseTimer();
+      const epoch = lessonEpochRef.current;
+      const audio = getLessonSpeechPayload(item, activeLang, activeAge);
+      if (audio.labelText && audio.knowledgeText) {
+        const knowledgeText = audio.knowledgeText;
+        speakRef.current(audio.labelText, audio.lang, () => {
+          if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
+          clearKnowledgePauseTimer();
+          knowledgePauseTimerRef.current = setTimeout(() => {
+            knowledgePauseTimerRef.current = null;
+            if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
+            speakRef.current(knowledgeText, audio.lang);
+          }, 250);
+        });
+        return;
+      }
+      speakRef.current(audio.text, audio.lang);
+    },
+    [clearKnowledgePauseTimer]
+  );
 
   // Silence all audio immediately when this screen loses focus or user navigates to another page
   useFocusEffect(
@@ -234,10 +265,11 @@ export default function LessonDetailScreen() {
           clearTimeout(feedbackTimerRef.current);
           feedbackTimerRef.current = null;
         }
+        clearKnowledgePauseTimer();
         audioService.stop();
         soundEffects.stopAnimalSound();
       };
-    }, [])
+    }, [clearKnowledgePauseTimer])
   );
 
   useEffect(() => {
@@ -253,8 +285,7 @@ export default function LessonDetailScreen() {
     const lessonId = String(id || '');
     const bundled = findBundledLesson(lessonId);
     const playName = (item: LessonItem) => {
-      const audio = getLessonSpeechPayload(item, language, ageGroupRef.current);
-      speakRef.current(audio.text, audio.lang);
+      speakLessonWithPause(item, language, ageGroupRef.current);
     };
 
     // 1) Instant render from the offline bundle (never substitute a different lesson).
@@ -288,10 +319,11 @@ export default function LessonDetailScreen() {
         clearTimeout(feedbackTimerRef.current);
         feedbackTimerRef.current = null;
       }
+      clearKnowledgePauseTimer();
       audioService.stop();
       soundEffects.stopAnimalSound();
     };
-  }, [id, language]);
+  }, [id, language, clearKnowledgePauseTimer, speakLessonWithPause]);
 
   const categoryId = currentLesson?.categoryId;
   useEffect(() => {
@@ -352,10 +384,10 @@ export default function LessonDetailScreen() {
   const handleSpeak = () => {
     if (!currentLesson) return;
     soundEffects.stopAnimalSound();
+    clearKnowledgePauseTimer();
     audioService.stop();
     soundEffects.playBubblePop();
-    const audio = getLessonSpeechPayload(currentLesson, language, ageGroup);
-    speakRef.current(audio.text, audio.lang);
+    speakLessonWithPause(currentLesson, language, ageGroup);
   };
 
   const handlePlayRealAnimalVoice = async () => {
@@ -1005,8 +1037,7 @@ export default function LessonDetailScreen() {
                     setTracingKey((prev) => prev + 1);
                     setShowTracing(true);
                   }
-                  const audio = getLessonSpeechPayload(currentLesson, language, ageGroup);
-                  speak(audio.text, audio.lang);
+                  speakLessonWithPause(currentLesson, language, ageGroup);
                 }}
               />
               <ClayButton

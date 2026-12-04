@@ -82,7 +82,16 @@ describe('Lesson Titles, Did You Know Knowledge & Drill Audio', () => {
     }
   });
 
-  test('indicToPhoneticRoman converts Gujarati and Hindi into readable Roman fallback for English-only browsers', () => {
+  test('knowledge lessons expose separate labelText and knowledgeText for paused playback', () => {
+    const banana = LESSONS.find((l) => l.id === 'fr-banana') || LESSONS.find((l) => l.title.toLowerCase().includes('banana'))!;
+    expect(banana).toBeDefined();
+    const enSpeech = getLessonSpeechPayload(banana, 'en', '6-8');
+    expect(enSpeech.labelText).toBeTruthy();
+    expect(enSpeech.knowledgeText).toBeTruthy();
+    expect(enSpeech.labelText).not.toBe(enSpeech.knowledgeText);
+  });
+
+  test('indicToPhoneticRoman converts Gujarati and Hindi into readable Roman fallback', () => {
     expect(indicToPhoneticRoman('કમળ').toLowerCase()).toBe('kamala');
     expect(indicToPhoneticRoman('अनार').toLowerCase()).toBe('anaara');
     expect(indicToPhoneticRoman('૧ રૂપિયો').toLowerCase()).toBe('eka roopiyo');

@@ -2467,6 +2467,7 @@ export const audioService = {
           if (!triedDirectGoogleTts && (lang === 'gu' || lang === 'hi')) {
             triedDirectGoogleTts = true;
             try {
+              (audio as unknown as { referrerPolicy?: string }).referrerPolicy = 'no-referrer';
               audio.src = directGoogleTtsUrl;
               const retryPlay = audio.play();
               if (retryPlay && typeof retryPlay.catch === 'function') {
@@ -2592,11 +2593,10 @@ export const audioService = {
             finalText = text;
           }
         } else {
-          // No Indian SpeechSynthesis voice is installed in this browser (e.g. Brave/Windows English-only):
-          // transliterate Indic script to phonetic Roman so speechSynthesis speaks aloud instead of silence.
-          if (lang === 'gu' || lang === 'hi') {
-            finalText = indicToPhoneticRoman(text);
-            targetLocale = 'en-IN';
+          // If voices list is not ready yet, prepare safe Devanagari transliteration for Gujarati
+          if (lang === 'gu') {
+            finalText = gujaratiToDevanagari(text);
+            targetLocale = 'hi-IN';
           }
         }
 
