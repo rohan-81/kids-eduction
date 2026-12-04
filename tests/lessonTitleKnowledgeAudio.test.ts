@@ -1,0 +1,84 @@
+const mockStorage = new Map<string, string>();
+jest.mock('@react-native-async-storage/async-storage', () => ({
+  getItem: jest.fn(async (key: string) => mockStorage.get(key) ?? null),
+  setItem: jest.fn(async (key: string, val: string) => {
+    mockStorage.set(key, val);
+  }),
+  removeItem: jest.fn(async (key: string) => {
+    mockStorage.delete(key);
+  }),
+  clear: jest.fn(async () => {
+    mockStorage.clear();
+  }),
+}));
+
+import { LESSONS, getLessonAudio } from '../src/data/lessons';
+import { getLessonAgeAdaptation, getLessonSpeechPayload } from '../src/utils/ageDetailHelper';
+import { mapBackendLesson } from '../src/services/apiService';
+
+describe('Lesson Titles, Did You Know Knowledge & Drill Audio', () => {
+  test('mapBackendLesson never leaks trilingual audio_prompt into audioPromptGu', () => {
+    const mapped = mapBackendLesson({
+      id: 101,
+      stable_id: 'time-days-week',
+      category: 'math-time',
+      language: 'all',
+      age_group: 'all',
+      symbol: '📅',
+      title: '7 Days of the Week • અઠવાડિયાના ૭ વાર • सप्ताह के ७ दिन',
+      example_meaning: 'Seven days cycle',
+      audio_prompt: 'Days of the Week ... અઠવાડિયાના સાત વાર ... सप्ताह के दिन',
+      lesson_data: {},
+    });
+
+    expect(mapped.audioPromptGu).toBeUndefined();
+    expect(mapped.audioPromptHi).toBeUndefined();
+    expect(mapped.exampleMeaningGu).toBeUndefined();
+    expect(mapped.exampleMeaningHi).toBeUndefined();
+  });
+
+  test('time-days-week and time-months-year have clean single-language funFacts', () => {
+    for (const id of ['time-days-week', 'time-months-year']) {
+      const lesson = LESSONS.find((l) => l.id === id)!;
+      expect(lesson).toBeDefined();
+      for (const lang of ['gu', 'hi', 'en'] as const) {
+        const { funFact } = getLessonAgeAdaptation(lesson, '6-8', lang);
+        expect(funFact).toBeTruthy();
+        expect(funFact).not.toContain('...');
+        expect(funFact).not.toContain('•');
+      }
+    }
+  });
+
+  test('no bundled lesson funFact leaks trilingual ellipsis or robotic boilerplate', () => {
+    for (const lesson of LESSONS) {
+      for (const lang of ['gu', 'hi', 'en'] as const) {
+        const { funFact } = getLessonAgeAdaptation(lesson, '6-8', lang);
+        if (!funFact) continue;
+        expect(funFact).not.toContain('...');
+        expect(funFact).not.toContain('મહાવરો કરો');
+        expect(funFact).not.toContain('practice pronunciation');
+      }
+    }
+  });
+
+  test('123, Kakko, Varnamala, and ABCD speak only their clean drill label without funFact narration', () => {
+    const num2 = LESSONS.find((l) => l.id === 'num-2')!;
+    const guKa = LESSONS.find((l) => l.id === 'gu-vyan-ka')!;
+    const hiKa = LESSONS.find((l) => l.id === 'hi-vyan-ka')!;
+    const enA = LESSONS.find((l) => l.id === 'en-alpha-a')!;
+
+    for (const lesson of [num2, guKa, hiKa, enA]) {
+      for (const lang of ['gu', 'hi', 'en'] as const) {
+        const speech = getLessonSpeechPayload(lesson, lang, '6-8');
+        const expected = getLessonAudio(lesson, lang);
+        const { funFact } = getLessonAgeAdaptation(lesson, '6-8', lang);
+        expect(speech).toEqual(expected);
+        if (funFact && funFact.length > 20) {
+          expect(speech.text).not.toContain(funFact);
+        }
+      }
+    }
+  });
+});
+

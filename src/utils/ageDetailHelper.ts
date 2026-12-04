@@ -1413,6 +1413,36 @@ const EDUCATIONAL_FACTS_MAP: Record<string, EducationalFactEntry> = {
     hi: 'थर्मामीटर से शरीर का बुखार या मौसम की गर्मी-सर्दी का तापमान डिग्री सेल्सियस में मापा जाता है।',
     en: 'A thermometer measures how hot or cold the weather or our body is in degrees Celsius.',
   },
+  'time-days-week': {
+    gu: 'એક અઠવાડિયામાં ૭ વાર હોય છે — સોમવારથી શનિવાર શાળા અને કામના દિવસો અને રવિવાર આરામનો દિવસ છે.',
+    hi: 'एक सप्ताह में ७ दिन होते हैं — सोमवार से शनिवार तक पढ़ाई और काम के दिन और रविवार छुट्टी का दिन है।',
+    en: 'There are 7 days in a week, from Monday through Saturday to relaxing Sunday.',
+  },
+  'time-months-year': {
+    gu: 'એક વર્ષમાં જાન્યુઆરીથી ડિસેમ્બર સુધીના ૧૨ મહિના અને ૩૬૫ દિવસો (લીપ વર્ષમાં ૩૬૬) હોય છે.',
+    hi: 'एक साल में जनवरी से दिसंबर तक १२ महीने और ३६५ दिन (लीप वर्ष में ३६६) होते हैं।',
+    en: 'One year has 12 months from January to December and 365 days (366 in a leap year).',
+  },
+  'time-day-night': {
+    gu: 'પૃથ્વી પોતાની ધરી પર ૨૪ કલાકમાં એક આંટો ફરે છે, જેના કારણે દિવસ અને રાત થાય છે.',
+    hi: 'पृथ्वी अपनी धुरी पर २४ घंटे में एक चक्कर लगाती है, जिससे दिन और रात होते हैं।',
+    en: 'Day and night happen because Earth spins once around its axis every 24 hours.',
+  },
+  'time-am-pm': {
+    gu: 'રાતના ૧૨ થી બપોરના ૧૨ વાગ્યા સુધીનો સમય AM (સવાર) અને બપોરના ૧૨ થી રાતના ૧૨ સુધીનો સમય PM (બપોર-રાત) કહેવાય છે.',
+    hi: 'रात १२ से दोपहर १२ बजे तक का समय AM (सुबह) और दोपहर १२ से रात १२ बजे तक का समय PM (शाम-रात) कहलाता है।',
+    en: 'AM covers morning hours before noon, while PM covers afternoon, evening, and night hours.',
+  },
+  'time-yesterday-today': {
+    gu: 'જે સમય વીતી ગયો તે ગઈકાલ, અત્યારે ચાલે છે તે આજ, અને હવે પછી આવશે તે આવતીકાલ કહેવાય છે.',
+    hi: 'जो समय बीत गया वह बीता कल, जो अभी चल रहा है वह आज, और जो आने वाला है वह आने वाला कल है।',
+    en: 'Yesterday is the day behind us, Today is right now, and Tomorrow is the day ahead.',
+  },
+  'time-sixty-seconds': {
+    gu: '૬૦ સેકન્ડ ભેગી થાય ત્યારે ૧ મિનિટ અને ૬૦ મિનિટ ભેગી થાય ત્યારે ૧ કલાક પૂરો થાય છે.',
+    hi: '६० सेकंड मिलकर १ मिनट और ६० मिनट मिलकर १ घंटा बनता है।',
+    en: '60 seconds make 1 minute, and 60 minutes make 1 full hour.',
+  },
 };
 
 export function getLessonAgeAdaptation(
@@ -1534,6 +1564,92 @@ export function getLessonAgeAdaptation(
     }
 
     // E. Intelligent, Topic-Specific Localized Fallback (NEVER leak false-match facts, brackets, or generic boilerplate!)
+    const isCleanSingleLangText = (txt?: string) => {
+      const s = (txt || '').trim();
+      return s.length >= 16 && !s.includes('...') && !s.includes('•');
+    };
+    const NUMBER_FUN_FACTS: Record<number, { gu: string; hi: string; en: string }> = {
+      1: {
+        gu: 'આપણો સૂર્ય અને ચંદ્ર એક જ છે, અને દરેક ગણતરી ૧ થી શરૂ થાય છે.',
+        hi: 'हमारा सूरज और चाँद एक ही हैं, और १ से हम चीज़ें गिनना शुरू करते हैं।',
+        en: 'There is one Sun and one Moon in our sky, and counting always starts at 1.',
+      },
+      2: {
+        gu: 'આપણી પાસે ૨ આંખો, ૨ કાન, ૨ હાથ અને ૨ પગ હોય છે.',
+        hi: 'हमारे पास २ आँखें, २ कान, २ हाथ और २ पैर होते हैं।',
+        en: 'We have 2 eyes, 2 ears, 2 hands, and 2 feet.',
+      },
+      3: {
+        gu: 'ટ્રાફિક લાઇટમાં ૩ રંગો (લાલ, પીળો, લીલો) હોય છે અને ત્રિકોણને ૩ ખૂણા હોય છે.',
+        hi: 'ट्रैफिक लाइट में ३ रंग (लाल, पीला, हरा) होते हैं और त्रिभुज के ३ कोने होते हैं।',
+        en: 'A traffic light has 3 colors and a triangle has 3 sides and 3 corners.',
+      },
+      4: {
+        gu: 'ટેબલ, ખુરશી અને ગાય-કૂતરા જેવા પ્રાણીઓને ૪ પગ હોય છે.',
+        hi: 'मेज़, कुर्सी और गाय-कुत्ते जैसे जानवरों के ४ पैर होते हैं।',
+        en: 'A table, a chair, and animals like cows and dogs have 4 legs.',
+      },
+      5: {
+        gu: 'આપણા એક હાથમાં ૫ આંગળીઓ હોય છે અને તારાને ૫ ખૂણા હોય છે.',
+        hi: 'हमारे एक हाथ में ५ उँगलियाँ होती हैं और तारे में ५ कोने होते हैं।',
+        en: 'Each hand has 5 fingers, and a classic star has 5 points.',
+      },
+      6: {
+        gu: 'કીડી અને મધમાખી જેવા જંતુઓને ૬ પગ હોય છે અને રમતના પાસા પર ૬ બાજુઓ હોય છે.',
+        hi: 'चींटी और मधुमक्खी जैसे कीड़ों के ६ पैर होते हैं और पासे में ६ फलक होते हैं।',
+        en: 'Insects like ants and bees have 6 legs, and a dice has 6 faces.',
+      },
+      7: {
+        gu: 'મેઘધનુષ્યમાં ૭ રંગો અને એક અઠવાડિયામાં ૭ વાર હોય છે.',
+        hi: 'इंद्रधनुष में ७ रंग और एक सप्ताह में ७ दिन होते हैं।',
+        en: 'A rainbow has 7 colors, and a week has 7 days.',
+      },
+      8: {
+        gu: 'કરોળિયાને અને સમુદ્રના ઓક્ટોપસને ૮ પગ હોય છે.',
+        hi: 'मकड़ी और समुद्र के ऑक्टोपस की ८ भुजाएँ होती हैं।',
+        en: 'A spider has 8 legs, and an octopus has 8 arms.',
+      },
+      9: {
+        gu: '૧ થી ૯ માં ૯ એ એક અંકની સૌથી મોટી સંખ્યા છે.',
+        hi: '१ से ९ तक में ९ एक अंक की सबसे बड़ी संख्या है।',
+        en: '9 is the largest single-digit number from 1 to 9.',
+      },
+      10: {
+        gu: 'આપણા બંને હાથની કુલ આંગળીઓ ૧૦ હોય છે.',
+        hi: 'हमारे दोनों हाथों की कुल उँगलियाँ १० होती हैं।',
+        en: 'Both of our hands together have 10 fingers.',
+      },
+      11: {
+        gu: 'ક્રિકેટ અને ફૂટબોલની એક ટીમમાં ૧૧ ખેલાડીઓ હોય છે.',
+        hi: 'क्रिकेट और फुटबॉल की एक टीम में ११ खिलाड़ी होते हैं।',
+        en: 'A cricket or football team plays with 11 players.',
+      },
+      12: {
+        gu: 'એક વર્ષમાં ૧૨ મહિના અને ઘડિયાળમાં ૧ થી ૧૨ અંકો હોય છે.',
+        hi: 'एक साल में १२ महीने और घड़ी में १ से १२ तक अंक होते हैं।',
+        en: 'There are 12 months in a year and 12 numbers on a clock face.',
+      },
+      24: {
+        gu: 'એક આખા દિવસ અને રાતમાં કુલ ૨૪ કલાક હોય છે.',
+        hi: 'एक पूरे दिन और रात में कुल २४ घंटे होते हैं।',
+        en: 'One full day and night has 24 hours.',
+      },
+      30: {
+        gu: 'સામાન્ય રીતે એક મહિનામાં લગભગ ૩૦ દિવસો હોય છે.',
+        hi: 'आमतौर पर एक महीने में लगभग ३० दिन होते हैं।',
+        en: 'Most calendar months have around 30 days.',
+      },
+      60: {
+        gu: '૧ મિનિટમાં ૬૦ સેકન્ડ અને ૧ કલાકમાં ૬૦ મિનિટ હોય છે.',
+        hi: '१ मिनट में ६० सेकंड और १ घंटे में ६० मिनट होते हैं।',
+        en: 'There are 60 seconds in a minute and 60 minutes in an hour.',
+      },
+      100: {
+        gu: '૧ રૂપિયામાં ૧૦૦ પૈસા હોય છે અને ૧૦૦ એ ત્રણ અંકની પહેલી સંખ્યા છે.',
+        hi: '१ रुपये में १०० पैसे होते हैं और १०० तीन अंकों की पहली संख्या है।',
+        en: '100 paise make 1 rupee, and 100 is the very first 3-digit number.',
+      },
+    };
     if (!funFact) {
       if (language === 'hi') {
         if (lesson.categoryId === 'numbers') {
@@ -1542,13 +1658,13 @@ export function getLessonAgeAdaptation(
           const hiNum = toHiDigits(n);
           const rawWord = HINDI_NUMBERS[n] || lesson.exampleMeaningHi || lesson.exampleWord || '';
           const wordOnly = rawWord.replace(/^[0-9\u0966-\u096F\u0A66-\u0A6F]+\s*/, '').trim();
-          funFact = `${hiNum}${wordOnly ? ` ${wordOnly}` : ''} — संख्या ${hiNum} को सही रूप में गिनना और लिखना सीखें।`;
+          const numFact = NUMBER_FUN_FACTS[n]?.hi || `${hiNum} एक से सौ तक की गिनती का क्रमबद्ध अंक है; इससे जोड़ और घटाना आसान होता है।`;
+          funFact = `${hiNum}${wordOnly ? ` ${wordOnly}` : ''} — ${numFact}`;
         } else if (
-          lesson.audioPromptHi &&
-          lesson.audioPromptHi.trim().length >= 16 &&
-          lesson.audioPromptHi.trim() !== (lesson.exampleWord || '').trim()
+          isCleanSingleLangText(lesson.audioPromptHi) &&
+          lesson.audioPromptHi!.trim() !== (lesson.exampleWord || '').trim()
         ) {
-          funFact = lesson.audioPromptHi.trim();
+          funFact = lesson.audioPromptHi!.trim();
         } else if (
           lesson.exampleMeaningHi &&
           lesson.exampleMeaningHi.trim().length >= 16 &&
@@ -1559,8 +1675,8 @@ export function getLessonAgeAdaptation(
           const hiWord = (getLocalizedName() || lesson.exampleMeaningHi || lesson.title || '').trim();
           const hiSub = (lesson.exampleMeaningHi || '').trim();
           funFact = hiSub && hiSub !== hiWord
-            ? `${hiWord}: ${hiSub}। इसके बारे में ध्यान से सुनें और अभ्यास करें।`
-            : `${hiWord} को पहचानने और उच्चारण करने का अभ्यास करें।`;
+            ? `${hiWord}: ${hiSub}।`
+            : `${hiWord} को पहचानें और सही उच्चारण सीखें।`;
         }
       } else if (language === 'gu') {
         if (lesson.categoryId === 'numbers') {
@@ -1569,13 +1685,13 @@ export function getLessonAgeAdaptation(
           const guNum = toGujDigits(n);
           const rawWord = GUJARATI_NUMBERS[n] || lesson.exampleMeaningGu || lesson.exampleWord || '';
           const wordOnly = rawWord.replace(/^[0-9\u0A66-\u0A6F\u0966-\u096F]+\s*/, '').trim();
-          funFact = `${guNum}${wordOnly ? ` ${wordOnly}` : ''} — અંક ${guNum} ની ગણતરી અને સુંદર લેખન મહાવરો કરો.`;
+          const numFact = NUMBER_FUN_FACTS[n]?.gu || `${guNum} એ ૧ થી ૧૦૦ ની ગણતરીનો અંક છે, જેનાથી સરવાળા અને બાદબાકી સરળ બને છે.`;
+          funFact = `${guNum}${wordOnly ? ` ${wordOnly}` : ''} — ${numFact}`;
         } else if (
-          lesson.audioPromptGu &&
-          lesson.audioPromptGu.trim().length >= 16 &&
-          lesson.audioPromptGu.trim() !== (lesson.exampleWord || '').trim()
+          isCleanSingleLangText(lesson.audioPromptGu) &&
+          lesson.audioPromptGu!.trim() !== (lesson.exampleWord || '').trim()
         ) {
-          funFact = lesson.audioPromptGu.trim();
+          funFact = lesson.audioPromptGu!.trim();
         } else if (
           lesson.exampleMeaningGu &&
           lesson.exampleMeaningGu.trim().length >= 16 &&
@@ -1586,8 +1702,8 @@ export function getLessonAgeAdaptation(
           const guWord = (getLocalizedName() || lesson.exampleMeaningGu || lesson.title || '').trim();
           const guSub = (lesson.exampleMeaningGu || '').trim();
           funFact = guSub && guSub !== guWord
-            ? `${guWord}: ${guSub}. તેને ધ્યાનથી સાંભળો અને સમજો.`
-            : `${guWord} ને સારી રીતે ઓળખો અને બોલવાનો મહાવરો કરો.`;
+            ? `${guWord}: ${guSub}.`
+            : `${guWord} ને ઓળખો અને તેનો સાચો ઉચ્ચાર શીખો.`;
         }
       } else {
         if (lesson.categoryId === 'numbers') {
@@ -1595,17 +1711,17 @@ export function getLessonAgeAdaptation(
           const n = match ? parseInt(String(match[1]), 10) : parseInt(String(lesson.countItems || '1'), 10) || 1;
           const rawWord = ENGLISH_NUMBERS[n] || lesson.exampleMeaning || lesson.phonetic || '';
           const wordOnly = rawWord.replace(/^\d+\s*/, '').trim();
-          funFact = `${n}${wordOnly ? ` ${wordOnly}` : ''} — Learn and practice counting and writing the number ${n}.`;
+          const numFact = NUMBER_FUN_FACTS[n]?.en || `${n} is part of counting from 1 to 100 and helps us count objects in daily life.`;
+          funFact = `${n}${wordOnly ? ` ${wordOnly}` : ''} — ${numFact}`;
         } else if (
-          lesson.audioPromptEn &&
-          lesson.audioPromptEn.trim().length >= 16 &&
-          lesson.audioPromptEn.trim() !== (lesson.exampleWord || '').trim()
+          isCleanSingleLangText(lesson.audioPromptEn) &&
+          lesson.audioPromptEn!.trim() !== (lesson.exampleWord || '').trim()
         ) {
-          funFact = lesson.audioPromptEn.trim();
+          funFact = lesson.audioPromptEn!.trim();
         } else if (lesson.subtitle && !/[\u0A80-\u0AFF\u0900-\u097F]/.test(lesson.subtitle)) {
           funFact = lesson.subtitle.trim();
         } else if (lesson.exampleMeaning && !/[\u0A80-\u0AFF\u0900-\u097F]/.test(lesson.exampleMeaning)) {
-          funFact = `${lesson.exampleMeaning} — Explore key details and practice pronunciation.`;
+          funFact = `${lesson.exampleMeaning}.`;
         } else {
           const englishMeaningClean = (lesson.exampleMeaning || '')
             .replace(/\([^)]*[\u0A80-\u0AFF\u0900-\u097F][^)]*\)/g, '')
@@ -1614,7 +1730,7 @@ export function getLessonAgeAdaptation(
             englishMeaningClean ||
             (!/[\u0A80-\u0AFF\u0900-\u097F]/.test(getLocalizedName()) ? getLocalizedName() : '') ||
             'this topic';
-          funFact = `Explore ${englishName} and listen carefully to learn more.`;
+          funFact = `Learn and recognize ${englishName}.`;
         }
       }
     }
@@ -1759,6 +1875,7 @@ export function filterLessonsForClass(
 }
 
 const DRILL_AUDIO_CATEGORIES = new Set([
+  'numbers',
   'gu-varnamala',
   'gu-barakhadi',
   'hi-varnamala',
