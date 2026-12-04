@@ -21,7 +21,7 @@ import { Header } from '../../src/components/Header';
 import { BottomNav } from '../../src/components/BottomNav';
 import { MascotGuide } from '../../src/components/MascotGuide';
 import { CATEGORIES } from '../../src/data/categories';
-import { LESSONS, getLessonDisplayLabels } from '../../src/data/lessons';
+import { LESSONS, getLessonAudio, getLessonDisplayLabels } from '../../src/data/lessons';
 import { LessonItem } from '../../src/types';
 import { apiService } from '../../src/services/apiService';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
@@ -96,7 +96,7 @@ import {
   GUJARATI_NUMBERS,
   ENGLISH_NUMBERS,
 } from '../../src/utils/languageData';
-import { filterLessonsForClass, getLessonSpeechPayload } from '../../src/utils/ageDetailHelper';
+import { filterLessonsForClass } from '../../src/utils/ageDetailHelper';
 import { isBirdLesson } from '../../src/utils/lessonNavigation';
 import * as Art from '../../src/components/art3d/Art3D';
 import { webStyle } from '../../src/utils/webStyle';
@@ -1474,9 +1474,34 @@ export default function CategoryLessonsScreen() {
     e?.stopPropagation?.();
     soundEffects.playBubblePop();
 
-    const audio = getLessonSpeechPayload(item, language, ageGroup);
-    speak(audio.text, audio.lang);
-  }, [language, ageGroup, speak]);
+    const drillCategories = new Set([
+      'numbers',
+      'gu-varnamala',
+      'gu-barakhadi',
+      'hi-varnamala',
+      'en-alphabet',
+      'en-phonics',
+      'en-vowels',
+      'ghadiya',
+    ]);
+    if (drillCategories.has(item.categoryId)) {
+      const drill = getLessonAudio(item, language);
+      speak(drill.text, drill.lang);
+      return;
+    }
+
+    const { primaryLabel } = getLessonDisplayLabels(item, language);
+    const cleanLabel = (primaryLabel || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (cleanLabel) {
+      speak(cleanLabel, language);
+      return;
+    }
+    const fallback = getLessonAudio(item, language);
+    speak(fallback.text, fallback.lang);
+  }, [language, speak]);
 
   const handleOpenLesson = useCallback((item: LessonItem) => {
     navigatingToChildRef.current = true;

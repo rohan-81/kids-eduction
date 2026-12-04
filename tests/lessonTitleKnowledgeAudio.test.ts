@@ -15,6 +15,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 import { LESSONS, getLessonAudio } from '../src/data/lessons';
 import { getLessonAgeAdaptation, getLessonSpeechPayload } from '../src/utils/ageDetailHelper';
 import { mapBackendLesson } from '../src/services/apiService';
+import { indicToPhoneticRoman } from '../src/services/audioService';
 
 describe('Lesson Titles, Did You Know Knowledge & Drill Audio', () => {
   test('mapBackendLesson never leaks trilingual audio_prompt into audioPromptGu', () => {
@@ -79,6 +80,12 @@ describe('Lesson Titles, Did You Know Knowledge & Drill Audio', () => {
         }
       }
     }
+  });
+
+  test('indicToPhoneticRoman converts Gujarati and Hindi into readable Roman fallback for English-only browsers', () => {
+    expect(indicToPhoneticRoman('કમળ').toLowerCase()).toBe('kamala');
+    expect(indicToPhoneticRoman('अनार').toLowerCase()).toBe('anaara');
+    expect(indicToPhoneticRoman('૧ રૂપિયો').toLowerCase()).toBe('eka roopiyo');
   });
 });
 

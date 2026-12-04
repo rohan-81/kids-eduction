@@ -604,6 +604,71 @@ export function gujaratiToDevanagari(text: string): string {
   return out;
 }
 
+const INDIC_CONSONANT_ROMAN: Record<string, string> = {
+  क: 'k', ख: 'kh', ग: 'g', घ: 'gh', ङ: 'ng',
+  च: 'ch', छ: 'chh', ज: 'j', झ: 'jh', ञ: 'ny',
+  ट: 't', ठ: 'th', ड: 'd', ढ: 'dh', ण: 'n',
+  त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n',
+  प: 'p', फ: 'ph', ब: 'b', भ: 'bh', म: 'm',
+  य: 'y', र: 'r', ल: 'l', व: 'v', श: 'sh',
+  ष: 'sh', स: 's', ह: 'h', ळ: 'l',
+};
+
+const INDIC_INDEP_VOWEL_ROMAN: Record<string, string> = {
+  अ: 'a', आ: 'aa', इ: 'i', ई: 'ee', उ: 'u', ऊ: 'oo',
+  ऋ: 'ri', ए: 'e', ऐ: 'ai', ओ: 'o', औ: 'au',
+};
+
+const INDIC_MATRA_ROMAN: Record<string, string> = {
+  'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo',
+  'ृ': 'ri', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ं': 'n', 'ः': 'ah',
+};
+
+const DEVANAGARI_DIGITS_ROMAN: Record<string, string> = {
+  '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+  '५': '5', '६': '6', '७': '7', '८': '8', '९': '9',
+};
+
+/**
+ * Last-resort phonetic Romanizer for Gujarati/Hindi when a web browser has no
+ * Indian TTS voice and network audio is unavailable, preventing silent English speechSynthesis.
+ */
+export function indicToPhoneticRoman(text: string): string {
+  const dev = gujaratiToDevanagari(text || '');
+  let out = '';
+  const chars = Array.from(dev);
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (DEVANAGARI_DIGITS_ROMAN[ch]) {
+      out += DEVANAGARI_DIGITS_ROMAN[ch];
+      continue;
+    }
+    if (INDIC_INDEP_VOWEL_ROMAN[ch]) {
+      out += INDIC_INDEP_VOWEL_ROMAN[ch];
+      continue;
+    }
+    if (INDIC_CONSONANT_ROMAN[ch]) {
+      const next = chars[i + 1];
+      out += INDIC_CONSONANT_ROMAN[ch];
+      if (next === '्') {
+        i += 1;
+      } else if (next && INDIC_MATRA_ROMAN[next]) {
+        out += INDIC_MATRA_ROMAN[next];
+        i += 1;
+      } else {
+        out += 'a';
+      }
+      continue;
+    }
+    if (INDIC_MATRA_ROMAN[ch]) {
+      out += INDIC_MATRA_ROMAN[ch];
+      continue;
+    }
+    out += ch;
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
 /**
  * Checks whether a given voice name or identifier belongs to an authentic male speaker.
  */
@@ -2287,9 +2352,12 @@ export const audioService = {
         const wordsMatch = chunkText.match(/\S+/g);
         const chunkWordCount = wordsMatch ? wordsMatch.length : 0;
 
-        const proxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`;
+        const maskedChunk = maskPrivateNames(chunkText, lang);
+        const proxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskedChunk)}`;
+        const directGoogleTtsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(lang)}&q=${encodeURIComponent(maskedChunk)}`;
 
         const audio = new Audio(proxyUrl);
+        let triedDirectGoogleTts = false;
         activeWebAudio = audio;
         audio.playbackRate = effectiveRate;
         try {
@@ -2396,6 +2464,22 @@ export const audioService = {
         };
         const handleChunkFallbackOrAdvance = () => {
           if (chunkErrored || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
+          if (!triedDirectGoogleTts && (lang === 'gu' || lang === 'hi')) {
+            triedDirectGoogleTts = true;
+            try {
+              audio.src = directGoogleTtsUrl;
+              const retryPlay = audio.play();
+              if (retryPlay && typeof retryPlay.catch === 'function') {
+                retryPlay.catch(() => {
+                  if (chunkErrored || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
+                  chunkErrored = true;
+                  if (trackInterval) clearInterval(trackInterval);
+                  fallbackChunkOrAdvance();
+                });
+              }
+              return;
+            } catch {}
+          }
           chunkErrored = true;
           if (trackInterval) clearInterval(trackInterval);
           fallbackChunkOrAdvance();
@@ -2508,10 +2592,11 @@ export const audioService = {
             finalText = text;
           }
         } else {
-          // If voices list is not ready yet, prepare safe transliteration for Indian text
-          if (lang === 'gu') {
-            finalText = gujaratiToDevanagari(text);
-            targetLocale = 'hi-IN';
+          // No Indian SpeechSynthesis voice is installed in this browser (e.g. Brave/Windows English-only):
+          // transliterate Indic script to phonetic Roman so speechSynthesis speaks aloud instead of silence.
+          if (lang === 'gu' || lang === 'hi') {
+            finalText = indicToPhoneticRoman(text);
+            targetLocale = 'en-IN';
           }
         }
 
