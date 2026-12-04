@@ -671,3 +671,19 @@ class AccountDeletionAndLegacySessionRegressionTests(TestCase):
         })
         self.assertContains(response, 'have been permanently deleted')
         self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
+
+
+class SupportEmailOnLegalPagesTests(TestCase):
+    """The public legal pages show only the configured support address (no personal fallback)."""
+
+    @override_settings(SUPPORT_EMAIL='')
+    def test_pages_leave_out_the_contact_when_no_address_is_set(self):
+        for url in ('/privacy-policy/', '/delete-account/'):
+            body = self.client.get(url).content.decode()
+            self.assertNotIn('mailto:', body, url)
+            self.assertNotIn('@gmail.com', body, url)
+
+    @override_settings(SUPPORT_EMAIL='help@kidszone.example')
+    def test_pages_show_the_configured_address(self):
+        for url in ('/privacy-policy/', '/delete-account/'):
+            self.assertIn('mailto:help@kidszone.example', self.client.get(url).content.decode(), url)

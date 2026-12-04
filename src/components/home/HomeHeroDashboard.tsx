@@ -166,7 +166,8 @@ export const HomeHeroDashboard: React.FC<Props> = ({ language, progress }) => {
       {/* One-tap resume */}
       <View style={[styles.resumeCard, claySurface('sky', 2)]}>
         <View style={styles.resumeTextCol}>
-          <Text style={styles.resumeKicker} numberOfLines={1}>
+          {/* Without a resume title this line stands alone, so let it wrap instead of cutting off the Gujarati text. */}
+          <Text style={styles.resumeKicker} numberOfLines={resume ? 1 : 2}>
             {resume
               ? tr(language, { gu: 'તમારું સાહસ ચાલુ રાખો', hi: 'अपना सफ़र जारी रखें', en: 'Continue your adventure' })
               : tr(language, { gu: 'ચાલો શીખવાનું શરૂ કરીએ!', hi: 'चलो सीखना शुरू करें!', en: "Let's start learning!" })}

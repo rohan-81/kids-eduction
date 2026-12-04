@@ -315,12 +315,18 @@ describe('backendService.getProfiles (cache-first)', () => {
 // 5. Release build gate requires an explicit HTTPS media URL
 // ---------------------------------------------------------------------------------------------
 describe('app.config.js media URL gate', () => {
-  const saved = { p: process.env.EAS_BUILD_PROFILE, a: process.env.EXPO_PUBLIC_API_URL, m: process.env.EXPO_PUBLIC_MEDIA_URL };
+  const saved = {
+    p: process.env.EAS_BUILD_PROFILE,
+    a: process.env.EXPO_PUBLIC_API_URL,
+    m: process.env.EXPO_PUBLIC_MEDIA_URL,
+    e: process.env.EXPO_PUBLIC_SUPPORT_EMAIL,
+  };
   const restore = (k: string, v?: string) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
   afterEach(() => {
     restore('EAS_BUILD_PROFILE', saved.p);
     restore('EXPO_PUBLIC_API_URL', saved.a);
     restore('EXPO_PUBLIC_MEDIA_URL', saved.m);
+    restore('EXPO_PUBLIC_SUPPORT_EMAIL', saved.e);
   });
   const cfg = () => require('../app.config.js')({ config: { name: 'KidsZone' } });
 
@@ -340,11 +346,13 @@ describe('app.config.js media URL gate', () => {
     process.env.EAS_BUILD_PROFILE = 'production';
     process.env.EXPO_PUBLIC_API_URL = 'https://api.kidslearning.org/api';
     process.env.EXPO_PUBLIC_MEDIA_URL = 'https://cdn.kidslearning.org/media/';
+    process.env.EXPO_PUBLIC_SUPPORT_EMAIL = 'support@kidslearning.org';
     expect(cfg().name).toBe('KidsZone');
 
     process.env.EAS_BUILD_PROFILE = 'development';
     delete process.env.EXPO_PUBLIC_API_URL;
     delete process.env.EXPO_PUBLIC_MEDIA_URL;
+    delete process.env.EXPO_PUBLIC_SUPPORT_EMAIL;
     const prevNodeEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'test';
     try {
@@ -354,3 +362,39 @@ describe('app.config.js media URL gate', () => {
     }
   });
 });
+
+describe('Support email has no personal fallback', () => {
+  const saved = {
+    p: process.env.EAS_BUILD_PROFILE,
+    a: process.env.EXPO_PUBLIC_API_URL,
+    m: process.env.EXPO_PUBLIC_MEDIA_URL,
+    e: process.env.EXPO_PUBLIC_SUPPORT_EMAIL,
+  };
+  const restore = (k: string, v?: string) => (v === undefined ? delete process.env[k] : (process.env[k] = v));
+  afterEach(() => {
+    restore('EAS_BUILD_PROFILE', saved.p);
+    restore('EXPO_PUBLIC_API_URL', saved.a);
+    restore('EXPO_PUBLIC_MEDIA_URL', saved.m);
+    restore('EXPO_PUBLIC_SUPPORT_EMAIL', saved.e);
+  });
+  const cfg = () => require('../app.config.js')({ config: { name: 'KidsZone' } });
+
+  test.each([undefined, '', 'not-an-email'])('production build refuses support email %p', (email) => {
+    process.env.EAS_BUILD_PROFILE = 'production';
+    process.env.EXPO_PUBLIC_API_URL = 'https://api.kidslearning.org/api';
+    process.env.EXPO_PUBLIC_MEDIA_URL = 'https://cdn.kidslearning.org/media';
+    restore('EXPO_PUBLIC_SUPPORT_EMAIL', email as string | undefined);
+    expect(cfg).toThrow(/EXPO_PUBLIC_SUPPORT_EMAIL must be the official support address/);
+  });
+
+  test('no personal address is hardcoded in the app or the server', () => {
+    const fsMod = require('fs') as typeof import('fs');
+    const pathMod = require('path') as typeof import('path');
+    const read = (rel: string) => fsMod.readFileSync(pathMod.join(__dirname, '..', rel), 'utf8');
+    for (const file of ['app/privacy.tsx', 'backend/config/settings.py', 'backend/accounts/legal_views.py']) {
+      expect(read(file)).not.toMatch(/[\w.+-]+@gmail\.com/);
+    }
+    expect(read('app/privacy.tsx')).toContain("(process.env.EXPO_PUBLIC_SUPPORT_EMAIL || '').trim()");
+  });
+});
+

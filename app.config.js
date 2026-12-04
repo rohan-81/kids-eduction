@@ -42,6 +42,15 @@ module.exports = ({ config }) => {
     // working the moment Django stops serving media (DJANGO_SERVE_MEDIA=False behind a CDN).
     // Serving media from Django on purpose? Set it explicitly to https://<api-host>/media.
     requireReleaseUrl('EXPO_PUBLIC_MEDIA_URL', 'https://your-cdn-domain/media', '/media');
+
+    // The privacy page shows this as the official support contact; there is no built-in fallback.
+    const supportEmail = process.env.EXPO_PUBLIC_SUPPORT_EMAIL?.trim();
+    if (!supportEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)) {
+      throw new Error(
+        `[EAS Build Configuration Error] EXPO_PUBLIC_SUPPORT_EMAIL must be the official support address for ${label} builds. ` +
+        `Set it via 'eas secret:create --name EXPO_PUBLIC_SUPPORT_EMAIL --value support@your-domain'. Received: "${supportEmail || ''}".`
+      );
+    }
   }
 
   return {

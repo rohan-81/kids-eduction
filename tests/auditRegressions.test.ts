@@ -315,10 +315,12 @@ describe('Audit Regression Suite: Production HTTPS & First-Party CDN Fallbacks',
     const origProfile = process.env.EAS_BUILD_PROFILE;
     const origUrl = process.env.EXPO_PUBLIC_API_URL;
     const origMedia = process.env.EXPO_PUBLIC_MEDIA_URL;
+    const origEmail = process.env.EXPO_PUBLIC_SUPPORT_EMAIL;
 
     try {
       process.env.EAS_BUILD_PROFILE = 'production';
       process.env.EXPO_PUBLIC_MEDIA_URL = 'https://cdn.kidslearning.org/media';
+      process.env.EXPO_PUBLIC_SUPPORT_EMAIL = 'support@kidslearning.org';
 
       // 1. Missing URL fails build immediately
       delete process.env.EXPO_PUBLIC_API_URL;
@@ -346,6 +348,8 @@ describe('Audit Regression Suite: Production HTTPS & First-Party CDN Fallbacks',
       process.env.EXPO_PUBLIC_API_URL = origUrl;
       if (origMedia === undefined) delete process.env.EXPO_PUBLIC_MEDIA_URL;
       else process.env.EXPO_PUBLIC_MEDIA_URL = origMedia;
+      if (origEmail === undefined) delete process.env.EXPO_PUBLIC_SUPPORT_EMAIL;
+      else process.env.EXPO_PUBLIC_SUPPORT_EMAIL = origEmail;
     }
   });
 

@@ -13,7 +13,6 @@ from .views import (
 
 User = get_user_model()
 
-SUPPORT_EMAIL = settings.SUPPORT_EMAIL
 
 
 def _html_shell(title: str, body: str) -> HttpResponse:
@@ -50,7 +49,7 @@ def _html_shell(title: str, body: str) -> HttpResponse:
 
 class PublicPrivacyPolicyView(View):
     def get(self, request):
-        safe_email = html.escape(SUPPORT_EMAIL)
+        safe_email = html.escape(settings.SUPPORT_EMAIL)
         body = f"""
         <div class="badge">KidsZone Family Privacy Policy (COPPA, GDPR-K &amp; India DPDP Aligned)</div>
         <h1>Privacy Policy</h1>
@@ -68,8 +67,7 @@ class PublicPrivacyPolicyView(View):
         <p>Account creation, settings, and data deletion are protected behind a Parent Gate for verifiable adult supervision. This policy is provided for transparency and does not substitute formal legal counsel review.</p>
         <h2>5. Account &amp; Data Deletion</h2>
         <p>Parents can permanently delete their account and all associated child profiles inside the app (<strong>Settings &gt; Data Management</strong>) or via our <a href="/delete-account/">Public Account Deletion Page</a>.</p>
-        <h2>6. Contact Support</h2>
-        <p>Email: <a href="mailto:{safe_email}">{safe_email}</a></p>
+        {f'<h2>6. Contact Support</h2><p>Email: <a href="mailto:{safe_email}">{safe_email}</a></p>' if safe_email else ''}
         """
         return _html_shell('Privacy Policy', body)
 
@@ -81,7 +79,7 @@ class PublicDeleteAccountView(View):
         if message:
             cls = 'alert-err' if is_error else 'alert-ok'
             alert = f'<div class="alert {cls}">{html.escape(message)}</div>'
-        safe_email = html.escape(SUPPORT_EMAIL)
+        safe_email = html.escape(settings.SUPPORT_EMAIL)
         body = f"""
         <h1>Delete KidsZone Parent Account</h1>
         <p>This permanently deletes your Parent account, all child profiles, learning progress, coins, stars, and session tokens.</p>
@@ -102,7 +100,7 @@ class PublicDeleteAccountView(View):
           <button type="submit">Permanently Delete Account</button>
           <button type="submit" name="action" value="send_code" formnovalidate>Email deletion code</button>
         </form>
-        <p style="margin-top:20px;">Need help? Email <a href="mailto:{safe_email}">{safe_email}</a> or view our <a href="/privacy-policy/">Privacy Policy</a>.</p>
+        <p style="margin-top:20px;">Need help? {f'Email <a href="mailto:{safe_email}">{safe_email}</a> or view' if safe_email else 'View'} our <a href="/privacy-policy/">Privacy Policy</a>.</p>
         """
         response = _html_shell('Delete Account', body)
         response.status_code = status

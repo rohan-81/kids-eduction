@@ -62,6 +62,39 @@ let activeNarrationResumeHandler: (() => void) | null = null;
 let globalSoundEnabled: boolean = true;
 
 // ---------------------------------------------------------------------------------------------
+// The server's Google Cloud TTS endpoint (audio.mp3) answers 503 while it is switched off on the server
+// (GOOGLE_CLOUD_TTS_ENABLED). The web player only sees a generic media error, so the first
+// failure is checked once with fetch; after a 503 the browser voice is used straight away
+// instead of waiting for another error on every sentence. A reload checks the server again.
+// ---------------------------------------------------------------------------------------------
+let cloudTtsOff = false;
+let cloudTtsProbe: Promise<void> | null = null;
+
+function isCloudTtsOff(): boolean {
+  return cloudTtsOff;
+}
+
+export function noteCloudTtsFailure(url: string): void {
+  if (cloudTtsOff || cloudTtsProbe || typeof fetch !== 'function') return;
+  cloudTtsProbe = fetch(url)
+    .then((res) => {
+      if (res.status === 503) cloudTtsOff = true;
+    })
+    .catch(() => {})
+    .finally(() => {
+      cloudTtsProbe = null;
+    });
+}
+
+/** Test hook: waits for a running 503 check and optionally resets the state. */
+export async function __cloudTtsStateForTests(reset = false): Promise<boolean> {
+  if (cloudTtsProbe) await cloudTtsProbe;
+  const off = cloudTtsOff;
+  if (reset) cloudTtsOff = false;
+  return off;
+}
+
+// ---------------------------------------------------------------------------------------------
 // Child-name privacy for remote TTS (audit P1-6, COPPA / GDPR-K).
 // Text sent to the backend TTS proxy must never contain the child's
 // (or parent's) name. Names are registered by AppContext; every remote URL builder passes its
@@ -1125,7 +1158,7 @@ async function playRecordedStoryScene(
 
       const webUrl =
         (url.startsWith('http://') || url.startsWith('https://')) && !url.includes('?')
-          ? `${url}?v=7`
+          ? `${url}?v=8`
           : url;
 
       let audio: HTMLAudioElement | null = null;
@@ -2384,6 +2417,11 @@ export const audioService = {
         return;
       }
 
+      if (lang !== 'en' && isCloudTtsOff() && allowFallback && 'speechSynthesis' in window) {
+        this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
+        return;
+      }
+
       const apiBase = safeGetApiBaseUrl();
       const chunkRate =
         lang === 'en'
@@ -2528,6 +2566,7 @@ export const audioService = {
           if (chunkErrored || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
           chunkErrored = true;
           if (trackInterval) clearInterval(trackInterval);
+          if (lang !== 'en') noteCloudTtsFailure(proxyUrl);
           fallbackChunkOrAdvance();
         };
 
@@ -3137,14 +3176,16 @@ export const audioService = {
         const proxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(effectiveLang)}&text=${encodeURIComponent(maskPrivateNames(s.cleanText, effectiveLang))}`;
 
         let audio: HTMLAudioElement | null = null;
-        try {
-          audio = new Audio(proxyUrl);
-        } catch {
-          audio = null;
+        if (!isCloudTtsOff()) {
+          try {
+            audio = new Audio(proxyUrl);
+          } catch {
+            audio = null;
+          }
         }
 
         if (!audio) {
-          // Fallback to web synthesis for this sentence if Audio construction fails
+          // Server voice switched off (503) or Audio construction failed: use web synthesis for this sentence
           this.speakWebSynthesis(
             s.cleanText,
             effectiveLang,
@@ -3230,7 +3271,7 @@ export const audioService = {
           trackInterval = setInterval(updatePosition, 20);
 
           // Preload upcoming sentence audio in background to eliminate transition latency
-          if (sentenceIdx + 1 < sentences.length) {
+          if (sentenceIdx + 1 < sentences.length && !isCloudTtsOff()) {
             const nextS = sentences[sentenceIdx + 1];
             const nextProxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(effectiveLang)}&text=${encodeURIComponent(maskPrivateNames(nextS.cleanText, effectiveLang))}`;
             try {
@@ -3293,6 +3334,7 @@ export const audioService = {
         const handleSentenceError = () => {
           if (sentenceHandledError || requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
           if (trackInterval) clearInterval(trackInterval);
+          noteCloudTtsFailure(proxyUrl);
           fallbackSentenceToWebSpeech();
         };
 

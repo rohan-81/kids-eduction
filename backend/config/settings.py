@@ -177,8 +177,9 @@ EMAIL_HOST_PASSWORD = (
 )
 EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', '10'))
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'noreply@kidszone.app')
-# Public contact shown on the privacy and account deletion pages.
-SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '').strip() or 'omray576@gmail.com'
+# Public contact shown on the privacy and account deletion pages. Set the official address in the
+# environment; when it is empty the pages leave the contact line out (no personal fallback).
+SUPPORT_EMAIL = os.environ.get('SUPPORT_EMAIL', '').strip()
 EMAIL_BACKEND = os.environ.get(
     'DJANGO_EMAIL_BACKEND',
     'django.core.mail.backends.locmem.EmailBackend'

@@ -76,5 +76,12 @@ describe('Auth Error Localization and Translation', () => {
     expect(url.startsWith('http://')).toBe(true);
     expect(url.endsWith('/api')).toBe(true);
   });
+  test('keeps messages a screen already wrote in Gujarati or Hindi (empty login fields)', () => {
+    const gu = 'કૃપા કરીને તમારું યુઝરનેમ અથવા ઈમેલ દાખલ કરો.';
+    const hi = 'कृपया अपना पासवर्ड दर्ज करें।';
+    expect(localizeAuthError(gu, 'gu')).toBe(gu);
+    expect(localizeAuthError(hi, 'hi')).toBe(hi);
+    expect(localizeAuthError(gu, 'gu')).not.toContain('કંઈક ખોટું');
+  });
 });
 

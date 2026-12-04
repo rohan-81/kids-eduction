@@ -14,7 +14,7 @@ import {
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
 import { BottomNav } from '../src/components/BottomNav';
@@ -929,26 +929,10 @@ export default function SubjectsScreen() {
             </View>
           </TouchableOpacity>
 
-          {/* Floating Cute 3D Paper Plane Graphic */}
-          <View style={styles.centerGraphic}>
-            <Svg width={42} height={42} viewBox="0 0 32 32" fill="none">
-              <Defs>
-                <LinearGradient id="planeGrad" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0%" stopColor="#FDE047" />
-                  <Stop offset="50%" stopColor="#FB923C" />
-                  <Stop offset="100%" stopColor="#F97316" />
-                </LinearGradient>
-              </Defs>
-              <Path
-                d="M28 4L4 14L14 18L18 28L28 4Z"
-                fill="url(#planeGrad)"
-                stroke="#EA580C"
-                strokeWidth={1.5}
-                strokeLinejoin="round"
-              />
-              <Path d="M14 18L28 4" stroke="#FFFFFF" strokeWidth={1.5} />
-            </Svg>
-          </View>
+          {/* Screen title (the header used to show only a paper-plane icon) */}
+          <Text style={styles.screenTitle} numberOfLines={1} accessibilityRole="header">
+            {language === 'gu' ? 'વિષયો' : language === 'hi' ? 'विषय' : 'Subjects'}
+          </Text>
 
           {/* Bell Icon on Right */}
           <TouchableOpacity
@@ -1142,9 +1126,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#F1F5F9',
   },
-  centerGraphic: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  screenTitle: {
+    flex: 1,
+    marginHorizontal: 12,
+    textAlign: 'center',
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#1E293B',
   },
   bellButton: {
     width: 44,

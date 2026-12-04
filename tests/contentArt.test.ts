@@ -73,4 +73,13 @@ describe('Quiz content emojis render as 3D art without breaking answers', () => 
     expect(bottomNav).toContain('styles.navShield');
     expect(bottomNav).toContain('#FDE68A');
   });
+
+  test('the heart emoji is a plain heart shape, not the waving body-heart character', () => {
+    const extras = read('src/utils/extraRenders.ts');
+    const emojiBlock = extras.slice(extras.indexOf('export const EXTRA_RENDERS_BY_EMOJI'));
+    expect(emojiBlock).not.toContain("'❤️': characterAsset('3d_heart')");
+    expect(read('src/components/art3d/ContentArt.tsx')).toContain("'❤️': Art.HeartArt");
+    // The human-body lesson still uses its own 3D render.
+    expect(extras).toContain("'body-heart': characterAsset('3d_heart')");
+  });
 });

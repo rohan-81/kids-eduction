@@ -292,7 +292,6 @@ export const EXTRA_RENDERS_BY_EMOJI: Record<string, RemoteImageSource> = {
   '👅': characterAsset('3d_tongue'),
   '🖐️': characterAsset('3d_skin_hand'),
   '🧠': characterAsset('3d_brain'),
-  '❤️': characterAsset('3d_heart'),
   '🦷': characterAsset('3d_teeth'),
   '🦵': characterAsset('3d_legs'),
   '🦴': characterAsset('3d_skeleton_bones'),

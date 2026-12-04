@@ -8,7 +8,8 @@ import { safeGetApiBaseUrl } from '../src/services/apiConfig';
 import { shadows } from '../src/theme/spacing';
 import { ShieldIcon } from '../src/components/fun';
 
-const SUPPORT_EMAIL = process.env.EXPO_PUBLIC_SUPPORT_EMAIL || 'omray576@gmail.com';
+// Official support address, set per build (release builds refuse to build without it; see app.config.js).
+const SUPPORT_EMAIL = (process.env.EXPO_PUBLIC_SUPPORT_EMAIL || '').trim();
 
 interface PolicySection {
   title: string;
@@ -131,13 +132,15 @@ export default function PrivacyPolicyScreen() {
           ))}
 
           <View style={styles.linksRow}>
-            <TouchableOpacity
-              style={styles.linkBtn}
-              onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.linkBtnText}>📧 {SUPPORT_EMAIL}</Text>
-            </TouchableOpacity>
+            {SUPPORT_EMAIL ? (
+              <TouchableOpacity
+                style={styles.linkBtn}
+                onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
+                accessibilityRole="button"
+              >
+                <Text style={styles.linkBtnText}>📧 {SUPPORT_EMAIL}</Text>
+              </TouchableOpacity>
+            ) : null}
             <TouchableOpacity
               style={styles.linkBtn}
               onPress={() => void Linking.openURL(privacyWebUrl)}
@@ -154,13 +157,15 @@ export default function PrivacyPolicyScreen() {
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.footerText}>
-            {language === 'gu'
-              ? `સહાય માટે સંપર્ક: ${SUPPORT_EMAIL}`
-              : language === 'hi'
-              ? `सहायता संपर्क: ${SUPPORT_EMAIL}`
-              : `Support Contact: ${SUPPORT_EMAIL}`}
-          </Text>
+          {SUPPORT_EMAIL ? (
+            <Text style={styles.footerText}>
+              {language === 'gu'
+                ? `સહાય માટે સંપર્ક: ${SUPPORT_EMAIL}`
+                : language === 'hi'
+                ? `सहायता संपर्क: ${SUPPORT_EMAIL}`
+                : `Support Contact: ${SUPPORT_EMAIL}`}
+            </Text>
+          ) : null}
         </View>
 
         <View style={{ height: 40 }} />

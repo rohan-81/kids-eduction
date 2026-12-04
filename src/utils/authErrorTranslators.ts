@@ -12,6 +12,10 @@ export function localizeAuthError(
   if (!rawError || !rawError.trim()) return '';
 
   const err = rawError.trim();
+  // Screens already write some messages in Gujarati or Hindi (e.g. "enter your username").
+  // None of the English keywords below can match them, so the fallback used to replace them
+  // with a generic "something went wrong".
+  if (/[ऀ-ॿ઀-૿]/.test(err)) return err;
   const lower = err.toLowerCase();
 
   // 1. Network / Server connection errors
