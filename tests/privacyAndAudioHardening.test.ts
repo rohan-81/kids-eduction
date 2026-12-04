@@ -45,7 +45,8 @@ describe('remote TTS name masking (P1-6)', () => {
   test('every remote TTS URL in audioService goes through the mask', () => {
     const code = read('src/services/audioService.ts');
     const remoteLines = code.split('\n').filter((l) => l.includes('/tts/audio.mp3') || l.includes('translate_tts?'));
-    expect(remoteLines.length).toBeGreaterThanOrEqual(4);
+    expect(remoteLines).toHaveLength(1);
+    expect((code.match(/\bbuildTtsUrl\(/g) || []).length).toBeGreaterThanOrEqual(5);
     expect(code).not.toContain('translate_tts?');
     for (const line of remoteLines) {
       expect(line).toMatch(/(text|q)=\$\{encodeURIComponent\(maskPrivateNames\(/);

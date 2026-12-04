@@ -1,4 +1,5 @@
 import json
+from unittest import mock
 from django.test import override_settings
 from django.test import TestCase
 from lessons.models import Category, Lesson
@@ -99,14 +100,13 @@ class TTSProxyHardeningTest(TestCase):
     """Audit P1-6: the TTS proxy validates language and does not leak upstream errors."""
 
     def test_unsupported_language_is_rejected_without_upstream_call(self):
-        from unittest import mock
         with mock.patch('lessons.views.urllib.request.urlopen') as urlopen:
             res = self.client.get('/api/tts/', {'text': 'hello', 'lang': 'en&q=evil'})
         self.assertEqual(res.status_code, 400)
         urlopen.assert_not_called()
 
+    @override_settings(GOOGLE_CLOUD_TTS_ENABLED=True)
     def test_upstream_error_is_not_echoed(self):
-        from unittest import mock
         with mock.patch('lessons.views._cloud_tts_headers', return_value={}), mock.patch(
             'lessons.views.urllib.request.urlopen', side_effect=OSError('secret internal detail'),
         ):
@@ -114,8 +114,8 @@ class TTSProxyHardeningTest(TestCase):
         self.assertEqual(res.status_code, 502)
         self.assertNotIn('secret internal detail', res.content.decode())
 
+    @override_settings(GOOGLE_CLOUD_TTS_ENABLED=True)
     def test_language_and_text_are_sent_in_a_json_request(self):
-        from unittest import mock
         fake = mock.MagicMock()
         fake.__enter__.return_value.read.return_value = b'{"audioContent":"SUQz"}'
         with mock.patch('lessons.views._cloud_tts_headers', return_value={'authorization': 'Bearer test'}), mock.patch(
@@ -132,6 +132,50 @@ class TTSProxyHardeningTest(TestCase):
         self.assertEqual(res.content, b'ID3')
 
     @override_settings(GOOGLE_CLOUD_TTS_ENABLED=False)
-    def test_unconfigured_cloud_fallback_returns_unavailable(self):
-        response = self.client.get('/api/tts/', {'text': 'unconfigured-test', 'lang': 'en'})
-        self.assertEqual(response.status_code, 503)
+    def test_neural_fallback_streams_and_caches_each_voice(self):
+        async def stream():
+            yield {'type': 'SentenceBoundary', 'text': 'એક બે ત્રણ'}
+            yield {'type': 'audio', 'data': b'ID3'}
+            yield {'type': 'audio', 'data': b'audio'}
+
+        with mock.patch('lessons.views.edge_tts.Communicate') as communicate:
+            communicate.return_value.stream.side_effect = stream
+            for lang, text, voice, expected in (
+                ('gu', 'એક બે ત્રણ', 'female', 'gu-IN-DhwaniNeural'),
+                ('gu', 'એક બે ત્રણ', 'male', 'gu-IN-NiranjanNeural'),
+                ('hi', 'एक दो तीन', 'female', 'hi-IN-SwaraNeural'),
+                ('hi', 'एक दो तीन', 'male', 'hi-IN-MadhurNeural'),
+                ('en', 'One two three', 'en-US-AriaNeural', 'en-US-AriaNeural'),
+            ):
+                params = {'lang': lang, 'text': text, 'voice': voice}
+                for _ in range(2):
+                    response = self.client.get('/api/tts/audio.mp3', params)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response['Content-Type'], 'audio/mpeg')
+                    self.assertEqual(response['Cache-Control'], 'public, max-age=604800')
+                    self.assertEqual(response.content, b'ID3audio')
+                self.assertEqual(communicate.call_args.args, (text, expected))
+            partial = self.client.get('/api/tts/audio.mp3', params, HTTP_RANGE='bytes=0-1')
+            self.assertEqual(partial.status_code, 206)
+            self.assertEqual(partial['Content-Range'], 'bytes 0-1/8')
+            self.assertEqual(partial.content, b'ID')
+            self.assertEqual(communicate.call_count, 5)
+
+    @override_settings(GOOGLE_CLOUD_TTS_ENABLED=False)
+    def test_neural_provider_failure_is_sanitized_and_not_cached(self):
+        with mock.patch('lessons.views.edge_tts.Communicate', side_effect=OSError('private detail')) as communicate:
+            params = {'lang': 'hi', 'text': 'नमस्ते बच्चे'}
+            for _ in range(2):
+                response = self.client.get('/api/tts/audio.mp3', params)
+                self.assertEqual(response.status_code, 502)
+                self.assertNotIn(b'private detail', response.content)
+            self.assertEqual(communicate.call_count, 2)
+
+    @override_settings(GOOGLE_CLOUD_TTS_ENABLED=False)
+    def test_voice_for_another_language_is_rejected_before_synthesis(self):
+        with mock.patch('lessons.views.edge_tts.Communicate') as communicate:
+            response = self.client.get('/api/tts/audio.mp3', {
+                'lang': 'gu', 'text': 'નમસ્તે', 'voice': 'hi-IN-SwaraNeural',
+            })
+        self.assertEqual(response.status_code, 400)
+        communicate.assert_not_called()

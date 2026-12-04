@@ -8,6 +8,9 @@ from django.db.models import Max
 from django.conf import settings
 from pathlib import Path
 import hashlib
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+import edge_tts
 from functools import lru_cache
 import re
 import threading
@@ -67,6 +70,7 @@ class AnimalAudioView(APIView):
 
 _CLOUD_TTS_URL = 'https://texttospeech.googleapis.com/v1/text:synthesize'
 _CLOUD_TTS_AUTH_LOCK = threading.Lock()
+_AUDIO_RANGE_RE = re.compile(r'bytes=([0-9]{0,16})-([0-9]{0,16})')
 
 
 @lru_cache(maxsize=1)
@@ -87,22 +91,92 @@ def _cloud_tts_headers():
     return headers
 
 
-class TTSAudioView(APIView):
-    """
-    Synthesizes speech through the official Google Cloud Text-to-Speech API.
+async def _edge_mp3(text, voice):
+    audio = bytearray()
+    stream = edge_tts.Communicate(text, voice, connect_timeout=4, receive_timeout=6).stream()
+    try:
+        async for event in stream:
+            if event['type'] == 'audio':
+                audio.extend(event['data'])
+                if len(audio) > 512 * 1024:
+                    raise ValueError('TTS response exceeded the audio size limit')
+    finally:
+        await stream.aclose()
+    return bytes(audio)
 
-    Hardening (audit P1-6):
-    - `lang` is restricted to the app's three languages (it is interpolated into the upstream URL).
-    - Text length is capped and requests are rate limited (`tts` throttle scope), so the endpoint
-      cannot be used as an open relay.
-    - Upstream errors are not echoed back to the caller.
-    - The client masks the child's name before calling this endpoint (see audioService).
-    """
+
+async def _edge_mp3_with_timeout(text, voice):
+    return await asyncio.wait_for(_edge_mp3(text, voice), timeout=10)
+
+
+def _run_coro_sync(coro):
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coro).result()
+
+
+def _trim_tts_text(text: str, max_chars: int) -> str:
+    if len(text) <= max_chars:
+        return text
+    clipped = text[:max_chars]
+    last_space = clipped.rfind(' ')
+    if last_space >= max_chars // 2:
+        return clipped[:last_space].rstrip()
+    return clipped.rstrip()
+
+
+def _google_mp3(text, locale, gender):
+    payload = {
+        'input': {'text': text},
+        'voice': {'languageCode': locale, 'ssmlGender': gender.upper()},
+        'audioConfig': {'audioEncoding': 'MP3'},
+    }
+    req = urllib.request.Request(
+        _CLOUD_TTS_URL,
+        method='POST',
+        headers=_cloud_tts_headers(),
+        data=json.dumps(payload).encode('utf-8'),
+    )
+    with urllib.request.urlopen(req, timeout=4.0) as res:
+        encoded = json.loads(res.read(2 * 1024 * 1024)).get('audioContent')
+    return base64.b64decode(encoded or '', validate=True)
+
+
+def _mp3_response(content, range_header):
+    size = len(content)
+    response = HttpResponse(content, content_type='audio/mpeg')
+    match = _AUDIO_RANGE_RE.fullmatch(range_header)
+    if match and any(match.groups()):
+        first, last = match.groups()
+        start = int(first) if first else max(0, size - int(last))
+        end = min(int(last), size - 1) if first and last else size - 1
+        if start > end:
+            response = HttpResponse(status=416)
+            response['Content-Range'] = f'bytes */{size}'
+            return response
+        response = HttpResponse(content[start:end + 1], status=206, content_type='audio/mpeg')
+        response['Content-Range'] = f'bytes {start}-{end}/{size}'
+    response['Accept-Ranges'] = 'bytes'
+    response['Cache-Control'] = 'public, max-age=604800'
+    response['Content-Length'] = str(len(response.content))
+    response['Content-Disposition'] = 'inline; filename="tts.mp3"'
+    return response
+
+
+class TTSAudioView(APIView):
+    """Serve cached MP3 speech from Google Cloud or Microsoft Edge neural voices."""
     permission_classes = [permissions.AllowAny]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = 'tts'
 
-    ALLOWED_LANGS = {'gu', 'hi', 'en'}
+    EDGE_VOICES = {
+        'gu': ('gu-IN-DhwaniNeural', 'gu-IN-NiranjanNeural'),
+        'hi': ('hi-IN-SwaraNeural', 'hi-IN-MadhurNeural'),
+        'en': ('en-IN-NeerjaNeural', 'en-IN-PrabhatNeural', 'en-US-AriaNeural'),
+    }
     MAX_TEXT_CHARS = 190
     MAX_CACHE_ENTRIES = 500
 
@@ -111,48 +185,37 @@ class TTSAudioView(APIView):
         lang = (request.query_params.get('lang') or 'gu').strip().lower()
         if not text:
             return Response({'error': 'text parameter is required'}, status=status.HTTP_400_BAD_REQUEST)
-        if lang not in self.ALLOWED_LANGS:
+        if lang not in self.EDGE_VOICES:
             return Response({'error': 'Unsupported language.'}, status=status.HTTP_400_BAD_REQUEST)
-        text = text[: self.MAX_TEXT_CHARS]
+        voices = self.EDGE_VOICES[lang]
+        requested_voice = (request.query_params.get('voice') or 'female').strip()
+        voice = {'female': voices[0], 'child': voices[0], 'male': voices[1]}.get(requested_voice, requested_voice)
+        if voice not in voices:
+            return Response({'error': 'Unsupported voice for this language.'}, status=status.HTTP_400_BAD_REQUEST)
+        gender = 'male' if voice == voices[1] else 'female'
+        text = _trim_tts_text(text, self.MAX_TEXT_CHARS)
 
-        cache_key = f"{lang}:{text}"
+        use_google = settings.GOOGLE_CLOUD_TTS_ENABLED
+        cache_key = (use_google, voice, text)
         with _TTS_CACHE_LOCK:
             content = _TTS_CACHE.get(cache_key)
         if content is None:
-            if not settings.GOOGLE_CLOUD_TTS_ENABLED:
-                return Response({'error': 'Speech service unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-            locale = {'gu': 'gu-IN', 'hi': 'hi-IN', 'en': 'en-US'}[lang]
-            payload = {
-                'input': {'text': text},
-                'voice': {'languageCode': locale},
-                'audioConfig': {'audioEncoding': 'MP3'},
-            }
             try:
-                req = urllib.request.Request(
-                    _CLOUD_TTS_URL,
-                    method='POST',
-                    headers=_cloud_tts_headers(),
-                    data=json.dumps(payload).encode('utf-8'),
-                )
-                with urllib.request.urlopen(req, timeout=4.0) as res:
-                    encoded = json.loads(res.read(2 * 1024 * 1024)).get('audioContent')
-                    content = base64.b64decode(encoded or '', validate=True)
-                    if not content:
-                        return Response({'error': 'Speech service unavailable.'}, status=status.HTTP_502_BAD_GATEWAY)
+                if use_google:
+                    content = _google_mp3(text, voice.rsplit('-', 1)[0], gender)
+                else:
+                    content = _run_coro_sync(_edge_mp3_with_timeout(text, voice))
+                if not content:
+                    raise ValueError('Empty TTS response')
             except Exception:
                 logger.warning('Cloud Text-to-Speech request failed')
                 return Response({'error': 'Speech service unavailable.'}, status=status.HTTP_502_BAD_GATEWAY)
             with _TTS_CACHE_LOCK:
-                if len(_TTS_CACHE) >= self.MAX_CACHE_ENTRIES:
+                if cache_key not in _TTS_CACHE and len(_TTS_CACHE) >= self.MAX_CACHE_ENTRIES:
                     _TTS_CACHE.pop(next(iter(_TTS_CACHE)))  # evict oldest (dicts keep insertion order)
                 _TTS_CACHE[cache_key] = content
 
-        response = HttpResponse(content, content_type='audio/mpeg')
-        response['Cache-Control'] = 'public, max-age=604800'
-        response['Content-Length'] = str(len(content))
-        response['Accept-Ranges'] = 'bytes'
-        response['Content-Disposition'] = 'inline; filename="tts.mp3"'
-        return response
+        return _mp3_response(content, request.headers.get('Range', ''))
 
 
 class CategoryViewSet(viewsets.ReadOnlyModelViewSet):

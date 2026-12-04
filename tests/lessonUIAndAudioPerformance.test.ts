@@ -115,9 +115,10 @@ describe('BUG 2: Audio Latency & Performance Optimization', () => {
     expect(audioCode).toContain('voiceCache.get(cacheKey)');
   });
 
-  test('audioService fast-paths native speech synthesis without slow HTTP network requests', () => {
+  test('audioService keeps bundled prompts local and uses backend audio for unbundled Indic prompts', () => {
     const audioCode = readNormalized(audioServicePath);
-    expect(audioCode).toContain('// Fast-path: When no pre-bundled local asset exists, immediately speak using native device speech synthesis');
+    expect(audioCode).toContain('const targetSource = localSource ||');
+    expect(audioCode).toContain("lang === 'en' ? null : buildTtsUrl(text, lang)");
     expect(audioCode).toContain('this.speakNativeSpeech(text, lang, requestId, onDone);');
   });
 

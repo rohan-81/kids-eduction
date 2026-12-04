@@ -1930,7 +1930,10 @@ export function getLessonSpeechPayload(
           : parts[0];
   }
 
-  let cleanLabel = labelSource
+  const spokenLabel = language === 'en'
+    ? labelSource
+    : labelSource.replace(/\s*\([A-Za-z][A-Za-z\s-]*\)/g, '');
+  let cleanLabel = spokenLabel
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, ' ')
     .replace(/\(([^)]+)\)/g, ', $1')
     .replace(/\s*,\s*/g, ', ')
