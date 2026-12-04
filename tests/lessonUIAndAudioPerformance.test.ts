@@ -324,6 +324,19 @@ describe('Math Visuals: Distinct Coins, Banknotes & Kids-Friendly Missing Number
     expect(visualCode).toContain('#0284C7'); // Fluorescent cyan 50
     expect(visualCode).toContain('#7C3AED'); // Lavender purple 100
   });
+
+  test('Missing Numbers cards display the puzzle prompt without spoiling the answer', () => {
+    const { LESSONS, getLessonDisplayLabels } = require('../src/data/lessons');
+    const missingLessons = LESSONS.filter((l: { categoryId: string }) => l.categoryId === 'math-missing');
+    expect(missingLessons.length).toBe(8);
+    for (const item of missingLessons) {
+      for (const lang of ['en', 'gu', 'hi'] as const) {
+        const labels = getLessonDisplayLabels(item, lang);
+        expect(labels.primaryLabel).not.toMatch(/Answer:|જવાબ:|उत्तर:/);
+        expect(labels.secondaryBracket).not.toContain('→');
+      }
+    }
+  });
 });
 
 

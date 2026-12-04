@@ -1788,6 +1788,20 @@ export function getLessonSpeechPayload(
 ): { text: string; lang: AppLanguage } {
   const baseAudio = getLessonAudio(lesson, language);
 
+  if (lesson.categoryId === 'math-missing') {
+    const rawSeq = ((lesson.title || '').split('•')[0] || '')
+      .replace(/\s*→.*$/, '')
+      .replace(/__/g, language === 'gu' ? 'ખાલી જગ્યા' : language === 'hi' ? 'खाली जगह' : 'blank')
+      .trim();
+    const promptText =
+      language === 'gu'
+        ? `${rawSeq ? `${rawSeq}. ` : ''}ખૂટતી સંખ્યા કઈ છે?`
+        : language === 'hi'
+        ? `${rawSeq ? `${rawSeq}. ` : ''}छूटी हुई संख्या कौन सी है?`
+        : `${rawSeq ? `${rawSeq}. ` : ''}What is the missing number?`;
+    return { text: promptText, lang: language };
+  }
+
   if (DRILL_AUDIO_CATEGORIES.has(lesson.categoryId) || lesson.categoryId.startsWith('en-')) {
     return baseAudio;
   }

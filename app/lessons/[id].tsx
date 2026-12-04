@@ -27,7 +27,7 @@ import { LessonItem } from '../../src/types';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
 import { Remote3DImage } from '../../src/components/common/Remote3DImage';
 import { renderGKCardVisual } from '../../src/components/GKCardVisuals';
-import { renderMathCardVisual } from '../../src/components/MathCardVisuals';
+import { renderMathCardVisual, getMissingNumberPuzzleOptions } from '../../src/components/MathCardVisuals';
 import { renderLesson3DVisual } from '../../src/components/Lesson3DVisuals';
 import { soundEffects } from '../../src/services/soundEffects';
 import { audioService } from '../../src/services/audioService';
@@ -207,6 +207,8 @@ export default function LessonDetailScreen() {
     status: 'idle' | 'success';
     msg?: string;
   }>({ status: 'idle' });
+  const [missingSolved, setMissingSolved] = useState(false);
+  const [wrongMissingChoice, setWrongMissingChoice] = useState<number | null>(null);
 
   // 'loading' while the backend lookup runs for an id that isn't bundled; 'missing' if unknown everywhere.
   const [lookupState, setLookupState] = useState<'ready' | 'loading' | 'missing'>('ready');
@@ -263,6 +265,8 @@ export default function LessonDetailScreen() {
     setShowTracing(false);
     setFinishedViaTracing(false);
     setTraceResult(null);
+    setMissingSolved(false);
+    setWrongMissingChoice(null);
 
     // Auto-play name audio with instant response time
     if (bundled) {
@@ -802,7 +806,7 @@ export default function LessonDetailScreen() {
               if (currentLesson.categoryId === 'math-money' || currentLesson.categoryId === 'math-missing') {
                 return (
                   <View style={styles.mathDetailVisualBox}>
-                    {renderMathCardVisual(currentLesson, 110, language)}
+                    {renderMathCardVisual(currentLesson, 110, language, missingSolved)}
                   </View>
                 );
               }
@@ -864,8 +868,77 @@ export default function LessonDetailScreen() {
             </View>
           ) : null}
 
+          {/* Interactive Number Picker for Missing Numbers */}
+          {currentLesson.categoryId === 'math-missing' ? (() => {
+            const { answer, options } = getMissingNumberPuzzleOptions(currentLesson);
+            return (
+              <View style={styles.missingChoiceWrap}>
+                <Text style={styles.missingChoicePrompt}>
+                  {missingSolved
+                    ? language === 'gu'
+                      ? `શાબાશ! સાચો જવાબ ${toGujDigits(answer)} છે!`
+                      : language === 'hi'
+                      ? `शाबाश! सही उत्तर ${toHiDigits(answer)} है!`
+                      : `Awesome! The missing number is ${answer}!`
+                    : language === 'gu'
+                    ? 'સાચો ખૂટતો અંક પસંદ કરો:'
+                    : language === 'hi'
+                    ? 'सही छूटी संख्या चुनें:'
+                    : 'Tap the missing number:'}
+                </Text>
+                <View style={styles.missingChoiceRow}>
+                  {options.map((opt) => {
+                    const isCorrectSelected = missingSolved && opt === answer;
+                    const isWrongSelected = wrongMissingChoice === opt;
+                    const label =
+                      language === 'gu' ? toGujDigits(opt) : language === 'hi' ? toHiDigits(opt) : String(opt);
+                    return (
+                      <TouchableOpacity
+                        key={opt}
+                        style={[
+                          styles.missingChoiceBtn,
+                          isCorrectSelected && styles.missingChoiceBtnCorrect,
+                          isWrongSelected && styles.missingChoiceBtnWrong,
+                        ]}
+                        disabled={missingSolved}
+                        activeOpacity={0.85}
+                        onPress={() => {
+                          if (opt === answer) {
+                            setWrongMissingChoice(null);
+                            setMissingSolved(true);
+                            soundEffects.playTadaaa();
+                            const ansSpeech =
+                              language === 'gu'
+                                ? currentLesson.audioPromptGu || `${toGujDigits(answer)}`
+                                : language === 'hi'
+                                ? currentLesson.audioPromptHi || `${toHiDigits(answer)}`
+                                : currentLesson.audioPromptEn || `The missing number is ${answer}`;
+                            speak(ansSpeech, language);
+                          } else {
+                            setWrongMissingChoice(opt);
+                            soundEffects.playBuzzer();
+                          }
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.missingChoiceText,
+                            isCorrectSelected && styles.missingChoiceTextCorrect,
+                            isWrongSelected && styles.missingChoiceTextWrong,
+                          ]}
+                        >
+                          {label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            );
+          })() : null}
+
           {/* Class 3-5: In-Depth Educational Fun Fact Card */}
-          {adaptation?.funFact ? (
+          {adaptation?.funFact && (currentLesson.categoryId !== 'math-missing' || missingSolved) ? (
             <View style={[styles.funFactCard, isNarrow && styles.funFactCardNarrow, shadows.soft]}>
               <View style={styles.funFactHeaderRow}>
                 <Text style={styles.funFactTitle}>
@@ -1131,6 +1204,59 @@ const styles = StyleSheet.create({
   celebrateBtn: {
     flexGrow: 1,
     flexBasis: 130,
+  },
+  missingChoiceWrap: {
+    width: '100%',
+    alignItems: 'center',
+    marginTop: 4,
+    marginBottom: 14,
+  },
+  missingChoicePrompt: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#334155',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  missingChoiceRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 12,
+    flexWrap: 'wrap',
+  },
+  missingChoiceBtn: {
+    minWidth: 64,
+    height: 54,
+    paddingHorizontal: 18,
+    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#CBD5E1',
+    borderBottomWidth: 4,
+    borderBottomColor: '#94A3B8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  missingChoiceBtnCorrect: {
+    backgroundColor: '#DCFCE7',
+    borderColor: '#16A34A',
+    borderBottomColor: '#15803D',
+  },
+  missingChoiceBtnWrong: {
+    backgroundColor: '#FFE4E6',
+    borderColor: '#F43F5E',
+    borderBottomColor: '#E11D48',
+  },
+  missingChoiceText: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#1E293B',
+  },
+  missingChoiceTextCorrect: {
+    color: '#15803D',
+  },
+  missingChoiceTextWrong: {
+    color: '#BE123C',
   },
   lookupContainer: {
     flex: 1,

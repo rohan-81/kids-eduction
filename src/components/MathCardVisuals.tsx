@@ -206,11 +206,37 @@ function parseMissingLesson(item: LessonItem): MissingItemSpec {
   }
 }
 
+export function getMissingNumberPuzzleOptions(item: LessonItem): {
+  answer: number;
+  options: number[];
+} {
+  const ans = parseMissingLesson(item).missingValue;
+  const seed = (item.id || '').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const deltaA = ans >= 10 ? 5 : 1;
+  const deltaB = ans >= 10 ? 10 : 2;
+  const candidates = new Set<number>([ans]);
+  const offsets = [deltaA, -deltaA, deltaB, -deltaB, 3, 4];
+  for (const off of offsets) {
+    if (candidates.size >= 3) break;
+    const val = ans + off;
+    if (val > 0 && val !== ans) candidates.add(val);
+  }
+  while (candidates.size < 3) {
+    candidates.add(ans + candidates.size + 1);
+  }
+  const sorted = Array.from(candidates).slice(0, 3);
+  // Deterministic child-friendly shuffle based on lesson id
+  const shift = seed % sorted.length;
+  const options = [...sorted.slice(shift), ...sorted.slice(0, shift)];
+  return { answer: ans, options };
+}
+
 export const MissingNumberPuzzleVisual: React.FC<{
   item: LessonItem;
   size?: number;
   language?: AppLanguage;
-}> = ({ item, size = 64, language = 'en' }) => {
+  revealed?: boolean;
+}> = ({ item, size = 64, language = 'en', revealed = false }) => {
   const isDetail = size > 80;
   const spec = parseMissingLesson(item);
 
@@ -220,7 +246,13 @@ export const MissingNumberPuzzleVisual: React.FC<{
       {isDetail && (
         <View style={styles.puzzleDetailTag}>
           <Text style={styles.puzzleDetailTagText}>
-            {language === 'gu'
+            {revealed
+              ? language === 'gu'
+                ? '✅ સાચો જવાબ મળ્યો!'
+                : language === 'hi'
+                ? '✅ सही उत्तर मिला!'
+                : '✅ Solved!'
+              : language === 'gu'
               ? '🧩 ખૂટતો અંક શોધો'
               : language === 'hi'
               ? '🧩 छूटी संख्या पहचानें'
@@ -243,6 +275,22 @@ export const MissingNumberPuzzleVisual: React.FC<{
 
           const displayNum = locNum(slot.text, language);
           if (slot.isMissing) {
+            if (revealed) {
+              return (
+                <View
+                  key={`slot-${idx}`}
+                  style={[
+                    styles.revealedPill,
+                    isDetail ? styles.missingPillDetail : styles.missingPillCard,
+                    clayShadow(2, '#15803D'),
+                  ]}
+                >
+                  <Text style={[styles.revealedNumText, isDetail && styles.revealedNumTextDetail]}>
+                    {displayNum}
+                  </Text>
+                </View>
+              );
+            }
             return (
               <View
                 key={`slot-${idx}`}
@@ -285,7 +333,8 @@ export const MissingNumberPuzzleVisual: React.FC<{
 export function renderMathCardVisual(
   item: LessonItem,
   size: number = 64,
-  language: AppLanguage = 'en'
+  language: AppLanguage = 'en',
+  revealed: boolean = false
 ): React.ReactNode {
   // 1. Currency Coins & Banknotes
   if (item.categoryId === 'math-money') {
@@ -301,7 +350,7 @@ export function renderMathCardVisual(
 
   // 2. Missing Numbers & Sequence Puzzles
   if (item.categoryId === 'math-missing') {
-    return <MissingNumberPuzzleVisual item={item} size={size} language={language} />;
+    return <MissingNumberPuzzleVisual item={item} size={size} language={language} revealed={revealed} />;
   }
 
   return null;
@@ -451,6 +500,26 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: '700',
     color: '#78350F',
+  },
+  revealedPill: {
+    backgroundColor: '#DCFCE7',
+    borderWidth: 2,
+    borderColor: '#16A34A',
+    borderBottomWidth: 4,
+    borderBottomColor: '#15803D',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'row',
+  },
+  revealedNumText: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#15803D',
+  },
+  revealedNumTextDetail: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#166534',
   },
   opBadge: {
     alignItems: 'center',

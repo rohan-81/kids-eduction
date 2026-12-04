@@ -10828,32 +10828,33 @@ export function getLessonDisplayLabels(
     return { primaryLabel, secondaryBracket };
   }
 
-  // 2b. Math Missing Numbers & Sequence Puzzles (Explicit Answer & Question Sequence)
+  // 2b. Math Missing Numbers & Sequence Puzzles (Question prompt without spoiling the answer)
   if (item.categoryId === 'math-missing') {
-    const match = (item.title || '').match(/→\s*(\d+)/) || (item.symbol || '').match(/(\d+)/);
-    const ansNum = match ? match[1] : (item.symbol || '3');
-    const n = parseInt(ansNum, 10) || 0;
-    const ansGu = toGujDigits(n);
-    const ansHi = toHiDigits(n);
-
     const titleParts = (item.title || '').split('•');
-    const enSeq = titleParts[0]?.trim() || '';
+    const rawSeq = (titleParts[0] || '')
+      .replace(/\s*→.*$/, '')
+      .replace(/__/g, '?')
+      .trim();
+
+    const seqEn = rawSeq;
+    const seqGu = rawSeq.replace(/\d/g, (d) => toGujDigits(parseInt(d, 10)));
+    const seqHi = rawSeq.replace(/\d/g, (d) => toHiDigits(parseInt(d, 10)));
 
     if (language === 'gu') {
       return {
-        primaryLabel: `જવાબ: ${ansGu} (ખૂટતી સંખ્યા)`,
-        secondaryBracket: `(${enSeq})`,
+        primaryLabel: 'ખૂટતી સંખ્યા શોધો',
+        secondaryBracket: seqGu ? `(${seqGu})` : '',
       };
     }
     if (language === 'hi') {
       return {
-        primaryLabel: `उत्तर: ${ansHi} (छूटी संख्या)`,
-        secondaryBracket: `(${enSeq})`,
+        primaryLabel: 'छूटी संख्या खोजें',
+        secondaryBracket: seqHi ? `(${seqHi})` : '',
       };
     }
     return {
-      primaryLabel: `Answer: ${ansNum} (Missing Number)`,
-      secondaryBracket: `(${enSeq})`,
+      primaryLabel: 'Find Missing Number',
+      secondaryBracket: seqEn ? `(${seqEn})` : '',
     };
   }
 
