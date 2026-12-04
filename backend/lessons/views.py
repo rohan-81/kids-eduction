@@ -164,7 +164,7 @@ def _synthesize_indian_english(text: str) -> bytes:
     """Synthesizes clear, child-friendly Indian English MP3 via edge-tts (Neerja)."""
     import edge_tts
 
-    comm = edge_tts.Communicate(text, 'en-IN-NeerjaExpressiveNeural', rate='-8%')
+    comm = edge_tts.Communicate(text, 'en-IN-NeerjaExpressiveNeural', rate='-16%')
     chunks = [c['data'] for c in comm.stream_sync() if c.get('type') == 'audio' and c.get('data')]
     return b''.join(chunks)
 
@@ -191,7 +191,7 @@ class IndianEnglishTTSView(APIView):
         text = text[: self.MAX_TEXT_CHARS]
 
         is_testing = bool(getattr(settings, 'TESTING', False)) or ('test' in sys.argv)
-        digest = hashlib.sha256(text.encode('utf-8')).hexdigest()
+        digest = hashlib.sha256(f'v2:{text}'.encode('utf-8')).hexdigest()
 
         with _INDIAN_TTS_CACHE_LOCK:
             content = _INDIAN_TTS_CACHE.get(digest)

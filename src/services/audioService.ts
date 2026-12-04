@@ -2324,7 +2324,9 @@ export const audioService = {
 
       const apiBase = safeGetApiBaseUrl();
       const chunkRate =
-        lang === 'en' ? Math.max(0.75, Math.min(1.4, currentVoiceRate || 1.0)) : effectiveRate;
+        lang === 'en'
+          ? Math.max(0.72, Math.min(1.15, Math.round((currentVoiceRate || 1.0) * 0.90 * 100) / 100))
+          : effectiveRate;
       const totalGlobalWords = Math.max(1, (text.match(/\S+/g) || []).length);
       let currentChunkIdx = 0;
       let cumulativeChars = 0;
@@ -2346,7 +2348,7 @@ export const audioService = {
 
         const proxyUrl =
           lang === 'en'
-            ? `${apiBase}/tts/indian.mp3?lang=en&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`
+            ? `${apiBase}/tts/indian.mp3?v=2&lang=en&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`
             : `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`;
 
         const audio = new Audio(proxyUrl);
