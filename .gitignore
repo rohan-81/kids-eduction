@@ -46,6 +46,7 @@ db.sqlite3-journal
 media_backup*.zip
 *.zip
 !backend/media/content_pack_v1.zip
+backend/media/tts_cache/
 staticfiles/
 
 # Local scratch work and one-off audit reports (kept on disk, never committed)

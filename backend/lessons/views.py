@@ -10,6 +10,7 @@ from pathlib import Path
 import hashlib
 from functools import lru_cache
 import re
+import sys
 import threading
 import urllib.request
 import base64
@@ -152,6 +153,92 @@ class TTSAudioView(APIView):
         response['Content-Length'] = str(len(content))
         response['Accept-Ranges'] = 'bytes'
         response['Content-Disposition'] = 'inline; filename="tts.mp3"'
+        return response
+
+
+_INDIAN_TTS_CACHE = {}
+_INDIAN_TTS_CACHE_LOCK = threading.Lock()
+
+
+def _synthesize_indian_english(text: str) -> bytes:
+    """Synthesizes clear, child-friendly Indian English MP3 via edge-tts (Neerja)."""
+    import edge_tts
+
+    comm = edge_tts.Communicate(text, 'en-IN-NeerjaExpressiveNeural', rate='-8%')
+    chunks = [c['data'] for c in comm.stream_sync() if c.get('type') == 'audio' and c.get('data')]
+    return b''.join(chunks)
+
+
+class IndianEnglishTTSView(APIView):
+    """
+    Streams natural Indian English (en-IN) narration for kids' lessons and prompts
+    when the browser lacks an Indian English SpeechSynthesis voice.
+    """
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'tts'
+
+    MAX_TEXT_CHARS = 260
+    MAX_CACHE_ENTRIES = 500
+
+    def get(self, request):
+        text = (request.query_params.get('text') or '').strip()
+        lang = (request.query_params.get('lang') or 'en').strip().lower()
+        if not text:
+            return Response({'error': 'text parameter is required'}, status=status.HTTP_400_BAD_REQUEST)
+        if lang != 'en':
+            return Response({'error': 'Unsupported language.'}, status=status.HTTP_400_BAD_REQUEST)
+        text = text[: self.MAX_TEXT_CHARS]
+
+        is_testing = bool(getattr(settings, 'TESTING', False)) or ('test' in sys.argv)
+        digest = hashlib.sha256(text.encode('utf-8')).hexdigest()
+
+        with _INDIAN_TTS_CACHE_LOCK:
+            content = _INDIAN_TTS_CACHE.get(digest)
+
+        cache_file = None
+        if not is_testing:
+            cache_dir = (Path(settings.MEDIA_ROOT) / 'tts_cache' / 'en_in').resolve()
+            candidate = (cache_dir / f'{digest}.mp3').resolve()
+            if candidate.is_relative_to(cache_dir):
+                cache_file = candidate
+                if content is None and cache_file.exists():
+                    try:
+                        data = cache_file.read_bytes()
+                        if len(data) > 200:
+                            content = data
+                    except OSError:
+                        pass
+
+        if content is None:
+            try:
+                content = _synthesize_indian_english(text)
+                if not content or len(content) <= 200:
+                    return Response({'error': 'Speech service unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+            except Exception:
+                logger.warning('Indian English TTS synthesis failed')
+                return Response({'error': 'Speech service unavailable.'}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+            with _INDIAN_TTS_CACHE_LOCK:
+                if len(_INDIAN_TTS_CACHE) >= self.MAX_CACHE_ENTRIES:
+                    _INDIAN_TTS_CACHE.pop(next(iter(_INDIAN_TTS_CACHE)))
+                _INDIAN_TTS_CACHE[digest] = content
+
+            if cache_file is not None:
+                try:
+                    cache_file.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = cache_file.with_suffix('.tmp.mp3')
+                    tmp.write_bytes(content)
+                    tmp.replace(cache_file)
+                except OSError:
+                    pass
+
+        response = HttpResponse(content, content_type='audio/mpeg')
+        response['Cache-Control'] = 'public, max-age=604800'
+        response['Content-Length'] = str(len(content))
+        response['Accept-Ranges'] = 'bytes'
+        response['Access-Control-Allow-Origin'] = '*'
+        response['Content-Disposition'] = 'inline; filename="indian_tts.mp3"'
         return response
 
 

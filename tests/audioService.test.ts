@@ -270,7 +270,7 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(selected?.name).toBe('Google US English');
     });
 
-    test('Prioritizes Indian English (en-IN) over US/UK English and UK English over US English for Indian children', () => {
+    test('Prioritizes Indian English (en-IN) over US/UK English for Indian children', () => {
       const englishVoices = [
         { name: 'Google US English', lang: 'en-US' },
         { name: 'Google UK English Female', lang: 'en-GB' },
@@ -280,7 +280,7 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
         'Microsoft Neerja Online (Natural) - English (India)'
       );
       const withoutIndian = englishVoices.filter((v) => v.lang !== 'en-IN');
-      expect(selectBestFemaleVoice(withoutIndian, 'en')?.name).toBe('Google UK English Female');
+      expect(selectBestFemaleVoice(withoutIndian, 'en')?.name).toBe('Google US English');
     });
 
     test('Uses slower child-friendly English cadence (0.86x at normal 1.0x setting)', () => {

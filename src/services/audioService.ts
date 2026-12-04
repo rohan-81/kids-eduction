@@ -717,8 +717,8 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
         ) {
           score += 2500;
         } else if (vLang.startsWith('en-gb') || name.includes('uk english') || name.includes('british')) {
-          // UK English aligns much more closely with Indian school pronunciation than nasal US English
-          score += 400;
+          // Avoid overly posh British accents when plain neutral or Indian English is available
+          score -= 150;
         }
       } else {
         return -50000;
@@ -1660,6 +1660,17 @@ export const audioService = {
         const bestWebVoice = selectBestVoice(voices, effectiveLang, currentVoiceGender);
         const bestName = (bestWebVoice?.name || '').toLowerCase();
         const bestLang = (bestWebVoice?.lang || '').toLowerCase();
+        const isWebIndianEnglish =
+          effectiveLang === 'en' &&
+          !!bestWebVoice &&
+          (bestLang.startsWith('en-in') ||
+            bestName.includes('india') ||
+            bestName.includes('neerja') ||
+            bestName.includes('heera') ||
+            bestName.includes('prabhat') ||
+            bestName.includes('ravi') ||
+            bestName.includes('-ena') ||
+            bestName.includes('-ene'));
         const isLegacyDesktopOnly =
           bestName.includes('desktop') &&
           !bestName.includes('natural') &&
@@ -1667,7 +1678,11 @@ export const audioService = {
           !bestName.includes('online') &&
           !bestName.includes('google') &&
           !bestLang.startsWith('en-in');
-        const hasCompatibleVoice = !!bestWebVoice && !isLegacyDesktopOnly;
+        // Prefer authentic Indian English audio (/api/tts/indian.mp3) over US/UK browser voices
+        const hasCompatibleVoice =
+          !!bestWebVoice &&
+          !isLegacyDesktopOnly &&
+          (effectiveLang !== 'en' || isWebIndianEnglish);
 
         // For stories, sentences, dynamic reading, or male/child voices:
         // When a compatible native voice is available, use zero-latency Web SpeechSynthesis
@@ -1912,12 +1927,20 @@ export const audioService = {
         this.getLanguageLocale(effectiveLang),
         currentVoiceGender
       );
-      const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
+      const isIndianNativeEnglish = targetLocale.toLowerCase().startsWith('en-in');
+      const speechPitch =
+        effectiveLang === 'en' && !isIndianNativeEnglish && currentVoiceGender === 'female'
+          ? 0.94
+          : getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
       const baseEffectiveRate = this.getEffectiveSpeechRate(effectiveLang);
-      const speechRate =
-        currentVoiceGender === 'male'
-          ? Math.min(1.3, Math.max(0.85, Math.round(baseEffectiveRate * 0.96 * 100) / 100))
-          : baseEffectiveRate;
+      let speechRate = baseEffectiveRate;
+      if (effectiveLang === 'en') {
+        speechRate = isIndianNativeEnglish
+          ? Math.max(0.70, Math.round(baseEffectiveRate * 0.92 * 100) / 100)
+          : Math.max(0.68, Math.round(baseEffectiveRate * 0.85 * 100) / 100);
+      } else if (currentVoiceGender === 'male') {
+        speechRate = Math.min(1.3, Math.max(0.85, Math.round(baseEffectiveRate * 0.96 * 100) / 100));
+      }
 
       let hasReceivedNativeBoundary = false;
       let nativeBoundaryFallbackInterval: ReturnType<typeof setInterval> | null = null;
@@ -2292,14 +2315,16 @@ export const audioService = {
         return;
       }
 
-      // Dynamic Story / Sentence audio streaming via Google TTS proxy or direct endpoint
-      const chunks = this.splitIntoSpeechChunks(text, 180);
+      // Dynamic Story / Sentence audio streaming via Indian English neural TTS or Google TTS proxy
+      const chunks = this.splitIntoSpeechChunks(text, lang === 'en' ? 240 : 180);
       if (chunks.length === 0) {
         finishOnce();
         return;
       }
 
       const apiBase = safeGetApiBaseUrl();
+      const chunkRate =
+        lang === 'en' ? Math.max(0.75, Math.min(1.4, currentVoiceRate || 1.0)) : effectiveRate;
       const totalGlobalWords = Math.max(1, (text.match(/\S+/g) || []).length);
       let currentChunkIdx = 0;
       let cumulativeChars = 0;
@@ -2319,12 +2344,15 @@ export const audioService = {
         const wordsMatch = chunkText.match(/\S+/g);
         const chunkWordCount = wordsMatch ? wordsMatch.length : 0;
 
-        const proxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`;
+        const proxyUrl =
+          lang === 'en'
+            ? `${apiBase}/tts/indian.mp3?lang=en&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`
+            : `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`;
 
         const audio = new Audio(proxyUrl);
         activeWebAudio = audio;
-        audio.defaultPlaybackRate = effectiveRate;
-        audio.playbackRate = effectiveRate;
+        audio.defaultPlaybackRate = chunkRate;
+        audio.playbackRate = chunkRate;
         try {
           audio.preservesPitch = true;
         } catch {}
@@ -2367,13 +2395,13 @@ export const audioService = {
         };
 
         audio.onloadedmetadata = () => {
-          try { audio.playbackRate = effectiveRate; } catch {}
+          try { audio.playbackRate = chunkRate; } catch {}
           ensureTimings();
         };
         audio.ondurationchange = ensureTimings;
 
         audio.onplay = () => {
-          try { audio.playbackRate = effectiveRate; } catch {}
+          try { audio.playbackRate = chunkRate; } catch {}
           if (currentChunkIdx === 0) {
             emitSpeechStart();
           }
@@ -2552,7 +2580,11 @@ export const audioService = {
           }
         }
 
-        const utterance = new SpeechSynthesisUtterance(finalText);
+        const spokenText =
+          lang === 'en'
+            ? finalText.replace(/\s*[;—–]\s*/g, ', ').replace(/\.\s+/g, ', ')
+            : finalText;
+        const utterance = new SpeechSynthesisUtterance(spokenText);
         activeUtterance = utterance;
         if (typeof window !== 'undefined') {
           window.__activeUtterance = utterance;
@@ -2582,7 +2614,7 @@ export const audioService = {
 
         // Language-calibrated natural pitch and storytelling pace for kids
         const voiceIsActuallyMale = selectedVoice ? isMaleVoiceName(selectedVoice.name || '') : false;
-        const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
+        const basePitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
         const baseEffectiveRate = this.getEffectiveSpeechRate(lang);
         const selectedName = (selectedVoice?.name || '').toLowerCase();
         const selectedLang = (selectedVoice?.lang || '').toLowerCase();
@@ -2592,11 +2624,17 @@ export const audioService = {
           selectedName.includes('neerja') ||
           selectedName.includes('heera') ||
           selectedName.includes('prabhat');
-        // Foreign browser voices (US/UK) speak noticeably faster than Indian voices at the same rate
+        // Foreign browser voices (US/UK) speak noticeably faster & higher-pitched than Indian teachers
         const speechRate =
-          lang === 'en' && !isIndianEnglishVoice
-            ? Math.max(0.70, Math.round(baseEffectiveRate * 0.94 * 100) / 100)
+          lang === 'en'
+            ? isIndianEnglishVoice
+              ? Math.max(0.70, Math.round(baseEffectiveRate * 0.90 * 100) / 100)
+              : Math.max(0.66, Math.round(baseEffectiveRate * 0.80 * 100) / 100)
             : baseEffectiveRate;
+        const speechPitch =
+          lang === 'en' && !isIndianEnglishVoice && currentVoiceGender === 'female'
+            ? 0.94
+            : basePitch;
 
         utterance.pitch = speechPitch;
         utterance.rate = speechRate;
