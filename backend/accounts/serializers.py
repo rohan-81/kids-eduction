@@ -10,7 +10,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from child_profiles.models import ChildProfile
 from child_profiles.serializers import ChildProfileSerializer
-from .models import RegistrationEmailOTP
+from .models import RegistrationEmailOTP, VerifiedEmail
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -162,6 +162,9 @@ class RegisterSerializer(serializers.ModelSerializer):
                     password=password,
                     first_name=parent_name
                 )
+
+                if otp_row_id:
+                    VerifiedEmail.mark(user)
 
                 # Create auth token for seamless instant login
 

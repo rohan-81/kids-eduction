@@ -229,6 +229,24 @@ class AuthHardeningTests(TestCase):
         )
         self.assertEqual(locked_res.status_code, 429)
 
+    def test_known_network_is_not_locked_out_by_a_stranger(self):
+        User.objects.create_user(username='known_parent', email='known@example.com', password='ValidPassword#2026')
+
+        def login(password, ip, name='known_parent'):
+            return self.client.post(
+                '/api/auth/login/', {'username': name, 'password': password}, format='json', REMOTE_ADDR=ip
+            ).status_code
+
+        self.assertEqual(login('ValidPassword#2026', '203.0.113.5'), 200)
+        for i in range(10):
+            login('wrong', f'198.51.100.{i + 1}')
+        self.assertEqual(login('ValidPassword#2026', '198.51.100.99'), 429)
+        self.assertEqual(login('ValidPassword#2026', '203.0.113.5'), 200)
+        # A known network still has its own limit.
+        for _ in range(10):
+            login('wrong', '203.0.113.5')
+        self.assertEqual(login('ValidPassword#2026', '203.0.113.5'), 429)
+
     def test_delete_account_requires_valid_password(self):
         user = User.objects.create_user(username='del_parent', email='del@example.com', password='DeletePass#2026')
         ChildProfile.objects.create(parent=user, nickname='Kiddo')
@@ -558,6 +576,25 @@ class GoogleLoginTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertFalse(res.data['is_new_user'])
         self.assertEqual(res.data['user']['id'], user.id)
+
+    @override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-1'])
+    def test_google_login_drops_password_only_for_unverified_email(self):
+        from accounts.models import VerifiedEmail
+        payload = {'email': 'own@example.com', 'email_verified': True, 'aud': 'client-1'}
+        user = User.objects.create_user(username='squatter', email='own@example.com', password='Password#2026')
+        old = Token.objects.create(user=user)
+        with mock.patch('accounts.views._verify_google_id_token', return_value=payload):
+            self.assertEqual(self.client.post('/api/auth/google/', {'id_token': 't'}, format='json').status_code, 200)
+            user.refresh_from_db()
+            self.assertFalse(user.has_usable_password())
+            self.assertFalse(Token.objects.filter(key=old.key).exists())
+            # Now verified: a password chosen later survives the next Google sign-in.
+            self.assertTrue(VerifiedEmail.is_verified(user))
+            user.set_password('Another#2026')
+            user.save()
+            self.client.post('/api/auth/google/', {'id_token': 't'}, format='json')
+            user.refresh_from_db()
+            self.assertTrue(user.check_password('Another#2026'))
 
     def test_google_login_rejects_wrong_audience_and_unverified_email(self):
         with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['expected-client.apps.googleusercontent.com']):

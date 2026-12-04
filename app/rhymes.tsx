@@ -120,6 +120,13 @@ export default function RhymesScreen() {
     return appLang === 'gu' || appLang === 'hi' ? appLang : 'en';
   });
 
+  // The saved app language loads after the first render; follow it until the child picks a tab.
+  const hasPickedLangRef = useRef(false);
+  useEffect(() => {
+    if (params.lang || hasPickedLangRef.current) return;
+    setSelectedLang(appLang === 'gu' || appLang === 'hi' ? appLang : 'en');
+  }, [appLang, params.lang]);
+
   const [activeRhymeIndex, setActiveRhymeIndex] = useState(0);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -232,6 +239,7 @@ export default function RhymesScreen() {
   }, [activeRhyme.id, addCoins, completeLesson, progress.completedLessons]);
 
   const handleSelectLangCategory = (cat: RhymeCategoryLang) => {
+    hasPickedLangRef.current = true;
     soundEffects.playBubblePop();
     isPlayingRef.current = false;
     isPausedRef.current = false;

@@ -890,6 +890,7 @@ const styles = StyleSheet.create({
     color: '#334155',
   },
   langPill: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,

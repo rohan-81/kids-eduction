@@ -38,7 +38,7 @@ export function getStoryAudioCachePath(
   if (!rel) return null;
   const baseDir = ExpoFileSystem?.documentDirectory || ExpoFileSystem?.cacheDirectory;
   if (!baseDir) return null;
-  return `${baseDir}kidszone_audio/v6/${rel}`;
+  return `${baseDir}kidszone_audio/v7/${rel}`;
 }
 
 /**

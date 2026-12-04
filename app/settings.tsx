@@ -24,7 +24,6 @@ import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
 import { soundEffects } from '../src/services/soundEffects';
 import { AppLanguage } from '../src/types';
-import * as Art from '../src/components/art3d/Art3D';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 
 export default function SettingsScreen() {
@@ -34,8 +33,6 @@ export default function SettingsScreen() {
     setLanguage,
     soundEnabled,
     toggleSound,
-    voiceGender,
-    setVoiceGender,
     voiceRate,
     setVoiceRate,
     speak,
@@ -472,81 +469,20 @@ export default function SettingsScreen() {
             />
           </View>
 
-          {/* Teacher / Speaker Voice Selection */}
+          {/* Speech Speed Selection */}
           <View style={{ marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
-            <Text style={styles.settingLabel}>
-              {language === 'gu' ? 'શિક્ષક / બોલનારનો અવાજ' : language === 'hi' ? 'शिक्षक / वक्ता की आवाज़' : 'Teacher / Speaker Voice'}
-            </Text>
-            <Text style={styles.settingSub}>
-              {language === 'gu'
-                ? 'ગુજરાતી અને અન્ય પાઠો માટે મનપસંદ અવાજ પસંદ કરો'
-                : language === 'hi'
-                ? 'पाठ और ऑडियो के लिए अपनी पसंदीदा आवाज़ चुनें'
-                : 'Select your preferred voice for lesson audio'}
-            </Text>
-
-            <View style={styles.voiceRow}>
-              {/* Male voice */}
-              <TouchableOpacity
-                style={[styles.voiceCard, voiceGender === 'male' && styles.voiceCardSelected]}
-                onPress={() => {
-                  soundEffects.playBubblePop();
-                  setVoiceGender('male');
-                }}
-                activeOpacity={0.8}
-              >
-                <View style={{ marginBottom: 6 }}><Art.MegaphoneArt size={34} /></View>
-                <Text style={[styles.voiceCardTitle, voiceGender === 'male' && styles.voiceCardTextSelected]}>
-                  {language === 'gu' ? 'સર નો અવાજ' : language === 'hi' ? 'सर की आवाज़' : 'Sir (Male)'}
-                </Text>
-                <Text style={styles.voiceCardDesc}>
-                  {language === 'gu' ? 'સ્પષ્ટ અને શાંત' : language === 'hi' ? 'स्पष्ट आवाज़' : 'Clear & Deep'}
-                </Text>
-              </TouchableOpacity>
-
-              {/* Female voice */}
-              <TouchableOpacity
-                style={[styles.voiceCard, voiceGender === 'female' && styles.voiceCardSelected]}
-                onPress={() => {
-                  soundEffects.playBubblePop();
-                  setVoiceGender('female');
-                }}
-                activeOpacity={0.8}
-              >
-                <View style={{ marginBottom: 6 }}><Art.MusicArt size={34} /></View>
-                <Text style={[styles.voiceCardTitle, voiceGender === 'female' && styles.voiceCardTextSelected]}>
-                  {language === 'gu' ? 'મેડમ નો અવાજ' : language === 'hi' ? 'मैडम की आवाज़' : 'Madam (Female)'}
-                </Text>
-                <Text style={styles.voiceCardDesc}>
-                  {language === 'gu' ? 'મીઠો અવાજ' : language === 'hi' ? 'मधुर आवाज़' : 'Gentle & Sweet'}
-                </Text>
-              </TouchableOpacity>
-
-              {/* Child voice */}
-              <TouchableOpacity
-                style={[styles.voiceCard, voiceGender === 'child' && styles.voiceCardSelected]}
-                onPress={() => {
-                  soundEffects.playBubblePop();
-                  setVoiceGender('child');
-                }}
-                activeOpacity={0.8}
-              >
-                <View style={{ marginBottom: 6 }}><Art.StarArt size={34} /></View>
-                <Text style={[styles.voiceCardTitle, voiceGender === 'child' && styles.voiceCardTextSelected]}>
-                  {language === 'gu' ? 'બાળ અવાજ' : language === 'hi' ? 'बाल आवाज़' : 'Child Voice'}
-                </Text>
-                <Text style={styles.voiceCardDesc}>
-                  {language === 'gu' ? 'મજેદાર બાળક' : language === 'hi' ? 'उत्साही आवाज़' : 'Playful Kid'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Voice Speed Selection */}
-            <View style={{ marginTop: 4, marginBottom: 16 }}>
-              <Text style={[styles.settingLabel, { fontSize: 13, marginBottom: 6 }]}>
+            <View style={{ marginBottom: 16 }}>
+              <Text style={styles.settingLabel}>
                 {language === 'gu' ? 'બોલવાની ઝડપ' : language === 'hi' ? 'बोलने की गति' : 'Speech Speed'}
               </Text>
-              <View style={styles.speedRow}>
+              <Text style={styles.settingSub}>
+                {language === 'gu'
+                  ? 'વાર્તા અને પાઠ માટે અવાજની ઝડપ પસંદ કરો'
+                  : language === 'hi'
+                  ? 'कहानी और पाठ के लिए बोलने की गति चुनें'
+                  : 'Adjust narration speed for stories and lessons'}
+              </Text>
+              <View style={[styles.speedRow, { marginTop: 10 }]}>
                 {speedOptions.map((opt) => {
                   const isSelected = Math.abs(voiceRate - opt.rate) < 0.05;
                   return (
@@ -574,10 +510,10 @@ export default function SettingsScreen() {
               onPress={() => {
                 const sample =
                   language === 'gu'
-                    ? 'નમસ્તે! આ નવો અવાજ છે, કેવો લાગે છે?'
+                    ? 'નમસ્તે! આ અવાજની ઝડપ છે, કેવી લાગે છે?'
                     : language === 'hi'
-                    ? 'नमस्ते! यह नई आवाज़ है, कैसी लगी?'
-                    : 'Hello! This is the new voice, how does it sound?';
+                    ? 'नमस्ते! यह बोलने की गति है, कैसी लगी?'
+                    : 'Hello! This is the current speech speed, how does it sound?';
                 speak(sample, language);
               }}
               activeOpacity={0.8}
@@ -1249,51 +1185,6 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: '#78350F',
     lineHeight: 16,
-    fontWeight: '500',
-  },
-  voiceRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 10,
-    marginBottom: 12,
-  },
-  voiceCard: {
-    flex: 1,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#E2E8F0',
-  },
-  voiceCardSelected: {
-    backgroundColor: '#FAF5FF',
-    borderColor: '#9333EA',
-    shadowColor: '#9333EA',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  voiceCardIcon: {
-    fontSize: 26,
-    marginBottom: 6,
-  },
-  voiceCardTitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#334155',
-    textAlign: 'center',
-    marginBottom: 2,
-  },
-  voiceCardTextSelected: {
-    color: '#7E22CE',
-  },
-  voiceCardDesc: {
-    fontSize: 11,
-    color: '#64748B',
-    textAlign: 'center',
     fontWeight: '500',
   },
   testVoiceBtn: {

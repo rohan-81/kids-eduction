@@ -74,7 +74,7 @@ export const MascotGuide: React.FC = () => {
   };
 
   return (
-    <View style={[styles.container, isCompact && styles.containerCompact]} pointerEvents="box-none">
+    <View style={[styles.container]} pointerEvents="box-none">
       {bubbleText && (
         <View style={[styles.speechBubble, isCompact && styles.speechBubbleCompact, shadows.card]}>
           <Text style={[styles.bubbleText, isCompact && styles.bubbleTextCompact]}>{bubbleText}</Text>
@@ -103,16 +103,10 @@ export const MascotGuide: React.FC = () => {
 
 const styles = StyleSheet.create({
   container: {
-    position: 'absolute',
-    bottom: 92,
-    right: 10,
-    zIndex: 899,
+    // Sits at the end of the page content so it never covers cards.
+    alignSelf: 'flex-end',
     alignItems: 'flex-end',
-    opacity: 0.9,
-  },
-  containerCompact: {
-    bottom: 82,
-    right: 8,
+    marginTop: spacing.md,
   },
   speechBubble: {
     backgroundColor: '#FFFFFF',

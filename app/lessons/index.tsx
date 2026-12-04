@@ -1904,6 +1904,7 @@ export default function CategoryLessonsScreen() {
         keyExtractor={(item) => item.id}
         numColumns={numGridCols}
         ListHeaderComponent={listHeaderElement}
+        ListFooterComponent={<MascotGuide />}
         columnWrapperStyle={{ gap: gridGap, marginBottom: gridGap }}
         contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
         showsVerticalScrollIndicator={false}
@@ -1925,9 +1926,6 @@ export default function CategoryLessonsScreen() {
           />
         )}
       />
-
-      {/* Floating Interactive Mascot Guide */}
-      <MascotGuide />
 
       {/* Cohesive Bottom Navigation Bar (Learn Active matching Screenshot 1) */}
       <BottomNav activeTab="learn" />

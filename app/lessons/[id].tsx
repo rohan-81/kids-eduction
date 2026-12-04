@@ -25,6 +25,7 @@ import { PastelButton } from '../../src/components/PastelButton';
 import { LESSONS, getLessonDisplayLabels } from '../../src/data/lessons';
 import { LessonItem } from '../../src/types';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
+import { Remote3DImage } from '../../src/components/common/Remote3DImage';
 import { renderGKCardVisual } from '../../src/components/GKCardVisuals';
 import { renderMathCardVisual } from '../../src/components/MathCardVisuals';
 import { renderLesson3DVisual } from '../../src/components/Lesson3DVisuals';
@@ -58,6 +59,35 @@ import {
   getLessonSpeechPayload,
 } from '../../src/utils/ageDetailHelper';
 import { webStyle } from '../../src/utils/webStyle';
+
+/** Shown while a letter's 3D picture is unavailable. Only words with a truly matching emoji are listed. */
+const LETTER_EMOJI_FALLBACK: Record<string, string> = {
+  'gu-swar-13': '🙏',
+  'gu-vyan-jha': '👗',
+  'gu-vyan-ta': '🍅',
+  'gu-vyan-ana': '🐍',
+  'gu-vyan-ta2': '🗡️',
+  'gu-vyan-tha2': '🪵',
+  'gu-vyan-dha2': '🚩',
+  'gu-vyan-pha': '🍎',
+  'gu-vyan-ma': '🌶️',
+  'gu-vyan-ya': '🔥',
+  'gu-vyan-shha': '⬡',
+  'hi-swar-oo': '🧶',
+  'hi-swar-e': '🦶',
+  'hi-swar-au': '👩',
+  'hi-swar-ah': '🙏',
+  'hi-vyan-ga': '🪴',
+  'hi-vyan-cha': '🥄',
+  'hi-vyan-ta': '🍅',
+  'hi-vyan-na1': '🏹',
+  'hi-vyan-dha2': '🏹',
+  'hi-vyan-pha': '🍎',
+  'hi-vyan-ya': '🔥',
+  'hi-vyan-sha2': '⬡',
+  'hi-vyan-tra': '🔱',
+  'hi-vyan-shra': '👷',
+};
 
 /** Coins awarded for a lesson result (shared by the reward and the popup so they can't drift). */
 const coinsForStars = (stars: number) => (stars >= 3 ? 15 : stars === 2 ? 10 : 5);
@@ -720,10 +750,16 @@ export default function LessonDetailScreen() {
                       {displayedSymbol}
                     </Text>
                     {letterImgSrc ? (
-                      <Image
+                      <Remote3DImage
                         source={letterImgSrc}
                         style={{ width: isNarrow ? 76 : 92, height: isNarrow ? 76 : 92, borderRadius: 16 }}
-                        resizeMode="contain"
+                        fallback={
+                          LETTER_EMOJI_FALLBACK[currentLesson.id] ? (
+                            <Text style={{ fontSize: isNarrow ? 56 : 68, lineHeight: isNarrow ? 74 : 90 }}>
+                              {LETTER_EMOJI_FALLBACK[currentLesson.id]}
+                            </Text>
+                          ) : null
+                        }
                       />
                     ) : null}
                   </View>
