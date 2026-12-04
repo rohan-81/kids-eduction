@@ -62,11 +62,22 @@ const asAgeGroup = (v: unknown): LessonItem['ageGroup'] =>
 const opt = (v: string | null | undefined): string | undefined => (v === null || v === '' ? undefined : v);
 
 /** Maps one row from backend/lessons/serializers.py (LessonSerializer) to the app's LessonItem. */
+const isSingleLangPrompt = (val?: string): string | undefined => {
+  const s = (val || '').trim();
+  if (!s || s.includes('...') || s.includes('•')) return undefined;
+  return s;
+};
+
 export function mapBackendLesson(item: BackendLesson): LessonItem {
   const extra = item.lesson_data || {};
   const exampleMeaning = opt(item.example_meaning);
   const audioPrompt = opt(item.audio_prompt);
   const image = opt(item.example_image) || extra.imageUrl;
+  const cleanPromptGu = isSingleLangPrompt(extra.audioPromptGu);
+  const cleanPromptHi = isSingleLangPrompt(extra.audioPromptHi);
+  const cleanPromptEn = isSingleLangPrompt(extra.audioPromptEn);
+  const guMeaningFallback = exampleMeaning && /[\u0A80-\u0AFF]/.test(exampleMeaning) ? exampleMeaning : undefined;
+  const hiMeaningFallback = exampleMeaning && /[\u0900-\u097F]/.test(exampleMeaning) ? exampleMeaning : undefined;
   return {
     id: String(item.stable_id || item.id),
     // Server categories are open-ended; unknown ones still render as a plain category id.
@@ -79,14 +90,14 @@ export function mapBackendLesson(item: BackendLesson): LessonItem {
     phonetic: opt(item.phonetic),
     exampleWord: opt(item.example_word),
     exampleMeaning,
-    exampleMeaningGu: extra.exampleMeaningGu || exampleMeaning,
-    exampleMeaningHi: extra.exampleMeaningHi || exampleMeaning,
+    exampleMeaningGu: extra.exampleMeaningGu || guMeaningFallback,
+    exampleMeaningHi: extra.exampleMeaningHi || hiMeaningFallback,
     exampleImage: image,
     imageUrl: image,
     audioPrompt: audioPrompt || item.title,
-    audioPromptGu: extra.audioPromptGu || audioPrompt,
-    audioPromptHi: extra.audioPromptHi,
-    audioPromptEn: extra.audioPromptEn,
+    audioPromptGu: cleanPromptGu || (item.language === 'gu' ? isSingleLangPrompt(audioPrompt) : undefined),
+    audioPromptHi: cleanPromptHi || (item.language === 'hi' ? isSingleLangPrompt(audioPrompt) : undefined),
+    audioPromptEn: cleanPromptEn || (item.language === 'en' ? isSingleLangPrompt(audioPrompt) : undefined),
     subType: extra.subType,
     soundKey: extra.soundKey,
     audioUrl: extra.audioUrl,

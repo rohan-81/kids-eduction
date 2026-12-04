@@ -470,14 +470,15 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       }
     });
 
-    test('audioService uses shared resolveNativeVoiceTarget Gujarati-to-Devanagari fallback across both speak and story narration', () => {
+    test('audioService uses matching native voices for device speech and preserves Gujarati in story narration', () => {
       const fs = require('fs');
       const path = require('path');
       const audioCode = fs.readFileSync(path.resolve(__dirname, '../src/services/audioService.ts'), 'utf-8');
 
       expect(audioCode).toContain('function resolveNativeVoiceTarget(');
       expect((audioCode.match(/resolveNativeVoiceTarget\(/g) || []).length).toBeGreaterThanOrEqual(3);
-      expect(audioCode).toContain('Speech.speak(gujaratiToDevanagari(s.cleanText)');
+      expect(audioCode).toContain('this.speakNativeAudio(s.cleanText, effectiveLang');
+      expect(audioCode).not.toContain('Speech.speak(gujaratiToDevanagari(');
     });
 
     test('KidModal avoids iOS keyboard occlusion and certificate/worksheets support native mobile Share', () => {

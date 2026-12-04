@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import {
   detectContentLanguage,
   normalizeSpeechText,
@@ -11,12 +12,73 @@ import {
 } from '../src/services/audioService';
 
 describe('Multilingual Audio & Pronunciation Service Tests', () => {
+  describe('Indic voice routing', () => {
+    const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+    const previousAudio = Object.getOwnPropertyDescriptor(globalThis, 'Audio');
+
+    afterEach(async () => {
+      audioService.stop();
+      jest.restoreAllMocks();
+      await audioService.setVoiceGender('female');
+      if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow);
+      else Reflect.deleteProperty(globalThis, 'window');
+      if (previousAudio) Object.defineProperty(globalThis, 'Audio', previousAudio);
+      else Reflect.deleteProperty(globalThis, 'Audio');
+    });
+
+    test('requests a Gujarati MP3 even when the browser has Hindi and English voices', async () => {
+      Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
+      const audio = { play: jest.fn().mockResolvedValue(undefined), pause: jest.fn(), onended: () => {} };
+      const createAudio = jest.fn().mockImplementation(() => audio);
+      Object.defineProperty(globalThis, 'Audio', { configurable: true, value: createAudio });
+      jest.spyOn(audioService, 'getAvailableWebVoices').mockReturnValue([
+        { lang: 'hi-IN', name: 'Microsoft Swara Online' },
+        { lang: 'en-US', name: 'Google English' },
+      ] as SpeechSynthesisVoice[]);
+      await audioService.setVoiceGender('male');
+      const done = jest.fn();
+      await audioService.speak('જ્ઞાની… ક્ષત્રિય', 'gu', done);
+
+      const [url] = createAudio.mock.calls[0];
+      const query = new URL(url, 'https://example.invalid').searchParams;
+      expect(query.get('lang')).toBe('gu');
+      expect(query.get('voice')).toBe('male');
+      expect(query.get('text')).toBe('જ્ઞાની, ક્ષત્રિય');
+      audio.onended();
+      expect(done).toHaveBeenCalledTimes(1);
+    });
+
+    test('uses a matching browser neural voice when available', async () => {
+      Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
+      const voice = { lang: 'hi-IN', name: 'Microsoft Swara Online (Natural)' } as SpeechSynthesisVoice;
+      jest.spyOn(audioService, 'getAvailableWebVoices').mockReturnValue([voice]);
+      const synthesis = jest.spyOn(audioService, 'speakWebSynthesis').mockImplementation(() => {});
+      await audioService.speak('बच्चों का नया पाठ', 'hi');
+      expect(synthesis.mock.calls[0]?.[0]).toBe('बच्चों का नया पाठ');
+      expect(synthesis.mock.calls[0]?.[7]).toBe(voice);
+    });
+
+    test.each(['android', 'ios'] as const)('routes dynamic Indic speech through audio playback on %s', async (platform) => {
+      const previousPlatform = Platform.OS;
+      Platform.OS = platform;
+      try {
+        await audioService.setVoiceGender('male');
+        const playback = jest.spyOn(audioService, 'speakNativeAudio').mockResolvedValue(undefined);
+        await audioService.speak('બાળકોનું નવું પાઠ્યપુસ્તક', 'gu');
+        expect(playback).toHaveBeenCalledWith('બાળકોનું નવું પાઠ્યપુસ્તક', 'gu', expect.any(Number), undefined);
+      } finally {
+        Platform.OS = previousPlatform;
+      }
+    });
+  });
+
   describe('1. detectContentLanguage', () => {
     test('Correctly identifies Gujarati script', () => {
       expect(detectContentLanguage('ક')).toBe('gu');
       expect(detectContentLanguage('સિંહ')).toBe('gu');
       expect(detectContentLanguage('શાબાશ, ખૂબ સરસ!')).toBe('gu');
       expect(detectContentLanguage('૧ ૨ ૩')).toBe('gu');
+      expect(detectContentLanguage('સિંહ (Lion)', 'en')).toBe('gu');
     });
 
     test('Correctly identifies Devanagari / Hindi script', () => {
@@ -24,6 +86,7 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(detectContentLanguage('शेर')).toBe('hi');
       expect(detectContentLanguage('बहुत बढ़िया!')).toBe('hi');
       expect(detectContentLanguage('१ २ ३')).toBe('hi');
+      expect(detectContentLanguage('शेर (Lion)', 'en')).toBe('hi');
     });
 
     test('Correctly identifies Latin / English script', () => {
@@ -81,7 +144,7 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(normalizeSpeechText('5', 'hi')).toBe(HINDI_DIGIT_WORDS['5']);
       expect(normalizeSpeechText('१, २, ३', 'hi')).toBe('एक, दो, तीन');
       expect(normalizeSpeechText('कक्षा १-२', 'hi')).toBe('कक्षा एक-दो');
-      expect(normalizeSpeechText('लेवल ५!', 'hi')).toBe('लेवल पांच!');
+      expect(normalizeSpeechText('लेवल ५!', 'hi')).toBe('लेवल पाँच!');
     });
 
     test('Preserves full multi-word sentences ending in genitive particles without truncating', () => {
@@ -103,13 +166,20 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
     });
 
     test('Phonetically normalizes ગણપતિ to prevent clipped Ganpat pronunciation in TTS', () => {
-      expect(normalizeSpeechText('ગ ... ગણપતિ નો ગ', 'gu')).toBe('ગ, ગણપતી નો ગ');
-      expect(normalizeSpeechText('ગણપતિ દાદા', 'gu')).toBe('ગણપતી દાદા');
+      expect(normalizeSpeechText('ગ ... ગણપતિ નો ગ', 'gu')).toBe('ગ, ગણપતિ નો ગ');
+      expect(normalizeSpeechText('गणपति', 'hi')).toBe('गणपति');
     });
 
     test('Phonetically normalizes યજ્ઞ and જ્ઞ to authentic Gujarati Gna pronunciation', () => {
-      expect(normalizeSpeechText('ય ... યજ્ઞ નો ય', 'gu')).toBe('ય, યગ્ન નો ય');
-      expect(normalizeSpeechText('જ્ઞ ... જ્ઞાની નો જ્ઞ', 'gu')).toBe('ગ્ન, ગ્નાની નો ગ્ન');
+      expect(normalizeSpeechText('ય ... યજ્ઞ નો ય', 'gu')).toBe('ય, યજ્ઞ નો ય');
+      expect(normalizeSpeechText('જ્ઞ… ક્ષ, ત્ર, શ્ર, હંસ', 'gu')).toBe('જ્ઞ, ક્ષ, ત્ર, શ્ર, હંસ');
+      expect(normalizeSpeechText('ज्ञ… क्ष, त्र, श्र, चाँद', 'hi')).toBe('ज्ञ, क्ष, त्र, श्र, चाँद');
+      expect(normalizeSpeechText('क्\u200Dष 👩\u200D🏫', 'hi')).toBe('क्\u200Dष');
+    });
+
+    test('Speaks grouped numbers and decimals as a single value', () => {
+      expect(normalizeSpeechText('૧,૦૦,૦૦૦', 'gu')).toBe('એક લાખ');
+      expect(normalizeSpeechText('३.१४।', 'hi')).toBe('तीन दशमलव एक चार।');
     });
 
     test('Strips emojis, pictographs and symbols so TTS never reads out redundant emoji names', () => {
@@ -133,7 +203,7 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
     });
   });
 
-  describe('3. gujaratiToDevanagari Transliteration Fallback', () => {
+  describe('3. gujaratiToDevanagari script conversion', () => {
     test('Transliterates Gujarati vowels to Devanagari accurately', () => {
       expect(gujaratiToDevanagari('અ')).toBe('अ');
       expect(gujaratiToDevanagari('આ')).toBe('आ');
@@ -150,15 +220,15 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(gujaratiToDevanagari('ઘ')).toBe('घ');
     });
 
-    test('Handles Gujarati-specific phonetic adjustments (જ્ઞ -> ગ્ન, ળ -> ल, પેટર્ન -> पैटर्न)', () => {
-      expect(gujaratiToDevanagari('જ્ઞ')).toBe('ग्न');
-      expect(gujaratiToDevanagari('ફળ')).toBe('फल');
-      expect(gujaratiToDevanagari('રંગ પેટર્ન')).toContain('पैटर्न');
+    test('Preserves conjuncts, retroflex consonants and vowel signs', () => {
+      expect(gujaratiToDevanagari('જ્ઞ ક્ષ ત્ર શ્ર')).toBe('ज्ञ क्ष त्र श्र');
+      expect(gujaratiToDevanagari('ફળ')).toBe('फळ');
+      expect(gujaratiToDevanagari('રંગ પેટર્ન')).toContain('पॅटर्न');
     });
 
     test('Transliterates full words and sentences correctly', () => {
       expect(gujaratiToDevanagari('સિંહ')).toBe('सिंह');
-      expect(gujaratiToDevanagari('કમળ')).toBe('कमल');
+      expect(gujaratiToDevanagari('કમળ')).toBe('कमळ');
     });
   });
 
@@ -174,12 +244,19 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
     test('Calls Speech.speak for Gujarati content without self-cancelling', async () => {
       const Speech = require('expo-speech');
       Speech.speak.mockClear();
-
-      await audioService.speak('અનાનસ', 'gu');
-      expect(Speech.speak).toHaveBeenCalledTimes(1);
-      const call = Speech.speak.mock.calls[0];
-      expect(call[0]).toBeDefined();
-      expect(call[1].language).toMatch(/gu-IN|hi-IN/);
+      const voices = jest.spyOn(audioService, 'loadNativeVoices').mockResolvedValue([
+        { identifier: 'gu', language: 'gu-IN', name: 'Gujarati', quality: 'Default' },
+      ] as Awaited<ReturnType<typeof audioService.loadNativeVoices>>);
+      try {
+        await audioService.speak('અનાનસ', 'gu');
+        expect(Speech.speak).toHaveBeenCalledTimes(1);
+        expect(Speech.speak).toHaveBeenCalledWith('અનાનસ', expect.objectContaining({
+          language: 'gu-IN',
+          voice: 'gu',
+        }));
+      } finally {
+        voices.mockRestore();
+      }
     });
 
     test('Does not call Speech.speak when enabled is false (user muted)', async () => {
@@ -219,19 +296,15 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
     });
 
     test('speakCelebration speaks joyful phrases in Gujarati, Hindi, and English', async () => {
-      const Speech = require('expo-speech');
-      Speech.speak.mockClear();
-
-      await audioService.speakCelebration('gu');
-      expect(Speech.speak).toHaveBeenCalled();
-
-      Speech.speak.mockClear();
-      await audioService.speakCelebration('hi');
-      expect(Speech.speak).toHaveBeenCalled();
-
-      Speech.speak.mockClear();
-      await audioService.speakCelebration('en');
-      expect(Speech.speak).toHaveBeenCalled();
+      const speak = jest.spyOn(audioService, 'speak').mockResolvedValue(undefined);
+      try {
+        for (const lang of ['gu', 'hi', 'en'] as const) {
+          await audioService.speakCelebration(lang);
+          expect(speak).toHaveBeenLastCalledWith(expect.any(String), lang);
+        }
+      } finally {
+        speak.mockRestore();
+      }
     });
   });
 
@@ -254,10 +327,10 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(selected?.name).toBe('Microsoft Dhwani Online (Natural) - Gujarati (India)');
     });
 
-    test('Falls back to Microsoft Swara (Natural Hindi female voice) when no Gujarati voice installed', () => {
+    test('Leaves Gujarati synthesis to the backend when no Gujarati voice is installed', () => {
       const withoutDhwani = mockVoices.filter((v) => !v.name.includes('Dhwani') && !v.name.includes('Niranjan'));
       const selected = selectBestFemaleVoice(withoutDhwani, 'gu');
-      expect(selected?.name).toBe('Microsoft Swara Online (Natural) - Hindi (India)');
+      expect(selected).toBeNull();
     });
 
     test('Prioritizes Microsoft Swara (Natural female voice) for Hindi over Kalpana and Madhur', () => {
@@ -289,7 +362,7 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(audioService.getEffectiveSpeechRate('en', 1.18)).toBe(1.01);
     });
 
-    test('Strictly avoids Android male boy voices (-gub, -hib, -gud) when female is requested', () => {
+    test('Keeps the requested language when the only matching Android voice is male', () => {
       const androidVoices = [
         { name: 'gu-in-x-gub-local', lang: 'gu-IN' }, // Android Gujarati Male (Voice B)
         { name: 'gu-in-x-gud-local', lang: 'gu-IN' }, // Android Gujarati Male (Voice D)
@@ -297,7 +370,7 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
         { name: 'hi-in-x-hia-local', lang: 'hi-IN' }, // Android Hindi Female (Voice A)
       ];
       const selected = selectBestFemaleVoice(androidVoices, 'gu');
-      expect(selected?.name).toBe('hi-in-x-hia-local');
+      expect(selected?.name).toBe('gu-in-x-gub-local');
     });
 
     test('Picks Android female Gujarati voice when installed on device', () => {
@@ -330,10 +403,10 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(selected?.name).toBe('Microsoft Niranjan Online (Natural) - Gujarati (India)');
     });
 
-    test('Falls back to Microsoft Madhur (Natural Hindi male voice) when no Gujarati voice installed and male requested', () => {
+    test('Requires a Gujarati voice for Gujarati speech', () => {
       const withoutGujarati = mockVoices.filter((v) => !v.lang.startsWith('gu'));
       const selected = selectBestVoice(withoutGujarati, 'gu', 'male');
-      expect(selected?.name).toBe('Microsoft Madhur Online (Natural) - Hindi (India)');
+      expect(selected).toBeNull();
     });
 
     test('Ensures Indian voice like Google Hindi is chosen over English voices even when male is requested', () => {
@@ -343,7 +416,7 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
         { name: 'Google US English', lang: 'en-US' },
         { name: 'Google हिन्दी', lang: 'hi-IN' },
       ];
-      const selected = selectBestVoice(onlyChromeVoices, 'gu', 'male');
+      const selected = selectBestVoice(onlyChromeVoices, 'hi', 'male');
       expect(selected?.name).toBe('Google हिन्दी');
     });
 

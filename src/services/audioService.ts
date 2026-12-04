@@ -142,6 +142,11 @@ export function maskPrivateNames(text: string, lang: AppLanguage = 'en'): string
   return out;
 }
 
+function buildTtsUrl(text: string, lang: AppLanguage): string {
+  const voice = currentVoiceGender === 'male' ? 'male' : 'female';
+  return `${safeGetApiBaseUrl()}/tts/audio.mp3?lang=${lang}&voice=${voice}&text=${encodeURIComponent(maskPrivateNames(text, lang))}`;
+}
+
 /** Hot-path diagnostics are dev-only; `__DEV__` is undefined under Jest/Node, hence the guard. */
 const IS_DEV = typeof __DEV__ !== 'undefined' && !!__DEV__;
 
@@ -268,8 +273,6 @@ const { createAudioPlayer: createAudioPlayerFn, setAudioModeAsync: setAudioModeA
 
 const fileSystem = loadFileSystemLegacy();
 const fileSystemDownloadAsync = fileSystem?.downloadAsync ?? null;
-const fileSystemCacheDir: string | null = fileSystem?.cacheDirectory ?? null;
-const fileSystemGetInfoAsync = fileSystem?.getInfoAsync ?? null;
 
 /** Word-boundary payload from expo-speech (native) — both fields may be missing on some engines. */
 interface SpeechBoundaryEvent {
@@ -439,7 +442,7 @@ export const HINDI_DIGIT_WORDS: Record<string, string> = {
   '२': 'दो',
   '३': 'तीन',
   '४': 'चार',
-  '५': 'पांच',
+  '५': 'पाँच',
   '६': 'छह',
   '७': 'सात',
   '८': 'आठ',
@@ -450,7 +453,7 @@ export const HINDI_DIGIT_WORDS: Record<string, string> = {
   '2': 'दो',
   '3': 'तीन',
   '4': 'चार',
-  '5': 'पांच',
+  '5': 'पाँच',
   '6': 'छह',
   '7': 'सात',
   '8': 'आठ',
@@ -474,7 +477,7 @@ export function detectContentLanguage(text: string, preferredLang: AppLanguage =
   if (preferredLang === 'hi' && /[\u0900-\u097F]/.test(text)) {
     return 'hi';
   }
-  if (preferredLang === 'en' && /[A-Za-z]/.test(text)) {
+  if (preferredLang === 'en' && /^[^A-Za-z\u0900-\u097F\u0A80-\u0AFF]*[A-Za-z]/.test(text)) {
     return 'en';
   }
 
@@ -502,39 +505,23 @@ export function detectContentLanguage(text: string, preferredLang: AppLanguage =
  * - Strips parenthetical English translations in Indian language texts (e.g. "(Tiger)" or "(Apple)")
  */
 /**
- * Parses a Latin, Gujarati, or Devanagari integer token and returns its 0-9999 spoken word in `lang`,
- * or null if outside 0-9999 / not a plain integer.
+ * Speaks numbers using the Indian place-value system.
  */
 function integerToWords(n: number, lang: 'gu' | 'hi'): string | null {
-  if (!Number.isInteger(n) || n < 0 || n > 9999) return null;
+  if (!Number.isInteger(n) || n < 0 || n >= 1_000_000_000) return null;
   const table = lang === 'gu' ? GUJARATI_NUMBERS : HINDI_NUMBERS;
   if (n <= 100) return table[n] ?? null;
 
-  const hundredWord = lang === 'gu' ? 'સો' : 'सौ';
-  const thousandWord = lang === 'gu' ? 'હજાર' : 'हज़ार';
+  const units: [number, string][] = lang === 'gu'
+    ? [[10_000_000, 'કરોડ'], [100_000, 'લાખ'], [1000, 'હજાર'], [100, 'સો']]
+    : [[10_000_000, 'करोड़'], [100_000, 'लाख'], [1000, 'हज़ार'], [100, 'सौ']];
   const parts: string[] = [];
-
-  const thousands = Math.floor(n / 1000);
-  const remAfterThousands = n % 1000;
-  if (thousands > 0) {
-    const thWord = table[thousands] ?? integerToWords(thousands, lang);
-    if (!thWord) return null;
-    parts.push(`${thWord} ${thousandWord}`);
+  for (const [value, word] of units) {
+    const count = Math.floor(n / value);
+    if (count) parts.push(`${table[count]} ${word}`);
+    n %= value;
   }
-
-  const hundreds = Math.floor(remAfterThousands / 100);
-  const tail = remAfterThousands % 100;
-  if (hundreds > 0) {
-    const hWord = table[hundreds];
-    if (!hWord) return null;
-    parts.push(`${hWord} ${hundredWord}`);
-  }
-
-  if (tail > 0) {
-    const tWord = table[tail];
-    if (!tWord) return null;
-    parts.push(tWord);
-  }
+  if (n > 0) parts.push(table[n]);
 
   return parts.join(' ');
 }
@@ -543,12 +530,15 @@ function numberTokenToWord(token: string, lang: 'gu' | 'hi'): string | null {
   const ascii = token
     .replace(/[૦-૯]/g, (d) => String(d.charCodeAt(0) - 0x0ae6))
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
-  if (!/^\d+$/.test(ascii)) return null;
+  const [integer, fraction] = ascii.split('.');
+  const digits = integer.replace(/,/g, '');
   // Preserve leading-zero multi-digit codes such as "05" as-is
-  if (ascii.length > 1 && ascii.startsWith('0')) return null;
-  const n = parseInt(ascii, 10);
-  if (Number.isNaN(n) || n < 0 || n > 9999) return null;
-  return integerToWords(n, lang);
+  if (!/^\d+$/.test(digits) || (digits.length > 1 && digits.startsWith('0'))) return null;
+  const whole = integerToWords(Number(digits), lang);
+  if (!whole || !fraction) return whole;
+  const table = lang === 'gu' ? GUJARATI_NUMBERS : HINDI_NUMBERS;
+  const point = lang === 'gu' ? 'દશાંશ' : 'दशमलव';
+  return `${whole} ${point} ${Array.from(fraction, (digit) => table[Number(digit)]).join(' ')}`;
 }
 
 /**
@@ -557,7 +547,8 @@ function numberTokenToWord(token: string, lang: 'gu' | 'hi'): string | null {
  */
 function normalizeMathAndNumbers(text: string, lang: AppLanguage): string {
   let out = text;
-  const numPat = '(?:[0-9]+|[૦-૯]+|[०-९]+)';
+  const digit = '[0-9૦-૯०-९]';
+  const numPat = `(?:${digit}{1,3}(?:,${digit}{3})+|${digit}{1,2}(?:,${digit}{2})*,${digit}{3}|${digit}+)(?:\\.${digit}+)?`;
 
   const ops =
     lang === 'gu'
@@ -577,7 +568,7 @@ function normalizeMathAndNumbers(text: string, lang: AppLanguage): string {
   if (lang === 'gu' || lang === 'hi') {
     const suffixPat = 'મી|મો|મું|માં|નો|ની|નું|ના|થી|वाँ|वीं|में|का|की|के|को|से';
     out = out.replace(
-      new RegExp(`(^|[\\s,.:;!?("'“”‘’–—\\[\\-])([0-9]+|[૦-૯]+|[०-९]+)(${suffixPat})?(?=$|[\\s,.:;!?)("'“”‘’–—\\]\\-])`, 'g'),
+      new RegExp(`(^|[\\s,.:;!?।॥("'“”‘’–—\\[\\-])(${numPat})(${suffixPat})?(?=$|[\\s,.:;!?।॥)("'“”‘’–—\\]\\-])`, 'g'),
       (full, prefix: string, numToken: string, suffix?: string) => {
         const word = numberTokenToWord(numToken, lang);
         return word ? `${prefix}${word}${suffix || ''}` : full;
@@ -591,13 +582,13 @@ function normalizeMathAndNumbers(text: string, lang: AppLanguage): string {
 export function normalizeSpeechText(text: string, lang: AppLanguage): string {
   if (!text) return '';
 
-  let clean = text.trim();
+  let clean = text.trim().normalize('NFC');
 
   // Strip all Unicode emojis and pictographs so TTS never reads out redundant emoji descriptions (without stripping digits)
-  clean = clean.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '');
+  clean = clean.replace(/\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?)*/gu, '');
 
   // 1. Replace multi-dot pauses with clean natural commas for natural breath pauses
-  clean = clean.replace(/\.{2,}/g, ', ');
+  clean = clean.replace(/(?:\.{2,}|…+)/g, ', ');
 
   // 2. Strip phonetic slashes: "/t/" -> "t" (whole string, or a sound inside a sentence)
   clean = clean.replace(/^\/([^/]+)\/$/, '$1');
@@ -623,25 +614,11 @@ export function normalizeSpeechText(text: string, lang: AppLanguage): string {
     // Convert English loanword "પેટર્ન" to phonetic open-vowel "પૅટર્ન" for natural native Gujarati TTS
     clean = clean.replace(/પેટર્ન/g, 'પૅટર્ન');
 
-    // Phonetic tuning for "ગણપતિ": TTS engines swallow or clip the short final 'તિ' into "Ganpat/ગણપત";
-    // substituting phonetic "ગણપતી" forces TTS to pronounce full, resonant "ગ-ણ-પ-તિ" (Ganapati)
-    clean = clean.replace(/ગણપતિ/g, 'ગણપતી');
-
-    // Phonetic tuning for "યજ્ઞ": In Gujarati, "જ્ઞ" is pronounced as "ગ્ન" (Yagna / ગ્ન);
-    // prevents Google TTS / Web Speech from pronouncing harsh Sanskrit "Yajnya" or Hindi "Yagya"
-    clean = clean.replace(/યજ્ઞ/g, 'યગ્ન');
-
-    // Gujarati 'જ્ઞ' (Gna) is universally pronounced as 'ગ્ન' in Gujarati (જ્ઞાની -> ગ્નાની, જ્ઞાન -> ગ્નાન)
-    clean = clean.replace(/જ્ઞ/g, 'ગ્ન');
-
     // Convert math expressions (+, -, ×, ÷, =) and 0-100 numbers to authentic Gujarati words
     clean = normalizeMathAndNumbers(clean, 'gu');
   } else if (lang === 'hi') {
     // Strip Latin/English parenthetical annotations e.g. "शेर (Lion)" -> "शेर"
     clean = clean.replace(/\s*\([A-Za-z\s-]+\)/g, '');
-
-    // Phonetic tuning for "गणपति": forces TTS to pronounce full, resonant "गणपति" instead of "Ganpat"
-    clean = clean.replace(/गणपति/g, 'गणपती');
 
     // Convert math expressions (+, -, ×, ÷, =) and 0-100 numbers to authentic Hindi words
     clean = normalizeMathAndNumbers(clean, 'hi');
@@ -666,47 +643,79 @@ export function normalizeSpeechText(text: string, lang: AppLanguage): string {
 }
 
 /**
- * Convert Gujarati Unicode characters to Devanagari with Gujarati-specific phonetic adjustments.
- * Allows high-quality Indian TTS engines (like Google हिन्दी on Android or Microsoft Swara on Windows)
- * to pronounce Gujarati text with authentic, natural native Indian pronunciation when a standalone Gujarati voice
- * is not installed on the system.
+ * Convert corresponding Gujarati characters to Devanagari for pronunciation analysis.
+ * Speech playback always sends the original script to a voice for that language.
  */
 export function gujaratiToDevanagari(text: string): string {
   if (!text) return '';
 
-  let clean = text;
+  return normalizeSpeechText(text, 'gu').replace(/[\u0A81-\u0AF0]/g, (character) =>
+    String.fromCharCode(character.charCodeAt(0) - 0x0180)
+  );
+}
 
-  // 1. Replace multi-dot pauses with clean natural commas
-  clean = clean.replace(/\.{2,}/g, ', ');
+const INDIC_CONSONANT_ROMAN: Record<string, string> = {
+  क: 'k', ख: 'kh', ग: 'g', घ: 'gh', ङ: 'ng',
+  च: 'ch', छ: 'chh', ज: 'j', झ: 'jh', ञ: 'ny',
+  ट: 't', ठ: 'th', ड: 'd', ढ: 'dh', ण: 'n',
+  त: 't', थ: 'th', द: 'd', ध: 'dh', न: 'n',
+  प: 'p', फ: 'ph', ब: 'b', भ: 'bh', म: 'm',
+  य: 'y', र: 'r', ल: 'l', व: 'v', श: 'sh',
+  ष: 'sh', स: 's', ह: 'h', ळ: 'l',
+};
 
-  // 2. Convert math expressions (+, -, ×, ÷, =) and 0-100 numbers to Gujarati spoken words first
-  clean = normalizeMathAndNumbers(clean, 'gu');
+const INDIC_INDEP_VOWEL_ROMAN: Record<string, string> = {
+  अ: 'a', आ: 'aa', इ: 'i', ई: 'ee', उ: 'u', ऊ: 'oo',
+  ऋ: 'ri', ए: 'e', ऐ: 'ai', ओ: 'o', औ: 'au',
+};
 
-  // 3. Gujarati 'જ્ઞ' (Gna) sounds like 'ગ્ન' in Gujarati (Hindi voice reads 'ज्ञ' as 'Gya')
-  clean = clean.replace(/જ્ઞ/g, 'ગ્ન');
+const INDIC_MATRA_ROMAN: Record<string, string> = {
+  'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo',
+  'ृ': 'ri', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ं': 'n', 'ः': 'ah',
+};
 
-  // 4. English loanword "પેટર્ન"/"પૅટર્ન" sounds like "पैटर्न" (Pattern) in Indian TTS engines (prevents distorted "पे-टर्-न")
-  clean = clean.replace(/પ[ેૅ]ટર્ન/g, 'पैटर्न');
+const DEVANAGARI_DIGITS_ROMAN: Record<string, string> = {
+  '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+  '५': '5', '६': '6', '७': '7', '८': '8', '९': '9',
+};
 
+/**
+ * Phonetic Romanization for pronunciation analysis and display.
+ */
+export function indicToPhoneticRoman(text: string): string {
+  const dev = gujaratiToDevanagari(text || '');
   let out = '';
-  for (let i = 0; i < clean.length; i++) {
-    const code = clean.charCodeAt(i);
-
-    // Gujarati 'ળ' (0x0AB3) -> In Hindi TTS, ळ is not supported natively and distorts/clicks.
-    // Transcribing to 'ल' (0x0932) produces clean, crisp, native-like pronunciation (કમળ -> कमल, ફળ -> फल)
-    if (code === 0x0AB3) {
-      out += '\u0932'; // Devanagari 'ल'
+  const chars = Array.from(dev);
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    if (DEVANAGARI_DIGITS_ROMAN[ch]) {
+      out += DEVANAGARI_DIGITS_ROMAN[ch];
       continue;
     }
-
-    // Gujarati Swar, Vyanjan, and Matras offset to Devanagari is exactly -0x0180 (384)
-    if (code >= 0x0A81 && code <= 0x0AF9) {
-      out += String.fromCharCode(code - 0x0180);
-    } else {
-      out += clean[i];
+    if (INDIC_INDEP_VOWEL_ROMAN[ch]) {
+      out += INDIC_INDEP_VOWEL_ROMAN[ch];
+      continue;
     }
+    if (INDIC_CONSONANT_ROMAN[ch]) {
+      const next = chars[i + 1];
+      out += INDIC_CONSONANT_ROMAN[ch];
+      if (next === '्') {
+        i += 1;
+      } else if (next && INDIC_MATRA_ROMAN[next]) {
+        out += INDIC_MATRA_ROMAN[next];
+        i += 1;
+      } else {
+        out += 'a';
+      }
+      continue;
+    }
+    if (INDIC_MATRA_ROMAN[ch]) {
+      out += INDIC_MATRA_ROMAN[ch];
+      continue;
+    }
+    out += ch;
   }
-  return out;
+  return out.replace(/\s+/g, ' ').trim();
 }
 
 /**
@@ -788,45 +797,23 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
 
   const scoreVoice = (v: T): number => {
     const name = (v.name || '').toLowerCase();
-    const vLang = (v.lang || v.language || '').toLowerCase();
-    let score = 0;
-
-    // 1. Language matching
-    if (lang === 'gu') {
-      if (vLang.startsWith('gu') || name.includes('gujarati')) {
-        score += 6000;
-      } else if (vLang.startsWith('hi') || name.includes('hindi') || name.includes('हिन्दी')) {
-        score += 3000; // Best natural Indian phonetic fallback for Gujarati
-      } else {
-        return -50000; // Disallow non-Indian voices for Gujarati to prevent English robot accents
-      }
-    } else if (lang === 'hi') {
-      if (vLang.startsWith('hi') || name.includes('hindi') || name.includes('हिन्दी')) {
-        score += 6000;
-      } else {
-        return -50000;
-      }
-    } else {
-      if (vLang.startsWith('en')) {
-        score += 6000;
-        // Strongly prefer Indian English voices so Indian children hear familiar, clear pronunciation
-        if (
-          vLang.startsWith('en-in') ||
-          name.includes('india') ||
-          name.includes('neerja') ||
-          name.includes('heera') ||
-          name.includes('prabhat') ||
-          name.includes('ravi') ||
-          name.includes('-ena') ||
-          name.includes('-ene')
-        ) {
-          score += 2500;
-        } else if (vLang.startsWith('en-gb') || name.includes('uk english') || name.includes('british')) {
-          // Avoid overly posh British accents when plain neutral or Indian English is available
-          score -= 150;
-        }
-      } else {
-        return -50000;
+    const vLang = (v.lang || v.language || '').toLowerCase().replace(/_/g, '-');
+    if (vLang.split('-')[0] !== lang) return -50000;
+    let score = vLang === `${lang}-in` ? 6300 : 6000;
+    if (lang === 'en') {
+      if (
+        vLang.startsWith('en-in') ||
+        name.includes('india') ||
+        name.includes('neerja') ||
+        name.includes('heera') ||
+        name.includes('prabhat') ||
+        name.includes('ravi') ||
+        name.includes('-ena') ||
+        name.includes('-ene')
+      ) {
+        score += 2500;
+      } else if (vLang.startsWith('en-gb') || name.includes('uk english') || name.includes('british')) {
+        score -= 150;
       }
     }
 
@@ -897,14 +884,14 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
         score += 2500;
       }
       if (isMale) {
-        score -= 20000;
+        score -= 3000;
       }
     } else if (gender === 'child') {
       if (isFemale) {
         score += 1500;
       }
       if (isMale) {
-        score -= 10000;
+        score -= 2500;
       }
     } else {
       if (isMale) {
@@ -1056,10 +1043,7 @@ export function buildWordTimings(
   return timings;
 }
 
-/**
- * Resolves native mobile TTS locale, spoken text (transliterating Gujarati to Devanagari
- * when the device—such as stock iOS—lacks a Gujarati voice), and optional voice identifier.
- */
+/** Resolves a matching on-device voice while preserving the original script. */
 function resolveNativeVoiceTarget(
   voices: Speech.Voice[],
   text: string,
@@ -1072,58 +1056,12 @@ function resolveNativeVoiceTarget(
   selectedVoiceIdentifier: string | undefined;
   voiceIsActuallyMale: boolean;
 } {
-  const bestVoice = selectBestVoice(voices || [], effectiveLang, gender);
-  const voiceIsActuallyMale = bestVoice
-    ? isMaleVoiceName(bestVoice.name || bestVoice.identifier || '')
-    : false;
-
-  if (bestVoice) {
-    const vLang = (bestVoice.language || '').toLowerCase();
-    const vName = (bestVoice.name || '').toLowerCase();
-    const isGujaratiVoice = vLang.startsWith('gu') || vName.includes('gujarati');
-    const isHindiVoice = vLang.startsWith('hi') || vName.includes('hindi') || vName.includes('हिन्दी');
-
-    if (isGujaratiVoice) {
-      return {
-        targetLocale: 'gu-IN',
-        targetText: text,
-        selectedVoiceIdentifier: bestVoice.identifier,
-        voiceIsActuallyMale,
-      };
-    }
-    if (isHindiVoice && effectiveLang === 'gu') {
-      return {
-        targetLocale: 'hi-IN',
-        targetText: gujaratiToDevanagari(text),
-        selectedVoiceIdentifier: bestVoice.identifier,
-        voiceIsActuallyMale,
-      };
-    }
-    return {
-      targetLocale: defaultLocale,
-      targetText: text,
-      selectedVoiceIdentifier: bestVoice.identifier,
-      voiceIsActuallyMale,
-    };
-  }
-
-  if (effectiveLang === 'gu') {
-    const fallbackHindiVoice = selectBestVoice(voices || [], 'hi', gender);
-    return {
-      targetLocale: 'hi-IN',
-      targetText: gujaratiToDevanagari(text),
-      selectedVoiceIdentifier: fallbackHindiVoice?.identifier,
-      voiceIsActuallyMale: fallbackHindiVoice
-        ? isMaleVoiceName(fallbackHindiVoice.name || fallbackHindiVoice.identifier || '')
-        : false,
-    };
-  }
-
+  const voice = selectBestVoice(voices, effectiveLang, gender);
   return {
-    targetLocale: defaultLocale,
+    targetLocale: voice?.language?.replace(/_/g, '-') || defaultLocale,
     targetText: text,
-    selectedVoiceIdentifier: undefined,
-    voiceIsActuallyMale: false,
+    selectedVoiceIdentifier: voice?.identifier,
+    voiceIsActuallyMale: isMaleVoiceName(voice?.name || voice?.identifier || ''),
   };
 }
 
@@ -1721,11 +1659,9 @@ export const audioService = {
     }
 
     try {
-      // 1. Stop any ongoing playback before starting new speech without falsely signaling end for upcoming speech
-      this.stopInternal(false);
-
-      // 2. Now allocate the request ID for this speech call
+      // Invalidate queued chunks before stopping the player that owns them.
       const requestId = ++currentSpeechRequestId;
+      this.stopInternal(false);
 
       // Ensure content script matches intended voice language
       const effectiveLang = detectContentLanguage(text, lang);
@@ -1739,7 +1675,7 @@ export const audioService = {
         return;
       }
 
-      // 1. WEB BROWSER IMPLEMENTATION (Zero-latency native Google TTS audio with Web Speech Synthesis fallback)
+      // Browser: bundled recording, matching neural voice, then backend audio.
       if (Platform.OS === 'web' && typeof window !== 'undefined') {
         if (!globalSoundEnabled || requestId !== currentSpeechRequestId) {
           if (doneCb) {
@@ -1762,42 +1698,44 @@ export const audioService = {
 
         // Check if Web Speech Synthesis actually has a compatible high-quality voice for this language
         const voices = this.getAvailableWebVoices();
-        const bestWebVoice = selectBestVoice(voices, effectiveLang, currentVoiceGender);
-        const bestName = (bestWebVoice?.name || '').toLowerCase();
-        const bestLang = (bestWebVoice?.lang || '').toLowerCase();
-        const isWebIndianEnglish = effectiveLang === 'en' && isIndianEnglishWebVoice(bestWebVoice);
-        const isLegacyDesktopOnly =
-          bestName.includes('desktop') &&
-          !bestName.includes('natural') &&
-          !bestName.includes('neural') &&
-          !bestName.includes('online') &&
-          !bestName.includes('google') &&
-          !bestLang.startsWith('en-in');
-        // Prefer authentic Indian English audio (/api/tts/indian.mp3) over US/UK browser voices
-        const hasCompatibleVoice =
-          !!bestWebVoice &&
-          !isLegacyDesktopOnly &&
-          (effectiveLang !== 'en' || isWebIndianEnglish);
-
-        // For stories, sentences, dynamic reading, or male/child voices:
-        // When a compatible native voice is available, use zero-latency Web SpeechSynthesis
-        if (hasCompatibleVoice) {
-          this.speakWebSynthesis(normalizedText, effectiveLang, requestId, doneCb);
+        if (effectiveLang === 'en') {
+          const bestWebVoice = selectBestVoice(voices, effectiveLang, currentVoiceGender);
+          const bestName = (bestWebVoice?.name || '').toLowerCase();
+          const bestLang = (bestWebVoice?.lang || '').toLowerCase();
+          const isWebIndianEnglish = isIndianEnglishWebVoice(bestWebVoice);
+          const isLegacyDesktopOnly =
+            bestName.includes('desktop') &&
+            !bestName.includes('natural') &&
+            !bestName.includes('neural') &&
+            !bestName.includes('online') &&
+            !bestName.includes('google') &&
+            !bestLang.startsWith('en-in');
+          if (bestWebVoice && !isLegacyDesktopOnly && isWebIndianEnglish) {
+            this.speakWebSynthesis(normalizedText, effectiveLang, requestId, doneCb, undefined, true, true, bestWebVoice);
+          } else {
+            this.speakWebNativeAudio(normalizedText, effectiveLang, requestId, doneCb);
+          }
+          return;
+        }
+        const preferredVoices = voices.filter((voice) =>
+          voice.lang.toLowerCase().replace(/_/g, '-') === this.getLanguageLocale(effectiveLang).toLowerCase() &&
+          /google|neural|natural|online|dhwani|niranjan|swara|madhur/i.test(voice.name) &&
+          (currentVoiceGender !== 'male' || isMaleVoiceName(voice.name))
+        );
+        const voice = selectBestVoice(preferredVoices, effectiveLang, currentVoiceGender);
+        if (voice) {
+          this.speakWebSynthesis(normalizedText, effectiveLang, requestId, doneCb, undefined, true, true, voice);
         } else {
-          // If no compatible voice is installed in the PC browser (e.g. Windows without Hindi/Gujarati voice pack, or Brave browser),
-          // play authentic native audio via Google TTS proxy / direct stream!
           this.speakWebNativeAudio(normalizedText, effectiveLang, requestId, doneCb);
         }
         return;
       }
 
-      // 2. NATIVE ANDROID / IOS IMPLEMENTATION (High-Fidelity Google TTS with Expo Speech Fallback)
-      if (currentVoiceGender !== 'female') {
+      // Android and iOS: bundled or backend audio, then a matching device voice.
+      if (effectiveLang === 'en' && currentVoiceGender !== 'female') {
         this.speakNativeSpeech(normalizedText, effectiveLang, requestId, doneCb);
         return;
       }
-      // If the high-fidelity path fails outright (player error, decoding, storage), fall back to
-      // on-device speech so the child still hears the prompt and onDone still fires.
       this.speakNativeAudio(normalizedText, effectiveLang, requestId, doneCb).catch(() =>
         this.speakNativeSpeech(normalizedText, effectiveLang, requestId, doneCb)
       );
@@ -1815,10 +1753,14 @@ export const audioService = {
     text: string,
     lang: AppLanguage,
     requestId: number,
-    onDone?: () => void
+    onDone?: () => void,
+    narration?: { onProgress: (progress: number) => void; onUnavailable: () => void }
   ): Promise<void> {
+    const fallBack = narration?.onUnavailable ?? (() => {
+      void this.speakNativeSpeech(text, lang, requestId, onDone);
+    });
     if (!createAudioPlayerFn || !globalSoundEnabled) {
-      this.speakNativeSpeech(text, lang, requestId, onDone);
+      fallBack();
       return;
     }
 
@@ -1827,55 +1769,27 @@ export const audioService = {
     // Priority 0: Check offline pre-bundled asset first for 100% offline, zero-latency, identical playback
     const offlineKey = `${lang}:${text}`;
     const bundledSource = PROMPT_AUDIO_MAP[offlineKey] || PROMPT_AUDIO_MAP[text];
-    let targetSource: AudioSource = bundledSource || null;
-
-    // Fast-path: When no pre-bundled local asset exists, immediately speak using native device speech synthesis
-    // Eliminates HTTP network requests, caching latency, and delays across Android and iOS
-    if (!targetSource) {
-      this.speakNativeSpeech(text, lang, requestId, onDone);
-      return;
-    }
-
-    // High-fidelity Google TTS endpoints
-    const apiBase = safeGetApiBaseUrl();
-    const proxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(text, lang))}`;
-
-    // Check if we can download/cache to local file for instant native ExoPlayer playback
-    if (!targetSource && fileSystemDownloadAsync && fileSystemCacheDir) {
-      try {
-        let hash = 0;
-        const key = `cloud-tts-v1:${lang}:${text}`;
-        for (let i = 0; i < key.length; i++) {
-          hash = ((hash << 5) - hash) + key.charCodeAt(i);
-          hash |= 0;
-        }
-        const safeFilename = `tts_${lang}_${Math.abs(hash)}.mp3`;
-        const localTarget = `${fileSystemCacheDir}${safeFilename}`;
-
-        let exists = false;
-        if (fileSystemGetInfoAsync) {
-          try {
-            const info = await fileSystemGetInfoAsync(localTarget);
-            if (info && info.exists && info.size > 200) {
-              exists = true;
-              targetSource = localTarget;
-            }
-          } catch {}
-        }
-
-        if (!exists) {
-          emitSpeechLoading(true);
-          const res = await fileSystemDownloadAsync(proxyUrl, localTarget, {});
-          if (res?.status === 200 && res.uri) targetSource = res.uri;
-        }
-      } catch (err) {
-        if (IS_DEV) console.log('[AudioService] Local disk cache download exception:', err);
+    const localSource = currentVoiceGender === 'female' && !narration ? bundledSource : null;
+    if (!localSource && lang !== 'en' && !narration) {
+      const chunks = this.splitIntoSpeechChunks(text, 180, (chunk) => maskPrivateNames(chunk, lang).length);
+      if (chunks.length > 1) {
+        let index = 0;
+        const next = () => {
+          if (index === chunks.length || requestId !== currentSpeechRequestId || !globalSoundEnabled) {
+            onDone?.();
+            return;
+          }
+          void this.speakNativeAudio(chunks[index++], lang, requestId, next);
+        };
+        next();
+        return;
       }
     }
-
-    // If local caching was unavailable, stream directly via the backend
+    const targetSource = localSource ||
+      (lang === 'en' ? null : buildTtsUrl(text, lang));
     if (!targetSource) {
-      targetSource = proxyUrl;
+      fallBack();
+      return;
     }
 
     if (requestId !== currentSpeechRequestId || !globalSoundEnabled) {
@@ -1898,8 +1812,9 @@ export const audioService = {
         if (finished) return;
         finished = true;
         clearTimeout(fallbackTimer);
+        emitSpeechLoading(false);
         if (activeNativeFinish === finishOnce) activeNativeFinish = null;
-        emitSpeechEnd();
+        if (!narration) emitSpeechEnd();
         if (activeNativeAudio === player) {
           activeNativeAudio = null;
         }
@@ -1913,19 +1828,21 @@ export const audioService = {
         }
       };
 
-      const fallbackTimer = setTimeout(() => {
-        if (!started && requestId === currentSpeechRequestId && globalSoundEnabled) {
-          try {
-            if (player) {
-              player.pause();
-              if (typeof player.remove === 'function') player.remove();
-            }
-          } catch {}
-          if (activeNativeAudio === player) activeNativeAudio = null;
-          if (activeNativeFinish === finishOnce) activeNativeFinish = null; // handed to on-device speech
-          this.speakNativeSpeech(text, lang, requestId, onDone);
-        }
-      }, 2000);
+      const handleUnavailable = () => {
+        if (finished || requestId !== currentSpeechRequestId || !globalSoundEnabled) return;
+        finished = true;
+        clearTimeout(fallbackTimer);
+        emitSpeechLoading(false);
+        if (activeNativeAudio === player) activeNativeAudio = null;
+        if (activeNativeFinish === finishOnce) activeNativeFinish = null;
+        try {
+          player?.pause();
+          player?.remove();
+        } catch {}
+        fallBack();
+      };
+      const fallbackTimer = setTimeout(handleUnavailable, localSource ? 2000 : 12000);
+      if (!localSource) emitSpeechLoading(true);
 
       // Attempt 1: expo-audio player
       if (createAudioPlayerFn) {
@@ -1941,34 +1858,28 @@ export const audioService = {
 
             if (typeof player.addListener === 'function') {
               player.addListener('playbackStatusUpdate', (status: AudioStatus) => {
-                if (status?.playing) {
+                if (finished || requestId !== currentSpeechRequestId) return;
+                if (status?.playing && !started) {
                   started = true;
                   emitSpeechLoading(false);
                   clearTimeout(fallbackTimer);
+                  emitSpeechStart();
                 }
                 if (status?.duration && status.duration > 0 && typeof status.currentTime === 'number') {
                   const prog = Math.min(1, Math.max(0, status.currentTime / status.duration));
-                  emitWordBoundary({
+                  if (narration) narration.onProgress(prog);
+                  else emitWordBoundary({
                     progress: prog,
                     charIndex: Math.floor(prog * text.length),
+                    sessionId: requestId,
                   });
                 }
                 if (status?.didJustFinish) {
                   finishOnce();
                 }
                 if (status?.error || status?.playbackState === 'error') {
-                  clearTimeout(fallbackTimer);
-                  if (!started && requestId === currentSpeechRequestId && globalSoundEnabled) {
-                    try {
-                      player?.pause();
-                      player?.remove();
-                    } catch {}
-                    if (activeNativeAudio === player) activeNativeAudio = null;
-                    if (activeNativeFinish === finishOnce) activeNativeFinish = null;
-                    this.speakNativeSpeech(text, lang, requestId, onDone);
-                  } else {
-                    finishOnce();
-                  }
+                  if (!started) handleUnavailable();
+                  else finishOnce();
                 }
               });
             }
@@ -1978,15 +1889,15 @@ export const audioService = {
           }
         } catch (playerErr) {
           if (IS_DEV) console.log('[AudioService] createAudioPlayerFn threw, using on-device speech:', playerErr);
-          player = null;
+          handleUnavailable();
+          return;
         }
       }
 
-      clearTimeout(fallbackTimer);
-      this.speakNativeSpeech(text, lang, requestId, onDone);
+      handleUnavailable();
     } catch (e) {
-      console.warn('Native Google TTS streaming failed, falling back to on-device speech:', e);
-      this.speakNativeSpeech(text, lang, requestId, onDone);
+      if (IS_DEV) console.log('Native TTS audio playback failed:', e);
+      fallBack();
     }
   },
 
@@ -2022,6 +1933,11 @@ export const audioService = {
         this.getLanguageLocale(effectiveLang),
         currentVoiceGender
       );
+      if (effectiveLang !== 'en' && !selectedVoiceIdentifier) {
+        emitSpeechEnd();
+        doneCb?.();
+        return;
+      }
       const isIndianNativeEnglish = targetLocale.toLowerCase().startsWith('en-in');
       const speechPitch =
         effectiveLang === 'en' && !isIndianNativeEnglish && currentVoiceGender === 'female'
@@ -2138,36 +2054,7 @@ export const audioService = {
           clearFallback();
           if (IS_DEV) console.log('Native speech error:', err);
           if (requestId === currentSpeechRequestId) {
-            // Fallback: If native gu-IN failed (e.g. missing Android offline voice pack), retry with hi-IN transliteration
-            if (effectiveLang === 'gu' && targetLocale !== 'hi-IN') {
-              try {
-                Speech.speak(gujaratiToDevanagari(normalizedText), {
-                  language: Platform.OS === 'android' ? 'hi' : 'hi-IN',
-                  pitch: speechPitch,
-                  rate: speechRate,
-                  onStart: () => {
-                    if (requestId === currentSpeechRequestId) emitSpeechStart();
-                  },
-                  onStopped: () => {
-                    if (requestId === currentSpeechRequestId) emitSpeechEnd();
-                  },
-                  onError: () => {
-                    if (requestId === currentSpeechRequestId) {
-                      emitSpeechEnd();
-                      if (doneCb) try { doneCb(); } catch {}
-                    }
-                  },
-                  onDone: () => {
-                    if (requestId === currentSpeechRequestId) {
-                      emitSpeechEnd();
-                      if (doneCb) try { doneCb(); } catch {}
-                    }
-                  },
-                });
-                return;
-              } catch {}
-            }
-            if (selectedVoiceIdentifier) {
+            if (effectiveLang === 'en' && selectedVoiceIdentifier) {
               try {
                 Speech.speak(targetText, {
                   language: nativeLocale,
@@ -2253,15 +2140,28 @@ export const audioService = {
     return cachedWebVoices || [];
   },
 
-  splitIntoSpeechChunks(text: string, maxLen: number = 180): string[] {
-    if (!text || text.length <= maxLen) return text ? [text] : [];
+  splitIntoSpeechChunks(
+    text: string,
+    maxLen: number = 180,
+    measure: (chunk: string) => number = (chunk) => chunk.length
+  ): string[] {
+    if (!text || measure(text) <= maxLen) return text ? [text] : [];
     const sentences = text.match(/[^।!?.।\n]+[।!?.।\n]*/g) || [text];
     const chunks: string[] = [];
     let cur = '';
 
     const pushChunk = (str: string) => {
-      const trimmed = str.trim();
-      if (trimmed) chunks.push(trimmed);
+      let current = '';
+      for (const word of str.match(/\S+/g) || []) {
+        const next = current ? current + ' ' + word : word;
+        if (current && measure(next) > maxLen) {
+          chunks.push(current);
+          current = word;
+        } else {
+          current = next;
+        }
+      }
+      if (current) chunks.push(current);
     };
 
     for (const rawS of sentences) {
@@ -2269,7 +2169,7 @@ export const audioService = {
       if (!s) continue;
 
       // If a single sentence exceeds maxLen, break it safely at clause / comma boundaries
-      const subSentences: string[] = s.length > maxLen ? s.split(/([,،;:]\s*)/).filter(Boolean) : [s];
+      const subSentences: string[] = measure(s) > maxLen ? s.split(/([,،;:]\s*)/).filter(Boolean) : [s];
       const atomicParts: string[] = [];
       for (let i = 0; i < subSentences.length; i++) {
         if (/^[,،;:]\s*$/.test(subSentences[i]) && atomicParts.length > 0) {
@@ -2282,7 +2182,7 @@ export const audioService = {
       for (const part of atomicParts) {
         if (!cur) {
           cur = part;
-        } else if ((cur + ' ' + part).length <= maxLen) {
+        } else if (measure(cur + ' ' + part) <= maxLen) {
           cur = cur + ' ' + part;
         } else {
           pushChunk(cur);
@@ -2301,7 +2201,8 @@ export const audioService = {
     lang: AppLanguage,
     requestId: number,
     onDone?: () => void,
-    allowFallback: boolean = true
+    allowFallback: boolean = true,
+    skipBundled: boolean = false
   ): void {
     if (typeof window === 'undefined') {
       if (onDone) {
@@ -2353,7 +2254,7 @@ export const audioService = {
 
       const effectiveRate = this.getEffectiveSpeechRate(lang);
 
-      if (localAudioUrl) {
+      if (localAudioUrl && currentVoiceGender === 'female' && !skipBundled) {
         const audio = new Audio(localAudioUrl);
         activeWebAudio = audio;
         audio.defaultPlaybackRate = effectiveRate;
@@ -2388,11 +2289,7 @@ export const audioService = {
         audio.onerror = () => {
           if (requestId !== currentSpeechRequestId || activeWebAudio !== audio) return;
           if (activeWebAudio === audio) activeWebAudio = null;
-          if (allowFallback) {
-            this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
-          } else {
-            finishOnce();
-          }
+          this.speakWebNativeAudio(text, lang, requestId, onDone, allowFallback, true);
         };
 
         audio.play().catch((err) => {
@@ -2401,17 +2298,13 @@ export const audioService = {
             return;
           }
           if (activeWebAudio === audio) activeWebAudio = null;
-          if (allowFallback) {
-            this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
-          } else {
-            finishOnce();
-          }
+          this.speakWebNativeAudio(text, lang, requestId, onDone, allowFallback, true);
         });
         return;
       }
 
-      // Dynamic Story / Sentence audio streaming via Indian English neural TTS or Google TTS proxy
-      const chunks = this.splitIntoSpeechChunks(text, lang === 'en' ? 240 : 180);
+      // Request bounded chunks from the backend for longer prompts.
+      const chunks = this.splitIntoSpeechChunks(text, lang === 'en' ? 240 : 180, (chunk) => maskPrivateNames(chunk, lang).length);
       if (chunks.length === 0) {
         finishOnce();
         return;
@@ -2439,7 +2332,8 @@ export const audioService = {
         }
 
         const chunkText = chunks[currentChunkIdx];
-        const chunkStartOffset = cumulativeChars;
+        const foundOffset = text.indexOf(chunkText, cumulativeChars);
+        const chunkStartOffset = foundOffset >= 0 ? foundOffset : cumulativeChars;
         const chunkChars = chunkText.length;
         const chunkWordOffset = cumulativeWords;
 
@@ -2449,8 +2343,7 @@ export const audioService = {
         const proxyUrl =
           lang === 'en'
             ? `${apiBase}/tts/indian.mp3?v=2&lang=en&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`
-            : `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(lang)}&text=${encodeURIComponent(maskPrivateNames(chunkText, lang))}`;
-
+            : buildTtsUrl(chunkText, lang);
         const cachedBlobUrl = preloadedWebAudioBlobs.get(proxyUrl);
         const audio = new Audio(cachedBlobUrl || proxyUrl);
         activeWebAudio = audio;
@@ -2523,7 +2416,7 @@ export const audioService = {
         audio.onended = () => {
           if (trackInterval) clearInterval(trackInterval);
           cumulativeWords += chunkWordCount;
-          cumulativeChars += chunkChars;
+          cumulativeChars = chunkStartOffset + chunkChars;
           currentChunkIdx++;
           if (currentChunkIdx < chunks.length) {
             playNextChunk();
@@ -2538,7 +2431,7 @@ export const audioService = {
         const advanceChunk = () => {
           if (requestId !== currentSpeechRequestId) return;
           cumulativeWords += chunkWordCount;
-          cumulativeChars += chunkChars;
+          cumulativeChars = chunkStartOffset + chunkChars;
           currentChunkIdx++;
           playNextChunk();
         };
@@ -2580,7 +2473,7 @@ export const audioService = {
             if (errName === 'AbortError' || requestId !== currentSpeechRequestId || activeWebAudio !== audio) {
               return;
             }
-            console.warn('Web audio play failed, trying direct fallback:', err);
+            if (IS_DEV) console.log('Web proxy audio failed:', errName);
             handleChunkFallbackOrAdvance();
           });
         }
@@ -2599,7 +2492,8 @@ export const audioService = {
     onDone?: () => void,
     sentenceContext?: { startWordIndex: number; totalGlobalWords: number; startChar?: number },
     allowFallback: boolean = true,
-    emitEndOnFinish: boolean = true
+    emitEndOnFinish: boolean = true,
+    preferredVoice?: SpeechSynthesisVoice
   ): void {
     const effectiveRequestId = requestId ?? currentSpeechRequestId;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
@@ -2653,68 +2547,28 @@ export const audioService = {
           }
         }
 
-        let finalText = text;
-        let targetLocale = this.getLanguageLocale(lang);
-
-        if (selectedVoice) {
-          const vName = (selectedVoice.name || '').toLowerCase();
-          const vLang = (selectedVoice.lang || '').toLowerCase();
-
-          if (lang === 'gu') {
-            if (vLang.startsWith('gu') || vName.includes('gujarati')) {
-              targetLocale = selectedVoice.lang || 'gu-IN';
-              finalText = text;
-            } else {
-              // High quality Hindi/Indian natural voice fallback (Microsoft Madhur/Swara or Google Hindi)
-              targetLocale = selectedVoice.lang || 'hi-IN';
-              finalText = gujaratiToDevanagari(text);
-            }
-          } else if (lang === 'hi') {
-            targetLocale = selectedVoice.lang || 'hi-IN';
-            finalText = text;
+        selectedVoice = preferredVoice ?? selectedVoice;
+        if (!selectedVoice && lang !== 'en') {
+          if (allowFallback) {
+            this.speakWebNativeAudio(text, lang, effectiveRequestId, onDone, false);
           } else {
-            targetLocale = selectedVoice.lang || 'en-US';
-            finalText = text;
+            if (emitEndOnFinish) emitSpeechEnd();
+            onDone?.();
           }
-        } else {
-          // If voices list is not ready yet, prepare safe transliteration for Indian text
-          if (lang === 'gu') {
-            finalText = gujaratiToDevanagari(text);
-            targetLocale = 'hi-IN';
-          }
+          return;
         }
 
+        const finalText = text;
         const spokenText =
           lang === 'en'
             ? finalText.replace(/\s*[;—–]\s*/g, ', ').replace(/\.\s+/g, ', ')
             : finalText;
         const utterance = new SpeechSynthesisUtterance(spokenText);
         activeUtterance = utterance;
-        if (typeof window !== 'undefined') {
-          window.__activeUtterance = utterance;
-          window.__kidsUtterance = utterance;
-        }
-
-        if (selectedVoice) {
-          const vLang = (selectedVoice.lang || '').toLowerCase();
-          const vName = (selectedVoice.name || '').toLowerCase();
-          const isIndianLang = lang === 'gu' || lang === 'hi';
-          const isVoiceIndian =
-            vLang.startsWith('gu') ||
-            vLang.startsWith('hi') ||
-            vName.includes('gujarati') ||
-            vName.includes('hindi') ||
-            vName.includes('हिन्दी');
-
-          if (!isIndianLang || isVoiceIndian) {
-            utterance.voice = selectedVoice;
-            utterance.lang = selectedVoice.lang || targetLocale;
-          } else {
-            utterance.lang = targetLocale;
-          }
-        } else {
-          utterance.lang = targetLocale;
-        }
+        window.__activeUtterance = utterance;
+        window.__kidsUtterance = utterance;
+        if (selectedVoice) utterance.voice = selectedVoice;
+        utterance.lang = selectedVoice?.lang || this.getLanguageLocale(lang);
 
         // Language-calibrated natural pitch and storytelling pace for kids
         const voiceIsActuallyMale = selectedVoice ? isMaleVoiceName(selectedVoice.name || '') : false;
@@ -2811,7 +2665,7 @@ export const audioService = {
           const code = (e as SpeechSynthesisErrorEvent)?.error;
           if (code !== 'interrupted' && code !== 'canceled') {
             if (IS_DEV) console.log('Web speech error:', e);
-            if (allowFallback && (code === 'language-unavailable' || code === 'voice-unavailable' || code === 'not-allowed' || code === 'network')) {
+            if (allowFallback) {
               if (activeUtterance === utterance) {
                 activeUtterance = null;
                 if (typeof window !== 'undefined') {
@@ -3019,8 +2873,8 @@ export const audioService = {
       return;
     }
 
-    this.stopInternal(false);
     const requestId = ++currentSpeechRequestId;
+    this.stopInternal(false);
 
     const effectiveLang = detectContentLanguage(text, lang);
 
@@ -3058,9 +2912,13 @@ export const audioService = {
 
     // 2. Split into sentences preserving word boundaries and keeping closing quotes attached
     const sentenceRegex = /[^।!?.\n]+[।!?.\n]*["”’')\]]*/g;
-    const rawSentences = (text.match(sentenceRegex) || [text]).filter((chunk) =>
-      /[A-Za-z0-9\u0900-\u097F\u0A80-\u0AFF]/.test(chunk)
-    );
+    const rawSentences = (text.match(sentenceRegex) || [text])
+      .filter((chunk) => /[A-Za-z0-9\u0900-\u097F\u0A80-\u0AFF]/.test(chunk))
+      .flatMap((chunk) => this.splitIntoSpeechChunks(
+        chunk,
+        180,
+        (part) => maskPrivateNames(normalizeSpeechText(part, effectiveLang), effectiveLang).length
+      ));
     interface StorySentence {
       text: string;
       cleanText: string;
@@ -3157,7 +3015,7 @@ export const audioService = {
     const effectiveRate = this.getEffectiveSpeechRate(effectiveLang);
 
     // Sentence execution loop
-    const playSentence = async () => {
+    const playSentence = async (useDeviceSpeech = false) => {
       if (isTerminated || requestId !== currentSpeechRequestId || !globalSoundEnabled) {
         finishNarration();
         return;
@@ -3172,8 +3030,7 @@ export const audioService = {
 
       // --- PATH A: WEB BROWSER (Audio Element streaming from backend proxy / Google TTS) ---
       if (Platform.OS === 'web' && typeof window !== 'undefined') {
-        const apiBase = safeGetApiBaseUrl();
-        const proxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(effectiveLang)}&text=${encodeURIComponent(maskPrivateNames(s.cleanText, effectiveLang))}`;
+        const proxyUrl = buildTtsUrl(s.cleanText, effectiveLang);
 
         let audio: HTMLAudioElement | null = null;
         if (!isCloudTtsOff()) {
@@ -3273,7 +3130,7 @@ export const audioService = {
           // Preload upcoming sentence audio in background to eliminate transition latency
           if (sentenceIdx + 1 < sentences.length && !isCloudTtsOff()) {
             const nextS = sentences[sentenceIdx + 1];
-            const nextProxyUrl = `${apiBase}/tts/audio.mp3?lang=${encodeURIComponent(effectiveLang)}&text=${encodeURIComponent(maskPrivateNames(nextS.cleanText, effectiveLang))}`;
+            const nextProxyUrl = buildTtsUrl(nextS.cleanText, effectiveLang);
             try {
               const preloader = new Audio(nextProxyUrl);
               preloader.preload = 'auto';
@@ -3352,7 +3209,31 @@ export const audioService = {
         return;
       }
 
-      // --- PATH B: NATIVE MOBILE (Sentence-by-sentence via Speech.speak with verified onDone) ---
+      if (effectiveLang !== 'en' && !useDeviceSpeech) {
+        let lastWord = -1;
+        await this.speakNativeAudio(s.cleanText, effectiveLang, requestId, () => {
+          if (isTerminated || requestId !== currentSpeechRequestId) return;
+          sentenceIdx++;
+          scheduleNextSentence(220);
+        }, {
+          onProgress: (progress) => {
+            const wordIndex = s.startWordIndex + Math.min(s.words.length - 1, Math.floor(progress * s.words.length));
+            const span = globalWordSpans[wordIndex];
+            if (!span || wordIndex <= lastWord) return;
+            lastWord = wordIndex;
+            emitWordBoundary({
+              wordIndex,
+              charIndex: span.start,
+              charLength: span.end - span.start,
+              progress: wordIndex / globalWordSpans.length,
+              sessionId: requestId,
+            });
+          },
+          onUnavailable: () => { void playSentence(true); },
+        });
+        return;
+      }
+
       const voices =
         isNativeVoicesLoaded && cachedNativeVoices.length > 0
           ? cachedNativeVoices
@@ -3375,6 +3256,11 @@ export const audioService = {
         this.getLanguageLocale(effectiveLang),
         currentVoiceGender
       );
+      if (effectiveLang !== 'en' && !selectedVoiceIdentifier) {
+        sentenceIdx++;
+        scheduleNextSentence(150);
+        return;
+      }
       const targetLocale = Platform.OS === 'android' ? String(resolvedLocale).split('-')[0] : resolvedLocale;
       const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
       const speechRate = effectiveRate;
@@ -3534,26 +3420,6 @@ export const audioService = {
           clearSentenceTimer();
           if (isTerminated || requestId !== currentSpeechRequestId) return;
           if (IS_DEV) console.log('[AudioService] Mobile sentence speech error:', err);
-          if (effectiveLang === 'gu' && resolvedLocale !== 'hi-IN') {
-            try {
-              Speech.speak(gujaratiToDevanagari(s.cleanText), {
-                language: Platform.OS === 'android' ? 'hi' : 'hi-IN',
-                pitch: speechPitch,
-                rate: speechRate,
-                onDone: () => {
-                  if (requestId !== currentSpeechRequestId || isTerminated) return;
-                  sentenceIdx++;
-                  scheduleNextSentence(220);
-                },
-                onError: () => {
-                  if (requestId !== currentSpeechRequestId || isTerminated) return;
-                  sentenceIdx++;
-                  scheduleNextSentence(150);
-                },
-              });
-              return;
-            } catch {}
-          }
           sentenceIdx++;
           scheduleNextSentence(150);
         },
