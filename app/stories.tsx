@@ -558,13 +558,26 @@ export default function StoryModeScreen() {
     };
   }, [language]);
 
-  const stopAllAudio = () => {
+  const narrationEpochRef = useRef<number>(0);
+  const choiceQuestionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFocusedRef = useRef<boolean>(true);
+
+  const clearChoiceQuestionTimer = useCallback(() => {
+    if (choiceQuestionTimerRef.current) {
+      clearTimeout(choiceQuestionTimerRef.current);
+      choiceQuestionTimerRef.current = null;
+    }
+  }, []);
+
+  const stopAllAudio = useCallback(() => {
+    narrationEpochRef.current += 1;
+    clearChoiceQuestionTimer();
     try {
       audioService.stop();
       soundEffects.stopAnimalSound();
     } catch { }
     setIsNarrating(false);
-  };
+  }, [clearChoiceQuestionTimer]);
 
   const handleBack = () => {
     if (selectedStory) {
@@ -587,7 +600,7 @@ export default function StoryModeScreen() {
     if (!selectedStory) {
       stopAllAudio();
     }
-  }, [selectedStory]);
+  }, [selectedStory, stopAllAudio]);
 
   // Silence audio when screen unmounts or browser back button is used
   useEffect(() => {
@@ -604,15 +617,17 @@ export default function StoryModeScreen() {
     return () => {
       stopAllAudio();
     };
-  }, []);
+  }, [stopAllAudio]);
 
   // Silence audio when screen loses focus in navigation stack
   useFocusEffect(
     React.useCallback(() => {
+      isFocusedRef.current = true;
       return () => {
+        isFocusedRef.current = false;
         stopAllAudio();
       };
-    }, [])
+    }, [stopAllAudio])
   );
 
   const activeLang = (language || 'gu') as AppLanguage;
@@ -626,13 +641,27 @@ export default function StoryModeScreen() {
 
   const narrate = (scene: StoryScene, storyOverride?: StoryBook) => {
     const storyObj = storyOverride || selectedStory;
+    const epoch = ++narrationEpochRef.current;
+    clearChoiceQuestionTimer();
     setIsNarrating(true);
     const sceneText = getSceneText(scene, textLang);
+    const choiceQuestion =
+      scene.choice && Array.isArray(scene.choice.options) && scene.choice.options.length > 0
+        ? getChoiceQuestion(scene.choice, textLang)
+        : '';
     audioService.narrateStory(
       sceneText,
       textLang,
       () => {
         setIsNarrating(false);
+        if (!isFocusedRef.current || narrationEpochRef.current !== epoch) return;
+        if (!choiceQuestion) return;
+        clearChoiceQuestionTimer();
+        choiceQuestionTimerRef.current = setTimeout(() => {
+          choiceQuestionTimerRef.current = null;
+          if (!isFocusedRef.current || narrationEpochRef.current !== epoch) return;
+          speakStoryLine(choiceQuestion, `choice_${scene.page}_question`, textLang, storyObj?.id);
+        }, 240);
       },
       {
         storyId: storyObj?.id,
@@ -672,12 +701,18 @@ export default function StoryModeScreen() {
   }, [selectedStory?.id]);
 
   /** Story lines are spoken in the story narrator's recorded voice when a clip exists, else by the normal voice. */
-  const speakStoryLine = (text: string, clip: string, lang: AppLanguage) => {
+  const speakStoryLine = (text: string, clip: string, lang: AppLanguage, storyIdOverride?: string) => {
     setIsNarrating(false);
+    if (storyIdOverride && storyIdOverride !== selectedStory?.id) {
+      void audioService.playStoryClip(text, lang, storyIdOverride, clip, () => speak(text, lang));
+      return;
+    }
     void audioService.playStoryClip(text, lang, selectedStory?.id, clip, () => speak(text, lang));
   };
 
   const handleChoice = async (opt: StoryChoiceOption) => {
+    narrationEpochRef.current += 1;
+    clearChoiceQuestionTimer();
     const fbText = getChoiceFeedback(opt, textLang);
     const scenePage = selectedStory?.scenes[currentPage - 1]?.page ?? currentPage;
     const fbClip = `choice_${scenePage}_${opt.isBest ? 'best' : 'try'}`;
@@ -705,6 +740,8 @@ export default function StoryModeScreen() {
   const handleFinishStory = async () => {
     if (!selectedStory || finishingStoryRef.current || isStoryFinished) return;
     finishingStoryRef.current = true;
+    narrationEpochRef.current += 1;
+    clearChoiceQuestionTimer();
     soundEffects.playTadaaa();
     setIsStoryFinished(true);
     flipIn();
@@ -1114,6 +1151,10 @@ export default function StoryModeScreen() {
                         isNarrating={isNarrating}
                         speechRate={voiceRate}
                         onNarrationEnd={() => setIsNarrating(false)}
+                        onWordTap={() => {
+                          narrationEpochRef.current += 1;
+                          clearChoiceQuestionTimer();
+                        }}
                         eyeComfort={eyeComfort}
                       />
 
@@ -1178,12 +1219,29 @@ export default function StoryModeScreen() {
                             eyeComfort && { backgroundColor: BEDTIME_THEME.paperBg, borderColor: BEDTIME_THEME.cardBorder },
                           ]}
                         >
-                          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: spacing.md }}>
+                          <TouchableOpacity
+                            activeOpacity={0.75}
+                            onPress={() => {
+                              if (!currentScene.choice) return;
+                              const qText = getChoiceQuestion(currentScene.choice, textLang);
+                              if (!qText) return;
+                              narrationEpochRef.current += 1;
+                              clearChoiceQuestionTimer();
+                              soundEffects.playBubblePop();
+                              speakStoryLine(qText, `choice_${currentScene.page}_question`, textLang, selectedStory?.id);
+                            }}
+                            accessibilityRole="button"
+                            accessibilityLabel={getChoiceQuestion(currentScene.choice, activeLang)}
+                            style={[
+                              { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: spacing.md },
+                              webStyle({ cursor: 'pointer' }),
+                            ]}
+                          >
                             <Art.QuestionBubbleArt size={30} />
                             <Text style={[styles.choicePrompt, { marginBottom: 0, flexShrink: 1 }, eyeComfort && { color: BEDTIME_THEME.textBody }]}>
                               {getChoiceQuestion(currentScene.choice, activeLang)}
                             </Text>
-                          </View>
+                          </TouchableOpacity>
                           <View style={styles.optionsList}>
                             {currentScene.choice.options.map((opt: StoryChoiceOption, oIdx: number) => (
                               <ClayButton

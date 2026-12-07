@@ -2734,14 +2734,97 @@ export const audioService = {
         utterance.rate = speechRate;
         utterance.volume = 1.0;
 
+        let hasUtteranceEnded = false;
+        let hasReceivedWebBoundary = false;
+        let webBoundaryFallbackInterval: ReturnType<typeof setInterval> | null = null;
+        const clearWebFallback = () => {
+          if (webBoundaryFallbackInterval) {
+            clearInterval(webBoundaryFallbackInterval);
+            webBoundaryFallbackInterval = null;
+          }
+        };
+
         utterance.onstart = () => {
           emitSpeechStart();
+          if (effectiveRequestId !== currentSpeechRequestId) return;
+
+          const startWordIdx = sentenceContext?.startWordIndex ?? 0;
+          const startCharOffset = sentenceContext?.startChar ?? 0;
+          const totalWords = sentenceContext?.totalGlobalWords;
+          const baseWords = text.match(/\S+/g) || [];
+          const firstWord = baseWords[0];
+          if (firstWord) {
+            const firstLen = firstWord.length;
+            emitWordBoundary({
+              wordIndex: startWordIdx,
+              charIndex: startCharOffset,
+              charLength: firstLen,
+              progress: 0,
+              sessionId: effectiveRequestId,
+            });
+
+            // Browser voices on PC (especially Indic and Online/Natural voices) rarely emit onboundary;
+            // drive synchronized word highlights from estimated cadence until native onboundary arrives.
+            const secondsPerUnit = 0.38 / Math.max(0.70, speechRate);
+            const timings = buildWordTimings(text, 0, lang, secondsPerUnit);
+            let startTimestamp = Date.now();
+            let pausedAtMs: number | null = null;
+            let lastFallbackIdx = 0;
+
+            clearWebFallback();
+            webBoundaryFallbackInterval = setInterval(() => {
+              if (
+                hasUtteranceEnded ||
+                hasReceivedWebBoundary ||
+                effectiveRequestId !== currentSpeechRequestId ||
+                activeUtterance !== utterance
+              ) {
+                clearWebFallback();
+                return;
+              }
+              const isPausedNow = typeof window !== 'undefined' && window.speechSynthesis?.paused;
+              if (isPausedNow) {
+                if (pausedAtMs === null) pausedAtMs = Date.now();
+                return;
+              }
+              if (pausedAtMs !== null) {
+                startTimestamp += Math.max(0, Date.now() - pausedAtMs);
+                pausedAtMs = null;
+              }
+              const elapsedSeconds = (Date.now() - startTimestamp) / 1000;
+              for (let i = 0; i < timings.length; i++) {
+                const item = timings[i];
+                const isLast = i === timings.length - 1;
+                if (elapsedSeconds >= item.startTime && (isLast || elapsedSeconds < item.endTime + item.pauseAfter)) {
+                  if (i > lastFallbackIdx) {
+                    lastFallbackIdx = i;
+                    const globalIdx = startWordIdx + i;
+                    emitWordBoundary({
+                      wordIndex: globalIdx,
+                      charIndex: startCharOffset + item.startChar,
+                      charLength: item.endChar - item.startChar,
+                      progress:
+                        totalWords && totalWords > 0
+                          ? globalIdx / totalWords
+                          : text.length > 0
+                            ? item.startChar / text.length
+                            : 0,
+                      sessionId: effectiveRequestId,
+                    });
+                  }
+                  break;
+                }
+              }
+            }, 25);
+          }
         };
 
         utterance.onboundary = (event: SpeechSynthesisEvent) => {
           if (event?.name && event.name !== 'word') {
             return;
           }
+          hasReceivedWebBoundary = true;
+          clearWebFallback();
           const charIndex = typeof event?.charIndex === 'number' ? event.charIndex : 0;
           const charLength = typeof event?.charLength === 'number' ? event.charLength : undefined;
 
@@ -2767,12 +2850,12 @@ export const audioService = {
             charIndex: sentenceContext?.startChar !== undefined ? sentenceContext.startChar + charIndex : charIndex,
             charLength,
             progress: finalText.length > 0 ? charIndex / finalText.length : 0,
-            sessionId: requestId || currentSpeechRequestId,
+            sessionId: effectiveRequestId,
           });
         };
 
-        let hasUtteranceEnded = false;
         const finishUtteranceOnce = () => {
+          clearWebFallback();
           if (hasUtteranceEnded) return;
           hasUtteranceEnded = true;
           if (effectiveRequestId === currentSpeechRequestId) {
@@ -3220,6 +3303,7 @@ export const audioService = {
               totalGlobalWords: globalWordSpans.length,
               startChar: s.startChar,
             },
+            false,
             false
           );
           return;
