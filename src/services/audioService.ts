@@ -68,11 +68,17 @@ let globalSoundEnabled: boolean = true;
 // failure is checked once with fetch; after a 503 the browser voice is used straight away
 // instead of waiting for another error on every sentence. A reload checks the server again.
 // ---------------------------------------------------------------------------------------------
+/**
+ * Server speech is switched off: KidsZone speaks with the phone's / browser's own voice and
+ * plays bundled recordings only. No lesson or story text is sent to a remote speech service.
+ */
+export const SERVER_VOICE_ENABLED = false;
+
 let cloudTtsOff = false;
 let cloudTtsProbe: Promise<void> | null = null;
 
 function isCloudTtsOff(): boolean {
-  return cloudTtsOff;
+  return !SERVER_VOICE_ENABLED || cloudTtsOff;
 }
 
 export function noteCloudTtsFailure(url: string): void {
@@ -1774,7 +1780,7 @@ export const audioService = {
     const offlineKey = `${lang}:${text}`;
     const bundledSource = PROMPT_AUDIO_MAP[offlineKey] || PROMPT_AUDIO_MAP[text];
     const localSource = currentVoiceGender === 'female' && !narration ? bundledSource : null;
-    if (!localSource && lang !== 'en' && !narration) {
+    if (!localSource && lang !== 'en' && !narration && SERVER_VOICE_ENABLED) {
       const chunks = this.splitIntoSpeechChunks(text, 180, (chunk) => maskPrivateNames(chunk, lang).length);
       if (chunks.length > 1) {
         let index = 0;
@@ -1790,7 +1796,7 @@ export const audioService = {
       }
     }
     const targetSource = localSource ||
-      (lang === 'en' ? null : buildTtsUrl(text, lang));
+      (lang === 'en' || !SERVER_VOICE_ENABLED ? null : buildTtsUrl(text, lang));
     if (!targetSource) {
       fallBack();
       return;
@@ -2314,8 +2320,12 @@ export const audioService = {
         return;
       }
 
-      if (lang !== 'en' && isCloudTtsOff() && allowFallback && 'speechSynthesis' in window) {
-        this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
+      if (!SERVER_VOICE_ENABLED || (lang !== 'en' && isCloudTtsOff())) {
+        if (allowFallback && 'speechSynthesis' in window) {
+          this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
+        } else {
+          finishOnce();
+        }
         return;
       }
 
@@ -3482,7 +3492,7 @@ export const audioService = {
         if ('speechSynthesis' in window && cachedWebVoices.length === 0) {
           cachedWebVoices = window.speechSynthesis.getVoices();
         }
-        if (detectedLang === 'en' && normalized) {
+        if (SERVER_VOICE_ENABLED && detectedLang === 'en' && normalized) {
           const bestVoice = selectBestVoice(this.getAvailableWebVoices(), 'en', currentVoiceGender);
           if (!isIndianEnglishWebVoice(bestVoice)) {
             const apiBase = safeGetApiBaseUrl();

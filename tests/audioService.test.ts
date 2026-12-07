@@ -26,26 +26,21 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       else Reflect.deleteProperty(globalThis, 'Audio');
     });
 
-    test('requests a Gujarati MP3 even when the browser has Hindi and English voices', async () => {
-      Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
-      const audio = { play: jest.fn().mockResolvedValue(undefined), pause: jest.fn(), onended: () => {} };
-      const createAudio = jest.fn().mockImplementation(() => audio);
+    test('speaks Gujarati with the browser voice and never asks the server for audio', async () => {
+      Object.defineProperty(globalThis, 'window', { configurable: true, value: { speechSynthesis: {} } });
+      const createAudio = jest.fn();
       Object.defineProperty(globalThis, 'Audio', { configurable: true, value: createAudio });
       jest.spyOn(audioService, 'getAvailableWebVoices').mockReturnValue([
         { lang: 'hi-IN', name: 'Microsoft Swara Online' },
         { lang: 'en-US', name: 'Google English' },
       ] as SpeechSynthesisVoice[]);
+      const synthesis = jest.spyOn(audioService, 'speakWebSynthesis').mockImplementation(() => {});
       await audioService.setVoiceGender('male');
-      const done = jest.fn();
-      await audioService.speak('જ્ઞાની… ક્ષત્રિય', 'gu', done);
+      await audioService.speak('જ્ઞાની… ક્ષત્રિય', 'gu');
 
-      const [url] = createAudio.mock.calls[0];
-      const query = new URL(url, 'https://example.invalid').searchParams;
-      expect(query.get('lang')).toBe('gu');
-      expect(query.get('voice')).toBe('male');
-      expect(query.get('text')).toBe('જ્ઞાની, ક્ષત્રિય');
-      audio.onended();
-      expect(done).toHaveBeenCalledTimes(1);
+      expect(createAudio).not.toHaveBeenCalled();
+      expect(synthesis.mock.calls[0]?.[0]).toBe('જ્ઞાની, ક્ષત્રિય');
+      expect(synthesis.mock.calls[0]?.[1]).toBe('gu');
     });
 
     test('uses a matching browser neural voice when available', async () => {

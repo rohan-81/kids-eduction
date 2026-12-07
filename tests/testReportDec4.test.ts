@@ -57,6 +57,19 @@ describe('Test report Dec 4 fixes', () => {
     expect(hits).toEqual([]);
   });
 
+  test('#5 (option C) no server speech service, and every privacy text says so', () => {
+    expect(read('src/services/audioService.ts')).toContain('export const SERVER_VOICE_ENABLED = false;');
+    const requirements = read('backend/requirements.txt');
+    expect(requirements).not.toContain('edge-tts');
+    expect(requirements).not.toContain('google-auth');
+    expect(read('backend/config/urls.py')).not.toContain('api/tts/');
+    for (const file of ['app/privacy.tsx', 'public/privacy.html', 'backend/accounts/legal_views.py']) {
+      const text = read(file);
+      expect(text).not.toMatch(/Google TTS|TTS proxy/);
+      expect(text).toMatch(/device|ડિવાઇસ|डिवाइस/);
+    }
+  });
+
   test('#9 privacy link buttons are translated', () => {
     const src = read('app/privacy.tsx');
     expect(src).not.toContain('Public Privacy URL');

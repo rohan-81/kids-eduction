@@ -56,7 +56,7 @@ export default function PrivacyPolicyScreen() {
           },
           {
             title: '૪. વોઇસ અને ટેક્સ્ટ-ટુ-સ્પીચ (TTS)',
-            body: 'પાઠ અને વાર્તાઓ વાંચવા માટે ડિવાઇસ TTS અથવા રિમોટ Google TTS નો ઉપયોગ થઈ શકે છે. રિમોટ TTS મોકલતા પહેલા બાળકનું નામ સુરક્ષિત રીતે માસ્ક ("મિત્ર") કરવામાં આવે છે.',
+            body: 'પાઠ અને વાર્તાઓ તમારા ફોનના પોતાના અવાજ (ડિવાઇસ TTS) થી અથવા એપમાં રાખેલા રેકોર્ડ કરેલા ઓડિયોથી વાંચવામાં આવે છે. કોઈ પણ લખાણ કે બાળકનું નામ અવાજ બનાવવા માટે અમારા સર્વર કે બીજી કોઈ સેવાને મોકલવામાં આવતું નથી.',
           },
           {
             title: '૫. પેરેન્ટલ સંમતિ (DPDP Act) અને એકાઉન્ટ ડિલીટ',
@@ -79,7 +79,7 @@ export default function PrivacyPolicyScreen() {
           },
           {
             title: '४. आवाज़ और टेक्स्ट-टू-स्पीच (TTS)',
-            body: 'पाठ और कहानियाँ सुनाने के लिए डिवाइस TTS या रिमोट Google TTS का उपयोग हो सकता है। रिमोट TTS भेजने से पहले बच्चे का नाम सुरक्षित रूप से मास्क ("दोस्त") किया जाता है।',
+            body: 'पाठ और कहानियाँ आपके फ़ोन की अपनी आवाज़ (डिवाइस TTS) या ऐप में रखे रिकॉर्ड किए गए ऑडियो से सुनाई जाती हैं। आवाज़ बनाने के लिए कोई भी टेक्स्ट या बच्चे का नाम हमारे सर्वर या किसी दूसरी सेवा को नहीं भेजा जाता।',
           },
           {
             title: '५. पैरेंटल सहमति (DPDP Act) और अकाउंट डिलीट',
@@ -101,7 +101,7 @@ export default function PrivacyPolicyScreen() {
           },
           {
             title: '4. Voice & Text-to-Speech (TTS)',
-            body: 'Educational narration uses your device TTS engine or our secure Google TTS proxy. Before any phrase is sent to remote TTS, the child’s nickname is masked so personal names are not transmitted.',
+            body: 'Lessons and stories are read aloud by your device’s own text-to-speech voice or by recorded audio included in the app. No text and no child name is sent to our server or any other service to create speech.',
           },
           {
             title: '5. Parental Consent (DPDP Act), Hosting & Account Deletion',

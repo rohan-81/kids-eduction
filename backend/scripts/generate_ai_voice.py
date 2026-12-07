@@ -119,7 +119,7 @@ def open_session():
         import google.auth
         from google.auth.transport.requests import AuthorizedSession
     except ImportError:
-        sys.exit('google-auth is missing. Run: pip install -r backend/requirements.txt')
+        sys.exit('google-auth is missing (it is not an app dependency). Run: pip install "google-auth[requests]"')
     try:
         credentials, project = google.auth.default(scopes=['https://www.googleapis.com/auth/cloud-platform'])
     except google.auth.exceptions.DefaultCredentialsError:
