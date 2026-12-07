@@ -225,9 +225,9 @@ const BookCover = React.memo<{
             ]}
           >
             <View style={styles.readPillContent}>
-              <Glyph name="book" size={16} color={spec.onFill} strokeWidth={2.8} />
+              <VolumeIcon size={16} color={spec.onFill} strokeWidth={2.6} />
               <Text style={[styles.readPillText, { color: spec.onFill }]}>
-                {tr(lang, { gu: 'વાર્તા વાંચો', hi: 'कहानी पढ़ें', en: 'Read Story' })}
+                {tr(lang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
               </Text>
             </View>
           </Animated.View>
@@ -374,9 +374,9 @@ const SavedStoryCover = React.memo<{
               },
             ]}
           >
-            <Glyph name="book" size={15} color={spec.onFill} strokeWidth={2.8} />
+            <VolumeIcon size={15} color={spec.onFill} strokeWidth={2.6} />
             <Text style={[styles.savedReadPillText, { color: spec.onFill }]}>
-              {tr(lang, { gu: 'વાર્તા વાંચો', hi: 'कहानी पढ़ें', en: 'Read Story' })}
+              {tr(lang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
             </Text>
           </View>
         </View>
@@ -1090,7 +1090,7 @@ export default function StoryModeScreen() {
                       size="lg"
                       sound={false}
                       style={styles.finishBtn}
-                      title={tr(activeLang, { gu: 'ફરી વાંચો', hi: 'फिर से पढ़ें', en: 'Read Again' })}
+                      title={tr(activeLang, { gu: 'ફરી સાંભળો', hi: 'फिर से सुनें', en: 'Listen Again' })}
                       onPress={() => {
                         soundEffects.playBubblePop();
                         setIsStoryFinished(false);
