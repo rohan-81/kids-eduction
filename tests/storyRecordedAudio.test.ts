@@ -29,6 +29,41 @@ describe('Story Recorded MP3 Audio & Fallback', () => {
     expect(urls[0]).toMatch(/\/stories\/audio\/story-crow\/page_2_gu\.mp3$/);
   });
 
+  test('every Gujarati choice answer and finish message is recorded in the story voice', () => {
+    const mediaRoot = path.join(__dirname, '..', 'backend', 'media');
+    for (const story of STORIES_DATA) {
+      const clips = ['finish', 'finish_coins'];
+      for (const scene of story.scenes) {
+        for (const opt of scene.choice?.options ?? []) {
+          clips.push(`choice_${scene.page}_${opt.isBest ? 'best' : 'try'}`);
+        }
+      }
+      for (const clip of clips) {
+        const rel = getStoryAudioRelativePath(story.id, clip, 'gu');
+        expect(rel).toBe(`stories/audio/${story.id}/${clip}_gu.mp3`);
+        const diskPath = path.join(mediaRoot, rel!);
+        expect(fs.existsSync(diskPath)).toBe(true);
+        expect(fs.statSync(diskPath).size).toBeGreaterThan(2000);
+      }
+    }
+  });
+
+  test('clip names cannot escape the story audio folder', () => {
+    expect(getStoryAudioRelativePath('story-crow', '../x', 'gu')).toBeNull();
+    expect(getStoryAudioRelativePath('story-crow', '', 'gu')).toBeNull();
+    expect(getStoryAudioRelativePath('story-crow', 0, 'gu')).toBeNull();
+    expect(getStoryAudioRelativePath('magic-1', 'finish', 'gu')).toBeNull();
+  });
+
+  test('stories screen speaks choice answers and the finish message through the recorded story voice', () => {
+    const storiesScreen = fs.readFileSync(path.join(__dirname, '..', 'app/stories.tsx'), 'utf8');
+    expect(storiesScreen).toContain('audioService.playStoryClip(text, lang, selectedStory?.id, clip, () => speak(text, lang))');
+    expect(storiesScreen).toContain("speakStoryLine(fbText, fbClip, textLang)");
+    expect(storiesScreen).toContain("speakStoryLine(celebrationMsg, earnedNow ? 'finish_coins' : 'finish', activeLang)");
+    expect(storiesScreen).not.toMatch(/\bspeak\(fbText/);
+    expect(storiesScreen).not.toMatch(/\bspeak\(celebrationMsg/);
+  });
+
   test('stories screen passes storyId and page to narrateStory while keeping TTS fallback', () => {
     const storiesScreen = fs.readFileSync(path.join(__dirname, '..', 'app/stories.tsx'), 'utf8');
     expect(storiesScreen).toContain('storyId: storyObj?.id');

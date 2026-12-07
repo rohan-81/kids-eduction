@@ -146,14 +146,28 @@ export default function PrivacyPolicyScreen() {
               onPress={() => void Linking.openURL(privacyWebUrl)}
               accessibilityRole="button"
             >
-              <Text style={styles.linkBtnText}>🌐 Public Privacy URL</Text>
+              <Text style={styles.linkBtnText}>
+                🌐{' '}
+                {language === 'gu'
+                  ? 'વેબસાઇટ પર પ્રાઇવસી પોલિસી'
+                  : language === 'hi'
+                  ? 'वेबसाइट पर गोपनीयता नीति'
+                  : 'Privacy Policy on the web'}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.linkBtn, styles.deleteLinkBtn]}
               onPress={() => void Linking.openURL(deleteWebUrl)}
               accessibilityRole="button"
             >
-              <Text style={[styles.linkBtnText, { color: '#B91C1C' }]}>🗑️ Delete Account Web Link</Text>
+              <Text style={[styles.linkBtnText, { color: '#B91C1C' }]}>
+                🗑️{' '}
+                {language === 'gu'
+                  ? 'વેબસાઇટ પરથી એકાઉન્ટ ડિલીટ કરો'
+                  : language === 'hi'
+                  ? 'वेबसाइट से अकाउंट हटाएं'
+                  : 'Delete account on the web'}
+              </Text>
             </TouchableOpacity>
           </View>
 

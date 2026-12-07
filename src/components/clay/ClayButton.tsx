@@ -119,8 +119,6 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
           faceStyle,
         ]}
       >
-        {/* Glossy top highlight behind label & icon so text is never obscured */}
-        {!isWhite && !disabled && <View pointerEvents="none" style={styles.gloss} />}
         <View style={[styles.contentRow, size === 'sm' && styles.contentRowSm]} pointerEvents="none">
           {loading ? (
             <ActivityIndicator color={spec.onFill} />
@@ -185,16 +183,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     maxWidth: '100%',
     minWidth: 0,
-  },
-  gloss: {
-    position: 'absolute',
-    top: 4,
-    left: 14,
-    right: 14,
-    height: '34%',
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.22)',
-    zIndex: 1,
   },
   iconWithText: {
     marginRight: 6,

@@ -36,6 +36,8 @@ import { AgeGroup } from '../src/types';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
 import { webStyle } from '../src/utils/webStyle';
 import { authService } from '../src/services/authService';
+/** Google Sign-In is offered only when the build has a Google web client ID. */
+const GOOGLE_WEB_CLIENT_ID = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '').trim();
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -178,18 +180,8 @@ export default function LoginScreen() {
     soundEffects.playBubblePop();
     setErrorMessage('');
 
-    const clientId = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '').trim();
-    if (!clientId) {
-      setErrorMessage(
-        language === 'gu'
-          ? 'Google Sign-In હજી સેટઅપ નથી થયું. કૃપા કરીને EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ઉમેરો.'
-          : language === 'hi'
-          ? 'Google Sign-In अभी सेटअप नहीं है। कृपया EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID जोड़ें।'
-          : 'Google Sign-In is not configured yet. Please set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID.'
-      );
-      soundEffects.playWrongSound();
-      return;
-    }
+    const clientId = GOOGLE_WEB_CLIENT_ID;
+    if (!clientId) return; // the button is hidden when Google Sign-In is not configured
 
     const redirectUri =
       Platform.OS === 'web' && typeof window !== 'undefined'
@@ -268,7 +260,8 @@ export default function LoginScreen() {
 
   const handleConfirmGuest = async (childName: string, selectedAge: AgeGroup, avatar: string) => {
     setShowGuestModal(false);
-    await continueAsGuest(childName, selectedAge, avatar);
+    // The guest just answered the welcome popup here, so Home must not ask again (even if the name was skipped).
+    await continueAsGuest(childName, selectedAge, avatar, true);
     router.replace('/home');
   };
 
@@ -519,6 +512,7 @@ export default function LoginScreen() {
               )}
             </View>
 
+            {GOOGLE_WEB_CLIENT_ID ? (
             <TouchableOpacity
               disabled={isLoading}
               onPress={handleGoogleSignIn}
@@ -534,6 +528,7 @@ export default function LoginScreen() {
                   : 'Continue with Google'}
               </Text>
             </TouchableOpacity>
+            ) : null}
 
             {/* Register Link */}
             <View style={styles.switchAuthRow}>

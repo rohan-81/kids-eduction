@@ -7,6 +7,12 @@ export interface TestQuestion {
   promptGu: string;
   promptHi: string;
   promptEn: string;
+  /**
+   * English line shown under the Gujarati/Hindi question. Needed only when the English-mode
+   * question asks about a different word (letter questions), so the helper line always
+   * translates the question the child is actually answering.
+   */
+  promptEnSubtitle?: string;
   optionsGu: string[];
   optionsHi: string[];
   optionsEn: string[];
@@ -25,6 +31,7 @@ export const TEST_QUESTIONS: TestQuestion[] = [
     promptGu: '"કમળ" નો પ્રથમ અક્ષર કયો છે?',
     promptHi: '"कमल" का पहला अक्षर कौन सा है?',
     promptEn: 'What is the first letter of "Apple"?',
+    promptEnSubtitle: 'What is the first letter of "Kamal" (lotus)?',
     optionsGu: ['ક', 'ખ', 'ગ', 'ઘ'],
     optionsHi: ['क', 'ख', 'ग', 'घ'],
     optionsEn: ['A', 'B', 'C', 'D'],
@@ -393,6 +400,7 @@ export const TEST_QUESTIONS: TestQuestion[] = [
     promptGu: '"હાથી" શબ્દનો પ્રથમ અક્ષર કયો છે?',
     promptHi: '"हाथी" शब्द का पहला अक्षर कौन सा है?',
     promptEn: 'What is the first letter of "Elephant"?',
+    promptEnSubtitle: 'What is the first letter of "Haathi" (elephant)?',
     optionsGu: ['હ', 'થ', 'ર', 'ક'],
     optionsHi: ['ह', 'थ', 'र', 'क'],
     optionsEn: ['E', 'F', 'A', 'L'],

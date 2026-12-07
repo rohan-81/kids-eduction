@@ -9,6 +9,7 @@ import {
   getStoryAudioCandidateUrls,
   getStoryAudioCachePath,
   resolveExistingStoryAudioUri,
+  StoryAudioTrack,
 } from './storyAudioResolver';
 import { GUJARATI_NUMBERS, HINDI_NUMBERS } from '../utils/languageData';
 import { formatChildName } from '../utils/nameTransliterator';
@@ -1067,9 +1068,12 @@ function resolveNativeVoiceTarget(
 
 export interface StoryNarrationOptions {
   storyId?: string;
-  page?: number;
+  page?: StoryAudioTrack;
   audioUrl?: string;
 }
+
+/** Languages whose story choice feedback / finish lines are recorded in the story narrator's voice. */
+export const RECORDED_STORY_CLIP_LANGS: readonly AppLanguage[] = ['gu'];
 
 /**
  * Plays a pre-recorded story scene MP3 (matching the Rhymes direct-audio approach) with
@@ -2855,6 +2859,34 @@ export const audioService = {
         window.speechSynthesis.speak(silentUtterance);
       }
     } catch {}
+  },
+
+  /**
+   * Speaks a short story line (choice feedback, finish message) from its recorded clip, in the
+   * same voice and at the same speed as the story pages. When the language has no recorded clips,
+   * or the clip cannot be played, `fallback` speaks it with the normal voice instead.
+   */
+  async playStoryClip(
+    text: string,
+    lang: AppLanguage,
+    storyId: string | undefined,
+    clip: string,
+    fallback: () => void
+  ): Promise<void> {
+    if (!text) return;
+    if (!globalSoundEnabled || !storyId || !RECORDED_STORY_CLIP_LANGS.includes(lang)) {
+      fallback();
+      return;
+    }
+    const requestId = ++currentSpeechRequestId;
+    this.stopInternal(false);
+    const spans = Array.from(text.matchAll(/\S+/g), (m) => ({
+      word: m[0],
+      start: m.index ?? 0,
+      end: (m.index ?? 0) + m[0].length,
+    }));
+    const handled = await playRecordedStoryScene(text, lang, spans, requestId, { storyId, page: clip });
+    if (!handled && requestId === currentSpeechRequestId && globalSoundEnabled) fallback();
   },
 
   /**

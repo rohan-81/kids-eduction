@@ -10,20 +10,34 @@ function sanitizeId(storyId: string): string {
 }
 
 /**
+ * A story page number (`page_2`), or a named clip recorded in the same voice as the pages
+ * (`choice_2_best`, `choice_2_try`, `finish`, `finish_coins`).
+ */
+export type StoryAudioTrack = number | string;
+
+/**
  * Relative media path for a pre-recorded story page audio track.
  * Custom Magic Stories (`magic-...`) have no pre-recorded audio and return null.
  */
 export function getStoryAudioRelativePath(
   storyId: string | undefined,
-  page: number | undefined,
+  page: StoryAudioTrack | undefined,
   lang: AppLanguage
 ): string | null {
-  if (!storyId || !page || page < 1) return null;
+  if (!storyId || page === undefined) return null;
+  let track: string;
+  if (typeof page === 'number') {
+    if (!(page >= 1)) return null;
+    track = `page_${page}`;
+  } else {
+    if (!/^[a-z0-9_]+$/.test(page)) return null;
+    track = page;
+  }
   const trimmed = storyId.trim();
   if (!trimmed || trimmed.startsWith('magic-')) return null;
   const safeId = sanitizeId(trimmed);
   const safeLang: AppLanguage = lang === 'hi' ? 'hi' : lang === 'en' ? 'en' : 'gu';
-  return `stories/audio/${safeId}/page_${page}_${safeLang}.mp3`;
+  return `stories/audio/${safeId}/${track}_${safeLang}.mp3`;
 }
 
 /**
@@ -31,7 +45,7 @@ export function getStoryAudioRelativePath(
  */
 export function getStoryAudioCachePath(
   storyId: string | undefined,
-  page: number | undefined,
+  page: StoryAudioTrack | undefined,
   lang: AppLanguage
 ): string | null {
   const rel = getStoryAudioRelativePath(storyId, page, lang);
@@ -46,7 +60,7 @@ export function getStoryAudioCachePath(
  */
 export async function resolveExistingStoryAudioUri(
   storyId: string | undefined,
-  page: number | undefined,
+  page: StoryAudioTrack | undefined,
   lang: AppLanguage
 ): Promise<string | null> {
   const rel = getStoryAudioRelativePath(storyId, page, lang);
@@ -76,7 +90,7 @@ export async function resolveExistingStoryAudioUri(
  */
 export function getStoryAudioCandidateUrls(
   storyId: string | undefined,
-  page: number | undefined,
+  page: StoryAudioTrack | undefined,
   lang: AppLanguage,
   customAudioUrl?: string
 ): string[] {
