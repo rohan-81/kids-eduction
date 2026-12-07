@@ -323,7 +323,7 @@ export const StoryIllustration: React.FC<StoryIllustrationProps> = ({
           onError={() => setFailed(true)}
           style={[
             StyleSheet.absoluteFill,
-            webStyle({ objectPosition: 'center 70%' }),
+            webStyle({ objectPosition: 'center center' }),
             imageStyle,
           ]}
         />
