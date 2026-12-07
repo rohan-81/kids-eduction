@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import * as localWebSpeech from '../src/services/localWebSpeech';
 import {
   detectContentLanguage,
   normalizeSpeechText,
@@ -51,6 +52,34 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       await audioService.speak('बच्चों का नया पाठ', 'hi');
       expect(synthesis.mock.calls[0]?.[0]).toBe('बच्चों का नया पाठ');
       expect(synthesis.mock.calls[0]?.[7]).toBe(voice);
+    });
+
+    test.each([
+      ['hi', 'बच्चों का नया पाठ'],
+      ['gu', 'બાળકોનો નવો પાઠ'],
+    ] as const)('plays local %s audio with only an English browser voice', async (lang, prompt) => {
+      const speak = jest.fn();
+      const browserSpeech = {
+        getVoices: () => [{ lang: 'en-US', name: 'Google English' }],
+        cancel: jest.fn(),
+        speak,
+      };
+      Object.defineProperty(globalThis, 'window', { configurable: true, value: { speechSynthesis: browserSpeech } });
+      const player = { play: jest.fn().mockResolvedValue(undefined), onended: () => {} };
+      const createAudio = jest.fn().mockReturnValue(player);
+      Object.defineProperty(globalThis, 'Audio', { configurable: true, value: createAudio });
+      const synthesize = jest.spyOn(localWebSpeech, 'synthesizeLocalWebSpeech')
+        .mockResolvedValue(new Blob(['audio'], { type: 'audio/wav' }));
+      const done = jest.fn();
+
+      await audioService.speak(prompt, lang, true, done);
+
+      expect(synthesize).toHaveBeenCalledWith(prompt, lang, 'female', expect.any(Number));
+      expect(speak).not.toHaveBeenCalled();
+      expect(createAudio).toHaveBeenCalledWith(expect.stringMatching(/^blob:/));
+      expect(player.play).toHaveBeenCalledTimes(1);
+      player.onended();
+      expect(done).toHaveBeenCalledTimes(1);
     });
 
     test.each(['android', 'ios'] as const)('routes dynamic Indic speech through audio playback on %s', async (platform) => {

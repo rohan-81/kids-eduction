@@ -4,6 +4,7 @@
   "description": "KidsZone — Learn, Play & Grow: Educational Mobile App for Children aged 2–8",
   "main": "expo-router/entry",
   "scripts": {
+    "postinstall": "node scripts/copy_web_speech.cjs",
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
@@ -13,6 +14,7 @@
     "export:data": "node -r ./scripts/register_assets.cjs scripts/export_static_data.ts"
   },
   "dependencies": {
+    "@echogarden/espeak-ng-emscripten": "0.3.5",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "^58.0.0",

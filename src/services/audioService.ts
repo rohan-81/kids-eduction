@@ -5,6 +5,7 @@ import { AppLanguage } from '../types';
 import { safeGetApiBaseUrl } from './apiConfig';
 import { loadExpoAudio, loadFileSystemLegacy, type AudioPlayer, type AudioSource, type AudioStatus } from './nativeModules';
 import { PROMPT_AUDIO_MAP, WEB_PROMPT_AUDIO_MAP } from './promptAudioMap';
+import { synthesizeLocalWebSpeech } from './localWebSpeech';
 import {
   getStoryAudioCandidateUrls,
   getStoryAudioCachePath,
@@ -56,6 +57,7 @@ AsyncStorage.getItem(VOICE_PITCH_KEY)
 
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let activeWebAudio: HTMLAudioElement | null = null;
+let activeLocalSpeech: { paused: boolean; url?: string; play?: () => void } | null = null;
 let activeWebAudioList: HTMLAudioElement[] = [];
 let activeSentenceTimeout: ReturnType<typeof setTimeout> | null = null;
 let activeNarrationPauseHandler: (() => void) | null = null;
@@ -69,8 +71,8 @@ let globalSoundEnabled: boolean = true;
 // instead of waiting for another error on every sentence. A reload checks the server again.
 // ---------------------------------------------------------------------------------------------
 /**
- * Server speech is switched off: KidsZone speaks with the phone's / browser's own voice and
- * plays bundled recordings only. No lesson or story text is sent to a remote speech service.
+ * KidsZone uses device voices, bundled recordings, and local web synthesis.
+ * No lesson or story text is sent to a remote speech service.
  */
 export const SERVER_VOICE_ENABLED = false;
 
@@ -1825,7 +1827,7 @@ export const audioService = {
         return;
       }
 
-      // Browser: bundled recording, matching neural voice, then backend audio.
+      // Browser: prefer bundled recordings and matching browser voices.
       if (Platform.OS === 'web' && typeof window !== 'undefined') {
         if (!globalSoundEnabled || requestId !== currentSpeechRequestId) {
           if (doneCb) {
@@ -2468,7 +2470,7 @@ export const audioService = {
       }
 
       if (!SERVER_VOICE_ENABLED || (lang !== 'en' && isCloudTtsOff())) {
-        if (allowFallback && 'speechSynthesis' in window) {
+        if (allowFallback && (lang !== 'en' || 'speechSynthesis' in window)) {
           this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
         } else {
           finishOnce();
@@ -2657,7 +2659,72 @@ export const audioService = {
     preferredVoice?: SpeechSynthesisVoice
   ): void {
     const effectiveRequestId = requestId ?? currentSpeechRequestId;
+    const playLocalSpeech = async (localLang: 'hi' | 'gu') => {
+      if (effectiveRequestId !== currentSpeechRequestId || !globalSoundEnabled) return;
+      const playback: NonNullable<typeof activeLocalSpeech> = { paused: false };
+      activeLocalSpeech = playback;
+      const isCurrent = () => activeLocalSpeech === playback && effectiveRequestId === currentSpeechRequestId;
+      const finish = () => {
+        if (!isCurrent()) return;
+        if (playback.url) URL.revokeObjectURL(playback.url);
+        activeLocalSpeech = null;
+        activeWebAudio = null;
+        if (emitEndOnFinish) emitSpeechEnd();
+        onDone?.();
+      };
+
+      try {
+        const audioData = await synthesizeLocalWebSpeech(text, localLang, currentVoiceGender, currentVoicePitch);
+        if (!isCurrent() || !globalSoundEnabled) return;
+        playback.url = URL.createObjectURL(audioData);
+        const audio = new Audio(playback.url);
+        activeWebAudio = audio;
+        audio.playbackRate = this.getEffectiveSpeechRate(localLang);
+        let started = false;
+        let timings: WordTiming[] = [];
+        let lastWord = -1;
+        audio.onplay = () => {
+          if (!isCurrent() || started) return;
+          started = true;
+          emitSpeechStart();
+        };
+        audio.ontimeupdate = () => {
+          if (!isCurrent() || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+          if (!timings.length) timings = buildWordTimings(text, audio.duration, localLang);
+          const index = timings.findIndex(word => audio.currentTime < word.endTime + word.pauseAfter);
+          if (index < 0 || index === lastWord) return;
+          lastWord = index;
+          const word = timings[index];
+          emitWordBoundary({
+            wordIndex: (sentenceContext?.startWordIndex ?? 0) + index,
+            charIndex: (sentenceContext?.startChar ?? 0) + word.startChar,
+            charLength: word.endChar - word.startChar,
+            progress: sentenceContext
+              ? (sentenceContext.startWordIndex + index) / sentenceContext.totalGlobalWords
+              : audio.currentTime / audio.duration,
+            sessionId: effectiveRequestId,
+          });
+        };
+        audio.onended = finish;
+        audio.onerror = finish;
+        playback.play = () => {
+          void audio.play().catch(error => {
+            if (playback.paused && error?.name === 'AbortError') return;
+            finish();
+          });
+        };
+        if (!playback.paused) playback.play();
+      } catch (error) {
+        if (IS_DEV) console.log('Local web speech error:', error);
+        finish();
+      }
+    };
+
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      if (typeof window !== 'undefined' && lang !== 'en') {
+        void playLocalSpeech(lang);
+        return;
+      }
       if (onDone) {
         try { onDone(); } catch {}
       }
@@ -2708,31 +2775,18 @@ export const audioService = {
           }
         }
 
-        let effectiveVoice = preferredVoice ?? selectedVoice;
-        let effectiveSynthesisText = text;
+        const effectiveVoice = preferredVoice ?? selectedVoice;
         if (!effectiveVoice && lang !== 'en') {
           if (allowFallback && SERVER_VOICE_ENABLED && !isCloudTtsOff()) {
             this.speakWebNativeAudio(text, lang, effectiveRequestId, onDone, false);
             return;
           }
-          // Chrome on Windows lacks a native gu-IN voice while server TTS is off;
-          // use Hindi Devanagari phonetics when available so Gujarati stories/questions still play and highlight.
-          if (lang === 'gu' && voices && voices.length > 0) {
-            const hiVoice = selectBestVoice(voices, 'hi', currentVoiceGender);
-            if (hiVoice) {
-              effectiveVoice = hiVoice;
-              effectiveSynthesisText = gujaratiToDevanagari(text);
-            }
-          }
-          if (!effectiveVoice) {
-            if (emitEndOnFinish) emitSpeechEnd();
-            onDone?.();
-            return;
-          }
+          void playLocalSpeech(lang);
+          return;
         }
         selectedVoice = effectiveVoice;
 
-        const finalText = effectiveSynthesisText;
+        const finalText = text;
         const spokenText =
           lang === 'en'
             ? finalText.replace(/\s*[;—–]\s*/g, ', ').replace(/\.\s+/g, ', ')
@@ -2922,6 +2976,15 @@ export const audioService = {
           const code = (e as SpeechSynthesisErrorEvent)?.error;
           if (code !== 'interrupted' && code !== 'canceled') {
             if (IS_DEV) console.log('Web speech error:', e);
+            if (lang !== 'en' && effectiveRequestId === currentSpeechRequestId && activeUtterance === utterance) {
+              clearWebFallback();
+              hasUtteranceEnded = true;
+              activeUtterance = null;
+              window.__activeUtterance = null;
+              window.__kidsUtterance = null;
+              void playLocalSpeech(lang);
+              return;
+            }
             if (allowFallback) {
               if (activeUtterance === utterance) {
                 activeUtterance = null;
@@ -2957,6 +3020,10 @@ export const audioService = {
       }
     } catch (err) {
       if (IS_DEV) console.log('Web speech synthesis error:', err);
+      if (lang !== 'en') {
+        void playLocalSpeech(lang);
+        return;
+      }
       if (onDone) {
         try {
           onDone();
@@ -2966,6 +3033,8 @@ export const audioService = {
   },
 
   stopInternal(emitEnd: boolean = true): void {
+    if (activeLocalSpeech?.url) URL.revokeObjectURL(activeLocalSpeech.url);
+    activeLocalSpeech = null;
     try {
       activeSpeechHighlightStarted = false;
       activeSpeechHighlightSessionId = null;
@@ -3045,6 +3114,7 @@ export const audioService = {
    * Pauses active narration and freezes the current highlighted word in place.
    */
   pause(): void {
+    if (activeLocalSpeech) activeLocalSpeech.paused = true;
     try {
       activeNarrationPauseHandler?.();
     } catch {}
@@ -3076,6 +3146,7 @@ export const audioService = {
    * Resumes active narration from the exact current audio position.
    */
   resume(): void {
+    if (activeLocalSpeech) activeLocalSpeech.paused = false;
     try {
       activeNarrationResumeHandler?.();
     } catch {}
@@ -3087,7 +3158,8 @@ export const audioService = {
     }
     if (activeWebAudio && activeWebAudio.paused) {
       try {
-        activeWebAudio.play().catch(() => {});
+        if (activeLocalSpeech?.play) activeLocalSpeech.play();
+        else activeWebAudio.play().catch(() => {});
       } catch {}
     }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -3106,6 +3178,7 @@ export const audioService = {
    * Returns true if narration is currently paused.
    */
   isPaused(): boolean {
+    if (activeLocalSpeech) return activeLocalSpeech.paused;
     if (activeNativeAudio) return activeNativePaused;
     if (activeWebAudio) return activeWebAudio.paused;
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) return window.speechSynthesis.paused;

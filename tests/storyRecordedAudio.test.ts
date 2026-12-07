@@ -99,7 +99,7 @@ describe('Story Recorded MP3 Audio & Fallback', () => {
     expect(audioSvc).toContain('webBoundaryFallbackInterval = setInterval(');
     expect(audioSvc).toContain('hasReceivedWebBoundary = true;');
     expect(audioSvc).toContain('getActiveSpeechHighlightState()');
-    expect(audioSvc).toContain('gujaratiToDevanagari(text)');
+    expect(audioSvc).toContain('synthesizeLocalWebSpeech(text, localLang');
     // Multi-sentence Web Speech narration must pass emitEndOnFinish = false so WordGlowReader keeps highlighting past sentence 1
     expect(audioSvc).toMatch(/speakWebSynthesis\(\s*s\.cleanText,\s*effectiveLang,\s*requestId,[\s\S]*?false,\s*false\s*\)/);
 

@@ -48,6 +48,7 @@ media_backup*.zip
 !backend/media/content_pack_v1.zip
 backend/media/tts_cache/
 staticfiles/
+public/speech/vendor/
 
 # Local scratch work and one-off audit reports (kept on disk, never committed)
 scratch/
