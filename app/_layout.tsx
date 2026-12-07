@@ -3,6 +3,7 @@ import { Platform, AppState, AppStateStatus, BackHandler, ToastAndroid, View, St
 import { Stack, usePathname } from 'expo-router';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import { Image as ExpoImage } from 'expo-image';
 import { AppProvider } from '../src/context/AppContext';
 import { kidPalette, kidSizes } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
@@ -207,6 +208,13 @@ export default function RootLayout() {
         schedulePrefetchCharacterAssets();
       }
     }).catch(() => {});
+
+    const memSub = AppState.addEventListener('change', (nextState: AppStateStatus) => {
+      if (nextState === 'background' && Platform.OS !== 'web') {
+        ExpoImage.clearMemoryCache?.().catch(() => {});
+      }
+    });
+    return () => memSub.remove();
   }, []);
 
   useEffect(() => {

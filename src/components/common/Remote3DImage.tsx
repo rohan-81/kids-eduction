@@ -108,6 +108,7 @@ export const Remote3DImage: React.FC<Remote3DImageProps> = ({
             style={[StyleSheet.absoluteFill, styles.hidden]}
             contentFit={contentFit}
             cachePolicy="memory-disk"
+            allowDownscaling={true}
             onLoad={() => setFailed(false)}
             onError={handleError}
           />
@@ -122,7 +123,8 @@ export const Remote3DImage: React.FC<Remote3DImageProps> = ({
       style={style}
       contentFit={contentFit}
       cachePolicy="memory-disk"
-      transition={150}
+      allowDownscaling={true}
+      transition={0}
       recyclingKey={key}
       accessibilityLabel={accessibilityLabel}
       onError={handleError}
