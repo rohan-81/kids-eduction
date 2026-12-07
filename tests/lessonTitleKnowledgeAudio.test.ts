@@ -12,6 +12,8 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
   }),
 }));
 
+import * as fs from 'fs';
+import * as path from 'path';
 import { LESSONS, getLessonAudio } from '../src/data/lessons';
 import { getLessonAgeAdaptation, getLessonSpeechPayload } from '../src/utils/ageDetailHelper';
 import { mapBackendLesson } from '../src/services/apiService';
@@ -95,6 +97,30 @@ describe('Lesson Titles, Did You Know Knowledge & Drill Audio', () => {
     expect(indicToPhoneticRoman('કમળ').toLowerCase()).toBe('kamala');
     expect(indicToPhoneticRoman('अनार').toLowerCase()).toBe('anaara');
     expect(indicToPhoneticRoman('૧ રૂપિયો').toLowerCase()).toBe('eka roopiyo');
+  });
+
+  test('all GK categories expose clean labelText and knowledgeText without excessive pauses', () => {
+    const gkLessons = LESSONS.filter((l) => l.categoryId === 'gk' || l.categoryId.startsWith('gk-'));
+    expect(gkLessons.length).toBeGreaterThan(0);
+
+    for (const lesson of gkLessons) {
+      for (const lang of ['gu', 'hi', 'en'] as const) {
+        const speech = getLessonSpeechPayload(lesson, lang, '6-8');
+        expect(speech.text).toBeTruthy();
+        if (speech.labelText && speech.knowledgeText) {
+          expect(speech.knowledgeText).not.toContain('...');
+          expect(speech.labelText).not.toContain('...');
+        }
+      }
+    }
+  });
+
+  test('lesson detail preloads knowledge audio immediately and uses calibrated short pause', () => {
+    const lessonDetailPath = path.join(__dirname, '../app/lessons/[id].tsx');
+    const source = fs.readFileSync(lessonDetailPath, 'utf8').replace(/\r\n/g, '\n');
+    expect(source).toContain('audioService.preloadSpeech(knowledgeText, audio.lang);');
+    expect(source).toContain("const knowledgePauseMs = Platform.OS === 'web' ? 120 : 60;");
+    expect(source).not.toContain('}, 250);');
   });
 });
 

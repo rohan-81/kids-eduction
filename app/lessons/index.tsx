@@ -1531,12 +1531,16 @@ export default function CategoryLessonsScreen() {
   }, [currentCategory.id, mathOperation, activeTopicTab, router]);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || displayedLessons.length === 0) return;
+    if (displayedLessons.length === 0) return;
     const tid = setTimeout(() => {
-      for (const item of displayedLessons.slice(0, 10)) {
+      const preloadCount = Platform.OS === 'web' ? 6 : 4;
+      for (const item of displayedLessons.slice(0, preloadCount)) {
         const audio = getLessonSpeechPayload(item, language, ageGroup);
-        if (audio.lang === 'en' && audio.text) {
-          audioService.preloadSpeech(audio.text, 'en');
+        if (audio.labelText && audio.knowledgeText) {
+          audioService.preloadSpeech(audio.labelText, audio.lang);
+          audioService.preloadSpeech(audio.knowledgeText, audio.lang);
+        } else if (audio.text) {
+          audioService.preloadSpeech(audio.text, audio.lang);
         }
       }
     }, 450);

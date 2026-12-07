@@ -366,6 +366,121 @@ function enqueueWebAudioPreload(url: string): void {
   pumpWebAudioPreloadQueue();
 }
 
+const MAX_PRELOADED_NATIVE_TTS = 60;
+const preloadedNativeTtsFiles = new Map<string, string>();
+const preloadedNativeTtsInFlight = new Set<string>();
+const nativeTtsPreloadQueue: string[] = [];
+let activeNativeTtsPreloads = 0;
+let nativeTtsCacheDirPromise: Promise<string | null> | null = null;
+
+function hashTtsUrl(url: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < url.length; i++) {
+    const ch = url.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ ch, 0x85ebca6b) >>> 0;
+  }
+  return `${h1.toString(16)}${h2.toString(16)}`;
+}
+
+function getNativeTtsCacheDir(): Promise<string | null> {
+  if (nativeTtsCacheDirPromise) return nativeTtsCacheDirPromise;
+  const cacheBase = fileSystem?.cacheDirectory;
+  if (!cacheBase) {
+    nativeTtsCacheDirPromise = Promise.resolve(null);
+    return nativeTtsCacheDirPromise;
+  }
+  const dir = `${cacheBase}tts-cache/`;
+  nativeTtsCacheDirPromise = (fileSystem?.makeDirectoryAsync
+    ? fileSystem.makeDirectoryAsync(dir, { intermediates: true }).then(() => dir)
+    : Promise.resolve(dir)
+  ).catch(() => null);
+  return nativeTtsCacheDirPromise;
+}
+
+function rememberPreloadedNativeTts(url: string, localUri: string): void {
+  if (preloadedNativeTtsFiles.size >= MAX_PRELOADED_NATIVE_TTS) {
+    const oldestKey = preloadedNativeTtsFiles.keys().next().value;
+    if (oldestKey) {
+      preloadedNativeTtsFiles.delete(oldestKey);
+    }
+  }
+  preloadedNativeTtsFiles.set(url, localUri);
+}
+
+function pumpNativeTtsPreloadQueue(): void {
+  if (
+    Platform.OS === 'web' ||
+    isCloudTtsOff() ||
+    !fileSystemDownloadAsync ||
+    !fileSystem?.cacheDirectory
+  ) {
+    return;
+  }
+  while (activeNativeTtsPreloads < 2 && nativeTtsPreloadQueue.length > 0) {
+    const url = nativeTtsPreloadQueue.shift();
+    if (!url || preloadedNativeTtsFiles.has(url) || preloadedNativeTtsInFlight.has(url)) {
+      continue;
+    }
+    preloadedNativeTtsInFlight.add(url);
+    activeNativeTtsPreloads++;
+    getNativeTtsCacheDir()
+      .then(async (dir) => {
+        if (!dir || !fileSystemDownloadAsync) return;
+        const destUri = `${dir}tts_${hashTtsUrl(url)}.mp3`;
+        if (fileSystem?.getInfoAsync) {
+          try {
+            const info = await fileSystem.getInfoAsync(destUri);
+            if (info?.exists && typeof info.size === 'number' && info.size > 200) {
+              rememberPreloadedNativeTts(url, destUri);
+              return;
+            }
+          } catch {}
+        }
+        const res = await fileSystemDownloadAsync(url, destUri);
+        if (res?.status === 503) {
+          cloudTtsOff = true;
+          return;
+        }
+        if (res?.status === 200) {
+          if (fileSystem?.getInfoAsync) {
+            try {
+              const info = await fileSystem.getInfoAsync(destUri);
+              if (info?.exists && typeof info.size === 'number' && info.size > 200) {
+                rememberPreloadedNativeTts(url, res.uri || destUri);
+              }
+              return;
+            } catch {}
+          }
+          rememberPreloadedNativeTts(url, res.uri || destUri);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        preloadedNativeTtsInFlight.delete(url);
+        activeNativeTtsPreloads = Math.max(0, activeNativeTtsPreloads - 1);
+        pumpNativeTtsPreloadQueue();
+      });
+  }
+}
+
+function enqueueNativeTtsPreload(url: string): void {
+  if (
+    Platform.OS === 'web' ||
+    isCloudTtsOff() ||
+    !url ||
+    preloadedNativeTtsFiles.has(url) ||
+    preloadedNativeTtsInFlight.has(url)
+  ) {
+    return;
+  }
+  if (!nativeTtsPreloadQueue.includes(url)) {
+    nativeTtsPreloadQueue.push(url);
+  }
+  pumpNativeTtsPreloadQueue();
+}
+
 if (Platform.OS !== 'web') {
   ensureNativeAudioMode().catch(() => {});
 }
@@ -1785,8 +1900,12 @@ export const audioService = {
         return;
       }
     }
+    const remoteUrl = isCloudTtsOff()
+      ? null
+      : (lang === 'en' ? null : buildTtsUrl(text, lang));
+    const cachedNativeUri = !localSource && remoteUrl ? preloadedNativeTtsFiles.get(remoteUrl) : undefined;
     const targetSource = localSource ||
-      (lang === 'en' ? null : buildTtsUrl(text, lang));
+      (cachedNativeUri ? { uri: cachedNativeUri } : remoteUrl);
     if (!targetSource) {
       fallBack();
       return;
@@ -1833,6 +1952,9 @@ export const audioService = {
         finished = true;
         clearTimeout(fallbackTimer);
         emitSpeechLoading(false);
+        if (cachedNativeUri && remoteUrl) {
+          preloadedNativeTtsFiles.delete(remoteUrl);
+        }
         if (activeNativeAudio === player) activeNativeAudio = null;
         if (activeNativeFinish === finishOnce) activeNativeFinish = null;
         try {
@@ -1841,8 +1963,8 @@ export const audioService = {
         } catch {}
         fallBack();
       };
-      const fallbackTimer = setTimeout(handleUnavailable, localSource ? 2000 : 12000);
-      if (!localSource) emitSpeechLoading(true);
+      const fallbackTimer = setTimeout(handleUnavailable, localSource || cachedNativeUri ? 2000 : 12000);
+      if (!localSource && !cachedNativeUri) emitSpeechLoading(true);
 
       // Attempt 1: expo-audio player
       if (createAudioPlayerFn) {
@@ -3443,14 +3565,16 @@ export const audioService = {
    */
   preloadSpeech(text: string, lang: AppLanguage = 'en'): void {
     try {
-      if (!text || typeof text !== 'string') return;
+      if (!text || typeof text !== 'string' || !globalSoundEnabled) return;
       const detectedLang = detectContentLanguage(text, lang);
       const normalized = normalizeSpeechText(text, detectedLang);
+      if (!normalized) return;
+
       if (Platform.OS === 'web' && typeof window !== 'undefined') {
         if ('speechSynthesis' in window && cachedWebVoices.length === 0) {
           cachedWebVoices = window.speechSynthesis.getVoices();
         }
-        if (detectedLang === 'en' && normalized) {
+        if (detectedLang === 'en') {
           const bestVoice = selectBestVoice(this.getAvailableWebVoices(), 'en', currentVoiceGender);
           if (!isIndianEnglishWebVoice(bestVoice)) {
             const apiBase = safeGetApiBaseUrl();
@@ -3459,6 +3583,44 @@ export const audioService = {
               const url = `${apiBase}/tts/indian.mp3?v=2&lang=en&text=${encodeURIComponent(maskPrivateNames(chunk, 'en'))}`;
               enqueueWebAudioPreload(url);
             }
+          }
+          return;
+        }
+        if (!isCloudTtsOff()) {
+          const offlineKey = `${detectedLang}:${normalized}`;
+          const localAudioUrl = WEB_PROMPT_AUDIO_MAP[offlineKey] || WEB_PROMPT_AUDIO_MAP[normalized];
+          if (localAudioUrl && currentVoiceGender === 'female') return;
+          const voices = this.getAvailableWebVoices();
+          const hasPreferredVoice = voices.some((voice) =>
+            voice.lang.toLowerCase().replace(/_/g, '-') === this.getLanguageLocale(detectedLang).toLowerCase() &&
+            /google|neural|natural|online|dhwani|niranjan|swara|madhur/i.test(voice.name) &&
+            (currentVoiceGender !== 'male' || isMaleVoiceName(voice.name))
+          );
+          if (!hasPreferredVoice) {
+            const chunks = this.splitIntoSpeechChunks(normalized, 180, (chunk) => maskPrivateNames(chunk, detectedLang).length);
+            for (const chunk of chunks) {
+              enqueueWebAudioPreload(buildTtsUrl(chunk, detectedLang));
+            }
+          }
+        }
+        return;
+      }
+
+      if (Platform.OS !== 'web') {
+        if (!isNativeVoicesLoaded) {
+          void this.loadNativeVoices();
+        }
+        if (detectedLang !== 'en' && !isCloudTtsOff()) {
+          const offlineKey = `${detectedLang}:${normalized}`;
+          const bundledSource = PROMPT_AUDIO_MAP[offlineKey] || PROMPT_AUDIO_MAP[normalized];
+          if (bundledSource && currentVoiceGender === 'female') return;
+          const chunks = this.splitIntoSpeechChunks(normalized, 180, (chunk) => maskPrivateNames(chunk, detectedLang).length);
+          for (const chunk of chunks) {
+            const chunkKey = `${detectedLang}:${chunk}`;
+            if (currentVoiceGender === 'female' && (PROMPT_AUDIO_MAP[chunkKey] || PROMPT_AUDIO_MAP[chunk])) {
+              continue;
+            }
+            enqueueNativeTtsPreload(buildTtsUrl(chunk, detectedLang));
           }
         }
       }
