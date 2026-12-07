@@ -96,13 +96,13 @@ import type { AppRoute } from '../src/utils/navigationHelper';
 const useNativeDriver = Platform.OS !== 'web';
 
 /** Topic card that squashes down onto its candy lip and springs back (soft rubber feel). */
-const SpringTopicCard: React.FC<{
+const SpringTopicCard = React.memo<{
   wrapperStyle?: StyleProp<ViewStyle>;
   style: StyleProp<ViewStyle>;
   onPress: () => void;
   accessibilityLabel: string;
   children: React.ReactNode;
-}> = ({ wrapperStyle, style, onPress, accessibilityLabel, children }) => {
+}>(({ wrapperStyle, style, onPress, accessibilityLabel, children }) => {
   const press = useRef(new Animated.Value(0)).current;
   const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, 3] });
   const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.975] });
@@ -118,7 +118,7 @@ const SpringTopicCard: React.FC<{
       <Animated.View style={[style, { transform: [{ translateY }, { scale }] }]}>{children}</Animated.View>
     </Pressable>
   );
-};
+});
 
 type SubjectKey = 'math' | 'science' | 'english' | 'gk' | 'logic';
 

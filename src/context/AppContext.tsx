@@ -101,6 +101,67 @@ interface AppContextValue {
 
 export const AppContext = createContext<AppContextValue | null>(null);
 
+export type SettingsContextValue = Pick<
+  AppContextValue,
+  | 'language'
+  | 'ageGroup'
+  | 'soundEnabled'
+  | 'hasCompletedOnboarding'
+  | 'hasSeenLanguageTutorial'
+  | 't'
+  | 'setLanguage'
+  | 'markLanguageTutorialSeen'
+  | 'setAgeGroup'
+  | 'toggleSound'
+  | 'finishOnboarding'
+  | 'voiceGender'
+  | 'setVoiceGender'
+  | 'voiceRate'
+  | 'setVoiceRate'
+  | 'voicePitch'
+  | 'setVoicePitch'
+  | 'speak'
+  | 'stopSpeaking'
+>;
+
+export type AuthContextValue = Pick<
+  AppContextValue,
+  | 'isLoading'
+  | 'currentUser'
+  | 'authToken'
+  | 'session'
+  | 'isAuthenticated'
+  | 'isGuest'
+  | 'activeProfileId'
+  | 'switchProfile'
+  | 'continueAsGuest'
+  | 'login'
+  | 'loginWithGoogle'
+  | 'registerUser'
+  | 'logoutUser'
+  | 'deleteAccount'
+>;
+
+export type ProgressContextValue = Pick<
+  AppContextValue,
+  | 'progress'
+  | 'completeLesson'
+  | 'recordScore'
+  | 'updateProgress'
+  | 'addCoins'
+  | 'claimMissionRewards'
+  | 'claimMissionChest'
+  | 'spendCoins'
+  | 'recordWrongAnswer'
+  | 'clearWrongAnswer'
+  | 'resetProgress'
+  | 'resetAll'
+>;
+
+export const SettingsContext = createContext<SettingsContextValue | null>(null);
+export const AuthContext = createContext<AuthContextValue | null>(null);
+export const ProgressContext = createContext<ProgressContextValue | null>(null);
+
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [preferences, setPreferences] = useState<UserPreferences>(DEFAULT_PREFERENCES);
   const [progress, setProgress] = useState<UserProgress>(DEFAULT_PROGRESS);
@@ -983,14 +1044,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   logoutUserRef.current = logoutUser;
 
-  const contextValue = React.useMemo<AppContextValue>(
+  const settingsContextValue = React.useMemo<SettingsContextValue>(
     () => ({
       language: preferences.language,
       ageGroup: preferences.ageGroup,
       soundEnabled: preferences.soundEnabled,
       hasCompletedOnboarding: preferences.hasCompletedOnboarding,
       hasSeenLanguageTutorial: Boolean(preferences.hasSeenLanguageTutorial),
-      progress,
+      t,
+      setLanguage,
+      markLanguageTutorialSeen,
+      setAgeGroup,
+      toggleSound,
+      finishOnboarding,
+      voiceGender,
+      setVoiceGender,
+      voiceRate,
+      setVoiceRate,
+      voicePitch,
+      setVoicePitch,
+      speak,
+      stopSpeaking,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      preferences.language,
+      preferences.ageGroup,
+      preferences.soundEnabled,
+      preferences.hasCompletedOnboarding,
+      preferences.hasSeenLanguageTutorial,
+      voiceGender,
+      voiceRate,
+      voicePitch,
+    ]
+  );
+
+  const authContextValue = React.useMemo<AuthContextValue>(
+    () => ({
       isLoading,
       currentUser,
       authToken,
@@ -1000,12 +1090,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       activeProfileId,
       switchProfile,
       continueAsGuest,
-      t,
-      setLanguage,
-      markLanguageTutorialSeen,
-      setAgeGroup,
-      toggleSound,
-      finishOnboarding,
+      login,
+      loginWithGoogle,
+      registerUser,
+      logoutUser,
+      deleteAccount,
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isLoading, currentUser, authToken, session, isGuest, activeProfileId]
+  );
+
+  const progressContextValue = React.useMemo<ProgressContextValue>(
+    () => ({
+      progress,
       completeLesson,
       recordScore,
       updateProgress,
@@ -1015,47 +1112,51 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       spendCoins,
       recordWrongAnswer,
       clearWrongAnswer,
-      voiceGender,
-      setVoiceGender,
-      voiceRate,
-      setVoiceRate,
-      voicePitch,
-      setVoicePitch,
-      speak,
-      stopSpeaking,
       resetProgress,
       resetAll,
-      login,
-      loginWithGoogle,
-      registerUser,
-      logoutUser,
-      deleteAccount,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      preferences.language,
-      preferences.ageGroup,
-      preferences.soundEnabled,
-      preferences.hasCompletedOnboarding,
-      preferences.hasSeenLanguageTutorial,
-      progress,
-      isLoading,
-      currentUser,
-      authToken,
-      session,
-      isGuest,
-      activeProfileId,
-      voiceGender,
-      voiceRate,
-      voicePitch,
-    ]
+    [progress]
+  );
+
+  const contextValue = React.useMemo<AppContextValue>(
+    () => ({
+      ...settingsContextValue,
+      ...authContextValue,
+      ...progressContextValue,
+    }),
+    [settingsContextValue, authContextValue, progressContextValue]
   );
 
   return (
-    <AppContext.Provider value={contextValue}>
-      {children}
-    </AppContext.Provider>
+    <AuthContext.Provider value={authContextValue}>
+      <SettingsContext.Provider value={settingsContextValue}>
+        <ProgressContext.Provider value={progressContextValue}>
+          <AppContext.Provider value={contextValue}>
+            {children}
+          </AppContext.Provider>
+        </ProgressContext.Provider>
+      </SettingsContext.Provider>
+    </AuthContext.Provider>
   );
+};
+
+export const useSettings = () => {
+  const context = useContext(SettingsContext);
+  if (!context) throw new Error('useSettings must be used within an AppProvider');
+  return context;
+};
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error('useAuth must be used within an AppProvider');
+  return context;
+};
+
+export const useProgress = () => {
+  const context = useContext(ProgressContext);
+  if (!context) throw new Error('useProgress must be used within an AppProvider');
+  return context;
 };
 
 export const useApp = () => {

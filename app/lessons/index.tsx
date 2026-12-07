@@ -1539,7 +1539,7 @@ export default function CategoryLessonsScreen() {
           audioService.preloadSpeech(audio.text, 'en');
         }
       }
-    }, 150);
+    }, 450);
     return () => clearTimeout(tid);
   }, [displayedLessons, language, ageGroup]);
 
@@ -1927,6 +1927,27 @@ export default function CategoryLessonsScreen() {
     </>
   );
 
+  const lessonKeyExtractor = useCallback((item: LessonItem) => item.id, []);
+  const columnWrapperStyle = React.useMemo(() => ({ gap: gridGap, marginBottom: gridGap }), [gridGap]);
+  const listContentStyle = React.useMemo(
+    () => [styles.container, isMobile && styles.containerMobile],
+    [isMobile]
+  );
+  const renderLessonItem = useCallback(
+    ({ item, index }: { item: LessonItem; index: number }) => (
+      <LessonGridCard
+        item={item}
+        idx={index}
+        isCompleted={completedLessonsSet.has(item.id)}
+        language={language}
+        gridItemWidth={gridItemWidth}
+        onOpenLesson={handleOpenLesson}
+        onQuickPlay={handleQuickPlay}
+      />
+    ),
+    [completedLessonsSet, language, gridItemWidth, handleOpenLesson, handleQuickPlay]
+  );
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="lessonsIndexBgGrad" />
@@ -1939,12 +1960,12 @@ export default function CategoryLessonsScreen() {
       <FlatList
         key={`lessons-grid-${numGridCols}`}
         data={showLessonGrid ? displayedLessons : []}
-        keyExtractor={(item) => item.id}
+        keyExtractor={lessonKeyExtractor}
         numColumns={numGridCols}
         ListHeaderComponent={listHeaderElement}
         ListFooterComponent={<MascotGuide />}
-        columnWrapperStyle={{ gap: gridGap, marginBottom: gridGap }}
-        contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
+        columnWrapperStyle={columnWrapperStyle}
+        contentContainerStyle={listContentStyle}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
         initialNumToRender={12}
@@ -1952,17 +1973,7 @@ export default function CategoryLessonsScreen() {
         windowSize={5}
         updateCellsBatchingPeriod={40}
         removeClippedSubviews={Platform.OS === 'android'}
-        renderItem={({ item, index }) => (
-          <LessonGridCard
-            item={item}
-            idx={index}
-            isCompleted={completedLessonsSet.has(item.id)}
-            language={language}
-            gridItemWidth={gridItemWidth}
-            onOpenLesson={handleOpenLesson}
-            onQuickPlay={handleQuickPlay}
-          />
-        )}
+        renderItem={renderLessonItem}
       />
 
       {/* Cohesive Bottom Navigation Bar (Learn Active matching Screenshot 1) */}

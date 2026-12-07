@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect, Circle, Defs, LinearGradient as SvgLinearGradient, Stop } from 'react-native-svg';
 import { soundEffects } from '../services/soundEffects';
 import { audioService } from '../services/audioService';
-import { useApp } from '../context/AppContext';
+import { useSettings } from '../context/AppContext';
 import { kidTones, kidPalette, kidSizes, clayShadow, KidTone } from '../theme/kidTheme';
 import { webStyle } from '../utils/webStyle';
 
@@ -47,7 +47,7 @@ interface TabButtonProps {
 }
 
 /** One tactile tab: squashes on press, springs up into a raised clay bubble when active. */
-const TabButton: React.FC<TabButtonProps> = ({ label, tone, active, compact, renderIcon, onPress }) => {
+const TabButton = React.memo<TabButtonProps>(({ label, tone, active, compact, renderIcon, onPress }) => {
   const spec = kidTones[tone];
   const lift = useRef(new Animated.Value(active ? 1 : 0)).current;
   const squash = useRef(new Animated.Value(1)).current;
@@ -100,11 +100,11 @@ const TabButton: React.FC<TabButtonProps> = ({ label, tone, active, compact, ren
       </Animated.View>
     </Pressable>
   );
-};
+});
 
-export const BottomNav: React.FC<BottomNavProps> = ({ activeTab = 'home' }) => {
+export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home' }) => {
   const router = useSafeRouter();
-  const { language } = useApp();
+  const { language } = useSettings();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const navGradId = `bottomNavFadeGrad_${useId().replace(/:/g, '')}`;
@@ -288,7 +288,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab = 'home' }) => {
       </View>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   navShield: {
