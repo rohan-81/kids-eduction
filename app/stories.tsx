@@ -3,8 +3,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import {
   View, Text, StyleSheet, ScrollView, FlatList, Platform, Animated, Easing, Pressable, useWindowDimensions, Modal,
   TextInput, TouchableOpacity, Image,
-  type DimensionValue,
-  type ImageStyle
+  type DimensionValue
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -107,29 +106,6 @@ const GradientStage: React.FC<{ id: string; from: string; to: string; radius?: n
   </View>
 );
 
-/** Visual framing offsets for cover art so characters are centered and not cropped at edges */
-/** objectPosition is web-only (react-native-web); native ignores it. */
-const STORY_COVER_FRAMING: Record<string, ImageStyle & { objectPosition?: string }> = {
-  'story-crow': { objectPosition: 'center 68%', transform: [{ translateY: -10 }, { scale: 1.1 }] },
-  'crow': { objectPosition: 'center 68%', transform: [{ translateY: -10 }, { scale: 1.1 }] },
-  '1': { objectPosition: 'center 68%', transform: [{ translateY: -10 }, { scale: 1.1 }] },
-  'story-lion-mouse': { objectPosition: 'center 65%', transform: [{ translateY: -12 }, { scale: 1.12 }] },
-  'lion-mouse': { objectPosition: 'center 65%', transform: [{ translateY: -12 }, { scale: 1.12 }] },
-  '2': { objectPosition: 'center 65%', transform: [{ translateY: -12 }, { scale: 1.12 }] },
-  'story-tortoise-hare': { objectPosition: 'center 75%', transform: [{ translateY: -18 }, { scale: 1.18 }] },
-  'tortoise-hare': { objectPosition: 'center 75%', transform: [{ translateY: -18 }, { scale: 1.18 }] },
-  '3': { objectPosition: 'center 75%', transform: [{ translateY: -18 }, { scale: 1.18 }] },
-  'story-monkey-crocodile': { objectPosition: 'center 55%', transform: [{ translateY: -4 }, { scale: 1.05 }] },
-  'monkey-crocodile': { objectPosition: 'center 55%', transform: [{ translateY: -4 }, { scale: 1.05 }] },
-  '4': { objectPosition: 'center 55%', transform: [{ translateY: -4 }, { scale: 1.05 }] },
-  'story-ant-dove': { objectPosition: 'center 72%', transform: [{ translateY: -12 }, { scale: 1.12 }] },
-  'ant-dove': { objectPosition: 'center 72%', transform: [{ translateY: -12 }, { scale: 1.12 }] },
-  '5': { objectPosition: 'center 72%', transform: [{ translateY: -12 }, { scale: 1.12 }] },
-  'story-honest-woodcutter': { objectPosition: 'center 68%', transform: [{ translateY: -10 }, { scale: 1.1 }] },
-  'honest-woodcutter': { objectPosition: 'center 68%', transform: [{ translateY: -10 }, { scale: 1.1 }] },
-  '6': { objectPosition: 'center 68%', transform: [{ translateY: -10 }, { scale: 1.1 }] },
-};
-
 /** Magical book cover in the story catalogue. */
 const BookCover = React.memo<{
   story: StoryBook;
@@ -171,7 +147,6 @@ const BookCover = React.memo<{
           actorSize={88}
           hero={story.coverEmoji}
           style={styles.bookHeader}
-          imageStyle={STORY_COVER_FRAMING[story.id] || STORY_COVER_FRAMING[story.id.replace(/^story-/, '')]}
           accessibilityLabel={getStoryTitle(story, lang)}
         />
         {isRead && <CornerRibbon label={tr(lang, { gu: 'વાંચી', hi: 'पढ़ी', en: 'Read' })} tone="mint" />}

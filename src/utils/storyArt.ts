@@ -1,7 +1,8 @@
 /**
  * Storybook art resolution + scene analysis (pure, unit-tested).
  *
- * Image resolution order for a cover or page:
+ * Built-in story covers use bundled artwork. Other covers use the backend.
+ * Image resolution order for a story page:
  *   1. Real artwork URL from the Django backend (Story.cover_image / StoryScene.illustration
  *      holding an http(s) URL or a /media/... path)
  *   2. Bundled artwork registered in STORY_IMAGE_MAP (src/utils/imageHelper.ts)
@@ -51,14 +52,13 @@ export function withArtVersion(url: string, version: string = STORY_ART_VERSION)
 type ImageMap = Record<string, { cover?: ImageSourcePropType; scenes?: Record<number, ImageSourcePropType> }>;
 
 export function resolveStoryCover(story: StoryBook, map: ImageMap): ImageSourcePropType | null {
-  if (story.coverImage) return resolveOfflineMediaSource({ uri: story.coverImage });
   const id = String(story.id || '');
   const found =
     map[id]?.cover ??
     map[`story-${id}`]?.cover ??
     map[id.replace(/^story-/, '')]?.cover ??
     null;
-  return resolveOfflineMediaSource(found);
+  return resolveOfflineMediaSource(found ?? (story.coverImage ? { uri: story.coverImage } : null));
 }
 
 export function resolveStoryScene(story: StoryBook, page: number, map: ImageMap): ImageSourcePropType | null {

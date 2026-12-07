@@ -41,14 +41,15 @@ describe('image references from the backend', () => {
 });
 
 describe('resolution order', () => {
-  test('backend artwork wins over the local map', () => {
+  test('built-in covers use the registered artwork while pages prefer backend artwork', () => {
     const story: StoryBook = {
       ...crow,
       coverImage: 'https://x.test/cover.png',
       scenes: crow.scenes.map((s, i) => (i === 0 ? { ...s, image: 'https://x.test/p1.png' } : s)),
     };
     const map = { 'story-crow': { cover: 101, scenes: { 1: 202, 2: 303 } } };
-    expect(resolveStoryCover(story, map)).toEqual({ uri: 'https://x.test/cover.png' });
+    expect(resolveStoryCover(story, map)).toBe(101);
+    expect(resolveStoryCover(story, {})).toEqual({ uri: 'https://x.test/cover.png' });
     expect(resolveStoryScene(story, 1, map)).toEqual({ uri: 'https://x.test/p1.png' });
     expect(resolveStoryScene(story, 2, map)).toBe(303);
   });
