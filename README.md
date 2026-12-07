@@ -172,12 +172,17 @@ Inside the Expo terminal:
 - Press **`a`** to run on an Android emulator / connected device.
 - Scan the QR code with **Expo Go** on Android or iOS.
 
-On the web, Hindi and Gujarati use a matching browser voice when available. The first
-playback that needs the local eSpeak NG fallback loads its voice data from the app.
+On the web, Hindi and Gujarati use a higher-quality matching browser voice when available.
+Otherwise the browser downloads Indic Tiny TTS model weights and synthesizes speech locally.
+The first model requires about 91 MB of downloads for the model and shared vocoder.
+If the model cannot load or read a prompt, the web app can still use its bundled eSpeak NG voice.
 If dependencies were installed with `--ignore-scripts`, run `npm run postinstall`
-to copy the voice data before starting or exporting the web app. The fallback runs
-locally in a browser worker. Its [source and build instructions](https://github.com/echogarden-project/espeak-ng-emscripten)
-are available upstream, and the web assets include the package's GPL license.
+to copy the speech runtime before starting or exporting the web app.
+
+The [Hindi model](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi) and
+[Gujarati model](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-gujarati) are by
+Sulabh Katiyar under CC BY 4.0. They use the [Vocos 24 kHz vocoder](https://huggingface.co/charactr/vocos-mel-24khz).
+The web assets also include the eSpeak NG GPL license and upstream build instructions.
 
 ### 2. Backend (Django REST + PostgreSQL / SQLite)
 

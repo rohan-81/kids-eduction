@@ -55,12 +55,13 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
     });
 
     test.each([
-      ['hi', 'बच्चों का नया पाठ'],
-      ['gu', 'બાળકોનો નવો પાઠ'],
-    ] as const)('plays local %s audio with only an English browser voice', async (lang, prompt) => {
+      ['hi', 'बच्चों का नया पाठ', [{ lang: 'hi-IN', name: 'Microsoft Kalpana' }]],
+      ['hi', 'बच्चों का नया पाठ', []],
+      ['gu', 'બાળકોનો નવો પાઠ', []],
+    ] as const)('plays local %s audio when browser voices are missing or legacy', async (lang, prompt, legacyVoices) => {
       const speak = jest.fn();
       const browserSpeech = {
-        getVoices: () => [{ lang: 'en-US', name: 'Google English' }],
+        getVoices: () => [{ lang: 'en-US', name: 'Google English' }, ...legacyVoices],
         cancel: jest.fn(),
         speak,
       };

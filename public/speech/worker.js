@@ -1,24 +1,36 @@
-import initialize from './vendor/espeak-ng.js';
+let fallbackEngine;
+let neuralModule;
 
-const engine = initialize().then(module => new module.eSpeakNGWorker());
-
-self.onmessage = async ({ data: { id, text, lang, gender, pitch } }) => {
+async function synthesize(text, lang, gender, pitch) {
   try {
-    const voice = await engine;
-    const variant = gender === 'female' ? '+f2' : gender === 'child' ? '+f4' : '';
-    voice.set_voice(lang + variant);
-    voice.set_pitch(Math.min(99, Math.round(45 * pitch)));
+    neuralModule ??= import('./indic-neural.mjs');
+    const neural = await (await neuralModule).synthesizeIndicSpeech(text, lang, gender);
+    if (neural?.samples.length) return { chunks: [neural.samples], sampleRate: neural.sampleRate };
+  } catch (error) {
+    console.warn('Neural speech is temporarily unavailable', error);
+  }
 
-    const chunks = [];
-    let sampleCount = 0;
-    voice.synthesize(text, samples => {
-      chunks.push(samples);
-      sampleCount += samples.length;
-      return false;
-    });
+  fallbackEngine ??= import('./vendor/espeak-ng.js')
+    .then(({ default: initialize }) => initialize())
+    .then(module => new module.eSpeakNGWorker());
+  const voice = await fallbackEngine;
+  const variant = gender === 'female' ? '+f2' : gender === 'child' ? '+f4' : '';
+  voice.set_voice(lang + variant);
+  voice.set_pitch(Math.min(99, Math.round(45 * pitch)));
+  const chunks = [];
+  voice.synthesize(text, samples => {
+    chunks.push(samples);
+    return false;
+  });
+  return { chunks, sampleRate: voice.get_samplerate() };
+}
+
+async function speak({ id, text, lang, gender, pitch }) {
+  try {
+    const { chunks, sampleRate } = await synthesize(text, lang, gender, pitch);
+    const sampleCount = chunks.reduce((count, samples) => count + samples.length, 0);
     if (!sampleCount) throw new Error('Local speech produced no audio');
 
-    const sampleRate = voice.get_samplerate();
     const wav = new ArrayBuffer(44 + sampleCount * 2);
     const header = new DataView(wav);
     header.setUint32(0, 0x52494646); // RIFF
@@ -45,4 +57,9 @@ self.onmessage = async ({ data: { id, text, lang, gender, pitch } }) => {
   } catch (error) {
     self.postMessage({ id, error: String(error) });
   }
+}
+
+let queue = Promise.resolve();
+self.onmessage = ({ data }) => {
+  queue = queue.then(() => speak(data));
 };

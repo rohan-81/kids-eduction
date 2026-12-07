@@ -187,6 +187,8 @@ function releaseActiveNativeAudio(): void {
 }
 let cachedWebVoices: SpeechSynthesisVoice[] = [];
 const voiceCache = new Map<string, SpeechSynthesisVoice>();
+const isPreferredIndicWebVoice = (voice: SpeechSynthesisVoice) =>
+  /google|neural|natural|online|dhwani|niranjan|swara|madhur/i.test(voice.name);
 let cachedNativeVoices: Speech.Voice[] = [];
 let isNativeVoicesLoaded = false;
 let nativeVoicesInFlightPromise: Promise<Speech.Voice[]> | null = null;
@@ -1871,7 +1873,7 @@ export const audioService = {
         }
         const preferredVoices = voices.filter((voice) =>
           voice.lang.toLowerCase().replace(/_/g, '-') === this.getLanguageLocale(effectiveLang).toLowerCase() &&
-          /google|neural|natural|online|dhwani|niranjan|swara|madhur/i.test(voice.name) &&
+          isPreferredIndicWebVoice(voice) &&
           (currentVoiceGender !== 'male' || isMaleVoiceName(voice.name))
         );
         const voice = selectBestVoice(preferredVoices, effectiveLang, currentVoiceGender);
@@ -2776,7 +2778,7 @@ export const audioService = {
         }
 
         const effectiveVoice = preferredVoice ?? selectedVoice;
-        if (!effectiveVoice && lang !== 'en') {
+        if (lang !== 'en' && (!effectiveVoice || !isPreferredIndicWebVoice(effectiveVoice))) {
           if (allowFallback && SERVER_VOICE_ENABLED && !isCloudTtsOff()) {
             this.speakWebNativeAudio(text, lang, effectiveRequestId, onDone, false);
             return;
@@ -3847,7 +3849,7 @@ export const audioService = {
           const voices = this.getAvailableWebVoices();
           const hasPreferredVoice = voices.some((voice) =>
             voice.lang.toLowerCase().replace(/_/g, '-') === this.getLanguageLocale(detectedLang).toLowerCase() &&
-            /google|neural|natural|online|dhwani|niranjan|swara|madhur/i.test(voice.name) &&
+            isPreferredIndicWebVoice(voice) &&
             (currentVoiceGender !== 'male' || isMaleVoiceName(voice.name))
           );
           if (!hasPreferredVoice) {
