@@ -171,6 +171,13 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
     const unsubBoundary = audioService.addWordBoundaryListener(handleBoundary);
     const unsubEnd = audioService.addSpeechEndListener(handleSpeechEnd);
 
+    const activeSnapshot = audioService.getActiveSpeechHighlightState?.();
+    if (activeSnapshot?.lastBoundary) {
+      handleBoundary(activeSnapshot.lastBoundary);
+    } else if (activeSnapshot?.started) {
+      handleSpeechStart();
+    }
+
     return () => {
       unsubStart();
       unsubBoundary();

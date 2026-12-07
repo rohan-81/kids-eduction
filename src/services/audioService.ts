@@ -217,7 +217,12 @@ export function emitSpeechLoading(loading: boolean): void {
   });
 }
 
+let activeSpeechHighlightStarted = false;
+let activeSpeechHighlightSessionId: number | null = null;
+let lastActiveWordBoundary: WordBoundaryEvent | null = null;
+
 export function emitWordBoundary(data: WordBoundaryEvent): void {
+  lastActiveWordBoundary = data;
   wordBoundaryListeners.forEach((fn) => {
     try {
       fn(data);
@@ -226,6 +231,9 @@ export function emitWordBoundary(data: WordBoundaryEvent): void {
 }
 
 export function emitSpeechEnd(): void {
+  activeSpeechHighlightStarted = false;
+  activeSpeechHighlightSessionId = null;
+  lastActiveWordBoundary = null;
   emitSpeechLoading(false);
   speechEndListeners.forEach((fn) => {
     try {
@@ -235,6 +243,9 @@ export function emitSpeechEnd(): void {
 }
 
 export function emitSpeechStart(): void {
+  activeSpeechHighlightStarted = true;
+  activeSpeechHighlightSessionId = currentSpeechRequestId;
+  lastActiveWordBoundary = null;
   emitSpeechLoading(false);
   speechStartListeners.forEach((fn) => {
     try {
@@ -1624,6 +1635,18 @@ export const audioService = {
     };
   },
 
+  getActiveSpeechHighlightState(): {
+    started: boolean;
+    sessionId: number | null;
+    lastBoundary: WordBoundaryEvent | null;
+  } {
+    return {
+      started: activeSpeechHighlightStarted,
+      sessionId: activeSpeechHighlightSessionId,
+      lastBoundary: lastActiveWordBoundary,
+    };
+  },
+
   getEffectiveSpeechRate(lang: AppLanguage = 'en', baseRate?: number): number {
     const rateToUse = typeof baseRate === 'number' && !isNaN(baseRate) ? baseRate : currentVoiceRate;
     if (lang === 'gu') {
@@ -2683,18 +2706,31 @@ export const audioService = {
           }
         }
 
-        selectedVoice = preferredVoice ?? selectedVoice;
-        if (!selectedVoice && lang !== 'en') {
-          if (allowFallback) {
+        let effectiveVoice = preferredVoice ?? selectedVoice;
+        let effectiveSynthesisText = text;
+        if (!effectiveVoice && lang !== 'en') {
+          if (allowFallback && SERVER_VOICE_ENABLED && !isCloudTtsOff()) {
             this.speakWebNativeAudio(text, lang, effectiveRequestId, onDone, false);
-          } else {
+            return;
+          }
+          // Chrome on Windows lacks a native gu-IN voice while server TTS is off;
+          // use Hindi Devanagari phonetics when available so Gujarati stories/questions still play and highlight.
+          if (lang === 'gu' && voices && voices.length > 0) {
+            const hiVoice = selectBestVoice(voices, 'hi', currentVoiceGender);
+            if (hiVoice) {
+              effectiveVoice = hiVoice;
+              effectiveSynthesisText = gujaratiToDevanagari(text);
+            }
+          }
+          if (!effectiveVoice) {
             if (emitEndOnFinish) emitSpeechEnd();
             onDone?.();
+            return;
           }
-          return;
         }
+        selectedVoice = effectiveVoice;
 
-        const finalText = text;
+        const finalText = effectiveSynthesisText;
         const spokenText =
           lang === 'en'
             ? finalText.replace(/\s*[;—–]\s*/g, ', ').replace(/\.\s+/g, ', ')
@@ -2929,6 +2965,9 @@ export const audioService = {
 
   stopInternal(emitEnd: boolean = true): void {
     try {
+      activeSpeechHighlightStarted = false;
+      activeSpeechHighlightSessionId = null;
+      lastActiveWordBoundary = null;
       if (activeSentenceTimeout) {
         clearTimeout(activeSentenceTimeout);
         activeSentenceTimeout = null;

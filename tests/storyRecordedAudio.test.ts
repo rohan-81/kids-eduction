@@ -34,6 +34,9 @@ describe('Story Recorded MP3 Audio & Fallback', () => {
     for (const story of STORIES_DATA) {
       const clips = ['finish', 'finish_coins'];
       for (const scene of story.scenes) {
+        if (scene.choice && scene.choice.options?.length > 0) {
+          clips.push(`choice_${scene.page}_question`);
+        }
         for (const opt of scene.choice?.options ?? []) {
           clips.push(`choice_${scene.page}_${opt.isBest ? 'best' : 'try'}`);
         }
@@ -95,7 +98,12 @@ describe('Story Recorded MP3 Audio & Fallback', () => {
     const audioSvc = fs.readFileSync(path.join(__dirname, '..', 'src/services/audioService.ts'), 'utf8');
     expect(audioSvc).toContain('webBoundaryFallbackInterval = setInterval(');
     expect(audioSvc).toContain('hasReceivedWebBoundary = true;');
+    expect(audioSvc).toContain('getActiveSpeechHighlightState()');
+    expect(audioSvc).toContain('gujaratiToDevanagari(text)');
     // Multi-sentence Web Speech narration must pass emitEndOnFinish = false so WordGlowReader keeps highlighting past sentence 1
     expect(audioSvc).toMatch(/speakWebSynthesis\(\s*s\.cleanText,\s*effectiveLang,\s*requestId,[\s\S]*?false,\s*false\s*\)/);
+
+    const glowReader = fs.readFileSync(path.join(__dirname, '..', 'src/components/common/WordGlowReader.tsx'), 'utf8');
+    expect(glowReader).toContain('audioService.getActiveSpeechHighlightState?.()');
   });
 });
