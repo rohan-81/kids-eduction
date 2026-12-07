@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, Platform, Easing } from 'react-native';
 import { useSafeRouter } from '../../utils/navigationHelper';
+import { useScreenActive } from '../../hooks/useScreenActive';
 import { AppLanguage, UserProgress } from '../../types';
 import { getResumeLesson } from '../../utils/resumeLesson';
 import { getLessonDisplayLabels } from '../../data/lessons';
@@ -67,17 +68,18 @@ const CATEGORY_NAMES: Record<string, { en: string; gu: string; hi: string }> = {
   braingames: { en: 'Brain Games', gu: 'બ્રેઇન ગેમ્સ', hi: 'दिमागी खेल' },
 };
 
-export const HomeHeroDashboard: React.FC<Props> = ({ language, progress }) => {
+export const HomeHeroDashboard: React.FC<Props> = React.memo(({ language, progress }) => {
   const router = useSafeRouter();
+  const isActive = useScreenActive();
   const streak = Math.max(0, progress.streakDays || 0);
   const coins = progress.coins || 0;
   const stars = progress.stars || 0;
   const resume = useMemo(() => getResumeLesson(progress.completedLessons || []), [progress.completedLessons]);
 
-  // Flickering flame: gentle looping scale + wobble while a streak is alive.
+  // Flickering flame: gentle looping scale + wobble while a streak is alive and screen is visible.
   const flame = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    if (streak === 0) return;
+    if (streak === 0 || !isActive) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(flame, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: useNative }),
@@ -86,7 +88,7 @@ export const HomeHeroDashboard: React.FC<Props> = ({ language, progress }) => {
     );
     loop.start();
     return () => loop.stop();
-  }, [streak, flame]);
+  }, [streak, flame, isActive]);
   const flameScale = flame.interpolate({ inputRange: [0, 1], outputRange: [1, 1.14] });
   const flameRotate = flame.interpolate({ inputRange: [0, 1], outputRange: ['-5deg', '5deg'] });
 
@@ -190,7 +192,7 @@ export const HomeHeroDashboard: React.FC<Props> = ({ language, progress }) => {
       </View>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   wrap: {

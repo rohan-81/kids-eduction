@@ -11141,3 +11141,26 @@ export function getLessonAudio(
   const enFromTitle = lesson.title && lesson.title.includes('•') ? lesson.title.split('•')[0]?.trim() : null;
   return { text: lesson.audioPromptEn || enFromTitle || lesson.exampleWord || lesson.phonetic || lesson.title, lang: 'en' };
 }
+
+const LESSONS_BY_CATEGORY = new Map<string, LessonItem[]>();
+const LESSONS_BY_ID = new Map<string, LessonItem>();
+
+for (const lesson of LESSONS) {
+  LESSONS_BY_ID.set(lesson.id, lesson);
+  const bucket = LESSONS_BY_CATEGORY.get(lesson.categoryId);
+  if (bucket) {
+    bucket.push(lesson);
+  } else {
+    LESSONS_BY_CATEGORY.set(lesson.categoryId, [lesson]);
+  }
+}
+
+/** O(1) lookup returning all bundled lessons in a category without scanning all 400+ lessons. */
+export function getLessonsByCategory(categoryId: string): LessonItem[] {
+  return LESSONS_BY_CATEGORY.get(categoryId) ?? [];
+}
+
+/** O(1) lookup for a bundled lesson by exact ID. */
+export function getLessonById(id: string): LessonItem | undefined {
+  return LESSONS_BY_ID.get(id);
+}

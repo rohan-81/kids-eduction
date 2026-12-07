@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import { kidTones, kidPalette } from '../../theme/kidTheme';
 import { GoldCoinIcon } from '../common/GoldCoinIcon';
 import { HeartArt, StarArt } from '../art3d/Art3D';
@@ -42,23 +42,37 @@ export const HeartMeter: React.FC<{ lives: number; max?: number; size?: number }
 
 /** Level progress meter with a star track. `value` is 0..1. */
 export const StarMeter: React.FC<{ value: number; label?: string }> = ({ value, label }) => {
-  const width = useRef(new Animated.Value(0)).current;
+  const fillAnim = useRef(new Animated.Value(0)).current;
+  const [trackWidth, setTrackWidth] = useState(0);
   const pct = Math.max(0, Math.min(1, value || 0));
 
   useEffect(() => {
-    // width can't use the native driver; this is a tiny layout animation.
-    Animated.spring(width, { toValue: pct, friction: 7, tension: 60, useNativeDriver: false }).start();
-  }, [pct, width]);
+    Animated.spring(fillAnim, { toValue: pct, friction: 7, tension: 60, useNativeDriver: useNative }).start();
+  }, [pct, fillAnim]);
+
+  const handleTrackLayout = (e: LayoutChangeEvent) => {
+    const w = e.nativeEvent.layout.width;
+    if (w > 0 && w !== trackWidth) setTrackWidth(w);
+  };
+
+  const half = trackWidth / 2;
+  const translateX = fillAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-half, 0],
+  });
 
   const filledStars = pct >= 1 ? 3 : pct >= 0.66 ? 2 : pct >= 0.33 ? 1 : 0;
 
   return (
     <View style={styles.meterWrap}>
-      <View style={styles.meterTrack}>
+      <View style={styles.meterTrack} onLayout={handleTrackLayout}>
         <Animated.View
           style={[
             styles.meterFill,
-            { width: width.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) },
+            {
+              width: trackWidth > 0 ? trackWidth : '100%',
+              transform: [{ translateX }, { scaleX: fillAnim }],
+            },
           ]}
         />
         {label ? <Text style={styles.meterLabel}>{label}</Text> : null}

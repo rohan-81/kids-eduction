@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
 import {
-  View, Text, StyleSheet, ScrollView, Platform, Animated, Easing, Pressable, useWindowDimensions, Modal,
+  View, Text, StyleSheet, ScrollView, FlatList, Platform, Animated, Easing, Pressable, useWindowDimensions, Modal,
   TextInput, TouchableOpacity, Image,
   type DimensionValue,
   type ImageStyle
@@ -131,14 +131,14 @@ const STORY_COVER_FRAMING: Record<string, ImageStyle & { objectPosition?: string
 };
 
 /** Magical book cover in the story catalogue. */
-const BookCover: React.FC<{
+const BookCover = React.memo<{
   story: StoryBook;
   index: number;
   lang: AppLanguage;
   isRead: boolean;
   width: DimensionValue;
   onOpen: () => void;
-}> = ({ story, index, lang, isRead, width, onOpen }) => {
+}>(({ story, index, lang, isRead, width, onOpen }) => {
   const tone: KidTone = toneAt(index);
   const spec = kidTones[tone];
   const cat = getStoryCategoryMeta(story.category, lang);
@@ -235,7 +235,7 @@ const BookCover: React.FC<{
       </Animated.View>
     </Pressable>
   );
-};
+});
 
 /** 3D quest badge for a saved magic story (its cover emoji is the quest's emoji). */
 function getMagicCoverArt(story: StoryBook): ImageAsset | null {
@@ -252,11 +252,11 @@ const THEME_TONE_MAP: Record<string, KidTone> = {
 };
 
 /** Magical 3D book cover for stories created by the child */
-const SavedStoryCover: React.FC<{
+const SavedStoryCover = React.memo<{
   story: StoryBook;
   lang: AppLanguage;
   onOpen: () => void;
-}> = ({ story, lang, onOpen }) => {
+}>(({ story, lang, onOpen }) => {
   const press = useRef(new Animated.Value(0)).current;
   const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] });
   const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, 4] });
@@ -383,7 +383,7 @@ const SavedStoryCover: React.FC<{
       </Animated.View>
     </Pressable>
   );
-};
+});
 
 /**
  * Selectable 3D chip for the Magic Story Maker: [3D PNG] + bold name.
@@ -558,13 +558,26 @@ export default function StoryModeScreen() {
     };
   }, [language]);
 
-  const stopAllAudio = () => {
+  const narrationEpochRef = useRef<number>(0);
+  const choiceQuestionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isFocusedRef = useRef<boolean>(true);
+
+  const clearChoiceQuestionTimer = useCallback(() => {
+    if (choiceQuestionTimerRef.current) {
+      clearTimeout(choiceQuestionTimerRef.current);
+      choiceQuestionTimerRef.current = null;
+    }
+  }, []);
+
+  const stopAllAudio = useCallback(() => {
+    narrationEpochRef.current += 1;
+    clearChoiceQuestionTimer();
     try {
       audioService.stop();
       soundEffects.stopAnimalSound();
     } catch { }
     setIsNarrating(false);
-  };
+  }, [clearChoiceQuestionTimer]);
 
   const handleBack = () => {
     if (selectedStory) {
@@ -587,7 +600,7 @@ export default function StoryModeScreen() {
     if (!selectedStory) {
       stopAllAudio();
     }
-  }, [selectedStory]);
+  }, [selectedStory, stopAllAudio]);
 
   // Silence audio when screen unmounts or browser back button is used
   useEffect(() => {
@@ -604,15 +617,17 @@ export default function StoryModeScreen() {
     return () => {
       stopAllAudio();
     };
-  }, []);
+  }, [stopAllAudio]);
 
   // Silence audio when screen loses focus in navigation stack
   useFocusEffect(
     React.useCallback(() => {
+      isFocusedRef.current = true;
       return () => {
+        isFocusedRef.current = false;
         stopAllAudio();
       };
-    }, [])
+    }, [stopAllAudio])
   );
 
   const activeLang = (language || 'gu') as AppLanguage;
@@ -626,13 +641,28 @@ export default function StoryModeScreen() {
 
   const narrate = (scene: StoryScene, storyOverride?: StoryBook) => {
     const storyObj = storyOverride || selectedStory;
+    const epoch = ++narrationEpochRef.current;
+    clearChoiceQuestionTimer();
     setIsNarrating(true);
     const sceneText = getSceneText(scene, textLang);
+    const choiceQuestion =
+      scene.choice && Array.isArray(scene.choice.options) && scene.choice.options.length > 0
+        ? getChoiceQuestion(scene.choice, textLang)
+        : '';
     audioService.narrateStory(
       sceneText,
       textLang,
       () => {
+        if (narrationEpochRef.current !== epoch) return;
         setIsNarrating(false);
+        if (!isFocusedRef.current) return;
+        if (!choiceQuestion) return;
+        clearChoiceQuestionTimer();
+        choiceQuestionTimerRef.current = setTimeout(() => {
+          choiceQuestionTimerRef.current = null;
+          if (!isFocusedRef.current || narrationEpochRef.current !== epoch) return;
+          speakStoryLine(choiceQuestion, `choice_${scene.page}_question`, textLang, storyObj?.id);
+        }, 240);
       },
       {
         storyId: storyObj?.id,
@@ -672,12 +702,18 @@ export default function StoryModeScreen() {
   }, [selectedStory?.id]);
 
   /** Story lines are spoken in the story narrator's recorded voice when a clip exists, else by the normal voice. */
-  const speakStoryLine = (text: string, clip: string, lang: AppLanguage) => {
+  const speakStoryLine = (text: string, clip: string, lang: AppLanguage, storyIdOverride?: string) => {
     setIsNarrating(false);
+    if (storyIdOverride && storyIdOverride !== selectedStory?.id) {
+      void audioService.playStoryClip(text, lang, storyIdOverride, clip, () => speak(text, lang));
+      return;
+    }
     void audioService.playStoryClip(text, lang, selectedStory?.id, clip, () => speak(text, lang));
   };
 
   const handleChoice = async (opt: StoryChoiceOption) => {
+    narrationEpochRef.current += 1;
+    clearChoiceQuestionTimer();
     const fbText = getChoiceFeedback(opt, textLang);
     const scenePage = selectedStory?.scenes[currentPage - 1]?.page ?? currentPage;
     const fbClip = `choice_${scenePage}_${opt.isBest ? 'best' : 'try'}`;
@@ -705,6 +741,8 @@ export default function StoryModeScreen() {
   const handleFinishStory = async () => {
     if (!selectedStory || finishingStoryRef.current || isStoryFinished) return;
     finishingStoryRef.current = true;
+    narrationEpochRef.current += 1;
+    clearChoiceQuestionTimer();
     soundEffects.playTadaaa();
     setIsStoryFinished(true);
     flipIn();
@@ -815,120 +853,132 @@ export default function StoryModeScreen() {
       />
       <ConfettiCelebration visible={isStoryFinished} language={activeLang} speakPraise={false} />
 
+      {!selectedStory ? (
+        <FlatList
+          key={`story-shelf-${shelfCols}`}
+          data={isLoadingStories && stories.length === 0 ? [] : stories}
+          keyExtractor={(item) => item.id}
+          numColumns={shelfCols}
+          columnWrapperStyle={shelfCols > 1 ? { gap: 18 } : undefined}
+          contentContainerStyle={[styles.container, { maxWidth: 1040, paddingBottom: 130, gap: 18 }]}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={4}
+          maxToRenderPerBatch={4}
+          windowSize={5}
+          removeClippedSubviews={Platform.OS === 'android'}
+          ListHeaderComponent={
+            <View style={styles.shelfContainer}>
+              {/* Bedtime Eye-Comfort Mode Toggle */}
+              <View style={styles.eyeComfortBar}>
+                <TouchableOpacity
+                  style={[
+                    styles.eyeComfortPill,
+                    eyeComfort && styles.eyeComfortPillActive,
+                    webStyle({ cursor: 'pointer' }),
+                  ]}
+                  onPress={handleToggleEyeComfort}
+                  activeOpacity={0.82}
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: eyeComfort }}
+                  accessibilityLabel={tr(activeLang, {
+                    gu: 'રાત્રે વાંચન માટે આંખ-આરામ મોડ',
+                    hi: 'रात में पढ़ने के लिए आई-कम्फर्ट मोड',
+                    en: 'Bedtime Eye-Comfort Mode',
+                  })}
+                >
+                  <Text style={[styles.eyeComfortPillText, eyeComfort && styles.eyeComfortPillTextActive]}>
+                    {eyeComfort
+                      ? tr(activeLang, {
+                          gu: '🌙 નાઇટ આરામ મોડ: ચાલુ',
+                          hi: '🌙 नाइट आई-कम्फर्ट: चालू',
+                          en: '🌙 Bedtime Mode: ON',
+                        })
+                      : tr(activeLang, {
+                          gu: '☀️ નાઇટ આરામ મોડ',
+                          hi: '☀️ नाइट आई-कम्फर्ट',
+                          en: '☀️ Bedtime Eye-Comfort',
+                        })}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* 2. My Created Stories (if any) */}
+              {savedMagicStories.length > 0 && (
+                <View style={styles.savedMagicSection}>
+                  <View style={styles.savedMagicHeaderRow}>
+                    <View style={styles.savedMagicHeaderLeft}>
+                      <Glyph name="star" size={18} color="#F59E0B" />
+                      <Text style={styles.savedMagicHeading}>
+                        {activeLang === 'gu'
+                          ? 'મારી જાદુઈ વાર્તાઓ'
+                          : activeLang === 'hi'
+                            ? 'मेरी जादुई कहानियां'
+                            : 'My Created Magic Stories'}
+                      </Text>
+                      <View style={styles.savedCountPill}>
+                        <Text style={styles.savedCountPillText}>{formatNumberDigits(savedMagicStories.length, activeLang)}</Text>
+                      </View>
+                    </View>
+                    {savedMagicStories.length > 0 && (
+                      <TouchableOpacity
+                        onPress={handleClearMagicStories}
+                        style={styles.savedClearBtn}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        accessibilityRole="button"
+                        accessibilityLabel="Clear magic stories"
+                      >
+                        <Text style={styles.savedClearBtnText}>
+                          {activeLang === 'gu' ? 'સાફ કરો' : activeLang === 'hi' ? 'साफ़ करें' : 'Clear All'}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+
+                  <HorizontalScrollRow nestedScrollEnabled={true} contentContainerStyle={styles.savedScrollRow}>
+                    {savedMagicStories.map((s) => (
+                      <SavedStoryCover
+                        key={s.id}
+                        story={s}
+                        lang={activeLang}
+                        onOpen={() => startStory(s)}
+                      />
+                    ))}
+                  </HorizontalScrollRow>
+                </View>
+              )}
+
+              {/* 3. Standard Library Stories */}
+              <Text style={[styles.shelfHeading, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
+                {activeLang === 'en'
+                  ? 'Classic Story Library:'
+                  : activeLang === 'hi'
+                    ? 'प्रसिद्ध कहानियां:'
+                    : 'પ્રસિદ્ધ વાર્તાઓ:'}
+              </Text>
+            </View>
+          }
+          ListEmptyComponent={
+            isLoadingStories && stories.length === 0 ? (
+              <SkeletonGrid count={4} columns={2} cardHeight={170} />
+            ) : undefined
+          }
+          renderItem={({ item: s, index: i }) => (
+            <BookCover
+              story={s}
+              index={i}
+              lang={activeLang}
+              isRead={completed.has(s.id) || completed.has('story-' + s.id)}
+              width={coverWidth}
+              onOpen={() => startStory(s)}
+            />
+          )}
+        />
+      ) : (
       <ScrollView
-        contentContainerStyle={[styles.container, { maxWidth: selectedStory ? 680 : 1040, paddingBottom: selectedStory ? 56 : 130 }]}
+        contentContainerStyle={[styles.container, { maxWidth: 680, paddingBottom: 56 }]}
         showsVerticalScrollIndicator={false}
       >
-        {!selectedStory ? (
-          /* Stories Shelf */
-          <View style={styles.shelfContainer}>
-            {/* Bedtime Eye-Comfort Mode Toggle */}
-            <View style={styles.eyeComfortBar}>
-              <TouchableOpacity
-                style={[
-                  styles.eyeComfortPill,
-                  eyeComfort && styles.eyeComfortPillActive,
-                  webStyle({ cursor: 'pointer' }),
-                ]}
-                onPress={handleToggleEyeComfort}
-                activeOpacity={0.82}
-                accessibilityRole="switch"
-                accessibilityState={{ checked: eyeComfort }}
-                accessibilityLabel={tr(activeLang, {
-                  gu: 'રાત્રે વાંચન માટે આંખ-આરામ મોડ',
-                  hi: 'रात में पढ़ने के लिए आई-कम्फर्ट मोड',
-                  en: 'Bedtime Eye-Comfort Mode',
-                })}
-              >
-                <Text style={[styles.eyeComfortPillText, eyeComfort && styles.eyeComfortPillTextActive]}>
-                  {eyeComfort
-                    ? tr(activeLang, {
-                        gu: '🌙 નાઇટ આરામ મોડ: ચાલુ',
-                        hi: '🌙 नाइट आई-कम्फर्ट: चालू',
-                        en: '🌙 Bedtime Mode: ON',
-                      })
-                    : tr(activeLang, {
-                        gu: '☀️ નાઇટ આરામ મોડ',
-                        hi: '☀️ नाइट आई-कम्फर्ट',
-                        en: '☀️ Bedtime Eye-Comfort',
-                      })}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* 2. My Created Stories (if any) */}
-            {savedMagicStories.length > 0 && (
-              <View style={styles.savedMagicSection}>
-                <View style={styles.savedMagicHeaderRow}>
-                  <View style={styles.savedMagicHeaderLeft}>
-                    <Glyph name="star" size={18} color="#F59E0B" />
-                    <Text style={styles.savedMagicHeading}>
-                      {activeLang === 'gu'
-                        ? 'મારી જાદુઈ વાર્તાઓ'
-                        : activeLang === 'hi'
-                          ? 'मेरी जादुई कहानियां'
-                          : 'My Created Magic Stories'}
-                    </Text>
-                    <View style={styles.savedCountPill}>
-                      <Text style={styles.savedCountPillText}>{formatNumberDigits(savedMagicStories.length, activeLang)}</Text>
-                    </View>
-                  </View>
-                  {savedMagicStories.length > 0 && (
-                    <TouchableOpacity
-                      onPress={handleClearMagicStories}
-                      style={styles.savedClearBtn}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                      accessibilityRole="button"
-                      accessibilityLabel="Clear magic stories"
-                    >
-                      <Text style={styles.savedClearBtnText}>
-                        {activeLang === 'gu' ? 'સાફ કરો' : activeLang === 'hi' ? 'साफ़ करें' : 'Clear All'}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                <HorizontalScrollRow nestedScrollEnabled={true} contentContainerStyle={styles.savedScrollRow}>
-                  {savedMagicStories.map((s) => (
-                    <SavedStoryCover
-                      key={s.id}
-                      story={s}
-                      lang={activeLang}
-                      onOpen={() => startStory(s)}
-                    />
-                  ))}
-                </HorizontalScrollRow>
-              </View>
-            )}
-
-            {/* 3. Standard Library Stories */}
-            <Text style={[styles.shelfHeading, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
-              {activeLang === 'en'
-                ? 'Classic Story Library:'
-                : activeLang === 'hi'
-                  ? 'प्रसिद्ध कहानियां:'
-                  : 'પ્રસિદ્ધ વાર્તાઓ:'}
-            </Text>
-
-            <View style={styles.shelfGrid}>
-              {isLoadingStories && stories.length === 0 ? (
-                <SkeletonGrid count={4} columns={2} cardHeight={170} />
-              ) : (
-                stories.map((s, i) => (
-                  <BookCover
-                    key={s.id}
-                    story={s}
-                    index={i}
-                    lang={activeLang}
-                    isRead={completed.has(s.id) || completed.has('story-' + s.id)}
-                    width={coverWidth}
-                    onOpen={() => startStory(s)}
-                  />
-                ))
-              )}
-            </View>
-          </View>
-        ) : (
+        {(
           /* ============ READER: open fairy-tale book ============ */
           <View>
             {/* Reader controls: bedtime toggle and bouncy page pill (title and back live in the Header). */}
@@ -1102,6 +1152,10 @@ export default function StoryModeScreen() {
                         isNarrating={isNarrating}
                         speechRate={voiceRate}
                         onNarrationEnd={() => setIsNarrating(false)}
+                        onWordTap={() => {
+                          narrationEpochRef.current += 1;
+                          clearChoiceQuestionTimer();
+                        }}
                         eyeComfort={eyeComfort}
                       />
 
@@ -1166,12 +1220,29 @@ export default function StoryModeScreen() {
                             eyeComfort && { backgroundColor: BEDTIME_THEME.paperBg, borderColor: BEDTIME_THEME.cardBorder },
                           ]}
                         >
-                          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: spacing.md }}>
+                          <TouchableOpacity
+                            activeOpacity={0.75}
+                            onPress={() => {
+                              if (!currentScene.choice) return;
+                              const qText = getChoiceQuestion(currentScene.choice, textLang);
+                              if (!qText) return;
+                              narrationEpochRef.current += 1;
+                              clearChoiceQuestionTimer();
+                              soundEffects.playBubblePop();
+                              speakStoryLine(qText, `choice_${currentScene.page}_question`, textLang, selectedStory?.id);
+                            }}
+                            accessibilityRole="button"
+                            accessibilityLabel={getChoiceQuestion(currentScene.choice, activeLang)}
+                            style={[
+                              { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginBottom: spacing.md },
+                              webStyle({ cursor: 'pointer' }),
+                            ]}
+                          >
                             <Art.QuestionBubbleArt size={30} />
                             <Text style={[styles.choicePrompt, { marginBottom: 0, flexShrink: 1 }, eyeComfort && { color: BEDTIME_THEME.textBody }]}>
                               {getChoiceQuestion(currentScene.choice, activeLang)}
                             </Text>
-                          </View>
+                          </TouchableOpacity>
                           <View style={styles.optionsList}>
                             {currentScene.choice.options.map((opt: StoryChoiceOption, oIdx: number) => (
                               <ClayButton
@@ -1243,6 +1314,7 @@ export default function StoryModeScreen() {
           </View>
         )}
       </ScrollView>
+      )}
       {/* 5. AI MAGIC STORY MAKER: 3-step, zero-typing, audio-first wizard */}
       <MagicStoryWizard
         visible={showMagicModal}

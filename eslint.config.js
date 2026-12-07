@@ -14,6 +14,7 @@ module.exports = [
       'ios/**',
       'coverage/**',
       'scripts/**',
+      'public/speech/vendor/**',
       '*.config.js',
     ],
   },

@@ -34,6 +34,9 @@ describe('Story Recorded MP3 Audio & Fallback', () => {
     for (const story of STORIES_DATA) {
       const clips = ['finish', 'finish_coins'];
       for (const scene of story.scenes) {
+        if (scene.choice && scene.choice.options?.length > 0) {
+          clips.push(`choice_${scene.page}_question`);
+        }
         for (const opt of scene.choice?.options ?? []) {
           clips.push(`choice_${scene.page}_${opt.isBest ? 'best' : 'try'}`);
         }
@@ -72,5 +75,44 @@ describe('Story Recorded MP3 Audio & Fallback', () => {
 
     const audioSvc = fs.readFileSync(path.join(__dirname, '..', 'src/services/audioService.ts'), 'utf8');
     expect(audioSvc).toContain('playRecordedStoryScene(');
+  });
+
+  test('stories screen speaks the interactive choice question aloud after narration and on tap across all stories', () => {
+    for (const story of STORIES_DATA) {
+      const choiceScenes = story.scenes.filter((s) => s.choice && s.choice.options?.length > 0);
+      expect(choiceScenes.length).toBeGreaterThan(0);
+      for (const s of choiceScenes) {
+        expect(s.choice!.questionGu.trim().length).toBeGreaterThan(0);
+        expect(s.choice!.questionHi.trim().length).toBeGreaterThan(0);
+        expect(s.choice!.questionEn.trim().length).toBeGreaterThan(0);
+      }
+    }
+
+    const storiesScreen = fs.readFileSync(path.join(__dirname, '..', 'app/stories.tsx'), 'utf8');
+    expect(storiesScreen).toContain('getChoiceQuestion(scene.choice, textLang)');
+    expect(storiesScreen).toContain('speakStoryLine(choiceQuestion, `choice_${scene.page}_question`, textLang, storyObj?.id)');
+    expect(storiesScreen).toContain('speakStoryLine(qText, `choice_${currentScene.page}_question`, textLang, selectedStory?.id)');
+  });
+
+  test('audioService drives PC Web Speech word highlighting across multi-sentence narration without premature end', () => {
+    const audioSvc = fs.readFileSync(path.join(__dirname, '..', 'src/services/audioService.ts'), 'utf8');
+    expect(audioSvc).toContain('webBoundaryFallbackInterval = setInterval(');
+    expect(audioSvc).toContain('hasReceivedWebBoundary = true;');
+    expect(audioSvc).toContain('getActiveSpeechHighlightState()');
+    expect(audioSvc).toContain('synthesizeLocalWebSpeech(text, localLang');
+    // Multi-sentence Web Speech narration must pass emitEndOnFinish = false so WordGlowReader keeps highlighting past sentence 1
+    expect(audioSvc).toMatch(/speakWebSynthesis\(\s*s\.cleanText,\s*effectiveLang,\s*requestId,[\s\S]*?false,\s*false\s*\)/);
+
+    const glowReader = fs.readFileSync(path.join(__dirname, '..', 'src/components/common/WordGlowReader.tsx'), 'utf8');
+    expect(glowReader).toContain('audioService.getActiveSpeechHighlightState?.()');
+  });
+
+  test('page turns ignore stale onDone/onerror from the previous page so even pages stay highlighted', () => {
+    const storiesScreen = fs.readFileSync(path.join(__dirname, '..', 'app/stories.tsx'), 'utf8');
+    expect(storiesScreen).toMatch(/if \(narrationEpochRef\.current !== epoch\) return;\s*setIsNarrating\(false\);/);
+
+    const audioSvc = fs.readFileSync(path.join(__dirname, '..', 'src/services/audioService.ts'), 'utf8');
+    expect(audioSvc).toContain('activeWebAudio.onerror = null;');
+    expect(audioSvc).toContain('activeWebAudio.onended = null;');
   });
 });

@@ -22,7 +22,7 @@ import { LessonActionSection } from '../../src/components/LessonActionSection';
 import { AppIcon } from '../../src/components/AppIcon';
 import { TracingCanvas } from '../../src/components/TracingCanvas';
 import { PastelButton } from '../../src/components/PastelButton';
-import { LESSONS, getLessonDisplayLabels } from '../../src/data/lessons';
+import { getLessonsByCategory, getLessonDisplayLabels } from '../../src/data/lessons';
 import { AgeGroup, AppLanguage, LessonItem } from '../../src/types';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
 import { Remote3DImage } from '../../src/components/common/Remote3DImage';
@@ -233,6 +233,10 @@ export default function LessonDetailScreen() {
     }
   }, []);
 
+  // Native audio/TTS already incurs ~150-340ms pipeline gap between utterances;
+  // preloaded web audio starts near-instantly.
+  const knowledgePauseMs = Platform.OS === 'web' ? 120 : 60;
+
   const speakLessonWithPause = useCallback(
     (item: LessonItem, activeLang: AppLanguage, activeAge: AgeGroup) => {
       clearKnowledgePauseTimer();
@@ -240,6 +244,8 @@ export default function LessonDetailScreen() {
       const audio = getLessonSpeechPayload(item, activeLang, activeAge);
       if (audio.labelText && audio.knowledgeText) {
         const knowledgeText = audio.knowledgeText;
+        // Start fetching/caching the knowledge audio immediately while the title plays
+        audioService.preloadSpeech(knowledgeText, audio.lang);
         speakRef.current(audio.labelText, audio.lang, () => {
           if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
           clearKnowledgePauseTimer();
@@ -247,13 +253,13 @@ export default function LessonDetailScreen() {
             knowledgePauseTimerRef.current = null;
             if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
             speakRef.current(knowledgeText, audio.lang);
-          }, 250);
+          }, knowledgePauseMs);
         });
         return;
       }
       speakRef.current(audio.text, audio.lang);
     },
-    [clearKnowledgePauseTimer]
+    [clearKnowledgePauseTimer, knowledgePauseMs]
   );
 
   // Silence all audio immediately when this screen loses focus or user navigates to another page
@@ -335,7 +341,7 @@ export default function LessonDetailScreen() {
     let cancelled = false;
     // Same query the Lesson Explorer uses, so Prev/Next follow the list the child just saw.
     setCategoryLessons(
-      filterLessonsForClass(LESSONS.filter((l) => l.categoryId === categoryId), ageGroup, categoryId)
+      filterLessonsForClass(getLessonsByCategory(categoryId), ageGroup, categoryId)
     );
     apiService.fetchLessons(language, ageGroup, categoryId).then((list) => {
       if (!cancelled && list.length > 0) setCategoryLessons(list);
@@ -346,13 +352,16 @@ export default function LessonDetailScreen() {
   }, [categoryId, language, ageGroup]);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || categoryLessons.length === 0 || !currentLesson) return;
+    if (categoryLessons.length === 0 || !currentLesson) return;
     const idx = categoryLessons.findIndex((item) => item.id === currentLesson.id);
-    const upcoming = idx >= 0 ? categoryLessons.slice(idx, idx + 4) : categoryLessons.slice(0, 4);
+    const upcoming = idx >= 0 ? categoryLessons.slice(idx, idx + 3) : categoryLessons.slice(0, 3);
     for (const item of upcoming) {
       const audio = getLessonSpeechPayload(item, language, ageGroup);
-      if (audio.lang === 'en' && audio.text) {
-        audioService.preloadSpeech(audio.text, 'en');
+      if (audio.labelText && audio.knowledgeText) {
+        audioService.preloadSpeech(audio.labelText, audio.lang);
+        audioService.preloadSpeech(audio.knowledgeText, audio.lang);
+      } else if (audio.text) {
+        audioService.preloadSpeech(audio.text, audio.lang);
       }
     }
   }, [categoryLessons, currentLesson, language, ageGroup]);

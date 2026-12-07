@@ -19,6 +19,7 @@ interface WordGlowReaderProps {
   isNarrating?: boolean;
   speechRate?: number;
   onNarrationEnd?: () => void;
+  onWordTap?: () => void;
   style?: StyleProp<ViewStyle>;
   eyeComfort?: boolean;
 }
@@ -35,6 +36,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
   isNarrating = false,
   speechRate,
   onNarrationEnd,
+  onWordTap,
   style,
   eyeComfort = false,
 }) => {
@@ -109,9 +111,11 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
     const handleSpeechStart = () => {
       if (!isNarratingRef.current) return;
       activeSessionIdRef.current = null;
-      activeIdxRef.current = 0;
-      setActiveWordIdx(0);
-      setSpokenThroughIdx(0);
+      if (activeIdxRef.current < 0) {
+        activeIdxRef.current = 0;
+        setActiveWordIdx(0);
+        setSpokenThroughIdx(0);
+      }
     };
 
     // 100% Audio-Driven Synchronization:
@@ -167,6 +171,13 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
     const unsubBoundary = audioService.addWordBoundaryListener(handleBoundary);
     const unsubEnd = audioService.addSpeechEndListener(handleSpeechEnd);
 
+    const activeSnapshot = audioService.getActiveSpeechHighlightState?.();
+    if (activeSnapshot?.lastBoundary) {
+      handleBoundary(activeSnapshot.lastBoundary);
+    } else if (activeSnapshot?.started) {
+      handleSpeechStart();
+    }
+
     return () => {
       unsubStart();
       unsubBoundary();
@@ -177,6 +188,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
   const handleWordTap = (word: string, index: number) => {
     soundEffects.playBubblePop();
     setTappedWordIdx(index);
+    onWordTap?.();
 
     // If whole-scene narration is currently active, cleanly notify parent to reset isNarrating
     if (isNarratingRef.current) {

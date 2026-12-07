@@ -33,7 +33,7 @@ const APP_ASSETS_DONE_KEY = '@kidszone_app_assets_prefetch_done';
 const ANIMAL_AUDIO_DONE_KEY = '@kidszone_animal_audio_prefetch_done';
 const BATCH_SIZE = 4;
 const BATCH_PAUSE_MS = 120;
-const START_DELAY_MS = 3500;
+const START_DELAY_MS = 4500;
 
 let started = false;
 
@@ -141,11 +141,18 @@ export async function prefetchAnimalAudio(): Promise<boolean> {
 export function schedulePrefetchCharacterAssets(delayMs: number = START_DELAY_MS): void {
   if (started) return;
   started = true;
-  const timer = setTimeout(() => {
-    prefetchCharacterAssets()
-      .then(() => prefetchAppAssets())
-      .then(() => prefetchAnimalAudio())
-      .catch(() => {});
-  }, delayMs);
-  unrefTimer(timer);
+  const schedule = () => {
+    const timer = setTimeout(() => {
+      prefetchCharacterAssets()
+        .then(() => prefetchAppAssets())
+        .then(() => prefetchAnimalAudio())
+        .catch(() => {});
+    }, delayMs);
+    unrefTimer(timer);
+  };
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(schedule);
+  } else {
+    schedule();
+  }
 }

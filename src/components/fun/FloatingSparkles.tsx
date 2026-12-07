@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View, type DimensionValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { useScreenActive } from '../../hooks/useScreenActive';
 
 const STAR = 'M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z';
 const SPARK = 'M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z';
@@ -31,16 +32,18 @@ function rand(seed: number) {
   return x - Math.floor(x);
 }
 
-const Sparkle: React.FC<{ emoji: string; top: DimensionValue; left: DimensionValue; delay: number; size: number; opacity: number }> = React.memo(({
+const Sparkle: React.FC<{ emoji: string; top: DimensionValue; left: DimensionValue; delay: number; size: number; opacity: number; active: boolean }> = React.memo(({
   emoji,
   top,
   left,
   delay,
   size,
   opacity,
+  active,
 }) => {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (!active) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.delay(delay),
@@ -50,7 +53,7 @@ const Sparkle: React.FC<{ emoji: string; top: DimensionValue; left: DimensionVal
     );
     loop.start();
     return () => loop.stop();
-  }, [t, delay]);
+  }, [t, delay, active]);
 
   const translateY = t.interpolate({ inputRange: [0, 1], outputRange: [0, -10] });
   const scale = t.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1.12] });
@@ -80,6 +83,7 @@ const FloatingSparklesBase: React.FC<FloatingSparklesProps> = ({
   size = 18,
   opacity = 0.7,
 }) => {
+  const isActive = useScreenActive();
   const items = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
@@ -95,7 +99,7 @@ const FloatingSparklesBase: React.FC<FloatingSparklesProps> = ({
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {items.map((it, i) => (
-        <Sparkle key={i} {...it} opacity={opacity} />
+        <Sparkle key={i} {...it} opacity={opacity} active={isActive} />
       ))}
     </View>
   );

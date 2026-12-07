@@ -9,6 +9,7 @@ import { STORY_CHARACTER_IMAGES, STORY_PROP_IMAGES } from '../../utils/imageHelp
 import { resolveOfflineMediaSource } from '../../utils/remoteAssets';
 import { Remote3DImage } from '../common/Remote3DImage';
 import { webStyle } from '../../utils/webStyle';
+import { useScreenActive } from '../../hooks/useScreenActive';
 
 const useNative = Platform.OS !== 'web';
 
@@ -298,6 +299,7 @@ export const StoryIllustration: React.FC<StoryIllustrationProps> = ({
   accessibilityLabel,
 }) => {
   const [failed, setFailed] = useState(false);
+  const isActive = useScreenActive();
   useEffect(() => setFailed(false), [image]);
   const { cast, props } = castScene(composition.actors, hero, lookupCharacter);
   // No character art at all -> fall back to the composed glyphs so the page is never empty.
@@ -316,6 +318,8 @@ export const StoryIllustration: React.FC<StoryIllustrationProps> = ({
         <Image
           source={resolveOfflineMediaSource(image)}
           contentFit="cover"
+          cachePolicy="memory-disk"
+          allowDownscaling={true}
           onError={() => setFailed(true)}
           style={[
             StyleSheet.absoluteFill,
@@ -330,7 +334,7 @@ export const StoryIllustration: React.FC<StoryIllustrationProps> = ({
           </View>
           <View style={[styles.stageRow, { bottom: Math.round(height * 0.20) }]} pointerEvents="none">
             {actors.map((a, i) => (
-              <Actor key={`${artId}-${i}-${a.glyph}`} glyph={a.glyph} source={a.source ?? undefined} size={size} index={i} animated={animated} />
+              <Actor key={`${artId}-${i}-${a.glyph}`} glyph={a.glyph} source={a.source ?? undefined} size={size} index={i} animated={animated && isActive} />
             ))}
           </View>
           {cast.length > 0 && props.length > 0 ? (

@@ -21,7 +21,7 @@ import { Header } from '../../src/components/Header';
 import { BottomNav } from '../../src/components/BottomNav';
 import { MascotGuide } from '../../src/components/MascotGuide';
 import { CATEGORIES } from '../../src/data/categories';
-import { LESSONS, getLessonAudio, getLessonDisplayLabels } from '../../src/data/lessons';
+import { LESSONS, getLessonsByCategory, getLessonAudio, getLessonDisplayLabels } from '../../src/data/lessons';
 import { LessonItem } from '../../src/types';
 import { apiService } from '../../src/services/apiService';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
@@ -702,7 +702,7 @@ export default function CategoryLessonsScreen() {
 
   useEffect(() => {
     let isMounted = true;
-    const initialLocal = LESSONS.filter((l) => l.categoryId === currentCategory.id);
+    const initialLocal = getLessonsByCategory(currentCategory.id);
     const filteredLocal = applyCurriculumFilters(initialLocal);
     setLessons(filteredLocal);
     setIsLoadingLessons(filteredLocal.length === 0);
@@ -1531,15 +1531,19 @@ export default function CategoryLessonsScreen() {
   }, [currentCategory.id, mathOperation, activeTopicTab, router]);
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || displayedLessons.length === 0) return;
+    if (displayedLessons.length === 0) return;
     const tid = setTimeout(() => {
-      for (const item of displayedLessons.slice(0, 10)) {
+      const preloadCount = Platform.OS === 'web' ? 6 : 4;
+      for (const item of displayedLessons.slice(0, preloadCount)) {
         const audio = getLessonSpeechPayload(item, language, ageGroup);
-        if (audio.lang === 'en' && audio.text) {
-          audioService.preloadSpeech(audio.text, 'en');
+        if (audio.labelText && audio.knowledgeText) {
+          audioService.preloadSpeech(audio.labelText, audio.lang);
+          audioService.preloadSpeech(audio.knowledgeText, audio.lang);
+        } else if (audio.text) {
+          audioService.preloadSpeech(audio.text, audio.lang);
         }
       }
-    }, 150);
+    }, 450);
     return () => clearTimeout(tid);
   }, [displayedLessons, language, ageGroup]);
 
@@ -1927,6 +1931,27 @@ export default function CategoryLessonsScreen() {
     </>
   );
 
+  const lessonKeyExtractor = useCallback((item: LessonItem) => item.id, []);
+  const columnWrapperStyle = React.useMemo(() => ({ gap: gridGap, marginBottom: gridGap }), [gridGap]);
+  const listContentStyle = React.useMemo(
+    () => [styles.container, isMobile && styles.containerMobile],
+    [isMobile]
+  );
+  const renderLessonItem = useCallback(
+    ({ item, index }: { item: LessonItem; index: number }) => (
+      <LessonGridCard
+        item={item}
+        idx={index}
+        isCompleted={completedLessonsSet.has(item.id)}
+        language={language}
+        gridItemWidth={gridItemWidth}
+        onOpenLesson={handleOpenLesson}
+        onQuickPlay={handleQuickPlay}
+      />
+    ),
+    [completedLessonsSet, language, gridItemWidth, handleOpenLesson, handleQuickPlay]
+  );
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="lessonsIndexBgGrad" />
@@ -1939,12 +1964,12 @@ export default function CategoryLessonsScreen() {
       <FlatList
         key={`lessons-grid-${numGridCols}`}
         data={showLessonGrid ? displayedLessons : []}
-        keyExtractor={(item) => item.id}
+        keyExtractor={lessonKeyExtractor}
         numColumns={numGridCols}
         ListHeaderComponent={listHeaderElement}
         ListFooterComponent={<MascotGuide />}
-        columnWrapperStyle={{ gap: gridGap, marginBottom: gridGap }}
-        contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
+        columnWrapperStyle={columnWrapperStyle}
+        contentContainerStyle={listContentStyle}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
         initialNumToRender={12}
@@ -1952,17 +1977,7 @@ export default function CategoryLessonsScreen() {
         windowSize={5}
         updateCellsBatchingPeriod={40}
         removeClippedSubviews={Platform.OS === 'android'}
-        renderItem={({ item, index }) => (
-          <LessonGridCard
-            item={item}
-            idx={index}
-            isCompleted={completedLessonsSet.has(item.id)}
-            language={language}
-            gridItemWidth={gridItemWidth}
-            onOpenLesson={handleOpenLesson}
-            onQuickPlay={handleQuickPlay}
-          />
-        )}
+        renderItem={renderLessonItem}
       />
 
       {/* Cohesive Bottom Navigation Bar (Learn Active matching Screenshot 1) */}
