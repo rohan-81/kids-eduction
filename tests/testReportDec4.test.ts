@@ -116,6 +116,24 @@ describe('Test report Dec 4 fixes', () => {
     expect(src).toContain('isRoomyViewport && isQuizMode && styles.quizOptionCardRoomy');
   });
 
+  test('#15 every built-in story page has painted 3D art like its cover', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { STORIES_DATA } = require('../src/data/storiesData');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { STORY_IMAGE_MAP } = require('../src/utils/imageHelper');
+    const src = read('src/utils/imageHelper.ts');
+    for (const story of STORIES_DATA as { id: string; scenes: { page: number }[] }[]) {
+      const pages = STORY_IMAGE_MAP[story.id]?.scenes;
+      expect(pages).toBeDefined();
+      for (const scene of story.scenes) {
+        expect(pages[scene.page]).toBeTruthy();
+        const file = `backend/media/app_assets/stories/${story.id.replace(/-/g, '_')}_p${scene.page}.webp`;
+        expect(fs.existsSync(path.join(__dirname, '..', file))).toBe(true);
+      }
+    }
+    expect(src).toContain('function storyPages(base: string)');
+  });
+
   test('#14 the coloring screen uses the common Header', () => {
     const src = read('app/coloring.tsx');
     expect(src).toContain("import { Header } from '../src/components/Header';");

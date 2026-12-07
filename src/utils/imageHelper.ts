@@ -275,38 +275,48 @@ export function getStickerImage(key?: string): ImageAsset | null {
   return raw ? resolveOfflineMediaSource(raw) : null;
 }
 
+/** The 4 painted 3D page pictures of a built-in story (scripts/generate_story_pages.py). */
+function storyPages(base: string): Record<number, ImageAsset> {
+  return {
+    1: appAsset(`stories/${base}_p1.webp`),
+    2: appAsset(`stories/${base}_p2.webp`),
+    3: appAsset(`stories/${base}_p3.webp`),
+    4: appAsset(`stories/${base}_p4.webp`),
+  };
+}
+
 /**
  * Local storybook artwork registry: story id -> bundled cover / per-page scene images.
  */
 export const STORY_IMAGE_MAP: Record<string, { cover?: ImageAsset; scenes?: Record<number, ImageAsset> }> = {
-  'story-crow': { cover: appAsset('stories/story_crow_cover.webp') },
-  'crow': { cover: appAsset('stories/story_crow_cover.webp') },
-  '1': { cover: appAsset('stories/story_crow_cover.webp') },
-  'story-lion-mouse': { cover: appAsset('stories/story_lion_mouse_cover.webp') },
-  'lion-mouse': { cover: appAsset('stories/story_lion_mouse_cover.webp') },
-  '2': { cover: appAsset('stories/story_lion_mouse_cover.webp') },
-  'story-tortoise-hare': { cover: appAsset('stories/story_tortoise_hare_cover.webp') },
-  'tortoise-hare': { cover: appAsset('stories/story_tortoise_hare_cover.webp') },
-  '3': { cover: appAsset('stories/story_tortoise_hare_cover.webp') },
-  'story-monkey-crocodile': { cover: appAsset('stories/story_monkey_crocodile_cover.webp') },
-  'monkey-crocodile': { cover: appAsset('stories/story_monkey_crocodile_cover.webp') },
-  '4': { cover: appAsset('stories/story_monkey_crocodile_cover.webp') },
-  'story-ant-dove': { cover: appAsset('stories/story_ant_dove_cover.webp') },
-  'ant-dove': { cover: appAsset('stories/story_ant_dove_cover.webp') },
-  '5': { cover: appAsset('stories/story_ant_dove_cover.webp') },
-  'story-honest-woodcutter': { cover: appAsset('stories/story_woodcutter_cover.webp') },
-  'story-woodcutter': { cover: appAsset('stories/story_woodcutter_cover.webp') },
-  'woodcutter': { cover: appAsset('stories/story_woodcutter_cover.webp') },
-  'honest-woodcutter': { cover: appAsset('stories/story_woodcutter_cover.webp') },
-  '6': { cover: appAsset('stories/story_woodcutter_cover.webp') },
-  'story-fox-grapes': { cover: appAsset('stories/story_fox_grapes_cover.webp') },
-  'fox-grapes': { cover: appAsset('stories/story_fox_grapes_cover.webp') },
-  '7': { cover: appAsset('stories/story_fox_grapes_cover.webp') },
-  'story-kind-sparrow': { cover: appAsset('stories/story_sparrow_cover.webp') },
-  'story-sparrow': { cover: appAsset('stories/story_sparrow_cover.webp') },
-  'sparrow': { cover: appAsset('stories/story_sparrow_cover.webp') },
-  'kind-sparrow': { cover: appAsset('stories/story_sparrow_cover.webp') },
-  '8': { cover: appAsset('stories/story_sparrow_cover.webp') },
+  'story-crow': { cover: appAsset('stories/story_crow_cover.webp'), scenes: storyPages('story_crow') },
+  'crow': { cover: appAsset('stories/story_crow_cover.webp'), scenes: storyPages('story_crow') },
+  '1': { cover: appAsset('stories/story_crow_cover.webp'), scenes: storyPages('story_crow') },
+  'story-lion-mouse': { cover: appAsset('stories/story_lion_mouse_cover.webp'), scenes: storyPages('story_lion_mouse') },
+  'lion-mouse': { cover: appAsset('stories/story_lion_mouse_cover.webp'), scenes: storyPages('story_lion_mouse') },
+  '2': { cover: appAsset('stories/story_lion_mouse_cover.webp'), scenes: storyPages('story_lion_mouse') },
+  'story-tortoise-hare': { cover: appAsset('stories/story_tortoise_hare_cover.webp'), scenes: storyPages('story_tortoise_hare') },
+  'tortoise-hare': { cover: appAsset('stories/story_tortoise_hare_cover.webp'), scenes: storyPages('story_tortoise_hare') },
+  '3': { cover: appAsset('stories/story_tortoise_hare_cover.webp'), scenes: storyPages('story_tortoise_hare') },
+  'story-monkey-crocodile': { cover: appAsset('stories/story_monkey_crocodile_cover.webp'), scenes: storyPages('story_monkey_crocodile') },
+  'monkey-crocodile': { cover: appAsset('stories/story_monkey_crocodile_cover.webp'), scenes: storyPages('story_monkey_crocodile') },
+  '4': { cover: appAsset('stories/story_monkey_crocodile_cover.webp'), scenes: storyPages('story_monkey_crocodile') },
+  'story-ant-dove': { cover: appAsset('stories/story_ant_dove_cover.webp'), scenes: storyPages('story_ant_dove') },
+  'ant-dove': { cover: appAsset('stories/story_ant_dove_cover.webp'), scenes: storyPages('story_ant_dove') },
+  '5': { cover: appAsset('stories/story_ant_dove_cover.webp'), scenes: storyPages('story_ant_dove') },
+  'story-honest-woodcutter': { cover: appAsset('stories/story_woodcutter_cover.webp'), scenes: storyPages('story_honest_woodcutter') },
+  'story-woodcutter': { cover: appAsset('stories/story_woodcutter_cover.webp'), scenes: storyPages('story_honest_woodcutter') },
+  'woodcutter': { cover: appAsset('stories/story_woodcutter_cover.webp'), scenes: storyPages('story_honest_woodcutter') },
+  'honest-woodcutter': { cover: appAsset('stories/story_woodcutter_cover.webp'), scenes: storyPages('story_honest_woodcutter') },
+  '6': { cover: appAsset('stories/story_woodcutter_cover.webp'), scenes: storyPages('story_honest_woodcutter') },
+  'story-fox-grapes': { cover: appAsset('stories/story_fox_grapes_cover.webp'), scenes: storyPages('story_fox_grapes') },
+  'fox-grapes': { cover: appAsset('stories/story_fox_grapes_cover.webp'), scenes: storyPages('story_fox_grapes') },
+  '7': { cover: appAsset('stories/story_fox_grapes_cover.webp'), scenes: storyPages('story_fox_grapes') },
+  'story-kind-sparrow': { cover: appAsset('stories/story_sparrow_cover.webp'), scenes: storyPages('story_kind_sparrow') },
+  'story-sparrow': { cover: appAsset('stories/story_sparrow_cover.webp'), scenes: storyPages('story_kind_sparrow') },
+  'sparrow': { cover: appAsset('stories/story_sparrow_cover.webp'), scenes: storyPages('story_kind_sparrow') },
+  'kind-sparrow': { cover: appAsset('stories/story_sparrow_cover.webp'), scenes: storyPages('story_kind_sparrow') },
+  '8': { cover: appAsset('stories/story_sparrow_cover.webp'), scenes: storyPages('story_kind_sparrow') },
 };
 
 export const LOCAL_ANIMAL_IMAGES: Record<string, ImageAsset> = {
