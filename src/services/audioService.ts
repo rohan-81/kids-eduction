@@ -1383,11 +1383,13 @@ async function playRecordedStoryScene(
           }
           if (!finished) {
             finished = true;
-            if (requestId === currentSpeechRequestId) emitSpeechEnd();
-            if (onDone) {
-              try {
-                onDone();
-              } catch {}
+            if (requestId === currentSpeechRequestId) {
+              emitSpeechEnd();
+              if (onDone) {
+                try {
+                  onDone();
+                } catch {}
+              }
             }
           }
         };
@@ -2977,6 +2979,13 @@ export const audioService = {
       if (activeWebAudioList && activeWebAudioList.length > 0) {
         activeWebAudioList.forEach((audioItem) => {
           try {
+            audioItem.onplay = null;
+            audioItem.onpause = null;
+            audioItem.onended = null;
+            audioItem.onerror = null;
+            audioItem.ontimeupdate = null;
+            audioItem.onloadedmetadata = null;
+            audioItem.ondurationchange = null;
             audioItem.pause();
             audioItem.currentTime = 0;
             audioItem.src = '';
@@ -2987,6 +2996,13 @@ export const audioService = {
       }
       if (activeWebAudio) {
         try {
+          activeWebAudio.onplay = null;
+          activeWebAudio.onpause = null;
+          activeWebAudio.onended = null;
+          activeWebAudio.onerror = null;
+          activeWebAudio.ontimeupdate = null;
+          activeWebAudio.onloadedmetadata = null;
+          activeWebAudio.ondurationchange = null;
           activeWebAudio.pause();
           activeWebAudio.currentTime = 0;
           activeWebAudio.src = '';

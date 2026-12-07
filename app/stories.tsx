@@ -653,8 +653,9 @@ export default function StoryModeScreen() {
       sceneText,
       textLang,
       () => {
+        if (narrationEpochRef.current !== epoch) return;
         setIsNarrating(false);
-        if (!isFocusedRef.current || narrationEpochRef.current !== epoch) return;
+        if (!isFocusedRef.current) return;
         if (!choiceQuestion) return;
         clearChoiceQuestionTimer();
         choiceQuestionTimerRef.current = setTimeout(() => {

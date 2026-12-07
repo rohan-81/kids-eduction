@@ -106,4 +106,13 @@ describe('Story Recorded MP3 Audio & Fallback', () => {
     const glowReader = fs.readFileSync(path.join(__dirname, '..', 'src/components/common/WordGlowReader.tsx'), 'utf8');
     expect(glowReader).toContain('audioService.getActiveSpeechHighlightState?.()');
   });
+
+  test('page turns ignore stale onDone/onerror from the previous page so even pages stay highlighted', () => {
+    const storiesScreen = fs.readFileSync(path.join(__dirname, '..', 'app/stories.tsx'), 'utf8');
+    expect(storiesScreen).toMatch(/if \(narrationEpochRef\.current !== epoch\) return;\s*setIsNarrating\(false\);/);
+
+    const audioSvc = fs.readFileSync(path.join(__dirname, '..', 'src/services/audioService.ts'), 'utf8');
+    expect(audioSvc).toContain('activeWebAudio.onerror = null;');
+    expect(audioSvc).toContain('activeWebAudio.onended = null;');
+  });
 });
