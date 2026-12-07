@@ -60,7 +60,7 @@ class PublicPrivacyPolicyView(View):
           <li><strong>Parent Account:</strong> Parent username, email address (for cloud sync &amp; OTP password reset), hashed password, and child learning progress.</li>
         </ul>
         <h2>2. Permissions &amp; Voice (TTS)</h2>
-        <p>KidsZone does not request microphone or camera permissions and never records children&apos;s voices. Educational text sent to our Google TTS proxy masks child names beforehand.</p>
+        <p>KidsZone does not request microphone or camera permissions and never records children&apos;s voices. Lessons and stories are read aloud by the device&apos;s own speech voice or by recorded audio included in the app; no text or child name is sent to our server or any other service to create speech.</p>
         <h2>3. Infrastructure &amp; Data Hosting</h2>
         <p>Cloud account data is hosted on managed cloud infrastructure (Render application server and managed PostgreSQL database) with HTTPS encryption in transit.</p>
         <h2>4. Parental Consent (India DPDP Act, COPPA &amp; GDPR-K)</h2>

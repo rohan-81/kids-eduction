@@ -803,7 +803,9 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
 
       // 3. Privacy Policy accuracy & in-app links
       const privacyHtml = read('public/privacy.html');
-      expect(privacyHtml).toContain('Google TTS');
+      // Server voice is off (report Dec 4, item #5): speech comes from the device or bundled audio only.
+      expect(privacyHtml).toContain("Lessons and stories are read aloud by the device's own speech voice");
+      expect(privacyHtml).not.toContain('Google TTS');
       expect(privacyHtml).toContain('does not request microphone permissions');
       expect(read('app/privacy.tsx')).toContain('PrivacyPolicyScreen');
       expect(read('app/about.tsx')).toContain("'/privacy'");

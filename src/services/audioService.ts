@@ -9,6 +9,7 @@ import {
   getStoryAudioCandidateUrls,
   getStoryAudioCachePath,
   resolveExistingStoryAudioUri,
+  StoryAudioTrack,
 } from './storyAudioResolver';
 import { GUJARATI_NUMBERS, HINDI_NUMBERS } from '../utils/languageData';
 import { formatChildName } from '../utils/nameTransliterator';
@@ -67,11 +68,17 @@ let globalSoundEnabled: boolean = true;
 // failure is checked once with fetch; after a 503 the browser voice is used straight away
 // instead of waiting for another error on every sentence. A reload checks the server again.
 // ---------------------------------------------------------------------------------------------
+/**
+ * Server speech is switched off: KidsZone speaks with the phone's / browser's own voice and
+ * plays bundled recordings only. No lesson or story text is sent to a remote speech service.
+ */
+export const SERVER_VOICE_ENABLED = false;
+
 let cloudTtsOff = false;
 let cloudTtsProbe: Promise<void> | null = null;
 
 function isCloudTtsOff(): boolean {
-  return cloudTtsOff;
+  return !SERVER_VOICE_ENABLED || cloudTtsOff;
 }
 
 export function noteCloudTtsFailure(url: string): void {
@@ -1182,9 +1189,12 @@ function resolveNativeVoiceTarget(
 
 export interface StoryNarrationOptions {
   storyId?: string;
-  page?: number;
+  page?: StoryAudioTrack;
   audioUrl?: string;
 }
+
+/** Languages whose story choice feedback / finish lines are recorded in the story narrator's voice. */
+export const RECORDED_STORY_CLIP_LANGS: readonly AppLanguage[] = ['gu'];
 
 /**
  * Plays a pre-recorded story scene MP3 (matching the Rhymes direct-audio approach) with
@@ -1885,7 +1895,7 @@ export const audioService = {
     const offlineKey = `${lang}:${text}`;
     const bundledSource = PROMPT_AUDIO_MAP[offlineKey] || PROMPT_AUDIO_MAP[text];
     const localSource = currentVoiceGender === 'female' && !narration ? bundledSource : null;
-    if (!localSource && lang !== 'en' && !narration) {
+    if (!localSource && lang !== 'en' && !narration && SERVER_VOICE_ENABLED) {
       const chunks = this.splitIntoSpeechChunks(text, 180, (chunk) => maskPrivateNames(chunk, lang).length);
       if (chunks.length > 1) {
         let index = 0;
@@ -1902,7 +1912,7 @@ export const audioService = {
     }
     const remoteUrl = isCloudTtsOff()
       ? null
-      : (lang === 'en' ? null : buildTtsUrl(text, lang));
+      : (lang === 'en' || !SERVER_VOICE_ENABLED ? null : buildTtsUrl(text, lang));
     const cachedNativeUri = !localSource && remoteUrl ? preloadedNativeTtsFiles.get(remoteUrl) : undefined;
     const targetSource = localSource ||
       (cachedNativeUri ? { uri: cachedNativeUri } : remoteUrl);
@@ -2432,8 +2442,12 @@ export const audioService = {
         return;
       }
 
-      if (lang !== 'en' && isCloudTtsOff() && allowFallback && 'speechSynthesis' in window) {
-        this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
+      if (!SERVER_VOICE_ENABLED || (lang !== 'en' && isCloudTtsOff())) {
+        if (allowFallback && 'speechSynthesis' in window) {
+          this.speakWebSynthesis(text, lang, requestId, onDone, undefined, false);
+        } else {
+          finishOnce();
+        }
         return;
       }
 
@@ -2977,6 +2991,34 @@ export const audioService = {
         window.speechSynthesis.speak(silentUtterance);
       }
     } catch {}
+  },
+
+  /**
+   * Speaks a short story line (choice feedback, finish message) from its recorded clip, in the
+   * same voice and at the same speed as the story pages. When the language has no recorded clips,
+   * or the clip cannot be played, `fallback` speaks it with the normal voice instead.
+   */
+  async playStoryClip(
+    text: string,
+    lang: AppLanguage,
+    storyId: string | undefined,
+    clip: string,
+    fallback: () => void
+  ): Promise<void> {
+    if (!text) return;
+    if (!globalSoundEnabled || !storyId || !RECORDED_STORY_CLIP_LANGS.includes(lang)) {
+      fallback();
+      return;
+    }
+    const requestId = ++currentSpeechRequestId;
+    this.stopInternal(false);
+    const spans = Array.from(text.matchAll(/\S+/g), (m) => ({
+      word: m[0],
+      start: m.index ?? 0,
+      end: (m.index ?? 0) + m[0].length,
+    }));
+    const handled = await playRecordedStoryScene(text, lang, spans, requestId, { storyId, page: clip });
+    if (!handled && requestId === currentSpeechRequestId && globalSoundEnabled) fallback();
   },
 
   /**
@@ -3574,7 +3616,7 @@ export const audioService = {
         if ('speechSynthesis' in window && cachedWebVoices.length === 0) {
           cachedWebVoices = window.speechSynthesis.getVoices();
         }
-        if (detectedLang === 'en') {
+        if (SERVER_VOICE_ENABLED && detectedLang === 'en' && normalized) {
           const bestVoice = selectBestVoice(this.getAvailableWebVoices(), 'en', currentVoiceGender);
           if (!isIndianEnglishWebVoice(bestVoice)) {
             const apiBase = safeGetApiBaseUrl();
@@ -3586,7 +3628,7 @@ export const audioService = {
           }
           return;
         }
-        if (!isCloudTtsOff()) {
+        if (detectedLang !== 'en' && !isCloudTtsOff()) {
           const offlineKey = `${detectedLang}:${normalized}`;
           const localAudioUrl = WEB_PROMPT_AUDIO_MAP[offlineKey] || WEB_PROMPT_AUDIO_MAP[normalized];
           if (localAudioUrl && currentVoiceGender === 'female') return;

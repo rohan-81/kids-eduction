@@ -697,18 +697,20 @@ export const PawArt = art((g) => (
   </>
 ));
 
+/** A green seedling: curved stem with two heart-shaped seed leaves, growing out of a soil mound. */
 export const SproutArt = art((g) => (
   <>
-    <Shadow cx={50} cy={93} rx={26} />
-    <Path d="M50 56 Q48 40 52 26" stroke="#15803D" strokeWidth={4} strokeLinecap="round" fill="none" />
-    <Clay g={g} c="green" depth={2} shape={(p) => <Ellipse {...p} cx={36} cy={30} rx={15} ry={8} transform="rotate(25 36 30)" />} />
-    <Clay g={g} c="mint" depth={2} shape={(p) => <Ellipse {...p} cx={66} cy={22} rx={16} ry={8} transform="rotate(-25 66 22)" />} />
-    <Circle cx={72} cy={16} r={3.4} fill="#E0F2FE" stroke="#7DD3FC" strokeWidth={0.8} />
-    <Circle cx={71} cy={15} r={1} fill="#FFFFFF" />
-    <Clay g={g} c="orange" depth={3} shape={(p) => <Path {...p} d="M24 60 H76 L68 90 H32 Z" />} />
-    <Clay g={g} c="orange" depth={2} shape={(p) => <Rect {...p} x={20} y={54} width={60} height={10} rx={4} />} />
-    <Ellipse cx={50} cy={56} rx={26} ry={3} fill="#78350F" />
-    <Face cx={50} cy={74} s={0.75} />
+    <Shadow cx={50} cy={92} rx={32} />
+    <Path d="M50 76 Q46 58 50 40" stroke="#15803D" strokeWidth={5} strokeLinecap="round" fill="none" />
+    <Clay g={g} c="green" depth={2} shape={(p) => <Path {...p} d="M50 42 C42 26 22 22 12 32 C20 46 40 48 50 42 Z" />} />
+    <Clay g={g} c="mint" depth={2} shape={(p) => <Path {...p} d="M50 40 C56 22 76 14 88 22 C82 38 62 44 50 40 Z" />} />
+    <Path d="M48 41 Q32 36 18 32" stroke="#15803D" strokeWidth={1.4} strokeLinecap="round" fill="none" opacity={0.55} />
+    <Path d="M52 39 Q68 30 82 23" stroke="#047857" strokeWidth={1.4} strokeLinecap="round" fill="none" opacity={0.55} />
+    <Shine cx={28} cy={33} rx={5} ry={2.2} rot={15} o={0.5} />
+    <Clay g={g} c="brown" depth={3} shape={(p) => <Path {...p} d="M14 88 C18 70 34 64 50 64 C66 64 82 70 86 88 Z" />} />
+    <Circle cx={32} cy={78} r={2} fill="#5C2E0E" opacity={0.5} />
+    <Circle cx={64} cy={74} r={1.6} fill="#5C2E0E" opacity={0.5} />
+    <Circle cx={72} cy={82} r={2.2} fill="#5C2E0E" opacity={0.5} />
   </>
 ));
 
@@ -1268,13 +1270,20 @@ export const LeafArt = art((g) => (
   </>
 ));
 
+/** A striped sunflower-style seed resting on a small soil mound (clearly a seed, not a vegetable). */
 export const SeedArt = art((g) => (
   <>
-    <Shadow cx={50} cy={90} rx={26} />
-    <Clay g={g} c="brown" depth={4} shape={(p) => <Path {...p} d="M50 18 C74 18 84 46 80 64 C76 82 64 88 50 88 C36 88 24 82 20 64 C16 46 26 18 50 18 Z" />} />
-    <Path d="M50 18 Q40 10 34 14 Q42 18 50 18 Z" fill={g('green')} />
-    <Face cx={50} cy={58} s={1.1} />
-    <Shine cx={36} cy={38} rx={5} ry={11} rot={20} o={0.45} />
+    <Shadow cx={50} cy={92} rx={32} />
+    <Clay g={g} c="brown" depth={3} shape={(p) => <Path {...p} d="M12 88 C16 74 32 68 50 68 C68 68 84 74 88 88 Z" />} />
+    <Circle cx={28} cy={82} r={2} fill="#5C2E0E" opacity={0.5} />
+    <Circle cx={74} cy={80} r={2} fill="#5C2E0E" opacity={0.5} />
+    <G transform="rotate(-18 50 46)">
+      <Clay g={g} c="slate" depth={3} shape={(p) => <Path {...p} d="M50 14 C64 24 68 48 62 64 C58 74 42 74 38 64 C32 48 36 24 50 14 Z" />} />
+      <Path d="M50 18 C47 32 46 50 48 70" stroke="#F8FAFC" strokeWidth={2.4} strokeLinecap="round" fill="none" opacity={0.85} />
+      <Path d="M43 30 C40 42 40 54 43 66" stroke="#F8FAFC" strokeWidth={1.8} strokeLinecap="round" fill="none" opacity={0.6} />
+      <Path d="M57 30 C60 42 60 54 57 66" stroke="#F8FAFC" strokeWidth={1.8} strokeLinecap="round" fill="none" opacity={0.6} />
+      <Shine cx={44} cy={34} rx={3} ry={8} rot={10} o={0.4} />
+    </G>
   </>
 ));
 

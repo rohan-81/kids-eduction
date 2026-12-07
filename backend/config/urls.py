@@ -4,16 +4,12 @@ import re
 from django.urls import path, include, re_path
 from django.conf import settings
 from config.media import serve_media
-from lessons.views import TTSAudioView, IndianEnglishTTSView
 from accounts.legal_views import PublicPrivacyPolicyView, PublicDeleteAccountView
 
 urlpatterns = [
     path(getattr(settings, 'ADMIN_URL_PATH', 'admin/'), admin.site.urls),
     path('privacy-policy/', PublicPrivacyPolicyView.as_view(), name='public-privacy-policy'),
     path('delete-account/', PublicDeleteAccountView.as_view(), name='public-delete-account'),
-    path('api/tts/', TTSAudioView.as_view(), name='tts-audio'),
-    path('api/tts/audio.mp3', TTSAudioView.as_view(), name='tts-audio-mp3'),
-    path('api/tts/indian.mp3', IndianEnglishTTSView.as_view(), name='tts-indian-mp3'),
     path('api/auth/', include('accounts.urls')),
     path('api/lessons/', include('lessons.urls')),
     path('api/questions/', include('questions.urls')),

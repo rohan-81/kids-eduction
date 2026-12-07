@@ -63,7 +63,6 @@ const WRONG_SKIP_FALLBACK_MS = 2200;
 /** Zero-scroll balloon grid: 2 x 2 on phones, one row of 4 from this window width up. */
 const BALLOON_CELL_W = 108;
 const BALLOON_GAP = 12;
-const BALLOON_TWO_COL_MAX = BALLOON_CELL_W * 2 + BALLOON_GAP;
 const BALLOON_WIDE_MIN = 640;
 
 const MEMORY_EMOJI_BANK = [
@@ -169,6 +168,9 @@ export default function GameRunnerScreen() {
   const { language, speak, recordScore, recordWrongAnswer, clearWrongAnswer, t, ageGroup, addCoins } = useApp();
   const { width, height, fontScale } = useWindowDimensions();
   const isCompactViewport = width < 360 || height < 720 || fontScale > 1.18;
+  /** Tall phone screens: grow the play area so the lower part of the screen is not left empty. */
+  const isRoomyViewport = !isCompactViewport && height >= 780 && width < 700;
+  const balloonCellW = isRoomyViewport ? 128 : BALLOON_CELL_W;
   const quizOptionWidth: `${number}%` =
     width < 290 || (width < 370 && fontScale > 1.45) ? '100%' : '47.5%';
 
@@ -1046,6 +1048,7 @@ export default function GameRunnerScreen() {
           (isQuizMode || gameType === 'picture-puzzle') && styles.quizContainer,
           isCompactViewport && isQuizMode && styles.quizContainerCompact,
           isBalloonPop && styles.balloonContainer,
+          styles.containerFill,
         ]}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
@@ -1083,6 +1086,8 @@ export default function GameRunnerScreen() {
           )}
         </View>
 
+        {/* Play area (kept together with the HUD, centred on tall screens) */}
+        <View style={styles.playArea}>
         {/* 1. MEMORY MATCH SPECIAL INTERFACE */}
         {gameType === 'memory-match' ? (
           <View style={styles.memoryContainer}>
@@ -1093,7 +1098,7 @@ export default function GameRunnerScreen() {
                   ? 'जोड़ी खोजें - २ समान कार्ड मिलाएं'
                   : 'Match Pairs - Flip 2 cards'}
             </Text>
-            <View style={styles.memoryGrid}>
+            <View style={[styles.memoryGrid, isRoomyViewport && styles.memoryGridRoomy]}>
               {memoryCards.map((card, idx) => (
                 <TouchableOpacity
                   key={card.id}
@@ -1101,6 +1106,7 @@ export default function GameRunnerScreen() {
                   activeOpacity={0.8}
                   style={[
                     styles.memoryCard,
+                    isRoomyViewport && styles.memoryCardRoomy,
                     card.isFlipped || card.isMatched
                       ? styles.memoryCardFlipped
                       : styles.memoryCardBack,
@@ -1208,7 +1214,11 @@ export default function GameRunnerScreen() {
               const rows = puzzlePieceMode === 4 ? 2 : puzzlePieceMode === 6 ? 2 : 3;
               const boardW = Math.min(
                 width - 56,
-                width < 520 ? (isPuzzleSolved ? 196 : 246) : isPuzzleSolved ? 260 : 320
+                width < 520
+                  ? isPuzzleSolved
+                    ? isRoomyViewport ? 230 : 196
+                    : isRoomyViewport ? 300 : 246
+                  : isPuzzleSolved ? 260 : 320
               );
               const pieceW = Math.floor(boardW / cols);
               const pieceH = Math.floor(boardW / rows);
@@ -1686,7 +1696,7 @@ export default function GameRunnerScreen() {
             <View
               style={
                 isBalloonPop
-                  ? [styles.balloonGrid, { maxWidth: width >= BALLOON_WIDE_MIN ? undefined : BALLOON_TWO_COL_MAX }]
+                  ? [styles.balloonGrid, { maxWidth: width >= BALLOON_WIDE_MIN ? undefined : balloonCellW * 2 + BALLOON_GAP }]
                   : [styles.optionsGrid, isQuizMode && styles.quizOptionsGrid]
               }
             >
@@ -1728,13 +1738,14 @@ export default function GameRunnerScreen() {
                       activeOpacity={0.82}
                       accessibilityRole="button"
                       accessibilityLabel={cleanLabel}
-                      style={[styles.balloonWrapper, { opacity: balloonOpacity }]}
+                      style={[styles.balloonWrapper, { width: balloonCellW, opacity: balloonOpacity }]}
                     >
                       <Animated.View style={[styles.balloonInflated, burstStyle]}>
                         {/* 3D Inflatable Balloon Body */}
                         <View
                           style={[
                             styles.balloonBody,
+                            isRoomyViewport && styles.balloonBodyRoomy,
                             {
                               backgroundColor: balloonColor,
                               borderColor: balloonBorder,
@@ -1869,6 +1880,7 @@ export default function GameRunnerScreen() {
                       styles.optionCard,
                       isQuizMode && styles.quizOptionCard,
                       isCompactViewport && isQuizMode && styles.quizOptionCardCompact,
+                      isRoomyViewport && isQuizMode && styles.quizOptionCardRoomy,
                       {
                         width: isQuizMode ? quizOptionWidth : width < 290 ? '100%' : '47%',
                         backgroundColor: cardBg,
@@ -1983,6 +1995,7 @@ export default function GameRunnerScreen() {
             ) : null}
           </View>
         )}
+        </View>
       </ScrollView>
 
       {/* Correct-answer green flash + floating coin award */}
@@ -2268,6 +2281,14 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     paddingBottom: spacing.xxxl,
   },
+  /** HUD + play area sit together in the middle of tall screens instead of leaving the bottom empty. */
+  containerFill: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  playArea: {
+    width: '100%',
+  },
   centerBox: {
     flex: 1,
     alignItems: 'center',
@@ -2415,6 +2436,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderBottomWidth: 5,
   },
+  quizOptionCardRoomy: {
+    minHeight: 90,
+  },
   quizOptionCardCompact: {
     minHeight: 62,
     paddingVertical: 10,
@@ -2529,6 +2553,14 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingVertical: 8,
     paddingHorizontal: 12,
+  },
+  balloonBodyRoomy: {
+    width: 122,
+    height: 138,
+    borderTopLeftRadius: 58,
+    borderTopRightRadius: 58,
+    borderBottomLeftRadius: 50,
+    borderBottomRightRadius: 50,
   },
   balloonBody: {
     width: 104,
@@ -2865,6 +2897,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     maxWidth: 360,
     alignSelf: 'center',
+  },
+  memoryCardRoomy: {
+    width: 78,
+    height: 96,
+  },
+  memoryGridRoomy: {
+    gap: 10,
+    maxWidth: 360,
   },
   memoryCard: {
     width: 68,

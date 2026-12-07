@@ -203,7 +203,7 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 25,
     # Rate limiting (audit P1-8). 'login'/'register' are applied via ScopedRateThrottle on the
-    # auth views; 'tts' protects the Google TTS proxy from being used as an open relay.
+    # auth views.
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
         'rest_framework.throttling.UserRateThrottle',
@@ -220,7 +220,6 @@ REST_FRAMEWORK = {
         'login': os.environ.get('DJANGO_THROTTLE_LOGIN', '10/min'),
         'register': os.environ.get('DJANGO_THROTTLE_REGISTER', '5/min'),
         'password_reset': os.environ.get('DJANGO_THROTTLE_PASSWORD_RESET', '5/min'),
-        'tts': os.environ.get('DJANGO_THROTTLE_TTS', '240/min'),
     },
 }
 if TESTING:
@@ -269,5 +268,3 @@ GOOGLE_OAUTH_CLIENT_IDS = [
     if cid.strip()
 ]
 
-# Uses Application Default Credentials when the optional Cloud TTS fallback is enabled.
-GOOGLE_CLOUD_TTS_ENABLED = os.environ.get('GOOGLE_CLOUD_TTS_ENABLED', 'False').lower() in ('true', '1', 'yes')

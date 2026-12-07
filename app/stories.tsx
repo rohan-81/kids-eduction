@@ -567,14 +567,12 @@ export default function StoryModeScreen() {
   };
 
   const handleBack = () => {
-    stopAllAudio();
-    soundEffects.playBubblePop();
     if (selectedStory) {
-      setSelectedStory(null);
-      setIsStoryFinished(false);
-      setChoiceFeedback(null);
+      backToShelf();
       return;
     }
+    stopAllAudio();
+    soundEffects.playBubblePop();
     try {
       if (router.canGoBack()) {
         router.back();
@@ -673,12 +671,20 @@ export default function StoryModeScreen() {
     });
   }, [selectedStory?.id]);
 
+  /** Story lines are spoken in the story narrator's recorded voice when a clip exists, else by the normal voice. */
+  const speakStoryLine = (text: string, clip: string, lang: AppLanguage) => {
+    setIsNarrating(false);
+    void audioService.playStoryClip(text, lang, selectedStory?.id, clip, () => speak(text, lang));
+  };
+
   const handleChoice = async (opt: StoryChoiceOption) => {
     const fbText = getChoiceFeedback(opt, textLang);
+    const scenePage = selectedStory?.scenes[currentPage - 1]?.page ?? currentPage;
+    const fbClip = `choice_${scenePage}_${opt.isBest ? 'best' : 'try'}`;
     if (opt.isBest) {
       soundEffects.playTadaaa();
       setChoiceFeedback({ text: fbText, good: true });
-      speak(fbText, textLang);
+      speakStoryLine(fbText, fbClip, textLang);
       // Persist once-per-day reward per choice scene so re-entering /stories cannot farm +10 coins.
       const choiceKey = `${selectedStory?.id ?? ''}:${currentPage}`;
       const choiceScopeKey = getScopedStorageKey('@kidszone_story_choices', getTodayDateKey());
@@ -692,7 +698,7 @@ export default function StoryModeScreen() {
     } else {
       soundEffects.playBuzzer();
       setChoiceFeedback({ text: fbText, good: false });
-      speak(fbText, textLang);
+      speakStoryLine(fbText, fbClip, textLang);
     }
   };
 
@@ -736,7 +742,7 @@ export default function StoryModeScreen() {
           ? `बधाई हो! आपने ${title} पूरी कर ली!${coinText} ${moral}`
           : `અભિનંદન! તમે ${title} સફળતાપૂર્વક પૂર્ણ કરી લીધી!${coinText} ${moral}`;
 
-    speak(celebrationMsg, activeLang);
+    speakStoryLine(celebrationMsg, earnedNow ? 'finish_coins' : 'finish', activeLang);
   };
 
   const nextPage = () => {
@@ -800,8 +806,9 @@ export default function StoryModeScreen() {
           style={[StyleSheet.absoluteFill, { backgroundColor: BEDTIME_THEME.screenDimBg }]}
         />
       ) : null}
+      {/* The one header: the story title while reading (its back button returns to the shelf). */}
       <Header
-        title={tr(activeLang, { gu: 'વાર્તાઓ', hi: 'कहानियां', en: 'Stories' })}
+        title={selectedStory ? getStoryTitle(selectedStory, activeLang) : tr(activeLang, { gu: 'વાર્તાઓ', hi: 'कहानियां', en: 'Stories' })}
         showBack={true}
         onBack={handleBack}
         backHref="/home"
@@ -936,7 +943,7 @@ export default function StoryModeScreen() {
         {(
           /* ============ READER: open fairy-tale book ============ */
           <View>
-            {/* Floating reader top bar: 3D back button, story title, bedtime toggle, bouncy page pill */}
+            {/* Reader controls: bedtime toggle and bouncy page pill (title and back live in the Header). */}
             <View
               style={[
                 styles.readerBar,
@@ -944,20 +951,6 @@ export default function StoryModeScreen() {
                 eyeComfort && { backgroundColor: BEDTIME_THEME.barBg, borderColor: BEDTIME_THEME.barBorder },
               ]}
             >
-              <ClayButton
-                tone="white"
-                size="md"
-                sound={false}
-                onPress={backToShelf}
-                style={styles.readerBackBtn}
-                faceStyle={styles.readerBackFace}
-                accessibilityLabel={tr(activeLang, { gu: 'બધી વાર્તાઓ', hi: 'सभी कहानियां', en: 'All Stories' })}
-              >
-                <Glyph name="back" size={22} color={kidPalette.inkSoft} strokeWidth={3.4} />
-              </ClayButton>
-              <Text style={[styles.readerTitle, eyeComfort && { color: BEDTIME_THEME.textWarm }]} numberOfLines={1}>
-                {getStoryTitle(selectedStory, activeLang)}
-              </Text>
               <TouchableOpacity
                 style={[
                   styles.readerNightBtn,
@@ -1431,6 +1424,7 @@ const styles = StyleSheet.create({
   readerBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 12,
     marginBottom: 16,
     paddingVertical: 8,
@@ -1440,19 +1434,6 @@ const styles = StyleSheet.create({
     borderRadius: kidRadii.card,
     borderWidth: 2,
     borderColor: kidPalette.softBorder,
-  },
-  readerBackBtn: {
-    width: 52,
-  },
-  readerBackFace: {
-    borderRadius: 26,
-    paddingHorizontal: 0,
-  },
-  readerTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1E293B',
   },
   pagePill: {
     borderRadius: kidRadii.pill,

@@ -67,10 +67,10 @@ PUBLIC_READ = {
     'stickers-list': {}, 'stickers-detail': {'slug': 'x'},
 }
 
-# Public by design: they accept anonymous POSTs (credentials / answer checking) or proxy TTS.
+# Public by design: they accept anonymous POSTs (credentials / answer checking).
 PUBLIC_ACTIONS = {
     'register', 'register-send-otp', 'login', 'google-login', 'forgot-password', 'verify-reset-otp', 'reset-password',
-    'question-submit-answer', 'tts-audio', 'tts-audio-mp3', 'tts-indian-mp3', 'api-root',
+    'question-submit-answer', 'api-root',
 }
 
 METHODS = ('get', 'post', 'put', 'patch', 'delete')

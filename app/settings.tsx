@@ -686,7 +686,7 @@ export default function SettingsScreen() {
             </Text>
             <Text style={styles.deleteModalDesc}>
               {usesDeletionCode
-                ? (language === 'gu' ? '??????? ??? ??????? ???? ???? ???? ????? ??????? ????? ??? ???? ???.' : language === 'hi' ? '???? ?? ?????? ?? ???? ?????? ??? ?? ????? ?? ??? ???? ??? ???? ?????' : 'Enter the emailed code to permanently delete your account and all child data.')
+                ? (language === 'gu' ? 'ઈમેલમાં આવેલો કોડ દાખલ કરો, જેથી તમારું એકાઉન્ટ અને બાળકોનો બધો ડેટા કાયમ માટે ડિલીટ થાય.' : language === 'hi' ? 'ईमेल में आया कोड दर्ज करें, ताकि आपका अकाउंट और बच्चों का सारा डेटा स्थायी रूप से हट जाए।' : 'Enter the emailed code to permanently delete your account and all child data.')
                 : language === 'gu'
                 ? 'આ તમારા પેરેન્ટ એકાઉન્ટ અને બધા બાળકોનો ડેટા કાયમ માટે ડિલીટ કરશે. ખાતરી કરવા માટે તમારો પેરેન્ટ પાસવર્ડ દાખલ કરો:'
                 : language === 'hi'
@@ -710,7 +710,7 @@ export default function SettingsScreen() {
                   try {
                     const result = await authService.requestDeleteCode();
                     if (result.success) setDeleteCodeSent(true);
-                    else setDeleteError(result.error || 'Could not send deletion code.');
+                    else setDeleteError(result.error || (language === 'gu' ? 'કોડ મોકલી શકાયો નહીં. ફરી પ્રયત્ન કરો.' : language === 'hi' ? 'कोड नहीं भेजा जा सका। फिर से कोशिश करें।' : 'Could not send deletion code.'));
                   } finally {
                     setDeleteBusy(false);
                   }
@@ -718,15 +718,15 @@ export default function SettingsScreen() {
               >
                 <Text style={styles.deleteCancelBtnText}>
                   {deleteCodeSent
-                    ? (language === 'gu' ? '??? ??? ?????' : language === 'hi' ? '??? ??? ?????' : 'Resend email code')
-                    : (language === 'gu' ? '??????? ??? ?????' : language === 'hi' ? '???? ??? ?????' : 'Email deletion code')}
+                    ? (language === 'gu' ? 'કોડ ફરી મોકલો' : language === 'hi' ? 'कोड फिर से भेजें' : 'Resend email code')
+                    : (language === 'gu' ? 'ઈમેલ પર કોડ મોકલો' : language === 'hi' ? 'ईमेल पर कोड भेजें' : 'Email deletion code')}
                 </Text>
               </TouchableOpacity>
             )}
 
             <TextInput
               style={styles.deletePasswordInput}
-              placeholder={usesDeletionCode ? (language === 'gu' ? '? ????? ???' : language === 'hi' ? '6 ????? ?? ???' : '6-digit code') : language === 'gu' ? 'પેરેન્ટ પાસવર્ડ' : language === 'hi' ? 'पैरेंट पासवर्ड' : 'Parent password'}
+              placeholder={usesDeletionCode ? (language === 'gu' ? '૬ અંકનો કોડ' : language === 'hi' ? '६ अंकों का कोड' : '6-digit code') : language === 'gu' ? 'પેરેન્ટ પાસવર્ડ' : language === 'hi' ? 'पैरेंट पासवर्ड' : 'Parent password'}
               placeholderTextColor="#94A3B8"
               value={deletePassword}
               onChangeText={(val) => {
@@ -755,7 +755,7 @@ export default function SettingsScreen() {
                 disabled={deleteBusy}
                 onPress={async () => {
                   if (usesDeletionCode && !/^\d{6}$/.test(deletePassword.trim())) {
-                    setDeleteError(language === 'gu' ? '? ????? ??? ???? ???.' : language === 'hi' ? '6 ????? ?? ??? ???? ?????' : 'Enter the 6-digit email code.');
+                    setDeleteError(language === 'gu' ? 'ઈમેલમાં આવેલો ૬ અંકનો કોડ દાખલ કરો.' : language === 'hi' ? 'ईमेल में आया ६ अंकों का कोड दर्ज करें।' : 'Enter the 6-digit email code.');
                     return;
                   }
                   if (!deletePassword.trim()) {

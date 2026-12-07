@@ -179,7 +179,7 @@ export default function MissionsScreen() {
         activeLang
       );
     } catch {
-      speak(activeLang === 'gu' ? '??? ?????? ???.' : activeLang === 'hi' ? '??? ?? ????? ?????' : 'Please try again.', activeLang);
+      speak(activeLang === 'gu' ? 'ફરીથી પ્રયત્ન કરો.' : activeLang === 'hi' ? 'फिर से कोशिश करें।' : 'Please try again.', activeLang);
     } finally {
       chestBusyRef.current = false;
     }
@@ -189,11 +189,6 @@ export default function MissionsScreen() {
     if (activeLang === 'hi') return m.titleHi;
     if (activeLang === 'en') return m.titleEn;
     return m.titleGu;
-  };
-
-  const getMissionSubtitle = (m: MissionItem) => {
-    if (activeLang === 'en') return '';
-    return m.titleEn;
   };
 
   return (
@@ -288,7 +283,6 @@ export default function MissionsScreen() {
         <View style={styles.missionsList}>
           {missions.map((m) => {
             const isDone = m.current >= m.target;
-            const missionSub = getMissionSubtitle(m);
 
             return (
               <View key={m.id} style={[styles.missionCard, isDone && styles.missionCardDone, shadows.soft]}>
@@ -298,11 +292,6 @@ export default function MissionsScreen() {
                     <Text style={styles.missionCardTitle}>
                       {getMissionTitle(m)}
                     </Text>
-                    {!!missionSub && (
-                      <Text style={styles.missionCardSubtitle}>
-                        {missionSub}
-                      </Text>
-                    )}
                     <CoinLabel size={16} iconAfter textStyle={styles.missionRewardText}>
                       {activeLang === 'en'
                         ? `Reward: +${m.rewardCoins}`

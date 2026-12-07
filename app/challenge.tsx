@@ -468,7 +468,7 @@ export default function ChallengeCertificateScreen() {
                 </TouchableOpacity>
               </View>
 
-              {language !== 'en' && <Text style={styles.qPromptEnSubtitle}>{q.promptEn}</Text>}
+              {language !== 'en' && <Text style={styles.qPromptEnSubtitle}>{q.promptEnSubtitle ?? q.promptEn}</Text>}
 
               {/* 4. 3D Clay Options */}
               <View style={styles.optionsCol}>

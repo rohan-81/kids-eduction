@@ -24,6 +24,7 @@ import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { kidRadii, kidPalette, clayShadow } from '../src/theme/kidTheme';
 import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
+import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
@@ -554,11 +555,9 @@ export default function TapToFillColoringScreen() {
     );
   };
 
+  /** Called by the common Header (which already stops audio and plays the tap sound). */
   const handleBack = () => {
     cancelAutoFinish();
-    audioService.stop();
-    soundEffects.stopAnimalSound();
-    soundEffects.playBubblePop();
     if (Platform.OS === 'web') {
       const currentPath = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '';
       try {
@@ -1433,53 +1432,26 @@ export default function TapToFillColoringScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* 1. Header Bar */}
-      <View style={styles.headerBar}>
-        <View style={styles.headerLeft}>
-          <TouchableOpacity hitSlop={{ top: 7, bottom: 7, left: 7, right: 7 }}
-            style={styles.homeCircleBtn}
-            onPress={handleBack}
-            activeOpacity={0.85}
-            accessibilityLabel="Back"
-            accessibilityRole="button"
-          >
-            <View pointerEvents="none">
-              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-                <Path
-                  d="M19 12H5M12 19L5 12L12 5"
-                  stroke="#0284C7"
-                  strokeWidth={2.8}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Svg>
-            </View>
-          </TouchableOpacity>
-          <View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Art.PaletteArt size={24} />
-              <Text style={styles.headerTitle}>
-                {language === 'gu'
-                  ? 'મનપસંદ રંગ પૂરો!'
-                  : language === 'hi'
-                  ? 'मनपसंद रंग भरो!'
-                  : 'Coloring Studio!'}
-              </Text>
-            </View>
-            <Text style={styles.headerSubtitle}>
-              {language === 'gu'
-                ? 'ચિત્ર પર ટચ કરીને સુંદર રંગ પૂરો'
-                : language === 'hi'
-                ? 'चित्र पर टच करके सुंदर रंग भरें'
-                : 'Tap any shape to fill colors'}
-            </Text>
-          </View>
-        </View>
+      <Header
+        title={language === 'gu' ? 'મનપસંદ રંગ પૂરો!' : language === 'hi' ? 'मनपसंद रंग भरो!' : 'Coloring Studio!'}
+        onBack={handleBack}
+        backHref="/home"
+      />
 
+      {/* Hint + clear action under the common header */}
+      <View style={styles.toolRow}>
+        <Text style={styles.headerSubtitle}>
+          {language === 'gu'
+            ? 'ચિત્ર પર ટચ કરીને સુંદર રંગ પૂરો'
+            : language === 'hi'
+            ? 'चित्र पर टच करके सुंदर रंग भरें'
+            : 'Tap any shape to fill colors'}
+        </Text>
         <TouchableOpacity
           style={styles.clearHeaderBtn}
           onPress={handleClear}
           activeOpacity={0.8}
+          accessibilityRole="button"
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
             <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
@@ -1761,46 +1733,23 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FDFBF7',
   },
-  headerBar: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 2,
+  toolRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: 1.5,
-    borderBottomColor: '#E2E8F0',
-  },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: 10,
-  },
-  homeCircleBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1.5,
-    borderColor: '#BFDBFE',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  homeCircleIcon: {
-    fontSize: 20,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#0F172A',
-    lineHeight: 24,
+    width: '100%',
+    maxWidth: 820,
+    alignSelf: 'center',
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.xs,
   },
   headerSubtitle: {
-    fontSize: 11,
+    flex: 1,
+    fontSize: 13,
     fontWeight: '500',
     color: '#64748B',
-    marginTop: 1,
-    lineHeight: 16,
+    lineHeight: 18,
   },
   clearHeaderBtn: {
     backgroundColor: '#DC2626',

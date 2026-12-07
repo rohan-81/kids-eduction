@@ -41,9 +41,12 @@ describe('Server voice switched off (503) is detected once and then skipped', ()
     expect(fn).toHaveBeenCalledTimes(1);
   });
 
-  test('web players skip /tts/audio.mp3 once it is off, but not the English Indian voice', () => {
+  test('web players never request server audio while the server voice is switched off', () => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'src/services/audioService.ts'), 'utf8');
-    expect(src).toContain("if (lang !== 'en' && isCloudTtsOff() && allowFallback");
+    expect(src).toContain('export const SERVER_VOICE_ENABLED = false;');
+    expect(src).toContain("return !SERVER_VOICE_ENABLED || cloudTtsOff;");
+    expect(src).toContain("if (!SERVER_VOICE_ENABLED || (lang !== 'en' && isCloudTtsOff())) {");
+    expect(src).toContain("if (SERVER_VOICE_ENABLED && detectedLang === 'en' && normalized) {");
     expect(src).toContain('if (!isCloudTtsOff()) {\n          try {\n            audio = new Audio(proxyUrl);');
     expect(src).toContain('sentenceIdx + 1 < sentences.length && !isCloudTtsOff()');
     expect(src).toContain("if (lang !== 'en') noteCloudTtsFailure(proxyUrl);");

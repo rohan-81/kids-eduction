@@ -115,10 +115,11 @@ describe('BUG 2: Audio Latency & Performance Optimization', () => {
     expect(audioCode).toContain('voiceCache.get(cacheKey)');
   });
 
-  test('audioService keeps bundled prompts local and uses backend audio for unbundled Indic prompts', () => {
+  test('audioService keeps bundled prompts local and uses the device voice for unbundled prompts (server voice off)', () => {
     const audioCode = readNormalized(audioServicePath);
     expect(audioCode).toContain('const targetSource = localSource ||');
-    expect(audioCode).toContain("lang === 'en' ? null : buildTtsUrl(text, lang)");
+    expect(audioCode).toContain("lang === 'en' || !SERVER_VOICE_ENABLED ? null : buildTtsUrl(text, lang)");
+    expect(audioCode).toContain('export const SERVER_VOICE_ENABLED = false;');
     expect(audioCode).toContain('this.speakNativeSpeech(text, lang, requestId, onDone);');
   });
 
