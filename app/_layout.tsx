@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { Platform, AppState, AppStateStatus, BackHandler, ToastAndroid, View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Stack, usePathname } from 'expo-router';
+import { enableFreeze } from 'react-native-screens';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Image as ExpoImage } from 'expo-image';
@@ -8,6 +9,10 @@ import { AppProvider } from '../src/context/AppContext';
 import { kidPalette, kidSizes } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { crashReportingService } from '../src/services/crashReportingService';
+
+if (Platform.OS !== 'web') {
+  enableFreeze(true);
+}
 
 const shellStyles = StyleSheet.create({
   page: {

@@ -22,7 +22,7 @@ import { LessonActionSection } from '../../src/components/LessonActionSection';
 import { AppIcon } from '../../src/components/AppIcon';
 import { TracingCanvas } from '../../src/components/TracingCanvas';
 import { PastelButton } from '../../src/components/PastelButton';
-import { LESSONS, getLessonDisplayLabels } from '../../src/data/lessons';
+import { getLessonsByCategory, getLessonDisplayLabels } from '../../src/data/lessons';
 import { AgeGroup, AppLanguage, LessonItem } from '../../src/types';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
 import { Remote3DImage } from '../../src/components/common/Remote3DImage';
@@ -335,7 +335,7 @@ export default function LessonDetailScreen() {
     let cancelled = false;
     // Same query the Lesson Explorer uses, so Prev/Next follow the list the child just saw.
     setCategoryLessons(
-      filterLessonsForClass(LESSONS.filter((l) => l.categoryId === categoryId), ageGroup, categoryId)
+      filterLessonsForClass(getLessonsByCategory(categoryId), ageGroup, categoryId)
     );
     apiService.fetchLessons(language, ageGroup, categoryId).then((list) => {
       if (!cancelled && list.length > 0) setCategoryLessons(list);

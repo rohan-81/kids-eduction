@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, useWindowDimensions, TouchableOpacity, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useApp } from '../src/context/AppContext';
+import { useSettings } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { safeGetApiBaseUrl } from '../src/services/apiConfig';
@@ -17,7 +17,7 @@ interface PolicySection {
 }
 
 export default function PrivacyPolicyScreen() {
-  const { language } = useApp();
+  const { language } = useSettings();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
 

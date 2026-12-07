@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { LESSONS } from '../data/lessons';
+import { LESSONS, getLessonById } from '../data/lessons';
 import { CATEGORIES } from '../data/categories';
 import { ADVENTURE_LEVELS, type AdventureLevel } from '../data/adventureLevels';
 import { COLORING_TEMPLATES } from '../data/coloringTemplates';
@@ -116,8 +116,11 @@ export function lessonIdAliases(id: string): string[] {
 
 /** Finds a lesson in the bundled offline data, honouring legacy id aliases. */
 export function findBundledLesson(id: string): LessonItem | undefined {
-  const aliases = lessonIdAliases(id);
-  return LESSONS.find((l) => aliases.includes(l.id));
+  for (const alias of lessonIdAliases(id)) {
+    const hit = getLessonById(alias);
+    if (hit) return hit;
+  }
+  return undefined;
 }
 
 /**

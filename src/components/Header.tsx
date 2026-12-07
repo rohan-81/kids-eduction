@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Platform, useWindowDimensions
 import { useRouter } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 import { spacing, radii } from '../theme/spacing';
-import { useApp } from '../context/AppContext';
+import { useProgress, useSettings } from '../context/AppContext';
 import { soundEffects } from '../services/soundEffects';
 import { audioService } from '../services/audioService';
 import { AppIcon } from './AppIcon';
@@ -18,7 +18,27 @@ interface HeaderProps {
   onBack?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
+const HeaderStarsBadge: React.FC<{ isNarrow: boolean; language: 'gu' | 'hi' | 'en' }> = React.memo(({ isNarrow, language }) => {
+  const router = useRouter();
+  const { progress } = useProgress();
+  return (
+    <TouchableOpacity
+      onPress={() => {
+        soundEffects.playBubblePop();
+        router.push('/rewards');
+      }}
+      style={[styles.starBadge, isNarrow && styles.starBadgeNarrow]}
+      activeOpacity={0.8}
+    >
+      <AppIcon name="star" size={isNarrow ? 15 : 18} />
+      <Text style={[styles.starCount, isNarrow && styles.starCountNarrow]}>
+        {formatNumberDigits(progress.stars || 0, language)}
+      </Text>
+    </TouchableOpacity>
+  );
+});
+
+export const Header: React.FC<HeaderProps> = React.memo(({
   title,
   showBack = true,
   showStars = true,
@@ -30,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
   const isNarrow = width < 360;
   // e.g. "Gujarati Consonants (Ka Kha Ga)" between the back button and the star/sound buttons
   const isLongTitle = width < 480 && (title?.length ?? 0) > 22;
-  const { progress, soundEnabled, toggleSound, language } = useApp();
+  const { soundEnabled, toggleSound, language } = useSettings();
 
   const handleToggleSound = () => {
     toggleSound();
@@ -131,21 +151,7 @@ export const Header: React.FC<HeaderProps> = ({
       </View>
 
       <View style={[styles.right, isNarrow && styles.rightNarrow]}>
-        {showStars ? (
-          <TouchableOpacity
-            onPress={() => {
-              soundEffects.playBubblePop();
-              router.push('/rewards');
-            }}
-            style={[styles.starBadge, isNarrow && styles.starBadgeNarrow]}
-            activeOpacity={0.8}
-          >
-            <AppIcon name="star" size={isNarrow ? 15 : 18} />
-            <Text style={[styles.starCount, isNarrow && styles.starCountNarrow]}>
-              {formatNumberDigits(progress.stars || 0, language)}
-            </Text>
-          </TouchableOpacity>
-        ) : null}
+        {showStars ? <HeaderStarsBadge isNarrow={isNarrow} language={language} /> : null}
 
         <TouchableOpacity hitSlop={{ top: 7, bottom: 7, left: 7, right: 7 }}
           onPress={handleToggleSound}
@@ -163,7 +169,7 @@ export const Header: React.FC<HeaderProps> = ({
       </View>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   header: {

@@ -21,7 +21,7 @@ import { Header } from '../../src/components/Header';
 import { BottomNav } from '../../src/components/BottomNav';
 import { MascotGuide } from '../../src/components/MascotGuide';
 import { CATEGORIES } from '../../src/data/categories';
-import { LESSONS, getLessonAudio, getLessonDisplayLabels } from '../../src/data/lessons';
+import { LESSONS, getLessonsByCategory, getLessonAudio, getLessonDisplayLabels } from '../../src/data/lessons';
 import { LessonItem } from '../../src/types';
 import { apiService } from '../../src/services/apiService';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
@@ -702,7 +702,7 @@ export default function CategoryLessonsScreen() {
 
   useEffect(() => {
     let isMounted = true;
-    const initialLocal = LESSONS.filter((l) => l.categoryId === currentCategory.id);
+    const initialLocal = getLessonsByCategory(currentCategory.id);
     const filteredLocal = applyCurriculumFilters(initialLocal);
     setLessons(filteredLocal);
     setIsLoadingLessons(filteredLocal.length === 0);
