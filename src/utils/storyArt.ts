@@ -40,7 +40,7 @@ export function toAbsoluteImageUrl(value: string, apiBaseUrl: string): string {
 }
 
 /** Bump when the story artwork is regenerated so browsers/devices skip old cached images. */
-export const STORY_ART_VERSION = '3d_art_v3';
+export const STORY_ART_VERSION = '3d_art_v4';
 
 /** Appends the artwork version as a cache-busting query param (keeps any existing query). */
 export function withArtVersion(url: string, version: string = STORY_ART_VERSION): string {

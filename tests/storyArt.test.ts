@@ -28,9 +28,9 @@ describe('image references from the backend', () => {
   });
 
   test('artwork URLs get a cache-busting version without breaking existing queries', () => {
-    expect(STORY_ART_VERSION).toBe('3d_art_v3');
-    expect(withArtVersion('http://h/media/a.png')).toBe('http://h/media/a.png?v=3d_art_v3');
-    expect(withArtVersion('http://h/a.png?w=640')).toBe('http://h/a.png?w=640&v=3d_art_v3');
+    expect(STORY_ART_VERSION).toBe('3d_art_v4');
+    expect(withArtVersion('http://h/media/a.png')).toBe(`http://h/media/a.png?v=${STORY_ART_VERSION}`);
+    expect(withArtVersion('http://h/a.png?w=640')).toBe(`http://h/a.png?w=640&v=${STORY_ART_VERSION}`);
     expect(withArtVersion('http://h/a.png?v=old')).toBe('http://h/a.png?v=old');
   });
 

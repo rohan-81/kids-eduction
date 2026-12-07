@@ -30,13 +30,13 @@ P, W, H = gc.P, gc.W, gc.H
 
 
 def _character(name, height, flip=False):
-    """Cover loader, but reads backend/media/characters and accepts .png or .webp renders."""
+    """Cover loader, preferring the high-res 3D .webp renders over legacy .png sprites."""
     key = (name, height, flip)
     if key in gc._char_cache:
         return gc._char_cache[key]
-    path = CHARS / f'3d_{name}.png'
+    path = CHARS / f'3d_{name}.webp'
     if not path.exists():
-        path = CHARS / f'3d_{name}.webp'
+        path = CHARS / f'3d_{name}.png'
     im = Image.open(path).convert('RGBA')
     im = im.crop(im.split()[3].point(lambda a: 255 if a > 24 else 0).getbbox())
     im = gc.strip_ground_plate(im)
@@ -170,13 +170,42 @@ def sparkles(c, pts, color='#FFFFFF'):
 
 
 def axe(c, x, y, color, size=1.0):
-    """A small axe: wooden handle with a coloured blade (gold, silver or iron)."""
-    blade = {'gold': ('#FBBF24', '#FFF3B0', '#B45309'), 'silver': ('#CBD5E1', '#F8FAFC', '#64748B'),
-             'iron': ('#64748B', '#A3AFC2', '#334155')}[color]
-    gc.tube(c, [(x + k * 0.15 * size, y + k * size) for k in range(0, 60)], 7 * size, '#A16207', '#DDB088', '#5C2E0E')
-    gc.put_ball(c, x + 14 * size, y + 8 * size, 34 * size, 26 * size, *blade)
+    """A 3D-shaded axe with wooden handle and curved metallic blade (gold, silver or iron)."""
+    pal = {
+        'gold': [('#FFF7C2', 0), ('#FDE047', 0.35), ('#F59E0B', 0.7), ('#C2690C', 1)],
+        'silver': [('#FFFFFF', 0), ('#E2E8F0', 0.4), ('#94A3B8', 0.75), ('#475569', 1)],
+        'iron': [('#CBD5E1', 0), ('#64748B', 0.45), ('#334155', 0.8), ('#1E293B', 1)],
+    }[color]
+    edge_c = {'gold': '#FFFDE7', 'silver': '#FFFFFF', 'iron': '#E2E8F0'}[color]
+    collar = {'gold': ('#F2B630', '#FFF3B0', '#9A6416'),
+              'silver': ('#CBD5E1', '#FFFFFF', '#475569'),
+              'iron': ('#64748B', '#CBD5E1', '#1E293B')}[color]
     if color == 'gold':
-        gc.glow(c, x + 10 * size, y + 10 * size, 40 * size, '#FFE27A', 0.7)
+        gc.glow(c, x + 22 * size, y + 26 * size, 58 * size, '#FFE27A', 0.75)
+    # Wooden handle
+    gc.tube(c, [(x + k * 0.14 * size, y + 86 * size - k * 1.45 * size) for k in range(0, 62)],
+            5.5 * size, '#A16207', '#DDB088', '#5C2E0E')
+    # Curved blade head matching the woodcutter cover
+    bx, by = x + 6 * size, y + 14 * size
+    blade_pts = [(bx - 2 * size, by - 11 * size), (bx + 18 * size, by - 14 * size)]
+    for k in range(21):
+        ang = -1.05 + k * 2.1 / 20
+        blade_pts.append((bx + (24 + math.cos(ang) * 28) * size, by + (math.sin(ang) * 28) * size))
+    blade_pts += [(bx + 18 * size, by + 14 * size), (bx - 2 * size, by + 11 * size)]
+    mask = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(mask).polygon([(P(px), P(py)) for px, py in blade_pts], fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(P(0.5)))
+    crop = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    band_h = max(16, P(58 * size))
+    band = gc.vgrad([(p, hex_c) for (hex_c, p) in pal], (W, band_h))
+    crop.paste(band, (0, max(0, P(by - 28 * size))))
+    crop.putalpha(mask)
+    c.alpha_composite(crop)
+    edge = gc.new_layer()
+    ImageDraw.Draw(edge).arc([P(bx - 6 * size), P(by - 28 * size), P(bx + 52 * size), P(by + 28 * size)],
+                             -60, 60, fill=gc.hexc(edge_c, 225), width=max(2, P(2.2 * size)))
+    c.alpha_composite(edge.filter(ImageFilter.GaussianBlur(P(0.6))))
+    gc.put_ball(c, bx + 4 * size, by, 14 * size, 24 * size, *collar)
 
 
 # ------------------------------------------------------------------ story pages
