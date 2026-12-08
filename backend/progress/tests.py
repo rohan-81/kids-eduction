@@ -171,3 +171,110 @@ class CloudSyncTest(TestCase):
             Reward.objects.filter(child_profile=self.child, reward_type='certificate').count(),
             0,
         )
+
+    def test_wrong_answer_deletion_tombstone_and_rerecord(self):
+        q1 = {'id': 'math-q1', 'prompt': '2 + 2 = ?', 'correctOption': '4', 'updatedAt': 1000}
+        res1 = self.api.post('/api/sync/', _sync_payload(self.child.id, wrong_answers=[q1]), format='json')
+        self.assertEqual(res1.status_code, 200)
+        self.assertEqual([w['id'] for w in res1.json()['wrong_answers']], ['math-q1'])
+
+        # Device A clears q1 and records tombstone > 1000
+        res2 = self.api.post(
+            '/api/sync/',
+            _sync_payload(self.child.id, wrong_answers=[], wrong_answer_tombstones={'math-q1': 2000}),
+            format='json',
+        )
+        self.assertEqual(res2.status_code, 200)
+        self.assertEqual(res2.json()['wrong_answers'], [])
+
+        # Stale Device B still has old q1 (updatedAt=1000) and syncs: backend must NOT resurrect q1
+        res3 = self.api.post('/api/sync/', _sync_payload(self.child.id, wrong_answers=[q1]), format='json')
+        self.assertEqual(res3.status_code, 200)
+        self.assertEqual(res3.json()['wrong_answers'], [])
+        self.assertEqual(res3.json()['wrong_answer_tombstones'].get('math-q1'), 2000)
+
+        # Learner answers q1 wrong again later (updatedAt=3000 > 2000): backend must allow re-recording
+        q1_again = {**q1, 'updatedAt': 3000}
+        res4 = self.api.post('/api/sync/', _sync_payload(self.child.id, wrong_answers=[q1_again]), format='json')
+        self.assertEqual(res4.status_code, 200)
+        self.assertEqual([w['id'] for w in res4.json()['wrong_answers']], ['math-q1'])
+
+    def test_garden_inventory_multi_device_counters_and_stale_snapshots(self):
+        # Device A earns 1 seed and 4 water -> server has 6 seeds, 14 water
+        res_a = self.api.post(
+            '/api/sync/',
+            _sync_payload(
+                self.child.id,
+                garden_state={
+                    'seeds': 6,
+                    'water': 14,
+                    'seeds_earned_total': 1,
+                    'seeds_spent_total': 0,
+                    'water_earned_total': 4,
+                    'water_spent_total': 0,
+                    'device_id': 'dev-a',
+                    'plants': [],
+                },
+            ),
+            format='json',
+        )
+        self.assertEqual(res_a.status_code, 200)
+        self.assertEqual(res_a.json()['garden_state']['seeds'], 6)
+        self.assertEqual(res_a.json()['garden_state']['water'], 14)
+
+        # Stale Device B sends starter snapshot (5, 10) with 0 earned / 0 spent -> server stays (6, 14)
+        res_b_stale = self.api.post(
+            '/api/sync/',
+            _sync_payload(
+                self.child.id,
+                garden_state={
+                    'seeds': 5,
+                    'water': 10,
+                    'seeds_earned_total': 0,
+                    'seeds_spent_total': 0,
+                    'water_earned_total': 0,
+                    'water_spent_total': 0,
+                    'device_id': 'dev-b',
+                    'plants': [],
+                },
+            ),
+            format='json',
+        )
+        self.assertEqual(res_b_stale.status_code, 200)
+        self.assertEqual(res_b_stale.json()['garden_state']['seeds'], 6)
+        self.assertEqual(res_b_stale.json()['garden_state']['water'], 14)
+
+        # Device B spends 1 seed & 1 water and earns 2 water -> server becomes (5, 15)
+        b_spend_payload = _sync_payload(
+            self.child.id,
+            garden_state={
+                'seeds': 4,
+                'water': 11,
+                'seeds_earned_total': 0,
+                'seeds_spent_total': 1,
+                'water_earned_total': 2,
+                'water_spent_total': 1,
+                'device_id': 'dev-b',
+                'plants': [],
+            },
+        )
+        res_b_spend = self.api.post('/api/sync/', b_spend_payload, format='json')
+        self.assertEqual(res_b_spend.status_code, 200)
+        self.assertEqual(res_b_spend.json()['garden_state']['seeds'], 5)
+        self.assertEqual(res_b_spend.json()['garden_state']['water'], 15)
+
+        # Offline retry of exact same Device B payload is idempotent -> still (5, 15)
+        res_b_retry = self.api.post('/api/sync/', b_spend_payload, format='json')
+        self.assertEqual(res_b_retry.status_code, 200)
+        self.assertEqual(res_b_retry.json()['garden_state']['seeds'], 5)
+        self.assertEqual(res_b_retry.json()['garden_state']['water'], 15)
+
+        # Legacy client without counters sending (5, 10) cannot overwrite server (5, 15)
+        res_legacy = self.api.post(
+            '/api/sync/',
+            _sync_payload(self.child.id, garden_state={'seeds': 5, 'water': 10, 'plants': []}),
+            format='json',
+        )
+        self.assertEqual(res_legacy.status_code, 200)
+        self.assertEqual(res_legacy.json()['garden_state']['seeds'], 5)
+        self.assertEqual(res_legacy.json()['garden_state']['water'], 15)

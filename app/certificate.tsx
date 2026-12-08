@@ -490,41 +490,61 @@ export default function CertificateScreen() {
               </View>
             </View>
 
-            {/* Download PNG & Print A4 Buttons (Only enabled for EARNED certificates) */}
+            {/* Download PNG & Print A4 Buttons on Web; Share Achievement on Native (Only enabled for EARNED certificates) */}
             {isSelectedUnlocked ? (
-              <View style={styles.actionButtonsRow}>
-                <TouchableOpacity
-                  style={[styles.actionBtnBase, styles.downloadActionBtn]}
-                  onPress={handleDownloadPng}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                >
-                  <Glyph name="download" size={18} color="#FFFFFF" strokeWidth={2.6} />
-                  <Text style={styles.actionBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
-                    {language === 'gu'
-                      ? 'ઇમેજ ડાઉનલોડ (PNG)'
-                      : language === 'hi'
-                      ? 'इमेज डाउनलोड (PNG)'
-                      : 'Download PNG'}
-                  </Text>
-                </TouchableOpacity>
+              Platform.OS === 'web' ? (
+                <View style={styles.actionButtonsRow}>
+                  <TouchableOpacity
+                    style={[styles.actionBtnBase, styles.downloadActionBtn]}
+                    onPress={handleDownloadPng}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                  >
+                    <Glyph name="download" size={18} color="#FFFFFF" strokeWidth={2.6} />
+                    <Text style={styles.actionBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                      {language === 'gu'
+                        ? 'ઇમેજ ડાઉનલોડ (PNG)'
+                        : language === 'hi'
+                        ? 'इमेज डाउनलोड (PNG)'
+                        : 'Download PNG'}
+                    </Text>
+                  </TouchableOpacity>
 
-                <TouchableOpacity
-                  style={[styles.actionBtnBase, styles.printActionBtn]}
-                  onPress={handlePrint}
-                  activeOpacity={0.85}
-                  accessibilityRole="button"
-                >
-                  <PrinterIcon size={18} color="#FFFFFF" strokeWidth={2.6} />
-                  <Text style={styles.actionBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
-                    {language === 'gu'
-                      ? 'પ્રિન્ટ / PDF (A4)'
-                      : language === 'hi'
-                      ? 'प्रिंट / PDF (A4)'
-                      : 'Print / Save A4 PDF'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
+                  <TouchableOpacity
+                    style={[styles.actionBtnBase, styles.printActionBtn]}
+                    onPress={handlePrint}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                  >
+                    <PrinterIcon size={18} color="#FFFFFF" strokeWidth={2.6} />
+                    <Text style={styles.actionBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                      {language === 'gu'
+                        ? 'પ્રિન્ટ / PDF (A4)'
+                        : language === 'hi'
+                        ? 'प्रिंट / PDF (A4)'
+                        : 'Print / Save A4 PDF'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <View style={styles.actionButtonsRow}>
+                  <TouchableOpacity
+                    style={[styles.actionBtnBase, styles.downloadActionBtn]}
+                    onPress={handlePrint}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                  >
+                    <Glyph name="sparkle" size={18} color="#FFFFFF" strokeWidth={2.6} />
+                    <Text style={styles.actionBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                      {language === 'gu'
+                        ? 'પ્રમાણપત્ર શેર કરો'
+                        : language === 'hi'
+                        ? 'प्रमाणपत्र शेयर करें'
+                        : 'Share Certificate'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )
             ) : (
               <View style={styles.lockedHintBanner}>
                 <Glyph name="lock" size={18} color="#B45309" strokeWidth={2.4} />

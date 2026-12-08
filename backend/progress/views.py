@@ -212,8 +212,8 @@ def _safe_client_date(raw_value):
     return server_today
 
 
-def _merge_badges(existing_unlocks, incoming_badges):
-    base = existing_unlocks.get('_badges') if isinstance(existing_unlocks, dict) else []
+def _merge_badges(existing_unlocks, incoming_badges, key='_badges'):
+    base = existing_unlocks.get(key) if isinstance(existing_unlocks, dict) else []
     items = [str(b)[:80] for b in (base if isinstance(base, list) else []) if isinstance(b, str)][:200]
     seen = set(items)
     for b in incoming_badges if isinstance(incoming_badges, list) else []:
@@ -226,13 +226,58 @@ def _merge_badges(existing_unlocks, incoming_badges):
     return items
 
 
-def _merge_garden_state(existing_unlocks, incoming_garden):
+def _merge_garden_state(existing_unlocks, incoming_garden, fallback_device_id=''):
     base = existing_unlocks.get('_garden_state') if isinstance(existing_unlocks, dict) else {}
     if not isinstance(base, dict):
         base = {}
+    base_has_state = any(k in base for k in ('seeds', 'water', 'plants'))
+    base_seeds = safe_int(base.get('seeds'), default=5, lo=0, hi=5000)
+    base_water = safe_int(base.get('water'), default=10, lo=0, hi=5000)
+    base_devices = dict(base.get('_devices')) if isinstance(base.get('_devices'), dict) else {}
+
     inc = incoming_garden if isinstance(incoming_garden, dict) else {}
-    seeds = safe_int(inc.get('seeds') if 'seeds' in inc else base.get('seeds'), default=5, lo=0, hi=5000)
-    water = safe_int(inc.get('water') if 'water' in inc else base.get('water'), default=10, lo=0, hi=5000)
+    device_id = str(inc.get('device_id') or fallback_device_id or '').strip()[:80]
+    has_counters = bool(device_id) and any(
+        k in inc for k in ('seeds_earned_total', 'seeds_spent_total', 'water_earned_total', 'water_spent_total')
+    )
+
+    if has_counters:
+        raw_dev = base_devices.get(device_id) if isinstance(base_devices.get(device_id), dict) else {}
+        prev_se = safe_int(raw_dev.get('seeds_earned'), default=0, lo=0, hi=100000)
+        prev_ss = safe_int(raw_dev.get('seeds_spent'), default=0, lo=0, hi=100000)
+        prev_we = safe_int(raw_dev.get('water_earned'), default=0, lo=0, hi=100000)
+        prev_ws = safe_int(raw_dev.get('water_spent'), default=0, lo=0, hi=100000)
+
+        inc_se = safe_int(inc.get('seeds_earned_total'), default=prev_se, lo=0, hi=100000)
+        inc_ss = safe_int(inc.get('seeds_spent_total'), default=prev_ss, lo=0, hi=100000)
+        inc_we = safe_int(inc.get('water_earned_total'), default=prev_we, lo=0, hi=100000)
+        inc_ws = safe_int(inc.get('water_spent_total'), default=prev_ws, lo=0, hi=100000)
+
+        seeds = min(5000, max(0, base_seeds + max(0, inc_se - prev_se) - max(0, inc_ss - prev_ss)))
+        water = min(5000, max(0, base_water + max(0, inc_we - prev_we) - max(0, inc_ws - prev_ws)))
+
+        base_devices[device_id] = {
+            'seeds_earned': max(prev_se, inc_se),
+            'seeds_spent': max(prev_ss, inc_ss),
+            'water_earned': max(prev_we, inc_we),
+            'water_spent': max(prev_ws, inc_ws),
+        }
+        if len(base_devices) > 32:
+            # Keep the most recent 32 devices so shop_unlocks stays bounded
+            for old_key in list(base_devices.keys())[:-32]:
+                del base_devices[old_key]
+    else:
+        if 'seeds' in inc:
+            inc_seeds = safe_int(inc.get('seeds'), default=base_seeds, lo=0, hi=5000)
+            seeds = max(base_seeds, inc_seeds) if base_has_state else inc_seeds
+        else:
+            seeds = base_seeds
+        if 'water' in inc:
+            inc_water = safe_int(inc.get('water'), default=base_water, lo=0, hi=5000)
+            water = max(base_water, inc_water) if base_has_state else inc_water
+        else:
+            water = base_water
+
     plants_by_id = {}
     for src in (base.get('plants'), inc.get('plants')):
         if not isinstance(src, list):
@@ -256,33 +301,85 @@ def _merge_garden_state(existing_unlocks, incoming_garden):
                     'stage': stage,
                     'maxStage': max_stage,
                 }
-    return {'seeds': seeds, 'water': water, 'plants': list(plants_by_id.values())}
+    out = {'seeds': seeds, 'water': water, 'plants': list(plants_by_id.values())}
+    if base_devices:
+        out['_devices'] = base_devices
+    return out
 
 
-def _merge_wrong_answers(existing_unlocks, incoming_wrong):
+def _serialize_garden_state(stored_garden, device_id=''):
+    if not isinstance(stored_garden, dict):
+        return None
+    out = {
+        'seeds': safe_int(stored_garden.get('seeds'), default=5, lo=0, hi=5000),
+        'water': safe_int(stored_garden.get('water'), default=10, lo=0, hi=5000),
+        'plants': stored_garden.get('plants') if isinstance(stored_garden.get('plants'), list) else [],
+    }
+    devices = stored_garden.get('_devices')
+    clean_dev = str(device_id or '').strip()[:80]
+    if clean_dev and isinstance(devices, dict) and isinstance(devices.get(clean_dev), dict):
+        rec = devices[clean_dev]
+        out['seeds_earned_total'] = safe_int(rec.get('seeds_earned'), default=0, lo=0, hi=100000)
+        out['seeds_spent_total'] = safe_int(rec.get('seeds_spent'), default=0, lo=0, hi=100000)
+        out['water_earned_total'] = safe_int(rec.get('water_earned'), default=0, lo=0, hi=100000)
+        out['water_spent_total'] = safe_int(rec.get('water_spent'), default=0, lo=0, hi=100000)
+    return out
+
+
+def _merge_wrong_answers(existing_unlocks, incoming_wrong, incoming_tombstones=None):
     base = existing_unlocks.get('_wrong_answers') if isinstance(existing_unlocks, dict) else []
     base_list = base if isinstance(base, list) else []
-    if incoming_wrong is None:
-        return base_list
-    out = []
-    seen = set()
+    base_tomb = existing_unlocks.get('_wrong_answer_tombstones') if isinstance(existing_unlocks, dict) else {}
+
+    tombstones = {}
+    for src in (base_tomb, incoming_tombstones):
+        if not isinstance(src, dict):
+            continue
+        for k, v in src.items():
+            wid = str(k or '')[:80]
+            if not wid:
+                continue
+            ts = safe_int(v, default=0, lo=0, hi=2**50)
+            if ts > tombstones.get(wid, -1):
+                tombstones[wid] = ts
+    if len(tombstones) > 200:
+        # Keep the 200 newest tombstones
+        sorted_items = sorted(tombstones.items(), key=lambda kv: kv[1], reverse=True)[:200]
+        tombstones = dict(sorted_items)
+
+    if incoming_wrong is None and incoming_tombstones is None:
+        return [w for w in base_list if isinstance(w, dict) and tombstones.get(str(w.get('id') or '')[:80], -1) < safe_int(w.get('updatedAt'), default=0, lo=0, hi=2**50)], tombstones
+
+    by_id = {}
     for source in (incoming_wrong if isinstance(incoming_wrong, list) else [], base_list):
         for w in source:
             if not isinstance(w, dict):
                 continue
             wid = str(w.get('id') or '')[:80]
-            if not wid or wid in seen or len(out) >= 100:
+            if not wid:
                 continue
-            seen.add(wid)
-            out.append({
-                'id': wid,
-                'prompt': str(w.get('prompt') or '')[:300],
-                'correctOption': str(w.get('correctOption') or '')[:160],
-                **({'hint': str(w['hint'])[:240]} if w.get('hint') else {}),
-                **({'language': str(w['language'])[:10]} if w.get('language') else {}),
-                **({'gameType': str(w['gameType'])[:40]} if w.get('gameType') else {}),
-            })
-    return out
+            w_ts = safe_int(w.get('updatedAt'), default=0, lo=0, hi=2**50)
+            prev = by_id.get(wid)
+            if prev is None or w_ts > prev[0]:
+                entry = {
+                    'id': wid,
+                    'prompt': str(w.get('prompt') or '')[:300],
+                    'correctOption': str(w.get('correctOption') or '')[:160],
+                    **({'hint': str(w['hint'])[:240]} if w.get('hint') else {}),
+                    **({'language': str(w['language'])[:10]} if w.get('language') else {}),
+                    **({'gameType': str(w['gameType'])[:40]} if w.get('gameType') else {}),
+                    **({'updatedAt': w_ts} if w_ts > 0 else {}),
+                }
+                by_id[wid] = (w_ts, entry)
+
+    out = []
+    for wid, (w_ts, entry) in by_id.items():
+        if tombstones.get(wid, -1) >= w_ts:
+            continue
+        out.append(entry)
+        if len(out) >= 100:
+            break
+    return out, tombstones
 
 
 def _legacy_device_spend(child):
@@ -713,11 +810,26 @@ class CloudSyncView(APIView):
             incoming_unlocks = request.data.get('shop_unlocks')
             incoming_daily = request.data.get('daily_claims')
             incoming_badges = request.data.get('badges')
+            incoming_rewarded_badges = request.data.get('rewarded_badges')
             incoming_garden_state = request.data.get('garden_state')
             incoming_wrong = request.data.get('wrong_answers')
+            incoming_wrong_tombstones = request.data.get('wrong_answer_tombstones')
+            sync_device_id = (
+                (wallet_data.get('device_id') if isinstance(wallet_data, dict) else None)
+                or (incoming_garden_state.get('device_id') if isinstance(incoming_garden_state, dict) else None)
+                or ''
+            )
             has_unlock_updates = any(
                 x is not None
-                for x in (incoming_unlocks, incoming_daily, incoming_badges, incoming_garden_state, incoming_wrong)
+                for x in (
+                    incoming_unlocks,
+                    incoming_daily,
+                    incoming_badges,
+                    incoming_rewarded_badges,
+                    incoming_garden_state,
+                    incoming_wrong,
+                    incoming_wrong_tombstones,
+                )
             )
             if is_reset or has_unlock_updates:
                 base_unlocks = {} if is_reset else (wallet.shop_unlocks if isinstance(wallet.shop_unlocks, dict) else {})
@@ -736,19 +848,29 @@ class CloudSyncView(APIView):
                 merged_daily = _merge_daily_claims(base_unlocks, incoming_daily)
                 if merged_daily:
                     merged_unlocks['_daily_claims'] = merged_daily
-                merged_badges = _merge_badges(base_unlocks, incoming_badges)
+                merged_badges = _merge_badges(base_unlocks, incoming_badges, '_badges')
                 if merged_badges:
                     merged_unlocks['_badges'] = merged_badges
+                merged_rewarded_badges = _merge_badges(base_unlocks, incoming_rewarded_badges, '_rewarded_badges')
+                if merged_rewarded_badges:
+                    merged_unlocks['_rewarded_badges'] = merged_rewarded_badges
                 merged_garden_state = (
                     {'seeds': 5, 'water': 10, 'plants': []}
                     if is_reset
-                    else _merge_garden_state(base_unlocks, incoming_garden_state)
+                    else _merge_garden_state(base_unlocks, incoming_garden_state, fallback_device_id=sync_device_id)
                 )
                 if merged_garden_state.get('plants') or incoming_garden_state is not None or is_reset:
                     merged_unlocks['_garden_state'] = merged_garden_state
-                merged_wrong = [] if is_reset else _merge_wrong_answers(base_unlocks, incoming_wrong)
+                if is_reset:
+                    merged_wrong, merged_wrong_tombstones = [], {}
+                else:
+                    merged_wrong, merged_wrong_tombstones = _merge_wrong_answers(
+                        base_unlocks, incoming_wrong, incoming_wrong_tombstones
+                    )
                 if merged_wrong or incoming_wrong is not None or is_reset:
                     merged_unlocks['_wrong_answers'] = merged_wrong
+                if merged_wrong_tombstones or incoming_wrong_tombstones is not None or is_reset:
+                    merged_unlocks['_wrong_answer_tombstones'] = merged_wrong_tombstones
                 if isinstance(wallet.shop_unlocks, dict) and '_mission_rewards' in wallet.shop_unlocks:
                     merged_unlocks['_mission_rewards'] = wallet.shop_unlocks['_mission_rewards']
                 wallet.shop_unlocks = merged_unlocks
@@ -970,8 +1092,17 @@ class CloudSyncView(APIView):
             'shop_unlocks': _merge_shop_unlocks(stored_unlocks, None),
             'daily_claims': _merge_daily_claims(stored_unlocks, None),
             'badges': stored_unlocks.get('_badges') if isinstance(stored_unlocks.get('_badges'), list) else [],
-            'garden_state': stored_unlocks.get('_garden_state') if isinstance(stored_unlocks.get('_garden_state'), dict) else None,
+            'rewarded_badges': stored_unlocks.get('_rewarded_badges') if isinstance(stored_unlocks.get('_rewarded_badges'), list) else [],
+            'garden_state': _serialize_garden_state(
+                stored_unlocks.get('_garden_state'),
+                device_id=(
+                    (wallet_data.get('device_id') if isinstance(wallet_data, dict) else None)
+                    or (incoming_garden_state.get('device_id') if isinstance(incoming_garden_state, dict) else None)
+                    or ''
+                ),
+            ),
             'wrong_answers': stored_unlocks.get('_wrong_answers') if isinstance(stored_unlocks.get('_wrong_answers'), list) else [],
+            'wrong_answer_tombstones': stored_unlocks.get('_wrong_answer_tombstones') if isinstance(stored_unlocks.get('_wrong_answer_tombstones'), dict) else {},
             'screen_time': {
                 'minutes_used': screen_minutes_out,
                 'daily_limit_minutes': screen_limit_out,

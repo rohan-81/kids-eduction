@@ -90,11 +90,11 @@ describe('First-item Prev suppression & Lesson sibling scoping', () => {
 
     const gu = getLessonDisplayLabels(probApple, 'gu');
     expect(gu.primaryLabel).toBe('સફરજનનો કોયડો');
-    expect(gu.secondaryBracket).toBe('(૩ + ૨ = ૫)');
+    expect(gu.secondaryBracket).toBe('૩ + ૨ = ૫');
 
     const hi = getLessonDisplayLabels(probApple, 'hi');
     expect(hi.primaryLabel).toBe('सेब का सवाल');
-    expect(hi.secondaryBracket).toBe('(३ + २ = ५)');
+    expect(hi.secondaryBracket).toBe('३ + २ = ५');
 
     const indexSrc = readNormalized('app/lessons/index.tsx');
     expect(indexSrc).toContain('cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail"');

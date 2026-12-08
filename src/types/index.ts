@@ -197,8 +197,14 @@ export interface UserProgress {
   coinsBaseline?: number;
   seeds: number;
   water: number;
+  seedsSpentTotal?: number;
+  waterSpentTotal?: number;
+  seedsBaseline?: number;
+  waterBaseline?: number;
   adventureLevel: number;
   earnedBadges: string[];
+  /** Badge IDs whose one-time coin bonus has already been credited to the wallet. */
+  rewardedBadges?: string[];
   /** Official milestone certificates automatically unlocked and stored in this account/profile. */
   earnedCertificates?: EarnedCertificateRecord[];
   gameStats: Record<string, { highScore: number; timesPlayed: number }>;
@@ -238,7 +244,9 @@ export interface UserProgress {
     hint?: string;
     language?: AppLanguage;
     gameType?: GameType;
+    updatedAt?: number;
   }>;
+  wrongAnswerTombstones?: Record<string, number>;
 }
 
 export interface ChildProfile {

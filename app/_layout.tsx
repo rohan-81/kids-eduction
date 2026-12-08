@@ -28,7 +28,7 @@ const shellStyles = StyleSheet.create({
     overflow: 'visible',
   },
 });
-import { audioService } from '../src/services/audioService';
+import { audioService, ensureNativeAudioMode } from '../src/services/audioService';
 import { rhymeAudioService } from '../src/services/rhymeAudioService';
 import { soundEffects } from '../src/services/soundEffects';
 import { ScreenWellnessOverlay } from '../src/components/ScreenWellnessOverlay';
@@ -70,6 +70,8 @@ function GlobalAudioRouteWatcher() {
         rhymeAudioService.stop();
         soundEffects.stopAnimalSound();
         soundEffects.stopBgm();
+      } else if (nextAppState === 'active' && Platform.OS === 'android') {
+        void ensureNativeAudioMode(true);
       }
     });
 

@@ -14,6 +14,7 @@ import {
 } from './storyAudioResolver';
 import { GUJARATI_NUMBERS, HINDI_NUMBERS } from '../utils/languageData';
 import { formatChildName } from '../utils/nameTransliterator';
+import { unrefTimer } from '../utils/runtime';
 
 export type VoiceGender = 'male' | 'female' | 'child';
 
@@ -303,7 +304,8 @@ interface SpeechBoundaryEvent {
 }
 
 let isAudioModeConfigured = false;
-export async function ensureNativeAudioMode(): Promise<void> {
+export async function ensureNativeAudioMode(refresh = false): Promise<void> {
+  if (refresh) isAudioModeConfigured = false;
   if (isAudioModeConfigured) return;
   if (setAudioModeAsyncFn) {
     try {
@@ -313,6 +315,76 @@ export async function ensureNativeAudioMode(): Promise<void> {
       });
       isAudioModeConfigured = true;
     } catch {}
+  }
+}
+
+let cancelAndroidSpeechWatchdog: (() => void) | null = null;
+
+type DeviceSpeechOptions = Omit<Speech.SpeechOptions, 'onBoundary'> & {
+  onBoundary?: (event: SpeechBoundaryEvent) => void;
+};
+
+function speakDeviceText(text: string, options: DeviceSpeechOptions): void {
+  if (Platform.OS !== 'android') {
+    Speech.speak(text, options);
+    return;
+  }
+
+  cancelAndroidSpeechWatchdog?.();
+  let timer: ReturnType<typeof setTimeout>;
+  let settled = false;
+  let started = false;
+
+  const finish = () => {
+    if (settled) return false;
+    settled = true;
+    clearTimeout(timer);
+    if (cancelAndroidSpeechWatchdog === finish) cancelAndroidSpeechWatchdog = null;
+    return true;
+  };
+
+  // Some Android engines silently drop an utterance or omit its completion callback.
+  const armTimeout = (delay: number) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!finish()) return;
+      try {
+        void Speech.stop()?.catch(() => {});
+      } catch {}
+      options.onError?.(new Error('Android text-to-speech timed out'));
+    }, delay);
+    unrefTimer(timer);
+  };
+
+  const markStarted = () => {
+    if (started) return;
+    started = true;
+    const words = text.trim().split(/\s+/).length;
+    armTimeout(8000 + (words * 1500) / Math.max(0.5, options.rate ?? 1));
+  };
+
+  cancelAndroidSpeechWatchdog = finish;
+  armTimeout(5000);
+  try {
+    Speech.speak(text, {
+      ...options,
+      onStart: () => {
+        if (settled) return;
+        markStarted();
+        options.onStart?.();
+      },
+      onBoundary: (event: SpeechBoundaryEvent) => {
+        if (settled) return;
+        markStarted();
+        options.onBoundary?.(event);
+      },
+      onDone: () => { if (finish()) options.onDone?.(); },
+      onStopped: () => { if (finish()) options.onStopped?.(); },
+      onError: (error) => { if (finish()) options.onError?.(error); },
+    });
+  } catch (error) {
+    finish();
+    throw error;
   }
 }
 
@@ -2133,7 +2205,7 @@ export const audioService = {
       // which throws IllformedLocaleException for hyphenated tags like "hi-IN" / "gu-IN".
       const nativeLocale = Platform.OS === 'android' ? targetLocale.split('-')[0] : targetLocale;
 
-      const speechOptions: Speech.SpeechOptions = {
+      const speechOptions: DeviceSpeechOptions = {
         language: nativeLocale,
         pitch: speechPitch,
         rate: speechRate,
@@ -2217,7 +2289,7 @@ export const audioService = {
           if (requestId === currentSpeechRequestId) {
             if (effectiveLang === 'en' && selectedVoiceIdentifier) {
               try {
-                Speech.speak(targetText, {
+                speakDeviceText(targetText, {
                   language: nativeLocale,
                   pitch: speechPitch,
                   rate: speechRate,
@@ -2276,7 +2348,7 @@ export const audioService = {
       if (selectedVoiceIdentifier) {
         speechOptions.voice = selectedVoiceIdentifier;
       }
-      Speech.speak(targetText, speechOptions);
+      speakDeviceText(targetText, speechOptions);
     } catch (e) {
       if (IS_DEV) console.log('Native speech error:', e);
       if (doneCb) {
@@ -3035,6 +3107,7 @@ export const audioService = {
   },
 
   stopInternal(emitEnd: boolean = true): void {
+    cancelAndroidSpeechWatchdog?.();
     if (activeLocalSpeech?.url) URL.revokeObjectURL(activeLocalSpeech.url);
     activeLocalSpeech = null;
     try {
@@ -3688,7 +3761,7 @@ export const audioService = {
       // which throws IllformedLocaleException for hyphenated tags like "hi-IN" / "gu-IN".
       const nativeLocale = Platform.OS === 'android' ? targetLocale.split('-')[0] : targetLocale;
 
-      const speechOptions: Speech.SpeechOptions = {
+      const speechOptions: DeviceSpeechOptions = {
         language: nativeLocale,
         pitch: speechPitch,
         rate: speechRate,
@@ -3793,6 +3866,7 @@ export const audioService = {
         },
         onStopped: () => {
           clearSentenceTimer();
+          if (!isNarrationPaused && requestId === currentSpeechRequestId) finishNarration();
         },
         onError: (err) => {
           clearSentenceTimer();
@@ -3804,7 +3878,7 @@ export const audioService = {
       };
 
       try {
-        Speech.speak(sentenceSpeechText, speechOptions);
+        speakDeviceText(sentenceSpeechText, speechOptions);
       } catch (e) {
         if (IS_DEV) console.log('[AudioService] Speech.speak threw:', e);
         sentenceIdx++;

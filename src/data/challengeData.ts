@@ -1,3 +1,5 @@
+import { stripRedundantAlias } from '../utils/labelCleanup';
+
 export interface TestQuestion {
   id: string;
   ageGroup?: '2-4' | '4-6' | '6-8' | 'all';
@@ -468,9 +470,15 @@ export function getRandomChallengeQuestions(
 
     return {
       ...q,
-      optionsGu: optIndices.map((i) => q.optionsGu[i]),
-      optionsHi: optIndices.map((i) => q.optionsHi[i]),
-      optionsEn: optIndices.map((i) => q.optionsEn[i]),
+      subjectGu: stripRedundantAlias(q.subjectGu),
+      subjectHi: stripRedundantAlias(q.subjectHi),
+      subjectEn: stripRedundantAlias(q.subjectEn),
+      optionsGu: optIndices.map((i) => stripRedundantAlias(q.optionsGu[i])),
+      optionsHi: optIndices.map((i) => stripRedundantAlias(q.optionsHi[i])),
+      optionsEn: optIndices.map((i) => stripRedundantAlias(q.optionsEn[i])),
+      correctAnswerGu: stripRedundantAlias(q.correctAnswerGu),
+      correctAnswerHi: stripRedundantAlias(q.correctAnswerHi),
+      correctAnswerEn: stripRedundantAlias(q.correctAnswerEn),
     };
   });
 }

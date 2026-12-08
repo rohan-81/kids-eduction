@@ -512,6 +512,10 @@ def _is_email_configured() -> bool:
     if getattr(settings, 'RESEND_API_KEY', '') or getattr(settings, 'BREVO_API_KEY', ''):
         return True
     backend_path = getattr(settings, 'EMAIL_BACKEND', '')
+    if getattr(settings, 'DEBUG', False) and any(
+        dev_be in backend_path.lower() for dev_be in ('console.', 'locmem.', 'filebased.')
+    ):
+        return True
     email_host = getattr(settings, 'EMAIL_HOST', '')
     if 'smtp' in backend_path.lower() and email_host:
         if email_host in ('localhost', '127.0.0.1'):
@@ -560,54 +564,72 @@ def _send_otp_email(to_email: str, greeting_name: str, otp: str, purpose: str = 
     from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@kidszone.app')
     resend_key = getattr(settings, 'RESEND_API_KEY', '')
     brevo_key = getattr(settings, 'BREVO_API_KEY', '')
+    errors = []
 
     if resend_key:
-        req = urllib.request.Request(
-            'https://api.resend.com/emails',
-            data=json.dumps({'from': from_email, 'to': [to_email], 'subject': subject, 'text': body}).encode('utf-8'),
-            headers={
-                'Authorization': f'Bearer {resend_key}',
-                'Content-Type': 'application/json',
-            },
-            method='POST',
-        )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            if resp.status >= 400:
-                raise RuntimeError(f'Resend HTTP {resp.status}')
-        return
+        try:
+            req = urllib.request.Request(
+                'https://api.resend.com/emails',
+                data=json.dumps({'from': from_email, 'to': [to_email], 'subject': subject, 'text': body}).encode('utf-8'),
+                headers={
+                    'Authorization': f'Bearer {resend_key}',
+                    'Content-Type': 'application/json',
+                    'User-Agent': 'KidsZone-Backend/1.0',
+                },
+                method='POST',
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                if resp.status >= 400:
+                    raise RuntimeError(f'Resend HTTP {resp.status}')
+            return
+        except Exception as exc:
+            errors.append(exc)
 
     if brevo_key:
-        req = urllib.request.Request(
-            'https://api.brevo.com/v3/smtp/email',
-            data=json.dumps({
-                'sender': {'name': 'KidsZone', 'email': from_email},
-                'to': [{'email': to_email}],
-                'subject': subject,
-                'textContent': body,
-            }).encode('utf-8'),
-            headers={
-                'api-key': brevo_key,
-                'Content-Type': 'application/json',
-            },
-            method='POST',
+        try:
+            req = urllib.request.Request(
+                'https://api.brevo.com/v3/smtp/email',
+                data=json.dumps({
+                    'sender': {'name': 'KidsZone', 'email': from_email},
+                    'to': [{'email': to_email}],
+                    'subject': subject,
+                    'textContent': body,
+                }).encode('utf-8'),
+                headers={
+                    'api-key': brevo_key,
+                    'Content-Type': 'application/json',
+                    'User-Agent': 'KidsZone-Backend/1.0',
+                },
+                method='POST',
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                if resp.status >= 400:
+                    raise RuntimeError(f'Brevo HTTP {resp.status}')
+            return
+        except Exception as exc:
+            errors.append(exc)
+
+    backend_path = getattr(settings, 'EMAIL_BACKEND', '').lower()
+    can_use_django_mail = bool(
+        getattr(settings, 'TESTING', False)
+        or (getattr(settings, 'DEBUG', False) and any(d in backend_path for d in ('console.', 'locmem.', 'filebased.')))
+        or ('smtp' in backend_path and getattr(settings, 'EMAIL_HOST', ''))
+    )
+    if can_use_django_mail:
+        sent = send_mail(
+            subject=subject,
+            message=body,
+            from_email=from_email,
+            recipient_list=[to_email],
+            fail_silently=False,
         )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            if resp.status >= 400:
-                raise RuntimeError(f'Brevo HTTP {resp.status}')
+        if sent < 1:
+            raise RuntimeError('SMTP did not accept message')
         return
 
-    if not _is_email_configured():
-        raise RuntimeError('EMAIL_NOT_CONFIGURED')
-
-    sent = send_mail(
-        subject=subject,
-        message=body,
-        from_email=from_email,
-        recipient_list=[to_email],
-        fail_silently=False,
-    )
-    if sent < 1:
-        raise RuntimeError('SMTP did not accept message')
+    if errors:
+        raise errors[-1]
+    raise RuntimeError('EMAIL_NOT_CONFIGURED')
 
 
 GENERIC_OTP_SENT_MSG = 'If an account with a registered email exists, a 6-digit OTP has been sent.'

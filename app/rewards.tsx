@@ -25,9 +25,14 @@ import { webStyle } from '../src/utils/webStyle';
 
 export default function RewardsScreen() {
   const router = useRouter();
-  const { progress, language, speak } = useApp();
+  const { progress, language, speak, syncBadgeRewards } = useApp();
 
   const [badges, setBadges] = useState<BadgeItemDef[]>(BADGE_DEFINITIONS);
+
+  useEffect(() => {
+    void syncBadgeRewards();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let isMounted = true;

@@ -319,24 +319,37 @@ export default function WorksheetsScreen() {
                 : 'Worksheets for Pencil Practice at Home'}
             </Text>
             <Text style={styles.headerBannerSub}>
-              {language === 'gu'
-                ? 'વાલીઓ ૧-ક્લિકમાં A4 પેપર પર પ્રિન્ટ કરી શકે છે અથવા PDF સેવ કરી શકે છે.'
-                : language === 'hi'
-                ? 'अभिभावक १-क्लिक में A4 पेपर पर प्रिंट कर सकते हैं या PDF सेव कर सकते हैं।'
-                : 'Parents can print on A4 paper or save as PDF in 1 click.'}
+              {Platform.OS === 'web'
+                ? language === 'gu'
+                  ? 'વાલીઓ ૧-ક્લિકમાં A4 પેપર પર પ્રિન્ટ કરી શકે છે અથવા PDF સેવ કરી શકે છે.'
+                  : language === 'hi'
+                  ? 'अभिभावक १-क्लिक में A4 पेपर पर प्रिंट कर सकते हैं या PDF सेव कर सकते हैं।'
+                  : 'Parents can print on A4 paper or save as PDF in 1 click.'
+                : language === 'gu'
+                  ? 'તમે આ વર્કશીટ શેર કરી શકો છો અથવા પ્રિન્ટ માટે સ્ક્રીનશોટ લઈ શકો છો.'
+                  : language === 'hi'
+                  ? 'आप इस वर्कशीट को शेयर कर सकते हैं या प्रिंट के लिए स्क्रीनशॉट ले सकते हैं।'
+                  : 'Share this worksheet summary or take a screenshot to print.'}
             </Text>
           </View>
           <TouchableOpacity
             style={[styles.printBtn, shadows.card]}
             onPress={handlePrint}
             activeOpacity={0.85}
+            accessibilityRole="button"
           >
             <Text style={styles.printBtnText}>
-              {language === 'gu'
-                ? 'પ્રિન્ટ / PDF ડાઉનલોડ'
-                : language === 'hi'
-                ? 'प्रिंट / PDF डाउनलोड'
-                : 'Print / Download PDF'}
+              {Platform.OS === 'web'
+                ? language === 'gu'
+                  ? 'પ્રિન્ટ / PDF ડાઉનલોડ'
+                  : language === 'hi'
+                  ? 'प्रिंट / PDF डाउनलोड'
+                  : 'Print / Download PDF'
+                : language === 'gu'
+                  ? 'વર્કશીટ શેર કરો'
+                  : language === 'hi'
+                  ? 'वर्कशीट शेयर करें'
+                  : 'Share Worksheet'}
             </Text>
           </TouchableOpacity>
         </View>

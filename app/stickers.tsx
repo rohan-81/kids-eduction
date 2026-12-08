@@ -15,7 +15,6 @@ import { StickerSceneMaker } from '../src/components/stickers/StickerSceneMaker'
 import { formatChildName } from '../src/utils/nameTransliterator';
 import {
   STICKER_CATALOG,
-  STARTER_UNLOCKED_STICKER_IDS,
   StickerItem,
   StickerScene,
   getStickerName,
@@ -248,11 +247,7 @@ export default function StickerAlbumScreen() {
     };
   }, []);
 
-  const unlockedIds = useMemo(() => {
-    const ids = new Set<string>([...STARTER_UNLOCKED_STICKER_IDS, ...(progress.unlockedStickers || [])]);
-    catalog.forEach((s) => s.defaultUnlocked && ids.add(s.id));
-    return ids;
-  }, [catalog, progress.unlockedStickers]);
+  const unlockedIds = useMemo(() => new Set(progress.unlockedStickers), [progress.unlockedStickers]);
 
   // Celebrate stickers unlocked since the last visit to the album (scoped per user & child profile).
   useEffect(() => {

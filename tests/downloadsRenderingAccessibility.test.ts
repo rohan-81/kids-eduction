@@ -1,0 +1,58 @@
+import fs from 'fs';
+import path from 'path';
+import { stripRedundantAlias } from '../src/utils/labelCleanup';
+import { getRandomChallengeQuestions } from '../src/data/challengeData';
+
+describe('Group 4: Downloads, rendering, and accessibility', () => {
+  test('4.4 stripRedundantAlias removes redundant aliases while keeping math notation', () => {
+    expect(stripRedundantAlias('આકારો (Shapes)')).toBe('આકારો');
+    expect(stripRedundantAlias('પલંગ (બેડ)')).toBe('પલંગ');
+    expect(stripRedundantAlias('૨૦ (વીસ)')).toBe('૨૦');
+    expect(stripRedundantAlias('બે તરી કેટલા થાય? (૨ × ૩ = ?)')).toBe('બે તરી કેટલા થાય? (૨ × ૩ = ?)');
+    expect(stripRedundantAlias('What is 5 multiplied by 4? (5 × 4 = ?)')).toBe(
+      'What is 5 multiplied by 4? (5 × 4 = ?)'
+    );
+  });
+
+  test('4.4 getRandomChallengeQuestions strips redundant parenthetical aliases and keeps answers consistent', () => {
+    const questions = getRandomChallengeQuestions(20, 'all');
+    expect(questions.length).toBeGreaterThan(0);
+    for (const q of questions) {
+      expect(q.subjectGu).not.toMatch(/\((?!.*[+\-−×÷=])[^()]+\)/);
+      expect(q.optionsGu).toContain(q.correctAnswerGu);
+      expect(q.optionsHi).toContain(q.correctAnswerHi);
+      expect(q.optionsEn).toContain(q.correctAnswerEn);
+    }
+  });
+
+  test('4.1 worksheets and certificate honestly distinguish web print/PNG from native share', () => {
+    const worksheetsSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'worksheets.tsx'), 'utf8');
+    expect(worksheetsSrc).toContain("Platform.OS === 'web'");
+    expect(worksheetsSrc).toContain('Share Worksheet');
+    expect(worksheetsSrc).toContain('Print / Download PDF');
+    expect(worksheetsSrc).toContain('window.print()');
+
+    const certSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'certificate.tsx'), 'utf8');
+    expect(certSrc).toContain("Platform.OS === 'web'");
+    expect(certSrc).toContain('Share Certificate');
+    expect(certSrc).toContain('Download PNG');
+    expect(certSrc).toContain('Print / Save A4 PDF');
+  });
+
+  test('4.2 coloring.tsx attaches pointer, click, and press handlers with dedupe for mobile web', () => {
+    const coloringSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'coloring.tsx'), 'utf8');
+    expect(coloringSrc).toContain('onPointerUp: handler');
+    expect(coloringSrc).toContain('onClick: handler');
+    expect(coloringSrc).toContain('onPress: handler');
+    expect(coloringSrc).toContain("touchAction: 'manipulation'");
+    expect(coloringSrc).toContain('lastPartTapRef');
+  });
+
+  test('4.3 normal quiz answer cards declare accessibilityRole="button" and accessibilityLabel', () => {
+    const gamesSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'games', '[type].tsx'), 'utf8');
+    expect(gamesSrc).toContain('accessibilityRole="button"');
+    expect(gamesSrc).toContain('accessibilityLabel={accessibleOptionName}');
+    expect(gamesSrc).toContain('accessibilityState={{ disabled: isAnswered, selected: isSelected }}');
+  });
+});
+

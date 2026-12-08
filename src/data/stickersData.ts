@@ -257,10 +257,6 @@ export const STICKER_CATALOG: StickerItem[] = [
   },
 ];
 
-export const STARTER_UNLOCKED_STICKER_IDS = STICKER_CATALOG
-  .filter((s) => s.defaultUnlocked)
-  .map((s) => s.id);
-
 export function getStickerName(sticker: StickerItem, lang: AppLanguage): string {
   if (lang === 'gu') return sticker.name.gu || sticker.name.en;
   if (lang === 'hi') return sticker.name.hi || sticker.name.en;

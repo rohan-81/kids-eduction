@@ -27,7 +27,7 @@ import { storageService } from './storageService';
 import { normalizeAvatarEmoji, emojiToAvatarSlug } from '../utils/avatarHelper';
 
 import { safeGetApiBaseUrl } from './apiConfig';
-import { lifetimeEarnedCoins } from '../utils/progressMerge';
+import { lifetimeEarnedCoins, lifetimeEarnedSeeds, lifetimeEarnedWater } from '../utils/progressMerge';
 import { screenWellnessService } from './screenWellnessService';
 
 const DEVICE_ID_KEY = 'kidszone_device_id';
@@ -871,6 +871,7 @@ class BackendService {
       }
 
       const finalResetFlag = lessonChunks.length === 1 ? sendReset : false;
+      const deviceId = await getDeviceId();
       const payload: CloudSyncPayload = {
         child_profile_id: profileId,
         is_reset: finalResetFlag,
@@ -882,7 +883,7 @@ class BackendService {
           // A reset starts a fresh ledger on the server, so the counters restart with it.
           spent_total: sendReset ? 0 : localProgress.coinsSpentTotal || 0,
           earned_total: sendReset ? 0 : lifetimeEarnedCoins(localProgress),
-          device_id: await getDeviceId(),
+          device_id: deviceId,
         },
         streak: {
           current_streak: streak,
@@ -903,16 +904,25 @@ class BackendService {
             }),
         ...(localProgress.gameStats ? { game_stats: localProgress.gameStats } : {}),
         ...(Array.isArray(localProgress.earnedBadges) ? { badges: localProgress.earnedBadges } : {}),
+        ...(Array.isArray(localProgress.rewardedBadges) ? { rewarded_badges: localProgress.rewardedBadges } : {}),
         ...(Array.isArray(localProgress.gardenPlants)
           ? {
               garden_state: {
                 seeds: localProgress.seeds ?? 5,
                 water: localProgress.water ?? 10,
+                seeds_earned_total: sendReset ? 0 : lifetimeEarnedSeeds(localProgress),
+                seeds_spent_total: sendReset ? 0 : localProgress.seedsSpentTotal || 0,
+                water_earned_total: sendReset ? 0 : lifetimeEarnedWater(localProgress),
+                water_spent_total: sendReset ? 0 : localProgress.waterSpentTotal || 0,
+                device_id: deviceId,
                 plants: localProgress.gardenPlants,
               },
             }
           : {}),
         ...(Array.isArray(localProgress.wrongAnswers) ? { wrong_answers: localProgress.wrongAnswers } : {}),
+        ...(localProgress.wrongAnswerTombstones && Object.keys(localProgress.wrongAnswerTombstones).length > 0
+          ? { wrong_answer_tombstones: localProgress.wrongAnswerTombstones }
+          : {}),
         screen_time: {
           minutes_used: typeof screenWellnessService?.getTodayUsageMinutes === 'function' ? screenWellnessService.getTodayUsageMinutes() : 0,
           daily_limit_minutes: typeof screenWellnessService?.getLimitMinutes === 'function' ? screenWellnessService.getLimitMinutes() : 0,

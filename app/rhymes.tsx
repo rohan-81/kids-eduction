@@ -268,8 +268,8 @@ export default function RhymesScreen() {
     setCurrentLineIndex(0);
   };
 
-  const [unavailableRhymeId, setUnavailableRhymeId] = useState<string>();
-  const hasStudioAudio = Boolean(activeRhyme.audioUrl) && unavailableRhymeId !== activeRhyme.id;
+  const [unavailableRhymeIds, setUnavailableRhymeIds] = useState<string[]>([]);
+  const hasStudioAudio = Boolean(activeRhyme.audioUrl) && !unavailableRhymeIds.includes(activeRhyme.id);
 
   const startRecitation = (startIndex = currentLineIndex) => {
     const run = ++recitationRef.current;
@@ -331,7 +331,7 @@ export default function RhymesScreen() {
     if (outcome === 'network-error') {
       handlePlaybackNetworkError();
     } else {
-      setUnavailableRhymeId(activeRhyme.id);
+      setUnavailableRhymeIds((prev) => (prev.includes(activeRhyme.id) ? prev : [...prev, activeRhyme.id]));
       startRecitation();
     }
   };

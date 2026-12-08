@@ -73,3 +73,12 @@ class StickerAPITest(TestCase):
         from .models import Sticker
         call_command('import_stickers', stdout=StringIO())
         self.assertEqual(Sticker.objects.count(), 24)
+
+
+class StickerMigrationSeedTest(TestCase):
+    """Verify Sticker catalog is populated by migrations alone (no manual import_stickers needed)."""
+
+    def test_stickers_api_non_empty_after_migrations(self):
+        res = APIClient().get('/api/rewards/stickers/')
+        self.assertEqual(res.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(res.data), 24)

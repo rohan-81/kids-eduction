@@ -96,15 +96,15 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
 
       const guLabels = getLessonDisplayLabels(colorPattern, 'gu');
       expect(guLabels.primaryLabel).toBe('રંગ પેટર્ન');
-      expect(guLabels.secondaryBracket).toBe('(પેટર્ન પૂર્ણ કરો ❓)');
+      expect(guLabels.secondaryBracket).toBe('પેટર્ન પૂર્ણ કરો ❓');
 
       const hiLabels = getLessonDisplayLabels(colorPattern, 'hi');
       expect(hiLabels.primaryLabel).toBe('रंग पैटर्न');
-      expect(hiLabels.secondaryBracket).toBe('(पैटर्न पूरा करें ❓)');
+      expect(hiLabels.secondaryBracket).toBe('पैटर्न पूरा करें ❓');
 
       const enLabels = getLessonDisplayLabels(colorPattern, 'en');
       expect(enLabels.primaryLabel).toBe('Color Pattern');
-      expect(enLabels.secondaryBracket).toBe('(Complete Pattern ❓)');
+      expect(enLabels.secondaryBracket).toBe('Complete Pattern ❓');
     });
   });
 
@@ -193,7 +193,7 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
     test('Math wizard badge reqHi uses Devanagari numerals, not Gujarati', () => {
       const { BADGE_DEFINITIONS } = require('../src/data/badgesData');
       const mathWizard = BADGE_DEFINITIONS.find((b: any) => b.id === 'badge-math-wizard');
-      expect(mathWizard?.reqHi).toBe('८ पाठ पूरे');
+      expect(mathWizard?.reqHi).toBe('८ गणित पाठ पूरे');
       expect(/[\u0AE6-\u0AEF]/.test(mathWizard?.reqHi || '')).toBe(false);
     });
 
@@ -216,7 +216,7 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
 
       const enLabels = getLessonDisplayLabels(kabutar, 'en');
       expect(enLabels.primaryLabel).toBe('Pigeon');
-      expect(enLabels.secondaryBracket).toBe('(Ka)');
+      expect(enLabels.secondaryBracket).toBe('Ka');
 
       const enAudio = getLessonAudio(kabutar, 'en');
       expect(enAudio.lang).toBe('en');
@@ -234,7 +234,7 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
 
       const enLabels = getLessonDisplayLabels(kamal, 'en');
       expect(enLabels.primaryLabel).toBe('Lotus Flower');
-      expect(enLabels.secondaryBracket).toBe('(Ka)');
+      expect(enLabels.secondaryBracket).toBe('Ka');
 
       const enAudio = getLessonAudio(kamal, 'en');
       expect(enAudio.lang).toBe('en');
@@ -252,7 +252,7 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
 
       const enLabels = getLessonDisplayLabels(barakhadiKa, 'en');
       expect(enLabels.primaryLabel).toBe('Lotus');
-      expect(enLabels.secondaryBracket).toBe('(Ka)');
+      expect(enLabels.secondaryBracket).toBe('Ka');
 
       const enAudio = getLessonAudio(barakhadiKa, 'en');
       expect(enAudio.lang).toBe('en');

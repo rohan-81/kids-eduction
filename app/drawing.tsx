@@ -20,6 +20,7 @@ import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { pointsToSmoothSvgPath } from '../src/utils/shapeTracingEngine';
+import { recordDailyMissionEvent } from '../src/utils/dailyMissionTracker';
 import * as Art from '../src/components/art3d/Art3D';
 import { Glyph, EraserIcon, UndoIcon, TrashIcon, PencilIcon, TargetIcon } from '../src/components/fun';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -521,7 +522,7 @@ interface RatingResult {
 
 export default function CreativeDrawingScreen() {
   const router = useRouter();
-  const { speak, language, updateProgress, currentUser, activeProfileId } = useApp();
+  const { speak, language, updateProgress, recordCreativeCompletion, currentUser, activeProfileId } = useApp();
   const activeLang = language || 'en';
 
   const [selectedShape, setSelectedShape] = useState<TraceShapeId>('star');
@@ -911,6 +912,7 @@ export default function CreativeDrawingScreen() {
         earnedStars: 3,
       });
       creditStars(3);
+      void recordCreativeCompletion('drawing');
       return;
     }
 
@@ -1043,7 +1045,11 @@ export default function CreativeDrawingScreen() {
       earnedStars: stars,
     });
 
-    if (stars > 0) creditStars(stars);
+    if (stars > 0) {
+      creditStars(stars);
+      void recordDailyMissionEvent('tracing', getTodayDateKey());
+      void recordCreativeCompletion('drawing');
+    }
   };
   handleEvaluateAndRateRef.current = handleEvaluateAndRate;
 

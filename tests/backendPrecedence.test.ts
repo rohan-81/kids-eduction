@@ -66,7 +66,8 @@ describe('Backend precedence & offline fallback', () => {
         ])
       ) as any;
       const rhymes = await apiService.fetchRhymes();
-      expect(rhymes).toHaveLength(1);
+      expect(rhymes.length).toBeGreaterThan(1);
+      expect(rhymes[0].id).toBe('twinkle');
       expect(rhymes[0].title).toBe('Twinkle (Server Edit)');
       expect(rhymes[0].lines).toEqual([
         { main: 'Line one from server', sub: 'પહેલી' },
@@ -82,7 +83,9 @@ describe('Backend precedence & offline fallback', () => {
         ])
       ) as any;
       const rhymes = await apiService.fetchRhymes();
-      expect(rhymes.map((r) => r.id)).toEqual(['machli']);
+      expect(rhymes[0].id).toBe('machli');
+      expect(rhymes.some((r) => r.id === 'row-boat')).toBe(true);
+      expect(rhymes.some((r) => r.id === 'brand-new-empty')).toBe(false);
       expect(rhymes[0].categoryLang).toBe('hi');
       expect(rhymes[0].lines.length).toBeGreaterThan(0);
     });
@@ -109,7 +112,9 @@ describe('Backend precedence & offline fallback', () => {
 
       const mapped = mapBackendRhymes([toBackendRhyme(RHYMES_DATA[0], 0)]);
       await AsyncStorage.setItem('@kidszone_rhymes_cache', JSON.stringify(mapped));
-      expect(await apiService.fetchRhymes()).toEqual(mapped);
+      const res = await apiService.fetchRhymes();
+      expect(res[0]).toEqual(mapped[0]);
+      expect(res.length).toBe(RHYMES_DATA.length);
     });
   });
 

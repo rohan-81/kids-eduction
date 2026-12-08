@@ -9,7 +9,6 @@ import {
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useApp } from '../../context/AppContext';
 import {
-  STARTER_UNLOCKED_STICKER_IDS,
   STICKER_CATALOG,
   STICKER_SCENES,
 } from '../../data/stickersData';
@@ -54,11 +53,7 @@ export const HomeStickerSceneBanner: React.FC<HomeStickerSceneBannerProps> = ({
 
   const copy = useMemo(() => getStandardSceneCopy(ageGroup, language), [ageGroup, language]);
 
-  const unlockedCount = useMemo(() => {
-    const ids = new Set<string>([...STARTER_UNLOCKED_STICKER_IDS, ...(progress.unlockedStickers || [])]);
-    STICKER_CATALOG.forEach((s) => s.defaultUnlocked && ids.add(s.id));
-    return ids.size;
-  }, [progress.unlockedStickers]);
+  const unlockedCount = new Set(progress.unlockedStickers).size;
 
   const savedSceneCount = progress.placedStickers?.length || 0;
 

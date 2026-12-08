@@ -22,6 +22,27 @@ export interface BadgeItemDef {
   getProgress: (progress: Partial<UserProgress>) => { current: number; total: number };
 }
 
+export function isMathLessonId(lessonId: string): boolean {
+  return (
+    lessonId.startsWith('num-') ||
+    lessonId.startsWith('math-') ||
+    lessonId.startsWith('ghadiya-')
+  );
+}
+
+export function isAnimalLessonId(lessonId: string): boolean {
+  return lessonId.startsWith('an-');
+}
+
+export function isArtistActivity(p: Partial<UserProgress>): boolean {
+  const hasArtLesson = (p.completedLessons || []).some(
+    (id: string) => id.startsWith('cs-') || id.startsWith('draw-')
+  );
+  const hasColoring = (p.gameStats?.coloring?.timesPlayed || 0) > 0;
+  const hasDrawing = (p.gameStats?.drawing?.timesPlayed || 0) > 0;
+  return hasArtLesson || hasColoring || hasDrawing;
+}
+
 export const BADGE_DEFINITIONS: BadgeItemDef[] = [
   {
     id: 'badge-welcome',
@@ -92,15 +113,15 @@ export const BADGE_DEFINITIONS: BadgeItemDef[] = [
     descGu: 'અંકો અને ગણતરીના પાઠ સફળતાપૂર્વક શીખ્યા!',
     descHi: 'अंकों और गिनती के पाठ सीखे!',
     descEn: 'Mastered counting and numbers!',
-    reqGu: '૮ પાઠ પૂર્ણ',
-    reqHi: '८ पाठ पूरे',
-    reqEn: '8 lessons finished',
+    reqGu: '૮ ગણિતના પાઠ પૂર્ણ',
+    reqHi: '८ गणित पाठ पूरे',
+    reqEn: '8 math lessons finished',
     rewardCoins: 25,
     iconBg: '#FFEDD5',
     iconBorder: '#FED7AA',
-    checkUnlocked: (p) => (p.completedLessons?.length || 0) >= 8,
+    checkUnlocked: (p) => (p.completedLessons || []).filter(isMathLessonId).length >= 8,
     getProgress: (p) => ({
-      current: Math.min(p.completedLessons?.length || 0, 8),
+      current: Math.min((p.completedLessons || []).filter(isMathLessonId).length, 8),
       total: 8,
     }),
   },
@@ -119,11 +140,9 @@ export const BADGE_DEFINITIONS: BadgeItemDef[] = [
     rewardCoins: 20,
     iconBg: '#FEF9C3',
     iconBorder: '#FEF08A',
-    checkUnlocked: (p) =>
-      (p.completedLessons || []).some((id: string) => id.startsWith('an-')) ||
-      (p.completedLessons?.length || 0) >= 3,
+    checkUnlocked: (p) => (p.completedLessons || []).some(isAnimalLessonId),
     getProgress: (p) => ({
-      current: (p.completedLessons || []).some((id: string) => id.startsWith('an-')) || (p.completedLessons?.length || 0) >= 3 ? 1 : 0,
+      current: (p.completedLessons || []).some(isAnimalLessonId) ? 1 : 0,
       total: 1,
     }),
   },
@@ -185,12 +204,44 @@ export const BADGE_DEFINITIONS: BadgeItemDef[] = [
     rewardCoins: 25,
     iconBg: '#FCE7F3',
     iconBorder: '#FBCFE8',
-    checkUnlocked: (p) =>
-      (p.completedLessons || []).some((id: string) => id.startsWith('cs-') || id.startsWith('draw-')) ||
-      (p.completedLessons?.length || 0) >= 4,
+    checkUnlocked: (p) => isArtistActivity(p),
     getProgress: (p) => ({
-      current: (p.completedLessons || []).some((id: string) => id.startsWith('cs-') || id.startsWith('draw-')) || (p.completedLessons?.length || 0) >= 4 ? 1 : 0,
+      current: isArtistActivity(p) ? 1 : 0,
       total: 1,
     }),
   },
 ];
+
+/**
+ * Evaluates all badge definitions against `progress`, returning updated `earnedBadges`,
+ * `rewardedBadges`, and any one-time `bonusCoins` newly earned.
+ * Older profiles whose `rewardedBadges` is undefined treat already-earned badges (plus
+ * `badge-welcome`) as already settled so upgrading never causes duplicate or unexpected payouts.
+ */
+export function evaluateBadgeUnlocksAndBonuses(
+  progress: Partial<UserProgress>
+): { earnedBadges: string[]; rewardedBadges: string[]; bonusCoins: number } {
+  const existingEarned = Array.isArray(progress.earnedBadges) ? progress.earnedBadges : [];
+  const baseRewarded = Array.isArray(progress.rewardedBadges)
+    ? progress.rewardedBadges
+    : Array.from(new Set(['badge-welcome', ...existingEarned]));
+
+  const earnedSet = new Set<string>(existingEarned);
+  const rewardedSet = new Set<string>(baseRewarded);
+  let bonusCoins = 0;
+
+  for (const def of BADGE_DEFINITIONS) {
+    if (!def.checkUnlocked(progress)) continue;
+    earnedSet.add(def.id);
+    if (!rewardedSet.has(def.id)) {
+      rewardedSet.add(def.id);
+      bonusCoins += def.rewardCoins || 0;
+    }
+  }
+
+  return {
+    earnedBadges: Array.from(earnedSet),
+    rewardedBadges: Array.from(rewardedSet),
+    bonusCoins,
+  };
+}

@@ -1,9 +1,9 @@
 import {
   STICKER_CATALOG,
   STICKER_SCENES,
-  STARTER_UNLOCKED_STICKER_IDS,
   getStickerName,
 } from '../src/data/stickersData';
+import { DEFAULT_PROGRESS } from '../src/services/storageService';
 import enLocale from '../src/localization/en.json';
 import guLocale from '../src/localization/gu.json';
 import hiLocale from '../src/localization/hi.json';
@@ -26,13 +26,8 @@ describe('Sticker Book & Kids Audio Studio Suite', () => {
     });
   });
 
-  test('STARTER_UNLOCKED_STICKER_IDS provides rich starter selection', () => {
-    expect(STARTER_UNLOCKED_STICKER_IDS.length).toBeGreaterThanOrEqual(10);
-    STARTER_UNLOCKED_STICKER_IDS.forEach((id) => {
-      const match = STICKER_CATALOG.find((s) => s.id === id);
-      expect(match).toBeDefined();
-      expect(match?.defaultUnlocked).toBe(true);
-    });
+  test('fresh progress starts with an empty sticker collection', () => {
+    expect(DEFAULT_PROGRESS.unlockedStickers).toEqual([]);
   });
 
   test('STICKER_SCENES provides 4 unique themed room backgrounds', () => {

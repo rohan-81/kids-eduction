@@ -15,6 +15,8 @@ import { audioService } from '../services/audioService';
 import { soundEffects } from '../services/soundEffects';
 import { backendService } from '../services/backendService';
 import { useApp } from '../context/AppContext';
+import { recordDailyMissionEvent } from '../utils/dailyMissionTracker';
+import { getTodayDateKey } from '../services/storageService';
 import {
   toGujDigits,
   toHiDigits,
@@ -177,6 +179,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
         setIsAutoPlaying(false);
         setActiveRowId(null);
         soundEffects.playTadaaa();
+        void recordDailyMissionEvent('ghadiya', getTodayDateKey());
         return;
       }
 

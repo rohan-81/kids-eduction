@@ -552,10 +552,6 @@ export default function LessonDetailScreen() {
     }
   };
 
-  // Language display priority:
-  // If language is Gujarati: Big bold name is Gujarati (e.g. "સફરજન"), and secondary in brackets is "(Apple)"
-  // If language is Hindi: Big bold name is Hindi (e.g. "सेब"), and secondary in brackets is "(Apple)"
-  // If language is English: Big bold name is English (e.g. "Apple"), and secondary in brackets is "(સફરજન / सेब)"
   let primaryWord = currentLesson.exampleWord;
   let secondaryTranslation = '';
 
@@ -565,13 +561,13 @@ export default function LessonDetailScreen() {
     const rNum = parseInt(parts[2], 10) || 1;
     if (language === 'hi') {
       primaryWord = HINDI_TABLE_RECITATION[tNum]?.[rNum]?.text || currentLesson.title;
-      secondaryTranslation = `(${toHiDigits(tNum)} × ${toHiDigits(rNum)} = ${toHiDigits(tNum * rNum)})`;
+      secondaryTranslation = `${toHiDigits(tNum)} × ${toHiDigits(rNum)} = ${toHiDigits(tNum * rNum)}`;
     } else if (language === 'gu') {
       primaryWord = GUJARATI_TABLE_RECITATION[tNum]?.[rNum]?.text || currentLesson.title;
-      secondaryTranslation = `(${toGujDigits(tNum)} × ${toGujDigits(rNum)} = ${toGujDigits(tNum * rNum)})`;
+      secondaryTranslation = `${toGujDigits(tNum)} × ${toGujDigits(rNum)} = ${toGujDigits(tNum * rNum)}`;
     } else {
       primaryWord = `${tNum} times ${rNum} is ${tNum * rNum}`;
-      secondaryTranslation = `(${tNum} × ${rNum} = ${tNum * rNum})`;
+      secondaryTranslation = `${tNum} × ${rNum} = ${tNum * rNum}`;
     }
   } else {
     const labels = getLessonDisplayLabels(currentLesson, language);

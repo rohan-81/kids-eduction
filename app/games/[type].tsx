@@ -40,6 +40,7 @@ import { VisualArt, EmojiArt, splitEmojiLabel } from '../../src/components/art3d
 import { useGuestGameGate } from '../../src/components/common/GuestGameGate';
 import { resolveOfflineMediaSource } from '../../src/utils/remoteAssets';
 import { webStyle } from '../../src/utils/webStyle';
+import { stripRedundantAlias } from '../../src/utils/labelCleanup';
 import type { TimerHandle } from '../../src/utils/runtime';
 
 /** Balloon Pop pacing (ms): auto-advance after a correct pop, and the burst animation length. */
@@ -289,11 +290,23 @@ export default function GameRunnerScreen() {
           : language === 'hi'
             ? 'वाह! आपने तीन तारे जीते!'
             : 'Wow! You won three stars!'
-        : language === 'gu'
-          ? 'શાબાશ! સરસ રમ્યા!'
-          : language === 'hi'
-            ? 'शाबाश! बढ़िया खेले!'
-            : 'Well done! Great playing!';
+        : stars === 2
+          ? language === 'gu'
+            ? 'શાબાશ! તમે બે તારા જીત્યા!'
+            : language === 'hi'
+              ? 'शाबाश! आपने दो तारे जीते!'
+              : 'Great job! You won two stars!'
+          : stars === 1
+            ? language === 'gu'
+              ? 'શાબાશ! તમને એક તારો મળ્યો!'
+              : language === 'hi'
+                ? 'शाबाश! आपको एक तारा मिला!'
+                : 'Well done! You won one star!'
+            : language === 'gu'
+              ? 'સરસ પ્રયત્ન! ફરી રમીએ!'
+              : language === 'hi'
+                ? 'बहुत अच्छी कोशिश! फिर से खेलें!'
+                : 'Great try! Let us play again!';
     const id = setTimeout(() => speak(praise, language), 700);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -317,6 +330,8 @@ export default function GameRunnerScreen() {
       }
       audioService.stop();
       soundEffects.stopAnimalSound();
+      popAnim.stopAnimation();
+      answerAnim.stopAnimation();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameType, language, ageGroup]);
@@ -340,7 +355,10 @@ export default function GameRunnerScreen() {
         }
         audioService.stop();
         soundEffects.stopAnimalSound();
+        popAnim.stopAnimation();
+        answerAnim.stopAnimation();
       };
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
   );
 
@@ -668,7 +686,8 @@ export default function GameRunnerScreen() {
         audioService.stop();
         setOutOfLives(true);
         setIsGameOver(true);
-        recordScore(gameType, scoreRef.current, questions.length);
+        const starsEarned = getRoundStars(scoreRef.current, questions.length, true);
+        recordScore(gameType, scoreRef.current, questions.length, { starsEarned });
         guestGate.countGame();
       }, isBalloonPop ? BALLOON_ADVANCE_MS : 1800);
       return;
@@ -798,7 +817,8 @@ export default function GameRunnerScreen() {
       const finalScore = scoreRef.current;
       soundEffects.playTadaaa();
       setIsGameOver(true);
-      recordScore(gameType, finalScore, questions.length);
+      const starsEarned = getRoundStars(finalScore, questions.length, false);
+      recordScore(gameType, finalScore, questions.length, { starsEarned });
       guestGate.countGame();
     }
   };
@@ -1870,6 +1890,12 @@ export default function GameRunnerScreen() {
                       : null;
                 const showJoyBurst = isAnswered && isSelected && isCorrect;
 
+                const cleanOptionLabel = stripRedundantAlias(option.label || '');
+                const accessibleOptionName =
+                  (option.visual || splitEmojiLabel(cleanOptionLabel).emoji
+                    ? splitEmojiLabel(cleanOptionLabel).label
+                    : cleanOptionLabel) || String(option.id);
+
                 return (
                   <AnimatedTouchable
                     key={option.id}
@@ -1878,6 +1904,9 @@ export default function GameRunnerScreen() {
                     onPressOut={() => pressCard(null)}
                     disabled={isAnswered}
                     activeOpacity={0.9}
+                    accessibilityRole="button"
+                    accessibilityLabel={accessibleOptionName}
+                    accessibilityState={{ disabled: isAnswered, selected: isSelected }}
                     style={[
                       styles.optionCard,
                       isQuizMode && styles.quizOptionCard,
@@ -1923,7 +1952,9 @@ export default function GameRunnerScreen() {
                         ]}
                         maxFontSizeMultiplier={1.4}
                       >
-                        {option.visual || splitEmojiLabel(option.label || '').emoji ? splitEmojiLabel(option.label || '').label : option.label}
+                        {option.visual || splitEmojiLabel(cleanOptionLabel).emoji
+                          ? splitEmojiLabel(cleanOptionLabel).label
+                          : cleanOptionLabel}
                       </Text>
                     </View>
                     {showJoyBurst ? (

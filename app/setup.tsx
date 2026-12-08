@@ -112,7 +112,7 @@ export default function SetupScreen() {
         const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;
         router.replace(authed || guest ? '/home' : '/login');
       }, 350);
-    } else {
+    } else if (!result.cancelled) {
       setStatus('error');
       setErrorMsg(result.error || 'Server waking up or network interrupted.');
     }
@@ -122,6 +122,9 @@ export default function SetupScreen() {
     if (startedRef.current) return;
     startedRef.current = true;
     void startSetup();
+    return () => {
+      contentPackService.cancelInstall();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -133,6 +136,7 @@ export default function SetupScreen() {
 
   const handleSkipSetup = async () => {
     soundEffects.playBubblePop();
+    contentPackService.cancelInstall();
     await contentPackService.markSetupSkipped();
     if (!isMountedRef.current) return;
     const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;

@@ -63,7 +63,14 @@ interface AppContextValue {
   finishOnboarding: (lang: AppLanguage, age: AgeGroup, childName?: string, dob?: string) => Promise<void>;
   completeLesson: (lessonId: string) => Promise<{ isFirstTime: boolean; newStars: number }>;
   /** Saves a game score locally and (signed-in parents only) reports it once to the backend. */
-  recordScore: (gameType: string, score: number, totalQuestions?: number) => Promise<void>;
+  recordScore: (
+    gameType: string,
+    score: number,
+    totalQuestions?: number,
+    options?: { starsEarned?: number; skipBonusCoins?: boolean }
+  ) => Promise<void>;
+  recordCreativeCompletion: (activity: 'drawing' | 'coloring') => Promise<void>;
+  syncBadgeRewards: () => Promise<void>;
   updateProgress: (newProg: Partial<UserProgress>) => Promise<void>;
   addCoins: (amount: number) => Promise<void>;
   claimMissionRewards: (date: string, rewards: { id: string; coins: number }[], legacyKey: string) => Promise<boolean>;
@@ -147,6 +154,8 @@ export type ProgressContextValue = Pick<
   | 'progress'
   | 'completeLesson'
   | 'recordScore'
+  | 'recordCreativeCompletion'
+  | 'syncBadgeRewards'
   | 'updateProgress'
   | 'addCoins'
   | 'claimMissionRewards'
@@ -504,12 +513,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const epoch = profileEpochRef.current;
     const targetProfileId = activeProfileId;
     const res = await storageService.markLessonCompleted(lessonId);
-    const todayKey = getTodayDateKey();
-    if (lessonId.startsWith('ghadiya')) {
-      void recordDailyMissionEvent('ghadiya', todayKey);
-    } else {
-      void recordDailyMissionEvent('tracing', todayKey);
-    }
     const updatedProg = await storageService.getProgress();
     if (epoch === profileEpochRef.current) setProgress(updatedProg);
     // Guest progress stays on the device; only a signed-in parent's child syncs (audit P0-2).
@@ -519,10 +522,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return res;
   };
 
-  const recordScore = async (gameType: string, score: number, totalQuestions?: number) => {
+  const recordScore = async (
+    gameType: string,
+    score: number,
+    totalQuestions?: number,
+    options?: { starsEarned?: number; skipBonusCoins?: boolean }
+  ) => {
     const epoch = profileEpochRef.current;
     const targetProfileId = activeProfileId;
-    await storageService.recordGameScore(gameType, score);
+    await storageService.recordGameScore(gameType, score, options);
     void recordDailyMissionEvent('game', getTodayDateKey());
     const updatedProg = await storageService.getProgress();
     if (epoch === profileEpochRef.current) setProgress(updatedProg);
@@ -530,6 +538,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Single reporting path (games used to post a second, duplicate result with total=5).
       const total = Math.max(score, totalQuestions ?? score);
       backendService.syncGameResult(gameType, score, total, targetProfileId).catch(() => {});
+    }
+  };
+
+  const recordCreativeCompletion = async (activity: 'drawing' | 'coloring') => {
+    const epoch = profileEpochRef.current;
+    const targetProfileId = activeProfileId;
+    await storageService.recordCreativeCompletion(activity);
+    const updatedProg = await storageService.getProgress();
+    if (epoch === profileEpochRef.current) setProgress(updatedProg);
+    if (authToken && !isGuest && targetProfileId) {
+      backendService.syncAllProgressWithCloud(updatedProg, false, Number(targetProfileId)).catch(() => {});
+    }
+  };
+
+  const syncBadgeRewards = async () => {
+    const epoch = profileEpochRef.current;
+    const targetProfileId = activeProfileId;
+    await storageService.syncBadgeRewards();
+    const updatedProg = await storageService.getProgress();
+    if (epoch === profileEpochRef.current) setProgress(updatedProg);
+    if (authToken && !isGuest && targetProfileId) {
+      backendService.syncAllProgressWithCloud(updatedProg, false, Number(targetProfileId)).catch(() => {});
     }
   };
 
@@ -608,8 +638,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const epoch = profileEpochRef.current;
     setProgress((prev) => {
       const existing = prev.wrongAnswers || [];
-      if (existing.some((w) => w.id === wrong.id)) return prev;
-      return { ...prev, wrongAnswers: [...existing, wrong] };
+      const prevTomb = prev.wrongAnswerTombstones?.[wrong.id] ?? 0;
+      const now = Math.max(Date.now(), prevTomb + 1);
+      const entry = { ...wrong, updatedAt: now };
+      const idx = existing.findIndex((w) => w.id === wrong.id);
+      const nextWrong = idx >= 0 ? existing.map((w, i) => (i === idx ? entry : w)) : [...existing, entry];
+      return { ...prev, wrongAnswers: nextWrong };
     });
     await storageService.recordWrongAnswer(wrong);
     const updated = await storageService.getProgress();
@@ -619,10 +653,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const clearWrongAnswer = async (id: string) => {
     const epoch = profileEpochRef.current;
-    setProgress((prev) => ({
-      ...prev,
-      wrongAnswers: (prev.wrongAnswers || []).filter((w) => w.id !== id),
-    }));
+    setProgress((prev) => {
+      const removed = (prev.wrongAnswers || []).find((w) => w.id === id);
+      const clearedAt = Math.max(Date.now(), (removed?.updatedAt ?? 0) + 1, (prev.wrongAnswerTombstones?.[id] ?? 0) + 1);
+      return {
+        ...prev,
+        wrongAnswers: (prev.wrongAnswers || []).filter((w) => w.id !== id),
+        wrongAnswerTombstones: { ...(prev.wrongAnswerTombstones || {}), [id]: clearedAt },
+      };
+    });
     await storageService.clearWrongAnswer(id);
     const updated = await storageService.getProgress();
     if (epoch === profileEpochRef.current) setProgress(updated);
@@ -1105,6 +1144,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       progress,
       completeLesson,
       recordScore,
+      recordCreativeCompletion,
+      syncBadgeRewards,
       updateProgress,
       addCoins,
       claimMissionRewards,

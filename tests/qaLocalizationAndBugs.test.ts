@@ -1,5 +1,19 @@
 import { getShapeTargetDots, TRACE_SHAPES } from '../src/utils/drawingShapes';
 import { LESSONS, getLessonAudio, getLessonDisplayLabels } from '../src/data/lessons';
+
+test('lesson display removes bracketed aliases from older multilingual catalog titles', () => {
+  const train = LESSONS.find((lesson) => lesson.id === 'veh-train')!;
+  const oldCatalogTrain = {
+    ...train,
+    title: 'Train (Railway) • રેલગાડી (છુક છુક) • रेलगाड़ी (छुक छुक)',
+  };
+  expect(getLessonDisplayLabels(oldCatalogTrain, 'gu')).toEqual({
+    primaryLabel: 'રેલગાડી',
+    secondaryBracket: '',
+  });
+  expect(getLessonDisplayLabels(oldCatalogTrain, 'en').primaryLabel).toBe('Train');
+  expect(getLessonDisplayLabels(oldCatalogTrain, 'hi').primaryLabel).toBe('रेलगाड़ी');
+});
 import { GAME_QUESTIONS } from '../src/data/gamesData';
 import { getTranslation, translations } from '../src/localization';
 
@@ -159,11 +173,11 @@ describe('QA Validation: Localization & 4 Functional/UI Bug Fixes', () => {
       // Gujarati Mode: Gujarati primary with English secondary bracket
       const earthGu = getLessonDisplayLabels(earth, 'gu');
       expect(earthGu.primaryLabel).toBe('પૃથ્વી');
-      expect(earthGu.secondaryBracket).toBe('(Earth)');
+      expect(earthGu.secondaryBracket).toBe('');
 
       const catGu = getLessonDisplayLabels(cat, 'gu');
       expect(catGu.primaryLabel).toBe('બિલાડી');
-      expect(catGu.secondaryBracket).toBe('(Cat)');
+      expect(catGu.secondaryBracket).toBe('');
 
       // Verify Gujarati Varnamala letter ળ correctly displays નળ without /La/ in Gujarati mode
       const ala = LESSONS.find((l) => l.id === 'gu-vyan-ala')!;
@@ -174,11 +188,11 @@ describe('QA Validation: Localization & 4 Functional/UI Bug Fixes', () => {
       // Hindi Mode: Hindi primary with English secondary bracket
       const earthHi = getLessonDisplayLabels(earth, 'hi');
       expect(earthHi.primaryLabel).toBe('पृथ्वी');
-      expect(earthHi.secondaryBracket).toBe('(Earth)');
+      expect(earthHi.secondaryBracket).toBe('');
 
       const catHi = getLessonDisplayLabels(cat, 'hi');
       expect(catHi.primaryLabel).toBe('बिल्ली');
-      expect(catHi.secondaryBracket).toBe('(Cat)');
+      expect(catHi.secondaryBracket).toBe('');
     });
   });
 

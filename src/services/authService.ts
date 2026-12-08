@@ -77,6 +77,9 @@ class AuthService {
         body: JSON.stringify({ email: email.trim().toLowerCase() }),
         signal: controller.signal,
       });
+      if (res.status === 502 || res.status === 503) {
+        return { success: false, error: 'registration_otp_unavailable' };
+      }
       const data = await res.json().catch(() => null);
       if (res.ok) {
         return {
@@ -93,7 +96,10 @@ class AuthService {
         }
       }
       return { success: false, error: errMsg };
-    } catch {
+    } catch (error) {
+      if (isAbortError(error)) {
+        return { success: false, error: 'Verification code request timed out.' };
+      }
       return { success: false, error: 'Unable to reach server to send verification OTP.' };
     } finally {
       clearTimeout(timeoutId);

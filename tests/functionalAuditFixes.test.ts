@@ -104,7 +104,8 @@ describe('atomic progress updates', () => {
     ]);
     expect([a.isFirstTime, b.isFirstTime].filter(Boolean)).toHaveLength(1);
     const prog = await storageService.getProgress();
-    expect(prog.coins).toBe(10);
+    // +10 for lesson completion + 15 one-time bonus for unlocking badge-first-step
+    expect(prog.coins).toBe(25);
     expect(prog.completedLessons).toEqual(['gu-ka']);
   });
 
@@ -115,7 +116,8 @@ describe('atomic progress updates', () => {
       storageService.markLessonCompleted('gu-kha'), // +10
       storageService.addCoins(2),
     ]);
-    expect((await storageService.getProgress()).coins).toBe(17);
+    // +5 game + 10 lesson + 15 badge-first-step + 2 addCoins
+    expect((await storageService.getProgress()).coins).toBe(32);
   });
 
   test('resetting progress restarts the lifetime spend counter', async () => {
@@ -245,7 +247,7 @@ describe('screen-level reward and race guards', () => {
   test('game runner records the final score from a ref, not a stale closure', () => {
     const src = read('app/games/[type].tsx');
     expect(src).toMatch(/const finalScore = scoreRef\.current;/);
-    expect(src).toMatch(/recordScore\(gameType, scoreRef\.current, questions\.length\)/);
+    expect(src).toMatch(/recordScore\(gameType, scoreRef\.current, questions\.length/);
   });
 
   test('every quiz mode: a wrong answer is announced and auto-skips (no retry)', () => {

@@ -114,3 +114,32 @@ class WrongAnswerLoggingTest(TestCase):
         self.api.force_authenticate(self.parent)
         self.assertEqual(self._submit(self.other_child.id).status_code, 200)  # foreign child
         self.assertFalse(WrongAnswerLog.objects.exists())
+
+
+class OddOneOutIntegrityTest(TestCase):
+    def test_game_questions_excludes_blank_correct_option_id(self):
+        Question.objects.create(
+            stable_id='oo-valid-1',
+            question_text='Valid?',
+            question_type='odd-one-out',
+            category='logic',
+            language='en',
+            options=[{'id': '1', 'label': 'Apple'}, {'id': '2', 'label': 'Car'}],
+            correct_answer='2',
+            correct_option_id='2',
+        )
+        Question.objects.create(
+            stable_id='oo-broken-1',
+            question_text='Broken?',
+            question_type='odd-one-out',
+            category='logic',
+            language='en',
+            options=[{'id': '1', 'label': 'Apple'}, {'id': '2', 'label': 'Car'}],
+            correct_answer='',
+            correct_option_id='',
+        )
+        res = self.client.get('/api/questions/game-questions/', {'question_type': 'odd-one-out'})
+        self.assertEqual(res.status_code, 200)
+        ids = [q['stable_id'] for q in res.json()]
+        self.assertIn('oo-valid-1', ids)
+        self.assertNotIn('oo-broken-1', ids)

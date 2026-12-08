@@ -6,7 +6,7 @@ import { COLORING_TEMPLATES } from '../data/coloringTemplates';
 import { STORIES_DATA, type StoryBook, type StoryChoice, type StoryScene } from '../data/storiesData';
 import { GAME_QUESTIONS } from '../data/gamesData';
 import { BADGE_DEFINITIONS, BadgeItemDef } from '../data/badgesData';
-import { RHYMES_DATA, RhymeItem, mapBackendRhymes, isRetiredRhymeId, type BackendRhyme } from '../data/rhymesData';
+import { RHYMES_DATA, RhymeItem, reconcileRhymesWithBundled, isRetiredRhymeId, type BackendRhyme } from '../data/rhymesData';
 import { STICKER_CATALOG, StickerItem, mapBackendStickers, type BackendSticker } from '../data/stickersData';
 import { isImageRef, toAbsoluteImageUrl, withArtVersion } from '../utils/storyArt';
 import type {
@@ -241,6 +241,29 @@ export function mapBackendGameQuestion(item: BackendGameQuestion, fallbackType: 
     audioText = normalizedPrompt;
   }
 
+  const rawOptId = String(item.correct_option_id ?? '').trim();
+  const rawAnswer = String(item.correct_answer ?? '').trim();
+  let resolvedCorrectId = '';
+  if (options.length > 0) {
+    const optionIds = new Set(options.map((o) => String(o.id)));
+    if (rawOptId && optionIds.has(rawOptId)) {
+      resolvedCorrectId = rawOptId;
+    } else if (rawAnswer && optionIds.has(rawAnswer)) {
+      resolvedCorrectId = rawAnswer;
+    } else if (rawAnswer) {
+      const normalizedAns = rawAnswer.toLowerCase();
+      const labelMatches = options.filter((o) => String(o.label || '').trim().toLowerCase() === normalizedAns);
+      if (labelMatches.length === 1) {
+        resolvedCorrectId = String(labelMatches[0].id);
+      }
+    }
+    if (!resolvedCorrectId) {
+      return null;
+    }
+  } else {
+    resolvedCorrectId = rawOptId || rawAnswer;
+  }
+
   return {
     id: String(item.stable_id || item.id),
     gameType: resolvedType,
@@ -249,7 +272,7 @@ export function mapBackendGameQuestion(item: BackendGameQuestion, fallbackType: 
     displayVisual: item.display_visual || undefined,
     countTarget: item.count_target ?? undefined,
     options,
-    correctOptionId: String(item.correct_option_id || item.correct_answer || '1'),
+    correctOptionId: resolvedCorrectId,
     ageGroup: item.age_group,
     explanation: item.explanation || undefined,
     hint: item.hint || undefined,
@@ -732,7 +755,7 @@ export const apiService = {
             signal: controller.signal,
           });
           if (res.ok) {
-            const mapped = mapBackendRhymes(listFrom<BackendRhyme>(await res.json()));
+            const mapped = reconcileRhymesWithBundled(listFrom<BackendRhyme>(await res.json()));
             if (mapped.length > 0) {
               try {
                 await AsyncStorage.setItem(CACHE_KEYS.RHYMES, JSON.stringify(mapped));
@@ -749,10 +772,13 @@ export const apiService = {
 
     const cached = await readJsonCache<RhymeItem[]>(CACHE_KEYS.RHYMES);
     if (Array.isArray(cached) && cached.length > 0 && Array.isArray(cached[0]?.lines)) {
-      const current = cached.filter((r) => !isRetiredRhymeId(r?.id));
-      if (current.length > 0) {
+      const current = cached.filter((r) => r?.id && !isRetiredRhymeId(r.id));
+      const seenCached = new Set(current.map((r) => r.id));
+      const missingBundled = RHYMES_DATA.filter((b) => !isRetiredRhymeId(b.id) && !seenCached.has(b.id));
+      const reconciled = [...current, ...missingBundled];
+      if (reconciled.length > 0) {
         void refresh();
-        return current;
+        return reconciled;
       }
     }
 

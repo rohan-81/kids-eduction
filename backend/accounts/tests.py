@@ -534,6 +534,37 @@ class RegistrationEmailOtpTests(TestCase):
         self.assertEqual(res.status_code, 400)
         self.assertIn('email', res.data)
 
+    @override_settings(
+        TESTING=False,
+        EMAIL_BACKEND='django.core.mail.backends.smtp.EmailBackend',
+        EMAIL_HOST='',
+        EMAIL_HOST_USER='',
+        EMAIL_HOST_PASSWORD='',
+        RESEND_API_KEY='',
+        BREVO_API_KEY='',
+    )
+    def test_send_otp_returns_503_when_provider_unconfigured(self):
+        res = self.client.post('/api/auth/register/send-otp/', {'email': 'unconf@example.com'}, format='json')
+        self.assertEqual(res.status_code, 503)
+
+    @override_settings(EMAIL_HOST='smtp.example.com', EMAIL_HOST_USER='sender@example.com', EMAIL_HOST_PASSWORD='secret')
+    def test_send_otp_returns_502_when_provider_fails(self):
+        with mock.patch('accounts.views.send_mail', side_effect=RuntimeError('SMTP connection refused')):
+            res = self.client.post('/api/auth/register/send-otp/', {'email': 'fail@example.com'}, format='json')
+        self.assertEqual(res.status_code, 502)
+
+    @override_settings(
+        TESTING=False,
+        DEBUG=True,
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+        EMAIL_HOST='',
+        RESEND_API_KEY='',
+        BREVO_API_KEY='',
+    )
+    def test_send_otp_succeeds_in_debug_with_console_or_locmem_backend(self):
+        res = self.client.post('/api/auth/register/send-otp/', {'email': 'devparent@example.com'}, format='json')
+        self.assertEqual(res.status_code, 200)
+
 
 class GoogleLoginTests(TestCase):
     def setUp(self):

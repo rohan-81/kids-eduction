@@ -812,6 +812,28 @@ export function mapBackendRhymes(list: BackendRhyme[], fallback: RhymeItem[] = R
     .filter((r): r is RhymeItem => r !== null);
 }
 
+/**
+ * Reconciles an API rhyme list with bundled RHYMES_DATA by stable ID so missing API rows
+ * (e.g. Row Your Boat, Mota Hathi, Upar Pankha, Bandar Mama) are not hidden while
+ * intentionally retired or deactivated rows remain excluded.
+ */
+export function reconcileRhymesWithBundled(
+  apiList: BackendRhyme[],
+  fallback: RhymeItem[] = RHYMES_DATA
+): RhymeItem[] {
+  const explicitlyDeactivated = new Set(
+    apiList
+      .filter((r) => r && r.slug && r.is_active === false)
+      .map((r) => r.slug)
+  );
+  const mapped = mapBackendRhymes(apiList, fallback);
+  const seenIds = new Set(mapped.map((r) => r.id));
+  const missingBundled = fallback.filter(
+    (b) => b && b.id && !isRetiredRhymeId(b.id) && !explicitlyDeactivated.has(b.id) && !seenIds.has(b.id)
+  );
+  return [...mapped, ...missingBundled];
+}
+
 /** Flattens a bundled rhyme into the backend serializer's field layout (used by the data exporter). */
 export function toBackendRhyme(r: RhymeItem, order: number): BackendRhyme {
   const main = r.lines.map((l) => l.main).join('\n');

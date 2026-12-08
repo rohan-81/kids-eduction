@@ -465,18 +465,18 @@ export default function TapToFillColoringScreen() {
     );
   };
 
+  const lastPartTapRef = useRef<{ partId: string; ts: number }>({ partId: '', ts: 0 });
+
   const handleUndo = () => {
     cancelAutoFinish(); // undoing the last fill means the picture is no longer complete
-    setHistory((prevHistory) => {
-      if (prevHistory.length === 0) return prevHistory;
-      const lastAction = prevHistory[prevHistory.length - 1];
-      soundEffects.playBubblePop();
-      setFills((prevFills) => ({
-        ...prevFills,
-        [lastAction.partId]: lastAction.oldColor,
-      }));
-      return prevHistory.slice(0, prevHistory.length - 1);
-    });
+    if (history.length === 0) return;
+    const lastAction = history[history.length - 1];
+    soundEffects.playBubblePop();
+    setHistory((prevHistory) => prevHistory.slice(0, prevHistory.length - 1));
+    setFills((prevFills) => ({
+      ...prevFills,
+      [lastAction.partId]: lastAction.oldColor,
+    }));
   };
 
   const handleSelectTemplate = (tpl: TemplateDef) => {
@@ -585,13 +585,28 @@ export default function TapToFillColoringScreen() {
   };
 
   const isWeb = Platform.OS === 'web';
-  /** Web: DOM click on the SVG path (RN-web does not dispatch onPress for SVG); native: onPress. */
-  const getPartEvents = (partId: string): { onPress?: () => void; onClick?: () => void; style?: { cursor: 'pointer' } } => {
-    const handler = () => handlePartTap(partId);
+  /** Web: attach onPointerUp + onClick + onPress (deduped) so mobile touch and mouse clicks both register inside ScrollView. */
+  const getPartEvents = (partId: string): {
+    onPress?: (e?: { stopPropagation?: () => void }) => void;
+    onClick?: (e?: { stopPropagation?: () => void }) => void;
+    onPointerUp?: (e?: { stopPropagation?: () => void }) => void;
+    style?: { cursor: 'pointer'; touchAction: 'manipulation' };
+  } => {
+    const handler = (e?: { stopPropagation?: () => void }) => {
+      e?.stopPropagation?.();
+      const now = Date.now();
+      if (lastPartTapRef.current.partId === partId && now - lastPartTapRef.current.ts < 120) {
+        return;
+      }
+      lastPartTapRef.current = { partId, ts: now };
+      handlePartTap(partId);
+    };
     if (isWeb) {
       return {
+        onPress: handler,
         onClick: handler,
-        style: { cursor: 'pointer' },
+        onPointerUp: handler,
+        style: { cursor: 'pointer', touchAction: 'manipulation' },
       };
     }
     return {

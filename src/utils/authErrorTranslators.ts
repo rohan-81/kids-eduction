@@ -18,6 +18,16 @@ export function localizeAuthError(
   if (/[ऀ-ॿ઀-૿]/.test(err)) return err;
   const lower = err.toLowerCase();
 
+  if (lower === 'registration_otp_unavailable') {
+    if (language === 'gu') {
+      return 'હમણાં ચકાસણી કોડ મોકલી શકાયો નથી. કૃપા કરીને થોડી વાર પછી ફરી પ્રયાસ કરો.';
+    }
+    if (language === 'hi') {
+      return 'अभी सत्यापन कोड नहीं भेजा जा सका। कृपया थोड़ी देर बाद फिर कोशिश करें।';
+    }
+    return 'We couldn’t send the verification code right now. Please try again later.';
+  }
+
   // 1. Network / Server connection errors
   if (
     lower.includes('network') ||

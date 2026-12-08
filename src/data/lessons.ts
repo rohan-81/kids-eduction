@@ -10792,6 +10792,19 @@ export function getLessonDisplayLabels(
   item: LessonItem,
   language: 'gu' | 'en' | 'hi'
 ): { primaryLabel: string; secondaryBracket: string } {
+  const labels = resolveLessonDisplayLabels(item, language);
+  if (item.categoryId === 'math') return labels;
+
+  return {
+    primaryLabel: labels.primaryLabel.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g, '').trim() || labels.primaryLabel,
+    secondaryBracket: labels.secondaryBracket.replace(/^\((.*)\)$/, '$1'),
+  };
+}
+
+function resolveLessonDisplayLabels(
+  item: LessonItem,
+  language: 'gu' | 'en' | 'hi'
+): { primaryLabel: string; secondaryBracket: string } {
   // 1. Numbers Category (1 to 100)
   if (item.categoryId === 'numbers') {
     const match = item.id.match(/^num-(\d+)$/);
@@ -10978,14 +10991,14 @@ export function getLessonDisplayLabels(
   if (language === 'gu') {
     return {
       primaryLabel: guName,
-      secondaryBracket: enName && enName !== guName ? `(${enName})` : '',
+      secondaryBracket: '',
     };
   }
 
   if (language === 'hi') {
     return {
       primaryLabel: hiName,
-      secondaryBracket: enName && enName !== hiName ? `(${enName})` : '',
+      secondaryBracket: '',
     };
   }
 

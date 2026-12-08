@@ -57,18 +57,18 @@ interface WordPuzzle {
 }
 
 const PUZZLES_EN: WordPuzzle[] = [
-  { id: 'en-cat', word: 'CAT', displayTitle: 'Cat (🐱)', icon: '🐱', letters: ['C', 'A', 'T'], spokenWord: 'Cat' },
-  { id: 'en-dog', word: 'DOG', displayTitle: 'Dog (🐶)', icon: '🐶', letters: ['D', 'O', 'G'], spokenWord: 'Dog' },
-  { id: 'en-sun', word: 'SUN', displayTitle: 'Sun (☀️)', icon: '☀️', letters: ['S', 'U', 'N'], spokenWord: 'Sun' },
-  { id: 'en-car', word: 'CAR', displayTitle: 'Car (🚗)', icon: '🚗', letters: ['C', 'A', 'R'], spokenWord: 'Car' },
-  { id: 'en-fish', word: 'FISH', displayTitle: 'Fish (🐟)', icon: '🐟', letters: ['F', 'I', 'S', 'H'], spokenWord: 'Fish' },
-  { id: 'en-star', word: 'STAR', displayTitle: 'Star (⭐)', icon: '⭐', letters: ['S', 'T', 'A', 'R'], spokenWord: 'Star' },
-  { id: 'en-ball', word: 'BALL', displayTitle: 'Ball (⚽)', icon: '⚽', letters: ['B', 'A', 'L', 'L'], spokenWord: 'Ball' },
-  { id: 'en-bird', word: 'BIRD', displayTitle: 'Bird (🐦)', icon: '🐦', letters: ['B', 'I', 'R', 'D'], spokenWord: 'Bird' },
-  { id: 'en-tree', word: 'TREE', displayTitle: 'Tree (🌳)', icon: '🌳', letters: ['T', 'R', 'E', 'E'], spokenWord: 'Tree' },
-  { id: 'en-book', word: 'BOOK', displayTitle: 'Book (📖)', icon: '📖', letters: ['B', 'O', 'O', 'K'], spokenWord: 'Book' },
-  { id: 'en-lion', word: 'LION', displayTitle: 'Lion (🦁)', icon: '🦁', letters: ['L', 'I', 'O', 'N'], spokenWord: 'Lion' },
-  { id: 'en-apple', word: 'APPLE', displayTitle: 'Apple (🍎)', icon: '🍎', letters: ['A', 'P', 'P', 'L', 'E'], spokenWord: 'Apple' },
+  { id: 'en-cat', word: 'CAT', displayTitle: 'Cat', icon: '🐱', letters: ['C', 'A', 'T'], spokenWord: 'Cat' },
+  { id: 'en-dog', word: 'DOG', displayTitle: 'Dog', icon: '🐶', letters: ['D', 'O', 'G'], spokenWord: 'Dog' },
+  { id: 'en-sun', word: 'SUN', displayTitle: 'Sun', icon: '☀️', letters: ['S', 'U', 'N'], spokenWord: 'Sun' },
+  { id: 'en-car', word: 'CAR', displayTitle: 'Car', icon: '🚗', letters: ['C', 'A', 'R'], spokenWord: 'Car' },
+  { id: 'en-fish', word: 'FISH', displayTitle: 'Fish', icon: '🐟', letters: ['F', 'I', 'S', 'H'], spokenWord: 'Fish' },
+  { id: 'en-star', word: 'STAR', displayTitle: 'Star', icon: '⭐', letters: ['S', 'T', 'A', 'R'], spokenWord: 'Star' },
+  { id: 'en-ball', word: 'BALL', displayTitle: 'Ball', icon: '⚽', letters: ['B', 'A', 'L', 'L'], spokenWord: 'Ball' },
+  { id: 'en-bird', word: 'BIRD', displayTitle: 'Bird', icon: '🐦', letters: ['B', 'I', 'R', 'D'], spokenWord: 'Bird' },
+  { id: 'en-tree', word: 'TREE', displayTitle: 'Tree', icon: '🌳', letters: ['T', 'R', 'E', 'E'], spokenWord: 'Tree' },
+  { id: 'en-book', word: 'BOOK', displayTitle: 'Book', icon: '📖', letters: ['B', 'O', 'O', 'K'], spokenWord: 'Book' },
+  { id: 'en-lion', word: 'LION', displayTitle: 'Lion', icon: '🦁', letters: ['L', 'I', 'O', 'N'], spokenWord: 'Lion' },
+  { id: 'en-apple', word: 'APPLE', displayTitle: 'Apple', icon: '🍎', letters: ['A', 'P', 'P', 'L', 'E'], spokenWord: 'Apple' },
 ];
 
 const PUZZLES_GU: WordPuzzle[] = [
@@ -124,6 +124,7 @@ const UI_TEXT = {
     scrambleLabel: 'Select letters (Tap in order):',
     reset: 'Reset',
     nextWord: 'Next Word +10',
+    nextWordPlain: 'Next Word',
     successMsg: (w: string) => `Awesome! ${w}! You spelled it right!`,
     errorMsg: 'Try again!',
   },
@@ -133,6 +134,7 @@ const UI_TEXT = {
     scrambleLabel: 'અક્ષરો પસંદ કરો:',
     reset: 'ફરીથી ગોઠવો',
     nextWord: 'આગળનો શબ્દ +૧૦',
+    nextWordPlain: 'આગળનો શબ્દ',
     successMsg: (w: string) => `શાબાશ! ${w}! સાચો શબ્દ બન્યો!`,
     errorMsg: 'ફરીથી પ્રયત્ન કરો!',
   },
@@ -142,13 +144,14 @@ const UI_TEXT = {
     scrambleLabel: 'अक्षर चुनें:',
     reset: 'फिर से लगाएं',
     nextWord: 'अगला शब्द +१०',
+    nextWordPlain: 'अगला शब्द',
     successMsg: (w: string) => `शाबाश! ${w}! सही शब्द बन गया!`,
     errorMsg: 'फिर से कोशिश करें!',
   },
 };
 
 export default function WordBuilderScreen() {
-  const { speak, addCoins, language, currentUser, activeProfileId } = useApp();
+  const { speak, addCoins, recordScore, language, currentUser, activeProfileId } = useApp();
 
   const activeLang = language || 'en';
   const puzzles = PUZZLES_BY_LANG[activeLang] || PUZZLES_BY_LANG.en;
@@ -165,6 +168,7 @@ export default function WordBuilderScreen() {
   const [selectedLetters, setSelectedLetters] = useState<string[]>([]);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isWrong, setIsWrong] = useState(false);
+  const [earnedCoinsThisSolve, setEarnedCoinsThisSolve] = useState(false);
   const awardedPuzzlesRef = useRef<Set<string>>(new Set());
   const awardedScopeKey = getScopedStorageKey('@kidszone_wordbuilder_awarded', getTodayDateKey());
   const resultTimerRef = useRef<TimerHandle | null>(null);
@@ -225,6 +229,7 @@ export default function WordBuilderScreen() {
       setSelectedLetters([]);
       setIsSuccess(false);
       setIsWrong(false);
+      setEarnedCoinsThisSolve(false);
       speak(p.spokenWord, activeLang);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -239,6 +244,7 @@ export default function WordBuilderScreen() {
     setSelectedLetters([]);
     setIsSuccess(false);
     setIsWrong(false);
+    setEarnedCoinsThisSolve(false);
     speak(p.spokenWord, activeLang);
   };
 
@@ -268,13 +274,21 @@ export default function WordBuilderScreen() {
           speak(tUI.successMsg(currentPuzzle.word), activeLang);
           if (!awardedPuzzlesRef.current.has(currentPuzzle.id)) {
             awardedPuzzlesRef.current.add(currentPuzzle.id);
+            setEarnedCoinsThisSolve(true);
             void claimScopedSetReward(awardedScopeKey, currentPuzzle.id).then((fresh) => {
-              if (fresh) void addCoins(10);
+              if (fresh) {
+                void addCoins(10);
+              } else {
+                setEarnedCoinsThisSolve(false);
+              }
             });
+          } else {
+            setEarnedCoinsThisSolve(false);
           }
           if (!passCountedRef.current) {
             passCountedRef.current = true;
             guestGate.countGame();
+            void recordScore('wordbuilder', 1, puzzles.length, { skipBonusCoins: true });
           }
         } else {
           setIsWrong(true);
@@ -388,7 +402,11 @@ export default function WordBuilderScreen() {
 
           {isSuccess && (
             <TouchableOpacity style={styles.nextBtn} onPress={handleNext}>
-              <CoinLabel align="center" size={20} iconAfter textStyle={styles.nextBtnText}>{tUI.nextWord}</CoinLabel>
+              {earnedCoinsThisSolve ? (
+                <CoinLabel align="center" size={20} iconAfter textStyle={styles.nextBtnText}>{tUI.nextWord}</CoinLabel>
+              ) : (
+                <Text style={styles.nextBtnText}>{tUI.nextWordPlain}</Text>
+              )}
             </TouchableOpacity>
           )}
         </View>

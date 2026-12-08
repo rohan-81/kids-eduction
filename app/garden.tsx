@@ -218,6 +218,7 @@ export default function VirtualGardenScreen() {
         return {
           patch: {
             water: curWater - 1,
+            waterSpentTotal: (cur.waterSpentTotal ?? 0) + 1,
             ...(maturedPlant ? { coins: (cur.coins || 0) + 25 } : {}),
             gardenPlants: nextPlants,
           },
@@ -260,6 +261,7 @@ export default function VirtualGardenScreen() {
 
       await updateProgress({
         water: latestProg.water,
+        waterSpentTotal: latestProg.waterSpentTotal,
         coins: latestProg.coins,
         gardenPlants: latestProg.gardenPlants,
       });
@@ -295,9 +297,24 @@ export default function VirtualGardenScreen() {
         maxStage: 3,
       };
 
+      const { progress: latestProg, result: planted } = await storageService.mutateProgress<boolean>((cur) => {
+        const curSeeds = cur.seeds ?? 0;
+        if (curSeeds <= 0) return { patch: null, result: false };
+        const curPlants = cur.gardenPlants && cur.gardenPlants.length > 0 ? cur.gardenPlants : plants;
+        return {
+          patch: {
+            seeds: curSeeds - 1,
+            seedsSpentTotal: (cur.seedsSpentTotal ?? 0) + 1,
+            gardenPlants: [...curPlants, newPlant],
+          },
+          result: true,
+        };
+      });
+      if (!planted) return;
       await updateProgress({
-        seeds: seedCount - 1,
-        gardenPlants: [...plants, newPlant],
+        seeds: latestProg.seeds,
+        seedsSpentTotal: latestProg.seedsSpentTotal,
+        gardenPlants: latestProg.gardenPlants,
       });
       const sName =
         activeLang === 'en'

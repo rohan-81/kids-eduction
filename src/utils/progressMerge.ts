@@ -14,15 +14,23 @@ export type ServerMergedFields = Pick<
       | 'streakDays'
       | 'lastStreakDate'
       | 'earnedBadges'
+      | 'rewardedBadges'
       | 'gameStats'
       | 'gardenPlants'
       | 'seeds'
       | 'water'
+      | 'seedsSpentTotal'
+      | 'waterSpentTotal'
+      | 'seedsBaseline'
+      | 'waterBaseline'
       | 'wrongAnswers'
+      | 'wrongAnswerTombstones'
     >
   >;
 
 const STARTER_COINS = 50;
+const STARTER_SEEDS = 5;
+const STARTER_WATER = 10;
 
 /** Coins this device earned itself over its lifetime (see UserProgress.coinsBaseline). */
 export function lifetimeEarnedCoins(
@@ -30,6 +38,22 @@ export function lifetimeEarnedCoins(
 ): number {
   const baseline = typeof p.coinsBaseline === 'number' ? p.coinsBaseline : STARTER_COINS;
   return Math.max(0, (p.coins || 0) + (p.coinsSpentTotal || 0) - baseline);
+}
+
+/** Seeds this device earned itself over its lifetime. */
+export function lifetimeEarnedSeeds(
+  p: Partial<Pick<UserProgress, 'seeds' | 'seedsSpentTotal' | 'seedsBaseline'>>
+): number {
+  const baseline = typeof p.seedsBaseline === 'number' ? p.seedsBaseline : STARTER_SEEDS;
+  return Math.max(0, (p.seeds ?? STARTER_SEEDS) + (p.seedsSpentTotal || 0) - baseline);
+}
+
+/** Water drops this device earned itself over its lifetime. */
+export function lifetimeEarnedWater(
+  p: Partial<Pick<UserProgress, 'water' | 'waterSpentTotal' | 'waterBaseline'>>
+): number {
+  const baseline = typeof p.waterBaseline === 'number' ? p.waterBaseline : STARTER_WATER;
+  return Math.max(0, (p.water ?? STARTER_WATER) + (p.waterSpentTotal || 0) - baseline);
 }
 
 /**
@@ -66,10 +90,16 @@ export function mergeServerProgress(
         | 'streakDays'
         | 'lastStreakDate'
         | 'earnedBadges'
+        | 'rewardedBadges'
         | 'gardenPlants'
         | 'seeds'
         | 'water'
+        | 'seedsSpentTotal'
+        | 'waterSpentTotal'
+        | 'seedsBaseline'
+        | 'waterBaseline'
         | 'wrongAnswers'
+        | 'wrongAnswerTombstones'
       >
     >,
   server: CloudSyncResponse | null | undefined,
@@ -180,6 +210,16 @@ export function mergeServerProgress(
       extraChanged = true;
     }
   }
+  if (Array.isArray(server.rewarded_badges) && server.rewarded_badges.length > 0) {
+    const localRewarded = Array.isArray(local.rewardedBadges) ? local.rewardedBadges : [];
+    const nextRewarded = Array.from(
+      new Set([...localRewarded, ...server.rewarded_badges.filter((b): b is string => typeof b === 'string' && b.length > 0)])
+    );
+    if (nextRewarded.length !== localRewarded.length) {
+      merged.rewardedBadges = nextRewarded;
+      extraChanged = true;
+    }
+  }
 
   // Restore gameStats (max per gameType)
   if (server.game_stats && typeof server.game_stats === 'object') {
@@ -234,7 +274,64 @@ export function mergeServerProgress(
         extraChanged = true;
       }
     }
-    if (isFreshUntouched) {
+    const localSeeds = local.seeds ?? STARTER_SEEDS;
+    const localWater = local.water ?? STARTER_WATER;
+    const localSeedsSpent = local.seedsSpentTotal ?? 0;
+    const localWaterSpent = local.waterSpentTotal ?? 0;
+    const gardenCounterMode =
+      typeof gs.seeds_earned_total === 'number' &&
+      typeof gs.seeds_spent_total === 'number' &&
+      typeof gs.water_earned_total === 'number' &&
+      typeof gs.water_spent_total === 'number';
+
+    if (gardenCounterMode) {
+      const serverSeedsSpent = Math.max(localSeedsSpent, gs.seeds_spent_total as number);
+      const serverWaterSpent = Math.max(localWaterSpent, gs.water_spent_total as number);
+      const nextSeeds = Math.max(
+        0,
+        gs.seeds +
+          Math.max(0, lifetimeEarnedSeeds(local) - (gs.seeds_earned_total as number)) -
+          Math.max(0, localSeedsSpent - (gs.seeds_spent_total as number))
+      );
+      const nextWater = Math.max(
+        0,
+        gs.water +
+          Math.max(0, lifetimeEarnedWater(local) - (gs.water_earned_total as number)) -
+          Math.max(0, localWaterSpent - (gs.water_spent_total as number))
+      );
+      const nextSeedsBaseline =
+        (typeof local.seedsBaseline === 'number' ? local.seedsBaseline : STARTER_SEEDS) +
+        (nextSeeds - localSeeds) +
+        (serverSeedsSpent - localSeedsSpent);
+      const nextWaterBaseline =
+        (typeof local.waterBaseline === 'number' ? local.waterBaseline : STARTER_WATER) +
+        (nextWater - localWater) +
+        (serverWaterSpent - localWaterSpent);
+      if (nextSeeds !== localSeeds) {
+        merged.seeds = nextSeeds;
+        extraChanged = true;
+      }
+      if (nextWater !== localWater) {
+        merged.water = nextWater;
+        extraChanged = true;
+      }
+      if (serverSeedsSpent !== localSeedsSpent) {
+        merged.seedsSpentTotal = serverSeedsSpent;
+        extraChanged = true;
+      }
+      if (serverWaterSpent !== localWaterSpent) {
+        merged.waterSpentTotal = serverWaterSpent;
+        extraChanged = true;
+      }
+      if (nextSeedsBaseline !== local.seedsBaseline) {
+        merged.seedsBaseline = nextSeedsBaseline;
+        extraChanged = true;
+      }
+      if (nextWaterBaseline !== local.waterBaseline) {
+        merged.waterBaseline = nextWaterBaseline;
+        extraChanged = true;
+      }
+    } else if (isFreshUntouched) {
       if (typeof gs.seeds === 'number' && gs.seeds !== local.seeds) {
         merged.seeds = gs.seeds;
         extraChanged = true;
@@ -255,18 +352,49 @@ export function mergeServerProgress(
     }
   }
 
-  // Restore & union wrong answers across devices by id
-  if (Array.isArray(server.wrong_answers) && server.wrong_answers.length > 0) {
-    const localWrong = Array.isArray(local.wrongAnswers) ? local.wrongAnswers : [];
-    const seenWrong = new Set(localWrong.map((w) => w.id));
-    const missingFromLocal = server.wrong_answers.filter((w) => w?.id && !seenWrong.has(w.id));
-    if (missingFromLocal.length > 0) {
-      merged.wrongAnswers = [
-        ...localWrong,
-        ...(missingFromLocal as UserProgress['wrongAnswers']),
-      ].slice(0, 100);
-      extraChanged = true;
+  // Merge wrong answers & deletion tombstones across devices
+  const localWrong = Array.isArray(local.wrongAnswers) ? local.wrongAnswers : [];
+  const serverWrong = Array.isArray(server.wrong_answers) ? server.wrong_answers : [];
+  const localTomb = local.wrongAnswerTombstones || {};
+  const serverTomb = server.wrong_answer_tombstones || {};
+  const mergedTomb: Record<string, number> = { ...localTomb };
+  let tombChanged = false;
+  for (const [k, v] of Object.entries(serverTomb)) {
+    if (typeof v === 'number' && Number.isFinite(v) && v > (mergedTomb[k] ?? -1)) {
+      mergedTomb[k] = v;
+      tombChanged = true;
     }
+  }
+
+  const wrongById = new Map<string, UserProgress['wrongAnswers'][number]>();
+  for (const w of [...localWrong, ...serverWrong]) {
+    if (!w?.id) continue;
+    const ts = typeof w.updatedAt === 'number' ? w.updatedAt : 0;
+    const prev = wrongById.get(w.id);
+    const prevTs = prev && typeof prev.updatedAt === 'number' ? prev.updatedAt : 0;
+    if (!prev || ts > prevTs) {
+      wrongById.set(w.id, w as UserProgress['wrongAnswers'][number]);
+    }
+  }
+  const filteredWrong = Array.from(wrongById.values())
+    .filter((w) => {
+      const tTs = mergedTomb[w.id];
+      if (typeof tTs !== 'number') return true;
+      const wTs = typeof w.updatedAt === 'number' ? w.updatedAt : 0;
+      return wTs > tTs;
+    })
+    .slice(0, 100);
+
+  const wrongChanged =
+    filteredWrong.length !== localWrong.length ||
+    filteredWrong.some((w, idx) => localWrong[idx]?.id !== w.id || localWrong[idx]?.updatedAt !== w.updatedAt);
+  if (wrongChanged) {
+    merged.wrongAnswers = filteredWrong;
+    extraChanged = true;
+  }
+  if (tombChanged) {
+    merged.wrongAnswerTombstones = mergedTomb;
+    extraChanged = true;
   }
 
   const certsChanged =

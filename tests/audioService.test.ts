@@ -266,6 +266,63 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
   });
 
   describe('5. audioService.speak execution', () => {
+    test.each([false, true])('Android clears stalled speech and accepts the next playback (started: %s)', async (started) => {
+      const Speech = require('expo-speech');
+      const previousPlatform = Platform.OS;
+      const voices = jest.spyOn(audioService, 'loadNativeVoices').mockResolvedValue([]);
+      const done = jest.fn();
+      const nextDone = jest.fn();
+
+      jest.useFakeTimers();
+      Object.assign(Platform, { OS: 'android' });
+      Speech.speak.mockClear();
+      try {
+        await audioService.speak('Apple', 'en', done);
+        const stalled = Speech.speak.mock.calls[0][1];
+        if (started) stalled.onStart();
+        jest.advanceTimersByTime(started ? 15000 : 5000);
+        expect(done).toHaveBeenCalledTimes(1);
+
+        await audioService.speak('Banana', 'en', nextDone);
+        const next = Speech.speak.mock.calls[1][1];
+        stalled.onDone();
+        next.onStart();
+        next.onDone();
+        jest.advanceTimersByTime(15000);
+        expect(done).toHaveBeenCalledTimes(1);
+        expect(nextDone).toHaveBeenCalledTimes(1);
+      } finally {
+        await audioService.stop();
+        jest.useRealTimers();
+        Object.assign(Platform, { OS: previousPlatform });
+        voices.mockRestore();
+      }
+    });
+
+    test('Android audioService.stop cancels pending watchdog without firing stale timeout', async () => {
+      const Speech = require('expo-speech');
+      const { ensureNativeAudioMode } = require('../src/services/audioService');
+      const previousPlatform = Platform.OS;
+      const voices = jest.spyOn(audioService, 'loadNativeVoices').mockResolvedValue([]);
+      const done = jest.fn();
+
+      jest.useFakeTimers();
+      Object.assign(Platform, { OS: 'android' });
+      Speech.speak.mockClear();
+      try {
+        await ensureNativeAudioMode(true);
+        await audioService.speak('Cat', 'en', done);
+        await audioService.stop();
+        jest.advanceTimersByTime(20000);
+        // stop() cancels the watchdog timer so neither stop nor a stale timeout fires done
+        expect(done).toHaveBeenCalledTimes(0);
+      } finally {
+        jest.useRealTimers();
+        Object.assign(Platform, { OS: previousPlatform });
+        voices.mockRestore();
+      }
+    });
+
     test('Calls Speech.speak for Gujarati content without self-cancelling', async () => {
       const Speech = require('expo-speech');
       Speech.speak.mockClear();

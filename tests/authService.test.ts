@@ -2,6 +2,7 @@ import { authService } from '../src/services/authService';
 import { sessionService } from '../src/services/sessionService';
 import { storageService } from '../src/services/storageService';
 import { Platform } from 'react-native';
+import { localizeAuthError } from '../src/utils/authErrorTranslators';
 
 // Mock AsyncStorage
 const mockStorage: Record<string, string> = {};
@@ -196,6 +197,29 @@ describe('AuthService Tests', () => {
         body: JSON.stringify({ email: 'parent@kidszone.test' }),
       })
     );
+  });
+
+  test.each([502, 503])('OTP HTTP %s is shown as a verification code failure', async (status) => {
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status,
+      json: async () => ({ error: 'Failed to send verification OTP email. Please check email server settings.' }),
+    });
+
+    const result = await authService.sendRegistrationOtp('parent@example.test');
+    expect(result.success).toBe(false);
+    expect(localizeAuthError(result.error, 'en')).toBe(
+      'We couldn’t send the verification code right now. Please try again later.',
+    );
+  });
+
+  test('sendRegistrationOtp handles AbortError timeout cleanly', async () => {
+    const abortErr = Object.assign(new Error('Aborted'), { name: 'AbortError' });
+    (global as any).fetch = jest.fn().mockRejectedValue(abortErr);
+
+    const result = await authService.sendRegistrationOtp('parent@example.test');
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Verification code request timed out.');
   });
 
   test('logout removes token and clears storage', async () => {

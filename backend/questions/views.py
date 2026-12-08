@@ -58,7 +58,17 @@ class QuestionViewSet(viewsets.ReadOnlyModelViewSet):
         Returns full option details and correct_option_id for real-time offline feedback.
         """
         queryset = self.get_queryset()
-        serializer = GameQuestionSerializer(queryset, many=True, context={'request': request})
+        valid_rows = []
+        for q in queryset:
+            opts = q.options if isinstance(q.options, list) else []
+            if opts:
+                opt_ids = {str(o.get('id', '')).strip() for o in opts if isinstance(o, dict) and o.get('id') is not None}
+                cid = str(q.correct_option_id or '').strip()
+                ans = str(q.correct_answer or '').strip()
+                if cid not in opt_ids and ans not in opt_ids:
+                    continue
+            valid_rows.append(q)
+        serializer = GameQuestionSerializer(valid_rows, many=True, context={'request': request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 
     @action(detail=False, methods=['post'], url_path='submit')

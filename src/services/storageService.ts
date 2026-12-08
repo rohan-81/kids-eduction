@@ -1,6 +1,6 @@
-import { STARTER_UNLOCKED_STICKER_IDS } from '../data/stickersData';
 import { evaluateEarnedCertificates } from '../data/certificatesData';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { evaluateBadgeUnlocksAndBonuses } from '../data/badgesData';
 import { AppLanguage, GameType, UserPreferences, UserProgress } from '../types';
 
 const STORAGE_KEYS = {
@@ -131,8 +131,13 @@ export const DEFAULT_PROGRESS: UserProgress = {
   coinsBaseline: 50,
   seeds: 5,
   water: 10,
+  seedsSpentTotal: 0,
+  waterSpentTotal: 0,
+  seedsBaseline: 5,
+  waterBaseline: 10,
   adventureLevel: 1,
   earnedBadges: ['badge-welcome'],
+  rewardedBadges: ['badge-welcome'],
   earnedCertificates: [],
   gameStats: {},
   lastActive: new Date().toISOString(),
@@ -147,11 +152,12 @@ export const DEFAULT_PROGRESS: UserProgress = {
     accessory: '🎒',
   },
   unlockedAvatarItems: ['item-hat-crown', 'item-acc-backpack', 'avatar-lion', 'avatar-bunny'],
-  unlockedStickers: STARTER_UNLOCKED_STICKER_IDS,
+  unlockedStickers: [],
   unlockedSceneBackdrops: [],
   gardenDecorations: [],
   placedStickers: [],
   wrongAnswers: [],
+  wrongAnswerTombstones: {},
 };
 
 export const storageService = {
@@ -317,6 +323,7 @@ export const storageService = {
           water: 10,
           adventureLevel: 1,
           earnedBadges: ['badge-welcome'],
+  rewardedBadges: ['badge-welcome'],
           earnedCertificates: [],
           gameStats: {},
           wrongAnswers: [],
@@ -539,18 +546,23 @@ export const storageService = {
         }
         const completedLessons = [...current.completedLessons, lessonId];
         const stars = current.stars + 1;
-        const earnedBadges = [...current.earnedBadges];
-        if (completedLessons.length >= 1 && !earnedBadges.includes('badge-first-step')) earnedBadges.push('badge-first-step');
-        if (completedLessons.length >= 5 && !earnedBadges.includes('badge-scholar')) earnedBadges.push('badge-scholar');
-        if (completedLessons.length >= 10 && !earnedBadges.includes('badge-master')) earnedBadges.push('badge-master');
+        const baseCoins = (current.coins || 0) + 10;
+        const nextSnapshot: UserProgress = {
+          ...current,
+          completedLessons,
+          stars,
+          coins: baseCoins,
+        };
+        const { earnedBadges, rewardedBadges, bonusCoins } = evaluateBadgeUnlocksAndBonuses(nextSnapshot);
         return {
           patch: {
             completedLessons,
             stars,
-            coins: (current.coins || 0) + 10,
+            coins: baseCoins + bonusCoins,
             seeds: (current.seeds || 0) + 1,
             water: (current.water || 0) + 2,
             earnedBadges,
+            rewardedBadges,
           },
           // A double tap on "complete" now rewards (and celebrates) exactly once.
           result: { isFirstTime: true, newStars: stars },
@@ -563,26 +575,104 @@ export const storageService = {
     }
   },
 
-  async recordGameScore(gameType: string, score: number): Promise<void> {
+  async recordGameScore(
+    gameType: string,
+    score: number,
+    options?: { starsEarned?: number; skipBonusCoins?: boolean }
+  ): Promise<void> {
     try {
       await this.mutateProgress((current) => {
         const existing = current.gameStats[gameType] || { highScore: 0, timesPlayed: 0 };
+        const nextGameStats = {
+          ...current.gameStats,
+          [gameType]: { highScore: Math.max(existing.highScore, score), timesPlayed: existing.timesPlayed + 1 },
+        };
+        const starsDelta =
+          typeof options?.starsEarned === 'number'
+            ? Math.max(0, Math.min(10, Math.floor(options.starsEarned)))
+            : score > 0
+              ? 1
+              : 0;
+        const coinsDelta = options?.skipBonusCoins ? 0 : 5;
+        const nextStars = current.stars + starsDelta;
+        const baseCoins = (current.coins || 0) + coinsDelta;
+        const nextSnapshot: UserProgress = {
+          ...current,
+          gameStats: nextGameStats,
+          stars: nextStars,
+          coins: baseCoins,
+        };
+        const { earnedBadges, rewardedBadges, bonusCoins } = evaluateBadgeUnlocksAndBonuses(nextSnapshot);
         return {
           patch: {
-            gameStats: {
-              ...current.gameStats,
-              [gameType]: { highScore: Math.max(existing.highScore, score), timesPlayed: existing.timesPlayed + 1 },
-            },
-            // Award star & coins if score > 0
-            stars: current.stars + (score > 0 ? 1 : 0),
-            coins: (current.coins || 0) + 5,
+            gameStats: nextGameStats,
+            stars: nextStars,
+            coins: baseCoins + bonusCoins,
             water: (current.water || 0) + 1,
+            earnedBadges,
+            rewardedBadges,
           },
           result: null,
         };
       });
     } catch (e) {
       console.warn('Error recording game score:', e);
+    }
+  },
+
+  async recordCreativeCompletion(activity: 'drawing' | 'coloring'): Promise<void> {
+    try {
+      await this.mutateProgress((current) => {
+        const existing = current.gameStats[activity] || { highScore: 0, timesPlayed: 0 };
+        const nextGameStats = {
+          ...current.gameStats,
+          [activity]: { highScore: Math.max(existing.highScore, 3), timesPlayed: existing.timesPlayed + 1 },
+        };
+        const nextSnapshot: UserProgress = {
+          ...current,
+          gameStats: nextGameStats,
+        };
+        const { earnedBadges, rewardedBadges, bonusCoins } = evaluateBadgeUnlocksAndBonuses(nextSnapshot);
+        return {
+          patch: {
+            gameStats: nextGameStats,
+            coins: (current.coins || 0) + bonusCoins,
+            earnedBadges,
+            rewardedBadges,
+          },
+          result: null,
+        };
+      });
+    } catch (e) {
+      console.warn('Error recording creative completion:', e);
+    }
+  },
+
+  async syncBadgeRewards(): Promise<void> {
+    try {
+      await this.mutateProgress((current) => {
+        const { earnedBadges, rewardedBadges, bonusCoins } = evaluateBadgeUnlocksAndBonuses(current);
+        const earnedChanged =
+          earnedBadges.length !== (current.earnedBadges?.length || 0) ||
+          earnedBadges.some((id, idx) => current.earnedBadges?.[idx] !== id);
+        const rewardedChanged =
+          !Array.isArray(current.rewardedBadges) ||
+          rewardedBadges.length !== current.rewardedBadges.length ||
+          rewardedBadges.some((id, idx) => current.rewardedBadges?.[idx] !== id);
+        if (!earnedChanged && !rewardedChanged && bonusCoins === 0) {
+          return { patch: null, result: null };
+        }
+        return {
+          patch: {
+            earnedBadges,
+            rewardedBadges,
+            ...(bonusCoins > 0 ? { coins: (current.coins || 0) + bonusCoins } : {}),
+          },
+          result: null,
+        };
+      });
+    } catch (e) {
+      console.warn('Error syncing badge rewards:', e);
     }
   },
 
@@ -597,7 +687,13 @@ export const storageService = {
     try {
       await this.mutateProgress((current) => {
         const existing = current.wrongAnswers || [];
-        return { patch: existing.some((w) => w.id === wrong.id) ? null : { wrongAnswers: [...existing, wrong] }, result: null };
+        const tombstones = { ...(current.wrongAnswerTombstones || {}) };
+        const prevTomb = tombstones[wrong.id] ?? 0;
+        const now = Math.max(Date.now(), prevTomb + 1);
+        const entry = { ...wrong, updatedAt: now };
+        const idx = existing.findIndex((w) => w.id === wrong.id);
+        const nextWrong = idx >= 0 ? existing.map((w, i) => (i === idx ? entry : w)) : [...existing, entry];
+        return { patch: { wrongAnswers: nextWrong }, result: null };
       });
     } catch (e) {
       console.warn('Error recording wrong answer:', e);
@@ -608,8 +704,20 @@ export const storageService = {
     try {
       await this.mutateProgress((current) => {
         const existing = current.wrongAnswers || [];
+        const removed = existing.find((w) => w.id === id);
         const filtered = existing.filter((w) => w.id !== id);
-        return { patch: filtered.length === existing.length ? null : { wrongAnswers: filtered }, result: null };
+        const tombstones = { ...(current.wrongAnswerTombstones || {}) };
+        const minTs = (removed?.updatedAt ?? 0) + 1;
+        const prevTs = tombstones[id] ?? 0;
+        const clearedAt = Math.max(Date.now(), minTs, prevTs + 1);
+        tombstones[id] = clearedAt;
+        return {
+          patch: {
+            ...(filtered.length !== existing.length ? { wrongAnswers: filtered } : {}),
+            wrongAnswerTombstones: tombstones,
+          },
+          result: null,
+        };
       });
     } catch (e) {
       console.warn('Error clearing wrong answer:', e);
