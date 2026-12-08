@@ -28,7 +28,7 @@ import Svg, { Path } from 'react-native-svg';
 import { formatNumberDigits, formatDurationMinutes } from '../src/utils/languageData';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import * as Art from '../src/components/art3d/Art3D';
-import { Glyph, ShareIcon } from '../src/components/fun/KidIcons';
+import { Glyph, ShareIcon, TargetIcon } from '../src/components/fun/KidIcons';
 import { ICON_3D_STAR } from '../src/utils/imageHelper';
 import { screenWellnessService, formatLocalDateKey } from '../src/services/screenWellnessService';
 import { webStyle } from '../src/utils/webStyle';
@@ -597,9 +597,10 @@ export default function ProgressScreen() {
                 <Text style={styles.sectionTitle}>
                   {language === 'gu' ? 'સાપ્તાહિક શિક્ષણ સારાંશ' : language === 'hi' ? 'साप्ताहिक शिक्षण सारांश' : 'Weekly Learning Summary'}
                 </Text>
-                <View style={styles.targetGoalPill}>
+                <View style={[styles.targetGoalPill, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+                  <TargetIcon size={13} color="#92400E" strokeWidth={2.2} />
                   <Text style={styles.targetGoalPillText}>
-                    {language === 'gu' ? '🎯 લક્ષ્ય: ૧૫ મિનિટ/દિવસ' : language === 'hi' ? '🎯 लक्ष्य: १५ मिनट/दिन' : '🎯 Target: 15m/Day'}
+                    {language === 'gu' ? 'લક્ષ્ય: ૧૫ મિનિટ/દિવસ' : language === 'hi' ? 'लक्ष्य: १५ मिनट/दिन' : 'Target: 15m/Day'}
                   </Text>
                 </View>
               </View>
@@ -611,16 +612,17 @@ export default function ProgressScreen() {
                     : `Current Week (Mon – Sun) • Today is ${todayDayNameEn}`}
               </Text>
             </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <View style={styles.weeklyChipRow}>
               <TouchableOpacity
-                style={[styles.todayPill, { backgroundColor: '#EDE9FE', borderColor: '#C4B5FD', minHeight: 48, paddingHorizontal: 14, gap: 6 }]}
+                style={[styles.todayPill, styles.weeklyShareChip]}
+                hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
                 onPress={handleShareWeekly}
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityLabel="Share weekly progress summary"
               >
                 <ShareIcon size={15} color="#6D28D9" strokeWidth={2.2} />
-                <Text style={[styles.todayPillText, { color: '#6D28D9' }]}>
+                <Text style={[styles.todayPillText, styles.weeklyShareChipText]}>
                   {shareFeedback || (language === 'gu' ? 'શેર' : language === 'hi' ? 'शेयर' : 'Share')}
                 </Text>
               </TouchableOpacity>
@@ -1051,15 +1053,30 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#92400E',
   },
+  weeklyChipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexShrink: 0,
+  },
   todayPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#E0F2FE',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 14,
-    borderWidth: 1,
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+    borderWidth: 1.5,
     borderColor: '#BAE6FD',
+  },
+  weeklyShareChip: {
+    backgroundColor: '#EDE9FE',
+    borderColor: '#C4B5FD',
+    gap: 6,
+  },
+  weeklyShareChipText: {
+    color: '#6D28D9',
   },
   todayDot: {
     width: 7,
@@ -1069,8 +1086,8 @@ const styles = StyleSheet.create({
     marginRight: 5,
   },
   todayPillText: {
-    fontSize: 11.5,
-    fontWeight: '500',
+    fontSize: 12.5,
+    fontWeight: '700',
     color: '#0284C7',
   },
   chartWrapper: {

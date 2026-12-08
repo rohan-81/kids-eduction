@@ -17,6 +17,8 @@ import { BADGE_DEFINITIONS, BadgeItemDef } from '../src/data/badgesData';
 import { apiService } from '../src/services/apiService';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { GoldCoinIcon, CoinLabel } from '../src/components/common/GoldCoinIcon';
+import { EmojiArt } from '../src/components/art3d/ContentArt';
+import { TargetIcon } from '../src/components/fun/KidIcons';
 import { REWARD_ART, SUBJECT_CARD_ART } from '../src/utils/imageHelper';
 import * as Art from '../src/components/art3d/Art3D';
 import { webStyle } from '../src/utils/webStyle';
@@ -254,9 +256,9 @@ export default function RewardsScreen() {
                     },
                   ]}
                 >
-                  <Text style={[styles.badgeIconEmoji, !isUnlocked && { opacity: 0.5 }]}>
-                    {badge.emoji}
-                  </Text>
+                  <View style={!isUnlocked && { opacity: 0.55 }}>
+                    <EmojiArt emoji={badge.emoji} size={36} />
+                  </View>
                 </View>
 
                 {/* Middle Info Column */}
@@ -280,7 +282,8 @@ export default function RewardsScreen() {
                   {/* Requirement & Progress Bar */}
                   <View style={styles.badgeReqRow}>
                     <View style={styles.reqPill}>
-                      <Text style={styles.reqPillText}>🎯 {badgeReq}</Text>
+                      <TargetIcon size={13} color="#B45309" strokeWidth={2.2} />
+                      <Text style={styles.reqPillText}>{badgeReq}</Text>
                     </View>
 
                     {!isUnlocked && total > 1 && (
@@ -694,6 +697,9 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   reqPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: '#F1F5F9',
     paddingHorizontal: 8,
     paddingVertical: 2.5,

@@ -36,7 +36,7 @@ import { filterLessonSiblings, getMathOperationKey } from '../../src/utils/lesso
 import { getTodayDateKey } from '../../src/services/storageService';
 import { claimScopedSetReward, getScopedStorageKey } from '../../src/utils/dailyLocks';
 import { ClayButton, ImageFrame } from '../../src/components/clay';
-import { KidModal, Glyph } from '../../src/components/fun';
+import { KidModal, Glyph, TargetIcon } from '../../src/components/fun';
 import { ConfettiCelebration } from '../../src/components/common/ConfettiCelebration';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
 import { GoldCoinIcon } from '../../src/components/common/GoldCoinIcon';
@@ -1104,9 +1104,9 @@ export default function LessonDetailScreen() {
 
             <View style={styles.celebrateStatsRow}>
               {finishedViaTracing && traceResult ? (
-                <View style={styles.celebratePct}>
+                <View style={[styles.celebratePct, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
+                  <TargetIcon size={20} color="#0077B6" strokeWidth={2.2} />
                   <Text style={styles.celebratePctText}>
-                    🎯{' '}
                     {language === 'gu'
                       ? `${toGujDigits(traceResult.pct)}%`
                       : language === 'hi'
