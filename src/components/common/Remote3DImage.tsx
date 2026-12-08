@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ImageStyle, StyleProp, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, ImageStyle, StyleProp, StyleSheet, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { isRemoteImageSource, resolveOfflineMediaSource } from '../../utils/remoteAssets';
 
@@ -15,6 +15,21 @@ export interface Remote3DImageProps {
    */
   fallback?: React.ReactNode;
   accessibilityLabel?: string;
+}
+
+/** How long an image may take before its stand-in (fallback art or a spinner) appears. */
+export const REMOTE_IMAGE_PLACEHOLDER_DELAY_MS = 250;
+
+/** Images already shown once this session; they come from cache, so no stand-in is needed. */
+const loadedImageKeys = new Set<string>();
+export const markRemoteImageLoaded = (key: string) => {
+  if (key) loadedImageKeys.add(key);
+};
+export const isRemoteImageLoaded = (key: string) => loadedImageKeys.has(key);
+
+/** Network pictures not yet shown this session need a stand-in; bundled and on-device files do not. */
+export function needsLoadingStandIn(source: unknown, key: string): boolean {
+  return isRemoteImageSource(source) && /^https?:/i.test(source.uri) && !isRemoteImageLoaded(key);
 }
 
 /** Delays before each automatic re-download after a failed load (a weak 3G/4G blip). */
@@ -73,6 +88,11 @@ export const Remote3DImage: React.FC<Remote3DImageProps> = ({
   const key = isRemoteImageSource(resolvedSource) ? resolvedSource.uri : String(resolvedSource ?? '');
   const [failed, setFailed] = useState(false);
   const [retryAttempt, setRetryAttempt] = useState(0);
+  // Remote renders can take a while before the offline pack is installed: show a stand-in
+  // instead of an empty circle until the picture arrives.
+  const needsStandIn = needsLoadingStandIn(resolvedSource, key);
+  const [loaded, setLoaded] = useState(!needsStandIn);
+  const [showStandIn, setShowStandIn] = useState(false);
   const schedulerRef = useRef<ReturnType<typeof createImageRetryScheduler> | null>(null);
   if (!schedulerRef.current) {
     schedulerRef.current = createImageRetryScheduler((attempt) => setRetryAttempt(attempt));
@@ -83,7 +103,21 @@ export const Remote3DImage: React.FC<Remote3DImageProps> = ({
     setFailed(false);
     setRetryAttempt(0);
     schedulerRef.current?.reset();
+    setLoaded(!needsLoadingStandIn(resolvedSource, key));
+    setShowStandIn(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+
+  useEffect(() => {
+    if (loaded || failed) return;
+    const timer = setTimeout(() => setShowStandIn(true), REMOTE_IMAGE_PLACEHOLDER_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [loaded, failed, key]);
+
+  const handleLoad = () => {
+    markRemoteImageLoaded(key);
+    setLoaded(true);
+  };
 
   useEffect(() => () => schedulerRef.current?.cancel(), []);
 
@@ -109,10 +143,33 @@ export const Remote3DImage: React.FC<Remote3DImageProps> = ({
             contentFit={contentFit}
             cachePolicy="memory-disk"
             allowDownscaling={true}
-            onLoad={() => setFailed(false)}
+            onLoad={() => {
+              markRemoteImageLoaded(key);
+              setLoaded(true);
+              setFailed(false);
+            }}
             onError={handleError}
           />
         ) : null}
+      </View>
+    );
+  }
+
+  if (!loaded) {
+    return (
+      <View style={[style, styles.center, styles.clip]} testID="remote-image-loading">
+        {showStandIn ? fallback ?? <ActivityIndicator size="small" color="#94A3B8" /> : null}
+        <ExpoImage
+          source={resolvedSource as never}
+          style={StyleSheet.absoluteFill}
+          contentFit={contentFit}
+          cachePolicy="memory-disk"
+          allowDownscaling={true}
+          transition={0}
+          accessibilityLabel={accessibilityLabel}
+          onLoad={handleLoad}
+          onError={handleError}
+        />
       </View>
     );
   }
@@ -139,5 +196,8 @@ const styles = StyleSheet.create({
   },
   hidden: {
     opacity: 0,
+  },
+  clip: {
+    overflow: 'hidden',
   },
 });

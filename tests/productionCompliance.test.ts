@@ -199,7 +199,8 @@ describe('Remote3DImage retry scheduler', () => {
   test('component keeps the fallback visible while retrying and cleans up on unmount', () => {
     const code = read('src/components/common/Remote3DImage.tsx');
     expect(code).toMatch(/\{fallback\}\s*\{retryAttempt > 0/);
-    expect(code).toContain('onLoad={() => setFailed(false)}');
+    // A retry that loads swaps the fallback back for the picture.
+    expect(code).toMatch(/onLoad=\{\(\) => \{\s*markRemoteImageLoaded\(key\);\s*setLoaded\(true\);\s*setFailed\(false\);/);
     expect(code).toContain('useEffect(() => () => schedulerRef.current?.cancel(), [])');
   });
 });

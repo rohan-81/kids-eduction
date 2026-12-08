@@ -56,7 +56,7 @@ export default function PrivacyPolicyScreen() {
           },
           {
             title: '૪. વોઇસ અને ટેક્સ્ટ-ટુ-સ્પીચ (TTS)',
-            body: 'પાઠ અને વાર્તાઓ તમારા ફોનના પોતાના અવાજ (ડિવાઇસ TTS) થી અથવા એપમાં રાખેલા રેકોર્ડ કરેલા ઓડિયોથી વાંચવામાં આવે છે. કોઈ પણ લખાણ કે બાળકનું નામ અવાજ બનાવવા માટે અમારા સર્વર કે બીજી કોઈ સેવાને મોકલવામાં આવતું નથી.',
+            body: 'પાઠ અને વાર્તાઓ તમારા ફોનના પોતાના અવાજ (ડિવાઇસ TTS) થી અથવા એપમાં રાખેલા રેકોર્ડ કરેલા ઓડિયોથી વાંચવામાં આવે છે. કોઈ પણ લખાણ કે બાળકનું નામ અવાજ બનાવવા માટે અમારા સર્વર કે બીજી કોઈ સેવાને મોકલવામાં આવતું નથી. વેબસાઇટ (કમ્પ્યુટર બ્રાઉઝર) પર બ્રાઉઝરમાં ગુજરાતી કે હિન્દી અવાજ ન હોય, ત્યારે ઓપન-સોર્સ અવાજ મોડેલ Hugging Face પરથી ડાઉનલોડ થઈને બ્રાઉઝરની અંદર જ ચાલે છે; ત્યાં ફક્ત મોડેલ ફાઇલો મંગાવાય છે, કોઈ લખાણ કે બાળકની માહિતી અમારા સર્વર કે Hugging Face ને જતી નથી. મોબાઇલ એપમાં ફક્ત ફોનનો અવાજ અને એપમાં રાખેલો ઓડિયો જ વપરાય છે.',
           },
           {
             title: '૫. પેરેન્ટલ સંમતિ (DPDP Act) અને એકાઉન્ટ ડિલીટ',
@@ -79,7 +79,7 @@ export default function PrivacyPolicyScreen() {
           },
           {
             title: '४. आवाज़ और टेक्स्ट-टू-स्पीच (TTS)',
-            body: 'पाठ और कहानियाँ आपके फ़ोन की अपनी आवाज़ (डिवाइस TTS) या ऐप में रखे रिकॉर्ड किए गए ऑडियो से सुनाई जाती हैं। आवाज़ बनाने के लिए कोई भी टेक्स्ट या बच्चे का नाम हमारे सर्वर या किसी दूसरी सेवा को नहीं भेजा जाता।',
+            body: 'पाठ और कहानियाँ आपके फ़ोन की अपनी आवाज़ (डिवाइस TTS) या ऐप में रखे रिकॉर्ड किए गए ऑडियो से सुनाई जाती हैं। आवाज़ बनाने के लिए कोई भी टेक्स्ट या बच्चे का नाम हमारे सर्वर या किसी दूसरी सेवा को नहीं भेजा जाता। वेबसाइट (कंप्यूटर ब्राउज़र) पर ब्राउज़र में गुजराती या हिंदी आवाज़ न हो, तो एक ओपन-सोर्स आवाज़ मॉडल Hugging Face से डाउनलोड होकर ब्राउज़र के अंदर ही चलता है; वहाँ सिर्फ़ मॉडल फ़ाइलें मँगाई जाती हैं, कोई टेक्स्ट या बच्चे की जानकारी हमारे सर्वर या Hugging Face को नहीं जाती। मोबाइल ऐप में सिर्फ़ फ़ोन की आवाज़ और ऐप में रखा ऑडियो ही इस्तेमाल होता है।',
           },
           {
             title: '५. पैरेंटल सहमति (DPDP Act) और अकाउंट डिलीट',
@@ -101,7 +101,7 @@ export default function PrivacyPolicyScreen() {
           },
           {
             title: '4. Voice & Text-to-Speech (TTS)',
-            body: 'Lessons and stories are read aloud by your device’s own text-to-speech voice or by recorded audio included in the app. No text and no child name is sent to our server or any other service to create speech.',
+            body: 'Lessons and stories are read aloud by your device’s own text-to-speech voice or by recorded audio included in the app. No text and no child name is sent to our server or any other service to create speech. On the website (a computer browser), if the browser has no Gujarati or Hindi voice, an open-source voice model is downloaded from Hugging Face and runs inside the browser; only the model files are requested, and no text or child data goes to our server or to Hugging Face. The mobile app uses only the phone’s voice and audio included in the app.',
           },
           {
             title: '5. Parental Consent (DPDP Act), Hosting & Account Deletion',

@@ -1053,6 +1053,8 @@ export default function GameRunnerScreen() {
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
       >
+        {/* Spare height on tall screens: 1 part above the game, 3 parts below, so it sits a little high. */}
+        <View style={styles.fillSpacerTop} pointerEvents="none" />
         {/* Game-show HUD: hearts, level star meter, coin bank */}
         <View style={[styles.hud, (isBalloonPop || isQuizMode || gameType === 'picture-puzzle') && styles.balloonHud, clayShadow(2)]}>
           <View style={styles.hudTopRow}>
@@ -1086,7 +1088,7 @@ export default function GameRunnerScreen() {
           )}
         </View>
 
-        {/* Play area (kept together with the HUD, centred on tall screens) */}
+        {/* Play area (kept together with the HUD) */}
         <View style={styles.playArea}>
         {/* 1. MEMORY MATCH SPECIAL INTERFACE */}
         {gameType === 'memory-match' ? (
@@ -1996,6 +1998,7 @@ export default function GameRunnerScreen() {
           </View>
         )}
         </View>
+        <View style={styles.fillSpacerBottom} pointerEvents="none" />
       </ScrollView>
 
       {/* Correct-answer green flash + floating coin award */}
@@ -2281,10 +2284,17 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     paddingBottom: spacing.xxxl,
   },
-  /** HUD + play area sit together in the middle of tall screens instead of leaving the bottom empty. */
+  /** HUD + play area stay together; spare height goes mostly below them (see fillSpacerTop/Bottom). */
   containerFill: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
+  },
+  fillSpacerTop: {
+    flexGrow: 1,
+    maxHeight: 16,
+  },
+  fillSpacerBottom: {
+    flexGrow: 3,
   },
   playArea: {
     width: '100%',

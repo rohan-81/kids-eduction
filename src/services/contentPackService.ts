@@ -6,7 +6,14 @@ import { apiService } from './apiService';
 import { errorMessage } from '../utils/runtime';
 import { loadFileSystemLegacy, loadFileSystemNext } from './nativeModules';
 
-export const CONTENT_PACK_VERSION = 'v1';
+/**
+ * Bump (with PACK_VERSION in backend/scripts/build_content_pack.py) whenever pack files are
+ * replaced under the same names: phones with an older pack then download the new one.
+ * v2: redrawn 3D story covers and pages (December 2026).
+ */
+export const CONTENT_PACK_VERSION = 'v2';
+/** Older pack folders removed from the phone once the current pack is installed. */
+export const OLD_CONTENT_PACK_VERSIONS = ['v1'] as const;
 const PACK_VERSION_KEY = '@kidszone_content_pack_version';
 const PACK_DIR_KEY = '@kidszone_content_pack_dir';
 const SETUP_SKIPPED_KEY = '@kidszone_setup_skipped';
@@ -22,7 +29,7 @@ const hasPackFile = FileClass ? (uri: string) => new FileClass(uri).exists : und
 let initialized = false;
 let initPromise: Promise<boolean> | null = null;
 
-function getPackBaseDirUri(): string | null {
+function getPackBaseDirUri(version: string = CONTENT_PACK_VERSION): string | null {
   if (Platform.OS === 'web') return null;
   const docDir: string | null =
     FileSystemLegacy?.documentDirectory ||
@@ -30,15 +37,37 @@ function getPackBaseDirUri(): string | null {
     null;
   if (!docDir) return null;
   const normalized = docDir.endsWith('/') ? docDir : `${docDir}/`;
-  return `${normalized}kidszone_pack_${CONTENT_PACK_VERSION}/`;
+  return `${normalized}kidszone_pack_${version}/`;
+}
+
+/** Frees the space used by older packs (about 30 MB each). Failures are ignored. */
+async function removeOldPacks(currentDir: string): Promise<void> {
+  for (const version of OLD_CONTENT_PACK_VERSIONS) {
+    const dir = getPackBaseDirUri(version);
+    if (!dir || dir === currentDir) continue;
+    await FileSystemLegacy?.deleteAsync(dir, { idempotent: true }).catch(() => {});
+  }
 }
 
 export interface DownloadPackProgress {
   percent: number;
   stage: 'downloading' | 'extracting' | 'syncing' | 'done';
+  /** Bytes of the pack downloaded so far, so the setup screen can show "12.4 / 29.9 MB". */
+  bytesWritten?: number;
+  bytesTotal?: number;
 }
 
-const FALLBACK_PACK_BYTES = 16_110_000;
+/** Size of the content pack zip (29.9 MB), used when the server does not send a length. */
+export const FALLBACK_PACK_BYTES = 29_930_000;
+/** How often the partly downloaded file is measured, in case the download reports no progress. */
+const DOWNLOAD_POLL_MS = 1000;
+
+/** Download share of the setup bar: 2% at the start, 70% when the whole pack has arrived. */
+export function downloadPercent(bytesWritten: number, bytesTotal: number): number {
+  const total = bytesTotal > 0 ? bytesTotal : FALLBACK_PACK_BYTES;
+  const ratio = Math.min(1, Math.max(0, bytesWritten / total));
+  return Math.min(70, Math.max(2, Math.round(2 + ratio * 68)));
+}
 
 export const contentPackService = {
   async init(): Promise<boolean> {
@@ -108,7 +137,7 @@ export const contentPackService = {
   },
 
   /**
-   * Downloads `content_pack_v1.zip` from the backend, extracts all 398 media files into
+   * Downloads `content_pack_<version>.zip` (about 30 MB, 649 files) from the backend, extracts it into
    * permanent app document storage, and caches core JSON endpoints for 100% offline usage.
    */
   async downloadAndInstallPack(
@@ -138,7 +167,31 @@ export const contentPackService = {
       let downloaded = false;
       let lastErr: Error | null = null;
       for (const zipUrl of candidateUrls) {
-        let lastReportedPct = 2;
+        let lastReportedBytes = 0;
+        let knownTotal = 0;
+        const reportBytes = (written: number, total: number) => {
+          if (total > 0) knownTotal = total;
+          // Report every ~0.25 MB so the screen keeps moving on slow networks.
+          if (written <= 0 || written - lastReportedBytes < 250_000) return;
+          lastReportedBytes = written;
+          const bytesTotal = knownTotal > 0 ? knownTotal : FALLBACK_PACK_BYTES;
+          onProgress?.({
+            percent: downloadPercent(written, bytesTotal),
+            stage: 'downloading',
+            bytesWritten: Math.min(written, bytesTotal),
+            bytesTotal,
+          });
+        };
+        // Some Android builds send no progress events; measuring the file keeps the bar honest.
+        const poll = typeof FileSystemLegacy.getInfoAsync === 'function'
+          ? setInterval(() => {
+              FileSystemLegacy.getInfoAsync(tempZipUri)
+                .then((info: { exists?: boolean; size?: number }) => {
+                  if (info?.exists && typeof info.size === 'number') reportBytes(info.size, 0);
+                })
+                .catch(() => {});
+            }, DOWNLOAD_POLL_MS)
+          : null;
         try {
           if (typeof FileSystemLegacy.createDownloadResumable === 'function') {
             const task = FileSystemLegacy.createDownloadResumable(
@@ -146,16 +199,7 @@ export const contentPackService = {
               tempZipUri,
               {},
               (dp: { totalBytesWritten: number; totalBytesExpectedToWrite: number }) => {
-                const expected =
-                  dp.totalBytesExpectedToWrite > 0 ? dp.totalBytesExpectedToWrite : FALLBACK_PACK_BYTES;
-                if (expected > 0 && dp.totalBytesWritten > 0) {
-                  const rawRatio = Math.min(1, dp.totalBytesWritten / expected);
-                  const pct = Math.min(70, Math.max(2, Math.round(2 + rawRatio * 68)));
-                  if (pct > lastReportedPct) {
-                    lastReportedPct = pct;
-                    onProgress?.({ percent: pct, stage: 'downloading' });
-                  }
-                }
+                reportBytes(dp.totalBytesWritten, dp.totalBytesExpectedToWrite);
               }
             );
             const result = await task.downloadAsync();
@@ -172,6 +216,8 @@ export const contentPackService = {
           break;
         } catch (err: unknown) {
           lastErr = err instanceof Error ? err : new Error((err as { message?: string })?.message || 'Download failed');
+        } finally {
+          if (poll) clearInterval(poll);
         }
       }
       if (!downloaded) {
@@ -280,6 +326,7 @@ export const contentPackService = {
         AsyncStorage.setItem(PACK_DIR_KEY, packDir),
         AsyncStorage.removeItem(SETUP_SKIPPED_KEY),
       ]);
+      await removeOldPacks(packDir);
 
       onProgress?.({ percent: 100, stage: 'done' });
       return { success: true };

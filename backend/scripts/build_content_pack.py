@@ -1,5 +1,5 @@
 """
-Builds backend/media/content_pack_v1.zip containing all compressed remote media
+Builds backend/media/content_pack_v2.zip containing all compressed remote media
 (characters, app_assets, animal audio, rhymes audio, stories) so the mobile app
 can download everything in a single fast request on first launch and work 100% offline.
 
@@ -12,7 +12,10 @@ import zipfile
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 MEDIA_DIR = BACKEND_DIR / 'media'
-OUT_ZIP = MEDIA_DIR / 'content_pack_v1.zip'
+# Must match CONTENT_PACK_VERSION in src/services/contentPackService.ts. Bump both when pack
+# files are replaced under the same names, so phones with an older pack download the new one.
+PACK_VERSION = 'v2'
+OUT_ZIP = MEDIA_DIR / f'content_pack_{PACK_VERSION}.zip'
 
 INCLUDE_SUBDIRS = [
     'characters',
@@ -41,7 +44,7 @@ def build_pack() -> Path:
                 manifest_files.append(arcname)
 
         manifest = {
-            'version': 'v1',
+            'version': PACK_VERSION,
             'file_count': len(manifest_files),
         }
         zf.writestr('manifest.json', json.dumps(manifest))

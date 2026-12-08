@@ -110,7 +110,7 @@ describe('Test report Dec 4 fixes', () => {
   test('#13 game play area grows and is centred on tall phone screens', () => {
     const src = read('app/games/[type].tsx');
     expect(src).toContain('const isRoomyViewport = !isCompactViewport && height >= 780 && width < 700;');
-    expect(src).toMatch(/containerFill: \{\s*flexGrow: 1,\s*justifyContent: 'center',/);
+    expect(src).toMatch(/containerFill: \{\s*flexGrow: 1,\s*justifyContent: 'flex-start',/);
     expect(src).toContain('isRoomyViewport && styles.memoryCardRoomy');
     expect(src).toContain('isRoomyViewport && styles.balloonBodyRoomy');
     expect(src).toContain('isRoomyViewport && isQuizMode && styles.quizOptionCardRoomy');

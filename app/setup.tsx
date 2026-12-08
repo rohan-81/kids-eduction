@@ -19,6 +19,9 @@ import { GlobeIcon, WarningIcon } from '../src/components/fun';
 import { kidPalette, kidTones, claySurface } from '../src/theme/kidTheme';
 import { soundEffects } from '../src/services/soundEffects';
 
+/** 12_400_000 -> "12.4" */
+const formatMegabytes = (bytes: number) => (Math.max(0, bytes) / 1_000_000).toFixed(1);
+
 export default function SetupScreen() {
   const router = useRouter();
   const { language, setLanguage, isAuthenticated, isGuest } = useApp();
@@ -159,10 +162,10 @@ export default function SetupScreen() {
         : 'All ready! 🎉';
     }
     return language === 'gu'
-      ? 'લર્નિંગ પેક ડાઉનલોડ થઈ રહ્યું છે (~15 MB, એક જ વાર)...'
+      ? 'લર્નિંગ પેક ડાઉનલોડ થઈ રહ્યું છે (~30 MB, એક જ વાર)...'
       : language === 'hi'
-      ? 'लर्निंग पैक डाउनलोड हो रहा है (~15 MB, केवल एक बार)...'
-      : 'Downloading learning pack (~15 MB, one-time setup)...';
+      ? 'लर्निंग पैक डाउनलोड हो रहा है (~30 MB, केवल एक बार)...'
+      : 'Downloading learning pack (~30 MB, one-time setup)...';
   };
 
   const barWidth = progressAnim.interpolate({
@@ -232,6 +235,11 @@ export default function SetupScreen() {
                 <Animated.View style={[styles.progressFill, { width: barWidth }]} />
               </View>
               <Text style={styles.percentText}>{displayPercent}%</Text>
+              {progress.stage === 'downloading' && progress.bytesTotal ? (
+                <Text style={styles.bytesText} testID="setup-download-mb">
+                  {formatMegabytes(progress.bytesWritten ?? 0)} / {formatMegabytes(progress.bytesTotal)} MB
+                </Text>
+              ) : null}
               <Text style={styles.hintText}>
                 {language === 'gu'
                   ? 'આ એક જ વાર ડાઉનલોડ થશે — પછી ઇન્ટરનેટ વગર પણ બધું ચાલશે!'
@@ -417,6 +425,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: '700',
     color: '#0284C7',
+  },
+  bytesText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#0369A1',
   },
   hintText: {
     fontSize: 13,

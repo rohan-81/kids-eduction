@@ -45,7 +45,7 @@ db.sqlite3
 db.sqlite3-journal
 media_backup*.zip
 *.zip
-!backend/media/content_pack_v1.zip
+!backend/media/content_pack_v2.zip
 backend/media/tts_cache/
 staticfiles/
 public/speech/vendor/

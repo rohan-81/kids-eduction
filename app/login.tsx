@@ -109,6 +109,10 @@ export default function LoginScreen() {
     !lowerLoginErr.includes('network') &&
     !lowerLoginErr.includes('connect') &&
     !lowerLoginErr.includes('time');
+  // Which box was left empty, so only that box turns red (null = both, e.g. wrong password).
+  const [emptyLoginField, setEmptyLoginField] = useState<'user' | 'password' | null>(null);
+  const isUserFieldError = isLoginFieldError && emptyLoginField !== 'password';
+  const isPasswordFieldError = isLoginFieldError && emptyLoginField !== 'user';
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotStep, setForgotStep] = useState<'request' | 'verify' | 'newPassword'>('request');
   const [resetIdentifier, setResetIdentifier] = useState('');
@@ -209,8 +213,21 @@ export default function LoginScreen() {
     if (isLoading) return; // keyboard 'submit' while a request is in flight sent a second one
     soundEffects.playBubblePop();
     setErrorMessage('');
+    setEmptyLoginField(null);
 
     const trimmedUser = username.trim();
+    if (!trimmedUser && !password) {
+      setErrorMessage(
+        language === 'gu'
+          ? 'કૃપા કરીને યુઝરનેમ (અથવા ઈમેલ) અને પાસવર્ડ બંને દાખલ કરો.'
+          : language === 'hi'
+          ? 'कृपया उपयोगकर्ता नाम (या ईमेल) और पासवर्ड दोनों दर्ज करें।'
+          : 'Please enter your username (or email) and password.'
+      );
+      soundEffects.playWrongSound();
+      return;
+    }
+
     if (!trimmedUser) {
       setErrorMessage(
         language === 'gu'
@@ -219,6 +236,7 @@ export default function LoginScreen() {
           ? 'कृपया अपना उपयोगकर्ता नाम या ईमेल दर्ज करें।'
           : 'Please enter your username or email.'
       );
+      setEmptyLoginField('user');
       soundEffects.playWrongSound();
       return;
     }
@@ -231,6 +249,7 @@ export default function LoginScreen() {
           ? 'कृपया अपना पासवर्ड दर्ज करें।'
           : 'Please enter your password.'
       );
+      setEmptyLoginField('password');
       soundEffects.playWrongSound();
       return;
     }
@@ -404,8 +423,8 @@ export default function LoginScreen() {
             {/* Username or Email Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.usernameOrEmail')}</Text>
-              <View style={[styles.inputContainer, isLoginFieldError && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={isLoginFieldError ? '#E11D48' : '#64748B'} /></View>
+              <View style={[styles.inputContainer, isUserFieldError && styles.inputContainerError]}>
+                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={isUserFieldError ? '#E11D48' : '#64748B'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -433,8 +452,8 @@ export default function LoginScreen() {
             {/* Password Input */}
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.password')}</Text>
-              <View style={[styles.inputContainer, isLoginFieldError && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={isLoginFieldError ? '#E11D48' : '#64748B'} /></View>
+              <View style={[styles.inputContainer, isPasswordFieldError && styles.inputContainerError]}>
+                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={isPasswordFieldError ? '#E11D48' : '#64748B'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={

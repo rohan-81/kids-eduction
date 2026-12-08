@@ -1167,11 +1167,7 @@ export default function StoryModeScreen() {
                                 : activeLang === 'hi'
                                   ? 'पढ़ना रोकें'
                                   : 'વાર્તા અટકાવો'
-                              : activeLang === 'en'
-                                ? 'Read Aloud'
-                                : activeLang === 'hi'
-                                  ? 'बोलकर सुनें'
-                                  : 'મોટેથી સાંભળો'}
+                              : tr(activeLang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
                           </Text>
                         </View>
                         {isNarrating && (
