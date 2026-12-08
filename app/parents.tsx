@@ -47,7 +47,7 @@ import { CATEGORIES } from '../src/data/categories';
 import { LESSONS } from '../src/data/lessons';
 import { formatNumberDigits, formatDurationMinutes, formatMathExpression } from '../src/utils/languageData';
 import { filterLessonsForClass } from '../src/utils/ageDetailHelper';
-import { ParentGate, KidModal, Glyph, useKidDialog } from '../src/components/fun';
+import { ParentGate, KidModal, Glyph, ShareIcon, useKidDialog } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
 import { kidTones, kidPalette, kidBackdrops } from '../src/theme/kidTheme';
 import * as Art from '../src/components/art3d/Art3D';
@@ -1019,9 +1019,12 @@ export default function ParentsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel="Share weekly progress report"
                 >
-                  <Text style={styles.heroActionBtnSecondaryText}>
-                    📤 {language === 'gu' ? 'પ્રગતિ શેર કરો' : language === 'hi' ? 'रिपोर्ट शेयर करें' : 'Share Progress'}
-                  </Text>
+                  <View style={styles.heroActionBtnContent}>
+                    <ShareIcon size={18} color="#FFFFFF" strokeWidth={2.2} />
+                    <Text style={[styles.heroActionBtnSecondaryText, styles.heroActionBtnLabel]}>
+                      {language === 'gu' ? 'પ્રગતિ શેર કરો' : language === 'hi' ? 'रिपोर्ट शेयर करें' : 'Share Progress'}
+                    </Text>
+                  </View>
                 </TouchableOpacity>
 
                 <TouchableOpacity
@@ -1847,11 +1850,14 @@ export default function ParentsScreen() {
                 }}
                 activeOpacity={0.8}
               >
-                <Text style={styles.reportCloseBtnText}>
-                  {Platform.OS === 'web'
-                    ? (language === 'gu' ? 'પ્રિન્ટ / PDF' : language === 'hi' ? 'प्रिंट / PDF' : 'Print / PDF')
-                    : (language === 'gu' ? '📤 શેર કરો' : language === 'hi' ? '📤 शेयर करें' : '📤 Share Report')}
-                </Text>
+                <View style={styles.heroActionBtnContent}>
+                  {Platform.OS === 'web' ? null : <ShareIcon size={16} color="#FFFFFF" strokeWidth={2.2} />}
+                  <Text style={styles.reportCloseBtnText}>
+                    {Platform.OS === 'web'
+                      ? (language === 'gu' ? 'પ્રિન્ટ / PDF' : language === 'hi' ? 'प्रिंट / PDF' : 'Print / PDF')
+                      : (language === 'gu' ? 'શેર કરો' : language === 'hi' ? 'शेयर करें' : 'Share Report')}
+                  </Text>
+                </View>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -2558,6 +2564,17 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.22)',
     borderWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.45)',
+  },
+  heroActionBtnContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+  },
+  heroActionBtnLabel: {
+    flexShrink: 1,
+    textAlign: 'center',
   },
   heroActionBtnSecondaryText: {
     color: '#FFFFFF',

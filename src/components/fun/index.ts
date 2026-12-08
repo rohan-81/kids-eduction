@@ -20,6 +20,7 @@ export {
   UndoIcon,
   EraserIcon,
   TargetIcon,
+  ShareIcon,
 } from './KidIcons';
 export type { GlyphName } from './KidIcons';
 export { KidModal } from './KidModal';

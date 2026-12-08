@@ -28,7 +28,7 @@ import Svg, { Path } from 'react-native-svg';
 import { formatNumberDigits, formatDurationMinutes } from '../src/utils/languageData';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import * as Art from '../src/components/art3d/Art3D';
-import { Glyph } from '../src/components/fun/KidIcons';
+import { Glyph, ShareIcon } from '../src/components/fun/KidIcons';
 import { ICON_3D_STAR } from '../src/utils/imageHelper';
 import { screenWellnessService, formatLocalDateKey } from '../src/services/screenWellnessService';
 import { webStyle } from '../src/utils/webStyle';
@@ -613,14 +613,15 @@ export default function ProgressScreen() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <TouchableOpacity
-                style={[styles.todayPill, { backgroundColor: '#EDE9FE', borderColor: '#C4B5FD', minHeight: 48, paddingHorizontal: 14 }]}
+                style={[styles.todayPill, { backgroundColor: '#EDE9FE', borderColor: '#C4B5FD', minHeight: 48, paddingHorizontal: 14, gap: 6 }]}
                 onPress={handleShareWeekly}
                 activeOpacity={0.8}
                 accessibilityRole="button"
                 accessibilityLabel="Share weekly progress summary"
               >
+                <ShareIcon size={15} color="#6D28D9" strokeWidth={2.2} />
                 <Text style={[styles.todayPillText, { color: '#6D28D9' }]}>
-                  {shareFeedback || (language === 'gu' ? '📤 શેર' : language === 'hi' ? '📤 शेयर' : '📤 Share')}
+                  {shareFeedback || (language === 'gu' ? 'શેર' : language === 'hi' ? 'शेयर' : 'Share')}
                 </Text>
               </TouchableOpacity>
               <View style={styles.todayPill}>

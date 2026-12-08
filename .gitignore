@@ -45,7 +45,8 @@ db.sqlite3
 db.sqlite3-journal
 media_backup*.zip
 *.zip
-!backend/media/content_pack_v2.zip
+# The offline content pack is built from files already in git (see backend/config/content_pack.py).
+# It is never committed: each version would add another ~30 MB to the repository for good.
 backend/media/tts_cache/
 staticfiles/
 public/speech/vendor/

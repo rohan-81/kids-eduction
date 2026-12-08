@@ -5,11 +5,19 @@ audio with `Range: bytes=...` and expects `206 Partial Content`; Django's static
 answers 200 with the whole file, which can stop playback or seeking there. Path safety, 404s and
 `If-Modified-Since` (304) are still handled by `serve()`.
 """
+import logging
 import re
+import threading
+from pathlib import Path
 
 from django.conf import settings
 from django.http import FileResponse, HttpResponse
 from django.views.static import serve
+
+from config.content_pack import PACK_VERSION, build_pack, pack_filename
+
+logger = logging.getLogger(__name__)
+_pack_build_lock = threading.Lock()
 
 _RANGE_RE = re.compile(r'^bytes=(\d*)-(\d*)$')
 
@@ -34,8 +42,30 @@ def _parse_range(header, size):
     return start, end
 
 
+def ensure_content_pack(path):
+    """Builds the offline content pack on first request when this is the pack file and it is missing.
+
+    The zip is not kept in git, and Render starts every deploy with an empty disk, so the first
+    phone to ask builds it (a few seconds); later requests get the file. Only the current pack
+    version is built: older app versions get a plain 404, as before.
+    """
+    if path != pack_filename(PACK_VERSION):
+        return
+    target = Path(settings.MEDIA_ROOT) / path
+    if target.exists():
+        return
+    with _pack_build_lock:
+        if target.exists():
+            return
+        try:
+            build_pack(settings.MEDIA_ROOT, PACK_VERSION)
+        except OSError:
+            logger.exception('Could not build the content pack')
+
+
 def serve_media(request, path):
     """Serves a media file with long-lived cache headers, CORS for the web build, and byte ranges."""
+    ensure_content_pack(path)
     response = serve(request, path, document_root=settings.MEDIA_ROOT)
     cache_control = f'public, max-age={settings.MEDIA_CACHE_MAX_AGE}'
     range_header = request.headers.get('Range')

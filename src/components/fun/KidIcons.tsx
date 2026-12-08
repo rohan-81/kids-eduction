@@ -38,6 +38,7 @@ export type GlyphName =
   | 'pause'
   | 'stop'
   | 'download'
+  | 'share'
   | 'plus';
 
 /**
@@ -180,6 +181,14 @@ export const Glyph: React.FC<{ name: GlyphName; size?: number; color?: string; s
           <Path d="M13 7L17 11" {...common} />
         </>
       )}
+      {name === 'share' && (
+        <>
+          <Path d="M8.6 10.6L15.4 6.9M8.6 13.4L15.4 17.1" {...common} />
+          <Circle cx="18" cy="5.5" r="2.6" {...common} fill={color} />
+          <Circle cx="6" cy="12" r="2.6" {...common} fill={color} />
+          <Circle cx="18" cy="18.5" r="2.6" {...common} fill={color} />
+        </>
+      )}
       {name === 'trash' && (
         <>
           <Path d="M4 6.5H20M9.5 6.5V4H14.5V6.5" {...common} />
@@ -244,6 +253,7 @@ export const TrashIcon = named('trash'); // 🗑️
 export const UndoIcon = named('undo'); // ↩️
 export const EraserIcon = named('eraser'); // 🧹
 export const TargetIcon = named('target'); // 🎯
+export const ShareIcon = named('share'); // 📤
 
 /**
  * Collectible "game token" enclosure: a soft pastel bubble (44-54px) holding an emoji,

@@ -223,7 +223,7 @@ src/
 | `rhymeAudioService.ts` | Rhyme playback (play, pause, stop, progress) |
 | `soundEffects.ts` | Pops, cheers, animal sounds, background music |
 | `promptAudioMap.ts` | Table of pre-recorded prompt clips (`PROMPT_AUDIO_MAP`, `WEB_PROMPT_AUDIO_MAP`); currently empty, so speech always uses TTS |
-| `contentPackService.ts` | Downloads `content_pack_v2.zip` (from the GitHub raw URL or `<media>/`), unzips it with `fflate` into document storage, and points `remoteAssets` at it for fully offline media |
+| `contentPackService.ts` | Downloads `content_pack_v2.zip` from `<media>/` (the server builds it from the media files on first request, see `backend/config/content_pack.py`; the zip is not kept in git), unzips it with `fflate` into document storage, and points `remoteAssets` at it for fully offline media |
 | `assetPrefetchService.ts` | Warms the `expo-image` disk cache with every remote 3D render, once per asset version |
 | `screenWellnessService.ts` | Daily screen-time limit, usage counters, eye-care breaks, lock state |
 | `nativeModules.ts` | Safe loaders for optional native modules (audio, file system) so Expo Go and web degrade gracefully |

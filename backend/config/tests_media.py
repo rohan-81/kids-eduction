@@ -78,3 +78,67 @@ class MediaRangeTests(SimpleTestCase):
         self.assertEqual(_parse_range('bytes=-0', 10), 'unsatisfiable')
         self.assertEqual(_parse_range('bytes=-50', 10), (0, 9))
         self.assertEqual(_parse_range('bytes=5-2', 10), 'unsatisfiable')
+
+
+class ContentPackOnDemandTests(SimpleTestCase):
+    """The 30 MB offline pack is not in git: the server builds it the first time it is asked for."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        root = Path(self.tmp.name)
+        for rel, data in (('characters/3d_lion.webp', b'lion'), ('stories/audio/story-crow/page_1_gu.mp3', b'mp3'),
+                          ('lessons/not_in_pack.txt', b'x')):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(data)
+        self.override = override_settings(MEDIA_ROOT=self.tmp.name, MEDIA_CACHE_MAX_AGE=60)
+        self.override.enable()
+
+    def tearDown(self):
+        self.override.disable()
+        self.tmp.cleanup()
+
+    def body(self, response):
+        data = b''.join(response.streaming_content) if response.streaming else response.content
+        response.close()  # Windows cannot delete a temp folder while the file is still open
+        return data
+
+    def test_missing_current_pack_is_built_and_served(self):
+        import io
+        import json
+        import zipfile
+        from config.content_pack import PACK_VERSION
+
+        self.assertFalse((Path(self.tmp.name) / f'content_pack_{PACK_VERSION}.zip').exists())
+        response = self.client.get(f'/media/content_pack_{PACK_VERSION}.zip')
+        self.assertEqual(response.status_code, 200)
+        archive = zipfile.ZipFile(io.BytesIO(self.body(response)))
+        names = set(archive.namelist())
+        self.assertEqual(names, {'characters/3d_lion.webp', 'stories/audio/story-crow/page_1_gu.mp3', 'manifest.json'})
+        self.assertEqual(json.loads(archive.read('manifest.json')), {'version': PACK_VERSION, 'file_count': 2})
+        # Stored, not deflated: phones unpack it without slow decompression.
+        self.assertTrue(all(i.compress_type == zipfile.ZIP_STORED for i in archive.infolist()))
+        # A second request is served from the file that was just written (no stray temp files).
+        again = self.client.get(f'/media/content_pack_{PACK_VERSION}.zip')
+        self.assertEqual(again.status_code, 200)
+        self.body(again)
+        self.assertEqual([p.name for p in Path(self.tmp.name).glob('.*.tmp')], [])
+
+    def test_older_pack_versions_are_not_built(self):
+        self.assertEqual(self.client.get('/media/content_pack_v1.zip').status_code, 404)
+        self.assertFalse((Path(self.tmp.name) / 'content_pack_v1.zip').exists())
+
+    def test_other_missing_files_still_404_and_never_build_a_pack(self):
+        from config.content_pack import PACK_VERSION
+        self.assertEqual(self.client.get('/media/characters/missing.webp').status_code, 404)
+        self.assertFalse((Path(self.tmp.name) / f'content_pack_{PACK_VERSION}.zip').exists())
+
+    def test_existing_pack_is_not_rebuilt(self):
+        from config.content_pack import PACK_VERSION
+        pack = Path(self.tmp.name) / f'content_pack_{PACK_VERSION}.zip'
+        pack.write_bytes(b'PREBUILT')
+        response = self.client.get(f'/media/content_pack_{PACK_VERSION}.zip')
+        self.assertEqual(self.body(response), b'PREBUILT')
+
+    def test_script_and_server_share_one_version(self):
+        script = (Path(__file__).resolve().parent.parent / 'scripts' / 'build_content_pack.py').read_text(encoding='utf8')
+        self.assertIn('from config.content_pack import PACK_VERSION, build_pack', script)

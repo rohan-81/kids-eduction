@@ -172,3 +172,16 @@ pg_dump -U kidszone_user -h localhost kidszone_db > backup_kidszone.sql
 ```bash
 psql -U kidszone_user -h localhost kidszone_db < backup_kidszone.sql
 ```
+
+## Offline content pack (`content_pack_<version>.zip`)
+
+The 30 MB pack the app downloads on first launch is **not kept in git** (each version would add another
+30 MB to the repository for good). It is built from the media files that are in git:
+
+- The server builds it by itself the first time a phone asks for `/media/content_pack_<version>.zip`
+  (a few seconds; Render starts each deploy with an empty disk). Only the version in
+  `backend/config/content_pack.py` (`PACK_VERSION`) is built; other versions answer 404.
+- To have it ready before the first phone asks, add this as the last step of the Render build command:
+  `python scripts/build_content_pack.py`
+- When pack files are replaced under the same names, bump `PACK_VERSION` there and `CONTENT_PACK_VERSION`
+  in `src/services/contentPackService.ts` together.

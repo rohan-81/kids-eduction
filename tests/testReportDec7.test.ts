@@ -21,7 +21,19 @@ describe('Test report Dec 7 fixes', () => {
     expect(downloadPercent(15_000_000, 30_000_000)).toBe(36);
     expect(downloadPercent(30_000_000, 30_000_000)).toBe(70);
     // A server without a length header still moves the bar, against the real pack size.
-    const packBytes = fs.statSync(path.join(__dirname, '..', 'backend/media/content_pack_v2.zip')).size;
+    // The pack is not in git; its size is the size of the files it is built from (it is stored, not deflated).
+    const mediaRoot = path.join(__dirname, '..', 'backend/media');
+    const sizeOf = (dir: string): number =>
+      !fs.existsSync(dir)
+        ? 0
+        : fs.readdirSync(dir, { withFileTypes: true }).reduce((sum, e) => {
+            const full = path.join(dir, e.name);
+            if (e.name.startsWith('.')) return sum;
+            return sum + (e.isDirectory() ? sizeOf(full) : fs.statSync(full).size);
+          }, 0);
+    const packBytes = ['characters', 'app_assets', 'audio/animals', 'rhymes/audio', 'stories']
+      .map((d) => sizeOf(path.join(mediaRoot, d)))
+      .reduce((a, b) => a + b, 0);
     expect(Math.abs(FALLBACK_PACK_BYTES - packBytes) / packBytes).toBeLessThan(0.05);
     expect(downloadPercent(packBytes / 2, 0)).toBeGreaterThan(30);
 
@@ -40,12 +52,9 @@ describe('Test report Dec 7 fixes', () => {
     expect(CONTENT_PACK_VERSION).toBe('v2');
     expect(OLD_CONTENT_PACK_VERSIONS).toContain('v1');
     expect(OLD_CONTENT_PACK_VERSIONS).not.toContain(CONTENT_PACK_VERSION);
-    const media = path.join(__dirname, '..', 'backend/media');
-    expect(fs.existsSync(path.join(media, `content_pack_${CONTENT_PACK_VERSION}.zip`))).toBe(true);
-    expect(fs.existsSync(path.join(media, 'content_pack_v1.zip'))).toBe(false);
-    // The pack builder and git keep the same version.
-    expect(read('backend/scripts/build_content_pack.py')).toContain(`PACK_VERSION = '${CONTENT_PACK_VERSION}'`);
-    expect(read('.gitignore')).toContain(`!backend/media/content_pack_${CONTENT_PACK_VERSION}.zip`);
+    // The server builds the same version the app asks for.
+    expect(read('backend/config/content_pack.py')).toContain(`PACK_VERSION = '${CONTENT_PACK_VERSION}'`);
+    expect(read('backend/scripts/build_content_pack.py')).toContain('from config.content_pack import PACK_VERSION, build_pack');
     expect(read('src/services/contentPackService.ts')).toContain('await removeOldPacks(packDir);');
   });
 
@@ -110,5 +119,33 @@ describe('Test report Dec 7 fixes', () => {
     const src = read('app/stories.tsx');
     expect(src).not.toContain('મોટેથી સાંભળો');
     expect(src.match(/gu: 'વાર્તા સાંભળો'/g)?.length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('Share buttons', () => {
+  test('use the vector share icon instead of the 📤 emoji', () => {
+    for (const file of ['app/parents.tsx', 'app/progress.tsx']) {
+      const src = read(file);
+      expect(src).not.toContain('📤');
+      expect(src).toContain('<ShareIcon');
+    }
+    expect(read('src/components/fun/KidIcons.tsx')).toContain("{name === 'share' && (");
+  });
+});
+
+describe('Content pack stays out of git', () => {
+  test('zip files are ignored, never re-allowed, and not tracked', () => {
+    const ignore = read('.gitignore');
+    expect(ignore).toMatch(/^\*\.zip$/m);
+    expect(ignore).not.toMatch(/^!.*\.zip$/m);
+    const media = path.join(__dirname, '..', 'backend/media');
+    expect(fs.readdirSync(media).filter((f) => /^content_pack_.*\.zip$/.test(f) && f !== 'content_pack_v2.zip')).toEqual([]);
+  });
+
+  test('the server builds the pack on first request instead of reading it from git', () => {
+    const media = read('backend/config/media.py');
+    expect(media).toContain('ensure_content_pack(path)');
+    expect(media).toContain('if path != pack_filename(PACK_VERSION):');
+    expect(read('backend/scripts/build_content_pack.py')).toContain('Render build command');
   });
 });
