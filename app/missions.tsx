@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,7 @@ import {
   Modal,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
@@ -74,6 +74,18 @@ export default function MissionsScreen() {
     };
   }, [today, currentUser?.id, activeProfileId, progress.completedLessons.length, progress.gameStats, progress.water]);
 
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void getDailyMissionActivity(today).then((act) => {
+        if (active) setDailyActivity(act);
+      });
+      return () => {
+        active = false;
+      };
+    }, [today])
+  );
+
   const missions = useMemo<MissionItem[]>(() => [
     {
       id: 'm-1',
@@ -117,9 +129,9 @@ export default function MissionsScreen() {
       target: 1,
       current: dailyActivity.tracing ? 1 : 0,
       rewardCoins: 10,
-      route: activeLang === 'hi' ? '/lessons?categoryId=hi-varnamala' : activeLang === 'en' ? '/lessons?categoryId=en-alphabet' : '/lessons?categoryId=gu-varnamala',
+      route: '/drawing',
     },
-  ], [dailyActivity, activeLang]);
+  ], [dailyActivity]);
 
   // Persisted per day (was local state, so leaving and re-entering the screen let the
   // chest be opened again for another +50 coins).

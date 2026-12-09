@@ -278,3 +278,17 @@ class CloudSyncTest(TestCase):
         self.assertEqual(res_legacy.status_code, 200)
         self.assertEqual(res_legacy.json()['garden_state']['seeds'], 5)
         self.assertEqual(res_legacy.json()['garden_state']['water'], 15)
+
+    def test_is_reset_clears_mission_rewards_ledger(self):
+        claim = self.api.post(
+            '/api/progress/mission-rewards/',
+            {'child_profile_id': self.child.id, 'date': '2026-12-08', 'mission_ids': ['m-1'], 'device_id': 'dev-1'},
+            format='json',
+        )
+        self.assertEqual(claim.status_code, 200)
+        self.assertEqual(claim.json()['mission_ids'], ['m-1'])
+
+        reset_res = self.api.post('/api/sync/', _sync_payload(self.child.id, lessons=[], is_reset=True), format='json')
+        self.assertEqual(reset_res.status_code, 200)
+        wallet = ChildWallet.objects.get(child_profile=self.child)
+        self.assertNotIn('_mission_rewards', wallet.shop_unlocks or {})

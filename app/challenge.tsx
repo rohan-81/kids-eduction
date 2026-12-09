@@ -24,6 +24,7 @@ import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import { getTodayDateKey, getRemainingTimeToMidnight, storageService } from '../src/services/storageService';
 import { saveDailyLockDate, useDailyLock } from '../src/utils/dailyLocks';
+import { evaluateBadgeUnlocksAndBonuses } from '../src/data/badgesData';
 import { ClayButton } from '../src/components/clay/ClayButton';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
 import { kidTones, kidPalette, claySurface, clayShadow, kidRadii } from '../src/theme/kidTheme';
@@ -285,12 +286,17 @@ export default function ChallengeCertificateScreen() {
               if (cur.lastChallengeDate === activeToday) {
                 return { patch: null, result: false };
               }
+              const baseCoins = (cur.coins || 0) + 30;
+              const nextSnapshot = { ...cur, coins: baseCoins };
+              const { earnedBadges, rewardedBadges, bonusCoins } = evaluateBadgeUnlocksAndBonuses(nextSnapshot);
               return {
                 patch: {
-                  coins: (cur.coins || 0) + 30,
+                  coins: baseCoins + bonusCoins,
                   lastChallengeDate: activeToday,
                   lastChallengeScore: finalScore,
                   lastChallengeTotal: totalQuestions,
+                  earnedBadges,
+                  rewardedBadges,
                 },
                 result: true,
               };
@@ -306,6 +312,8 @@ export default function ChallengeCertificateScreen() {
                 lastChallengeDate: activeToday,
                 lastChallengeScore: finalScore,
                 lastChallengeTotal: totalQuestions,
+                earnedBadges: latestProg.earnedBadges,
+                rewardedBadges: latestProg.rewardedBadges,
               });
               const praiseMsg =
                 language === 'gu'

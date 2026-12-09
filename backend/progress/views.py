@@ -871,7 +871,7 @@ class CloudSyncView(APIView):
                     merged_unlocks['_wrong_answers'] = merged_wrong
                 if merged_wrong_tombstones or incoming_wrong_tombstones is not None or is_reset:
                     merged_unlocks['_wrong_answer_tombstones'] = merged_wrong_tombstones
-                if isinstance(wallet.shop_unlocks, dict) and '_mission_rewards' in wallet.shop_unlocks:
+                if not is_reset and isinstance(wallet.shop_unlocks, dict) and '_mission_rewards' in wallet.shop_unlocks:
                     merged_unlocks['_mission_rewards'] = wallet.shop_unlocks['_mission_rewards']
                 wallet.shop_unlocks = merged_unlocks
                 wallet.save(update_fields=['shop_unlocks', 'updated_at'])

@@ -184,7 +184,7 @@ const DUEL_QUESTIONS: DuelQuestion[] = [
 
 export default function DuelGameScreen() {
   const router = useRouter();
-  const { language, addCoins, isGuest, speak } = useApp();
+  const { language, addCoins, recordScore, isGuest, speak } = useApp();
 
   const [currentRound, setCurrentRound] = useState(0);
   const [p1Score, setP1Score] = useState(0);
@@ -222,6 +222,10 @@ export default function DuelGameScreen() {
       setIsGameOver(true);
       soundEffects.playTadaaa();
       addCoins(20);
+      void recordScore('duel', DUEL_QUESTIONS.length, DUEL_QUESTIONS.length, {
+        skipBonusCoins: true,
+        starsEarned: 1,
+      });
       guestGate.countGame();
     },
   };

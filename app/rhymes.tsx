@@ -208,6 +208,20 @@ export default function RhymesScreen() {
     }, [stopRecitation])
   );
 
+  const finishRhymeLesson = useCallback(
+    async (rhymeId: string) => {
+      try {
+        const cleanId = rhymeId.replace(/^rhyme-/, '');
+        const rhymeLessonId = `rhyme-${cleanId}`;
+        const res = await completeLesson(rhymeLessonId);
+        if (res?.isFirstTime) {
+          void addCoins(10);
+        }
+      } catch {}
+    },
+    [addCoins, completeLesson]
+  );
+
   // Synchronize playback status with karaoke lyrics and reward on completion
   useEffect(() => {
     const unsub = rhymeAudioService.addListener((status) => {
@@ -224,19 +238,12 @@ export default function RhymesScreen() {
         setIsPlaying(false);
         isPlayingRef.current = false;
         isPausedRef.current = false;
-        try {
-          soundEffects.playTadaaa();
-          const cleanId = activeRhyme.id.replace(/^rhyme-/, '');
-          const rhymeLessonId = `rhyme-${cleanId}`;
-          if (!progress.completedLessons?.includes(rhymeLessonId)) {
-            addCoins(10);
-          }
-          completeLesson(rhymeLessonId);
-        } catch {}
+        soundEffects.playTadaaa();
+        void finishRhymeLesson(activeRhyme.id);
       }
     });
     return unsub;
-  }, [activeRhyme.id, addCoins, completeLesson, progress.completedLessons]);
+  }, [activeRhyme.id, finishRhymeLesson]);
 
   const handleSelectLangCategory = (cat: RhymeCategoryLang) => {
     hasPickedLangRef.current = true;
@@ -284,6 +291,8 @@ export default function RhymesScreen() {
         isRecitingRef.current = false;
         setIsPlaying(false);
         setCurrentLineIndex(0);
+        soundEffects.playTadaaa();
+        void finishRhymeLesson(activeRhyme.id);
         return;
       }
       setCurrentLineIndex(index);

@@ -51,3 +51,10 @@ export async function recordDailyMissionEvent(
   } catch {}
 }
 
+/** Clears today's per-user/profile mission activity flags (used on progress reset). */
+export async function clearDailyMissionActivity(dateKey: string): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(getActivityKey(dateKey));
+  } catch {}
+}
+

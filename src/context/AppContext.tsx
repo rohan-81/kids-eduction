@@ -33,7 +33,8 @@ import {
 } from '../utils/progressMerge';
 import { isParentNameInChildFields } from '../utils/childName';
 import { clearDailyLockForCurrentScope, saveDailyLockDate } from '../utils/dailyLocks';
-import { recordDailyMissionEvent } from '../utils/dailyMissionTracker';
+import { recordDailyMissionEvent, clearDailyMissionActivity } from '../utils/dailyMissionTracker';
+import { getScopedStorageKey } from '../utils/dailyLocks';
 import { emojiToAvatarSlug } from '../utils/avatarHelper';
 import { getTranslation } from '../localization';
 import { audioService } from '../services/audioService';
@@ -731,9 +732,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       dob: cleanProgress.dob,
       hasCompletedFirstTimeName: cleanProgress.hasCompletedFirstTimeName,
     });
+    const todayKey = getTodayDateKey();
     await Promise.all([
       clearDailyLockForCurrentScope('mystery'),
       clearDailyLockForCurrentScope('challenge'),
+      clearDailyMissionActivity(todayKey),
+      AsyncStorage.removeItem(getScopedStorageKey('@kidszone_wordbuilder_awarded', todayKey)).catch(() => {}),
       screenWellnessService.resetAllUsageForCurrentScope(),
     ]);
     setProgress(cleanProgress);
@@ -747,9 +751,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const resetAll = async () => {
     profileEpochRef.current += 1;
     await storageService.flushSaveQueue();
+    const todayKey = getTodayDateKey();
     await Promise.all([
       clearDailyLockForCurrentScope('mystery'),
       clearDailyLockForCurrentScope('challenge'),
+      clearDailyMissionActivity(todayKey),
+      AsyncStorage.removeItem(getScopedStorageKey('@kidszone_wordbuilder_awarded', todayKey)).catch(() => {}),
       screenWellnessService.resetAllUsageForCurrentScope(),
     ]);
     await storageService.resetAllData();

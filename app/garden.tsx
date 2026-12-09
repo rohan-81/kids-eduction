@@ -398,19 +398,35 @@ export default function VirtualGardenScreen() {
       isActionInProgressRef.current = true;
       try {
         let maturedPlant: GardenPlant | null = null;
-        const spent = await spendCoins(offer.cost, (current) => ({
-          gardenPlants: (current.gardenPlants || plants).map((p, idx) => {
+        const { progress: latestProg, result: spent } = await storageService.mutateProgress<boolean>((current) => {
+          if ((current.coins || 0) < offer.cost) {
+            return { patch: null, result: false };
+          }
+          const nextPlants = (current.gardenPlants || plants).map((p, idx) => {
             if (idx !== targetIndex) return p;
             const nextStage = Math.min(p.maxStage, p.stage + offer.amount);
             if (nextStage === p.maxStage && p.stage < p.maxStage) {
               maturedPlant = p;
             }
             return { ...p, stage: nextStage };
-          }),
-        }));
+          });
+          const bonus = maturedPlant ? 25 : 0;
+          return {
+            patch: {
+              coins: (current.coins || 0) - offer.cost + bonus,
+              coinsSpentTotal: (current.coinsSpentTotal || 0) + offer.cost,
+              gardenPlants: nextPlants,
+            },
+            result: true,
+          };
+        });
         if (!spent) return;
+        await updateProgress({
+          coins: latestProg.coins,
+          coinsSpentTotal: latestProg.coinsSpentTotal,
+          gardenPlants: latestProg.gardenPlants,
+        });
         if (maturedPlant) {
-          await addCoins(25);
           triggerBloomCelebration(maturedPlant);
           const msg =
             activeLang === 'en'

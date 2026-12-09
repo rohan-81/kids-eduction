@@ -728,17 +728,17 @@ export default function StoryModeScreen() {
     // Pay completion bonus once per story (persisted across re-entries & profiles).
     let earnedNow = false;
     const storyBonusScopeKey = getScopedStorageKey('@kidszone_story_finish_bonus');
-    if (!progress.completedLessons?.includes(selectedStory.id)) {
-      const claimedFinish = await claimScopedSetReward(storyBonusScopeKey, selectedStory.id);
-      if (claimedFinish) {
-        await addCoins(10);
-        earnedNow = true;
-      }
-    }
-    setStoryCoinsEarned(earnedNow);
     try {
-      await completeLesson(selectedStory.id);
+      const lessonRes = await completeLesson(selectedStory.id);
+      if (lessonRes?.isFirstTime) {
+        const claimedFinish = await claimScopedSetReward(storyBonusScopeKey, selectedStory.id);
+        if (claimedFinish) {
+          await addCoins(10);
+          earnedNow = true;
+        }
+      }
     } catch { }
+    setStoryCoinsEarned(earnedNow);
 
     const coinText = earnedNow
       ? activeLang === 'en'

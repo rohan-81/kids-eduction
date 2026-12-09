@@ -136,8 +136,8 @@ describe('Audit Regression Suite: Rhyme Completion IDs & Farming Prevention', ()
     // Saves with standard hyphenated prefix
     expect(code).toContain("const rhymeLessonId = `rhyme-${cleanId}`;");
 
-    // Gated by completedLessons to prevent coin farming on repeat listens
-    expect(code).toContain('!progress.completedLessons?.includes(rhymeLessonId)');
+    // Gated atomically by completeLesson().isFirstTime to prevent coin farming on repeat listens
+    expect(code).toContain('if (res?.isFirstTime)');
     expect(code).toContain('addCoins(10)');
     expect(code).toContain('completeLesson(rhymeLessonId)');
   });
