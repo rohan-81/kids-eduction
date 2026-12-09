@@ -13,6 +13,8 @@ from pathlib import Path
 # Must match CONTENT_PACK_VERSION in src/services/contentPackService.ts. Bump both when pack
 # files are replaced under the same names, so phones with an older pack download the new one.
 PACK_VERSION = 'v2'
+# Published Android builds still request v1 on clean installs.
+SUPPORTED_PACK_VERSIONS = (PACK_VERSION, 'v1')
 
 INCLUDE_SUBDIRS = [
     'characters',

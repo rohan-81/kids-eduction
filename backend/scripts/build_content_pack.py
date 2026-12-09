@@ -1,5 +1,5 @@
 """
-Builds backend/media/content_pack_v2.zip containing all compressed remote media
+Builds the supported offline content packs in backend/media containing all compressed remote media
 (characters, app_assets, animal audio, rhymes audio, stories) so the mobile app
 can download everything in a single fast request on first launch and work 100% offline.
 
@@ -16,15 +16,15 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BACKEND_DIR))
 
-from config.content_pack import PACK_VERSION, build_pack  # noqa: E402
+from config.content_pack import SUPPORTED_PACK_VERSIONS, build_pack  # noqa: E402
 
 MEDIA_DIR = BACKEND_DIR / 'media'
 
 
-def main() -> Path:
-    out = build_pack(MEDIA_DIR, PACK_VERSION)
-    print(f"Built {out} ({out.stat().st_size / 1048576.0:.2f} MB)")
-    return out
+def main() -> None:
+    for version in SUPPORTED_PACK_VERSIONS:
+        out = build_pack(MEDIA_DIR, version)
+        print(f"Built {out} ({out.stat().st_size / 1048576.0:.2f} MB)")
 
 
 if __name__ == '__main__':

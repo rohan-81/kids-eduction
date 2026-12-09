@@ -14,10 +14,11 @@ from django.conf import settings
 from django.http import FileResponse, HttpResponse
 from django.views.static import serve
 
-from config.content_pack import PACK_VERSION, build_pack, pack_filename
+from config.content_pack import SUPPORTED_PACK_VERSIONS, build_pack, pack_filename
 
 logger = logging.getLogger(__name__)
 _pack_build_lock = threading.Lock()
+_pack_versions_by_filename = {pack_filename(version): version for version in SUPPORTED_PACK_VERSIONS}
 
 _RANGE_RE = re.compile(r'^bytes=(\d*)-(\d*)$')
 
@@ -46,10 +47,11 @@ def ensure_content_pack(path):
     """Builds the offline content pack on first request when this is the pack file and it is missing.
 
     The zip is not kept in git, and Render starts every deploy with an empty disk, so the first
-    phone to ask builds it (a few seconds); later requests get the file. Only the current pack
-    version is built: older app versions get a plain 404, as before.
+    phone to ask builds it (a few seconds); later requests get the file. Keep previously
+    published clients working by serving the same media layout under their versioned filename.
     """
-    if path != pack_filename(PACK_VERSION):
+    version = _pack_versions_by_filename.get(path)
+    if version is None:
         return
     target = Path(settings.MEDIA_ROOT) / path
     if target.exists():
@@ -58,7 +60,7 @@ def ensure_content_pack(path):
         if target.exists():
             return
         try:
-            build_pack(settings.MEDIA_ROOT, PACK_VERSION)
+            build_pack(settings.MEDIA_ROOT, version)
         except OSError:
             logger.exception('Could not build the content pack')
 

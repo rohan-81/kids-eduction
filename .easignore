@@ -36,14 +36,16 @@ assets/images/*.webp
 !assets/images/onboard_boy_jump.webp
 assets/images/currency/
 assets/images/magic/
-assets/images/stories/
+/assets/images/stories/*
+!/assets/images/stories/*_cover.webp
 assets/audio/animals/*.wav
 assets/audio/animals/*.mp3
 !assets/audio/animals/cat.mp3
 
-# Tests and scripts
+# Tests and scripts unused by installation
 tests/
-scripts/
+/scripts/*
+!/scripts/copy_web_speech.cjs
 
 # Expo and builds
 .expo/

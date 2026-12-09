@@ -48,13 +48,13 @@ describe('Test report Dec 7 fixes', () => {
     expect(setup).toContain('~30 MB');
   });
 
-  test('pack v2: phones with the old pack download the new story art, and the old pack is removed', () => {
+  test('pack v2: updated phones download the new art and remove the old local copy', () => {
     expect(CONTENT_PACK_VERSION).toBe('v2');
     expect(OLD_CONTENT_PACK_VERSIONS).toContain('v1');
     expect(OLD_CONTENT_PACK_VERSIONS).not.toContain(CONTENT_PACK_VERSION);
     // The server builds the same version the app asks for.
     expect(read('backend/config/content_pack.py')).toContain(`PACK_VERSION = '${CONTENT_PACK_VERSION}'`);
-    expect(read('backend/scripts/build_content_pack.py')).toContain('from config.content_pack import PACK_VERSION, build_pack');
+    expect(read('backend/scripts/build_content_pack.py')).toContain('from config.content_pack import SUPPORTED_PACK_VERSIONS, build_pack');
     expect(read('src/services/contentPackService.ts')).toContain('await removeOldPacks(packDir);');
   });
 
@@ -139,13 +139,13 @@ describe('Content pack stays out of git', () => {
     expect(ignore).toMatch(/^\*\.zip$/m);
     expect(ignore).not.toMatch(/^!.*\.zip$/m);
     const media = path.join(__dirname, '..', 'backend/media');
-    expect(fs.readdirSync(media).filter((f) => /^content_pack_.*\.zip$/.test(f) && f !== 'content_pack_v2.zip')).toEqual([]);
+    expect(fs.readdirSync(media).filter((f) => /^content_pack_.*\.zip$/.test(f) && !['content_pack_v1.zip', 'content_pack_v2.zip'].includes(f))).toEqual([]);
   });
 
   test('the server builds the pack on first request instead of reading it from git', () => {
     const media = read('backend/config/media.py');
     expect(media).toContain('ensure_content_pack(path)');
-    expect(media).toContain('if path != pack_filename(PACK_VERSION):');
+    expect(media).toContain('_pack_versions_by_filename.get(path)');
     expect(read('backend/scripts/build_content_pack.py')).toContain('Render build command');
   });
 });

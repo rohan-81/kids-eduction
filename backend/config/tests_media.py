@@ -123,9 +123,20 @@ class ContentPackOnDemandTests(SimpleTestCase):
         self.body(again)
         self.assertEqual([p.name for p in Path(self.tmp.name).glob('.*.tmp')], [])
 
-    def test_older_pack_versions_are_not_built(self):
-        self.assertEqual(self.client.get('/media/content_pack_v1.zip').status_code, 404)
-        self.assertFalse((Path(self.tmp.name) / 'content_pack_v1.zip').exists())
+    def test_legacy_pack_is_served_with_the_requested_manifest_version(self):
+        import io
+        import json
+        import zipfile
+
+        response = self.client.get('/media/content_pack_v1.zip')
+        self.assertEqual(response.status_code, 200)
+        with zipfile.ZipFile(io.BytesIO(self.body(response))) as archive:
+            self.assertEqual(json.loads(archive.read('manifest.json')), {'version': 'v1', 'file_count': 2})
+            self.assertEqual(archive.read('characters/3d_lion.webp'), b'lion')
+
+    def test_unsupported_pack_versions_are_not_built(self):
+        self.assertEqual(self.client.get('/media/content_pack_v999.zip').status_code, 404)
+        self.assertFalse((Path(self.tmp.name) / 'content_pack_v999.zip').exists())
 
     def test_other_missing_files_still_404_and_never_build_a_pack(self):
         from config.content_pack import PACK_VERSION
@@ -139,6 +150,6 @@ class ContentPackOnDemandTests(SimpleTestCase):
         response = self.client.get(f'/media/content_pack_{PACK_VERSION}.zip')
         self.assertEqual(self.body(response), b'PREBUILT')
 
-    def test_script_and_server_share_one_version(self):
+    def test_script_and_server_share_supported_versions(self):
         script = (Path(__file__).resolve().parent.parent / 'scripts' / 'build_content_pack.py').read_text(encoding='utf8')
-        self.assertIn('from config.content_pack import PACK_VERSION, build_pack', script)
+        self.assertIn('from config.content_pack import SUPPORTED_PACK_VERSIONS, build_pack', script)
