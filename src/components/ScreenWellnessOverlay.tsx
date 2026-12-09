@@ -11,6 +11,7 @@ import Svg, { Defs, LinearGradient, Stop, Rect, Circle } from 'react-native-svg'
 import { screenWellnessService } from '../services/screenWellnessService';
 import { soundEffects } from '../services/soundEffects';
 import { audioService } from '../services/audioService';
+import { rhymeAudioService } from '../services/rhymeAudioService';
 import { useApp } from '../context/AppContext';
 import { KidModal, ParentGateModal, Glyph } from './fun';
 import { ClayButton } from './clay/ClayButton';
@@ -50,14 +51,15 @@ export const ScreenWellnessOverlay: React.FC = () => {
       onEyeCareDue: () => {
         soundEffects.playBubblePop();
         audioService.stop();
-        soundEffects.stopBgm();
+        rhymeAudioService.stop();
+        soundEffects.stopAll();
         setShowEyeBreak(true);
       },
       onDailyLimitReached: (_used, limit) => {
         soundEffects.playLevelUp();
         audioService.stop();
-        soundEffects.stopAnimalSound();
-        soundEffects.stopBgm();
+        rhymeAudioService.stop();
+        soundEffects.stopAll();
         setLimitMinutes(limit);
         setShowDailyLimit(true);
       },

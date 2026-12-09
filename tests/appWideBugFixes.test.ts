@@ -45,6 +45,12 @@ describe('App-Wide Audit Bug Fixes Verification', () => {
     expect(sfxSrc).toContain('if (!this.soundEnabled || this.isBgmPlaying || this.bgmMuted) return;');
 
     const wellnessSrc = readNormalized('src/services/screenWellnessService.ts');
+    const overlay = readNormalized('src/components/ScreenWellnessOverlay.tsx');
+    for (const handler of ['onEyeCareDue', 'onDailyLimitReached']) {
+      const callback = overlay.slice(overlay.indexOf(handler), overlay.indexOf('},', overlay.indexOf(handler)));
+      expect(callback).toContain('rhymeAudioService.stop()');
+      expect(callback).toContain('soundEffects.stopAll()');
+    }
     expect(wellnessSrc).toContain('this.continuousMinutes >= 20');
     expect(wellnessSrc).toContain('isLimitDismissedToBedtime');
   });

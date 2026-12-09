@@ -15,6 +15,9 @@ class MediaRangeTests(SimpleTestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         Path(self.tmp.name, 'stories').mkdir()
+        Path(self.tmp.name, 'audio', 'animals').mkdir(parents=True)
+        Path(self.tmp.name, 'audio', 'animals', 'lion.mp3').write_bytes(PAYLOAD)
+        Path(self.tmp.name, 'audio', 'animals', 'camel.wav').write_bytes(PAYLOAD)
         Path(self.tmp.name, 'stories', 'page_1_gu.mp3').write_bytes(PAYLOAD)
         self.override = override_settings(MEDIA_ROOT=self.tmp.name, MEDIA_CACHE_MAX_AGE=60)
         self.override.enable()
@@ -61,6 +64,15 @@ class MediaRangeTests(SimpleTestCase):
         response = self.get(HTTP_RANGE='bytes=5000-6000')
         self.assertEqual(response.status_code, 416)
         self.assertEqual(response['Content-Range'], 'bytes */1024')
+
+    def test_animal_audio_api_serves_the_requested_byte_range(self):
+        for key, mime in (('lion', 'audio/mpeg'), ('camel', 'audio/wav')):
+            response = self.client.get(f'/api/lessons/animal-audio/{key}/', HTTP_RANGE='bytes=5-19')
+            self.assertEqual(response.status_code, 206)
+            self.assertEqual(response['Content-Range'], 'bytes 5-19/1024')
+            self.assertEqual(response['Content-Type'], mime)
+            self.assertEqual(response['Cache-Control'], 'public, max-age=604800')
+            self.assertEqual(self.body(response), PAYLOAD[5:20])
 
     def test_malformed_multi_range_and_stale_if_range_get_the_whole_file(self):
         for headers in ({'HTTP_RANGE': 'bytes=a-b'}, {'HTTP_RANGE': 'bytes=0-1,5-9'},

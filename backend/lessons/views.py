@@ -3,12 +3,12 @@ from rest_framework.views import APIView
 from rest_framework.decorators import action
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
-from django.http import HttpResponse
 from django.conf import settings
 from pathlib import Path
 import hashlib
 import re
 import logging
+from config.media import serve_media
 from .models import Category, Lesson, CharacterAsset
 from .serializers import CategorySerializer, LessonSerializer, CharacterAssetSerializer
 
@@ -36,22 +36,20 @@ class AnimalAudioView(APIView):
 
         target_file = (media_dir / f"{clean_key}.mp3").resolve()
         content_type = 'audio/mpeg'
-        if not target_file.is_relative_to(media_dir) or not target_file.exists():
+        if not target_file.is_relative_to(media_dir) or not target_file.is_file():
             target_file = (media_dir / f"{clean_key}.wav").resolve()
             content_type = 'audio/wav'
 
-        if not target_file.is_relative_to(media_dir) or not target_file.exists():
+        if not target_file.is_relative_to(media_dir) or not target_file.is_file():
             return Response({'error': f'Audio for animal "{clean_key}" not found'}, status=status.HTTP_404_NOT_FOUND)
 
         try:
-            with open(target_file, 'rb') as f:
-                content = f.read()
-
-            response = HttpResponse(content, content_type=content_type)
+            relative_file = target_file.relative_to(media_dir).as_posix()
+            response = serve_media(request, f'audio/animals/{relative_file}')
             response['Cache-Control'] = 'public, max-age=604800'
-            response['Content-Length'] = str(len(content))
-            response['Accept-Ranges'] = 'bytes'
-            response['Content-Disposition'] = f'inline; filename="{target_file.name}"'
+            if response.status_code in (200, 206):
+                response['Content-Type'] = content_type
+                response['Content-Disposition'] = f'inline; filename="{target_file.name}"'
             return response
         except OSError:
             logger.exception('Failed to read animal audio %s', target_file.name)
