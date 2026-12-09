@@ -1,3 +1,4 @@
+import { accessibilityText } from '../../localization/accessibility';
 import React, { useState, type ComponentRef } from 'react';
 import {
   View,
@@ -211,7 +212,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               router.push('/profile');
             }}
             activeOpacity={0.8}
-            accessibilityLabel="Profile"
+            accessibilityLabel={accessibilityText(language, "Profile")}
             accessibilityRole="button"
           >
             {(() => {
@@ -262,7 +263,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               hitSlop={HIT_SLOP}
               onPress={onCycleLanguage}
               activeOpacity={0.8}
-              accessibilityLabel="Language"
+              accessibilityLabel={accessibilityText(language, "Language")}
               accessibilityRole="button"
             >
               <GlobeIcon size={13} color="#334155" />
@@ -280,7 +281,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               setNotificationOpen(true);
             }}
             activeOpacity={0.8}
-            accessibilityLabel="Notifications"
+            accessibilityLabel={accessibilityText(language, "Notifications")}
             accessibilityRole="button"
           >
             <AppIcon name="bell" size={20} />
@@ -332,7 +333,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                 style={styles.closeModalBtn}
                 hitSlop={HIT_SLOP}
                 activeOpacity={0.8}
-                accessibilityLabel="Close"
+                accessibilityLabel={accessibilityText(language, "Close")}
                 accessibilityRole="button"
               >
                 <Glyph name="close" size={20} color="#475569" strokeWidth={2.6} />
@@ -487,7 +488,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                   activeOpacity={0.8}
                   hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                   accessibilityRole="button"
-                  accessibilityLabel="Close notifications"
+                  accessibilityLabel={accessibilityText(language, "Close notifications")}
                 >
                   <Glyph name="close" size={14} color="#475569" strokeWidth={3} />
                 </TouchableOpacity>

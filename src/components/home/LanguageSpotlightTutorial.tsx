@@ -1,3 +1,4 @@
+import { accessibilityText } from '../../localization/accessibility';
 import React, { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   View,
@@ -202,7 +203,7 @@ export const LanguageSpotlightTutorial: React.FC<LanguageSpotlightTutorialProps>
         )}
 
         {/* Tap outside to dismiss */}
-        <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} accessibilityLabel="Dismiss tutorial" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} accessibilityLabel={accessibilityText(language, "Dismiss tutorial")} />
 
         {/* Animated glowing halo ring around the language button */}
         <Animated.View
@@ -226,7 +227,7 @@ export const LanguageSpotlightTutorial: React.FC<LanguageSpotlightTutorialProps>
           activeOpacity={0.85}
           onPress={handleSpotlightTap}
           accessibilityRole="button"
-          accessibilityLabel="Try switching language"
+          accessibilityLabel={accessibilityText(language, "Try switching language")}
           style={[
             styles.spotCircleHitbox,
             {

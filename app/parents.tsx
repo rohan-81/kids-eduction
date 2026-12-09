@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import {
@@ -869,7 +870,7 @@ export default function ParentsScreen() {
                   onPress={handleToggle3DAvatar}
                   activeOpacity={0.85}
                   accessibilityRole="button"
-                  accessibilityLabel="Toggle 3D avatar"
+                  accessibilityLabel={accessibilityText(language, "Toggle 3D avatar")}
                 >
                   {(() => {
                     const heroSrc = is3DAvatar(activeProfile.avatar)
@@ -916,7 +917,7 @@ export default function ParentsScreen() {
                     ]}
                     activeOpacity={0.8}
                     accessibilityRole="button"
-                    accessibilityLabel="Switch avatar mode"
+                    accessibilityLabel={accessibilityText(language, "Switch avatar mode")}
                   >
                     <Text
                       style={[
@@ -938,7 +939,7 @@ export default function ParentsScreen() {
                     style={styles.heroAgeSubTouch}
                     activeOpacity={0.8}
                     accessibilityRole="button"
-                    accessibilityLabel="Switch Class"
+                    accessibilityLabel={accessibilityText(language, "Switch Class")}
                   >
                     <Text style={styles.heroAgeSub}>
                       {getAgeGroupLabel(activeProfile.age_group)} •{' '}
@@ -1017,7 +1018,7 @@ export default function ParentsScreen() {
                   onPress={handleShareWeeklyReport}
                   activeOpacity={0.8}
                   accessibilityRole="button"
-                  accessibilityLabel="Share weekly progress report"
+                  accessibilityLabel={accessibilityText(language, "Share weekly progress report")}
                 >
                   <View style={styles.heroActionBtnContent}>
                     <ShareIcon size={18} color="#FFFFFF" strokeWidth={2.2} />
@@ -1665,7 +1666,7 @@ export default function ParentsScreen() {
             value={newNickname}
             onChangeText={setNewNickname}
             maxLength={30}
-            accessibilityLabel="Child nickname"
+            accessibilityLabel={accessibilityText(language, "Child nickname")}
           />
 
           <Text style={styles.funLabel}>

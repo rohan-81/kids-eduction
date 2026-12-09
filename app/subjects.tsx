@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useRef, useState, useEffect } from 'react';
 import {
   View,
@@ -914,7 +915,7 @@ export default function SubjectsScreen() {
             style={styles.backButton}
             onPress={handleBack}
             activeOpacity={0.7}
-            accessibilityLabel="Back"
+            accessibilityLabel={accessibilityText(language, "Back")}
           >
             <View pointerEvents="none">
               <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
@@ -943,7 +944,7 @@ export default function SubjectsScreen() {
             }}
             activeOpacity={0.7}
             accessibilityRole="button"
-            accessibilityLabel="Progress and Activity"
+            accessibilityLabel={accessibilityText(language, "Progress and Activity")}
           >
             <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
               <Path

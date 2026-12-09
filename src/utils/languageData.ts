@@ -1,4 +1,14 @@
 // Unified language, number names, and table chanting data for Gujarati, Hindi, and English
+import type { AppLanguage } from '../types';
+
+export function getTextLanguage(text: string, preferred: AppLanguage): AppLanguage {
+  const hasGujarati = /[\u0A85-\u0AB9]/.test(text);
+  const hasHindi = /[\u0904-\u0939]/.test(text);
+  if (hasGujarati && hasHindi) return preferred;
+  if (hasGujarati) return 'gu';
+  if (hasHindi) return 'hi';
+  return /[A-Za-z]/.test(text) ? 'en' : preferred;
+}
 
 export const GUJARATI_DIGITS = ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'];
 export const HINDI_DIGITS = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
@@ -23,6 +33,14 @@ export const formatNumberDigits = (num: number | string, lang?: 'gu' | 'hi' | 'e
   if (targetLang === 'gu') return toGujDigits(num);
   return num.toString();
 };
+
+export const normalizeNumberDigits = (text: string, language: 'gu' | 'hi' | 'en'): string =>
+  formatNumberDigits(
+    text.replace(/[૦-૯०-९]/g, (digit) => String(GUJARATI_DIGITS.includes(digit)
+      ? GUJARATI_DIGITS.indexOf(digit)
+      : HINDI_DIGITS.indexOf(digit))),
+    language,
+  );
 
 export const formatDurationMinutes = (
   totalMinutes: number,

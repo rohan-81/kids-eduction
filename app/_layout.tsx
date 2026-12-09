@@ -9,6 +9,8 @@ import { AppProvider } from '../src/context/AppContext';
 import { kidPalette, kidSizes } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { crashReportingService } from '../src/services/crashReportingService';
+import { DEFAULT_PREFERENCES, storageService } from '../src/services/storageService';
+import type { AppLanguage } from '../src/types';
 
 if (Platform.OS !== 'web') {
   enableFreeze(true);
@@ -132,16 +134,18 @@ function GlobalAudioRouteWatcher() {
 
 interface CrashBoundaryState {
   hasError: boolean;
+  language: AppLanguage;
 }
 
 class CrashErrorBoundary extends React.Component<{ children: React.ReactNode }, CrashBoundaryState> {
-  state: CrashBoundaryState = { hasError: false };
+  state: CrashBoundaryState = { hasError: false, language: DEFAULT_PREFERENCES.language };
 
-  static getDerivedStateFromError(): CrashBoundaryState {
+  static getDerivedStateFromError(): Pick<CrashBoundaryState, 'hasError'> {
     return { hasError: true };
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    void storageService.getPreferences().then(({ language }) => this.setState({ language }));
     crashReportingService.captureException(error, {
       screen: info?.componentStack ? 'react_error_boundary' : 'unknown',
       isFatal: true,
@@ -150,18 +154,23 @@ class CrashErrorBoundary extends React.Component<{ children: React.ReactNode }, 
 
   render() {
     if (this.state.hasError) {
+      const { language } = this.state;
       return (
         <View style={crashStyles.container}>
-          <Text style={crashStyles.title}>Oops! Something went wrong</Text>
+          <Text style={crashStyles.title}>
+            {language === 'gu' ? 'કંઈક ખોટું થયું' : language === 'hi' ? 'कुछ गड़बड़ हुई' : 'Oops! Something went wrong'}
+          </Text>
           <Text style={crashStyles.subtitle}>
-            Please tap Try Again to continue learning.
+            {language === 'gu' ? 'શીખવાનું ચાલુ રાખવા ફરી પ્રયાસ કરો.' : language === 'hi' ? 'सीखना जारी रखने के लिए फिर कोशिश करें।' : 'Please tap Try Again to continue learning.'}
           </Text>
           <TouchableOpacity
             style={crashStyles.button}
             onPress={() => this.setState({ hasError: false })}
             activeOpacity={0.85}
           >
-            <Text style={crashStyles.buttonText}>Try Again</Text>
+            <Text style={crashStyles.buttonText}>
+              {language === 'gu' ? 'ફરી પ્રયાસ કરો' : language === 'hi' ? 'फिर कोशिश करें' : 'Try Again'}
+            </Text>
           </TouchableOpacity>
         </View>
       );

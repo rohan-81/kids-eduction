@@ -243,14 +243,20 @@ export default function WorksheetsScreen() {
       return;
     }
     try {
-      const sheetName = selectedSheet.toUpperCase();
+      const sheetNames: Record<WorksheetType, Record<'gu' | 'hi' | 'en', string>> = {
+        kakko: { gu: 'મૂળાક્ષરો', hi: 'वर्णमाला', en: 'Alphabet' },
+        numbers: { gu: 'અંકો', hi: 'अंक', en: 'Numbers' },
+        ghadiya: { gu: 'ઘડિયા', hi: 'पहाड़े', en: 'Multiplication Tables' },
+        coloring: { gu: 'રંગપૂરણી', hi: 'रंग भरना', en: 'Coloring' },
+      };
+      const sheetName = sheetNames[selectedSheet][language];
       const shareMessage =
         language === 'gu'
           ? `📄 કિડ્ઝઝોન વર્કશીટ (${sheetName})\nબાળકોના ઘરે લેખન મહાવરા માટે તૈયાર!`
           : language === 'hi'
             ? `📄 किड्सज़ोन वर्कशीट (${sheetName})\nबच्चों के घर पर लेखन अभ्यास के लिए तैयार!`
             : `📄 KidsZone Practice Worksheet (${sheetName})\nReady for kids' handwriting & math practice!`;
-      const res = await Share.share({ title: `KidsZone Worksheet - ${sheetName}`, message: shareMessage });
+      const res = await Share.share({ title: shareMessage.split('\n')[0], message: shareMessage });
       if (res.action === Share.sharedAction) return;
     } catch {}
     notify({

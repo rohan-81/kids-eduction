@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Animated, Easing, useWindowDimensions } from 'react-native';
 import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
@@ -700,7 +701,7 @@ export default function RhymesScreen() {
                       size="lg"
                       sound={false}
                       onPress={handlePreviousLine}
-                      accessibilityLabel="Previous line"
+                      accessibilityLabel={accessibilityText(language, "Previous line")}
                       style={[styles.sideCtrl, sideCtrlCompactStyle]}
                     >
                       <Glyph name="back" size={24} color={kidPalette.ink} strokeWidth={3.4} />
@@ -730,7 +731,7 @@ export default function RhymesScreen() {
                     size="lg"
                     sound={false}
                     onPress={handleNextLine}
-                    accessibilityLabel="Next line"
+                    accessibilityLabel={accessibilityText(language, "Next line")}
                     style={[styles.sideCtrl, sideCtrlCompactStyle]}
                   >
                     <Glyph name="next" size={24} color={kidPalette.ink} strokeWidth={3.4} />

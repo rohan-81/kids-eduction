@@ -29,8 +29,8 @@ export default function PrivacyPolicyScreen() {
       : 'Privacy Policy';
 
   const webOrigin = safeGetApiBaseUrl().replace(/\/api\/?$/, '');
-  const privacyWebUrl = `${webOrigin}/privacy-policy/`;
-  const deleteWebUrl = `${webOrigin}/delete-account/`;
+  const privacyWebUrl = `${webOrigin}/privacy-policy/?lang=${language}`;
+  const deleteWebUrl = `${webOrigin}/delete-account/?lang=${language}`;
 
   const badgeText =
     language === 'gu'

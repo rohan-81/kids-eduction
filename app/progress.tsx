@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
@@ -619,7 +620,7 @@ export default function ProgressScreen() {
                 onPress={handleShareWeekly}
                 activeOpacity={0.8}
                 accessibilityRole="button"
-                accessibilityLabel="Share weekly progress summary"
+                accessibilityLabel={accessibilityText(language, "Share weekly progress summary")}
               >
                 <ShareIcon size={15} color="#6D28D9" strokeWidth={2.2} />
                 <Text style={[styles.todayPillText, styles.weeklyShareChipText]}>

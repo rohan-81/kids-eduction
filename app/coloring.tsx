@@ -1702,7 +1702,9 @@ export default function TapToFillColoringScreen() {
             </Text>
 
             <View style={styles.modalStarPill}>
-              <Text style={styles.modalStarText}>⭐ +10 Stars</Text>
+              <Text style={styles.modalStarText}>
+                {language === 'gu' ? '⭐ +૧૦ તારા' : language === 'hi' ? '⭐ +१० सितारे' : '⭐ +10 Stars'}
+              </Text>
             </View>
 
             <View style={styles.modalBtnRow}>

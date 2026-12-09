@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter, useFocusEffect } from 'expo-router';
 import {
@@ -34,7 +35,7 @@ import { MagicStoryWizard, MagicStoryChoice } from '../src/components/story/Magi
 import { STORY_IMAGE_MAP, MAGIC_UI_ART } from '../src/utils/imageHelper';
 import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
 import { resolveOfflineMediaSource } from '../src/utils/remoteAssets';
-import { formatNumberDigits } from '../src/utils/languageData';
+import { formatNumberDigits, getTextLanguage } from '../src/utils/languageData';
 import { kidTones, kidPalette, kidBackdrops, kidRadii, clayShadow, toneAt, KidTone } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { SkeletonGrid } from '../src/components/common/SkeletonCard';
@@ -626,7 +627,7 @@ export default function StoryModeScreen() {
         : '';
     audioService.narrateStory(
       sceneText,
-      textLang,
+      getTextLanguage(sceneText, textLang),
       () => {
         if (narrationEpochRef.current !== epoch) return;
         setIsNarrating(false);
@@ -679,11 +680,12 @@ export default function StoryModeScreen() {
   /** Story lines are spoken in the story narrator's recorded voice when a clip exists, else by the normal voice. */
   const speakStoryLine = (text: string, clip: string, lang: AppLanguage, storyIdOverride?: string) => {
     setIsNarrating(false);
+    const speechLang = getTextLanguage(text, lang);
     if (storyIdOverride && storyIdOverride !== selectedStory?.id) {
-      void audioService.playStoryClip(text, lang, storyIdOverride, clip, () => speak(text, lang));
+      void audioService.playStoryClip(text, speechLang, storyIdOverride, clip, () => speak(text, speechLang));
       return;
     }
-    void audioService.playStoryClip(text, lang, selectedStory?.id, clip, () => speak(text, lang));
+    void audioService.playStoryClip(text, speechLang, selectedStory?.id, clip, () => speak(text, speechLang));
   };
 
   const handleChoice = async (opt: StoryChoiceOption) => {
@@ -900,7 +902,7 @@ export default function StoryModeScreen() {
                         style={styles.savedClearBtn}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                         accessibilityRole="button"
-                        accessibilityLabel="Clear magic stories"
+                        accessibilityLabel={accessibilityText(language, "Clear magic stories")}
                       >
                         <Text style={styles.savedClearBtnText}>
                           {activeLang === 'gu' ? 'સાફ કરો' : activeLang === 'hi' ? 'साफ़ करें' : 'Clear All'}
@@ -1088,6 +1090,7 @@ export default function StoryModeScreen() {
               ) : (
                 (() => {
                   const currentScene = selectedStory.scenes[currentPage - 1];
+                  const sceneText = getSceneText(currentScene, textLang);
                   const isLastPage = currentPage === selectedStory.scenes.length;
                   const hasChoice =
                     currentScene.choice && Array.isArray(currentScene.choice.options) && currentScene.choice.options.length > 0;
@@ -1122,8 +1125,8 @@ export default function StoryModeScreen() {
 
                       {/* Scene Text with Synchronized Word Glow Reader */}
                       <WordGlowReader
-                        text={getSceneText(currentScene, activeLang)}
-                        language={activeLang}
+                        text={sceneText}
+                        language={getTextLanguage(sceneText, textLang)}
                         isNarrating={isNarrating}
                         speechRate={voiceRate}
                         onNarrationEnd={() => setIsNarrating(false)}

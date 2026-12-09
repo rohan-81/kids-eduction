@@ -216,8 +216,8 @@ export default function SplashScreen() {
           <View style={styles.textContainer}>
             <Text style={styles.appName}>KidsZone</Text>
             <View style={styles.subtitleCol}>
-              <Text style={styles.subtitle}>Learn Today</Text>
-              <Text style={styles.subtitle}>Lead Tomorrow</Text>
+              <Text style={styles.subtitle}>{language === 'gu' ? 'આજે શીખો' : language === 'hi' ? 'आज सीखें' : 'Learn Today'}</Text>
+              <Text style={styles.subtitle}>{language === 'gu' ? 'આવતીકાલે નેતૃત્વ કરો' : language === 'hi' ? 'कल नेतृत्व करें' : 'Lead Tomorrow'}</Text>
             </View>
             <View style={styles.loadingStatusWrap}>
               <View style={styles.loadingTrack}>

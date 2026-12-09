@@ -1,3 +1,4 @@
+import { accessibilityText } from '../../src/localization/accessibility';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   View,
@@ -612,7 +613,7 @@ export default function DuelGameScreen() {
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               activeOpacity={0.8}
               accessibilityRole="button"
-              accessibilityLabel="Speak question"
+              accessibilityLabel={accessibilityText(language, "Speak question")}
             >
               <AppIcon name="speaker" size={18} />
             </TouchableOpacity>

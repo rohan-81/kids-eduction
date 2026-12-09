@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, TouchableOpacity, Platform, Animated, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
@@ -464,7 +465,7 @@ export default function StickerAlbumScreen() {
                 </Text>
               </View>
             </View>
-            <ClayButton tone="lavender" size="sm" onPress={handleCheer} sound={false} accessibilityLabel="Cheer" style={styles.cheerBtn}>
+            <ClayButton tone="lavender" size="sm" onPress={handleCheer} sound={false} accessibilityLabel={accessibilityText(language, "Cheer")} style={styles.cheerBtn}>
               <Art.StarArt size={29} />
             </ClayButton>
           </ClayCard>
@@ -629,7 +630,7 @@ export default function StickerAlbumScreen() {
                     size="sm"
                     sound={false}
                     onPress={() => handleSelect(selected)}
-                    accessibilityLabel="Play sound"
+                    accessibilityLabel={accessibilityText(language, "Play sound")}
                     style={styles.showcasePlayBtn}
                   >
                     <Art.MegaphoneArt size={29} />
@@ -640,7 +641,7 @@ export default function StickerAlbumScreen() {
                     size="sm"
                     sound={false}
                     onPress={() => void handleBuySticker(selected)}
-                    accessibilityLabel="Buy sticker with coins"
+                    accessibilityLabel={accessibilityText(language, "Buy sticker with coins")}
                     style={styles.showcaseBuyBtn}
                     testID="sticker-album-buy-btn"
                   >

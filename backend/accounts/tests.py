@@ -707,6 +707,23 @@ class AccountDeletionAndLegacySessionRegressionTests(TestCase):
 class SupportEmailOnLegalPagesTests(TestCase):
     """The public legal pages show only the configured support address (no personal fallback)."""
 
+    def test_public_legal_pages_keep_language_through_links_and_post(self):
+        privacy = self.client.get('/privacy-policy/?lang=gu')
+        self.assertEqual(privacy['Content-Language'], 'gu')
+        self.assertContains(privacy, 'ગોપનીયતા નીતિ')
+        self.assertContains(privacy, '/delete-account/?lang=gu')
+
+        delete = self.client.get('/delete-account/?lang=hi')
+        self.assertEqual(delete['Content-Language'], 'hi')
+        self.assertContains(delete, 'अभिभावक खाता हटाएँ')
+        self.assertContains(delete, 'action="/delete-account/?lang=hi"')
+        error = self.client.post('/delete-account/?lang=hi', {})
+        self.assertContains(error, 'उपयोगकर्ता नाम या ईमेल दर्ज करें')
+        self.assertNotContains(error, 'Enter your username or email and confirm')
+
+        fallback = self.client.get('/privacy-policy/?lang=unsupported')
+        self.assertEqual(fallback['Content-Language'], 'en')
+
     @override_settings(SUPPORT_EMAIL='')
     def test_pages_leave_out_the_contact_when_no_address_is_set(self):
         for url in ('/privacy-policy/', '/delete-account/'):

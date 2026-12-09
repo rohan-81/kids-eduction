@@ -525,7 +525,7 @@ const LessonGridCard = React.memo<LessonGridCardProps>(({
           hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
           activeOpacity={0.7}
           accessibilityRole="button"
-          accessibilityLabel={`Play sound for ${primaryLabel}`}
+          accessibilityLabel={language === 'gu' ? `${primaryLabel}નો અવાજ સાંભળો` : language === 'hi' ? `${primaryLabel} की आवाज़ सुनें` : `Play sound for ${primaryLabel}`}
         >
           <AppIcon name="speaker" size={16} />
         </TouchableOpacity>

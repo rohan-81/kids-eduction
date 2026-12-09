@@ -9,6 +9,7 @@ import { BADGE_DEFINITIONS, BadgeItemDef } from '../data/badgesData';
 import { RHYMES_DATA, RhymeItem, reconcileRhymesWithBundled, isRetiredRhymeId, type BackendRhyme } from '../data/rhymesData';
 import { STICKER_CATALOG, StickerItem, mapBackendStickers, type BackendSticker } from '../data/stickersData';
 import { isImageRef, toAbsoluteImageUrl, withArtVersion } from '../utils/storyArt';
+import { normalizeNumberDigits } from '../utils/languageData';
 import type {
   LessonItem,
   AppLanguage,
@@ -48,7 +49,7 @@ const CACHE_KEYS = {
   COLORING: '@kidszone_coloring_cache',
   RHYMES: '@kidszone_rhymes_cache',
   STICKERS: '@kidszone_stickers_cache',
-  GAME_QUESTIONS_PREFIX: '@kidszone_gq_',
+  GAME_QUESTIONS_PREFIX: '@kidszone_gq_localized_',
 };
 
 const LANGUAGES: ReadonlyArray<LessonItem['language']> = ['gu', 'en', 'hi', 'all'];
@@ -165,7 +166,8 @@ function dedupedRefresh<T>(key: string, fetcher: () => Promise<T | null>): Promi
 function mapBackendScene(sc: BackendStoryScene, bundled: StoryBook | undefined): StoryScene {
   const page = sc.scene_number || 1;
   const illustration = sc.illustration;
-  const textEn = sc.text_english || '';
+  const bundledScene = bundled?.scenes.find((scene) => scene.page === page);
+  const textEn = sc.text_english?.trim() || bundledScene?.textEn || '';
   let choice: StoryChoice | undefined;
   if (Array.isArray(sc.choices)) choice = sc.choices[0];
   else if (sc.choices && Array.isArray(sc.choices.options)) choice = sc.choices;
@@ -175,8 +177,8 @@ function mapBackendScene(sc: BackendStoryScene, bundled: StoryBook | undefined):
     illustration: isImageRef(illustration)
       ? bundled?.scenes[page - 1]?.illustration || bundled?.coverEmoji || '📖'
       : illustration || '📖',
-    textGu: sc.text_gujarati || textEn,
-    textHi: sc.text_hindi || textEn,
+    textGu: sc.text_gujarati?.trim() || bundledScene?.textGu || textEn,
+    textHi: sc.text_hindi?.trim() || bundledScene?.textHi || textEn,
     textEn,
     choice,
   };
@@ -190,14 +192,14 @@ export function mapBackendStory(item: BackendStory): StoryBook {
   const moral = item.moral || '';
   return {
     id: slug,
-    titleGu: item.title_gujarati || item.title,
-    titleHi: item.title_hindi || item.title,
+    titleGu: item.title_gujarati?.trim() || bundled?.titleGu || item.title,
+    titleHi: item.title_hindi?.trim() || bundled?.titleHi || item.title,
     titleEn: item.title,
     coverEmoji: isImageRef(cover) ? bundled?.coverEmoji || '📖' : cover || bundled?.coverEmoji || '📖',
     coverImage: isImageRef(cover) ? withArtVersion(toAbsoluteImageUrl(cover, API_BASE_URL)) : undefined,
     bgColor: '#E8F8F5',
-    moralGu: item.moral_gujarati || moral,
-    moralHi: item.moral_hindi || moral,
+    moralGu: item.moral_gujarati?.trim() || bundled?.moralGu || moral,
+    moralHi: item.moral_hindi?.trim() || bundled?.moralHi || moral,
     moralEn: moral,
     category: item.category || undefined,
     ageGroup: item.age_group || undefined,
@@ -206,16 +208,18 @@ export function mapBackendStory(item: BackendStory): StoryBook {
 }
 
 /** Maps a game question row; returns null for rows the games cannot render. */
-export function mapBackendGameQuestion(item: BackendGameQuestion, fallbackType: GameType): GameQuestion | null {
+export function mapBackendGameQuestion(item: BackendGameQuestion, fallbackType: GameType, requestedLanguage?: AppLanguage): GameQuestion | null {
   if (!item || !item.question_text) return null;
   const options = Array.isArray(item.options) ? item.options : [];
   if (options.length < (fallbackType === 'picture-puzzle' ? 1 : 2)) return null;
   const resolvedType = (item.question_type || fallbackType) as GameType;
+  const lang = item.language === 'hi' || item.language === 'en' || item.language === 'gu'
+    ? item.language
+    : requestedLanguage || 'gu';
   let prompt = item.question_text;
   let audioText = item.audio_text || item.question_text;
 
   if (resolvedType === 'picture-matching') {
-    const lang = item.language === 'hi' || item.language === 'en' ? item.language : 'gu';
     const vis = item.display_visual || '';
     const isBird = vis === '🦚' || vis === '🦆' || /પક્ષી|bird|पक्षी/.test(prompt);
     const isFruit = vis === '🥭' || /ફળ|fruit|फल/.test(prompt);
@@ -264,18 +268,19 @@ export function mapBackendGameQuestion(item: BackendGameQuestion, fallbackType: 
     resolvedCorrectId = rawOptId || rawAnswer;
   }
 
+  const localize = (text: string) => normalizeNumberDigits(lang === 'hi' ? text.replace(/इनમેં/g, 'इनमें') : text, lang);
   return {
     id: String(item.stable_id || item.id),
     gameType: resolvedType,
-    prompt,
-    audioText,
-    displayVisual: item.display_visual || undefined,
+    prompt: localize(prompt),
+    audioText: localize(audioText),
+    displayVisual: item.display_visual ? localize(item.display_visual) : undefined,
     countTarget: item.count_target ?? undefined,
-    options,
+    options: options.map((option) => ({ ...option, label: localize(String(option.label ?? '')) })),
     correctOptionId: resolvedCorrectId,
     ageGroup: item.age_group,
-    explanation: item.explanation || undefined,
-    hint: item.hint || undefined,
+    explanation: item.explanation ? localize(item.explanation) : undefined,
+    hint: item.hint ? localize(item.hint) : undefined,
     image: item.image || undefined,
     audio: item.audio || undefined,
   };
@@ -657,7 +662,7 @@ export const apiService = {
             const results = listFrom<BackendGameQuestion>(await res.json());
             if (results.length > 0) {
               const mapped: GameQuestion[] = results
-                .map((item) => mapBackendGameQuestion(item, gameType))
+                .map((item) => mapBackendGameQuestion(item, gameType, language))
                 .filter((q): q is GameQuestion => q !== null);
 
               if (mapped.length > 0) {

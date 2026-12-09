@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useRef, useState, useEffect } from 'react';
 import {
   View,
@@ -166,7 +167,7 @@ export default function OnboardingScreen() {
               onPress={cycleLanguage}
               style={styles.langPill}
               activeOpacity={0.7}
-              accessibilityLabel="Switch Language"
+              accessibilityLabel={accessibilityText(language, "Switch Language")}
             >
               <Text style={styles.langPillText}>
                 {language === 'gu' ? 'ગુજરાતી' : language === 'hi' ? 'हिन्दी' : 'EN'}

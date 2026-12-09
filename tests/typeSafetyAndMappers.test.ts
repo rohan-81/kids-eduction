@@ -17,6 +17,7 @@ import {
 import { ADVENTURE_LEVELS } from '../src/data/adventureLevels';
 import { listFrom } from '../src/types/api';
 import { errorMessage, isAbortError } from '../src/utils/runtime';
+import { getTextLanguage } from '../src/utils/languageData';
 
 describe('adventure levels from the backend', () => {
   test('raw backend rows are merged onto bundled levels, never used as-is', () => {
@@ -93,6 +94,29 @@ describe('wire-format mappers', () => {
       id: 'apple', nameGu: 'સફરજન', nameHi: undefined, nameEn: 'Apple',
     });
     expect(toColoringLabels({ id: 'apple', nameEn: 'Apple' })).toEqual({ id: 'apple', nameGu: undefined, nameHi: undefined, nameEn: 'Apple' });
+  });
+
+  test('repairs mixed Gujarati script in Hindi game questions without changing answer IDs', () => {
+    const item = mapBackendGameQuestion({
+      id: 391,
+      language: 'hi',
+      question_text: 'इनમેં से ૮ - ३ का उत्तर चुनें',
+      audio_text: '૮ - ३',
+      options: [{ id: '1', label: '૫' }, { id: '2', label: '૩' }],
+      correct_option_id: '1',
+    }, 'math-quiz', 'hi');
+    expect(item).toMatchObject({
+      prompt: 'इनमें से ८ - ३ का उत्तर चुनें',
+      audioText: '८ - ३',
+      options: [{ id: '1', label: '५' }, { id: '2', label: '३' }],
+      correctOptionId: '1',
+    });
+  });
+
+  test('selects the voice of story fallback text', () => {
+    expect(getTextLanguage('The crow found a pot.', 'hi')).toBe('en');
+    expect(getTextLanguage('કાગડાને ઘડો મળ્યો.', 'hi')).toBe('gu');
+    expect(getTextLanguage('कौए को घड़ा मिला।', 'hi')).toBe('hi');
   });
 
   test('listFrom handles bare arrays, paginated envelopes and junk', () => {

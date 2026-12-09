@@ -1,3 +1,4 @@
+import { accessibilityText } from '../../localization/accessibility';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Animated,
@@ -566,7 +567,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                     }}
                     style={styles.customHeaderRow}
                     accessibilityRole="button"
-                    accessibilityLabel="Enter Custom Hero Name"
+                    accessibilityLabel={accessibilityText(language, "Enter Custom Hero Name")}
                   >
                     <View style={[styles.customIconBadge, isCustomActive && styles.customIconBadgeActive]}>
                       <PencilIcon size={18} color={isCustomActive ? '#B45309' : '#64748B'} />
@@ -615,7 +616,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                         onPress={handleClearCustom}
                         style={styles.clearBtn}
                         accessibilityRole="button"
-                        accessibilityLabel="Clear custom name"
+                        accessibilityLabel={accessibilityText(language, "Clear custom name")}
                       >
                         <Glyph name="close" size={14} color="#64748B" strokeWidth={3} />
                       </Pressable>

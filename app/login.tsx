@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import {
   AuthUserIcon,
   AuthLockIcon,
@@ -326,7 +327,7 @@ export default function LoginScreen() {
               style={styles.backButton}
               onPress={handleBack}
               activeOpacity={0.75}
-              accessibilityLabel="Back"
+              accessibilityLabel={accessibilityText(language, "Back")}
               accessibilityRole="button"
             >
               <View pointerEvents="none">
@@ -346,7 +347,7 @@ export default function LoginScreen() {
               style={styles.langPill}
               onPress={cycleLanguage}
               activeOpacity={0.8}
-              accessibilityLabel="Change Language"
+              accessibilityLabel={accessibilityText(language, "Change Language")}
               accessibilityRole="button"
             >
               <GlobeIcon size={15} color="#475569" />

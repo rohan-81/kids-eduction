@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useState, useEffect } from 'react';
 import { backendService } from '../src/services/backendService';
 import {
@@ -345,7 +346,7 @@ export default function ProfileScreen() {
               }}
               activeOpacity={0.85}
               accessibilityRole="button"
-              accessibilityLabel="Parents Corner"
+              accessibilityLabel={accessibilityText(language, "Parents Corner")}
             >
               <Text style={styles.parentsCornerBtnText}>
                 {language === 'gu' ? 'વાલીઓ માટે કંટ્રોલ પેનલ' : language === 'hi' ? 'अभिभावक कंट्रोल पैनल' : 'Parents Corner'}
@@ -362,7 +363,7 @@ export default function ProfileScreen() {
               }}
               activeOpacity={0.85}
               accessibilityRole="button"
-              accessibilityLabel="Create New Account"
+              accessibilityLabel={accessibilityText(language, "Create New Account")}
             >
               <Text style={styles.createAccountBtnText}>
                 {language === 'gu' ? 'નવું ખાતું બનાવો' : language === 'hi' ? 'नया खाता बनाएं' : 'Create New Account'}
@@ -381,7 +382,7 @@ export default function ProfileScreen() {
                 }}
                 activeOpacity={0.85}
                 accessibilityRole="button"
-                accessibilityLabel="Log Out"
+                accessibilityLabel={accessibilityText(language, "Log Out")}
               >
                 <Text style={styles.logoutPrimaryBtnText}>
                   {language === 'gu' ? 'લૉગ આઉટ કરો' : language === 'hi' ? 'लॉग आउट करें' : 'Log Out'}
@@ -396,7 +397,7 @@ export default function ProfileScreen() {
                 }}
                 activeOpacity={0.85}
                 accessibilityRole="button"
-                accessibilityLabel="Sign In"
+                accessibilityLabel={accessibilityText(language, "Sign In")}
               >
                 <Text style={styles.logoutPrimaryBtnText}>
                   {language === 'gu' ? 'વાલી લૉગ ઇન કરો' : language === 'hi' ? 'अभिभावक लॉगिन' : 'Sign In'}
@@ -496,7 +497,7 @@ export default function ProfileScreen() {
           placeholderTextColor={kidPalette.inkFaint}
           maxLength={30}
           autoFocus={true}
-          accessibilityLabel="Child name"
+          accessibilityLabel={accessibilityText(language, "Child name")}
         />
         <View style={styles.funBtnRow}>
           <ClayButton
