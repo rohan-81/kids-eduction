@@ -81,12 +81,13 @@ export function characterAsset(key: string): RemoteImageSource {
 }
 
 /** Image source for an on-demand downloaded app asset under /media/app_assets/. */
-export function appAsset(relPath: string): RemoteImageSource {
+export function appAsset(relPath: string, version: string = APP_ASSET_VERSION): RemoteImageSource {
   const clean = relPath.replace(/^\/+/, '');
-  let src = appAssetRegistry.get(clean);
+  const key = `${clean}?v=${version}`;
+  let src = appAssetRegistry.get(key);
   if (!src) {
-    src = { uri: `${getMediaBaseUrl()}/app_assets/${clean}?v=${APP_ASSET_VERSION}` };
-    appAssetRegistry.set(clean, src);
+    src = { uri: `${getMediaBaseUrl()}/app_assets/${key}` };
+    appAssetRegistry.set(key, src);
   }
   return src;
 }

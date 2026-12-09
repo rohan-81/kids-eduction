@@ -3,6 +3,7 @@
 import { EXTRA_RENDERS_BY_LESSON } from './extraRenders';
 import { ANIMAL_RENDERS_BY_LESSON } from './animalRenders';
 import { characterAsset, appAsset, isBackendCharacterUrl, resolveOfflineMediaSource, type ImageAsset } from './remoteAssets';
+import { STORY_ART_VERSION } from './storyArt';
 
 export const CARTOON_HERO_IMAGE = appAsset('cartoon_hero.webp');
 export const CARTOON_BATTLE_IMAGE = appAsset('cartoon_battle.webp');
@@ -278,10 +279,10 @@ export function getStickerImage(key?: string): ImageAsset | null {
 /** The 4 painted 3D page pictures of a built-in story (scripts/generate_story_pages.py). */
 function storyPages(base: string): Record<number, ImageAsset> {
   return {
-    1: appAsset(`stories/${base}_p1.webp`),
-    2: appAsset(`stories/${base}_p2.webp`),
-    3: appAsset(`stories/${base}_p3.webp`),
-    4: appAsset(`stories/${base}_p4.webp`),
+    1: appAsset(`stories/${base}_p1.webp`, STORY_ART_VERSION),
+    2: appAsset(`stories/${base}_p2.webp`, STORY_ART_VERSION),
+    3: appAsset(`stories/${base}_p3.webp`, STORY_ART_VERSION),
+    4: appAsset(`stories/${base}_p4.webp`, STORY_ART_VERSION),
   };
 }
 

@@ -65,6 +65,12 @@ describe('resolution order', () => {
     expect(STORY_IMAGE_MAP['story-crow']?.cover).toBeDefined();
     expect(STORY_IMAGE_MAP['story-lion-mouse']?.cover).toBeDefined();
   });
+
+  test('registered scene URLs change with the story artwork version', () => {
+    expect(resolveStoryScene(crow, 1, STORY_IMAGE_MAP)).toEqual({
+      uri: expect.stringContaining(`/app_assets/stories/story_crow_p1.webp?v=${STORY_ART_VERSION}`),
+    });
+  });
 });
 
 describe('scene composition', () => {
