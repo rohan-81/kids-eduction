@@ -438,7 +438,7 @@ class AuthService {
     error?: string;
   }> {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 40000);
     unrefTimer(timeoutId);
     try {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/forgot-password/`, {
@@ -447,6 +447,9 @@ class AuthService {
         body: JSON.stringify({ identifier: identifier.trim() }),
         signal: controller.signal,
       });
+      if (res.status === 502 || res.status === 503) {
+        return { success: false, error: 'registration_otp_unavailable' };
+      }
       const data = await res.json().catch(() => null);
       if (!res.ok) {
         return {

@@ -582,6 +582,10 @@ def _send_otp_email(to_email: str, greeting_name: str, otp: str, purpose: str = 
                 if resp.status >= 400:
                     raise RuntimeError(f'Resend HTTP {resp.status}')
             return
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode('utf-8', errors='replace')[:300]
+            logger.warning('Resend API rejected OTP email (%s): %s', exc.code, detail)
+            errors.append(RuntimeError(f'Resend HTTP {exc.code}: {detail}'))
         except Exception as exc:
             errors.append(exc)
 
@@ -606,6 +610,10 @@ def _send_otp_email(to_email: str, greeting_name: str, otp: str, purpose: str = 
                 if resp.status >= 400:
                     raise RuntimeError(f'Brevo HTTP {resp.status}')
             return
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode('utf-8', errors='replace')[:300]
+            logger.warning('Brevo API rejected OTP email (%s): %s', exc.code, detail)
+            errors.append(RuntimeError(f'Brevo HTTP {exc.code}: {detail}'))
         except Exception as exc:
             errors.append(exc)
 

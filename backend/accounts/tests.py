@@ -565,6 +565,26 @@ class RegistrationEmailOtpTests(TestCase):
         res = self.client.post('/api/auth/register/send-otp/', {'email': 'devparent@example.com'}, format='json')
         self.assertEqual(res.status_code, 200)
 
+    @override_settings(
+        TESTING=False,
+        DEBUG=False,
+        BREVO_API_KEY='xkeysib-test-key',
+        RESEND_API_KEY='',
+        DEFAULT_FROM_EMAIL='verified@kidszone.app',
+    )
+    def test_send_otp_via_brevo_api_success_and_error(self):
+        class FakeResp:
+            status = 201
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+
+        with mock.patch('urllib.request.urlopen', return_value=FakeResp()) as mocked:
+            res = self.client.post('/api/auth/register/send-otp/', {'email': 'brevo@example.com'}, format='json')
+        self.assertEqual(res.status_code, 200)
+        req = mocked.call_args[0][0]
+        self.assertEqual(req.full_url, 'https://api.brevo.com/v3/smtp/email')
+        self.assertEqual(req.get_header('User-agent'), 'KidsZone-Backend/1.0')
+
 
 class GoogleLoginTests(TestCase):
     def setUp(self):

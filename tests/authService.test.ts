@@ -222,6 +222,18 @@ describe('AuthService Tests', () => {
     expect(result.error).toBe('Verification code request timed out.');
   });
 
+  test('requestPasswordReset maps 502/503 to registration_otp_unavailable', async () => {
+    (global as any).fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 502,
+      json: async () => ({ error: 'Failed to send OTP email.' }),
+    });
+
+    const result = await authService.requestPasswordReset('parent@example.test');
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('registration_otp_unavailable');
+  });
+
   test('logout removes token and clears storage', async () => {
     (authService as any).token = 'token-to-delete';
     (authService as any).user = { id: 1, username: 'user' };
