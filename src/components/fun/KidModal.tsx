@@ -1,4 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import { accessibilityText } from '../../localization/accessibility';
+import { SettingsContext } from '../../context/AppContext';
+import React, { useContext, useEffect, useRef } from 'react';
 import {
   Animated,
   Easing,
@@ -107,6 +109,7 @@ export const KidModal: React.FC<KidModalProps> = ({
   cardStyle,
   testID,
 }) => {
+  const language = useContext(SettingsContext)?.language ?? 'en';
   const spec = kidTones[tone];
   const fade = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(0)).current;
@@ -240,7 +243,7 @@ export const KidModal: React.FC<KidModalProps> = ({
               <Pressable
                 onPress={close}
                 accessibilityRole="button"
-                accessibilityLabel="Close"
+                accessibilityLabel={accessibilityText(language, "Close")}
                 hitSlop={8}
                 style={[styles.closeBadge, webStyle({ cursor: 'pointer' })]}
               >

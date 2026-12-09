@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   View,
@@ -470,7 +471,7 @@ export default function ChallengeCertificateScreen() {
                   }}
                   activeOpacity={0.7}
                   accessibilityRole="button"
-                  accessibilityLabel="Listen again"
+                  accessibilityLabel={accessibilityText(language, "Listen again")}
                 >
                   <AppIcon name="speaker" size={20} />
                 </TouchableOpacity>

@@ -1,3 +1,4 @@
+import { accessibilityText } from '../../localization/accessibility';
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'expo-router';
 import { View, Text, StyleSheet, Pressable, Animated, Platform, Easing } from 'react-native';
@@ -319,7 +320,7 @@ export const DailyMysteryModal: React.FC<DailyMysteryModalProps> = ({
         <Pressable
           onPress={handleOpenBox}
           accessibilityRole="button"
-          accessibilityLabel="Open mystery box"
+          accessibilityLabel={accessibilityText(language, "Open mystery box")}
           style={[styles.stage, webStyle({ cursor: 'pointer' })]}
         >
           <Starburst size={180} color="#FFD166" />

@@ -714,11 +714,11 @@ export const SproutArt = art((g) => (
   </>
 ));
 
-export const HeartArt = art((g) => (
-  <>
-    <Clay g={g} c="red" depth={4} shape={(p) => <Path {...p} d="M50 88 C20 68 8 50 10 33 C12 16 32 11 50 28 C68 11 88 16 90 33 C92 50 80 68 50 88 Z" />} />
-    <Shine cx={27} cy={30} rx={8} ry={4.5} rot={-35} />
-  </>
+export const HeartArt = art(() => (
+  <Path
+    fill="#D91F46"
+    d="M50 89 C42 82 7 57 7 34 C7 11 35 7 50 26 C65 7 93 11 93 34 C93 57 58 82 50 89 Z"
+  />
 ));
 
 export const AppleArt = art((g) => (

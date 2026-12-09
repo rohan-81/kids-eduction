@@ -60,7 +60,8 @@ describe('Story Recorded MP3 Audio & Fallback', () => {
 
   test('stories screen speaks choice answers and the finish message through the recorded story voice', () => {
     const storiesScreen = fs.readFileSync(path.join(__dirname, '..', 'app/stories.tsx'), 'utf8');
-    expect(storiesScreen).toContain('audioService.playStoryClip(text, lang, selectedStory?.id, clip, () => speak(text, lang))');
+    expect(storiesScreen).toContain('const speechLang = getTextLanguage(text, lang)');
+    expect(storiesScreen).toContain('audioService.playStoryClip(text, speechLang, selectedStory?.id, clip, () => speak(text, speechLang))');
     expect(storiesScreen).toContain("speakStoryLine(fbText, fbClip, textLang)");
     expect(storiesScreen).toContain("speakStoryLine(celebrationMsg, earnedNow ? 'finish_coins' : 'finish', activeLang)");
     expect(storiesScreen).not.toMatch(/\bspeak\(fbText/);

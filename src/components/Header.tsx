@@ -1,3 +1,4 @@
+import { accessibilityText } from '../localization/accessibility';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -120,7 +121,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             style={[styles.circleBtn, isNarrow && styles.circleBtnNarrow]}
             activeOpacity={0.7}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-            accessibilityLabel="Back"
+            accessibilityLabel={accessibilityText(language, "Back")}
             accessibilityRole="button"
           >
             <View pointerEvents="none">

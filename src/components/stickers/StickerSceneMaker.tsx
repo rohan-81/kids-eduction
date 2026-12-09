@@ -1,3 +1,4 @@
+import { accessibilityText } from '../../localization/accessibility';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import {
@@ -1142,7 +1143,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                 styles.toolCircleBtn,
                 selectedPlaced.scale <= MIN_STICKER_SCALE && styles.toolBtnDisabled,
               ]}
-              accessibilityLabel="Shrink sticker"
+              accessibilityLabel={accessibilityText(language, "Shrink sticker")}
             >
               <Text style={styles.toolSymbol}>−</Text>
             </TouchableOpacity>
@@ -1154,7 +1155,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                 styles.toolCircleBtn,
                 selectedPlaced.scale >= MAX_STICKER_SCALE && styles.toolBtnDisabled,
               ]}
-              accessibilityLabel="Enlarge sticker"
+              accessibilityLabel={accessibilityText(language, "Enlarge sticker")}
             >
               <Text style={styles.toolSymbol}>＋</Text>
             </TouchableOpacity>
@@ -1162,7 +1163,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
               onPress={() => { void handleSpeakSelected(); }}
               hitSlop={TOOL_CIRCLE_HIT_SLOP}
               style={[styles.toolCircleBtn, { backgroundColor: '#DCFCE7', borderColor: '#16A34A' }]}
-              accessibilityLabel="Speak sticker sound"
+              accessibilityLabel={accessibilityText(language, "Speak sticker sound")}
             >
               <VolumeIcon size={18} color="#15803D" />
             </TouchableOpacity>
@@ -1170,7 +1171,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
               onPress={handleRemoveSelected}
               hitSlop={TOOL_CIRCLE_HIT_SLOP}
               style={[styles.toolCircleBtn, { backgroundColor: '#FFE4E6', borderColor: '#E11D48' }]}
-              accessibilityLabel="Remove sticker"
+              accessibilityLabel={accessibilityText(language, "Remove sticker")}
             >
               <TrashIcon size={18} color="#BE123C" />
             </TouchableOpacity>

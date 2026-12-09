@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
@@ -286,7 +287,7 @@ export default function ShopGameScreen() {
                     onPress={() => removeFromCart(idx)}
                     hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
                     accessibilityRole="button"
-                    accessibilityLabel="Remove item"
+                    accessibilityLabel={accessibilityText(language, "Remove item")}
                   >
                     <Glyph name="close" size={13} color={'#E74C3C'} strokeWidth={3} />
                   </TouchableOpacity>

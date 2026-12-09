@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -249,7 +250,7 @@ export default function ChooseClassScreen() {
             onPress={handleBack}
             style={styles.backButton}
             activeOpacity={0.75}
-            accessibilityLabel="Back"
+            accessibilityLabel={accessibilityText(language, "Back")}
             accessibilityRole="button"
           >
             <View pointerEvents="none">
@@ -269,7 +270,7 @@ export default function ChooseClassScreen() {
             style={styles.langPill}
             onPress={cycleLanguage}
             activeOpacity={0.8}
-            accessibilityLabel="Change Language"
+            accessibilityLabel={accessibilityText(language, "Change Language")}
             accessibilityRole="button"
           >
             <GlobeIcon size={15} color="#6D28D9" />

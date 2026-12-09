@@ -1,3 +1,4 @@
+import { accessibilityText } from '../../localization/accessibility';
 import React from 'react';
 import { StyleSheet, Text, View, useWindowDimensions, type DimensionValue } from 'react-native';
 import { Image } from 'expo-image';
@@ -81,7 +82,7 @@ export const FeatureCards: React.FC<FeatureCardsProps> = ({ language }) => {
       <ClayPressCard
         colors={CARD_TONES.sky}
         onPress={() => router.push('/stories')}
-        accessibilityLabel="Listen to Stories"
+        accessibilityLabel={accessibilityText(language, "Listen to Stories")}
         style={styles.bannerOuter}
         faceStyle={styles.bannerFace}
       >

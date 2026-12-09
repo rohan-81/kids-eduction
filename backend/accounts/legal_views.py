@@ -6,6 +6,7 @@ from django.http import HttpResponse
 from django.views import View
 from django.db import transaction
 from rest_framework.throttling import BaseThrottle
+from .legal_copy import legal_text
 from .views import (
     LOGIN_MAX_FAILURES, LOGIN_WINDOW_SECONDS, _increment_bucket, _is_bucket_limited,
     _clear_bucket, _revoke_all_user_tokens, _send_delete_code, _verify_otp_for_user,
@@ -15,9 +16,14 @@ User = get_user_model()
 
 
 
-def _html_shell(title: str, body: str) -> HttpResponse:
+def _requested_language(request):
+    language = request.GET.get('lang', 'en')
+    return language if language in ('en', 'gu', 'hi') else 'en'
+
+
+def _html_shell(title: str, body: str, language: str) -> HttpResponse:
     page = f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{language}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,32 +50,45 @@ def _html_shell(title: str, body: str) -> HttpResponse:
   </div>
 </body>
 </html>"""
-    return HttpResponse(page, content_type='text/html; charset=utf-8')
+    return HttpResponse(page, content_type='text/html; charset=utf-8', headers={'Content-Language': language})
 
 
 class PublicPrivacyPolicyView(View):
     def get(self, request):
+        language = _requested_language(request)
         safe_email = html.escape(settings.SUPPORT_EMAIL or '')
+        support_heading = legal_text(language, '6. Contact Support')
+        email_label = legal_text(language, 'Email:')
+        contact = f'<h2>{support_heading}</h2><p>{email_label} <a href="mailto:{safe_email}">{safe_email}</a></p>' if safe_email else ''
+        settings_label = legal_text(language, 'Settings &gt; Data Management')
+        delete_label = legal_text(language, 'Public Account Deletion Page')
+        deletion_help = legal_text(
+            language,
+            'Parents can permanently delete their account and all associated child profiles inside the app ({settings}) or via our {deletion_page}.',
+        ).format(
+            settings=f'<strong>{settings_label}</strong>',
+            deletion_page=f'<a href="/delete-account/?lang={language}">{delete_label}</a>',
+        )
         body = f"""
-        <div class="badge">KidsZone Family Privacy Policy (COPPA, GDPR-K &amp; India DPDP Aligned)</div>
-        <h1>Privacy Policy</h1>
-        <p><strong>Zero Ads &amp; Zero Tracking:</strong> KidsZone contains no third-party advertisements, no behavioral analytics, and never sells personal data.</p>
-        <h2>1. Information We Collect</h2>
+        <div class="badge">{legal_text(language, 'KidsZone Family Privacy Policy (COPPA, GDPR-K &amp; India DPDP Aligned)')}</div>
+        <h1>{legal_text(language, 'Privacy Policy')}</h1>
+        <p><strong>{legal_text(language, 'Zero Ads &amp; Zero Tracking:')}</strong> {legal_text(language, 'KidsZone contains no third-party advertisements, no behavioral analytics, and never sells personal data.')}</p>
+        <h2>{legal_text(language, '1. Information We Collect')}</h2>
         <ul>
-          <li><strong>Guest Mode:</strong> Child nicknames, age group, avatar, and learning progress stay strictly on your device.</li>
-          <li><strong>Parent Account:</strong> Parent username, email address (for cloud sync &amp; OTP password reset), hashed password, and child learning progress.</li>
+          <li><strong>{legal_text(language, 'Guest Mode:')}</strong> {legal_text(language, 'Child nicknames, age group, avatar, and learning progress stay strictly on your device.')}</li>
+          <li><strong>{legal_text(language, 'Parent Account:')}</strong> {legal_text(language, 'Parent username, email address (for cloud sync &amp; OTP password reset), hashed password, and child learning progress.')}</li>
         </ul>
-        <h2>2. Permissions &amp; Voice (TTS)</h2>
-        <p>KidsZone does not request microphone or camera permissions and never records children&apos;s voices. Lessons and stories are read aloud by the device&apos;s own speech voice or by recorded audio included in the app; no text or child name is sent to our server or any other service to create speech. On the website (a computer browser), if the browser has no Gujarati or Hindi voice, an open-source voice model is downloaded from Hugging Face and runs inside the browser; only the model files are requested, and no text or child data goes to our server or to Hugging Face. The mobile app uses only the phone&apos;s voice and audio included in the app.</p>
-        <h2>3. Infrastructure &amp; Data Hosting</h2>
-        <p>Cloud account data is hosted on managed cloud infrastructure (Render application server and managed PostgreSQL database) with HTTPS encryption in transit.</p>
-        <h2>4. Parental Consent (India DPDP Act, COPPA &amp; GDPR-K)</h2>
-        <p>Account creation, settings, and data deletion are protected behind a Parent Gate for verifiable adult supervision. This policy is provided for transparency and does not substitute formal legal counsel review.</p>
-        <h2>5. Account &amp; Data Deletion</h2>
-        <p>Parents can permanently delete their account and all associated child profiles inside the app (<strong>Settings &gt; Data Management</strong>) or via our <a href="/delete-account/">Public Account Deletion Page</a>.</p>
-        {f'<h2>6. Contact Support</h2><p>Email: <a href="mailto:{safe_email}">{safe_email}</a></p>' if safe_email else ''}
+        <h2>{legal_text(language, '2. Permissions &amp; Voice (TTS)')}</h2>
+        <p>{legal_text(language, 'KidsZone does not request microphone or camera permissions and never records children&apos;s voices. Lessons and stories are read aloud by the device&apos;s own speech voice or by recorded audio included in the app; no text or child name is sent to our server or any other service to create speech. On the website (a computer browser), if the browser has no Gujarati or Hindi voice, an open-source voice model is downloaded from Hugging Face and runs inside the browser; only the model files are requested, and no text or child data goes to our server or to Hugging Face. The mobile app uses only the phone&apos;s voice and audio included in the app.')}</p>
+        <h2>{legal_text(language, '3. Infrastructure &amp; Data Hosting')}</h2>
+        <p>{legal_text(language, 'Cloud account data is hosted on managed cloud infrastructure (Render application server and managed PostgreSQL database) with HTTPS encryption in transit.')}</p>
+        <h2>{legal_text(language, '4. Parental Consent (India DPDP Act, COPPA &amp; GDPR-K)')}</h2>
+        <p>{legal_text(language, 'Account creation, settings, and data deletion are protected behind a Parent Gate for verifiable adult supervision. This policy is provided for transparency and does not substitute formal legal counsel review.')}</p>
+        <h2>{legal_text(language, '5. Account &amp; Data Deletion')}</h2>
+        <p>{deletion_help}</p>
+        {contact}
         """
-        return _html_shell('Privacy Policy', body)
+        return _html_shell(legal_text(language, 'Privacy Policy'), body, language)
 
 
 class PublicDeleteAccountView(View):
@@ -78,31 +97,33 @@ class PublicDeleteAccountView(View):
         alert = ''
         if message:
             cls = 'alert-err' if is_error else 'alert-ok'
-            alert = f'<div class="alert {cls}">{html.escape(message)}</div>'
+            alert = f'<div class="alert {cls}">{html.escape(legal_text(_requested_language(request), message))}</div>'
+        language = _requested_language(request)
         safe_email = html.escape(settings.SUPPORT_EMAIL or '')
+        contact = f'<a href="mailto:{safe_email}">{safe_email}</a> &middot;' if safe_email else ''
         body = f"""
-        <h1>Delete KidsZone Parent Account</h1>
-        <p>This permanently deletes your Parent account, all child profiles, learning progress, coins, stars, and session tokens.</p>
+        <h1>{legal_text(language, 'Delete KidsZone Parent Account')}</h1>
+        <p>{legal_text(language, 'This permanently deletes your Parent account, all child profiles, learning progress, coins, stars, and session tokens.')}</p>
         {alert}
-        <form method="post" action="/delete-account/">
+        <form method="post" action="/delete-account/?lang={language}">
           <input type="hidden" name="csrfmiddlewaretoken" value="{csrf_token}" />
-          <label for="identifier">Parent Username or Email</label>
+          <label for="identifier">{legal_text(language, 'Parent Username or Email')}</label>
           <input id="identifier" name="identifier" type="text" required autocomplete="username" />
-          <label for="password">Password</label>
+          <label for="password">{legal_text(language, 'Password')}</label>
           <input id="password" name="password" type="password" autocomplete="current-password" />
-          <p>If you signed up with Google, request a code and enter it below.</p>
-          <label for="otp">Email deletion code</label>
+          <p>{legal_text(language, 'If you signed up with Google, request a code and enter it below.')}</p>
+          <label for="otp">{legal_text(language, 'Email deletion code')}</label>
           <input id="otp" name="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
           <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
             <input type="checkbox" name="confirm" value="yes" required />
-            I understand this permanently deletes my account and all child data.
+            {legal_text(language, 'I understand this permanently deletes my account and all child data.')}
           </label>
-          <button type="submit">Permanently Delete Account</button>
-          <button type="submit" name="action" value="send_code" formnovalidate>Email deletion code</button>
+          <button type="submit">{legal_text(language, 'Permanently Delete Account')}</button>
+          <button type="submit" name="action" value="send_code" formnovalidate>{legal_text(language, 'Send deletion code')}</button>
         </form>
-        <p style="margin-top:20px;">Need help? {f'Email <a href="mailto:{safe_email}">{safe_email}</a> or view' if safe_email else 'View'} our <a href="/privacy-policy/">Privacy Policy</a>.</p>
+        <p style="margin-top:20px;">{legal_text(language, 'Need help?')} {contact} <a href="/privacy-policy/?lang={language}">{legal_text(language, 'Privacy Policy')}</a>.</p>
         """
-        response = _html_shell('Delete Account', body)
+        response = _html_shell(legal_text(language, 'Delete Account'), body, language)
         response.status_code = status
         return response
 

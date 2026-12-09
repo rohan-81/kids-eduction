@@ -1,3 +1,4 @@
+import { accessibilityText } from '../../localization/accessibility';
 import React, { useState } from 'react';
 import {
   View,
@@ -56,7 +57,7 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
         }),
       ]}
       onPress={handleOpenAdventure}
-      accessibilityLabel="Adventure Map"
+      accessibilityLabel={accessibilityText(language, "Adventure Map")}
     >
       {/* Background 3D Fantasy Island Adventure Poster */}
       <Image

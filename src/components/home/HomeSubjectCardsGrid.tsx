@@ -1,3 +1,4 @@
+import { accessibilityText } from '../../localization/accessibility';
 import React from 'react';
 import { Animated, StyleSheet, Text, View, useWindowDimensions, type DimensionValue } from 'react-native';
 import { Image } from 'expo-image';
@@ -94,7 +95,7 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
         sound="levelUp"
         lip={4}
         onPress={() => router.push('/challenge')}
-        accessibilityLabel="Today's Challenge"
+        accessibilityLabel={accessibilityText(language, "Today's Challenge")}
         style={styles.challengeOuter}
         faceStyle={styles.challengeFace}
         background={

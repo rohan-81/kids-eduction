@@ -38,7 +38,9 @@ export default function AboutScreen() {
           </View>
 
           <Text style={styles.appName}>KidsZone</Text>
-          <Text style={styles.versionTag}>Version 1.0.0 • Early Childhood Edition</Text>
+          <Text style={styles.versionTag}>
+            {language === 'gu' ? 'આવૃત્તિ ૧.૦.૦ • નાના બાળકો માટે' : language === 'hi' ? 'संस्करण १.०.० • छोटे बच्चों के लिए' : 'Version 1.0.0 • Early Childhood Edition'}
+          </Text>
 
           <Text style={styles.aboutText}>
             {language === 'gu'
@@ -51,19 +53,27 @@ export default function AboutScreen() {
           <View style={styles.featuresList}>
             <View style={styles.featureItem}>
               <ClayBadgeToken art={Art.ShieldArt} tone="mint" size={34} />
-              <Text style={styles.featureText}>100% Kid-Safe & Ad-Free Learning</Text>
+              <Text style={styles.featureText}>
+                {language === 'gu' ? 'બાળકો માટે સુરક્ષિત અને જાહેરાત વિનાનું શિક્ષણ' : language === 'hi' ? 'बच्चों के लिए सुरक्षित और विज्ञापन-मुक्त शिक्षा' : '100% Kid-Safe & Ad-Free Learning'}
+              </Text>
             </View>
             <View style={styles.featureItem}>
               <ClayBadgeToken art={Art.MegaphoneArt} tone="sky" size={34} />
-              <Text style={styles.featureText}>Trilingual Audio (Gujarati, English, Hindi)</Text>
+              <Text style={styles.featureText}>
+                {language === 'gu' ? 'ગુજરાતી, અંગ્રેજી અને હિન્દીમાં ઑડિયો' : language === 'hi' ? 'गुजराती, अंग्रेज़ी और हिंदी में ऑडियो' : 'Trilingual Audio (Gujarati, English, Hindi)'}
+              </Text>
             </View>
             <View style={styles.featureItem}>
               <ClayBadgeToken art={Art.PencilArt} tone="gold" size={34} />
-              <Text style={styles.featureText}>Printable A4 Tracing Worksheets</Text>
+              <Text style={styles.featureText}>
+                {language === 'gu' ? 'છાપી શકાય તેવી A4 લેખન અભ્યાસપત્રિકાઓ' : language === 'hi' ? 'छापने योग्य A4 लेखन अभ्यास पत्रक' : 'Printable A4 Tracing Worksheets'}
+              </Text>
             </View>
             <View style={styles.featureItem}>
               <ClayBadgeToken art={Art.TrophyArt} tone="peach" size={34} />
-              <Text style={styles.featureText}>Certificates & Milestone Badges</Text>
+              <Text style={styles.featureText}>
+                {language === 'gu' ? 'પ્રમાણપત્રો અને સિદ્ધિના બૅજ' : language === 'hi' ? 'प्रमाणपत्र और उपलब्धि बैज' : 'Certificates & Milestone Badges'}
+              </Text>
             </View>
           </View>
 

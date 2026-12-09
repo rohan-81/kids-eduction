@@ -1,5 +1,31 @@
 from django.test import TestCase
+from importlib import import_module
+from types import SimpleNamespace
+from django.apps import apps
 from questions.models import Question
+
+
+class HindiQuestionMigrationTests(TestCase):
+    def test_repairs_hindi_text_and_preserves_option_ids_and_gujarati_rows(self):
+        values = {
+            'question_text': 'इनમેં से ૮ - ३ का उत्तर चुनें',
+            'question_type': 'math-quiz',
+            'audio_text': '૮ - ३',
+            'options': [{'id': '૫', 'label': '૫'}, {'id': '2', 'label': '૩'}],
+            'correct_option_id': '૫',
+            'correct_answer': '૫',
+        }
+        hindi = Question.objects.create(language='hi', **values)
+        gujarati = Question.objects.create(language='gu', **values)
+        migration = import_module('questions.migrations.0007_repair_hindi_question_script')
+        migration.repair_hindi_questions(apps, SimpleNamespace(connection=SimpleNamespace(alias='default')))
+        hindi.refresh_from_db()
+        gujarati.refresh_from_db()
+        self.assertEqual(hindi.question_text, 'इनमें से ८ - ३ का उत्तर चुनें')
+        self.assertEqual(hindi.audio_text, '८ - ३')
+        self.assertEqual(hindi.options[0], {'id': '૫', 'label': '५'})
+        self.assertEqual(hindi.correct_answer, '૫')
+        self.assertEqual(gujarati.question_text, values['question_text'])
 
 class QuestionSecurityAndSubmissionTest(TestCase):
     def setUp(self):

@@ -1,3 +1,4 @@
+import { accessibilityText } from '../src/localization/accessibility';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
@@ -256,7 +257,7 @@ export default function SetupScreen() {
                 onPress={handleSkipSetup}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel="Download later and continue offline"
+                accessibilityLabel={accessibilityText(language, "Download later and continue offline")}
               >
                 <Text style={styles.skipBtnText}>
                   {language === 'gu'
@@ -315,7 +316,7 @@ export default function SetupScreen() {
                 onPress={handleSkipSetup}
                 activeOpacity={0.7}
                 accessibilityRole="button"
-                accessibilityLabel="Skip setup and continue offline"
+                accessibilityLabel={accessibilityText(language, "Skip setup and continue offline")}
               >
                 <Text style={styles.skipBtnText}>
                   {language === 'gu'
