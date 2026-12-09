@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
-import { loadExpoAudio, loadFileSystemLegacy, type AudioPlayer } from './nativeModules';
+import { loadExpoAudio, loadFileSystemLegacy, type AudioPlayer, type AudioSource } from './nativeModules';
+import { startNativePlayback } from './nativePlayback';
 import { safeGetApiBaseUrl } from './apiConfig';
 import { getMediaBaseUrl, resolvePackFileUri } from '../utils/remoteAssets';
 
@@ -126,6 +127,7 @@ class SoundEffectsService {
    * with a stale id aborts instead of creating a second, overlapping (leaked) player (P1-5).
    */
   private animalReqId = 0;
+  private animalStart: AbortController | null = null;
   private currentWebAudio: HTMLAudioElement | null = null;
   private animalStopTimeout: ReturnType<typeof setTimeout> | null = null;
   private animalFadeInterval: ReturnType<typeof setInterval> | null = null;
@@ -385,6 +387,8 @@ class SoundEffectsService {
   // is still resolving its source (so it cannot start playing after the caller stopped it).
   public stopAnimalSound(): void {
     this.animalReqId += 1;
+    this.animalStart?.abort();
+    this.animalStart = null;
     this.releaseAnimalPlayers();
   }
 
@@ -423,6 +427,25 @@ class SoundEffectsService {
     this.stopBgm();
   }
 
+  private async playNativeAnimal(source: AudioSource, signal: AbortSignal, maxDurationMs: number): Promise<boolean> {
+    if (!createAudioPlayerFn || signal.aborted) return false;
+    this.releaseAnimalPlayers();
+    let player: AudioPlayer | undefined;
+    try {
+      player = createAudioPlayerFn(source);
+      this.currentAnimalSound = player;
+      player.volume = 1;
+      if (await startNativePlayback(player, signal, 3500) && !signal.aborted && this.currentAnimalSound === player) {
+        this.animalStopTimeout = setTimeout(() => {
+          if (this.currentAnimalSound === player) this.stopAnimalSound();
+        }, maxDurationMs);
+        return true;
+      }
+    } catch {}
+    if (player && this.currentAnimalSound === player) this.releaseAnimalPlayers();
+    return false;
+  }
+
   // 5. Authentic Real Animal & Bird Audio Playback (Concise kid-friendly snippet ~2.8s)
   public async playAnimalSound(
     animalKey: string,
@@ -433,6 +456,8 @@ class SoundEffectsService {
     this.stopAnimalSound();
     const req = this.animalReqId;
     const isStale = () => req !== this.animalReqId;
+    const start = new AbortController();
+    this.animalStart = start;
     try {
       if (!this.soundEnabled) return false;
 
@@ -597,52 +622,10 @@ class SoundEffectsService {
       // Native Audio playback via expo-audio (Priority 1: Local disk cache / bundled asset)
       if (createAudioPlayerFn) {
         const localSource = nativeCachedSource || bundledSource;
-        if (localSource) {
-          try {
-            if (isStale()) return false;
-            this.releaseAnimalPlayers();
-            const player = createAudioPlayerFn(localSource);
-            if (player) {
-              this.currentAnimalSound = player;
-              try { player.volume = 1.0; } catch {}
-              player.play();
-
-              this.animalStopTimeout = setTimeout(() => {
-                if (this.currentAnimalSound === player) {
-                  this.stopAnimalSound();
-                }
-              }, maxDurationMs);
-              return true;
-            }
-          } catch (err) {
-            this.releaseAnimalPlayers();
-            console.warn('[soundEffects] Local native animal sound threw, trying remote:', err);
-          }
-        }
-
-        // Priority 2: Remote stream + cache to local storage for instant offline replay
-        if (streamUrl) {
-          try {
-            cacheRemoteAnimalAudioInBackground(canonicalAudioKey, streamUrl);
-            const remoteSource = { uri: streamUrl };
-            if (isStale()) return false;
-            this.releaseAnimalPlayers();
-            const player = createAudioPlayerFn(remoteSource);
-            if (player) {
-              this.currentAnimalSound = player;
-              try { player.volume = 1.0; } catch {}
-              player.play();
-
-              this.animalStopTimeout = setTimeout(() => {
-                if (this.currentAnimalSound === player) {
-                  this.stopAnimalSound();
-                }
-              }, maxDurationMs);
-              return true;
-            }
-          } catch (err) {
-            console.warn('[soundEffects] Remote native animal audio error:', err);
-          }
+        if (localSource && await this.playNativeAnimal(localSource, start.signal, maxDurationMs)) return true;
+        if (!isStale() && await this.playNativeAnimal({ uri: streamUrl }, start.signal, maxDurationMs)) {
+          cacheRemoteAnimalAudioInBackground(canonicalAudioKey, streamUrl);
+          return true;
         }
       }
 

@@ -6,20 +6,21 @@ const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 describe('Audit Regression Suite: Nursery Rhymes Native Timing & Audio Service', () => {
   let mockPlayer: any;
-  let statusListener: ((status: any) => void) | null = null;
+  const statusListeners = new Set<(status: any) => void>();
 
   beforeEach(() => {
-    statusListener = null;
+    statusListeners.clear();
     mockPlayer = {
       volume: 1.0,
+      currentStatus: { isLoaded: true, playing: true, isBuffering: false },
       play: jest.fn(),
       pause: jest.fn(),
       seekTo: jest.fn(),
       addListener: jest.fn((event: string, fn: (status: any) => void) => {
         if (event === 'playbackStatusUpdate') {
-          statusListener = fn;
+          statusListeners.add(fn);
         }
-        return { remove: jest.fn() };
+        return { remove: jest.fn(() => statusListeners.delete(fn)) };
       }),
     };
 
@@ -64,12 +65,12 @@ describe('Audit Regression Suite: Nursery Rhymes Native Timing & Audio Service',
       expect(played).toBe(true);
 
       // Simulate native expo-audio status update with duration = 35.5s and currentTime = 12.4s
-      expect(statusListener).toBeTruthy();
-      statusListener!({
+      expect(statusListeners.size).toBe(1);
+      statusListeners.forEach((reportStatus) => reportStatus({
         duration: 35.5,
         currentTime: 12.4,
         isPlaying: true,
-      });
+      }));
 
       // Verify duration and currentTime are in SECONDS (not crushed down by / 1000 to 0.0355 / 0.0124)
       expect(lastEmittedStatus.duration).toBe(35.5);

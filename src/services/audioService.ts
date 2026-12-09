@@ -58,7 +58,7 @@ AsyncStorage.getItem(VOICE_PITCH_KEY)
 
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let activeWebAudio: HTMLAudioElement | null = null;
-let activeLocalSpeech: { paused: boolean; url?: string; play?: () => void } | null = null;
+let activeLocalSpeech: { paused: boolean; controller: AbortController; url?: string; play?: () => void } | null = null;
 let activeWebAudioList: HTMLAudioElement[] = [];
 let activeSentenceTimeout: ReturnType<typeof setTimeout> | null = null;
 let activeNarrationPauseHandler: (() => void) | null = null;
@@ -208,11 +208,19 @@ export type WordBoundaryListener = (data: WordBoundaryEvent) => void;
 export type SpeechEndListener = () => void;
 export type SpeechStartListener = () => void;
 export type SpeechLoadingListener = (loading: boolean) => void;
+export type SpeechFailure = 'missing-device-voice' | 'local-voice-error';
 
 const wordBoundaryListeners = new Set<WordBoundaryListener>();
 const speechEndListeners = new Set<SpeechEndListener>();
 const speechStartListeners = new Set<SpeechStartListener>();
 const speechLoadingListeners = new Set<SpeechLoadingListener>();
+const speechFailureListeners = new Set<(failure: SpeechFailure) => void>();
+
+function emitSpeechFailure(failure: SpeechFailure): void {
+  speechFailureListeners.forEach((listener) => {
+    try { listener(failure); } catch {}
+  });
+}
 
 export function emitSpeechLoading(loading: boolean): void {
   speechLoadingListeners.forEach((fn) => {
@@ -1713,6 +1721,11 @@ export const audioService = {
     };
   },
 
+  addSpeechFailureListener(listener: (failure: SpeechFailure) => void): () => void {
+    speechFailureListeners.add(listener);
+    return () => { speechFailureListeners.delete(listener); };
+  },
+
   getActiveSpeechHighlightState(): {
     started: boolean;
     sessionId: number | null;
@@ -2167,7 +2180,9 @@ export const audioService = {
         currentVoiceGender
       );
       if (effectiveLang !== 'en' && !selectedVoiceIdentifier) {
+        isNativeVoicesLoaded = false;
         emitSpeechEnd();
+        emitSpeechFailure('missing-device-voice');
         doneCb?.();
         return;
       }
@@ -2730,25 +2745,32 @@ export const audioService = {
     sentenceContext?: { startWordIndex: number; totalGlobalWords: number; startChar?: number },
     allowFallback: boolean = true,
     emitEndOnFinish: boolean = true,
-    preferredVoice?: SpeechSynthesisVoice
+    preferredVoice?: SpeechSynthesisVoice,
+    onUnavailable?: () => void,
   ): void {
     const effectiveRequestId = requestId ?? currentSpeechRequestId;
     const playLocalSpeech = async (localLang: 'hi' | 'gu') => {
       if (effectiveRequestId !== currentSpeechRequestId || !globalSoundEnabled) return;
-      const playback: NonNullable<typeof activeLocalSpeech> = { paused: false };
+      const playback: NonNullable<typeof activeLocalSpeech> = { paused: false, controller: new AbortController() };
       activeLocalSpeech = playback;
+      emitSpeechLoading(true);
       const isCurrent = () => activeLocalSpeech === playback && effectiveRequestId === currentSpeechRequestId;
-      const finish = () => {
+      const finish = (completion = onDone) => {
         if (!isCurrent()) return;
         if (playback.url) URL.revokeObjectURL(playback.url);
         activeLocalSpeech = null;
         activeWebAudio = null;
         if (emitEndOnFinish) emitSpeechEnd();
-        onDone?.();
+        completion?.();
+      };
+      const fail = () => {
+        if (!isCurrent()) return;
+        emitSpeechFailure('local-voice-error');
+        finish(onUnavailable ?? onDone);
       };
 
       try {
-        const audioData = await synthesizeLocalWebSpeech(text, localLang, currentVoiceGender, currentVoicePitch);
+        const audioData = await synthesizeLocalWebSpeech(text, localLang, currentVoiceGender, currentVoicePitch, playback.controller.signal);
         if (!isCurrent() || !globalSoundEnabled) return;
         playback.url = URL.createObjectURL(audioData);
         const audio = new Audio(playback.url);
@@ -2779,18 +2801,18 @@ export const audioService = {
             sessionId: effectiveRequestId,
           });
         };
-        audio.onended = finish;
-        audio.onerror = finish;
+        audio.onended = () => finish();
+        audio.onerror = fail;
         playback.play = () => {
           void audio.play().catch(error => {
             if (playback.paused && error?.name === 'AbortError') return;
-            finish();
+            fail();
           });
         };
         if (!playback.paused) playback.play();
       } catch (error) {
         if (IS_DEV) console.log('Local web speech error:', error);
-        finish();
+        fail();
       }
     };
 
@@ -3108,6 +3130,7 @@ export const audioService = {
 
   stopInternal(emitEnd: boolean = true): void {
     cancelAndroidSpeechWatchdog?.();
+    activeLocalSpeech?.controller.abort();
     if (activeLocalSpeech?.url) URL.revokeObjectURL(activeLocalSpeech.url);
     activeLocalSpeech = null;
     try {
@@ -3315,7 +3338,7 @@ export const audioService = {
   async narrateStory(
     text: string,
     lang: AppLanguage = 'gu',
-    onDone?: () => void,
+    onDone?: (failed?: boolean) => void,
     options?: StoryNarrationOptions
   ): Promise<void> {
     if (!globalSoundEnabled || !text) {
@@ -3425,7 +3448,7 @@ export const audioService = {
       }, delayMs);
     };
 
-    const finishNarration = () => {
+    const finishNarration = (failed = false) => {
       if (isTerminated) return;
       isTerminated = true;
       isNarrationPaused = false;
@@ -3440,7 +3463,10 @@ export const audioService = {
         emitSpeechEnd();
       }
       if (onDone) {
-        try { onDone(); } catch {}
+        try {
+          if (failed) onDone(true);
+          else onDone();
+        } catch {}
       }
     };
 
@@ -3507,7 +3533,9 @@ export const audioService = {
               startChar: s.startChar,
             },
             false,
-            false
+            false,
+            undefined,
+            () => finishNarration(true),
           );
           return;
         }
@@ -3635,7 +3663,9 @@ export const audioService = {
               startChar: s.startChar,
             },
             false,
-            false
+            false,
+            undefined,
+            () => finishNarration(true),
           );
         };
 
@@ -3708,8 +3738,9 @@ export const audioService = {
         currentVoiceGender
       );
       if (effectiveLang !== 'en' && !selectedVoiceIdentifier) {
-        sentenceIdx++;
-        scheduleNextSentence(150);
+        isNativeVoicesLoaded = false;
+        emitSpeechFailure('missing-device-voice');
+        finishNarration(true);
         return;
       }
       const targetLocale = Platform.OS === 'android' ? String(resolvedLocale).split('-')[0] : resolvedLocale;

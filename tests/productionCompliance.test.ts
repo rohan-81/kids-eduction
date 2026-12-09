@@ -90,7 +90,15 @@ describe('rhymeAudioService.play outcome', () => {
 
   const load = () => {
     jest.resetModules();
-    player = { volume: 1, play: jest.fn(), pause: jest.fn(), remove: jest.fn(), addListener: jest.fn(() => ({ remove: jest.fn() })) };
+    player = {
+      volume: 1,
+      currentStatus: { isLoaded: true, playing: true, isBuffering: false },
+      play: jest.fn(),
+      pause: jest.fn(),
+      remove: jest.fn(),
+      seekTo: jest.fn(),
+      addListener: jest.fn(() => ({ remove: jest.fn() })),
+    };
     jest.doMock('expo-audio', () => ({ createAudioPlayer: jest.fn(() => player), setAudioModeAsync: jest.fn(async () => {}) }));
     jest.doMock('react-native', () => ({
       ...jest.requireActual('./mocks/reactNativeMock.js'),
@@ -144,6 +152,96 @@ describe('rhymeAudioService.play outcome', () => {
     svc.stop(); // child taps another rhyme / tab
     release({ ok: true, status: 200 });
     expect(await first).toBe('superseded');
+  });
+
+  test('mute stops studio audio and blocks a new track', async () => {
+    const svc = load();
+    global.fetch = jest.fn(async () => ({ ok: true, status: 200 })) as jest.Mock;
+    expect(await svc.play(rhyme)).toBe('started');
+    svc.setSoundEnabled(false);
+    expect(player.pause).toHaveBeenCalledTimes(1);
+    expect(await svc.play(rhyme)).toBe('muted');
+    expect(player.play).toHaveBeenCalledTimes(1);
+  });
+
+  test('native playback errors after startup reach the screen', async () => {
+    const svc = load();
+    global.fetch = jest.fn(async () => ({ ok: true, status: 200 })) as jest.Mock;
+    const listener = jest.fn();
+    svc.addListener(listener);
+    expect(await svc.play(rhyme)).toBe('started');
+    const reportStatus = player.addListener.mock.calls[0][1];
+    reportStatus({ playbackState: 'error' });
+    expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ isPlaying: false, error: 'playback-error' }));
+  });
+
+  test('seeking a line while paused moves the actual playback position', async () => {
+    const svc = load();
+    global.fetch = jest.fn(async () => ({ ok: true, status: 200 })) as jest.Mock;
+    expect(await svc.play({ ...rhyme, lines: ['First', 'Second'], cueTimestamps: [0, 4] })).toBe('started');
+    svc.pause();
+    svc.seekToLine(1);
+    expect(player.seekTo).toHaveBeenCalledWith(4);
+    expect(svc.isPaused()).toBe(true);
+    svc.stop();
+  });
+
+  test('pausing while browser audio is loading cancels it quietly', async () => {
+    jest.resetModules();
+    jest.doMock('react-native', () => ({
+      ...jest.requireActual('./mocks/reactNativeMock.js'),
+      Platform: { OS: 'web' },
+    }));
+    const savedWindow = global.window;
+    const player = { play: jest.fn(() => new Promise<void>(() => {})), pause: jest.fn() };
+    Object.defineProperty(global, 'window', { configurable: true, writable: true, value: { Audio: jest.fn(() => player) } });
+    try {
+      const { rhymeAudioService: svc } = require('../src/services/rhymeAudioService');
+      const listener = jest.fn();
+      svc.addListener(listener);
+      const play = svc.play(rhyme);
+      expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ isLoading: true }));
+      svc.pause();
+      expect(await play).toBe('superseded');
+      expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ isLoading: false, isPlaying: false }));
+      expect(player.pause).toHaveBeenCalled();
+    } finally {
+      global.window = savedWindow;
+    }
+  });
+
+  test('a browser track that stops buffering progress offers a retry', async () => {
+    jest.resetModules();
+    jest.doMock('react-native', () => ({
+      ...jest.requireActual('./mocks/reactNativeMock.js'),
+      Platform: { OS: 'web' },
+    }));
+    const savedWindow = global.window;
+    const player = {
+      play: jest.fn(async () => {}),
+      pause: jest.fn(),
+      onwaiting: undefined as (() => void) | undefined,
+      onplaying: undefined as (() => void) | undefined,
+    };
+    Object.defineProperty(global, 'window', { configurable: true, writable: true, value: { Audio: jest.fn(() => player) } });
+    jest.useFakeTimers();
+    try {
+      const { rhymeAudioService: svc } = require('../src/services/rhymeAudioService');
+      const listener = jest.fn();
+      svc.addListener(listener);
+      expect(await svc.play(rhyme)).toBe('started');
+      player.onwaiting?.();
+      jest.advanceTimersByTime(5000);
+      player.onplaying?.();
+      jest.advanceTimersByTime(5000);
+      expect(svc.isPlaying()).toBe(true);
+      player.onwaiting?.();
+      jest.advanceTimersByTime(10000);
+      expect(listener).toHaveBeenLastCalledWith(expect.objectContaining({ isPlaying: false, error: 'playback-error' }));
+    } finally {
+      jest.useRealTimers();
+      global.window = savedWindow;
+    }
   });
 
   test('rhymes.tsx maps each outcome to the right dialog', () => {

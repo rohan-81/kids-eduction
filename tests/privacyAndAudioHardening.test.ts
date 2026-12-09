@@ -106,11 +106,12 @@ describe('audio lifecycle hardening (P1-5, P2-5, P3)', () => {
     const code = read('src/services/soundEffects.ts');
     const fn = code.slice(code.indexOf('public async playAnimalSound('), code.indexOf('// 12. Play Wheel Spin Tick Sound'));
     expect(fn).toContain('const req = this.animalReqId;');
-    // Every await is followed by a staleness check before any player is created.
-    expect((fn.match(/if \(isStale\(\)\) return false;/g) || []).length).toBeGreaterThanOrEqual(5);
-    const creations = fn.split('createAudioPlayerFn(').length - 1;
-    expect(creations).toBe(2);
-    expect((fn.match(/this\.releaseAnimalPlayers\(\);\n\s*const player = createAudioPlayerFn\(/g) || []).length).toBe(2);
+    expect(fn).toContain('this.playNativeAnimal(localSource, start.signal');
+    expect(fn).toContain('!isStale() && await this.playNativeAnimal({ uri: streamUrl }, start.signal');
+    const native = code.slice(code.indexOf('private async playNativeAnimal('), code.indexOf('public async playAnimalSound('));
+    expect(native).toMatch(/signal\.aborted\) return false;\s*this\.releaseAnimalPlayers\(\);/);
+    expect(native).toContain('await startNativePlayback(player, signal, 3500)');
+    expect(native).toContain('this.currentAnimalSound === player');
   });
 
   test('stopAnimalSound cancels in-flight requests', () => {

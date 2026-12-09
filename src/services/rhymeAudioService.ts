@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { RhymeItem } from '../data/rhymesData';
 import { loadExpoAudio, loadFileSystemLegacy, type AudioPlayer, type AudioStatus, type AudioSubscription } from './nativeModules';
+import { playbackFailed, startNativePlayback } from './nativePlayback';
 import { safeGetApiBaseUrl, API_BASE_URL } from './apiConfig';
 import { getMediaBaseUrl, resolvePackFileUri } from '../utils/remoteAssets';
 
@@ -38,6 +39,7 @@ const { createAudioPlayer: createAudioPlayerFn, setAudioModeAsync: setAudioModeA
 
 export interface RhymePlaybackStatus {
   isPlaying: boolean;
+  isLoading: boolean;
   isPaused: boolean;
   currentTime: number;
   duration: number;
@@ -49,7 +51,7 @@ export interface RhymePlaybackStatus {
 }
 
 /** Why play() did or did not start audio. See RhymeAudioService.play. */
-export type RhymePlayOutcome = 'started' | 'superseded' | 'unavailable' | 'network-error';
+export type RhymePlayOutcome = 'started' | 'superseded' | 'unavailable' | 'network-error' | 'muted';
 
 export type RhymeStatusListener = (status: RhymePlaybackStatus) => void;
 
@@ -65,6 +67,31 @@ class RhymeAudioService {
   private listeners = new Set<RhymeStatusListener>();
   private pollInterval: ReturnType<typeof setInterval> | null = null;
   private playRequestId: number = 0;
+  private soundEnabled = true;
+  private pendingStart: AbortController | null = null;
+  private stallTimeout: ReturnType<typeof setTimeout> | null = null;
+  private webResumeAttempt = 0;
+
+  public setSoundEnabled(enabled: boolean): void {
+    this.soundEnabled = enabled;
+    if (!enabled) this.stop();
+  }
+
+  private reportPlaybackError(): void {
+    this.stop(false);
+    this.emitStatus({ error: 'playback-error' });
+  }
+
+  private watchBuffering(isBuffering: boolean): void {
+    if (!isBuffering || !this.isPlayingState) {
+      if (this.stallTimeout) clearTimeout(this.stallTimeout);
+      this.stallTimeout = null;
+      return;
+    }
+    if (!this.stallTimeout) {
+      this.stallTimeout = setTimeout(() => this.reportPlaybackError(), 10000);
+    }
+  }
 
   public addListener(fn: RhymeStatusListener): () => void {
     this.listeners.add(fn);
@@ -95,6 +122,7 @@ class RhymeAudioService {
 
     const status: RhymePlaybackStatus = {
       isPlaying: this.isPlayingState,
+      isLoading: this.pendingStart !== null && !this.isPlayingState,
       isPaused: this.isPausedState,
       currentTime: this.currentTimeState,
       duration: this.durationState,
@@ -171,10 +199,24 @@ class RhymeAudioService {
    * - 'network-error' offline, timed out, server error, or the player failed to load the stream
    */
   public async play(rhyme: RhymeItem): Promise<RhymePlayOutcome> {
-    this.stop();
+    if (!this.soundEnabled) return 'muted';
+    this.stop(false);
     const requestId = ++this.playRequestId;
     this.activeRhyme = rhyme;
+    const start = new AbortController();
+    this.pendingStart = start;
+    this.emitStatus();
+    try {
+      return await this.startRhyme(rhyme, requestId, start);
+    } finally {
+      if (this.pendingStart === start) {
+        this.pendingStart = null;
+        this.emitStatus();
+      }
+    }
+  }
 
+  private async startRhyme(rhyme: RhymeItem, requestId: number, start: AbortController): Promise<RhymePlayOutcome> {
     const candidateUrls = this.getCandidateUrls(rhyme);
     if (candidateUrls.length === 0) {
       return 'unavailable';
@@ -203,6 +245,12 @@ class RhymeAudioService {
           const audio = new window.Audio(url);
           this.currentWebAudio = audio;
           audio.volume = 1.0;
+          audio.onwaiting = () => {
+            if (this.currentWebAudio === audio) this.watchBuffering(true);
+          };
+          audio.onplaying = () => {
+            if (this.currentWebAudio === audio) this.watchBuffering(false);
+          };
 
           audio.onloadedmetadata = () => {
             if (this.currentWebAudio === audio) {
@@ -231,6 +279,11 @@ class RhymeAudioService {
           };
 
           audio.onerror = () => {
+            if (this.currentWebAudio !== audio || this.playRequestId !== requestId) return;
+            if (this.isPlayingState || this.isPausedState) {
+              this.reportPlaybackError();
+              return;
+            }
             const code = audio.error?.code;
             // MEDIA_ERR_DECODE (3) or MEDIA_ERR_SRC_NOT_SUPPORTED (4) indicates unsupported/missing media, not network failure.
             if (code === 3 || code === 4) {
@@ -238,7 +291,19 @@ class RhymeAudioService {
             }
           };
 
-          await audio.play();
+          await new Promise<void>((resolve, reject) => {
+            const finish = (error?: unknown) => {
+              clearTimeout(timer);
+              start.signal.removeEventListener('abort', cancel);
+              if (error !== undefined) reject(error);
+              else resolve();
+            };
+            const cancel = () => finish(new Error('Rhyme playback cancelled'));
+            const timer = setTimeout(() => finish(new Error('Rhyme playback timed out')), 8000);
+            start.signal.addEventListener('abort', cancel, { once: true });
+            try { void Promise.resolve(audio.play()).then(() => finish(), (error) => finish(error ?? new Error('Rhyme playback failed'))); }
+            catch (error) { finish(error); }
+          });
           if (this.playRequestId !== requestId) {
             try { audio.pause(); } catch {}
             return 'superseded';
@@ -253,7 +318,10 @@ class RhymeAudioService {
             sawNetworkError = true;
           }
           if (this.currentWebAudio) {
-            try { this.currentWebAudio.pause(); } catch {}
+            try {
+              this.currentWebAudio.pause();
+              this.currentWebAudio.src = '';
+            } catch {}
             this.currentWebAudio = null;
           }
           continue;
@@ -277,7 +345,12 @@ class RhymeAudioService {
             try { cachedPlayer.volume = 1.0; } catch {}
             if (typeof cachedPlayer.addListener === 'function') {
               this.currentNativeSubscription = cachedPlayer.addListener('playbackStatusUpdate', (status: AudioStatus) => {
-                if (this.currentNativePlayer !== cachedPlayer) return;
+                if (this.currentNativePlayer !== cachedPlayer || this.playRequestId !== requestId) return;
+                if (playbackFailed(status)) {
+                  if (this.isPlayingState || this.isPausedState) this.reportPlaybackError();
+                  return;
+                }
+                this.watchBuffering(status.isBuffering);
                 if (status?.duration) this.durationState = status.duration;
                 if (status?.currentTime !== undefined) this.currentTimeState = status.currentTime;
                 if (status?.didJustFinish) {
@@ -290,21 +363,18 @@ class RhymeAudioService {
                 this.emitStatus();
               });
             }
-            cachedPlayer.play();
-            if (this.playRequestId !== requestId) {
-              try { this.currentNativeSubscription?.remove(); } catch {}
-              this.currentNativeSubscription = null;
-              try { cachedPlayer.pause(); } catch {}
-              try { cachedPlayer.remove(); } catch {}
-              if (this.currentNativePlayer === cachedPlayer) this.currentNativePlayer = null;
-              return 'superseded';
+            if (!await startNativePlayback(cachedPlayer, start.signal)) {
+              if (this.playRequestId !== requestId) return 'superseded';
+              throw new Error('Cached rhyme did not start');
             }
+            if (this.playRequestId !== requestId) return 'superseded';
             this.isPlayingState = true;
             this.isPausedState = false;
             this.emitStatus();
             return 'started';
           }
         } catch {
+          if (this.playRequestId !== requestId) return 'superseded';
           try { this.currentNativeSubscription?.remove(); } catch {}
           this.currentNativeSubscription = null;
           if (cachedPlayer) {
@@ -321,6 +391,8 @@ class RhymeAudioService {
         // Remote URL availability pre-check (detect 404/offline fast before loading on native)
         if (url.startsWith('http://') || url.startsWith('https://')) {
           const controller = new AbortController();
+          const cancelProbe = () => controller.abort();
+          start.signal.addEventListener('abort', cancelProbe, { once: true });
           const timeoutId = setTimeout(() => controller.abort(), 4000);
           try {
             const probe = await fetch(url, { method: 'HEAD', signal: controller.signal });
@@ -335,6 +407,7 @@ class RhymeAudioService {
             continue;
           } finally {
             clearTimeout(timeoutId);
+            start.signal.removeEventListener('abort', cancelProbe);
           }
         }
 
@@ -353,14 +426,12 @@ class RhymeAudioService {
 
           if (typeof player.addListener === 'function') {
             this.currentNativeSubscription = player.addListener('playbackStatusUpdate', (status: AudioStatus) => {
-              if (this.currentNativePlayer !== player) return;
-              const statusError = (status as AudioStatus & { error?: string } | undefined)?.error;
-              if (statusError) {
-                this.isPlayingState = false;
-                this.isPausedState = false;
-                this.stop();
+              if (this.currentNativePlayer !== player || this.playRequestId !== requestId) return;
+              if (playbackFailed(status)) {
+                if (this.isPlayingState || this.isPausedState) this.reportPlaybackError();
                 return;
               }
+              this.watchBuffering(status.isBuffering);
               if (status?.duration) {
                 // expo-audio reports duration in seconds
                 this.durationState = status.duration;
@@ -380,15 +451,11 @@ class RhymeAudioService {
             });
           }
 
-          player.play();
-          if (this.playRequestId !== requestId) {
-            try { this.currentNativeSubscription?.remove(); } catch {}
-            this.currentNativeSubscription = null;
-            try { player.pause(); } catch {}
-            try { player.remove(); } catch {}
-            if (this.currentNativePlayer === player) this.currentNativePlayer = null;
-            return 'superseded';
+          if (!await startNativePlayback(player, start.signal)) {
+            if (this.playRequestId !== requestId) return 'superseded';
+            throw new Error('Rhyme did not start');
           }
+          if (this.playRequestId !== requestId) return 'superseded';
           this.isPlayingState = true;
           this.isPausedState = false;
           this.emitStatus();
@@ -402,6 +469,7 @@ class RhymeAudioService {
           }
           return 'started';
         } catch {
+          if (this.playRequestId !== requestId) return 'superseded';
           try { this.currentNativeSubscription?.remove(); } catch {}
           this.currentNativeSubscription = null;
           if (player) {
@@ -409,7 +477,6 @@ class RhymeAudioService {
             try { player.remove(); } catch {}
           }
           if (this.currentNativePlayer === player) this.currentNativePlayer = null;
-          if (this.playRequestId !== requestId) return 'superseded';
           sawNetworkError = true;
           continue;
         }
@@ -420,6 +487,12 @@ class RhymeAudioService {
   }
 
   public pause(): void {
+    this.webResumeAttempt++;
+    if (!this.isPlayingState) {
+      this.stop();
+      return;
+    }
+    this.watchBuffering(false);
     if (this.currentWebAudio) {
       try {
         this.currentWebAudio.pause();
@@ -436,19 +509,18 @@ class RhymeAudioService {
   }
 
   public resume(): void {
+    if (!this.soundEnabled || !this.isPausedState) return;
     if (this.currentWebAudio) {
       try {
         const audio = this.currentWebAudio;
+        const attempt = ++this.webResumeAttempt;
         this.isPlayingState = true;
         this.isPausedState = false;
         this.emitStatus();
-        // play() rejects when the browser blocks playback (autoplay policy) or the source failed;
-        // revert to paused instead of showing a "playing" rhyme that makes no sound.
+        // Report a rejected resume so the screen can offer a fresh retry.
         audio.play().catch(() => {
-          if (this.currentWebAudio !== audio) return;
-          this.isPlayingState = false;
-          this.isPausedState = true;
-          this.emitStatus();
+          if (this.currentWebAudio !== audio || this.webResumeAttempt !== attempt) return;
+          this.reportPlaybackError();
         });
         return;
       } catch {}
@@ -489,8 +561,19 @@ class RhymeAudioService {
     this.emitStatus();
   }
 
+  public seekToLine(index: number): void {
+    if (!this.activeRhyme || (!this.isPlayingState && !this.isPausedState)) return;
+    const seconds = this.activeRhyme.cueTimestamps?.[index]
+      ?? this.durationState * index / Math.max(1, this.activeRhyme.lines.length);
+    this.seek(seconds);
+  }
+
   public stop(emitResetStatus: boolean = true): void {
     this.playRequestId++;
+    this.webResumeAttempt++;
+    this.watchBuffering(false);
+    this.pendingStart?.abort();
+    this.pendingStart = null;
     if (this.pollInterval) {
       clearInterval(this.pollInterval);
       this.pollInterval = null;

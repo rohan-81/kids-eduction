@@ -104,7 +104,7 @@ const StageStar: React.FC<{ rhymeId?: string; emoji: string; playing: boolean }>
 export default function RhymesScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ lang?: string; subjectId?: string }>();
-  const { addCoins, speak, language, completeLesson, progress } = useApp();
+  const { addCoins, speak, language, completeLesson, progress, soundEnabled } = useApp();
   const { width, fontScale } = useWindowDimensions();
   const isCompactPlayBtn = width < 360 || width / Math.max(1, fontScale) < 320;
   const isNarrowLangBar = width < 400 || width / Math.max(1, fontScale) < 360;
@@ -131,6 +131,7 @@ export default function RhymesScreen() {
   const [activeRhymeIndex, setActiveRhymeIndex] = useState(0);
   const [currentLineIndex, setCurrentLineIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
   const isPlayingRef = useRef(false);
   const isPausedRef = useRef(false);
   const recitationRef = useRef(0);
@@ -140,6 +141,20 @@ export default function RhymesScreen() {
     isRecitingRef.current = false;
     void audioService.stop();
   }, []);
+  useEffect(() => {
+    if (!soundEnabled) {
+      stopRecitation();
+      setIsPlaying(false);
+      isPlayingRef.current = false;
+      isPausedRef.current = false;
+    }
+  }, [soundEnabled, stopRecitation]);
+  useEffect(() => audioService.addSpeechFailureListener(() => {
+    if (!isRecitingRef.current) return;
+    stopRecitation();
+    isPlayingRef.current = false;
+    setIsPlaying(false);
+  }), [stopRecitation]);
   const [eyeComfort, toggleEyeComfort] = useEyeComfortMode();
 
   const handleToggleEyeComfort = useCallback(() => {
@@ -230,9 +245,12 @@ export default function RhymesScreen() {
       if (status.rhymeId && status.rhymeId !== activeRhyme.id) {
         return;
       }
-      setIsPlaying(status.isPlaying);
-      isPlayingRef.current = status.isPlaying;
-      if (status.isPlaying && typeof status.currentLineIndex === 'number') {
+      const active = status.isPlaying || status.isLoading;
+      setIsPlaying(active);
+      isPlayingRef.current = active;
+      isPausedRef.current = status.isPaused;
+      if (status.error) setPlaybackError(activeRhyme.id);
+      if ((status.isPlaying || status.isPaused) && typeof status.currentLineIndex === 'number') {
         setCurrentLineIndex(status.currentLineIndex);
       }
       if (status.didJustFinish) {
@@ -280,6 +298,7 @@ export default function RhymesScreen() {
   const hasStudioAudio = Boolean(activeRhyme.audioUrl) && !unavailableRhymeIds.includes(activeRhyme.id);
 
   const startRecitation = (startIndex = currentLineIndex) => {
+    if (!audioService.isSoundEnabled()) return;
     const run = ++recitationRef.current;
     isPlayingRef.current = true;
     isRecitingRef.current = true;
@@ -303,13 +322,15 @@ export default function RhymesScreen() {
   };
 
   const handleTogglePlaySong = async () => {
+    if (!soundEnabled) return;
+    setPlaybackError(null);
     soundEffects.playBubblePop();
-    if (isPlaying) {
+    if (isPlayingRef.current) {
       if (isRecitingRef.current) {
         stopRecitation();
       } else {
         rhymeAudioService.pause();
-        isPausedRef.current = true;
+        isPausedRef.current = rhymeAudioService.isPaused();
       }
       setIsPlaying(false);
       isPlayingRef.current = false;
@@ -338,6 +359,7 @@ export default function RhymesScreen() {
     if (outcome === 'superseded') return;
     setIsPlaying(false);
     isPlayingRef.current = false;
+    if (outcome === 'muted') return;
     if (outcome === 'network-error') {
       handlePlaybackNetworkError();
     } else {
@@ -377,8 +399,8 @@ export default function RhymesScreen() {
       startRecitation(idx);
       return;
     }
-    if (activeRhyme.cueTimestamps && activeRhyme.cueTimestamps[idx] !== undefined && isPlaying) {
-      rhymeAudioService.seek(activeRhyme.cueTimestamps[idx]);
+    if (isPlaying || isPausedRef.current) {
+      rhymeAudioService.seekToLine(idx);
     }
   };
 
@@ -599,6 +621,14 @@ export default function RhymesScreen() {
               : readAloudLabel}
           </Text>
         </Pressable>
+
+        {playbackError === activeRhyme.id && soundEnabled && (
+          <Pressable onPress={handleTogglePlaySong} accessibilityRole="button" style={styles.playbackBanner}>
+            <Text style={styles.playbackBannerTitle}>
+              {tr({ gu: 'ગીત અટકી ગયું. ફરી પ્રયાસ કરો.', hi: 'गीत रुक गया। फिर कोशिश करें।', en: 'Playback stopped. Try again.' })}
+            </Text>
+          </Pressable>
+        )}
 
         {/* ===== Performance stage ===== */}
         <View

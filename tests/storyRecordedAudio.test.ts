@@ -102,7 +102,7 @@ describe('Story Recorded MP3 Audio & Fallback', () => {
     expect(audioSvc).toContain('getActiveSpeechHighlightState()');
     expect(audioSvc).toContain('synthesizeLocalWebSpeech(text, localLang');
     // Multi-sentence Web Speech narration must pass emitEndOnFinish = false so WordGlowReader keeps highlighting past sentence 1
-    expect(audioSvc).toMatch(/speakWebSynthesis\(\s*s\.cleanText,\s*effectiveLang,\s*requestId,[\s\S]*?false,\s*false\s*\)/);
+    expect(audioSvc).toMatch(/speakWebSynthesis\(\s*s\.cleanText,\s*effectiveLang,\s*requestId,[\s\S]*?false,\s*false,\s*undefined,\s*\(\) => finishNarration\(true\),\s*\)/);
 
     const glowReader = fs.readFileSync(path.join(__dirname, '..', 'src/components/common/WordGlowReader.tsx'), 'utf8');
     expect(glowReader).toContain('audioService.getActiveSpeechHighlightState?.()');

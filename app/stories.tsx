@@ -628,9 +628,10 @@ export default function StoryModeScreen() {
     audioService.narrateStory(
       sceneText,
       getTextLanguage(sceneText, textLang),
-      () => {
+      (failed) => {
         if (narrationEpochRef.current !== epoch) return;
         setIsNarrating(false);
+        if (failed) return;
         if (!isFocusedRef.current) return;
         if (!choiceQuestion) return;
         clearChoiceQuestionTimer();

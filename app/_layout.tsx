@@ -1,11 +1,11 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, AppState, AppStateStatus, BackHandler, ToastAndroid, View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Stack, usePathname } from 'expo-router';
 import { enableFreeze } from 'react-native-screens';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Image as ExpoImage } from 'expo-image';
-import { AppProvider } from '../src/context/AppContext';
+import { AppProvider, useSettings } from '../src/context/AppContext';
 import { kidPalette, kidSizes } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { crashReportingService } from '../src/services/crashReportingService';
@@ -30,7 +30,7 @@ const shellStyles = StyleSheet.create({
     overflow: 'visible',
   },
 });
-import { audioService, ensureNativeAudioMode } from '../src/services/audioService';
+import { audioService, ensureNativeAudioMode, type SpeechFailure } from '../src/services/audioService';
 import { rhymeAudioService } from '../src/services/rhymeAudioService';
 import { soundEffects } from '../src/services/soundEffects';
 import { ScreenWellnessOverlay } from '../src/components/ScreenWellnessOverlay';
@@ -136,6 +136,50 @@ interface CrashBoundaryState {
   hasError: boolean;
   language: AppLanguage;
 }
+
+function SpeechFeedbackNotice() {
+  const { language } = useSettings();
+  const { top } = useSafeAreaInsets();
+  const path = usePathname();
+  const [failure, setFailure] = useState<SpeechFailure | null>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    setFailure(null);
+    const unsubscribe = audioService.addSpeechFailureListener((nextFailure) => {
+      setFailure(nextFailure);
+      clearTimeout(timer);
+      timer = setTimeout(() => setFailure(null), 7000);
+    });
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
+  }, [path]);
+  if (!failure) return null;
+  const message = failure === 'missing-device-voice'
+    ? {
+      en: 'This voice is unavailable. Enable or download the lesson language in your device’s speech settings.',
+      gu: 'આ અવાજ ઉપલબ્ધ નથી. ઉપકરણની અવાજ સેટિંગ્સમાં પાઠની ભાષા ચાલુ કરો અથવા ડાઉનલોડ કરો.',
+      hi: 'यह आवाज़ उपलब्ध नहीं है। डिवाइस की वाणी सेटिंग में पाठ की भाषा चालू करें या डाउनलोड करें।',
+    }
+    : {
+      en: 'The voice could not load. Check your connection and tap Read Aloud or Play again.',
+      gu: 'અવાજ લોડ થયો નથી. ઇન્ટરનેટ તપાસો અને ફરી સાંભળો અથવા વગાડો.',
+      hi: 'आवाज़ लोड नहीं हुई। इंटरनेट जाँचें और फिर से सुनें या चलाएँ।',
+    };
+  return (
+    <View pointerEvents="none" style={[speechNoticeStyles.container, { top: top + 8 }]}>
+      <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={speechNoticeStyles.text}>
+        {message[language]}
+      </Text>
+    </View>
+  );
+}
+
+const speechNoticeStyles = StyleSheet.create({
+  container: { position: 'absolute', left: 16, right: 16, zIndex: 100, alignItems: 'center' },
+  text: { backgroundColor: '#78350F', color: '#FFFFFF', padding: 12, borderRadius: 12 },
+});
 
 class CrashErrorBoundary extends React.Component<{ children: React.ReactNode }, CrashBoundaryState> {
   state: CrashBoundaryState = { hasError: false, language: DEFAULT_PREFERENCES.language };
@@ -396,6 +440,7 @@ export default function RootLayout() {
           <Stack.Screen name="+not-found" />
         </Stack>
           </View>
+          <SpeechFeedbackNotice />
         </View>
       </AppProvider>
     </SafeAreaProvider>

@@ -75,7 +75,7 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
 
       await audioService.speak(prompt, lang, true, done);
 
-      expect(synthesize).toHaveBeenCalledWith(prompt, lang, 'female', expect.any(Number));
+      expect(synthesize).toHaveBeenCalledWith(prompt, lang, 'female', expect.any(Number), expect.any(AbortSignal));
       expect(speak).not.toHaveBeenCalled();
       expect(createAudio).toHaveBeenCalledWith(expect.stringMatching(/^blob:/));
       expect(player.play).toHaveBeenCalledTimes(1);

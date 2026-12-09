@@ -225,6 +225,7 @@ export default function LessonDetailScreen() {
   const rewardedLessonBonusRef = useRef<Set<string>>(new Set());
   const isFocusedRef = useRef<boolean>(true);
   const lessonEpochRef = useRef<number>(0);
+  const animalPlaybackRef = useRef(0);
 
   const clearKnowledgePauseTimer = useCallback(() => {
     if (knowledgePauseTimerRef.current) {
@@ -408,6 +409,7 @@ export default function LessonDetailScreen() {
 
   const handleSpeak = () => {
     if (!currentLesson) return;
+    animalPlaybackRef.current++;
     soundEffects.stopAnimalSound();
     clearKnowledgePauseTimer();
     audioService.stop();
@@ -418,6 +420,10 @@ export default function LessonDetailScreen() {
   const handlePlayRealAnimalVoice = async () => {
     if (!animalSoundInfo) return;
     const epoch = lessonEpochRef.current;
+    const playback = ++animalPlaybackRef.current;
+    const isCurrent = () => isFocusedRef.current
+      && lessonEpochRef.current === epoch
+      && animalPlaybackRef.current === playback;
     try {
       audioService.stop();
       soundEffects.playBubblePop();
@@ -439,7 +445,7 @@ export default function LessonDetailScreen() {
         currentLesson?.audioUrl || currentLesson?.lessonData?.audioUrl
       );
 
-      if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
+      if (!isCurrent()) return;
 
       // Robust fallback: if native audio playback is silenced or unavailable, speak onomatopoeia
       if (!played) {
@@ -448,11 +454,11 @@ export default function LessonDetailScreen() {
 
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
       feedbackTimerRef.current = setTimeout(() => {
-        if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
+        if (!isCurrent()) return;
         setSpeechFeedback((prev) => (prev.status === 'success' ? { status: 'idle', msg: '' } : prev));
       }, 2800);
     } catch {
-      if (!isFocusedRef.current || lessonEpochRef.current !== epoch) return;
+      if (!isCurrent()) return;
       // Graceful fallback
       if (animalSoundInfo) {
         const onom =
@@ -468,6 +474,7 @@ export default function LessonDetailScreen() {
 
   const handleFinish = async (customResult?: { pct: number; stars: number }) => {
     if (finishingRef.current) return;
+    animalPlaybackRef.current++;
     finishingRef.current = true;
     audioService.stop();
     soundEffects.stopAnimalSound();

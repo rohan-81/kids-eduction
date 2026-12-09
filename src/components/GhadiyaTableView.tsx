@@ -64,7 +64,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
   onCompleteLesson,
   onOpenLessonDetail,
 }) => {
-  const { language } = useApp();
+  const { language, soundEnabled } = useApp();
 
   // Available tables from lessons
   const availableTableNums = Array.from(
@@ -82,6 +82,8 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
   const [activeRowId, setActiveRowId] = useState<string | null>(null);
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
   const autoPlayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const autoPlayRunRef = useRef(0);
+  const autoPlayActiveRef = useRef(false);
 
   const tableLessonsMap = tableList.reduce((acc, tNum) => {
     acc[tNum] = lessons.filter((l) => l.id.startsWith(`ghadiya-${tNum}-`));
@@ -111,19 +113,28 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
   }, []);
 
   const stopAutoPlay = useCallback(() => {
+    autoPlayRunRef.current += 1;
+    autoPlayActiveRef.current = false;
     if (autoPlayTimerRef.current) {
       clearTimeout(autoPlayTimerRef.current);
       autoPlayTimerRef.current = null;
     }
     setIsAutoPlaying(false);
     setActiveRowId(null);
+    void audioService.stop();
   }, []);
+
+  useEffect(() => {
+    if (!soundEnabled) stopAutoPlay();
+  }, [soundEnabled, stopAutoPlay]);
+  useEffect(() => audioService.addSpeechFailureListener(() => {
+    if (autoPlayActiveRef.current) stopAutoPlay();
+  }), [stopAutoPlay]);
 
   useFocusEffect(
     useCallback(() => {
       return () => {
         stopAutoPlay();
-        audioService.stop();
         soundEffects.stopAnimalSound();
       };
     }, [stopAutoPlay])
@@ -167,15 +178,20 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
 
   const startAutoPlay = (tNum: number) => {
     const tableRows = tableLessonsMap[tNum] || [];
-    if (tableRows.length === 0) return;
+    if (tableRows.length === 0 || !soundEnabled || !audioService.isSoundEnabled()) return;
 
     stopAutoPlay();
+    const run = autoPlayRunRef.current;
+    autoPlayActiveRef.current = true;
     setIsAutoPlaying(true);
     soundEffects.playBubblePop();
 
     let step = 0;
     const playNext = () => {
+      if (run !== autoPlayRunRef.current) return;
+      autoPlayTimerRef.current = null;
       if (step >= tableRows.length) {
+        autoPlayActiveRef.current = false;
         setIsAutoPlaying(false);
         setActiveRowId(null);
         soundEffects.playTadaaa();
@@ -186,12 +202,13 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
       const currentItem = tableRows[step];
       setActiveRowId(currentItem.id);
       const promptInfo = getRowPrompt(tNum, step, currentItem);
-      audioService.speak(promptInfo.audio, promptInfo.lang);
-      onCompleteLesson(currentItem.id);
-      backendService.syncLessonProgress(currentItem.id);
-
-      step++;
-      autoPlayTimerRef.current = setTimeout(playNext, 2500);
+      void audioService.speak(promptInfo.audio, promptInfo.lang, () => {
+        if (run !== autoPlayRunRef.current) return;
+        onCompleteLesson(currentItem.id);
+        backendService.syncLessonProgress(currentItem.id);
+        step++;
+        autoPlayTimerRef.current = setTimeout(playNext, 180);
+      });
     };
 
     playNext();

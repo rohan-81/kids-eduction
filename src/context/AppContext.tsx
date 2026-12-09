@@ -38,6 +38,7 @@ import { getScopedStorageKey } from '../utils/dailyLocks';
 import { emojiToAvatarSlug } from '../utils/avatarHelper';
 import { getTranslation } from '../localization';
 import { audioService } from '../services/audioService';
+import { rhymeAudioService } from '../services/rhymeAudioService';
 import { soundEffects } from '../services/soundEffects';
 
 interface AppContextValue {
@@ -341,6 +342,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
         soundEffects.setSoundEnabled(savedPrefs.soundEnabled);
         audioService.setSoundEnabled(savedPrefs.soundEnabled);
+        rhymeAudioService.setSoundEnabled(savedPrefs.soundEnabled);
 
         const [, storedRate, storedPitch] = await Promise.all([
           audioService.setVoiceGender('female'),
@@ -476,6 +478,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setPreferences(updated);
     soundEffects.setSoundEnabled(nextSoundEnabled);
     audioService.setSoundEnabled(nextSoundEnabled);
+    rhymeAudioService.setSoundEnabled(nextSoundEnabled);
     if (!nextSoundEnabled) {
       audioService.stop();
       soundEffects.stopAnimalSound();
