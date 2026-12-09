@@ -1,9 +1,9 @@
 from rest_framework import viewsets, permissions, filters, status
 from rest_framework.views import APIView
 from rest_framework.decorators import action
+from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from django.http import HttpResponse
-from django.db.models import Max
 from django.conf import settings
 from pathlib import Path
 import hashlib
@@ -100,17 +100,15 @@ class LessonViewSet(viewsets.ReadOnlyModelViewSet):
 
     def list(self, request, *args, **kwargs):
         queryset = self.filter_queryset(self.get_queryset())
-        meta = queryset.aggregate(last_mod=Max('created_at'), max_id=Max('id'))
-        count = queryset.count()
-        etag_raw = f"{request.get_full_path()}|{count}|{meta.get('max_id') or 0}|{meta.get('last_mod') or ''}"
-        etag = f'"{hashlib.md5(etag_raw.encode("utf-8")).hexdigest()}"'
+        data = self.get_serializer(queryset, many=True).data
+        # Corrections to existing lessons leave their IDs and creation dates intact.
+        etag = f'W/"{hashlib.sha256(JSONRenderer().render(data)).hexdigest()}"'
         if request.META.get('HTTP_IF_NONE_MATCH') == etag:
             resp = Response(status=status.HTTP_304_NOT_MODIFIED)
             resp['ETag'] = etag
             resp['Cache-Control'] = 'public, max-age=300'
             return resp
-        serializer = self.get_serializer(queryset, many=True)
-        resp = Response(serializer.data)
+        resp = Response(data)
         resp['ETag'] = etag
         resp['Cache-Control'] = 'public, max-age=300'
         return resp

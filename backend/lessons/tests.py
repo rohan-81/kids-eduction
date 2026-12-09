@@ -39,6 +39,18 @@ class LessonModelAndAPITest(TestCase):
         self.assertEqual(results[0]['symbol'], 'અ')
 
 
+    def test_lesson_title_update_invalidates_cached_catalog(self):
+        url = '/api/lessons/?category=gujarati&language=gu'
+        etag = self.client.get(url)['ETag']
+        self.assertEqual(self.client.get(url, HTTP_IF_NONE_MATCH=etag).status_code, 304)
+
+        Lesson.objects.filter(pk=self.lesson.pk).update(title='અનાનસ')
+        updated = self.client.get(url, HTTP_IF_NONE_MATCH=etag)
+        self.assertEqual(updated.status_code, 200)
+        self.assertNotEqual(updated['ETag'], etag)
+        self.assertEqual(updated.json()[0]['title'], 'અનાનસ')
+
+
 class MediaUrlAndCharacterAssetTest(TestCase):
     """3D renders served from /media/characters/ with absolute URLs in API responses."""
 
