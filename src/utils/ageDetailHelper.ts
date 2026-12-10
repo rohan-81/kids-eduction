@@ -6,7 +6,7 @@ import {
   toGujDigits,
   toHiDigits,
 } from './languageData';
-import { getLessonAudio, getLessonDisplayLabels } from '../data/lessons';
+import { getLessonAudio, getLessonCardUpdate, getLessonDisplayLabels } from '../data/lessons';
 
 export interface AgeClassBadgeInfo {
   title: string;
@@ -1488,6 +1488,7 @@ export function getLessonAgeAdaptation(
   let funFact: string | null = null;
   if (ageGroup === '6-8' || ageGroup === '4-6') {
     const lid = (lesson.id || '').toLowerCase();
+    funFact = getLessonCardUpdate(lid)?.knowledge?.[language] || lesson.lessonData?.cardKnowledge?.[language] || null;
 
     // A. Ghadiya (Times Tables) Dynamic Educational Fact
     if (lesson.categoryId === 'ghadiya') {
@@ -1563,6 +1564,19 @@ export function getLessonAgeAdaptation(
       }
     }
 
+    if (!funFact && (lesson.categoryId === 'gu-barakhadi' || lesson.categoryId === 'gu-varnamala' || lesson.categoryId === 'hi-varnamala')) {
+      const { primaryLabel } = getLessonDisplayLabels(lesson, language);
+      const meaning = language === 'gu' ? lesson.exampleMeaningGu : language === 'hi' ? lesson.exampleMeaningHi : lesson.exampleMeaning;
+      const isGujarati = lesson.categoryId !== 'hi-varnamala';
+      const letter = (lesson.symbol || lesson.title.split(' - ')[0]).trim();
+      const translation = meaning && meaning.trim() !== primaryLabel.trim() ? meaning.trim() : '';
+      funFact = language === 'gu'
+        ? `આ ${isGujarati ? 'ગુજરાતી' : 'હિન્દી'} અક્ષર કે અક્ષરરૂપ «${letter}» છે. તેને બોલીને અને લખીને જુઓ.${translation ? ` ઉદાહરણનો અર્થ: ${translation}.` : ''}`
+        : language === 'hi'
+          ? `यह ${isGujarati ? 'गुजराती' : 'हिंदी'} अक्षर या अक्षर-रूप «${letter}» है। इसे बोलकर और लिखकर देखो।${translation ? ` उदाहरण का अर्थ: ${translation}।` : ''}`
+          : `This is the ${isGujarati ? 'Gujarati' : 'Hindi'} letter or syllable «${letter}». Try saying it and tracing its shape.`;
+    }
+
     // E. Intelligent, Topic-Specific Localized Fallback (NEVER leak false-match facts, brackets, or generic boilerplate!)
     const isCleanSingleLangText = (txt?: string) => {
       const s = (txt || '').trim();
@@ -1570,9 +1584,9 @@ export function getLessonAgeAdaptation(
     };
     const NUMBER_FUN_FACTS: Record<number, { gu: string; hi: string; en: string }> = {
       1: {
-        gu: 'આપણો સૂર્ય અને ચંદ્ર એક જ છે, અને દરેક ગણતરી ૧ થી શરૂ થાય છે.',
-        hi: 'हमारा सूरज और चाँद एक ही हैं, और १ से हम चीज़ें गिनना शुरू करते हैं।',
-        en: 'There is one Sun and one Moon in our sky, and counting always starts at 1.',
+        gu: '૧ એટલે એક વસ્તુ. ખાલી વાટકીમાં ૦ સફરજન છે.',
+        hi: 'एक चीज़ गिनना हो तो १ कहते हैं। खाली कटोरे में ० सेब हैं।',
+        en: 'One means there is a single thing. A bowl with no apples has zero apples.',
       },
       2: {
         gu: 'આપણી પાસે ૨ આંખો, ૨ કાન, ૨ હાથ અને ૨ પગ હોય છે.',
@@ -1925,6 +1939,9 @@ export function getLessonSpeechPayload(
 
   // Resolve knowledge from age 4-6+ even when 2-4 is selected so spoken knowledge
   // stays rich and uniform without altering the 2-4 visual card contract.
+  const storyPrompt = getLessonCardUpdate(lesson.id)?.prompt?.[language] || lesson.lessonData?.cardPrompt?.[language];
+  if (storyPrompt) return { text: storyPrompt, lang: language };
+
   const effectiveAge: AgeGroup = ageGroup === '2-4' ? '4-6' : ageGroup;
   const { funFact } = getLessonAgeAdaptation(lesson, effectiveAge, language);
   const knowledge = (funFact || '').trim();

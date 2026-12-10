@@ -171,7 +171,7 @@ describe('Hindi / Devanagari Numerals Handwriting Accuracy', () => {
     const adapt = getLessonAgeAdaptation(mockLesson, '6-8', 'hi');
     expect(adapt.funFact).toBeTruthy();
     expect(adapt.funFact).toContain('१');
-    expect(adapt.funFact).toContain('गिनना');
+    expect(adapt.funFact).toContain('०');
   });
 });
 

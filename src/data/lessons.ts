@@ -1,3 +1,4 @@
+import lessonCardUpdates from '../../backend/data_exports/lesson_card_updates.json';
 import { LessonItem } from '../types';
 import { colors } from '../theme/colors';
 import { SCIENCE_LESSONS } from './lessonsScience';
@@ -10788,11 +10789,20 @@ import {
   formatMathExpression,
 } from '../utils/languageData';
 
+type CardText = Record<'gu' | 'hi' | 'en', string>;
+type LessonCardUpdate = { title?: string; knowledge?: CardText; prompt?: CardText };
+const CARD_UPDATES: Record<string, LessonCardUpdate> = lessonCardUpdates;
+
+export function getLessonCardUpdate(id: string): LessonCardUpdate | undefined {
+  return CARD_UPDATES[id];
+}
+
 export function getLessonDisplayLabels(
   item: LessonItem,
   language: 'gu' | 'en' | 'hi'
 ): { primaryLabel: string; secondaryBracket: string } {
-  const labels = resolveLessonDisplayLabels(item, language);
+  const update = getLessonCardUpdate(item.id);
+  const labels = resolveLessonDisplayLabels(update?.title ? { ...item, title: update.title } : item, language);
   if (item.categoryId === 'math') return labels;
 
   return {
@@ -10899,25 +10909,15 @@ function resolveLessonDisplayLabels(
     const guTitle = titleParts?.[1] || enTitle;
     const hiTitle = titleParts?.[2] || enTitle;
 
-    const eqMatch = (item.phonetic || item.title || '').match(/\d+\s*[+\-×÷]\s*\d+\s*=\s*\d+/);
-    const shortEq = eqMatch ? formatMathExpression(eqMatch[0], language) : '';
-
-    if (language === 'gu') {
-      return {
-        primaryLabel: guTitle,
-        secondaryBracket: shortEq ? `(${shortEq})` : '',
-      };
-    }
-    if (language === 'hi') {
-      return {
-        primaryLabel: hiTitle,
-        secondaryBracket: shortEq ? `(${shortEq})` : '',
-      };
-    }
     return {
-      primaryLabel: enTitle,
+      primaryLabel: language === 'gu' ? guTitle : language === 'hi' ? hiTitle : enTitle,
       secondaryBracket: '',
     };
+  }
+
+  if (item.id === 'state-delhi') {
+    const titles = item.title.split(' • ');
+    return { primaryLabel: titles[language === 'gu' ? 1 : language === 'hi' ? 2 : 0] || item.title, secondaryBracket: '' };
   }
 
   // 3. English Alphabet & Phonics (Intentional English Learning)

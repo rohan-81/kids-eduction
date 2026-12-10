@@ -115,6 +115,14 @@ describe('Lesson Titles, Did You Know Knowledge & Drill Audio', () => {
     }
   });
 
+  test('card knowledge uses the right subject and story audio keeps the answer hidden', () => {
+    const lesson = (id: string) => LESSONS.find((entry) => entry.id === id)!;
+    expect(getLessonAgeAdaptation(lesson('obj-clock'), '6-8', 'en').funFact).toContain('wall clock');
+    expect(getLessonAgeAdaptation(lesson('vowel-u'), '6-8', 'hi').funFact).toContain('स्वर');
+    expect(getLessonAgeAdaptation(lesson('inv-zero'), '6-8', 'en').funFact).toContain('Brahmagupta');
+    expect(getLessonSpeechPayload(lesson('prob-apple-add'), 'en', '6-8').text).toMatch(/How many apples.*\?$/);
+  });
+
   test('lesson detail preloads knowledge audio immediately and uses calibrated short pause', () => {
     const lessonDetailPath = path.join(__dirname, '../app/lessons/[id].tsx');
     const source = fs.readFileSync(lessonDetailPath, 'utf8').replace(/\r\n/g, '\n');

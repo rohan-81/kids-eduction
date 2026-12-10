@@ -11,7 +11,9 @@ import path from 'path';
 
 // Import datasets
 import { CATEGORIES } from '../src/data/categories';
-import { LESSONS } from '../src/data/lessons';
+import gu from '../src/localization/gu.json';
+import hi from '../src/localization/hi.json';
+import { LESSONS, getLessonCardUpdate } from '../src/data/lessons';
 import { ENGLISH_LESSONS } from '../src/data/lessonsEnglish';
 import { GK_LESSONS } from '../src/data/lessonsGK';
 import { MATH_LESSONS } from '../src/data/lessonsMath';
@@ -190,21 +192,36 @@ const avatarItemsList = [
   })),
 ];
 
+const withCardUpdate = (lesson: (typeof LESSONS)[number]) => {
+  const update = getLessonCardUpdate(lesson.id);
+  if (!update) return lesson;
+  return {
+    ...lesson,
+    title: update.title ?? lesson.title,
+    lessonData: { ...lesson.lessonData, cardKnowledge: update.knowledge, cardPrompt: update.prompt },
+  };
+};
+
 const exportPayload = {
   meta: {
     exportedAt: new Date().toISOString(),
     generator: 'KidsZone Static Data Extractor',
     version: '1.0.0',
   },
-  categories: CATEGORIES,
+  categories: CATEGORIES.map((category) => category.id === 'gk-states' ? {
+    ...category,
+    titleGujarati: gu.categories.gkStates,
+    titleHindi: hi.categories.gkStates,
+    description: category.subtitle,
+  } : category),
   lessons: {
     // LESSONS aggregates every subject; export only the lessons not already listed below so
     // each lesson appears exactly once (previously 255 lessons were duplicated).
-    gujarati: LESSONS.filter((l) => !OTHER_SUBJECT_LESSON_IDS.has(l.id)),
-    english: ENGLISH_LESSONS,
-    gk: GK_LESSONS,
-    math: MATH_LESSONS,
-    science: SCIENCE_LESSONS,
+    gujarati: LESSONS.filter((l) => !OTHER_SUBJECT_LESSON_IDS.has(l.id)).map(withCardUpdate),
+    english: ENGLISH_LESSONS.map(withCardUpdate),
+    gk: GK_LESSONS.map(withCardUpdate),
+    math: MATH_LESSONS.map(withCardUpdate),
+    science: SCIENCE_LESSONS.map(withCardUpdate),
   },
   questions: questionsList,
   puzzle_pictures: PUZZLE_PICTURES || [],

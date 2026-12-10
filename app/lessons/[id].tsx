@@ -22,7 +22,7 @@ import { LessonActionSection } from '../../src/components/LessonActionSection';
 import { AppIcon } from '../../src/components/AppIcon';
 import { TracingCanvas } from '../../src/components/TracingCanvas';
 import { PastelButton } from '../../src/components/PastelButton';
-import { getLessonsByCategory, getLessonDisplayLabels } from '../../src/data/lessons';
+import { getLessonsByCategory, getLessonCardUpdate, getLessonDisplayLabels } from '../../src/data/lessons';
 import { AgeGroup, AppLanguage, LessonItem } from '../../src/types';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
 import { Remote3DImage } from '../../src/components/common/Remote3DImage';
@@ -207,6 +207,7 @@ export default function LessonDetailScreen() {
     status: 'idle' | 'success';
     msg?: string;
   }>({ status: 'idle' });
+  const [revealedStoryId, setRevealedStoryId] = useState<string | null>(null);
   const [missingSolved, setMissingSolved] = useState(false);
   const [wrongMissingChoice, setWrongMissingChoice] = useState<number | null>(null);
 
@@ -304,6 +305,7 @@ export default function LessonDetailScreen() {
     setFinishedViaTracing(false);
     setTraceResult(null);
     setMissingSolved(false);
+    setRevealedStoryId(null);
     setWrongMissingChoice(null);
 
     // Auto-play name audio with instant response time
@@ -592,6 +594,7 @@ export default function LessonDetailScreen() {
     }
   }
 
+  const storyPrompt = getLessonCardUpdate(currentLesson.id)?.prompt?.[language] || currentLesson.lessonData?.cardPrompt?.[language];
   const adaptation = getLessonAgeAdaptation(currentLesson, ageGroup, language);
 
   const isLetterCategory =
@@ -903,19 +906,26 @@ export default function LessonDetailScreen() {
                 <Text style={styles.exampleMeaning}>{secondaryTranslation}</Text>
               ) : null}
               {currentLesson.categoryId === 'math-word-problems' ? (() => {
-                const storyPrompt =
+                const prompt = storyPrompt || (
                   language === 'gu'
                     ? currentLesson.exampleMeaningGu
                     : language === 'hi'
                       ? currentLesson.exampleMeaningHi
-                      : currentLesson.subtitle;
-                if (!storyPrompt) return null;
+                      : currentLesson.subtitle);
+                if (!prompt) return null;
                 return (
                   <View style={styles.sentenceBox}>
                     <Text style={styles.sentenceLabel}>
                       {language === 'gu' ? 'કોયડો:' : language === 'hi' ? 'सवाल:' : 'Story Problem:'}
                     </Text>
-                    <Text style={styles.sentenceText}>{storyPrompt}</Text>
+                    <Text style={styles.sentenceText}>{prompt}</Text>
+                    {storyPrompt && revealedStoryId !== currentLesson.id ? (
+                      <TouchableOpacity accessibilityRole="button" onPress={() => setRevealedStoryId(currentLesson.id)}>
+                        <Text style={styles.sentenceLabel}>
+                          {language === 'gu' ? 'જવાબ જુઓ' : language === 'hi' ? 'उत्तर देखें' : 'Show answer'}
+                        </Text>
+                      </TouchableOpacity>
+                    ) : null}
                   </View>
                 );
               })() : null}
@@ -992,7 +1002,7 @@ export default function LessonDetailScreen() {
           })() : null}
 
           {/* Class 3-5: In-Depth Educational Fun Fact Card (hidden for interactive missing-number puzzles) */}
-          {adaptation?.funFact && currentLesson.categoryId !== 'math-missing' ? (
+          {adaptation?.funFact && currentLesson.categoryId !== 'math-missing' && (!storyPrompt || revealedStoryId === currentLesson.id) ? (
             <View style={[styles.funFactCard, isNarrow && styles.funFactCardNarrow, shadows.soft]}>
               <View style={styles.funFactHeaderRow}>
                 <Text style={styles.funFactTitle}>

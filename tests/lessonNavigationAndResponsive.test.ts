@@ -84,23 +84,23 @@ describe('First-item Prev suppression & Lesson sibling scoping', () => {
     expect(detailSrc).toContain("flexWrap: 'wrap'");
   });
 
-  test('Word problem labels localize concisely without clipped English equations in headers or cards', () => {
+  test('Word problem labels stay localized and leave answers for the detail screen', () => {
     const probApple = LESSONS.find((l) => l.id === 'prob-apple-add')!;
     expect(probApple).toBeDefined();
 
     const gu = getLessonDisplayLabels(probApple, 'gu');
     expect(gu.primaryLabel).toBe('સફરજનનો કોયડો');
-    expect(gu.secondaryBracket).toBe('૩ + ૨ = ૫');
+    expect(gu.secondaryBracket).toBe('');
 
     const hi = getLessonDisplayLabels(probApple, 'hi');
     expect(hi.primaryLabel).toBe('सेब का सवाल');
-    expect(hi.secondaryBracket).toBe('३ + २ = ५');
+    expect(hi.secondaryBracket).toBe('');
 
     const indexSrc = readNormalized('app/lessons/index.tsx');
     expect(indexSrc).toContain('cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail"');
 
     const detailSrc = readNormalized('app/lessons/[id].tsx');
-    expect(detailSrc).toContain("currentLesson.categoryId === 'math-word-problems'");
+    expect(detailSrc).toContain('revealedStoryId === currentLesson.id');
   });
 });
 

@@ -25,6 +25,8 @@ export function listFrom<T>(data: unknown): T[] {
 
 /** Free-form JSON stored in Lesson.lesson_data (bundled-lesson extras round-tripped). */
 export interface BackendLessonData {
+  cardKnowledge?: Record<'gu' | 'hi' | 'en', string>;
+  cardPrompt?: Record<'gu' | 'hi' | 'en', string>;
   exampleMeaningGu?: string;
   exampleMeaningHi?: string;
   imageUrl?: string;

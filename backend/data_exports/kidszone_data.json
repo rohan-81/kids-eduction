@@ -279,11 +279,14 @@
       "id": "gk-states",
       "titleKey": "categories.gkStates",
       "subtitleKey": "subtitles.gkStates",
-      "defaultTitle": "States & Capitals",
-      "subtitle": "Indian States, Capitals & Landmarks",
+      "defaultTitle": "States, Territories & Capitals",
+      "subtitle": "Indian states, union territories and their capitals",
       "iconName": "map-marker",
       "bgColor": "#FFE4E6",
-      "minAge": "4-6"
+      "minAge": "4-6",
+      "titleGujarati": "રાજ્યો, કેન્દ્રશાસિત પ્રદેશો અને પાટનગર",
+      "titleHindi": "राज्य, केंद्रशासित प्रदेश और राजधानियाँ",
+      "description": "Indian states, union territories and their capitals"
     },
     {
       "id": "gk-countries",
@@ -3161,7 +3164,14 @@
         "audioPromptEn": "One",
         "visualColor": "#D1FAE5",
         "illustrationType": "number",
-        "countItems": 1
+        "countItems": 1,
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "One means there is a single thing. A bowl with no apples has zero apples.",
+            "gu": "૧ એટલે એક વસ્તુ. ખાલી વાટકીમાં ૦ સફરજન છે.",
+            "hi": "१ चीज़ गिनना हो तो एक कहते हैं। खाली कटोरे में ० सेब हैं।"
+          }
+        }
       },
       {
         "id": "num-2",
@@ -6314,7 +6324,14 @@
         "subType": "animal",
         "imageUrl": "https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=600&auto=format&fit=crop&q=80",
         "soundKey": "turtle",
-        "audioUrl": "/api/lessons/animal-audio/turtle/"
+        "audioUrl": "/api/lessons/animal-audio/turtle/",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A tortoise lives on land. Its hard shell protects its body.",
+            "gu": "જમીનનો કાચબો જમીન પર રહે છે. તેનું કઠણ કવચ તેના શરીરનું રક્ષણ કરે છે.",
+            "hi": "स्थलीय कछुआ ज़मीन पर रहता है। उसका कठोर कवच उसके शरीर की रक्षा करता है।"
+          }
+        }
       },
       {
         "id": "an-crocodile",
@@ -6926,7 +6943,14 @@
         "audioPromptHi": "षट्भुज आकार",
         "audioPromptEn": "Hexagon Shape",
         "visualColor": "#EDE9FE",
-        "illustrationType": "shape"
+        "illustrationType": "shape",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A hexagon has six sides and six corners. A regular hexagon has six equal sides and six equal angles.",
+            "gu": "ષટ્કોણને છ બાજુ અને છ ખૂણા હોય છે. નિયમિત ષટ્કોણની બાજુઓ અને ખૂણા સરખાં હોય છે.",
+            "hi": "षट्भुज की छह भुजाएँ और छह कोण होते हैं। नियमित षट्भुज की सभी भुजाएँ और सभी कोण बराबर होते हैं।"
+          }
+        }
       },
       {
         "id": "cs-cube",
@@ -7306,7 +7330,14 @@
         "audioPromptHi": "घड़ी",
         "audioPromptEn": "Clock",
         "visualColor": "#FEF3C7",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A wall clock shows the time. Its short hand points to the hour and its long hand shows the minutes.",
+            "gu": "દીવાલની ઘડિયાળ સમય બતાવે છે. નાનો કાંટો કલાક અને મોટો કાંટો મિનિટ બતાવે છે.",
+            "hi": "दीवार की घड़ी समय दिखाती है। छोटी सुई घंटा और बड़ी सुई मिनट बताती है।"
+          }
+        }
       },
       {
         "id": "obj-book",
@@ -11128,7 +11159,14 @@
         "audioPromptHi": "स्वर ए, ए फॉर ऐप्पल",
         "audioPromptEn": "Vowel A. A for Apple.",
         "visualColor": "#FFE4E6",
-        "illustrationType": "letter"
+        "illustrationType": "letter",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A is a vowel. Listen for its short sound at the start of apple.",
+            "gu": "A અંગ્રેજી સ્વર છે. Apple શબ્દની શરૂઆતમાં તેનો ટૂંકો અવાજ સાંભળો.",
+            "hi": "A अंग्रेज़ी का स्वर है। Apple की शुरुआत में इसकी छोटी ध्वनि सुनो।"
+          }
+        }
       },
       {
         "id": "vowel-e",
@@ -11148,7 +11186,14 @@
         "audioPromptHi": "स्वर ई, ई फॉर एलिफेंट",
         "audioPromptEn": "Vowel E. E for Elephant.",
         "visualColor": "#E0F2FE",
-        "illustrationType": "letter"
+        "illustrationType": "letter",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "E is a vowel. Listen for its short sound at the start of elephant.",
+            "gu": "E અંગ્રેજી સ્વર છે. Elephant શબ્દની શરૂઆતમાં તેનો ટૂંકો અવાજ સાંભળો.",
+            "hi": "E अंग्रेज़ी का स्वर है। Elephant की शुरुआत में इसकी छोटी ध्वनि सुनो।"
+          }
+        }
       },
       {
         "id": "vowel-i",
@@ -11168,7 +11213,14 @@
         "audioPromptHi": "स्वर आई, आई फॉर इग्लू",
         "audioPromptEn": "Vowel I. I for Igloo.",
         "visualColor": "#D1FAE5",
-        "illustrationType": "letter"
+        "illustrationType": "letter",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "I is a vowel. Listen for its short sound at the start of igloo.",
+            "gu": "I અંગ્રેજી સ્વર છે. Igloo શબ્દની શરૂઆતમાં તેનો ટૂંકો અવાજ સાંભળો.",
+            "hi": "I अंग्रेज़ी का स्वर है। Igloo की शुरुआत में इसकी छोटी ध्वनि सुनो।"
+          }
+        }
       },
       {
         "id": "vowel-o",
@@ -11188,7 +11240,14 @@
         "audioPromptHi": "स्वर ओ, ओ फॉर ऑरेंज",
         "audioPromptEn": "Vowel O. O for Orange.",
         "visualColor": "#FEF3C7",
-        "illustrationType": "letter"
+        "illustrationType": "letter",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "O is a vowel. Listen for its short sound at the start of octopus.",
+            "gu": "O અંગ્રેજી સ્વર છે. Octopus શબ્દની શરૂઆતમાં તેનો ટૂંકો અવાજ સાંભળો.",
+            "hi": "O अंग्रेज़ी का स्वर है। Octopus की शुरुआत में इसकी छोटी ध्वनि सुनो।"
+          }
+        }
       },
       {
         "id": "vowel-u",
@@ -11208,7 +11267,14 @@
         "audioPromptHi": "स्वर यू, यू फॉर अम्ब्रेला",
         "audioPromptEn": "Vowel U. U for Umbrella.",
         "visualColor": "#EDE9FE",
-        "illustrationType": "letter"
+        "illustrationType": "letter",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "U is a vowel. Listen for its short sound at the start of umbrella.",
+            "gu": "U અંગ્રેજી સ્વર છે. Umbrella શબ્દની શરૂઆતમાં તેનો ટૂંકો અવાજ સાંભળો.",
+            "hi": "U अंग्रेज़ी का स्वर है। Umbrella की शुरुआत में इसकी छोटी ध्वनि सुनो।"
+          }
+        }
       },
       {
         "id": "word-cat",
@@ -11488,7 +11554,14 @@
         "audioPromptHi": "क्रिया शब्द किसी कार्य के होने का बोध कराते हैं",
         "audioPromptEn": "A verb is an action word that tells what someone is doing",
         "visualColor": "#D1FAE5",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A verb can show an action or a state. In I run, run shows an action. In She is happy, is shows a state.",
+            "gu": "ક્રિયાપદ ક્રિયા કે સ્થિતિ બતાવે છે. I run માં run ક્રિયા છે. She is happy માં is સ્થિતિ બતાવે છે.",
+            "hi": "क्रिया कोई काम या अवस्था बता सकती है। I run में run काम बताता है। She is happy में is अवस्था बताता है।"
+          }
+        }
       },
       {
         "id": "gram-adjective",
@@ -11548,7 +11621,14 @@
         "audioPromptHi": "एकवचन यानी एक, बहुवचन यानी अनेक",
         "audioPromptEn": "Add an -s to make a singular noun plural, like dog to dogs",
         "visualColor": "#EDE9FE",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Many plurals add s, as in dog and dogs. Some add es, as in bus and buses. Some change differently, as in child and children.",
+            "gu": "ઘણાં બહુવચનમાં s ઉમેરાય છે, જેમ કે dog અને dogs. કેટલાકમાં es ઉમેરાય છે, જેમ કે bus અને buses. child નું બહુવચન children છે.",
+            "hi": "कई बहुवचन में s लगता है, जैसे dog और dogs। कुछ में es लगता है, जैसे bus और buses। child का बहुवचन children है।"
+          }
+        }
       },
       {
         "id": "gram-capital",
@@ -11568,7 +11648,14 @@
         "audioPromptHi": "वाक्य का पहला अक्षर बड़ा (Capital) होता है",
         "audioPromptEn": "Start every sentence with a big bold Capital Letter",
         "visualColor": "#FEF3C7",
-        "illustrationType": "letter"
+        "illustrationType": "letter",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Start a sentence with a capital letter. In The cat naps, T is capital.",
+            "gu": "અંગ્રેજી વાક્યનો પહેલો અક્ષર મોટો લખો. The cat naps માં T મોટો અક્ષર છે.",
+            "hi": "अंग्रेज़ी वाक्य की शुरुआत बड़े अक्षर से करो। The cat naps में T बड़ा अक्षर है।"
+          }
+        }
       },
       {
         "id": "gram-period",
@@ -12238,7 +12325,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🇮🇳",
-        "title": "Delhi → New Delhi • દિલ્હી (નવી દિલ્હી) • दिल्ली (नई दिल्ली)",
+        "title": "Delhi — National Capital Territory • દિલ્હી — રાષ્ટ્રીય રાજધાની વિસ્તાર • दिल्ली — राष्ट्रीय राजधानी क्षेत्र",
         "subtitle": "National Capital Territory of India housing India Gate and Parliament",
         "phonetic": "Delhi - New Delhi",
         "exampleWord": "New Delhi",
@@ -12250,7 +12337,14 @@
         "audioPromptHi": "भारत की राष्ट्रीय राजधानी नई दिल्ली है",
         "audioPromptEn": "New Delhi is the national capital of India",
         "visualColor": "#D1FAE5",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Delhi is a National Capital Territory and a Union Territory. New Delhi, within it, is the capital of India.",
+            "gu": "દિલ્હી રાષ્ટ્રીય રાજધાની વિસ્તાર અને કેન્દ્રશાસિત પ્રદેશ છે. તેમાં આવેલું નવી દિલ્હી ભારતનું પાટનગર છે.",
+            "hi": "दिल्ली एक राष्ट्रीय राजधानी क्षेत्र और केंद्रशासित प्रदेश है। इसमें स्थित नई दिल्ली भारत की राजधानी है।"
+          }
+        }
       },
       {
         "id": "state-punjab",
@@ -13210,7 +13304,14 @@
         "audioPromptHi": "स्कूल बस बच्चों को सुरक्षित स्कूल पहुँचाती है",
         "audioPromptEn": "The yellow school bus takes students safely to school",
         "visualColor": "#FEF3C7",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A school bus takes children to and from school. Wait for it to stop before getting on or off.",
+            "gu": "સ્કૂલ બસ બાળકોને શાળાએ લઈ જાય છે અને પાછાં લાવે છે. બસ પૂરી ઊભી રહે પછી જ ચડો કે ઊતરો.",
+            "hi": "स्कूल बस बच्चों को स्कूल लाती और घर पहुँचाती है। चढ़ने या उतरने से पहले बस रुकने का इंतज़ार करो।"
+          }
+        }
       },
       {
         "id": "veh-train",
@@ -13590,7 +13691,14 @@
         "audioPromptHi": "शून्य के बिना गणित और कंप्यूटर संभव नहीं होता",
         "audioPromptEn": "Ancient India introduced Zero, powering modern math and computers",
         "visualColor": "#FEF3C7",
-        "illustrationType": "number"
+        "illustrationType": "number",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Zero tells us there are none, such as zero apples in an empty bowl. In 628 CE, Brahmagupta wrote rules for calculating with zero.",
+            "gu": "ખાલી વાટકીમાં શૂન્ય સફરજન છે. ઈ.સ. ૬૨૮માં બ્રહ્મગુપ્તે શૂન્ય સાથે ગણતરી કરવાના નિયમો લખ્યા.",
+            "hi": "खाली कटोरे में शून्य सेब हैं। सन् ६२८ में ब्रह्मगुप्त ने शून्य के साथ गणना के नियम लिखे।"
+          }
+        }
       },
       {
         "id": "inv-bulb",
@@ -13650,7 +13758,14 @@
         "audioPromptHi": "हवाई जहाज़ ने दुनिया के देशों को करीब ला दिया",
         "audioPromptEn": "The Wright brothers engineered the first successful powered airplane",
         "visualColor": "#E0F2FE",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "In 1903, the Wright brothers flew a powered airplane they could steer. Their design helped lead to modern airplanes.",
+            "gu": "૧૯૦૩માં રાઇટ ભાઈઓએ એન્જિનવાળું વિમાન ઉડાડ્યું અને તેની દિશા નિયંત્રિત કરી. તેમની રચનાએ આધુનિક વિમાનોના વિકાસમાં મદદ કરી.",
+            "hi": "१९०३ में राइट भाइयों ने इंजन वाला विमान उड़ाया जिसकी दिशा वे नियंत्रित कर सकते थे। उनके डिज़ाइन से आधुनिक विमानों के विकास में मदद मिली।"
+          }
+        }
       },
       {
         "id": "inv-wheel",
@@ -13750,7 +13865,14 @@
         "audioPromptHi": "कंप्यूटर और इंटरनेट ने पूरी दुनिया को एक बना दिया है",
         "audioPromptEn": "Computers and the internet connect all knowledge at our fingertips",
         "visualColor": "#D1FAE5",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A computer processes information. The internet connects computers so they can share things such as messages and websites.",
+            "gu": "કમ્પ્યુટર માહિતી પર કામ કરે છે. ઇન્ટરનેટ કમ્પ્યુટરોને જોડે છે, જેથી સંદેશા અને વેબપેજ વહેંચી શકાય.",
+            "hi": "कंप्यूटर जानकारी पर काम करता है। इंटरनेट कंप्यूटरों को जोड़ता है, ताकि वे संदेश और वेबसाइट साझा कर सकें।"
+          }
+        }
       },
       {
         "id": "inv-clock",
@@ -14272,7 +14394,14 @@
         "audioPromptHi": "सुबह का समय AM और शाम का समय PM होता है",
         "audioPromptEn": "AM means morning time before noon, and PM means afternoon and night",
         "visualColor": "#FEF3C7",
-        "illustrationType": "math"
+        "illustrationType": "math",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "AM runs from midnight to before noon. PM runs from noon to before midnight. 12 AM is midnight and 12 PM is noon.",
+            "gu": "AM મધરાતથી બપોર પહેલાં સુધી છે. PM બપોરથી મધરાત પહેલાં સુધી છે. ૧૨ AM મધરાત અને ૧૨ PM બપોર છે.",
+            "hi": "AM आधी रात से दोपहर से पहले तक है। PM दोपहर से आधी रात से पहले तक है। १२ AM आधी रात और १२ PM दोपहर है।"
+          }
+        }
       },
       {
         "id": "time-yesterday-today",
@@ -14352,7 +14481,14 @@
         "audioPromptHi": "यह एक रुपये का सिक्का है",
         "audioPromptEn": "This is a one rupee coin of Indian currency",
         "visualColor": "#FEF3C7",
-        "illustrationType": "math"
+        "illustrationType": "math",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "This coin is worth one rupee, or 100 paise.",
+            "gu": "આ સિક્કાની કિંમત એક રૂપિયો એટલે ૧૦૦ પૈસા છે.",
+            "hi": "इस सिक्के का मूल्य एक रुपया यानी १०० पैसे है।"
+          }
+        }
       },
       {
         "id": "money-coin-2",
@@ -14372,7 +14508,14 @@
         "audioPromptHi": "दो रुपये का सिक्का दो इकाइयों के बराबर होता है",
         "audioPromptEn": "A two rupee coin is equal to two one-rupee coins",
         "visualColor": "#E0F2FE",
-        "illustrationType": "math"
+        "illustrationType": "math",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A two-rupee coin has the same value as two one-rupee coins.",
+            "gu": "બે રૂપિયાનો સિક્કો એક રૂપિયાના બે સિક્કા જેટલો છે.",
+            "hi": "दो रुपये का सिक्का एक रुपये के दो सिक्कों के बराबर है।"
+          }
+        }
       },
       {
         "id": "money-coin-5",
@@ -14392,7 +14535,14 @@
         "audioPromptHi": "यह पांच रुपये का सिक्का है",
         "audioPromptEn": "A five rupee coin has the value of five rupees",
         "visualColor": "#FEF3C7",
-        "illustrationType": "math"
+        "illustrationType": "math",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A five-rupee coin can pay for something priced at five rupees.",
+            "gu": "પાંચ રૂપિયાની વસ્તુ માટે પાંચ રૂપિયાનો એક સિક્કો આપી શકાય.",
+            "hi": "पाँच रुपये की चीज़ के लिए पाँच रुपये का एक सिक्का दे सकते हो।"
+          }
+        }
       },
       {
         "id": "money-coin-10",
@@ -14412,7 +14562,14 @@
         "audioPromptHi": "दस रुपये का सिक्का बहुत उपयोगी होता है",
         "audioPromptEn": "A ten rupee coin is made with two metals and equals ten rupees",
         "visualColor": "#FFE4E6",
-        "illustrationType": "math"
+        "illustrationType": "math",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A ten-rupee coin equals two five-rupee coins. The Government of India mints coins and the RBI puts them into circulation.",
+            "gu": "દસ રૂપિયાનો સિક્કો પાંચ રૂપિયાના બે સિક્કા જેટલો છે. ભારત સરકાર સિક્કા બનાવે છે અને રિઝર્વ બેંક તેમને ચલણમાં મૂકે છે.",
+            "hi": "दस रुपये का सिक्का पाँच रुपये के दो सिक्कों के बराबर है। भारत सरकार सिक्के बनाती है और आरबीआई उन्हें चलन में डालता है।"
+          }
+        }
       },
       {
         "id": "money-note-10",
@@ -14432,7 +14589,14 @@
         "audioPromptHi": "यह दस रुपये का भारतीय नोट है",
         "audioPromptEn": "A ten rupee paper note features the Sun Temple Wheel",
         "visualColor": "#D1FAE5",
-        "illustrationType": "math"
+        "illustrationType": "math",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "The ₹10 note in the Mahatma Gandhi New Series shows the Konark Sun Temple on the back.",
+            "gu": "મહાત્મા ગાંધી નવી શ્રેણીની ₹૧૦ની નોટની પાછળ કોણાર્કનું સૂર્ય મંદિર છે.",
+            "hi": "महात्मा गांधी नई शृंखला के ₹१० के नोट के पीछे कोणार्क का सूर्य मंदिर है।"
+          }
+        }
       },
       {
         "id": "money-note-20",
@@ -14472,7 +14636,14 @@
         "audioPromptHi": "यह पचास रुपये का नोट है",
         "audioPromptEn": "A fifty rupee note features the historic Stone Chariot of Hampi",
         "visualColor": "#E0F2FE",
-        "illustrationType": "math"
+        "illustrationType": "math",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "The ₹50 note in the Mahatma Gandhi New Series shows Hampi’s Stone Chariot on the back.",
+            "gu": "મહાત્મા ગાંધી નવી શ્રેણીની ₹૫૦ની નોટની પાછળ હમ્પીનો પથ્થરનો રથ છે.",
+            "hi": "महात्मा गांधी नई शृंखला के ₹५० के नोट के पीछे हम्पी का पत्थर का रथ है।"
+          }
+        }
       },
       {
         "id": "money-note-100",
@@ -14492,7 +14663,14 @@
         "audioPromptHi": "सौ रुपये का नोट रानी की वाव का गौरव दर्शाता है",
         "audioPromptEn": "The hundred rupee note celebrates Gujarat’s Rani ki Vav stepwell",
         "visualColor": "#EDE9FE",
-        "illustrationType": "math"
+        "illustrationType": "math",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "The ₹100 note in the Mahatma Gandhi New Series shows Rani ki Vav, a stepwell in Gujarat.",
+            "gu": "મહાત્મા ગાંધી નવી શ્રેણીની ₹૧૦૦ની નોટ પર ગુજરાતની રાણકી વાવ છે.",
+            "hi": "महात्मा गांधी नई शृंखला के ₹१०० के नोट पर गुजरात की रानी की वाव दिखाई गई है।"
+          }
+        }
       },
       {
         "id": "math-miss-1",
@@ -14660,7 +14838,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🍎",
-        "title": "3 Apples + 2 Apples = 5 Apples • સફરજનનો કોયડો • सेब का सवाल",
+        "title": "Apple Addition • સફરજનનો કોયડો • सेब का सवाल",
         "subtitle": "Ravi has 3 red apples. Mother gives him 2 more. How many in total? 3 + 2 = 5",
         "phonetic": "3 + 2 = 5 Apples",
         "exampleWord": "Word Problem 1",
@@ -14672,7 +14850,14 @@
         "audioPromptHi": "तीन सेब में दो सेब जोड़ने पर पांच सेब बनते हैं",
         "audioPromptEn": "Three apples plus two apples equals five apples in all",
         "visualColor": "#FFE4E6",
-        "illustrationType": "fruit"
+        "illustrationType": "fruit",
+        "lessonData": {
+          "cardPrompt": {
+            "en": "Ravi has 3 apples. His mother gives him 2 more. How many apples does he have now?",
+            "gu": "રવિ પાસે ૩ સફરજન છે. મમ્મી તેને ૨ વધુ આપે છે. હવે કુલ કેટલાં સફરજન છે?",
+            "hi": "रवि के पास ३ सेब हैं। माँ उसे २ और देती हैं। अब उसके पास कुल कितने सेब हैं?"
+          }
+        }
       },
       {
         "id": "prob-bird-sub",
@@ -14680,7 +14865,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🐦",
-        "title": "5 Birds - 2 Flew Away = 3 Birds • પક્ષીઓનો કોયડો • पक्षी का सवाल",
+        "title": "Bird Subtraction • પક્ષીઓનો કોયડો • पक्षियों का सवाल",
         "subtitle": "5 little birds on a branch. 2 fly away. How many remain? 5 - 2 = 3",
         "phonetic": "5 - 2 = 3 Birds",
         "exampleWord": "Word Problem 2",
@@ -14692,7 +14877,14 @@
         "audioPromptHi": "पांच में से दो घटाने पर तीन पक्षी बचते हैं",
         "audioPromptEn": "Five birds minus two birds leaves three birds on the tree",
         "visualColor": "#E0F2FE",
-        "illustrationType": "animal"
+        "illustrationType": "animal",
+        "lessonData": {
+          "cardPrompt": {
+            "en": "Five birds sit on a branch. Two fly away. How many birds are left?",
+            "gu": "ડાળ પર ૫ પક્ષી બેઠાં છે. ૨ ઊડી જાય છે. હવે કેટલાં પક્ષી બાકી છે?",
+            "hi": "डाल पर ५ पक्षी बैठे हैं। २ उड़ जाते हैं। अब कितने पक्षी बचे?"
+          }
+        }
       },
       {
         "id": "prob-pencil-box",
@@ -14700,7 +14892,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "✏️",
-        "title": "4 Boxes × 3 Pencils = 12 Pencils • પેન્સિલનો કોયડો • पेंसिल का सवाल",
+        "title": "Pencils in Boxes • પેન્સિલનો કોયડો • पेंसिल का सवाल",
         "subtitle": "There are 4 boxes. Each box has 3 colored pencils. Total pencils? 4 × 3 = 12",
         "phonetic": "4 × 3 = 12 Pencils",
         "exampleWord": "Word Problem 3",
@@ -14712,7 +14904,14 @@
         "audioPromptHi": "चार को तीन से गुणा करने पर बारह आता है",
         "audioPromptEn": "Four boxes with three pencils each equals twelve pencils in total",
         "visualColor": "#FEF3C7",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardPrompt": {
+            "en": "There are 4 boxes with 3 pencils in each. How many pencils are there in all?",
+            "gu": "૪ ખોખાં છે. દરેકમાં ૩ પેન્સિલ છે. કુલ કેટલી પેન્સિલ છે?",
+            "hi": "४ डिब्बे हैं। हर डिब्बे में ३ पेंसिल हैं। कुल कितनी पेंसिल हैं?"
+          }
+        }
       },
       {
         "id": "prob-candy-share",
@@ -14720,7 +14919,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "🍬",
-        "title": "10 Candies ÷ 2 Friends = 5 Each • ચોકલેટ વહેંચણી • टॉफी का सवाल",
+        "title": "Share the Candies • ચોકલેટ વહેંચણી • टॉफी का सवाल",
         "subtitle": "Share 10 sweet candies equally between 2 best friends. Each gets 10 ÷ 2 = 5 candies",
         "phonetic": "10 ÷ 2 = 5 Candies",
         "exampleWord": "Word Problem 4",
@@ -14732,7 +14931,14 @@
         "audioPromptHi": "दस को दो से भाग देने पर पांच आता है",
         "audioPromptEn": "Ten candies shared equally between two friends gives five candies each",
         "visualColor": "#FFE4E6",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardPrompt": {
+            "en": "Share 10 candies equally between 2 friends. How many candies does each friend get?",
+            "gu": "૧૦ ચોકલેટ ૨ મિત્રો વચ્ચે સરખે ભાગે વહેંચો. દરેકને કેટલી ચોકલેટ મળશે?",
+            "hi": "१० टॉफियाँ २ दोस्तों में बराबर बाँटो। हर दोस्त को कितनी टॉफियाँ मिलेंगी?"
+          }
+        }
       },
       {
         "id": "prob-ball-add",
@@ -14740,7 +14946,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "⚽",
-        "title": "6 Balls + 4 Balls = 10 Balls • દડાનો સરવાળો • फुटबॉल का सवाल",
+        "title": "Football Addition • દડાનો સરવાળો • फुटबॉल का सवाल",
         "subtitle": "Rohan has 6 footballs and buys 4 more in the shop. Total? 6 + 4 = 10",
         "phonetic": "6 + 4 = 10 Balls",
         "exampleWord": "Word Problem 5",
@@ -14752,7 +14958,14 @@
         "audioPromptHi": "छह और चार मिलकर दस बनते हैं",
         "audioPromptEn": "Six balls plus four balls makes ten balls altogether",
         "visualColor": "#D1FAE5",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardPrompt": {
+            "en": "Rohan has 6 footballs and buys 4 more. How many footballs does he have now?",
+            "gu": "રોહન પાસે ૬ દડા છે. તે ૪ વધુ ખરીદે છે. હવે તેની પાસે કેટલા દડા છે?",
+            "hi": "रोहन के पास ६ फुटबॉल हैं। वह ४ और खरीदता है। अब उसके पास कितनी फुटबॉल हैं?"
+          }
+        }
       },
       {
         "id": "prob-star-sub",
@@ -14760,7 +14973,7 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "⭐",
-        "title": "10 Stars - 4 Stars = 6 Stars • સ્ટારનો કોયડો • सितारे का सवाल",
+        "title": "Star Subtraction • તારાનો કોયડો • तारों का सवाल",
         "subtitle": "You collected 10 golden stars and used 4 to unlock a gift. Remaining? 10 - 4 = 6",
         "phonetic": "10 - 4 = 6 Stars",
         "exampleWord": "Word Problem 6",
@@ -14772,7 +14985,14 @@
         "audioPromptHi": "दस में से चार घटाने पर छह सितारे बचते हैं",
         "audioPromptEn": "Ten stars minus four stars leaves six stars in your jar",
         "visualColor": "#FEF3C7",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardPrompt": {
+            "en": "You have 10 stars and spend 4 to unlock a gift. How many stars are left?",
+            "gu": "તમારી પાસે ૧૦ તારા છે. ભેટ ખોલવા ૪ વાપરો છો. કેટલા તારા બાકી છે?",
+            "hi": "तुम्हारे पास १० तारे हैं। उपहार खोलने के लिए ४ खर्च करते हो। कितने तारे बचे?"
+          }
+        }
       }
     ],
     "science": [
@@ -15254,7 +15474,14 @@
         "audioPromptHi": "नदियां हमारे जीवन का आधार हैं",
         "audioPromptEn": "Rivers flow with fresh clean water",
         "visualColor": "#D1FAE5",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Rivers carry water across the land. Even clear river water can contain germs, so drink water that has been made safe.",
+            "gu": "નદીઓ જમીન પરથી પાણી વહન કરે છે. નદીનું ચોખ્ખું દેખાતું પાણી પણ જીવાણુ ધરાવી શકે, એટલે પીવા માટે સુરક્ષિત પાણી વાપરો.",
+            "hi": "नदियाँ ज़मीन पर पानी बहाकर ले जाती हैं। साफ़ दिखने वाले नदी के पानी में भी कीटाणु हो सकते हैं, इसलिए पीने के लिए सुरक्षित पानी इस्तेमाल करो।"
+          }
+        }
       },
       {
         "id": "water-ocean",
@@ -15974,7 +16201,14 @@
         "audioPromptHi": "चाँद रात को आकाश में चमकता है",
         "audioPromptEn": "The Moon glows brightly in the night sky",
         "visualColor": "#EDE9FE",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "The Moon reflects sunlight. Its gravity helps cause tides on Earth, and it takes about 27.3 days to orbit Earth.",
+            "gu": "ચંદ્ર સૂર્યનો પ્રકાશ પરાવર્તિત કરે છે. તેનું ગુરુત્વાકર્ષણ પૃથ્વી પર ભરતી અને ઓટમાં મદદ કરે છે. પૃથ્વીની એક પરિક્રમામાં લગભગ ૨૭.૩ દિવસ લાગે છે.",
+            "hi": "चंद्रमा सूर्य का प्रकाश परावर्तित करता है। उसका गुरुत्वाकर्षण पृथ्वी पर ज्वार-भाटा में मदद करता है। वह लगभग २७.३ दिनों में पृथ्वी की एक परिक्रमा करता है।"
+          }
+        }
       },
       {
         "id": "space-stars",
