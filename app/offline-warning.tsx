@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -23,6 +23,7 @@ export default function OfflineWarningScreen() {
   const router = useRouter();
   const { language, setLanguage, continueAsGuest, isGuest } = useApp();
 
+  const retryInFlight = useRef(false);
   const [checkingNet, setCheckingNet] = useState(false);
   const [stillOfflineMsg, setStillOfflineMsg] = useState(false);
   const [showGuestModal, setShowGuestModal] = useState(false);
@@ -49,15 +50,22 @@ export default function OfflineWarningScreen() {
   };
 
   const handleRetryInternet = async () => {
+    if (retryInFlight.current) return;
+    retryInFlight.current = true;
     soundEffects.playBubblePop();
     setCheckingNet(true);
     setStillOfflineMsg(false);
-    const online = await checkInternetAvailable(3500);
-    setCheckingNet(false);
-    if (online) {
-      router.replace('/login');
-    } else {
+    try {
+      if (await checkInternetAvailable(3500)) {
+        router.replace('/login');
+      } else {
+        setStillOfflineMsg(true);
+      }
+    } catch {
       setStillOfflineMsg(true);
+    } finally {
+      retryInFlight.current = false;
+      setCheckingNet(false);
     }
   };
 
@@ -246,6 +254,7 @@ export default function OfflineWarningScreen() {
             size="sm"
             style={styles.secondaryBtn}
             onPress={handleRetryInternet}
+            disabled={checkingNet}
             title={
               checkingNet
                 ? language === 'gu'

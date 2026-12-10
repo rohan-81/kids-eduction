@@ -11,7 +11,7 @@ import { AppLanguage } from '../../types';
 import { useApp } from '../../context/AppContext';
 import { soundEffects } from '../../services/soundEffects';
 import { getTodayDateKey, getRemainingTimeToMidnight, storageService } from '../../services/storageService';
-import { loadDailyLockDate, saveDailyLockDate, useDailyLock } from '../../utils/dailyLocks';
+import { loadDailyLockDate, useDailyLock } from '../../utils/dailyLocks';
 import { formatMathExpression } from '../../utils/languageData';
 import { DailyMysteryModal } from './DailyMysteryModal';
 import { Glyph } from '../fun';
@@ -24,7 +24,7 @@ interface DailyMysteryBoxProps {
 }
 
 export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) => {
-  const { progress, updateProgress, currentUser, activeProfileId } = useApp();
+  const { progress, claimMysteryReward, currentUser, activeProfileId } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const claimBusyRef = useRef(false);
 
@@ -46,47 +46,13 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
     claimBusyRef.current = true;
     try {
       const today = getTodayDateKey();
+      const scope = storageService.getProgressKey();
       const persistedDate = await loadDailyLockDate('mystery');
-      if (isClaimedToday || persistedDate === today) {
-        await saveDailyLockDate('mystery', today);
-        return false;
-      }
+      if (storageService.getProgressKey() !== scope || isClaimedToday || persistedDate === today) return false;
 
-      const { result: claimed, progress: latestProg } = await storageService.mutateProgress<boolean>((cur) => {
-        if (cur.lastMysteryClaimDate === today) {
-          return { patch: null, result: false };
-        }
-        const currentUnlocked = cur.unlockedStickers || [];
-        const updatedUnlocked =
-          stickerId && !currentUnlocked.includes(stickerId)
-            ? [...currentUnlocked, stickerId]
-            : currentUnlocked;
-        return {
-          patch: {
-            stars: (cur.stars || 0) + stars,
-            coins: (cur.coins || 0) + coins,
-            unlockedStickers: updatedUnlocked,
-            lastMysteryClaimDate: today,
-            mysteryRewardsClaimedCount: (cur.mysteryRewardsClaimedCount || 0) + 1,
-          },
-          result: true,
-        };
-      });
-
-      if (!claimed) {
-        await saveDailyLockDate('mystery', today);
-        return false;
-      }
-
-      await saveDailyLockDate('mystery', today);
-      await updateProgress({
-        stars: latestProg.stars,
-        coins: latestProg.coins,
-        unlockedStickers: latestProg.unlockedStickers,
-        lastMysteryClaimDate: today,
-        mysteryRewardsClaimedCount: latestProg.mysteryRewardsClaimedCount,
-      });
-      return true;
+      return await claimMysteryReward(today, stars, coins, stickerId);
+    } catch {
+      return false;
     } finally {
       claimBusyRef.current = false;
     }

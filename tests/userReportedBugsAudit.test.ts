@@ -14,7 +14,6 @@ import {
   getCachedDailyLockDate,
   clearDailyLockForCurrentScope,
   getScopedStorageKey,
-  claimScopedSetReward,
 } from '../src/utils/dailyLocks';
 import { mergeServerDailyClaims } from '../src/utils/progressMerge';
 import { storageService } from '../src/services/storageService';
@@ -39,6 +38,59 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: () => false }),
 }));
+
+test('local coin rewards commit once under concurrency and retry after a failed save', async () => {
+  storageService.setUser(20261210);
+  storageService.setProfile('1');
+  try {
+    await storageService.saveProgress({ coins: 100 });
+    const key = getScopedStorageKey('@kidszone_test_concurrent_bonus');
+    await AsyncStorage.setItem(key, JSON.stringify(['legacy']));
+    expect((await storageService.claimLocalCoinReward(key, 'legacy', 10)).result).toBe(false);
+    const results = await Promise.all([
+      storageService.claimLocalCoinReward(key, 'first', 10),
+      storageService.claimLocalCoinReward(key, 'first', 10),
+      storageService.claimLocalCoinReward(key, 'second', 10),
+    ]);
+    expect(results.map(({ result }) => result)).toEqual([true, false, true]);
+    jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('Disk unavailable'));
+    await expect(storageService.claimLocalCoinReward(key, 'third', 10)).rejects.toThrow('Disk unavailable');
+    expect((await storageService.getProgress()).coins).toBe(120);
+    const retry = await storageService.claimLocalCoinReward(key, 'third', 10);
+    expect(retry.progress.coins).toBe(130);
+    expect(retry.progress.localRewardClaims?.[key]).toEqual(['first', 'second', 'third']);
+  } finally {
+    storageService.setUser(null);
+    storageService.setProfile(null);
+  }
+});
+
+test('mystery rewards do not consume the daily claim on failure or overwrite concurrent earnings', async () => {
+  storageService.setUser(20261211);
+  storageService.setProfile('1');
+  try {
+    const date = '2026-12-10';
+    await storageService.saveProgress({ coins: 100, stars: 0 });
+    jest.mocked(AsyncStorage.setItem).mockRejectedValueOnce(new Error('Disk unavailable'));
+    await expect(storageService.claimMysteryReward(date, 15, 25, 'test-sticker')).rejects.toThrow('Disk unavailable');
+    const beforeRetry = await storageService.getProgress();
+    expect(beforeRetry.lastMysteryClaimDate).not.toBe(date);
+    expect(beforeRetry.coins).toBe(100);
+    const claims = await Promise.all([
+      storageService.claimMysteryReward(date, 15, 25, 'test-sticker'),
+      storageService.addCoins(10),
+      storageService.claimMysteryReward(date, 15, 25, 'test-sticker'),
+    ]);
+    expect(claims[0].result).toBe(true);
+    expect(claims[2].result).toBe(false);
+    expect(await storageService.getProgress()).toMatchObject({
+      coins: 135, stars: 15, lastMysteryClaimDate: date, unlockedStickers: ['test-sticker'],
+    });
+  } finally {
+    storageService.setUser(null);
+    storageService.setProfile(null);
+  }
+});
 
 test('a mission reward writes its claim and coins together and can retry failed persistence', async () => {
   const date = '2026-12-03';
@@ -695,13 +747,13 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       storageService.setPrimaryProfileId(101);
       storageService.setProfile(101);
       const keyA = getScopedStorageKey('@kidszone_test_reward', '2026-12-02');
-      expect(await claimScopedSetReward(keyA, 'm-1')).toBe(true);
-      expect(await claimScopedSetReward(keyA, 'm-1')).toBe(false);
+      expect((await storageService.claimLocalCoinReward(keyA, 'm-1', 10)).result).toBe(true);
+      expect((await storageService.claimLocalCoinReward(keyA, 'm-1', 10)).result).toBe(false);
 
       storageService.setProfile(102);
       const keyB = getScopedStorageKey('@kidszone_test_reward', '2026-12-02');
       expect(keyB).not.toBe(keyA);
-      expect(await claimScopedSetReward(keyB, 'm-1')).toBe(true);
+      expect((await storageService.claimLocalCoinReward(keyB, 'm-1', 10)).result).toBe(true);
       storageService.setUser(null);
       storageService.setProfile(null);
 

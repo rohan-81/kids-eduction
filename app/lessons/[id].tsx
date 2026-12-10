@@ -34,7 +34,7 @@ import { audioService } from '../../src/services/audioService';
 import { apiService, findBundledLesson, mergeLesson } from '../../src/services/apiService';
 import { filterLessonSiblings, getMathOperationKey } from '../../src/utils/lessonNavigation';
 import { getTodayDateKey } from '../../src/services/storageService';
-import { claimScopedSetReward, getScopedStorageKey } from '../../src/utils/dailyLocks';
+import { getScopedStorageKey } from '../../src/utils/dailyLocks';
 import { ClayButton, ImageFrame } from '../../src/components/clay';
 import { KidModal, Glyph, TargetIcon } from '../../src/components/fun';
 import { ConfettiCelebration } from '../../src/components/common/ConfettiCelebration';
@@ -162,7 +162,7 @@ export default function LessonDetailScreen() {
   const { id, dir, scope } = useLocalSearchParams<{ id: string; dir?: string; scope?: string }>();
   const { width } = useWindowDimensions();
   const isNarrow = width < 360;
-  const { speak, completeLesson, addCoins, t, language, ageGroup } = useApp();
+  const { speak, completeLesson, claimLocalCoinReward, t, language, ageGroup } = useApp();
   const cardSlideX = useRef(
     new Animated.Value(dir === 'prev' ? -70 : dir === 'next' ? 70 : 0)
   ).current;
@@ -490,10 +490,7 @@ export default function LessonDetailScreen() {
     const lessonBonusScopeKey = getScopedStorageKey('@kidszone_lesson_bonus', getTodayDateKey());
     if (!rewardedLessonBonusRef.current.has(bonusKey)) {
       rewardedLessonBonusRef.current.add(bonusKey);
-      const freshBonus = await claimScopedSetReward(lessonBonusScopeKey, bonusKey);
-      if (freshBonus) {
-        await addCoins(coinsForStars(result.stars));
-      }
+      await claimLocalCoinReward(lessonBonusScopeKey, bonusKey, coinsForStars(result.stars));
     }
 
     const praise =

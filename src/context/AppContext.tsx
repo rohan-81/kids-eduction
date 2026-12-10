@@ -75,6 +75,8 @@ interface AppContextValue {
   syncBadgeRewards: () => Promise<void>;
   updateProgress: (newProg: Partial<UserProgress>) => Promise<void>;
   addCoins: (amount: number) => Promise<void>;
+  claimMysteryReward: (date: string, stars: number, coins: number, stickerId?: string) => Promise<boolean>;
+  claimLocalCoinReward: (legacyKey: string, itemId: string, coins: number) => Promise<boolean>;
   claimMissionRewards: (date: string, rewards: { id: string; coins: number }[], legacyKey: string) => Promise<boolean>;
   claimMissionChest: (date: string, reward: { coins: number; stars: number; water: number }) => Promise<boolean>;
   /** Spends coins; `grant` returns what was bought and is saved atomically with the deduction. */
@@ -160,6 +162,8 @@ export type ProgressContextValue = Pick<
   | 'syncBadgeRewards'
   | 'updateProgress'
   | 'addCoins'
+  | 'claimMysteryReward'
+  | 'claimLocalCoinReward'
   | 'claimMissionRewards'
   | 'claimMissionChest'
   | 'spendCoins'
@@ -577,22 +581,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
-  const applyMissionReward = async (
+  const applyLocalReward = async (
     claim: () => Promise<{ result: boolean; progress: UserProgress }>,
   ): Promise<boolean> => {
     const epoch = profileEpochRef.current;
     const targetProfileId = activeProfileId;
+    const scope = storageService.getProgressKey();
     const { result, progress: updated } = await claim();
-    if (!result) return false;
-    if (epoch === profileEpochRef.current) setProgress(updated);
+    if (!result || epoch !== profileEpochRef.current || storageService.getProgressKey() !== scope) return false;
+    setProgress(updated);
     if (authToken && !isGuest && targetProfileId) {
       backendService.syncAllProgressWithCloud(updated, false, Number(targetProfileId)).catch(() => {});
     }
     return true;
   };
 
+  const claimMysteryReward: AppContextValue['claimMysteryReward'] = (date, stars, coins, stickerId) =>
+    applyLocalReward(() => storageService.claimMysteryReward(date, stars, coins, stickerId));
+
+  const claimLocalCoinReward: AppContextValue['claimLocalCoinReward'] = (legacyKey, itemId, coins) =>
+    applyLocalReward(() => storageService.claimLocalCoinReward(legacyKey, itemId, coins)).catch(() => false);
+
   const claimMissionRewards: AppContextValue['claimMissionRewards'] = (date, rewards, legacyKey) =>
-    applyMissionReward(() =>
+    applyLocalReward(() =>
       storageService.claimMissionRewards(
         date, rewards, legacyKey,
         authToken && !isGuest
@@ -602,7 +613,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
 
   const claimMissionChest: AppContextValue['claimMissionChest'] = (date, reward) =>
-    applyMissionReward(() => storageService.claimMissionChest(date, reward));
+    applyLocalReward(() => storageService.claimMissionChest(date, reward));
 
   const addCoins = async (amount: number) => {
     const epoch = profileEpochRef.current;
@@ -1158,6 +1169,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       syncBadgeRewards,
       updateProgress,
       addCoins,
+      claimMysteryReward,
+      claimLocalCoinReward,
       claimMissionRewards,
       claimMissionChest,
       spendCoins,

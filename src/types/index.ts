@@ -219,6 +219,7 @@ export interface UserProgress {
   lastMissionChestDate?: string;
   missionRewards?: { date: string; ids: string[] };
   mysteryRewardsClaimedCount?: number;
+  localRewardClaims?: Record<string, string[]>;
   gardenPlants: GardenPlant[];
   currentAvatar: {
     character: string;

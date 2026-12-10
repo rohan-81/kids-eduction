@@ -531,6 +531,47 @@ export const storageService = {
     }, true);
   },
 
+  async claimMysteryReward(date: string, stars: number, coins: number, stickerId?: string) {
+    return this.mutateProgress((current) => {
+      if (current.lastMysteryClaimDate === date) return { patch: null, result: false };
+      const stickers = current.unlockedStickers || [];
+      return {
+        patch: {
+          stars: (current.stars || 0) + stars,
+          coins: (current.coins || 0) + coins,
+          unlockedStickers: stickerId && !stickers.includes(stickerId) ? [...stickers, stickerId] : stickers,
+          lastMysteryClaimDate: date,
+          mysteryRewardsClaimedCount: (current.mysteryRewardsClaimedCount || 0) + 1,
+        },
+        result: true,
+      };
+    }, true);
+  },
+
+  async claimLocalCoinReward(legacyKey: string, itemId: string, coins: number) {
+    return this.mutateProgress(async (current) => {
+      const ledger = current.localRewardClaims || {};
+      const claims = ledger[legacyKey] || [];
+      if (claims.includes(itemId)) return { patch: null, result: false };
+
+      const previous = JSON.parse((await AsyncStorage.getItem(legacyKey)) || '[]');
+      if (Array.isArray(previous) && previous.includes(itemId)) return { patch: null, result: false };
+
+      // Keep dated claims for the active day and permanent claims for completed stories.
+      const today = getTodayDateKey();
+      const retained = Object.fromEntries(Object.entries(ledger).filter(([key]) =>
+        !/_\d{4}-\d{2}-\d{2}$/.test(key) || key.endsWith(today) || key === legacyKey
+      ));
+      return {
+        patch: {
+          coins: (current.coins || 0) + coins,
+          localRewardClaims: { ...retained, [legacyKey]: [...claims, itemId] },
+        },
+        result: true,
+      };
+    }, true);
+  },
+
   async addCoins(amount: number): Promise<UserProgress> {
     return (await this.mutateProgress((current) => ({
       patch: { coins: (current.coins || 0) + amount },

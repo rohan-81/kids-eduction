@@ -310,7 +310,7 @@ describe('screen-level reward and race guards', () => {
     expect(read('app/calendar_habits.tsx')).toMatch(/if \(!rewardedHabitsRef\.current\.has\(habit\.id\)\)/);
     const stories = read('app/stories.tsx');
     expect(stories).toMatch(/rewardedChoicesRef\.current\.has\(choiceKey\)/);
-    expect(stories).toMatch(/if \(lessonRes\?\.isFirstTime\)/);
+    expect(stories).toMatch(/if \(lessonRes\?\.isFirstTime && storyBonusScopeKey === getScopedStorageKey\(/);
   });
 
   test('login / register ignore a second submit while a request is in flight', () => {

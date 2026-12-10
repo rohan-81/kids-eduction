@@ -61,18 +61,6 @@ export async function loadScopedStringSet(storageKey: string): Promise<Set<strin
   return new Set(next);
 }
 
-/** Atomically checks & marks `itemId` in a scoped AsyncStorage set; returns true only on first claim. */
-export async function claimScopedSetReward(storageKey: string, itemId: string): Promise<boolean> {
-  const set = await loadScopedStringSet(storageKey);
-  if (set.has(itemId)) return false;
-  set.add(itemId);
-  scopedSetCache.set(storageKey, set);
-  try {
-    await AsyncStorage.setItem(storageKey, JSON.stringify(Array.from(set)));
-  } catch {}
-  return true;
-}
-
 function buildLockKeys(kind: DailyLockKind): string[] {
   const { userSeg, profileSeg } = getActiveScopeSegment();
   const progressKey = storageService.getProgressKey();

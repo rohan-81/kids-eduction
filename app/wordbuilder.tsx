@@ -19,7 +19,7 @@ import { CoinLabel } from '../src/components/common/GoldCoinIcon';
 import { useGuestGameGate } from '../src/components/common/GuestGameGate';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { getTodayDateKey } from '../src/services/storageService';
-import { claimScopedSetReward, getScopedStorageKey, loadScopedStringSet } from '../src/utils/dailyLocks';
+import { getScopedStorageKey, loadScopedStringSet } from '../src/utils/dailyLocks';
 import type { TimerHandle } from '../src/utils/runtime';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset } from '../src/utils/remoteAssets';
@@ -151,7 +151,7 @@ const UI_TEXT = {
 };
 
 export default function WordBuilderScreen() {
-  const { speak, addCoins, recordScore, language, currentUser, activeProfileId } = useApp();
+  const { speak, claimLocalCoinReward, recordScore, language, currentUser, activeProfileId } = useApp();
 
   const activeLang = language || 'en';
   const puzzles = PUZZLES_BY_LANG[activeLang] || PUZZLES_BY_LANG.en;
@@ -274,13 +274,9 @@ export default function WordBuilderScreen() {
           speak(tUI.successMsg(currentPuzzle.word), activeLang);
           if (!awardedPuzzlesRef.current.has(currentPuzzle.id)) {
             awardedPuzzlesRef.current.add(currentPuzzle.id);
-            setEarnedCoinsThisSolve(true);
-            void claimScopedSetReward(awardedScopeKey, currentPuzzle.id).then((fresh) => {
-              if (fresh) {
-                void addCoins(10);
-              } else {
-                setEarnedCoinsThisSolve(false);
-              }
+            setEarnedCoinsThisSolve(false);
+            void claimLocalCoinReward(awardedScopeKey, currentPuzzle.id, 10).then((fresh) => {
+              setEarnedCoinsThisSolve(fresh);
             });
           } else {
             setEarnedCoinsThisSolve(false);

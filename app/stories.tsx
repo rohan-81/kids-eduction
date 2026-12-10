@@ -45,7 +45,7 @@ import * as Art from '../src/components/art3d/Art3D';
 import { VolumeIcon } from '../src/components/fun';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { getTodayDateKey } from '../src/services/storageService';
-import { claimScopedSetReward, getScopedStorageKey, loadScopedStringSet } from '../src/utils/dailyLocks';
+import { getScopedStorageKey, loadScopedStringSet } from '../src/utils/dailyLocks';
 import { webStyle } from '../src/utils/webStyle';
 import { useEyeComfortMode, BEDTIME_THEME } from '../src/utils/eyeComfortMode';
 import type { ImageAsset } from '../src/utils/remoteAssets';
@@ -410,7 +410,7 @@ const MagicChip: React.FC<{
 
 export default function StoryModeScreen() {
   const router = useRouter();
-  const { language, speak, addCoins, completeLesson, progress, voiceRate } = useApp();
+  const { language, speak, claimLocalCoinReward, completeLesson, progress, voiceRate } = useApp();
   const { width: screenW } = useWindowDimensions();
   // Alert.alert is a no-op on react-native-web; KidDialog works on every platform.
   const { dialog: kidDialog, notify } = useKidDialog();
@@ -704,10 +704,7 @@ export default function StoryModeScreen() {
       const choiceScopeKey = getScopedStorageKey('@kidszone_story_choices', getTodayDateKey());
       if (!rewardedChoicesRef.current.has(choiceKey)) {
         rewardedChoicesRef.current.add(choiceKey);
-        const claimed = await claimScopedSetReward(choiceScopeKey, choiceKey);
-        if (claimed) {
-          void addCoins(10);
-        }
+        await claimLocalCoinReward(choiceScopeKey, choiceKey, 10);
       }
     } else {
       soundEffects.playBuzzer();
@@ -733,12 +730,8 @@ export default function StoryModeScreen() {
     const storyBonusScopeKey = getScopedStorageKey('@kidszone_story_finish_bonus');
     try {
       const lessonRes = await completeLesson(selectedStory.id);
-      if (lessonRes?.isFirstTime) {
-        const claimedFinish = await claimScopedSetReward(storyBonusScopeKey, selectedStory.id);
-        if (claimedFinish) {
-          await addCoins(10);
-          earnedNow = true;
-        }
+      if (lessonRes?.isFirstTime && storyBonusScopeKey === getScopedStorageKey('@kidszone_story_finish_bonus')) {
+        earnedNow = await claimLocalCoinReward(storyBonusScopeKey, selectedStory.id, 10);
       }
     } catch { }
     setStoryCoinsEarned(earnedNow);
