@@ -1,3 +1,4 @@
+import lessonKnowledgeUpdates from '../../backend/data_exports/lesson_knowledge_updates.json';
 import lessonCardUpdates from '../../backend/data_exports/lesson_card_updates.json';
 import { LessonItem } from '../types';
 import { colors } from '../theme/colors';
@@ -10790,11 +10791,22 @@ import {
 } from '../utils/languageData';
 
 type CardText = Record<'gu' | 'hi' | 'en', string>;
-type LessonCardUpdate = { title?: string; knowledge?: CardText; prompt?: CardText };
+type LessonCardUpdate = {
+  title?: string;
+  knowledge?: CardText;
+  prompt?: CardText;
+  junior?: CardText;
+  exampleWord?: string;
+  subtitle?: string;
+  phonetic?: string;
+  audioPromptEn?: string;
+};
 const CARD_UPDATES: Record<string, LessonCardUpdate> = lessonCardUpdates;
+const KNOWLEDGE_UPDATES: Record<string, LessonCardUpdate> = lessonKnowledgeUpdates;
 
 export function getLessonCardUpdate(id: string): LessonCardUpdate | undefined {
-  return CARD_UPDATES[id];
+  const knowledge = KNOWLEDGE_UPDATES[id];
+  return knowledge ? { ...CARD_UPDATES[id], ...knowledge } : CARD_UPDATES[id];
 }
 
 export function getLessonDisplayLabels(
@@ -10802,7 +10814,12 @@ export function getLessonDisplayLabels(
   language: 'gu' | 'en' | 'hi'
 ): { primaryLabel: string; secondaryBracket: string } {
   const update = getLessonCardUpdate(item.id);
-  const labels = resolveLessonDisplayLabels(update?.title ? { ...item, title: update.title } : item, language);
+  const title = update?.title ?? item.title;
+  const labels = resolveLessonDisplayLabels(title !== item.title ? { ...item, title } : item, language);
+
+  if (item.categoryId === 'en-vowels') {
+    return { ...labels, secondaryBracket: update?.exampleWord ?? item.exampleWord ?? '' };
+  }
   if (item.categoryId === 'math') return labels;
 
   return {

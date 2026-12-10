@@ -5418,7 +5418,19 @@
         "audioPromptEn": "Strawberry",
         "visualColor": "#FFE4E6",
         "illustrationType": "fruit",
-        "imageUrl": "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=600&auto=format&fit=crop&q=80"
+        "imageUrl": "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=600&auto=format&fit=crop&q=80",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Each tiny dot on a strawberry is a small dry fruit called an achene. Each achene holds a seed.",
+            "gu": "સ્ટ્રોબેરી પરનું દરેક ટપકું એક નાનું સૂકું ફળ છે. દરેકની અંદર એક બીજ હોય છે.",
+            "hi": "स्ट्रॉबेरी का हर छोटा धब्बा एक नन्हा सूखा फल है। हर फल के अंदर एक बीज होता है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "Look closely at a strawberry. Each little dot has a seed inside.",
+            "gu": "સ્ટ્રોબેરીને નજીકથી જુઓ. દરેક નાના ટપકામાં એક બીજ છે.",
+            "hi": "स्ट्रॉबेरी को ध्यान से देखो। हर छोटे धब्बे के अंदर एक बीज है।"
+          }
+        }
       },
       {
         "id": "fr-papaya",
@@ -6823,7 +6835,19 @@
         "audioPromptHi": "आयत आकार",
         "audioPromptEn": "Rectangle Shape",
         "visualColor": "#E0F2FE",
-        "illustrationType": "shape"
+        "illustrationType": "shape",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "A rectangle has four right angles, each 90 degrees. Its opposite sides are equal. A door is an everyday example.",
+            "gu": "લંબચોરસના ચારેય ખૂણા ૯૦ અંશના સમકોણ છે. સામસામેની બાજુઓ સરખી છે. દરવાજો તેનો રોજિંદો દાખલો છે.",
+            "hi": "आयत के चारों कोण ९० डिग्री के समकोण होते हैं। आमने-सामने की भुजाएँ बराबर होती हैं। दरवाज़ा इसका एक उदाहरण है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "A rectangle has four square corners, like a door.",
+            "gu": "લંબચોરસને દરવાજા જેવા ચાર સમકોણ હોય છે.",
+            "hi": "आयत के चार कोने दरवाज़े जैसे सीधे होते हैं।"
+          }
+        }
       },
       {
         "id": "cs-oval",
@@ -11177,7 +11201,7 @@
         "title": "Vowel E • સ્વર E • स्वर E",
         "subtitle": "Short /ɛ/ and Long /iː/ sounds: Egg, Elephant, Bed, Pen",
         "phonetic": "Vowel E (/ɛ/)",
-        "exampleWord": "Egg",
+        "exampleWord": "Elephant",
         "exampleMeaning": "Second musical vowel letter in English",
         "exampleMeaningGu": "અંગ્રેજીનો બીજો સ્વર E",
         "exampleMeaningHi": "अंग्रेजी का दूसरा स्वर E",
@@ -11189,9 +11213,14 @@
         "illustrationType": "letter",
         "lessonData": {
           "cardKnowledge": {
-            "en": "E is a vowel. Listen for its short sound at the start of elephant.",
-            "gu": "E અંગ્રેજી સ્વર છે. Elephant શબ્દની શરૂઆતમાં તેનો ટૂંકો અવાજ સાંભળો.",
-            "hi": "E अंग्रेज़ी का स्वर है। Elephant की शुरुआत में इसकी छोटी ध्वनि सुनो।"
+            "en": "E is a vowel. Elephant starts with the short E sound. You can hear that same sound in bed.",
+            "gu": "E અંગ્રેજી સ્વર છે. Elephant ટૂંકા Eના અવાજથી શરૂ થાય છે. એ જ અવાજ bedમાં પણ સાંભળાય છે.",
+            "hi": "E अंग्रेज़ी का स्वर है। Elephant की शुरुआत छोटी E ध्वनि से होती है। यही ध्वनि bed में भी सुनाई देती है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "E for elephant. Listen to the first sound in elephant.",
+            "gu": "E for Elephant. Elephantનો પહેલો અવાજ સાંભળો.",
+            "hi": "E for Elephant. Elephant की पहली ध्वनि सुनो।"
           }
         }
       },
@@ -11229,8 +11258,8 @@
         "ageGroup": "all",
         "symbol": "O",
         "title": "Vowel O • સ્વર O • स्वर O",
-        "subtitle": "Short /ɒ/ and Long /oʊ/ sounds: Orange, Owl, Pot, Dog",
-        "phonetic": "Vowel O (/ɒ/)",
+        "subtitle": "Listen to O in Orange, Open, Pot, and Dog",
+        "phonetic": "Vowel O",
         "exampleWord": "Orange",
         "exampleMeaning": "Round friendly vowel letter in English",
         "exampleMeaningGu": "અંગ્રેજીનો ચોથો સ્વર O",
@@ -11243,9 +11272,14 @@
         "illustrationType": "letter",
         "lessonData": {
           "cardKnowledge": {
-            "en": "O is a vowel. Listen for its short sound at the start of octopus.",
-            "gu": "O અંગ્રેજી સ્વર છે. Octopus શબ્દની શરૂઆતમાં તેનો ટૂંકો અવાજ સાંભળો.",
-            "hi": "O अंग्रेज़ी का स्वर है। Octopus की शुरुआत में इसकी छोटी ध्वनि सुनो।"
+            "en": "O is a vowel. Orange starts with the letter O. This letter can sound different in words such as orange and open.",
+            "gu": "O અંગ્રેજી સ્વર છે. Orangeની શરૂઆત Oથી થાય છે. Orange અને openમાં Oનો અવાજ જુદો હોઈ શકે છે.",
+            "hi": "O अंग्रेज़ी का स्वर है। Orange की शुरुआत O से होती है। Orange और open में O की ध्वनि अलग हो सकती है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "O for orange. Find the O at the start of orange.",
+            "gu": "O for Orange. Orangeની શરૂઆતનો O શોધો.",
+            "hi": "O for Orange. Orange की शुरुआत में O ढूँढ़ो।"
           }
         }
       },
@@ -12113,9 +12147,22 @@
         "audioPrompt": "The sun is bright. ... સૂર્ય તેજસ્વી છે. ... सूरज चमकदार है।",
         "audioPromptGu": "ધ સન ઇઝ બ્રાઇટ - સૂર્ય તેજસ્વી છે.",
         "audioPromptHi": "द सन इज़ ब्राइट - सूरज चमकदार है।",
-        "audioPromptEn": "The sun is bright and shines warm.",
+        "audioPromptEn": "The Sun is bright.",
         "visualColor": "#FEF3C7",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "The Sun shines brightly and warms Earth. In the sentence The Sun is bright, bright describes the Sun.",
+            "gu": "સૂર્ય તેજસ્વી રીતે ચમકે છે અને પૃથ્વીને ગરમી આપે છે. The Sun is bright વાક્યમાં bright સૂર્યનું વર્ણન કરે છે.",
+            "hi": "सूर्य तेज़ चमकता है और पृथ्वी को गरम करता है। The Sun is bright वाक्य में bright सूर्य के बारे में बताता है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "The Sun is bright. Say this sentence aloud.",
+            "gu": "The Sun is bright એટલે સૂર્ય તેજસ્વી છે. આ વાક્ય મોટેથી બોલો.",
+            "hi": "The Sun is bright का मतलब है सूर्य चमकदार है। यह वाक्य बोलकर देखो।"
+          },
+          "audioPromptEn": "The Sun is bright."
+        }
       },
       {
         "id": "sent-4",
@@ -13718,7 +13765,19 @@
         "audioPromptHi": "बिजली के बल्ब ने अंधेरे को दूर भगा दिया",
         "audioPromptEn": "The electric bulb turned night into bright daylight in homes",
         "visualColor": "#FEF3C7",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "In 1879 Thomas Edison developed a practical incandescent lamp. Joseph Swan and other inventors also helped develop electric lighting.",
+            "gu": "૧૮૭૯માં થોમસ એડિસને ઉપયોગમાં લઈ શકાય એવો તંતુવાળો વીજ બલ્બ વિકસાવ્યો. જોસેફ સ્વાન અને બીજા શોધકોએ પણ વીજ પ્રકાશના વિકાસમાં ફાળો આપ્યો.",
+            "hi": "१८७९ में थॉमस एडिसन ने उपयोगी तंतु वाला बिजली का बल्ब विकसित किया। जोसेफ़ स्वान और दूसरे आविष्कारकों ने भी बिजली की रोशनी के विकास में योगदान दिया।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "A light bulb uses electricity to make light. Many inventors helped develop it.",
+            "gu": "બલ્બ વીજળીથી પ્રકાશ આપે છે. તેને બનાવવામાં ઘણા શોધકોનો ફાળો હતો.",
+            "hi": "बल्ब बिजली से रोशनी देता है। इसे विकसित करने में कई आविष्कारकों ने योगदान दिया।"
+          }
+        }
       },
       {
         "id": "inv-telephone",
@@ -14441,7 +14500,19 @@
         "audioPromptHi": "भारत में तीन मुख्य ऋतुएं होती हैं",
         "audioPromptEn": "Summer, Monsoon and Winter repeat in a continuous annual cycle",
         "visualColor": "#D1FAE5",
-        "illustrationType": "math"
+        "illustrationType": "math",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "In many parts of India, the year is often described as summer, monsoon, and winter. Places have different seasons and rainy periods depending on where they are.",
+            "gu": "ભારતના ઘણા વિસ્તારોમાં વર્ષને ઉનાળો, ચોમાસું અને શિયાળો એમ સમજાવાય છે. વિસ્તાર પ્રમાણે ઋતુ અને વરસાદનો સમય બદલાય છે.",
+            "hi": "भारत के कई हिस्सों में साल को गर्मी, मानसून और सर्दी के रूप में समझाया जाता है। अलग-अलग जगहों पर मौसम और बारिश का समय बदलता है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "In many parts of India, summer is hot, the monsoon is rainy, and winter is cooler.",
+            "gu": "ભારતના ઘણા ભાગોમાં ઉનાળો ગરમ, ચોમાસું વરસાદી અને શિયાળો ઠંડો હોય છે.",
+            "hi": "भारत के कई हिस्सों में गर्मी गरम होती है, मानसून में बारिश होती है और सर्दी ठंडी होती है।"
+          }
+        }
       },
       {
         "id": "time-sixty-seconds",
@@ -15034,7 +15105,19 @@
         "audioPromptHi": "सूरजमुखी सूरज की तरफ देखता है",
         "audioPromptEn": "Sunflower turns towards the bright sun",
         "visualColor": "#FEF3C7",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Young sunflowers turn as the Sun moves across the sky. Mature flower heads usually stay facing east, where they catch the morning sunlight.",
+            "gu": "ઉગતાં સૂર્યમુખી સૂર્યની દિશા પ્રમાણે ફરે છે. પરિપક્વ ફૂલ સામાન્ય રીતે પૂર્વ તરફ રહે છે, જ્યાં તેને સવારનો તડકો મળે છે.",
+            "hi": "बढ़ते सूरजमुखी सूर्य की दिशा के साथ घूमते हैं। बड़े फूल आम तौर पर पूर्व की ओर रहते हैं, जहाँ उन्हें सुबह की धूप मिलती है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "Young sunflowers turn toward sunlight. Fully grown flowers usually face east.",
+            "gu": "ઉગતાં સૂર્યમુખી સૂર્ય તરફ ફરે છે. મોટાં ફૂલ સામાન્ય રીતે પૂર્વ તરફ રહે છે.",
+            "hi": "बढ़ते सूरजमुखी सूरज की ओर घूमते हैं। बड़े फूल आम तौर पर पूर्व की ओर रहते हैं।"
+          }
+        }
       },
       {
         "id": "plant-lotus",
@@ -15354,7 +15437,19 @@
         "audioPromptHi": "रोज ब्रश करने से दाँत चमकते हैं",
         "audioPromptEn": "Brush daily to keep your teeth sparkling white",
         "visualColor": "#E0F2FE",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Brush your teeth in the morning and before bed. Brushing with fluoride toothpaste helps remove plaque and protect teeth from decay.",
+            "gu": "સવારે અને સૂતા પહેલાં દાંત સાફ કરો. ફ્લોરાઇડવાળી ટૂથપેસ્ટ દાંત પરની ચીકણી પરત દૂર કરવામાં અને સડો અટકાવવામાં મદદ કરે છે.",
+            "hi": "सुबह और सोने से पहले दाँत साफ़ करो। फ़्लोराइड वाला टूथपेस्ट दाँतों पर जमी परत हटाने और सड़न रोकने में मदद करता है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "Brush your teeth in the morning and before bed to help keep them healthy.",
+            "gu": "દાંત સ્વસ્થ રાખવા સવારે અને સૂતા પહેલાં બ્રશ કરો.",
+            "hi": "दाँत स्वस्थ रखने के लिए सुबह और सोने से पहले ब्रश करो।"
+          }
+        }
       },
       {
         "id": "body-legs",
@@ -15541,7 +15636,19 @@
         "audioPromptHi": "पेड़ हमें सांस लेने के लिए ऑक्सीजन देते हैं",
         "audioPromptEn": "Trees produce oxygen for us to breathe clean air",
         "visualColor": "#E0F2FE",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Plants and tiny organisms in the ocean release oxygen as they use sunlight to make food. Ocean organisms account for about half of the oxygen produced on Earth.",
+            "gu": "છોડ અને સમુદ્રના સૂક્ષ્મ જીવ સૂર્યપ્રકાશની મદદથી ખોરાક બનાવતાં ઓક્સિજન છોડે છે. પૃથ્વી પર બનતા ઓક્સિજનનો લગભગ અડધો ભાગ સમુદ્રના જીવ બનાવે છે.",
+            "hi": "पौधे और समुद्र के सूक्ष्म जीव धूप की मदद से भोजन बनाते समय ऑक्सीजन छोड़ते हैं। पृथ्वी पर बनने वाली लगभग आधी ऑक्सीजन समुद्री जीव बनाते हैं।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "Trees and tiny living things in the sea help make the oxygen we breathe.",
+            "gu": "વૃક્ષો અને સમુદ્રના નાનકડા જીવ આપણે શ્વાસમાં લઈએ છીએ તે ઓક્સિજન બનાવવામાં મદદ કરે છે.",
+            "hi": "पेड़ और समुद्र के नन्हे जीव साँस लेने वाली ऑक्सीजन बनाने में मदद करते हैं।"
+          }
+        }
       },
       {
         "id": "water-ice",
@@ -15561,7 +15668,19 @@
         "audioPromptHi": "बर्फ बहुत ठंडी होती है",
         "audioPromptEn": "Ice is water frozen solid into cold crystals",
         "visualColor": "#EDE9FE",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Pure water freezes at about 0°C. Ice floats because it is less dense than liquid water: an ice cube has less mass than the same volume of water.",
+            "gu": "શુદ્ધ પાણી લગભગ ૦°Cએ જામે છે. બરફની ઘનતા પાણી કરતાં ઓછી હોય છે. એટલે સરખા કદના પાણી કરતાં બરફનું વજન ઓછું હોય છે અને તે તરે છે.",
+            "hi": "शुद्ध पानी लगभग ०°C पर जमता है। बर्फ़ का घनत्व पानी से कम होता है। इसलिए बराबर आकार के पानी से कम वज़न वाली बर्फ़ तैरती है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "Water becomes ice when it freezes. Put an ice cube in a glass of water and it floats.",
+            "gu": "પાણી જામે એટલે બરફ બને. પાણીના ગ્લાસમાં બરફનો ટુકડો નાખો તો તે ઉપર તરે.",
+            "hi": "पानी जमकर बर्फ़ बन जाता है। पानी के गिलास में बर्फ़ का टुकड़ा डालो तो वह तैरता है।"
+          }
+        }
       },
       {
         "id": "water-cycle",
@@ -16228,7 +16347,19 @@
         "audioPromptHi": "तारे रात में आसमान को सुंदर बनाते हैं",
         "audioPromptEn": "Stars twinkle like diamonds high up in the universe",
         "visualColor": "#FEF3C7",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Moving air in Earth’s atmosphere bends starlight by different amounts. That makes the stars seem to twinkle when we look up from Earth.",
+            "gu": "પૃથ્વીના વાતાવરણમાં હવા હલતી રહે છે અને તારાનો પ્રકાશ થોડો વળે છે. તેથી પૃથ્વી પરથી તારા ટમટમતા દેખાય છે.",
+            "hi": "पृथ्वी के वातावरण की हिलती हवा तारों की रोशनी को थोड़ा मोड़ती है। इसलिए पृथ्वी से देखने पर तारे टिमटिमाते दिखते हैं।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "Moving air above Earth makes the stars look like they are blinking.",
+            "gu": "પૃથ્વી ઉપરની હલતી હવાને કારણે તારા ટમટમતા દેખાય છે.",
+            "hi": "पृथ्वी के ऊपर हिलती हवा की वजह से तारे टिमटिमाते दिखते हैं।"
+          }
+        }
       },
       {
         "id": "space-rocket",
@@ -16288,7 +16419,19 @@
         "audioPromptHi": "बल्ब से रात में भी चारों तरफ उजाला हो जाता है",
         "audioPromptEn": "Thomas Edison invented the light bulb to brighten our nights",
         "visualColor": "#FEF3C7",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Electricity heats the thin filament in an incandescent bulb until it glows. Edison, Joseph Swan, and other inventors helped develop practical electric lamps.",
+            "gu": "વીજળી બલ્બના પાતળા તંતુને ગરમ કરે છે અને તે ઝગમે છે. એડિસન, જોસેફ સ્વાન અને બીજા શોધકોએ ઉપયોગી વીજ બલ્બ વિકસાવવામાં ફાળો આપ્યો.",
+            "hi": "बिजली बल्ब के पतले तंतु को इतना गरम करती है कि वह चमकने लगता है। एडिसन, जोसेफ़ स्वान और दूसरे आविष्कारकों ने उपयोगी बिजली के बल्ब विकसित किए।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "The thin wire inside this kind of bulb glows when electricity heats it.",
+            "gu": "આ બલ્બની અંદરનો પાતળો તાર વીજળીથી ગરમ થઈને ચમકે છે.",
+            "hi": "इस तरह के बल्ब का पतला तार बिजली से गरम होकर चमकता है।"
+          }
+        }
       },
       {
         "id": "sci-gravity",
@@ -16308,7 +16451,19 @@
         "audioPromptHi": "गुरुत्वाकर्षण के कारण ही हर चीज नीचे गिरती है",
         "audioPromptEn": "Gravity pulls things gently towards the center of Earth",
         "visualColor": "#D1FAE5",
-        "illustrationType": "object"
+        "illustrationType": "object",
+        "lessonData": {
+          "cardKnowledge": {
+            "en": "Gravity pulls objects toward each other. Newton described this force with a law that explains both a falling apple and the Moon’s orbit.",
+            "gu": "ગુરુત્વાકર્ષણ પદાર્થોને એકબીજા તરફ ખેંચે છે. ન્યૂટનના નિયમથી સફરજન કેમ પડે છે અને ચંદ્ર પૃથ્વીની આસપાસ કેમ ફરે છે તે સમજાય છે.",
+            "hi": "गुरुत्वाकर्षण चीज़ों को एक-दूसरे की ओर खींचता है। न्यूटन का नियम समझाता है कि सेब क्यों गिरता है और चंद्रमा पृथ्वी के चारों ओर कैसे घूमता है।"
+          },
+          "cardKnowledgeJunior": {
+            "en": "When you let go of a ball, Earth’s gravity pulls it down.",
+            "gu": "દડો છોડો ત્યારે પૃથ્વીનું ગુરુત્વાકર્ષણ તેને નીચે ખેંચે છે.",
+            "hi": "जब तुम गेंद छोड़ते हो, पृथ्वी का गुरुत्वाकर्षण उसे नीचे खींचता है।"
+          }
+        }
       },
       {
         "id": "sci-telescope",

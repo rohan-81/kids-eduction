@@ -596,6 +596,8 @@ export default function LessonDetailScreen() {
 
   const storyPrompt = getLessonCardUpdate(currentLesson.id)?.prompt?.[language] || currentLesson.lessonData?.cardPrompt?.[language];
   const adaptation = getLessonAgeAdaptation(currentLesson, ageGroup, language);
+  const knowledge = adaptation.funFact;
+  const listenToKnowledgeLabel = language === 'gu' ? 'માહિતી સાંભળો' : language === 'hi' ? 'जानकारी सुनें' : 'Listen to the fact';
 
   const isLetterCategory =
     currentLesson.categoryId === 'en-alphabet' ||
@@ -1002,7 +1004,7 @@ export default function LessonDetailScreen() {
           })() : null}
 
           {/* Class 3-5: In-Depth Educational Fun Fact Card (hidden for interactive missing-number puzzles) */}
-          {adaptation?.funFact && currentLesson.categoryId !== 'math-missing' && (!storyPrompt || revealedStoryId === currentLesson.id) ? (
+          {knowledge && currentLesson.categoryId !== 'math-missing' && (!storyPrompt || revealedStoryId === currentLesson.id) ? (
             <View style={[styles.funFactCard, isNarrow && styles.funFactCardNarrow, shadows.soft]}>
               <View style={styles.funFactHeaderRow}>
                 <Text style={styles.funFactTitle}>
@@ -1022,7 +1024,23 @@ export default function LessonDetailScreen() {
                   </Text>
                 </View>
               </View>
-              <Text style={styles.funFactBody}>{adaptation.funFact}</Text>
+              <Text style={styles.funFactBody}>{knowledge}</Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={listenToKnowledgeLabel}
+                onPress={() => {
+                  animalPlaybackRef.current++;
+                  soundEffects.stopAnimalSound();
+                  clearKnowledgePauseTimer();
+                  audioService.stop();
+                  speak(knowledge, language);
+                }}
+                testID="lesson-knowledge-audio"
+                style={styles.knowledgeAudioButton}
+              >
+                <AppIcon name="speaker" size={18} />
+                <Text style={styles.funFactBadgeText}>{listenToKnowledgeLabel}</Text>
+              </TouchableOpacity>
             </View>
           ) : null}
 
@@ -1557,6 +1575,13 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
     color: '#92400E',
+  },
+  knowledgeAudioButton: {
+    alignSelf: 'flex-start',
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.xs,
+    minHeight: 44,
   },
   funFactBody: {
     fontSize: 14,

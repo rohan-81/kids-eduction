@@ -14,7 +14,7 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 
 import * as fs from 'fs';
 import * as path from 'path';
-import { LESSONS, getLessonAudio } from '../src/data/lessons';
+import { LESSONS, getLessonAudio, getLessonDisplayLabels } from '../src/data/lessons';
 import { getLessonAgeAdaptation, getLessonSpeechPayload } from '../src/utils/ageDetailHelper';
 import { mapBackendLesson } from '../src/services/apiService';
 import { indicToPhoneticRoman } from '../src/services/audioService';
@@ -121,6 +121,25 @@ describe('Lesson Titles, Did You Know Knowledge & Drill Audio', () => {
     expect(getLessonAgeAdaptation(lesson('vowel-u'), '6-8', 'hi').funFact).toContain('स्वर');
     expect(getLessonAgeAdaptation(lesson('inv-zero'), '6-8', 'en').funFact).toContain('Brahmagupta');
     expect(getLessonSpeechPayload(lesson('prob-apple-add'), 'en', '6-8').text).toMatch(/How many apples.*\?$/);
+  });
+
+  test('vowel examples match spoken words and new knowledge is adapted by age', () => {
+    const getLesson = (id: string) => LESSONS.find((lesson) => lesson.id === id)!;
+    for (const [id, example] of [['vowel-e', 'Elephant'], ['vowel-o', 'Orange']]) {
+      const lesson = getLesson(id);
+      expect(getLessonDisplayLabels(lesson, 'en').secondaryBracket).toBe(example);
+      expect(getLessonSpeechPayload(lesson, 'en', '6-8').text).toContain(example);
+      expect(getLessonAgeAdaptation(lesson, '6-8', 'en').funFact?.toLowerCase()).toContain(example.toLowerCase());
+    }
+
+    for (const language of ['gu', 'hi', 'en'] as const) {
+      const lesson = getLesson('water-ice');
+      const junior = getLessonAgeAdaptation(lesson, '4-6', language).funFact;
+      const older = getLessonAgeAdaptation(lesson, '6-8', language).funFact;
+      expect(junior).toBeTruthy();
+      expect(older).toBeTruthy();
+      expect(junior).not.toBe(older);
+    }
   });
 
   test('lesson detail preloads knowledge audio immediately and uses calibrated short pause', () => {

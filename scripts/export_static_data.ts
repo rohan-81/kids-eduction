@@ -198,7 +198,16 @@ const withCardUpdate = (lesson: (typeof LESSONS)[number]) => {
   return {
     ...lesson,
     title: update.title ?? lesson.title,
-    lessonData: { ...lesson.lessonData, cardKnowledge: update.knowledge, cardPrompt: update.prompt },
+    exampleWord: update.exampleWord ?? lesson.exampleWord,
+    subtitle: update.subtitle ?? lesson.subtitle,
+    phonetic: update.phonetic ?? lesson.phonetic,
+    lessonData: {
+      ...lesson.lessonData,
+      ...(update.audioPromptEn ? { audioPromptEn: update.audioPromptEn } : {}),
+      cardKnowledge: update.knowledge,
+      cardKnowledgeJunior: update.junior,
+      cardPrompt: update.prompt,
+    },
   };
 };
 

@@ -1488,7 +1488,11 @@ export function getLessonAgeAdaptation(
   let funFact: string | null = null;
   if (ageGroup === '6-8' || ageGroup === '4-6') {
     const lid = (lesson.id || '').toLowerCase();
-    funFact = getLessonCardUpdate(lid)?.knowledge?.[language] || lesson.lessonData?.cardKnowledge?.[language] || null;
+    const cardUpdate = getLessonCardUpdate(lid);
+    const juniorFact = ageGroup === '4-6'
+      ? cardUpdate?.junior?.[language] || lesson.lessonData?.cardKnowledgeJunior?.[language]
+      : undefined;
+    funFact = juniorFact || cardUpdate?.knowledge?.[language] || lesson.lessonData?.cardKnowledge?.[language] || null;
 
     // A. Ghadiya (Times Tables) Dynamic Educational Fact
     if (lesson.categoryId === 'ghadiya') {
@@ -1508,6 +1512,10 @@ export function getLessonAgeAdaptation(
     }
 
     // B. Direct ID Match in EDUCATIONAL_FACTS_MAP
+    if (ageGroup === '4-6' && lesson.categoryId === 'ghadiya' && funFact) {
+      funFact = funFact.replace(/([.।]) .+$/, '$1');
+    }
+
     if (!funFact && EDUCATIONAL_FACTS_MAP[lid]) {
       funFact = EDUCATIONAL_FACTS_MAP[lid][language];
     }
