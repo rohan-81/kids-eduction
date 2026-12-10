@@ -353,7 +353,7 @@ export default function AvatarScreen() {
               {dob ? (
                 <Text style={styles.dobPillTitle}>
                   {language === 'gu' ? 'જન્મ તારીખ: ' : language === 'hi' ? 'जन्म तिथि: ' : 'Birthday: '}
-                  <Text style={styles.dobPillHighlight}>{dob}</Text>
+                  <Text style={styles.dobPillHighlight}>{formatNumberDigits(dob, language)}</Text>
                   {childAge !== null ? (
                     language === 'gu'
                       ? ` • ${formatNumberDigits(childAge, language)} વર્ષ`
@@ -794,7 +794,7 @@ export default function AvatarScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={[styles.dobPickerButtonText, !tempDob && styles.dobPickerButtonPlaceholder]}>
                   {tempDob
-                    ? tempDob
+                    ? formatNumberDigits(tempDob, language)
                     : language === 'gu'
                       ? 'તારીખ પસંદ કરવા ટચ કરો'
                       : language === 'hi'

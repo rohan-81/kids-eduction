@@ -469,7 +469,8 @@ export const apiService = {
   async fetchLessons(
     language?: AppLanguage,
     ageGroup?: AgeGroup,
-    category?: string
+    category?: string,
+    onRefresh?: (lessons: LessonItem[]) => void,
   ): Promise<LessonItem[]> {
     // The request filters by age group when no category is given, so the cache key must too;
     // otherwise a class change could be served another class's (incomplete) list (audit P2-3).
@@ -514,14 +515,12 @@ export const apiService = {
 
           if (response.ok) {
             const respEtag = response.headers?.get?.('ETag');
-            if (respEtag) {
-              await AsyncStorage.setItem(etagKey, respEtag).catch(() => {});
-            }
             const results = listFrom<BackendLesson>(await response.json());
             if (results.length > 0) {
               const mapped: LessonItem[] = results.map(mapBackendLesson);
               try {
                 await AsyncStorage.setItem(cacheKey, JSON.stringify(mapped));
+                if (respEtag) await AsyncStorage.setItem(etagKey, respEtag);
                 // The global cache backs fetchLessonById: merge by id instead of replacing it
                 // with this (filtered) subset.
                 const globalList = (await readJsonCache<LessonItem[]>(CACHE_KEYS.LESSONS)) || [];
@@ -549,7 +548,9 @@ export const apiService = {
     if (Array.isArray(cached) && cached.length > 0) {
       const hit = filterCached(cached);
       if (hit.length > 0) {
-        void refreshFromNetwork();
+        void refreshFromNetwork().then((fresh) => {
+          if (fresh) onRefresh?.(filterCached(fresh));
+        });
         return hit;
       }
     }

@@ -96,7 +96,7 @@ import {
   GUJARATI_NUMBERS,
   ENGLISH_NUMBERS,
 } from '../../src/utils/languageData';
-import { filterLessonsForClass, getLessonSpeechPayload } from '../../src/utils/ageDetailHelper';
+import { filterLessonsForClass } from '../../src/utils/ageDetailHelper';
 import { isBirdLesson } from '../../src/utils/lessonNavigation';
 import * as Art from '../../src/components/art3d/Art3D';
 import { webStyle } from '../../src/utils/webStyle';
@@ -707,16 +707,15 @@ export default function CategoryLessonsScreen() {
     setLessons(filteredLocal);
     setIsLoadingLessons(filteredLocal.length === 0);
 
+    const applyFetchedLessons = (fetched: LessonItem[]) => {
+      if (!isMounted || fetched.length === 0) return;
+      const filteredFetched = applyCurriculumFilters(fetched);
+      if (filteredFetched.length > 0) setLessons(filteredFetched);
+    };
+
     apiService
-      .fetchLessons(language, ageGroup, currentCategory.id)
-      .then((fetched) => {
-        if (isMounted && fetched && fetched.length > 0) {
-          const filteredFetched = applyCurriculumFilters(fetched);
-          if (filteredFetched.length > 0) {
-            setLessons(filteredFetched);
-          }
-        }
-      })
+      .fetchLessons(language, ageGroup, currentCategory.id, applyFetchedLessons)
+      .then(applyFetchedLessons)
       .finally(() => {
         if (isMounted) setIsLoadingLessons(false);
       });
@@ -1470,11 +1469,8 @@ export default function CategoryLessonsScreen() {
 
   const navigatingToChildRef = useRef(false);
 
-  const handleQuickPlay = useCallback((e: GestureResponderEvent, item: LessonItem) => {
-    e?.stopPropagation?.();
-    soundEffects.playBubblePop();
-
-    const drillCategories = new Set([
+  const getQuickPlayAudio = useCallback((item: LessonItem) => {
+    const drillCategories = [
       'numbers',
       'gu-varnamala',
       'gu-barakhadi',
@@ -1483,25 +1479,23 @@ export default function CategoryLessonsScreen() {
       'en-phonics',
       'en-vowels',
       'ghadiya',
-    ]);
-    if (drillCategories.has(item.categoryId)) {
-      const drill = getLessonAudio(item, language);
-      speak(drill.text, drill.lang);
-      return;
-    }
+    ];
+    if (drillCategories.includes(item.categoryId)) return getLessonAudio(item, language);
 
     const { primaryLabel } = getLessonDisplayLabels(item, language);
     const cleanLabel = (primaryLabel || '')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-    if (cleanLabel) {
-      speak(cleanLabel, language);
-      return;
-    }
-    const fallback = getLessonAudio(item, language);
-    speak(fallback.text, fallback.lang);
-  }, [language, speak]);
+    return cleanLabel ? { text: cleanLabel, lang: language } : getLessonAudio(item, language);
+  }, [language]);
+
+  const handleQuickPlay = useCallback((e: GestureResponderEvent, item: LessonItem) => {
+    e?.stopPropagation?.();
+    soundEffects.playBubblePop();
+    const audio = getQuickPlayAudio(item);
+    speak(audio.text, audio.lang);
+  }, [getQuickPlayAudio, speak]);
 
   const handleOpenLesson = useCallback((item: LessonItem) => {
     navigatingToChildRef.current = true;
@@ -1535,17 +1529,12 @@ export default function CategoryLessonsScreen() {
     const tid = setTimeout(() => {
       const preloadCount = Platform.OS === 'web' ? 6 : 4;
       for (const item of displayedLessons.slice(0, preloadCount)) {
-        const audio = getLessonSpeechPayload(item, language, ageGroup);
-        if (audio.labelText && audio.knowledgeText) {
-          audioService.preloadSpeech(audio.labelText, audio.lang);
-          audioService.preloadSpeech(audio.knowledgeText, audio.lang);
-        } else if (audio.text) {
-          audioService.preloadSpeech(audio.text, audio.lang);
-        }
+        const audio = getQuickPlayAudio(item);
+        if (audio.text) audioService.preloadSpeech(audio.text, audio.lang);
       }
     }, 450);
     return () => clearTimeout(tid);
-  }, [displayedLessons, language, ageGroup]);
+  }, [displayedLessons, getQuickPlayAudio]);
 
   useEffect(() => {
     return () => {

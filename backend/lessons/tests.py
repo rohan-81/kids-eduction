@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 from django.test import override_settings
 from django.test import TestCase
 from lessons.models import Category, Lesson
@@ -42,7 +43,8 @@ class LessonModelAndAPITest(TestCase):
     def test_lesson_title_update_invalidates_cached_catalog(self):
         url = '/api/lessons/?category=gujarati&language=gu'
         etag = self.client.get(url)['ETag']
-        self.assertEqual(self.client.get(url, HTTP_IF_NONE_MATCH=etag).status_code, 304)
+        with patch('lessons.serializers.LessonSerializer.to_representation', side_effect=AssertionError):
+            self.assertEqual(self.client.get(url, HTTP_IF_NONE_MATCH=etag).status_code, 304)
 
         Lesson.objects.filter(pk=self.lesson.pk).update(title='અનાનસ')
         updated = self.client.get(url, HTTP_IF_NONE_MATCH=etag)

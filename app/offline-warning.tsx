@@ -250,7 +250,9 @@ export default function OfflineWarningScreen() {
               checkingNet
                 ? language === 'gu'
                   ? 'તપાસી રહ્યા છીએ...'
-                  : 'Checking...'
+                  : language === 'hi'
+                    ? 'जाँच हो रही है…'
+                    : 'Checking...'
                 : language === 'gu'
                 ? 'ઇન્ટરનેટ ચાલુ છે? Login પર જાઓ'
                 : language === 'hi'

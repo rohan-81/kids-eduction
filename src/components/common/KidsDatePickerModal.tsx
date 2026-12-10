@@ -213,7 +213,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
             {/* 1. Day Column */}
             <View style={styles.pickerCol}>
               <Text style={styles.colTitle}>
-                {language === 'gu' ? 'તારીખ (Day)' : language === 'hi' ? 'दिन (Day)' : 'Day'}
+                {language === 'gu' ? 'તારીખ' : language === 'hi' ? 'दिन' : 'Day'}
               </Text>
               <ScrollView style={styles.colScroll} showsVerticalScrollIndicator={false}>
                 {daysArray.map((d) => {
@@ -240,7 +240,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
             {/* 2. Month Column */}
             <View style={[styles.pickerCol, { flex: 1.3 }]}>
               <Text style={styles.colTitle}>
-                {language === 'gu' ? 'મહિનો (Month)' : language === 'hi' ? 'माह (Month)' : 'Month'}
+                {language === 'gu' ? 'મહિનો' : language === 'hi' ? 'माह' : 'Month'}
               </Text>
               <ScrollView style={styles.colScroll} showsVerticalScrollIndicator={false}>
                 {MONTHS_DATA.map((m) => {
@@ -268,7 +268,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
             {/* 3. Year Column */}
             <View style={styles.pickerCol}>
               <Text style={styles.colTitle}>
-                {language === 'gu' ? 'વર્ષ (Year)' : language === 'hi' ? 'वर्ष (Year)' : 'Year'}
+                {language === 'gu' ? 'વર્ષ' : language === 'hi' ? 'वर्ष' : 'Year'}
               </Text>
               <ScrollView style={styles.colScroll} showsVerticalScrollIndicator={false}>
                 {YEARS_DATA.map((y) => {

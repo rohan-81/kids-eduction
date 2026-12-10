@@ -46,6 +46,29 @@ describe('Dynamic Content & Model Service', () => {
     expect(hindiLessons.length).toBe(50);
   });
 
+  test('fetchLessons delivers a fresh list after returning a cached one', async () => {
+    const row = { id: 1, stable_id: 'test-vehicle', title: 'Old name', language: 'all', age_group: 'all', category: 'gk-vehicles' };
+    const response = (title: string) => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => null },
+      json: async () => [{ ...row, title }],
+    }) as unknown as Response;
+    const fetchMock = jest.spyOn(global, 'fetch');
+    fetchMock.mockResolvedValueOnce(response('Old name')).mockResolvedValueOnce(response('New name'));
+
+    try {
+      await apiService.fetchLessons('hi', undefined, row.category);
+      let refreshed!: (title: string) => void;
+      const freshTitle = new Promise<string>((resolve) => { refreshed = resolve; });
+      const cached = await apiService.fetchLessons('hi', undefined, row.category, (lessons) => refreshed(lessons[0].title));
+      expect(cached[0].title).toBe('Old name');
+      await expect(freshTitle).resolves.toBe('New name');
+    } finally {
+      fetchMock.mockRestore();
+    }
+  });
+
   test('fetchStories returns all moral stories with scene data', async () => {
     const stories = await apiService.fetchStories('gu');
     expect(Array.isArray(stories)).toBe(true);

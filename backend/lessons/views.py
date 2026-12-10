@@ -4,8 +4,10 @@ from rest_framework.decorators import action
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from django.conf import settings
+from django.db import connection
 from pathlib import Path
 import hashlib
+import os
 import re
 import logging
 from config.media import serve_media
@@ -97,16 +99,30 @@ class LessonViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset.order_by('order', 'id')
 
     def list(self, request, *args, **kwargs):
-        queryset = self.filter_queryset(self.get_queryset())
-        data = self.get_serializer(queryset, many=True).data
-        # Corrections to existing lessons leave their IDs and creation dates intact.
-        etag = f'W/"{hashlib.sha256(JSONRenderer().render(data)).hexdigest()}"'
-        if request.META.get('HTTP_IF_NONE_MATCH') == etag:
+        etag = None
+        if connection.vendor in ('postgresql', 'sqlite'):
+            # Database triggers also capture bulk imports, migrations, and direct edits.
+            with connection.cursor() as cursor:
+                cursor.execute('SELECT revision FROM lessons_catalog_revision WHERE id = 1')
+                revision, = cursor.fetchone()
+            cache_variant = (
+                'lesson-catalog-v1', os.environ.get('RENDER_GIT_COMMIT', ''), str(revision),
+                request.build_absolute_uri(), request.accepted_renderer.format,
+                settings.MEDIA_URL, getattr(settings, 'MEDIA_CDN_URL', ''),
+            )
+            etag = f'W/"{hashlib.sha256(repr(cache_variant).encode()).hexdigest()}"'
+
+        if etag and request.META.get('HTTP_IF_NONE_MATCH') == etag:
             resp = Response(status=status.HTTP_304_NOT_MODIFIED)
-            resp['ETag'] = etag
-            resp['Cache-Control'] = 'public, max-age=300'
-            return resp
-        resp = Response(data)
+        else:
+            queryset = self.filter_queryset(self.get_queryset())
+            data = self.get_serializer(queryset, many=True).data
+            if not etag:
+                etag = f'W/"{hashlib.sha256(JSONRenderer().render(data)).hexdigest()}"'
+            if request.META.get('HTTP_IF_NONE_MATCH') == etag:
+                resp = Response(status=status.HTTP_304_NOT_MODIFIED)
+            else:
+                resp = Response(data)
         resp['ETag'] = etag
         resp['Cache-Control'] = 'public, max-age=300'
         return resp

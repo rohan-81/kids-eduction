@@ -19,7 +19,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
 import { BottomNav } from '../src/components/BottomNav';
-import { LESSONS } from '../src/data/lessons';
+import { getLessonsByCategory } from '../src/data/lessons';
 import { STORIES_DATA } from '../src/data/storiesData';
 import { ProgressRing } from '../src/components/clay';
 import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
@@ -170,7 +170,7 @@ export default function SubjectsScreen() {
     fallbackCount: number = 10
   ): number => {
     if (categoryId === 'colors-shapes') {
-      const allCS = LESSONS.filter((l) => l.categoryId === 'colors-shapes');
+      const allCS = getLessonsByCategory('colors-shapes');
       if (subcategoryId === 'geometry' || subcategoryId === 'shapes') {
         const colorIds = [
           'cs-red', 'cs-blue', 'cs-yellow', 'cs-green', 'cs-orange',
@@ -183,7 +183,7 @@ export default function SubjectsScreen() {
       }
     }
     if (categoryId === 'math') {
-      const allMath = LESSONS.filter((l) => l.categoryId === 'math');
+      const allMath = getLessonsByCategory('math');
       if (subcategoryId === 'addition') return allMath.filter((l) => l.id.startsWith('math-add')).length;
       if (subcategoryId === 'subtraction') return allMath.filter((l) => l.id.startsWith('math-sub')).length;
       if (subcategoryId === 'multiplication') return allMath.filter((l) => l.id.startsWith('math-mul')).length;
@@ -192,7 +192,7 @@ export default function SubjectsScreen() {
       if (subcategoryId === 'measurement') return allMath.filter((l) => l.id.startsWith('math-meas')).length;
       if (subcategoryId === 'decimals') return allMath.filter((l) => l.id.startsWith('math-dec')).length;
     }
-    const catLessons = LESSONS.filter((l) => l.categoryId === categoryId);
+    const catLessons = getLessonsByCategory(categoryId);
     if (catLessons.length > 0) {
       return filterLessonsForClass(catLessons, ageGroup, categoryId).length;
     }
@@ -205,8 +205,8 @@ export default function SubjectsScreen() {
     return `${count} Topics`;
   };
 
+  const completedSet = new Set(progress.completedLessons || []);
   const getTopicProgressStats = (topic: TopicItem) => {
-    const completedSet = new Set(progress.completedLessons || []);
 
     if (topic.route === '/stories') {
       const storyIds = STORIES_DATA.map((s) => s.id);
@@ -229,7 +229,7 @@ export default function SubjectsScreen() {
       return { done, total, percent };
     }
 
-    let relevantLessons: typeof LESSONS = [];
+    let relevantLessons: ReturnType<typeof getLessonsByCategory> = [];
 
     const catMatch = topic.route.match(/[?&]categoryId=([^&]+)/);
     const subMatch = topic.route.match(/[?&]subcategoryId=([^&]+)/);
@@ -237,7 +237,7 @@ export default function SubjectsScreen() {
     const subCatId = subMatch ? subMatch[1] : undefined;
 
     if (catId === 'colors-shapes') {
-      const allCS = LESSONS.filter((l) => l.categoryId === 'colors-shapes');
+      const allCS = getLessonsByCategory('colors-shapes');
       const colorIds = [
         'cs-red', 'cs-blue', 'cs-yellow', 'cs-green', 'cs-orange',
         'cs-purple', 'cs-pink', 'cs-brown', 'cs-white', 'cs-black',
@@ -252,7 +252,7 @@ export default function SubjectsScreen() {
         relevantLessons = allCS.filter((l) => !l.id.startsWith('cs-pattern'));
       }
     } else if (catId === 'math') {
-      const allMath = LESSONS.filter((l) => l.categoryId === 'math');
+      const allMath = getLessonsByCategory('math');
       const op = (subCatId || topic.id || '').toLowerCase();
       if (op === 'addition') {
         relevantLessons = allMath.filter((l) => l.id.startsWith('math-add'));
@@ -272,7 +272,7 @@ export default function SubjectsScreen() {
         relevantLessons = allMath;
       }
     } else if (catId) {
-      relevantLessons = LESSONS.filter((l) => l.categoryId === catId);
+      relevantLessons = getLessonsByCategory(catId);
     } else {
       relevantLessons = [];
     }
@@ -300,7 +300,7 @@ export default function SubjectsScreen() {
   };
 
   // Math Topics (Accurately counted and strictly routed to dedicated lessons)
-  const mathTopics: TopicItem[] = [
+  const mathTopics = (): TopicItem[] => [
     {
       id: 'num-sense',
       name:
@@ -462,7 +462,7 @@ export default function SubjectsScreen() {
   ];
 
   // Science Topics (Accurately counted matching lessons & activities)
-  const scienceTopics: TopicItem[] = [
+  const scienceTopics = (): TopicItem[] => [
     {
       id: 'animals',
       name: language === 'gu' ? 'પ્રાણીઓ અને પક્ષીઓ' : language === 'hi' ? 'जानवर और पक्षी' : 'Animals & Birds',
@@ -546,7 +546,7 @@ export default function SubjectsScreen() {
   ];
 
   // English Topics (Accurately counted matching lessons & activities)
-  const englishTopics: TopicItem[] = [
+  const englishTopics = (): TopicItem[] => [
     {
       id: 'alphabets',
       name: language === 'gu' ? 'મૂળાક્ષરો (A to Z)' : language === 'hi' ? 'वर्णमाला (A to Z)' : 'Alphabet A-Z',
@@ -651,7 +651,7 @@ export default function SubjectsScreen() {
   ];
 
   // GK Topics (Accurately counted matching lessons & challenge quiz)
-  const gkTopics: TopicItem[] = [
+  const gkTopics = (): TopicItem[] => [
     {
       id: 'our-world',
       name: language === 'gu' ? 'સામાન્ય જ્ઞાન' : language === 'hi' ? 'सामान्य ज्ञान' : 'General Knowledge',
@@ -743,7 +743,7 @@ export default function SubjectsScreen() {
   ];
 
   // Logic Topics (Accurately counted matching logic games and quizzes)
-  const logicTopics: TopicItem[] = [
+  const logicTopics = (): TopicItem[] => [
     {
       id: 'odd-one-out',
       name: language === 'gu' ? 'અસંગત અલગ તારવો' : language === 'hi' ? 'विषम को अलग करें' : 'Odd One Out',
@@ -812,14 +812,14 @@ export default function SubjectsScreen() {
 
   const allCurrentTopics =
     activeSubject === 'math'
-      ? mathTopics
+      ? mathTopics()
       : activeSubject === 'science'
-        ? scienceTopics
+        ? scienceTopics()
         : activeSubject === 'english'
-          ? englishTopics
+          ? englishTopics()
           : activeSubject === 'gk'
-            ? gkTopics
-            : logicTopics;
+            ? gkTopics()
+            : logicTopics();
 
   // Filter topics based on active child's age group (class)
   // 2-4 (Nursery): Only foundational topics
