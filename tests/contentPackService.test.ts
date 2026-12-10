@@ -8,6 +8,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 const mockFiles = new Map<string, Uint8Array>();
 let failOnFileWrite: string | null = null;
 let mockDownloadShouldFail = false;
+let mockUseModernDownload = false;
 
 jest.mock('../src/services/nativeModules', () => ({
   loadFileSystemLegacy: () => ({
@@ -39,6 +40,21 @@ jest.mock('../src/services/nativeModules', () => ({
   }),
   loadFileSystemNext: () => ({
     File: class MockFile {
+      static get downloadFileAsync() {
+        if (!mockUseModernDownload) return undefined;
+        return async (_url: string, file: { uri: string }, options: {
+          onProgress: (event: { bytesWritten: number; totalBytes: number }) => void;
+        }) => {
+          const zip = zipSync({
+            'manifest.json': strToU8('{"version":"v2"}'),
+            'stories/p1.webp': new Uint8Array([1, 2, 3, 4]),
+          });
+          mockFiles.set(file.uri, zip);
+          options.onProgress({ bytesWritten: zip.length, totalBytes: zip.length });
+          return { size: zip.length };
+        };
+      }
+
       uri: string;
       constructor(uri: string) {
         this.uri = uri;
@@ -87,6 +103,7 @@ describe('Group 3.4: contentPackService streaming unpack, failure, cancel, retry
     mockFiles.clear();
     failOnFileWrite = null;
     mockDownloadShouldFail = false;
+    mockUseModernDownload = false;
     const AsyncStorage = require('@react-native-async-storage/async-storage');
     return AsyncStorage.clear();
   });
@@ -120,6 +137,29 @@ describe('Group 3.4: contentPackService streaming unpack, failure, cancel, retry
     const okRes = await contentPackService.downloadAndInstallPack();
     expect(okRes.success).toBe(true);
     expect(mockFiles.has('file:///docs/kidszone_pack_v2/stories/p1.webp')).toBe(true);
+  });
+
+  test('reports MB from the start through install and does not wait for background catalogs', async () => {
+    mockUseModernDownload = true;
+    // The legacy transport would fail, so this also verifies the native downloader is used.
+    mockDownloadShouldFail = true;
+    const { contentPackService, FALLBACK_PACK_BYTES } = require('../src/services/contentPackService');
+    const { apiService } = require('../src/services/apiService');
+    apiService.fetchCategories.mockImplementationOnce(() => new Promise(() => {}));
+    const progress: import('../src/services/contentPackService').DownloadPackProgress[] = [];
+    const result = await contentPackService.downloadAndInstallPack(
+      (update: import('../src/services/contentPackService').DownloadPackProgress) => progress.push(update),
+    );
+    expect(result.success).toBe(true);
+    expect(progress[0]).toEqual({ percent: 0, stage: 'downloading', bytesWritten: 0, bytesTotal: FALLBACK_PACK_BYTES });
+    const bytes = progress.at(-1)?.bytesTotal;
+    expect(bytes).toBeGreaterThan(0);
+    expect(progress.filter((update) => update.stage !== 'downloading').length).toBeGreaterThan(1);
+    for (const update of progress.filter((event) => event.stage !== 'downloading')) {
+      expect(update.bytesWritten).toBe(bytes);
+      expect(update.bytesTotal).toBe(bytes);
+    }
+    expect(apiService.fetchCategories).toHaveBeenCalled();
   });
 
   test('cancellation aborts cleanly and does not mark pack ready', async () => {

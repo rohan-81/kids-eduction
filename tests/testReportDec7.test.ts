@@ -55,7 +55,7 @@ describe('Test report Dec 7 fixes', () => {
     // The server builds the same version the app asks for.
     expect(read('backend/config/content_pack.py')).toContain(`PACK_VERSION = '${CONTENT_PACK_VERSION}'`);
     expect(read('backend/scripts/build_content_pack.py')).toContain('from config.content_pack import SUPPORTED_PACK_VERSIONS, build_pack');
-    expect(read('src/services/contentPackService.ts')).toContain('await removeOldPacks(packDir);');
+    expect(read('src/services/contentPackService.ts')).toContain('void removeOldPacks(packDir);');
   });
 
   test('privacy texts explain the in-browser voice model on the website', () => {

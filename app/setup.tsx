@@ -6,14 +6,13 @@ import {
   StyleSheet,
   Animated,
   TouchableOpacity,
-  ActivityIndicator,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
-import { contentPackService, DownloadPackProgress } from '../src/services/contentPackService';
+import { contentPackService, FALLBACK_PACK_BYTES, type DownloadPackProgress } from '../src/services/contentPackService';
 import { checkInternetAvailable } from '../src/utils/networkCheck';
 import { ClayButton } from '../src/components/clay/ClayButton';
 import { GlobeIcon, WarningIcon } from '../src/components/fun';
@@ -22,19 +21,21 @@ import { soundEffects } from '../src/services/soundEffects';
 
 /** 12_400_000 -> "12.4" */
 const formatMegabytes = (bytes: number) => (Math.max(0, bytes) / 1_000_000).toFixed(1);
+const initialProgress: DownloadPackProgress = {
+  percent: 0,
+  stage: 'downloading',
+  bytesWritten: 0,
+  bytesTotal: FALLBACK_PACK_BYTES,
+};
 
 export default function SetupScreen() {
   const router = useRouter();
   const { language, setLanguage, isAuthenticated, isGuest } = useApp();
 
-  const [status, setStatus] = useState<'checking' | 'offline' | 'downloading' | 'error'>('checking');
-  const [progress, setProgress] = useState<DownloadPackProgress>({ percent: 1, stage: 'downloading' });
-  const [displayPercent, setDisplayPercent] = useState<number>(1);
-  const targetPercentRef = useRef<number>(1);
-  const stageRef = useRef<DownloadPackProgress['stage']>('downloading');
+  const [status, setStatus] = useState<'offline' | 'downloading' | 'error'>('downloading');
+  const [progress, setProgress] = useState<DownloadPackProgress>(initialProgress);
   const [errorMsg, setErrorMsg] = useState<string>('');
-  const progressAnim = useRef(new Animated.Value(1)).current;
-  const startedRef = useRef(false);
+  const progressAnim = useRef(new Animated.Value(0)).current;
   const isMountedRef = useRef(true);
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestAuthRef = useRef({ isAuthenticated, isGuest });
@@ -48,64 +49,26 @@ export default function SetupScreen() {
     };
   }, []);
 
-  // Smooth continuous visual ticker so percentage & bar never stall or jump from 2% -> 72%
-  useEffect(() => {
-    if (status !== 'downloading') return;
-    let tickCount = 0;
-    const timer = setInterval(() => {
-      tickCount += 1;
-      setDisplayPercent((prev) => {
-        const target = targetPercentRef.current;
-        if (prev < target) {
-          const step = target - prev > 12 ? 2 : 1;
-          return Math.min(target, prev + step);
-        }
-        // Gentle creep while waiting on cold start or stream chunks
-        if (stageRef.current === 'downloading' && prev < 62 && tickCount % 8 === 0) {
-          return prev + 1;
-        }
-        if (stageRef.current === 'syncing' && prev < 99 && tickCount % 5 === 0) {
-          return prev + 1;
-        }
-        return prev;
-      });
-    }, 55);
-    return () => clearInterval(timer);
-  }, [status]);
-
   useEffect(() => {
     Animated.timing(progressAnim, {
-      toValue: displayPercent,
+      toValue: progress.percent,
       duration: 100,
       useNativeDriver: false,
     }).start();
-  }, [displayPercent, progressAnim]);
+  }, [progress.percent, progressAnim]);
 
   const startSetup = async () => {
-    setStatus('checking');
-    setErrorMsg('');
-    targetPercentRef.current = 1;
-    stageRef.current = 'downloading';
-    setDisplayPercent(1);
-    setProgress({ percent: 1, stage: 'downloading' });
-
-    const online = await checkInternetAvailable(4500);
-    if (!online) {
-      setStatus('offline');
-      return;
-    }
-
     setStatus('downloading');
+    setErrorMsg('');
+    setProgress(initialProgress);
+    let downloadFinished = false;
     const result = await contentPackService.downloadAndInstallPack((p) => {
-      targetPercentRef.current = Math.max(targetPercentRef.current, p.percent);
-      stageRef.current = p.stage;
-      setProgress(p);
+      if (p.stage !== 'downloading') downloadFinished = true;
+      if (isMountedRef.current) setProgress(p);
     });
 
     if (result.success) {
       if (!isMountedRef.current) return;
-      targetPercentRef.current = 100;
-      setDisplayPercent(100);
       soundEffects.playTadaaa();
       if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
       redirectTimerRef.current = setTimeout(() => {
@@ -114,14 +77,14 @@ export default function SetupScreen() {
         router.replace(authed || guest ? '/home' : '/login');
       }, 350);
     } else if (!result.cancelled) {
-      setStatus('error');
+      const online = downloadFinished || await checkInternetAvailable(1200);
+      if (!isMountedRef.current) return;
+      setStatus(online ? 'error' : 'offline');
       setErrorMsg(result.error || 'Server waking up or network interrupted.');
     }
   };
 
   useEffect(() => {
-    if (startedRef.current) return;
-    startedRef.current = true;
     void startSetup();
     return () => {
       contentPackService.cancelInstall();
@@ -220,31 +183,16 @@ export default function SetupScreen() {
               : 'KidsZone Setup'}
           </Text>
 
-          {status === 'checking' && (
-            <View style={styles.stateBox}>
-              <ActivityIndicator size="large" color={kidTones.sky.edge} />
-              <Text style={styles.desc}>
-                {language === 'gu'
-                  ? 'ઇન્ટરનેટ તપાસી રહ્યા છીએ...'
-                  : language === 'hi'
-                  ? 'इंटरनेट की जाँच हो रही है...'
-                  : 'Checking internet connection...'}
-              </Text>
-            </View>
-          )}
-
           {status === 'downloading' && (
             <View style={styles.stateBox}>
               <Text style={styles.desc}>{getStageLabel()}</Text>
               <View style={styles.progressTrack}>
                 <Animated.View style={[styles.progressFill, { width: barWidth }]} />
               </View>
-              <Text style={styles.percentText}>{displayPercent}%</Text>
-              {progress.stage === 'downloading' && progress.bytesTotal ? (
-                <Text style={styles.bytesText} testID="setup-download-mb">
-                  {formatMegabytes(progress.bytesWritten ?? 0)} / {formatMegabytes(progress.bytesTotal)} MB
-                </Text>
-              ) : null}
+              <Text style={styles.percentText}>{progress.percent}%</Text>
+              <Text style={styles.bytesText} testID="setup-download-mb">
+                {formatMegabytes(progress.bytesWritten ?? 0)} / {formatMegabytes(progress.bytesTotal ?? FALLBACK_PACK_BYTES)} MB
+              </Text>
               <Text style={styles.hintText}>
                 {language === 'gu'
                   ? 'આ એક જ વાર ડાઉનલોડ થશે — પછી ઇન્ટરનેટ વગર પણ બધું ચાલશે!'

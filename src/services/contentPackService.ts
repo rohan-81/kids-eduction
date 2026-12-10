@@ -29,9 +29,11 @@ const hasPackFile = FileClass ? (uri: string) => new FileClass(uri).exists : und
 let initialized = false;
 let initPromise: Promise<boolean> | null = null;
 let activeInstallToken = 0;
+let activeInstall: Promise<void> | null = null;
 let activeDownloadTask: { pauseAsync?: () => Promise<unknown>; cancelAsync?: () => Promise<unknown> } | null = null;
 
 const UNZIP_CHUNK_BYTES = 262_144; // 256 KB per tick so Hermes/RN UI thread stays responsive
+const UNZIP_UI_BUDGET_MS = 12;
 const yieldToUi = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 function getPackBaseDirUri(version: string = CONTENT_PACK_VERSION): string | null {
@@ -172,10 +174,15 @@ export const contentPackService = {
       return { success: false, error: 'Device storage unavailable.' };
     }
 
+    const previousInstall = activeInstall;
+    if (previousInstall) this.cancelInstall();
     const myToken = ++activeInstallToken;
+    let finishInstall!: () => void;
+    const install = new Promise<void>((resolve) => { finishInstall = resolve; });
+    activeInstall = install;
     const isCancelled = () => myToken !== activeInstallToken || Boolean(options?.signal?.aborted);
     const onAbort = () => {
-      this.cancelInstall();
+      if (myToken === activeInstallToken) this.cancelInstall();
     };
     options?.signal?.addEventListener?.('abort', onAbort, { once: true });
 
@@ -183,20 +190,20 @@ export const contentPackService = {
     const mediaUrl = `${getMediaBaseUrl()}/${packName}`;
     const backendMedia = safeGetApiBaseUrl().replace(/\/+$/, '').replace(/\/api$/, '') + '/media';
     const candidateUrls = [...new Set([mediaUrl, `${backendMedia}/${packName}`])];
-    const tempZipUri = `${(FileSystemLegacy.cacheDirectory || packDir)}kidszone_pack_tmp.zip`;
+    const tempZipUri = `${(FileSystemLegacy.cacheDirectory || packDir)}kidszone_pack_${myToken}_tmp.zip`;
+    let archiveSize = FALLBACK_PACK_BYTES;
 
     let wasAlreadyInstalled = false;
     try {
-      const [prevVer, prevDir] = await Promise.all([
-        AsyncStorage.getItem(PACK_VERSION_KEY),
-        AsyncStorage.getItem(PACK_DIR_KEY),
-      ]);
-      wasAlreadyInstalled = prevVer === CONTENT_PACK_VERSION && prevDir === packDir;
-    } catch {}
-
-    try {
+      if (previousInstall) await previousInstall;
       if (isCancelled()) return { success: false, cancelled: true, error: 'Cancelled' };
-      onProgress?.({ percent: 2, stage: 'downloading' });
+      try {
+        const [prevVer, prevDir] = await Promise.all([
+          AsyncStorage.getItem(PACK_VERSION_KEY),
+          AsyncStorage.getItem(PACK_DIR_KEY),
+        ]);
+        wasAlreadyInstalled = prevVer === CONTENT_PACK_VERSION && prevDir === packDir;
+      } catch {}
       if (!wasAlreadyInstalled) {
         // Clean any leftover partial files from a previous failed/cancelled attempt before retrying.
         await FileSystemLegacy.deleteAsync(packDir, { idempotent: true }).catch(() => {});
@@ -208,13 +215,16 @@ export const contentPackService = {
       let lastErr: Error | null = null;
       for (const zipUrl of candidateUrls) {
         if (isCancelled()) throw new Error('__CANCELLED__');
+        onProgress?.({ percent: 0, stage: 'downloading', bytesWritten: 0, bytesTotal: FALLBACK_PACK_BYTES });
         let lastReportedBytes = 0;
         let knownTotal = 0;
+        let acceptsProgress = true;
+        const modernDownload = typeof FileClass?.downloadFileAsync === 'function';
         const reportBytes = (written: number, total: number) => {
-          if (isCancelled()) return;
+          if (!acceptsProgress || isCancelled()) return;
           if (total > 0) knownTotal = total;
           // Report every ~0.25 MB so the screen keeps moving on slow networks.
-          if (written <= 0 || written - lastReportedBytes < 250_000) return;
+          if (written <= lastReportedBytes || (written !== knownTotal && written - lastReportedBytes < 250_000)) return;
           lastReportedBytes = written;
           const bytesTotal = knownTotal > 0 ? knownTotal : FALLBACK_PACK_BYTES;
           onProgress?.({
@@ -225,7 +235,7 @@ export const contentPackService = {
           });
         };
         // Some Android builds send no progress events; measuring the file keeps the bar honest.
-        const poll = typeof FileSystemLegacy.getInfoAsync === 'function'
+        const poll = !modernDownload && typeof FileSystemLegacy.getInfoAsync === 'function'
           ? setInterval(() => {
               if (isCancelled()) return;
               FileSystemLegacy.getInfoAsync(tempZipUri)
@@ -236,7 +246,16 @@ export const contentPackService = {
             }, DOWNLOAD_POLL_MS)
           : null;
         try {
-          if (typeof FileSystemLegacy.createDownloadResumable === 'function') {
+          if (modernDownload && FileClass) {
+            const controller = new AbortController();
+            activeDownloadTask = { cancelAsync: async () => controller.abort() };
+            const file = await FileClass.downloadFileAsync(zipUrl, new FileClass(tempZipUri), {
+              idempotent: true,
+              signal: controller.signal,
+              onProgress: ({ bytesWritten, totalBytes }) => reportBytes(bytesWritten, totalBytes),
+            });
+            archiveSize = file.size || FALLBACK_PACK_BYTES;
+          } else if (typeof FileSystemLegacy.createDownloadResumable === 'function') {
             const task = FileSystemLegacy.createDownloadResumable(
               zipUrl,
               tempZipUri,
@@ -247,8 +266,6 @@ export const contentPackService = {
             );
             activeDownloadTask = task;
             const result = await task.downloadAsync();
-            activeDownloadTask = null;
-            if (isCancelled()) throw new Error('__CANCELLED__');
             if (!result || (result.status && result.status >= 400)) {
               throw new Error(`HTTP ${result?.status || 500}`);
             }
@@ -259,14 +276,20 @@ export const contentPackService = {
               throw new Error(`HTTP ${res.status}`);
             }
           }
+          if (isCancelled()) throw new Error('__CANCELLED__');
+          if (!modernDownload) {
+            const info = await FileSystemLegacy.getInfoAsync(tempZipUri).catch(() => null);
+            archiveSize = (info?.exists ? info.size : 0) || knownTotal || FALLBACK_PACK_BYTES;
+          }
           downloaded = true;
           break;
         } catch (err: unknown) {
-          activeDownloadTask = null;
           if (isCancelled()) throw new Error('__CANCELLED__');
           lastErr = err instanceof Error ? err : new Error((err as { message?: string })?.message || 'Download failed');
         } finally {
+          acceptsProgress = false;
           if (poll) clearInterval(poll);
+          if (!isCancelled()) activeDownloadTask = null;
         }
       }
       if (!downloaded) {
@@ -275,7 +298,9 @@ export const contentPackService = {
       if (isCancelled()) throw new Error('__CANCELLED__');
 
       // 2. Stream-unpack ZIP in 256 KB chunks so the JS/UI thread never freezes on startup.
-      onProgress?.({ percent: 71, stage: 'extracting' });
+      const reportInstalledBytes = (percent: number, stage: DownloadPackProgress['stage']) =>
+        onProgress?.({ percent, stage, bytesWritten: archiveSize, bytesTotal: archiveSize });
+      reportInstalledBytes(71, 'extracting');
       await yieldToUi();
       let zipBytes: Uint8Array;
       if (FileClass) {
@@ -289,6 +314,7 @@ export const contentPackService = {
         for (let i = 0; i < binStr.length; i++) zipBytes[i] = binStr.charCodeAt(i);
       }
       if (isCancelled()) throw new Error('__CANCELLED__');
+      archiveSize = zipBytes.byteLength;
 
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { Unzip, UnzipInflate } = require('fflate/browser');
@@ -309,10 +335,8 @@ export const contentPackService = {
         }
 
         if (FileClass) {
-          const outFile = new FileClass(targetUri);
-          outFile.create({ intermediates: true, overwrite: true });
           // Awaited so a failed write fails the install instead of marking a broken pack as ready.
-          await outFile.write(data);
+          await new FileClass(targetUri).write(data);
         } else {
           let binary = '';
           const chunk = 0x8000;
@@ -351,43 +375,53 @@ export const contentPackService = {
             totalLen += data.length;
           }
           if (final) {
-            const combined = new Uint8Array(totalLen);
-            let pos = 0;
-            for (const c of chunks) {
-              combined.set(c, pos);
-              pos += c.length;
+            const combined = chunks.length === 1 ? chunks[0] : new Uint8Array(totalLen);
+            if (chunks.length > 1) {
+              let pos = 0;
+              for (const chunk of chunks) {
+                combined.set(chunk, pos);
+                pos += chunk.length;
+              }
             }
             extractedFileCount += 1;
-            pendingWrites.push(writeFileEntry(file.name, combined));
+            pendingWrites.push(writeFileEntry(file.name, combined).catch((err: unknown) => {
+              streamError ??= err instanceof Error ? err : new Error(errorMessage(err, 'Could not save pack file'));
+            }));
           }
         };
         file.start();
       };
 
       let lastExtractPct = 71;
-      for (let offset = 0; offset < zipBytes.length; offset += UNZIP_CHUNK_BYTES) {
-        if (isCancelled()) throw new Error('__CANCELLED__');
-        const end = Math.min(zipBytes.length, offset + UNZIP_CHUNK_BYTES);
-        const isLast = end >= zipBytes.length;
-        unzipper.push(zipBytes.subarray(offset, end), isLast);
-        if (streamError) throw streamError;
+      let lastUiYieldAt = Date.now();
+      try {
+        for (let offset = 0; offset < zipBytes.length; offset += UNZIP_CHUNK_BYTES) {
+          if (isCancelled()) throw new Error('__CANCELLED__');
+          const end = Math.min(zipBytes.length, offset + UNZIP_CHUNK_BYTES);
+          const isLast = end >= zipBytes.length;
+          unzipper.push(zipBytes.subarray(offset, end), isLast);
 
-        // Drain queued file writes incrementally so memory stays bounded.
-        if (pendingWrites.length >= 16 || isLast) {
-          const batch = pendingWrites.splice(0, pendingWrites.length);
-          await Promise.all(batch);
-        }
+          // Drain queued file writes incrementally so memory stays bounded.
+          if (pendingWrites.length >= 16 || isLast) {
+            await Promise.all(pendingWrites.splice(0, pendingWrites.length));
+          }
+          if (streamError) throw streamError;
 
-        const pct = 71 + Math.round((end / Math.max(1, zipBytes.length)) * 21);
-        if (pct > lastExtractPct || isLast) {
-          lastExtractPct = pct;
-          onProgress?.({ percent: Math.min(92, pct), stage: 'extracting' });
+          const pct = 71 + Math.round((end / Math.max(1, zipBytes.length)) * 21);
+          if (pct > lastExtractPct || isLast) {
+            lastExtractPct = pct;
+            reportInstalledBytes(Math.min(92, pct), 'extracting');
+          }
+          if (Date.now() - lastUiYieldAt >= UNZIP_UI_BUDGET_MS) {
+            await yieldToUi();
+            lastUiYieldAt = Date.now();
+          }
         }
-        await yieldToUi();
+      } finally {
+        // Let writes settle before cleanup so cancelled attempts cannot leave files in a fresh install.
+        await Promise.all(pendingWrites);
       }
-      if (pendingWrites.length > 0) {
-        await Promise.all(pendingWrites.splice(0, pendingWrites.length));
-      }
+      if (streamError) throw streamError;
       if (extractedFileCount === 0) {
         throw new Error('Content pack archive contained no files.');
       }
@@ -402,8 +436,8 @@ export const contentPackService = {
       await FileSystemLegacy.deleteAsync(tempZipUri, { idempotent: true }).catch(() => {});
       if (isCancelled()) throw new Error('__CANCELLED__');
 
-      // 3. Sync API JSON catalogs into AsyncStorage so lessons, stories, rhymes, badges work offline
-      onProgress?.({ percent: 93, stage: 'syncing' });
+      // Bundled catalogs can be used immediately. Refresh server catalogs after setup is ready.
+      reportInstalledBytes(93, 'syncing');
       const syncTasks = [
         () => apiService.fetchCategories(),
         () => apiService.fetchLessons(),
@@ -414,36 +448,17 @@ export const contentPackService = {
         () => apiService.fetchAdventureLevels(),
         () => apiService.fetchColoringTemplates(),
       ];
-      let doneSync = 0;
-      let finishedInstall = false;
-      // Bundled catalogs are already inside the app; cap setup wait at 2.2s so 94% never stalls
-      await Promise.race([
-        Promise.allSettled(
-          syncTasks.map((fn) =>
-            fn().finally(() => {
-              if (finishedInstall || isCancelled()) return;
-              doneSync += 1;
-              const syncPct = 93 + Math.round((doneSync / syncTasks.length) * 6);
-              onProgress?.({ percent: Math.min(99, syncPct), stage: 'syncing' });
-            })
-          )
-        ),
-        new Promise<void>((resolve) => setTimeout(resolve, 2200)),
-      ]);
-      finishedInstall = true;
-      if (isCancelled()) throw new Error('__CANCELLED__');
-
-      setLocalPackBaseUri(packDir, hasPackFile);
-      initialized = true;
-      initPromise = Promise.resolve(true);
       await Promise.all([
         AsyncStorage.setItem(PACK_VERSION_KEY, CONTENT_PACK_VERSION),
         AsyncStorage.setItem(PACK_DIR_KEY, packDir),
         AsyncStorage.removeItem(SETUP_SKIPPED_KEY),
       ]);
-      await removeOldPacks(packDir);
-
-      onProgress?.({ percent: 100, stage: 'done' });
+      setLocalPackBaseUri(packDir, hasPackFile);
+      initialized = true;
+      initPromise = Promise.resolve(true);
+      reportInstalledBytes(100, 'done');
+      void removeOldPacks(packDir);
+      void Promise.allSettled(syncTasks.map(async (fn) => fn()));
       return { success: true };
     } catch (err: unknown) {
       await FileSystemLegacy.deleteAsync(tempZipUri, { idempotent: true }).catch(() => {});
@@ -456,6 +471,8 @@ export const contentPackService = {
       return { success: false, error: errorMessage(err, 'Download failed') };
     } finally {
       options?.signal?.removeEventListener?.('abort', onAbort);
+      if (activeInstall === install) activeInstall = null;
+      finishInstall();
     }
   },
 };
