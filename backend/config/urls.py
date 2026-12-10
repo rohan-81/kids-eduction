@@ -7,7 +7,6 @@ from config.media import serve_media
 from accounts.legal_views import PublicPrivacyPolicyView, PublicDeleteAccountView
 
 urlpatterns = [
-    path(getattr(settings, 'ADMIN_URL_PATH', 'admin/'), admin.site.urls),
     path('privacy-policy/', PublicPrivacyPolicyView.as_view(), name='public-privacy-policy'),
     path('delete-account/', PublicDeleteAccountView.as_view(), name='public-delete-account'),
     path('api/auth/', include('accounts.urls')),
@@ -23,6 +22,9 @@ urlpatterns = [
     path('api/personalization/', include('personalization.urls')),
     path('api/parent/', include('parent_controls.urls')),
 ]
+
+if settings.ADMIN_URL_PATH:
+    urlpatterns.insert(0, path(settings.ADMIN_URL_PATH, admin.site.urls))
 
 if (settings.DEBUG or getattr(settings, 'SERVE_MEDIA', False)) and settings.MEDIA_URL.startswith('/'):
     # One route for local and production, so byte ranges and cache headers behave the same in both.

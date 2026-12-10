@@ -34,10 +34,10 @@ export default function PrivacyPolicyScreen() {
 
   const badgeText =
     language === 'gu'
-      ? 'બાળકો અને પરિવાર માટે સુરક્ષિત (COPPA, GDPR-K & DPDP Aligned)'
+      ? 'બાળકો અને પરિવારો માટે'
       : language === 'hi'
-      ? 'परिवार और बच्चों के लिए सुरक्षित (COPPA, GDPR-K & DPDP Aligned)'
-      : 'Designed for Families & Kids (COPPA, GDPR-K & DPDP Aligned)';
+      ? 'परिवारों और बच्चों के लिए'
+      : 'Designed for Families & Kids';
 
   const sections: PolicySection[] =
     language === 'gu'
@@ -59,8 +59,8 @@ export default function PrivacyPolicyScreen() {
             body: 'પાઠ અને વાર્તાઓ તમારા ફોનના પોતાના અવાજ (ડિવાઇસ TTS) થી અથવા એપમાં રાખેલા રેકોર્ડ કરેલા ઓડિયોથી વાંચવામાં આવે છે. કોઈ પણ લખાણ કે બાળકનું નામ અવાજ બનાવવા માટે અમારા સર્વર કે બીજી કોઈ સેવાને મોકલવામાં આવતું નથી. વેબસાઇટ (કમ્પ્યુટર બ્રાઉઝર) પર બ્રાઉઝરમાં ગુજરાતી કે હિન્દી અવાજ ન હોય, ત્યારે ઓપન-સોર્સ અવાજ મોડેલ Hugging Face પરથી ડાઉનલોડ થઈને બ્રાઉઝરની અંદર જ ચાલે છે; ત્યાં ફક્ત મોડેલ ફાઇલો મંગાવાય છે, કોઈ લખાણ કે બાળકની માહિતી અમારા સર્વર કે Hugging Face ને જતી નથી. મોબાઇલ એપમાં ફક્ત ફોનનો અવાજ અને એપમાં રાખેલો ઓડિયો જ વપરાય છે.',
           },
           {
-            title: '૫. પેરેન્ટલ સંમતિ (DPDP Act) અને એકાઉન્ટ ડિલીટ',
-            body: 'ભારતના DPDP કાયદા અને પરિવાર સુરક્ષા માટે સેટિંગ્સ તથા એકાઉન્ટ ક્રિયાઓ પેરેન્ટલ ગેટ અને ઓપ્શનલ PIN થી સુરક્ષિત છે. ક્લાઉડ ડેટા Render/PostgreSQL સર્વર પર સુરક્ષિત રીતે રહે છે. માતાપિતા Settings > Data Management અથવા નીચેની વેબ લિંકથી એકાઉન્ટ કાયમી ડિલીટ કરી શકે છે.',
+            title: '૫. વાલીની સેટિંગ્સ અને ખાતું કાઢવું',
+            body: 'વાલી માટેની કેટલીક સેટિંગ્સમાં પેરેન્ટલ ગેટ અથવા વૈકલ્પિક પ્રોફાઇલ PIN વપરાય છે. ક્લાઉડ ડેટા Render/PostgreSQL સર્વર પર સુરક્ષિત રીતે રહે છે. માતાપિતા Settings > Data Management અથવા નીચેની વેબ લિંકથી એકાઉન્ટ કાયમી ડિલીટ કરી શકે છે.',
           },
         ]
       : language === 'hi'
@@ -82,8 +82,8 @@ export default function PrivacyPolicyScreen() {
             body: 'पाठ और कहानियाँ आपके फ़ोन की अपनी आवाज़ (डिवाइस TTS) या ऐप में रखे रिकॉर्ड किए गए ऑडियो से सुनाई जाती हैं। आवाज़ बनाने के लिए कोई भी टेक्स्ट या बच्चे का नाम हमारे सर्वर या किसी दूसरी सेवा को नहीं भेजा जाता। वेबसाइट (कंप्यूटर ब्राउज़र) पर ब्राउज़र में गुजराती या हिंदी आवाज़ न हो, तो एक ओपन-सोर्स आवाज़ मॉडल Hugging Face से डाउनलोड होकर ब्राउज़र के अंदर ही चलता है; वहाँ सिर्फ़ मॉडल फ़ाइलें मँगाई जाती हैं, कोई टेक्स्ट या बच्चे की जानकारी हमारे सर्वर या Hugging Face को नहीं जाती। मोबाइल ऐप में सिर्फ़ फ़ोन की आवाज़ और ऐप में रखा ऑडियो ही इस्तेमाल होता है।',
           },
           {
-            title: '५. पैरेंटल सहमति (DPDP Act) और अकाउंट डिलीट',
-            body: 'भारत के DPDP अधिनियम और परिवार सुरक्षा के लिए सेटिंग्स व अकाउंट क्रियाएँ पैरेंटल गेट और वैकल्पिक PIN से सुरक्षित हैं। क्लाउड डेटा Render/PostgreSQL सर्वर पर सुरक्षित रहता है। माता-पिता Settings > Data Management या नीचे दिए गए वेब लिंक से पूरा अकाउंट स्थायी रूप से हटा सकते हैं।',
+            title: '५. अभिभावक सेटिंग्स और खाता हटाना',
+            body: 'अभिभावकों की कुछ सेटिंग्स के लिए पैरेंटल गेट या वैकल्पिक प्रोफ़ाइल PIN का उपयोग होता है। क्लाउड डेटा Render/PostgreSQL सर्वर पर सुरक्षित रहता है। माता-पिता Settings > Data Management या नीचे दिए गए वेब लिंक से पूरा अकाउंट स्थायी रूप से हटा सकते हैं।',
           },
         ]
       : [
@@ -104,8 +104,8 @@ export default function PrivacyPolicyScreen() {
             body: 'Lessons and stories are read aloud by your device’s own text-to-speech voice or by recorded audio included in the app. No text and no child name is sent to our server or any other service to create speech. On the website (a computer browser), if the browser has no Gujarati or Hindi voice, an open-source voice model is downloaded from Hugging Face and runs inside the browser; only the model files are requested, and no text or child data goes to our server or to Hugging Face. The mobile app uses only the phone’s voice and audio included in the app.',
           },
           {
-            title: '5. Parental Consent (DPDP Act), Hosting & Account Deletion',
-            body: 'Parent controls and cloud actions require passing a Parental Gate (plus optional profile PIN) for adult supervision in line with COPPA, GDPR-K, and India’s DPDP principles (not a substitute for formal legal counsel). Cloud sync runs on Render with a managed PostgreSQL database over HTTPS. Parents can permanently delete their account inside Settings > Data Management or via the public web deletion link below.',
+            title: '5. Parent Controls, Hosting & Account Deletion',
+            body: 'Some parent settings use a Parental Gate or an optional profile PIN. Cloud sync runs on Render with a managed PostgreSQL database over HTTPS. Parents can permanently delete their account inside Settings > Data Management or via the public web deletion link below.',
           },
         ];
 

@@ -70,7 +70,7 @@ class PublicPrivacyPolicyView(View):
             deletion_page=f'<a href="/delete-account/?lang={language}">{delete_label}</a>',
         )
         body = f"""
-        <div class="badge">{legal_text(language, 'KidsZone Family Privacy Policy (COPPA, GDPR-K &amp; India DPDP Aligned)')}</div>
+        <div class="badge">{legal_text(language, 'KidsZone Family Privacy Policy')}</div>
         <h1>{legal_text(language, 'Privacy Policy')}</h1>
         <p><strong>{legal_text(language, 'Zero Ads &amp; Zero Tracking:')}</strong> {legal_text(language, 'KidsZone contains no third-party advertisements, no behavioral analytics, and never sells personal data.')}</p>
         <h2>{legal_text(language, '1. Information We Collect')}</h2>
@@ -82,8 +82,8 @@ class PublicPrivacyPolicyView(View):
         <p>{legal_text(language, 'KidsZone does not request microphone or camera permissions and never records children&apos;s voices. Lessons and stories are read aloud by the device&apos;s own speech voice or by recorded audio included in the app; no text or child name is sent to our server or any other service to create speech. On the website (a computer browser), if the browser has no Gujarati or Hindi voice, an open-source voice model is downloaded from Hugging Face and runs inside the browser; only the model files are requested, and no text or child data goes to our server or to Hugging Face. The mobile app uses only the phone&apos;s voice and audio included in the app.')}</p>
         <h2>{legal_text(language, '3. Infrastructure &amp; Data Hosting')}</h2>
         <p>{legal_text(language, 'Cloud account data is hosted on managed cloud infrastructure (Render application server and managed PostgreSQL database) with HTTPS encryption in transit.')}</p>
-        <h2>{legal_text(language, '4. Parental Consent (India DPDP Act, COPPA &amp; GDPR-K)')}</h2>
-        <p>{legal_text(language, 'Account creation, settings, and data deletion are protected behind a Parent Gate for verifiable adult supervision. This policy is provided for transparency and does not substitute formal legal counsel review.')}</p>
+        <h2>{legal_text(language, '4. Parent Controls')}</h2>
+        <p>{legal_text(language, 'Some parent settings use a Parental Gate or an optional profile PIN.')}</p>
         <h2>{legal_text(language, '5. Account &amp; Data Deletion')}</h2>
         <p>{deletion_help}</p>
         {contact}

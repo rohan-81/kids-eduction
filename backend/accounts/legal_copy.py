@@ -9,9 +9,9 @@ COPY = {
         "ખાતું કાઢી નાખો",
         "खाता हटाएँ",
     ),
-    "KidsZone Family Privacy Policy (COPPA, GDPR-K &amp; India DPDP Aligned)": (
-        "KidsZone પરિવાર ગોપનીયતા નીતિ (COPPA, GDPR-K અને ભારતના DPDPને અનુરૂપ)",
-        "KidsZone परिवार गोपनीयता नीति (COPPA, GDPR-K और भारत के DPDP के अनुरूप)",
+    "KidsZone Family Privacy Policy": (
+        "KidsZone પરિવારની ગોપનીયતા નીતિ",
+        "KidsZone परिवार गोपनीयता नीति",
     ),
     "Zero Ads &amp; Zero Tracking:": (
         "જાહેરાત અને ટ્રૅકિંગ વિનાનું:",
@@ -57,13 +57,13 @@ COPY = {
         "ખાતાનો ક્લાઉડ ડેટા સંચાલિત ક્લાઉડ ઇન્ફ્રાસ્ટ્રક્ચર (Render સર્વર અને સંચાલિત PostgreSQL ડેટાબેઝ) પર રાખવામાં આવે છે. ટ્રાન્સમિશન વખતે HTTPS એન્ક્રિપ્શન વપરાય છે.",
         "क्लाउड खाते का डेटा प्रबंधित क्लाउड इन्फ्रास्ट्रक्चर (Render सर्वर और प्रबंधित PostgreSQL डेटाबेस) पर रहता है। ट्रांसमिशन के दौरान HTTPS एन्क्रिप्शन इस्तेमाल होता है।",
     ),
-    "4. Parental Consent (India DPDP Act, COPPA &amp; GDPR-K)": (
-        "૪. વાલીની સંમતિ (ભારતનો DPDP અધિનિયમ, COPPA અને GDPR-K)",
-        "४. अभिभावकीय सहमति (भारत का DPDP अधिनियम, COPPA और GDPR-K)",
+    "4. Parent Controls": (
+        "૪. વાલીની સેટિંગ્સ",
+        "४. अभिभावक सेटिंग्स",
     ),
-    "Account creation, settings, and data deletion are protected behind a Parent Gate for verifiable adult supervision. This policy is provided for transparency and does not substitute formal legal counsel review.": (
-        "ખાતું બનાવવું, સેટિંગ્સ બદલવી અને ડેટા કાઢવો વાલીની ચકાસણી પાછળ સુરક્ષિત છે. આ નીતિ પારદર્શિતા માટે છે અને ઔપચારિક કાનૂની સમીક્ષાનું સ્થાન લેતી નથી.",
-        "खाता बनाना, सेटिंग बदलना और डेटा हटाना अभिभावक सत्यापन से सुरक्षित है। यह नीति पारदर्शिता के लिए है और औपचारिक कानूनी समीक्षा का विकल्प नहीं है।",
+    "Some parent settings use a Parental Gate or an optional profile PIN.": (
+        "વાલી માટેની કેટલીક સેટિંગ્સમાં પેરેન્ટલ ગેટ અથવા વૈકલ્પિક પ્રોફાઇલ PIN વપરાય છે.",
+        "अभिभावकों की कुछ सेटिंग्स के लिए पैरेंटल गेट या वैकल्पिक प्रोफ़ाइल PIN का उपयोग होता है।",
     ),
     "5. Account &amp; Data Deletion": (
         "૫. ખાતું અને ડેટા કાઢી નાખવા",
