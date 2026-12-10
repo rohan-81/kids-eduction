@@ -7,7 +7,7 @@ const config = getDefaultConfig(__dirname);
 // Exclude large non-app directories (Python backend, virtual environments, git)
 // from Metro file watcher to prevent EMFILE (too many open files) errors on Windows.
 const exclusionList = [
-  /.*[/\\]backend[/\\].*/,
+  /.*[/\\]backend[/\\](?!$|data_exports(?:$|[/\\](?:$|lesson_(?:card|knowledge)_updates\.json$))).*/,
   /.*[/\\]venv[/\\].*/,
   /.*[/\\]\.git[/\\].*/,
 ];

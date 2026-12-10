@@ -8,7 +8,11 @@ node_modules/
 .pnp.js
 
 # Backend and virtualenv
-backend/
+/backend/*
+!/backend/data_exports
+/backend/data_exports/*
+!/backend/data_exports/lesson_card_updates.json
+!/backend/data_exports/lesson_knowledge_updates.json
 venv/
 .venv/
 env/

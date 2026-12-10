@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from child_profiles.models import ChildProfile
@@ -282,7 +283,7 @@ class CloudSyncTest(TestCase):
     def test_is_reset_clears_mission_rewards_ledger(self):
         claim = self.api.post(
             '/api/progress/mission-rewards/',
-            {'child_profile_id': self.child.id, 'date': '2026-12-08', 'mission_ids': ['m-1'], 'device_id': 'dev-1'},
+            {'child_profile_id': self.child.id, 'date': timezone.localdate().isoformat(), 'mission_ids': ['m-1'], 'device_id': 'dev-1'},
             format='json',
         )
         self.assertEqual(claim.status_code, 200)
