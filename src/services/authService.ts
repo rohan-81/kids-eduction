@@ -5,6 +5,8 @@ import { safeGetApiBaseUrl } from './apiConfig';
 import { unrefTimer, isAbortError } from '../utils/runtime';
 import { clearCredentials, readCredentials, USER_KEY, writeToken } from './authStorage';
 
+const REGISTRATION_OTP_PATH = '/auth/register/send-otp/';
+
 class AuthService {
   private token: string | null = null;
   private user: AuthUser | null = null;
@@ -66,12 +68,17 @@ class AuthService {
     return headers;
   }
 
+  async warmRegistrationOtp(signal: AbortSignal): Promise<void> {
+    // Start waking the backend while the parent fills out the form.
+    await fetch(`${safeGetApiBaseUrl()}${REGISTRATION_OTP_PATH}`, { method: 'OPTIONS', signal });
+  }
+
   async sendRegistrationOtp(email: string): Promise<{ success: boolean; message?: string; error?: string }> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 40000);
     unrefTimer(timeoutId);
     try {
-      const res = await fetch(`${safeGetApiBaseUrl()}/auth/register/send-otp/`, {
+      const res = await fetch(`${safeGetApiBaseUrl()}${REGISTRATION_OTP_PATH}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim().toLowerCase() }),

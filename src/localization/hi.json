@@ -208,6 +208,7 @@
     "registerBtn": "खाता बनाएं",
     "loggingIn": "लॉगिन हो रहा है...",
     "registering": "खाता बन रहा है...",
+    "sendingOtp": "सत्यापन कोड भेज रहे हैं…",
     "dontHaveAccount": "अभिभावक खाता नहीं है?",
     "alreadyHaveAccount": "पहले से खाता है?",
     "continueGuest": "अतिथि के रूप में जारी रखें",

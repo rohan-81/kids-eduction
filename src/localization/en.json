@@ -208,6 +208,7 @@
     "registerBtn": "Create Account",
     "loggingIn": "Signing In...",
     "registering": "Creating Account...",
+    "sendingOtp": "Sending verification code…",
     "dontHaveAccount": "Don't have a parent account?",
     "alreadyHaveAccount": "Already have an account?",
     "continueGuest": "Continue as Guest",

@@ -182,6 +182,19 @@ describe('AuthService Tests', () => {
     expect(authService.getToken()).toBe('new-reg-token-789');
   });
 
+  test('warmRegistrationOtp wakes the endpoint without sending an email', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true });
+    global.fetch = fetchMock;
+    const { signal } = new AbortController();
+
+    await authService.warmRegistrationOtp(signal);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringMatching(/\/auth\/register\/send-otp\/$/),
+      { method: 'OPTIONS', signal },
+    );
+  });
+
   test('sendRegistrationOtp posts normalized email to /auth/register/send-otp/', async () => {
     (global as any).fetch = jest.fn().mockResolvedValue({
       ok: true,

@@ -96,7 +96,18 @@ export default function RegisterScreen() {
   const [otpStep, setOtpStep] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [otpInfoMsg, setOtpInfoMsg] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'sendOtp' | 'register' | null>(null);
+  const isLoading = pendingAction !== null;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 40000);
+    void authService.warmRegistrationOtp(controller.signal).catch(() => {}).finally(() => clearTimeout(timeout));
+    return () => {
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, []);
   const [errorMessage, setErrorMessage] = useState('');
   const [showGuestModal, setShowGuestModal] = useState(false);
   const hasGuestProgressToCarry =
@@ -232,7 +243,7 @@ export default function RegisterScreen() {
     }
 
     if (!otpStep) {
-      setIsLoading(true);
+      setPendingAction('sendOtp');
       try {
         const otpRes = await authService.sendRegistrationOtp(cleanEmail);
         if (otpRes.success) {
@@ -254,7 +265,7 @@ export default function RegisterScreen() {
         soundEffects.playWrongSound();
         setErrorMessage('Unable to connect to the server. Please check your network connection.');
       } finally {
-        setIsLoading(false);
+        setPendingAction(null);
       }
       return;
     }
@@ -272,7 +283,7 @@ export default function RegisterScreen() {
       return;
     }
 
-    setIsLoading(true);
+    setPendingAction('register');
     try {
       const res = await registerUser(
         {
@@ -298,7 +309,7 @@ export default function RegisterScreen() {
       soundEffects.playWrongSound();
       setErrorMessage('Unable to connect to the server. Please check your network connection.');
     } finally {
-      setIsLoading(false);
+      setPendingAction(null);
     }
   };
 
@@ -737,7 +748,7 @@ export default function RegisterScreen() {
                   <TouchableOpacity
                     disabled={isLoading}
                     onPress={async () => {
-                      setIsLoading(true);
+                      setPendingAction('sendOtp');
                       setErrorMessage('');
                       try {
                         const resend = await authService.sendRegistrationOtp(email.trim().toLowerCase());
@@ -753,7 +764,7 @@ export default function RegisterScreen() {
                           setErrorMessage(resend.error || 'Failed to resend OTP.');
                         }
                       } finally {
-                        setIsLoading(false);
+                        setPendingAction(null);
                       }
                     }}
                   >
@@ -773,7 +784,7 @@ export default function RegisterScreen() {
               {isLoading ? (
                 <View style={styles.loadingContainer}>
                   <ActivityIndicator size="small" color="#7C3AED" />
-                  <Text style={styles.loadingText}>{t('auth.registering')}</Text>
+                  <Text style={styles.loadingText}>{t(pendingAction === 'sendOtp' ? 'auth.sendingOtp' : 'auth.registering')}</Text>
                 </View>
               ) : (
                 <PurpleGradientButton
