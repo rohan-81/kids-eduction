@@ -416,7 +416,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     avatarChoice?: string,
     markNameCompleted?: boolean
   ) => {
-    setIsGuest(true);
     const chosenName = (childName && childName.trim().length > 0) ? childName.trim() : 'Little Star';
     const chosenAge = ageGroupOption || preferences.ageGroup || '2-4';
     const chosenAvatar = avatarChoice || 'avatar_3d_boy';
@@ -448,6 +447,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setPreferences(updatedPrefs);
     setProgress(updatedProg);
+    setIsGuest(true);
   };
 
   const t = (key: string, vars?: Record<string, string | number>): string => {

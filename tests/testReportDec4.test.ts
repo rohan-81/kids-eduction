@@ -28,8 +28,10 @@ describe('Test report Dec 4 fixes', () => {
     expect(read('app/challenge.tsx')).toContain('{q.promptEnSubtitle ?? q.promptEn}');
   });
 
-  test('#4 a guest who answered the welcome popup on Login is not asked again on Home', () => {
-    expect(read('app/login.tsx')).toContain('await continueAsGuest(childName, selectedAge, avatar, true);');
+  test.each(['login', 'register', 'offline-warning'])('#4 guest setup completed on %s stays completed on Home', (screen) => {
+    expect(read(`app/${screen}.tsx`)).toContain('await continueAsGuest(childName, selectedAge, avatar, true);');
+    expect(read('app/home.tsx')).toMatch(/const showGuestNameModal\s*=[\s\S]*?!progress.hasCompletedFirstTimeName/);
+    expect(read('src/context/AppContext.tsx')).toMatch(/setProgress\(updatedProg\);\s*setIsGuest\(true\);/);
   });
 
   test('#8 Daily Missions show no English line in Gujarati or Hindi mode', () => {

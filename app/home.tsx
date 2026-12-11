@@ -77,27 +77,24 @@ export default function HomeScreen() {
     continueAsGuest,
   } = useApp();
 
-  const [showGuestNameModal, setShowGuestNameModal] = useState<boolean>(false);
+  const [guestNameDismissed, setGuestNameDismissed] = useState(false);
   const [showClassModal, setShowClassModal] = useState<boolean>(false);
   const [showLangTutorial, setShowLangTutorial] = useState<boolean>(false);
   const [langSpotRect, setLangSpotRect] = useState<SpotlightRect | null>(null);
   const langBtnRef = useRef<ComponentRef<typeof View> | null>(null);
 
-  useEffect(() => {
-    if (
-      isGuest &&
-      !progress.hasCompletedFirstTimeName &&
-      (!progress.childName ||
-        progress.childName.trim().toLowerCase() === 'aa' ||
-        progress.childName.trim().toLowerCase() === 'bb' ||
-        progress.childName === 'Little Star')
-    ) {
-      setShowGuestNameModal(true);
-    }
-  }, [isGuest, progress.hasCompletedFirstTimeName, progress.childName]);
+  const showGuestNameModal =
+    !isLoading &&
+    isGuest &&
+    !guestNameDismissed &&
+    !progress.hasCompletedFirstTimeName &&
+    (!progress.childName ||
+      progress.childName.trim().toLowerCase() === 'aa' ||
+      progress.childName.trim().toLowerCase() === 'bb' ||
+      progress.childName === 'Little Star');
 
   const handleConfirmGuestName = async (name: string, age: AgeGroup, avatar: string) => {
-    setShowGuestNameModal(false);
+    setGuestNameDismissed(true);
     await continueAsGuest(name, age, avatar, true);
   };
 
@@ -232,7 +229,7 @@ export default function HomeScreen() {
         language={language}
         initialAgeGroup={ageGroup}
         onConfirm={handleConfirmGuestName}
-        onCancel={() => setShowGuestNameModal(false)}
+        onCancel={() => setGuestNameDismissed(true)}
       />
 
       <LanguageSpotlightTutorial

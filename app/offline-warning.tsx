@@ -45,7 +45,7 @@ export default function OfflineWarningScreen() {
 
   const handleConfirmGuest = async (childName: string, selectedAge: AgeGroup, avatar: string) => {
     setShowGuestModal(false);
-    await continueAsGuest(childName, selectedAge, avatar);
+    await continueAsGuest(childName, selectedAge, avatar, true);
     router.replace('/home');
   };
 
