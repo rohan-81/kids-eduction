@@ -1,6 +1,23 @@
 from django.contrib.auth.models import User
+from django.contrib.auth.base_user import AbstractBaseUser
+from django.contrib.auth.validators import ASCIIUsernameValidator
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils import timezone
+
+
+class WebAuthor(AbstractBaseUser):
+    """Browser-only credentials, independent of parent users and their device tokens."""
+
+    USERNAME_FIELD = 'username'
+    username = models.CharField(max_length=150, validators=[ASCIIUsernameValidator()])
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(Lower('username'), name='unique_web_author_username')]
+
+    def __str__(self):
+        return self.username
 
 
 class PasswordResetOTP(models.Model):

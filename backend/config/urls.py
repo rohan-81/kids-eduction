@@ -5,8 +5,13 @@ from django.urls import path, include, re_path
 from django.conf import settings
 from config.media import serve_media
 from accounts.legal_views import PublicPrivacyPolicyView, PublicDeleteAccountView
+from accounts import author_views
 
 urlpatterns = [
+    path('authors/', author_views.author_home, name='author-home'),
+    path('authors/login/', author_views.author_login, name='author-login'),
+    path('authors/logout/', author_views.author_logout, name='author-logout'),
+    path('authors/password/', author_views.author_password_change, name='author-password-change'),
     path('privacy-policy/', PublicPrivacyPolicyView.as_view(), name='public-privacy-policy'),
     path('delete-account/', PublicDeleteAccountView.as_view(), name='public-delete-account'),
     path('api/auth/', include('accounts.urls')),

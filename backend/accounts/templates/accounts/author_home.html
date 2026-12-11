@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Author account · KidsZone</title>
+</head>
+<body>
+  <main>
+    <h1>Author account</h1>
+    <p>Signed in as {{ author.username }}.</p>
+    <a href="{% url 'author-password-change' %}">Change password</a>
+    <form method="post" action="{% url 'author-logout' %}">
+      {% csrf_token %}
+      <button type="submit">Sign out</button>
+    </form>
+  </main>
+</body>
+</html>
