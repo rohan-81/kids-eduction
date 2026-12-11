@@ -125,6 +125,18 @@ describe('Test report Dec 4 fixes', () => {
     expect(src).toContain('isRoomyViewport && isQuizMode && styles.quizOptionCardRoomy');
   });
 
+  test('phone layouts account for padding, wrap duel controls, and keep Home content visible', () => {
+    const player = read('app/games/[type].tsx');
+    expect(player).toContain('width - spacing.xl * 2');
+    expect(player).toContain('const memoryGridWidth = memoryCardW * 4 + memoryGap * 3;');
+    expect(player).toContain('{ width: memoryGridWidth, gap: memoryGap }');
+    expect(read('app/games/duel.tsx')).toMatch(/topBar:\s*\{[^}]*flexWrap: 'wrap'/);
+    const banner = read('src/components/home/HomeStickerSceneBanner.tsx');
+    expect(banner).toMatch(/worldChipMobile:\s*\{\s*width: '48%'/);
+    expect(banner).not.toMatch(/worldsGrid:\s*\{[^}]*columnGap:/);
+    expect(read('src/components/BottomNav.tsx')).toContain('height: (isCompact ? 64 : kidSizes.tabBar)');
+  });
+
   test('#15 every built-in story page has painted 3D art like its cover', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { STORIES_DATA } = require('../src/data/storiesData');

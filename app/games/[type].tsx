@@ -179,7 +179,7 @@ export default function GameRunnerScreen() {
       : BALLOON_CELL_W;
   const balloonBodyH = Math.round(balloonCellW * 1.12);
   const memoryGap = isTabletViewport ? 14 : 10;
-  const memoryAvailW = Math.min(width - 32, isTabletViewport ? 560 : 420);
+  const memoryAvailW = Math.min(width - spacing.xl * 2, isTabletViewport ? 560 : 420);
   const quizOptionWidth: `${number}%` =
     width < 290 || (width < 370 && fontScale > 1.45) ? '100%' : '47.5%';
 
@@ -245,13 +245,11 @@ export default function GameRunnerScreen() {
     Array<{ id: number; val: string; isFlipped: boolean; isMatched: boolean }>
   >([]);
   const memoryRows = Math.max(1, Math.ceil((memoryCards.length || 12) / 4));
-  const memoryCardW = Math.min(
-    132,
-    Math.max(64, Math.floor((memoryAvailW - memoryGap * 3) / 4))
-  );
+  const memoryCardW = Math.min(132, Math.floor((memoryAvailW - memoryGap * 3) / 4));
+  const memoryGridWidth = memoryCardW * 4 + memoryGap * 3;
   const memoryCardH = Math.min(
     Math.round(memoryCardW * 1.24),
-    Math.max(76, Math.floor(Math.max(340, height - 290) / memoryRows) - memoryGap)
+    Math.max(56, Math.floor((height - 290 - memoryGap * (memoryRows - 1)) / memoryRows))
   );
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
 
@@ -1140,7 +1138,7 @@ export default function GameRunnerScreen() {
             <View
               style={[
                 styles.memoryGrid,
-                { maxWidth: memoryAvailW, gap: memoryGap },
+                { width: memoryGridWidth, gap: memoryGap },
               ]}
             >
               {memoryCards.map((card, idx) => (
@@ -1160,7 +1158,7 @@ export default function GameRunnerScreen() {
                   {card.isFlipped || card.isMatched ? (
                     <VisualArt value={card.val} size={Math.round(memoryCardW * 0.56)} textStyle={styles.memoryCardText} />
                   ) : (
-                    <Glyph name="help" size={Math.round(memoryCardW * 0.38)} color="#FFFFFF" strokeWidth={2.6} />
+                    <Glyph name="help" size={Math.round(memoryCardW * 0.38)} color={kidTones.sky.text} strokeWidth={2.6} />
                   )}
                 </TouchableOpacity>
               ))}
@@ -2991,20 +2989,9 @@ const styles = StyleSheet.create({
     gap: 8,
     justifyContent: 'center',
     marginTop: spacing.md,
-    maxWidth: 360,
     alignSelf: 'center',
   },
-  memoryCardRoomy: {
-    width: 78,
-    height: 96,
-  },
-  memoryGridRoomy: {
-    gap: 10,
-    maxWidth: 360,
-  },
   memoryCard: {
-    width: 68,
-    height: 78,
     borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
