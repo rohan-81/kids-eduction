@@ -9,6 +9,7 @@ const mockFiles = new Map<string, Uint8Array>();
 let failOnFileWrite: string | null = null;
 let mockDownloadShouldFail = false;
 let mockUseModernDownload = false;
+let mockProgressDelays: number[] = [];
 
 jest.mock('../src/services/nativeModules', () => ({
   loadFileSystemLegacy: () => ({
@@ -44,7 +45,13 @@ jest.mock('../src/services/nativeModules', () => ({
         if (!mockUseModernDownload) return undefined;
         return async (_url: string, file: { uri: string }, options: {
           onProgress: (event: { bytesWritten: number; totalBytes: number }) => void;
+          signal: AbortSignal;
         }) => {
+          for (const [index, delay] of mockProgressDelays.entries()) {
+            await new Promise<void>((resolve) => setTimeout(resolve, delay));
+            if (options.signal.aborted) throw new Error('Download timed out');
+            options.onProgress({ bytesWritten: index + 1, totalBytes: mockProgressDelays.length + 1 });
+          }
           const zip = zipSync({
             'manifest.json': strToU8('{"version":"v2"}'),
             'stories/p1.webp': new Uint8Array([1, 2, 3, 4]),
@@ -104,6 +111,7 @@ describe('Group 3.4: contentPackService streaming unpack, failure, cancel, retry
     failOnFileWrite = null;
     mockDownloadShouldFail = false;
     mockUseModernDownload = false;
+    mockProgressDelays = [];
     const AsyncStorage = require('@react-native-async-storage/async-storage');
     return AsyncStorage.clear();
   });
@@ -121,6 +129,20 @@ describe('Group 3.4: contentPackService streaming unpack, failure, cancel, retry
     await expect(contentPackService.isSetupSkipped()).resolves.toBe(false);
     await contentPackService.markSetupSkipped();
     await expect(contentPackService.isSetupSkipped()).resolves.toBe(true);
+  });
+
+  test('allows a cold first byte and keeps a progressing download alive', async () => {
+    jest.useFakeTimers();
+    try {
+      mockUseModernDownload = true;
+      mockProgressDelays = [31_000, 12_000, 12_000, 12_000];
+      const { contentPackService } = require('../src/services/contentPackService');
+      const download = contentPackService.downloadAndInstallPack(undefined, { retryDelaysMs: [] });
+      await jest.advanceTimersByTimeAsync(68_000);
+      await expect(download).resolves.toMatchObject({ success: true });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   test('streams unpack with progress and marks pack ready only after full success', async () => {

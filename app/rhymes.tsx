@@ -537,22 +537,24 @@ export default function RhymesScreen() {
                 size="sm"
                 sound={false}
                 onPress={() => handleSelectLangCategory(tab.id)}
-                icon={
+                accessibilityLabel={tab.label}
+                style={styles.langTabBtn}
+              >
+                <View style={styles.langTabContent}>
                   <Text
                     style={[styles.langTabEmoji, isNarrowLangBar && styles.langTabEmojiNarrow]}
                     maxFontSizeMultiplier={1.25}
                   >
                     {tab.emoji}
                   </Text>
-                }
-                title={tab.label}
-                faceStyle={isNarrowLangBar ? styles.langTabFaceNarrow : styles.langTabFace}
-                textStyle={[
-                  !active ? { color: kidTones[tab.tone].text } : undefined,
-                  isNarrowLangBar ? styles.langTabTextNarrow : undefined,
-                ]}
-                style={styles.langTabBtn}
-              />
+                  <Text
+                    style={[styles.langTabText, { color: active ? kidTones[tab.tone].onFill : kidTones[tab.tone].text }]}
+                    maxFontSizeMultiplier={1.35}
+                  >
+                    {tab.label}
+                  </Text>
+                </View>
+              </ClayButton>
             );
           })}
         </View>
@@ -904,17 +906,16 @@ const styles = StyleSheet.create({
   langTabBtn: {
     flexGrow: 1,
     flexShrink: 0,
+    minWidth: 112,
   },
-  langTabFace: {
-    paddingHorizontal: 12,
+  langTabContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
-  langTabFaceNarrow: {
-    paddingHorizontal: 10,
-  },
-  langTabTextNarrow: {
-    fontSize: 13.5,
-    lineHeight: 20,
-    letterSpacing: 0,
+  langTabText: {
+    fontSize: 14,
+    fontWeight: '500',
   },
   langTabEmoji: {
     fontSize: 18,

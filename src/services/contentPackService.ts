@@ -69,6 +69,7 @@ export interface DownloadPackProgress {
 }
 
 const DOWNLOAD_TIMEOUT_MS = 22_000;
+const FIRST_BYTE_TIMEOUT_MS = 45_000;
 const TRANSIENT_BACKOFF_MS = [1200, 2800] as const;
 
 function isTransientDownloadError(err: unknown): boolean {
@@ -248,6 +249,7 @@ export const contentPackService = {
       // 1. Download single ZIP archive with bounded request timeout and backoff retries for transient/cold-start failures
       const retryDelays = options?.retryDelaysMs ?? TRANSIENT_BACKOFF_MS;
       const timeoutMs = options?.requestTimeoutMs ?? DOWNLOAD_TIMEOUT_MS;
+      const firstByteTimeoutMs = options?.requestTimeoutMs ?? FIRST_BYTE_TIMEOUT_MS;
       let downloaded = false;
       let lastErr: Error | null = null;
       const maxAttempts = 1 + retryDelays.length;
@@ -279,11 +281,22 @@ export const contentPackService = {
             maxRetries: attempt > 0 ? retryDelays.length : undefined,
           });
           let lastReportedBytes = 0;
+          let receivedBytes = 0;
           let knownTotal = 0;
           let acceptsProgress = true;
           const modernDownload = typeof FileClass?.downloadFileAsync === 'function';
+          let attemptTimer: ReturnType<typeof setTimeout> | null = null;
+          let onTimeout: (() => void) | undefined;
+          const armTimeout = (delay: number) => {
+            if (attemptTimer) clearTimeout(attemptTimer);
+            attemptTimer = setTimeout(() => onTimeout?.(), delay);
+          };
           const reportBytes = (written: number, total: number) => {
             if (!acceptsProgress || isCancelled()) return;
+            if (written > receivedBytes) {
+              receivedBytes = written;
+              armTimeout(timeoutMs);
+            }
             if (total > 0) knownTotal = total;
             if (written <= lastReportedBytes || (written !== knownTotal && written - lastReportedBytes < 250_000)) return;
             lastReportedBytes = written;
@@ -305,12 +318,12 @@ export const contentPackService = {
                   .catch(() => {});
               }, DOWNLOAD_POLL_MS)
             : null;
-          let attemptTimer: ReturnType<typeof setTimeout> | null = null;
           try {
             if (modernDownload && FileClass) {
               const controller = new AbortController();
               activeDownloadTask = { cancelAsync: async () => controller.abort() };
-              attemptTimer = setTimeout(() => controller.abort(), timeoutMs);
+              onTimeout = () => controller.abort();
+              armTimeout(firstByteTimeoutMs);
               const file = await FileClass.downloadFileAsync(zipUrl, new FileClass(tempZipUri), {
                 idempotent: true,
                 signal: controller.signal,
@@ -330,10 +343,11 @@ export const contentPackService = {
               const result = await Promise.race([
                 task.downloadAsync(),
                 new Promise<never>((_, reject) => {
-                  attemptTimer = setTimeout(() => {
+                  onTimeout = () => {
                     void task.cancelAsync?.().catch(() => {});
                     reject(new Error('Request timed out while waiting for server'));
-                  }, timeoutMs);
+                  };
+                  armTimeout(receivedBytes > 0 ? timeoutMs : firstByteTimeoutMs);
                 }),
               ]);
               if (!result || (result.status && result.status >= 400)) {
@@ -343,7 +357,8 @@ export const contentPackService = {
               const res = await Promise.race([
                 FileSystemLegacy.downloadAsync(zipUrl, tempZipUri),
                 new Promise<never>((_, reject) => {
-                  attemptTimer = setTimeout(() => reject(new Error('Request timed out')), timeoutMs);
+                  onTimeout = () => reject(new Error('Request timed out'));
+                  armTimeout(receivedBytes > 0 ? timeoutMs : firstByteTimeoutMs);
                 }),
               ]);
               if (isCancelled()) throw new Error('__CANCELLED__');

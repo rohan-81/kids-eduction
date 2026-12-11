@@ -15,6 +15,9 @@ describe('Batch 2 — Rhymes Layout, Balloon Translations & Multilingual Daily C
     expect(rhymesSrc).toContain('flexShrink: 0');
     expect(rhymesSrc).not.toContain('paddingHorizontal: 4');
     expect(rhymesSrc).not.toMatch(/langTabBtn:\s*\{[^}]*minWidth:\s*0/);
+    expect(rhymesSrc).toMatch(/langTabBtn:\s*\{[^}]*minWidth:\s*112/);
+    expect(rhymesSrc).toContain('accessibilityLabel={tab.label}');
+    expect(rhymesSrc).not.toContain('title={tab.label}');
 
     const clayBtnSrc = read('src/components/clay/ClayButton.tsx');
     expect(clayBtnSrc).toContain('numberOfLines?: number');
