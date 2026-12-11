@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   Platform,
-  Share,
   useWindowDimensions,
 } from 'react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -25,6 +24,7 @@ import { formatChildName } from '../src/utils/nameTransliterator';
 import { webDomProps } from '../src/utils/webStyle';
 import { resolveChildName } from '../src/utils/childName';
 import { downloadCertificatePng } from '../src/utils/certificateDownload';
+import { buildCertificatePdfHtml, printPdfHtml, shareGeneratedPdf } from '../src/utils/pdfExport';
 import {
   CERTIFICATE_MILESTONES,
   evaluateEarnedCertificates,
@@ -233,32 +233,91 @@ export default function CertificateScreen() {
   const sealTopText = language === 'gu' ? 'સત્તાવાર' : language === 'hi' ? 'आधिकारिक' : 'OFFICIAL';
   const sealBottomText = language === 'gu' ? 'ગોલ્ડ સીલ' : language === 'hi' ? 'गोल्ड सील' : 'GOLD SEAL';
 
-  const showCertificateReadyNotice = async () => {
-    try {
-      const shareText =
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+
+  const buildCertificateHtml = () =>
+    buildCertificatePdfHtml({
+      academyTitle: academyTitleText,
+      academySubtitle:
         language === 'gu'
-          ? `🏅 ${academyTitleText}\nપ્રમાણપત્ર: ${categoryTitle}\nવિદ્યાર્થી: ${verifiedStudentName}\nતારીખ: ${issuedDateFormatted}\nક્રમાંક: ${localizedSerial}`
+          ? 'બાળ શિક્ષણ અને સંસ્કાર કેન્દ્ર • માન્યતા પ્રાપ્ત ફાઉન્ડેશન'
           : language === 'hi'
-            ? `🏅 ${academyTitleText}\nप्रमाणपत्र: ${categoryTitle}\nविद्यार्थी: ${verifiedStudentName}\nदिनांक: ${issuedDateFormatted}\nक्रमांक: ${localizedSerial}`
-            : `🏅 ${academyTitleText}\nCertificate: ${categoryTitle}\nStudent: ${verifiedStudentName}\nDate: ${issuedDateFormatted}\nID: ${localizedSerial}`;
-      const res = await Share.share({ title: categoryTitle, message: shareText });
-      if (res.action === Share.sharedAction) return;
-    } catch {}
+            ? 'बाल शिक्षा एवं संस्कार केंद्र • मान्यता प्राप्त फ़ाउंडेशन'
+            : 'FOUNDATION FOR EARLY CHILDHOOD LEARNING & CHARACTER',
+      honorific:
+        language === 'gu'
+          ? 'વિશિષ્ટ સિદ્ધિ અને ઉત્કૃષ્ટતા'
+          : language === 'hi'
+            ? 'विशिष्ट उपलब्धि एवं उत्कृष्टता'
+            : 'HONOR OF MERIT & DISTINCTION',
+      heading:
+        language === 'gu'
+          ? 'પ્રશંસા અને ગૌરવ પ્રમાણપત્ર'
+          : language === 'hi'
+            ? 'प्रशंसा एवं गौरव प्रमाण पत्र'
+            : 'CERTIFICATE OF EXCELLENCE',
+      conferralText:
+        language === 'gu'
+          ? 'આ સન્માનપૂર્વક પ્રમાણપત્ર ગૌરવ સાથે એનાયત કરવામાં આવે છે'
+          : language === 'hi'
+            ? 'यह सम्मानपूर्वक प्रमाण पत्र गौरव के साथ प्रदान किया जाता है'
+            : 'THIS IS PROUDLY PRESENTED AND CONFERRED UPON',
+      studentName: verifiedStudentName,
+      citationBody:
+        language === 'gu'
+          ? 'એમણે કિડ્સઝોન લર્નિંગ એકેડેમી પર અવિરત ઉત્સાહ, નિયમિત અભ્યાસ અને સખત મહેનત સાથે નીચે દર્શાવેલ સિદ્ધિમાં સંપૂર્ણ શ્રેષ્ઠતા સાબિત કરી છે:'
+          : language === 'hi'
+            ? 'इन्होंने किड्सज़ोन लर्निंग अकादमी पर निरंतर लगन, नियमित अभ्यास और निष्ठा के साथ निम्नलिखित उपलब्धि में पूर्ण उत्कृष्टता सिद्ध की है:'
+            : 'for demonstrating remarkable enthusiasm, consistent academic dedication, and achieving the official learning milestone in:',
+      subjectTitle: categoryTitle,
+      subjectBadge: categoryBadge,
+      evaluationNote:
+        language === 'gu'
+          ? 'તમામ પડકારો અને કસોટીઓમાં ઉત્કૃષ્ટ પરિણામ મેળવીને આ સુવર્ણ સન્માન પ્રાપ્ત કર્યું છે.'
+          : language === 'hi'
+            ? 'सभी चुनौतियों और अभ्यासों में उत्कृष्ट परिणाम प्राप्त कर यह स्वर्ण सम्मान अर्जित किया है।'
+            : 'Officially verified and stored in the student account upon completing milestone assessments.',
+      dateValue: issuedDateFormatted,
+      dateLabel: language === 'gu' ? 'તારીખ' : language === 'hi' ? 'दिनांक' : 'Date Earned',
+      serialLabel: language === 'gu' ? 'પ્રમાણપત્ર ક્રમાંક' : language === 'hi' ? 'प्रमाणपत्र क्रमांक' : 'Certificate ID',
+      serialValue: localizedSerial,
+      directorName: directorNameText,
+      directorLabel:
+        language === 'gu' ? 'શિક્ષક / એકેડેમી સંચાલક' : language === 'hi' ? 'अकादमी निदेशक' : 'Academy Director',
+      parentLabel:
+        language === 'gu' ? 'વાલીની સહી' : language === 'hi' ? 'अभिभावक हस्ताक्षर' : 'Parent Signature',
+      sealTopText,
+      sealBottomText,
+    });
+
+  const showCertificateExportError = (status: 'unavailable' | 'permission-denied' | 'failed') => {
     notify({
       emblem: '🏅',
-      tone: 'sun',
-      title: language === 'gu' ? 'પ્રમાણપત્ર તૈયાર છે!' : language === 'hi' ? 'प्रमाणपत्र तैयार है!' : 'Certificate Ready!',
+      tone: 'coral',
+      title: language === 'gu' ? 'PDF નિકાસ નિષ્ફળ ગઈ' : language === 'hi' ? 'PDF निर्यात विफल रहा' : 'PDF Export Failed',
       message:
-        language === 'gu'
-          ? 'તમે તમારા ફોનમાં આ પ્રમાણપત્રનો સ્ક્રીનશોટ લઈ શકો છો અથવા ગેલેરીમાં સાચવી શકો છો.'
-          : language === 'hi'
-          ? 'आप अपने फोन में इस प्रमाणपत्र का स्क्रीनशॉट ले सकते हैं या सुरक्षित रख सकते हैं।'
-          : 'You can take a screenshot of this certificate to save or share it!',
+        status === 'permission-denied'
+          ? language === 'gu'
+            ? 'ફાઇલ સાચવવાની મંજૂરી નકારવામાં આવી હતી.'
+            : language === 'hi'
+              ? 'फ़ाइल सहेजने की अनुमति अस्वीकार की गई थी।'
+              : 'File permission was denied while creating the certificate PDF.'
+          : status === 'unavailable'
+            ? language === 'gu'
+              ? 'આ ઉપકરણ પર PDF પ્રિન્ટ અથવા શેર ઉપલબ્ધ નથી.'
+              : language === 'hi'
+                ? 'इस डिवाइस पर PDF प्रिंट या शेयर उपलब्ध नहीं है।'
+                : 'PDF printing or sharing is unavailable on this device.'
+            : language === 'gu'
+              ? 'પ્રમાણપત્ર PDF બનાવતી વખતે ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.'
+              : language === 'hi'
+                ? 'प्रमाणपत्र PDF बनाते समय त्रुटि हुई। कृपया पुनः प्रयास करें।'
+                : 'Could not create the certificate PDF right now. Please try again.',
       okText: language === 'gu' ? 'ઠીક છે' : language === 'hi' ? 'ठीक है' : 'Got It!',
     });
   };
 
-  const handlePrint = () => {
+  const handlePrint = async () => {
     soundEffects.playLevelUp();
     if (isGuest) {
       setShowGuestLimitModal(true);
@@ -269,7 +328,43 @@ export default function CertificateScreen() {
       window.print();
       return;
     }
-    void showCertificateReadyNotice();
+    if (isExportingPdf) return;
+    setIsExportingPdf(true);
+    try {
+      const outcome = await printPdfHtml(buildCertificateHtml(), 'landscape');
+      if (!outcome.ok && outcome.status !== 'cancelled') {
+        showCertificateExportError(outcome.status);
+      }
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
+  const handleShareNativePdf = async () => {
+    soundEffects.playLevelUp();
+    if (isGuest) {
+      setShowGuestLimitModal(true);
+      return;
+    }
+    if (!isSelectedUnlocked || isExportingPdf) return;
+    setIsExportingPdf(true);
+    try {
+      const outcome = await shareGeneratedPdf(buildCertificateHtml(), {
+        filePrefix: `KidsZone_Certificate_${selectedMilestone.code}_${language}`,
+        dialogTitle:
+          language === 'gu'
+            ? 'પ્રમાણપત્ર PDF શેર કરો'
+            : language === 'hi'
+              ? 'प्रमाणपत्र PDF शेयर करें'
+              : 'Share Certificate PDF',
+        landscape: true,
+      });
+      if (!outcome.ok && outcome.status !== 'cancelled') {
+        showCertificateExportError(outcome.status);
+      }
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const handleDownloadPng = () => {
@@ -337,7 +432,7 @@ export default function CertificateScreen() {
       });
       if (ok) return;
     }
-    void showCertificateReadyNotice();
+    void handleShareNativePdf();
   };
 
   return (
@@ -490,7 +585,7 @@ export default function CertificateScreen() {
               </View>
             </View>
 
-            {/* Download PNG & Print A4 Buttons on Web; Share Achievement on Native (Only enabled for EARNED certificates) */}
+            {/* Download PNG & Print A4 Buttons on Web; Print/Save PDF & Share PDF on Native */}
             {isSelectedUnlocked ? (
               Platform.OS === 'web' ? (
                 <View style={styles.actionButtonsRow}>
@@ -529,18 +624,36 @@ export default function CertificateScreen() {
               ) : (
                 <View style={styles.actionButtonsRow}>
                   <TouchableOpacity
-                    style={[styles.actionBtnBase, styles.downloadActionBtn]}
+                    style={[styles.actionBtnBase, styles.printActionBtn]}
                     onPress={handlePrint}
+                    disabled={isExportingPdf}
                     activeOpacity={0.85}
                     accessibilityRole="button"
                   >
-                    <Glyph name="sparkle" size={18} color="#FFFFFF" strokeWidth={2.6} />
+                    <PrinterIcon size={18} color="#FFFFFF" strokeWidth={2.6} />
                     <Text style={styles.actionBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
                       {language === 'gu'
-                        ? 'પ્રમાણપત્ર શેર કરો'
+                        ? 'પ્રિન્ટ / PDF સેવ'
                         : language === 'hi'
-                        ? 'प्रमाणपत्र शेयर करें'
-                        : 'Share Certificate'}
+                        ? 'प्रिंट / PDF सेव'
+                        : 'Print / Save A4 PDF'}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.actionBtnBase, styles.downloadActionBtn]}
+                    onPress={handleShareNativePdf}
+                    disabled={isExportingPdf}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                  >
+                    <Glyph name="download" size={18} color="#FFFFFF" strokeWidth={2.6} />
+                    <Text style={styles.actionBtnText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.82}>
+                      {language === 'gu'
+                        ? 'PDF શેર કરો'
+                        : language === 'hi'
+                        ? 'PDF शेयर करें'
+                        : 'Share PDF'}
                     </Text>
                   </TouchableOpacity>
                 </View>

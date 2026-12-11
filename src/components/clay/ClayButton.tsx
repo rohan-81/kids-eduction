@@ -32,6 +32,7 @@ export interface ClayButtonProps {
   textStyle?: StyleProp<TextStyle>;
   accessibilityLabel?: string;
   testID?: string;
+  numberOfLines?: number;
 }
 
 const HEIGHTS = { sm: kidSizes.buttonSm, md: kidSizes.buttonMd, lg: kidSizes.buttonLg };
@@ -57,6 +58,7 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
   textStyle,
   accessibilityLabel,
   testID,
+  numberOfLines = 1,
 }) => {
   const press = useRef(new Animated.Value(0)).current;
   const lastPressRef = useRef(0);
@@ -130,8 +132,8 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
               {title ? (
                 <Text
                   style={[styles.text, { color: spec.onFill, fontSize: FONT[size], lineHeight: Math.round(FONT[size] * 1.45) }, textStyle]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit={true}
+                  numberOfLines={numberOfLines}
+                  adjustsFontSizeToFit={numberOfLines === 1}
                   minimumFontScale={0.78}
                   maxFontSizeMultiplier={1.35}
                 >

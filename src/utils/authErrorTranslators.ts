@@ -127,14 +127,14 @@ export function localizeAuthError(
     return 'This password is too easy to guess. Please choose a more unique password.';
   }
 
-  if (lower.includes('at least 6') || lower.includes('short') || lower.includes('characters')) {
+  if (lower.includes('at least 8') || lower.includes('at least 6') || lower.includes('short') || lower.includes('characters')) {
     if (language === 'gu') {
-      return 'પાસવર્ડ ઓછામાં ઓછો ૬ અક્ષરનો હોવો જોઈએ.';
+      return 'પાસવર્ડ ઓછામાં ઓછો ૮ અક્ષરનો હોવો જોઈએ.';
     }
     if (language === 'hi') {
-      return 'पासवर्ड कम से कम ६ अक्षरों का होना चाहिए।';
+      return 'पासवर्ड कम से कम ८ अक्षरों का होना चाहिए।';
     }
-    return 'Password must be at least 6 characters.';
+    return 'Password must be at least 8 characters.';
   }
 
   // 7. Username already exists

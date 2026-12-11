@@ -533,7 +533,7 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       expect(audioCode).not.toContain('Speech.speak(gujaratiToDevanagari(');
     });
 
-    test('KidModal avoids iOS keyboard occlusion and certificate/worksheets support native mobile Share', () => {
+    test('KidModal avoids iOS keyboard occlusion and certificate/worksheets support native mobile PDF sharing', () => {
       const fs = require('fs');
       const path = require('path');
       const modalCode = fs.readFileSync(path.resolve(__dirname, '../src/components/fun/KidModal.tsx'), 'utf-8');
@@ -542,8 +542,8 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
 
       expect(modalCode).toContain('KeyboardAvoidingView');
       expect(modalCode).toContain("Platform.OS === 'ios' ? 'padding' : undefined");
-      expect(certCode).toContain('Share.share(');
-      expect(wsCode).toContain('Share.share(');
+      expect(certCode).toContain('shareGeneratedPdf(');
+      expect(wsCode).toContain('shareGeneratedPdf(');
     });
 
     test('60fps optimizations virtualize lesson grids, freeze blurred routes, cache background gradients, and use native spotlight animation', () => {

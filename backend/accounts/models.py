@@ -90,4 +90,17 @@ class RegistrationEmailOTP(models.Model):
         ]
 
 
+class AdminTwoFactorDevice(models.Model):
+    """RFC 6238 TOTP device + hashed single-use recovery codes for Django Admin staff."""
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='admin_2fa_device')
+    secret_b32 = models.CharField(max_length=64)
+    is_enabled = models.BooleanField(default=False)
+    recovery_hashes = models.JSONField(default=list)
+    last_timestep = models.BigIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    enabled_at = models.DateTimeField(null=True, blank=True)
+
+
+
 

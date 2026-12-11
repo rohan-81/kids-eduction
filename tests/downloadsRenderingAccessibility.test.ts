@@ -25,18 +25,24 @@ describe('Group 4: Downloads, rendering, and accessibility', () => {
     }
   });
 
-  test('4.1 worksheets and certificate honestly distinguish web print/PNG from native share', () => {
+  test('4.1 worksheets and certificate use real A4 PDF export, print, and PDF sharing without screenshot fallbacks', () => {
     const worksheetsSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'worksheets.tsx'), 'utf8');
     expect(worksheetsSrc).toContain("Platform.OS === 'web'");
-    expect(worksheetsSrc).toContain('Share Worksheet');
     expect(worksheetsSrc).toContain('Print / Download PDF');
+    expect(worksheetsSrc).toContain('Share PDF');
     expect(worksheetsSrc).toContain('window.print()');
+    expect(worksheetsSrc).toContain('printPdfHtml');
+    expect(worksheetsSrc).toContain('shareGeneratedPdf');
+    expect(worksheetsSrc.toLowerCase()).not.toContain('screenshot');
 
     const certSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'certificate.tsx'), 'utf8');
     expect(certSrc).toContain("Platform.OS === 'web'");
-    expect(certSrc).toContain('Share Certificate');
     expect(certSrc).toContain('Download PNG');
     expect(certSrc).toContain('Print / Save A4 PDF');
+    expect(certSrc).toContain('Share PDF');
+    expect(certSrc).toContain('printPdfHtml');
+    expect(certSrc).toContain('shareGeneratedPdf');
+    expect(certSrc.toLowerCase()).not.toContain('screenshot');
   });
 
   test('4.2 coloring.tsx attaches pointer, click, and press handlers with dedupe for mobile web', () => {

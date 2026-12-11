@@ -123,7 +123,7 @@ export default function RegisterScreen() {
     ? null
     : lowerErr.includes('match') || lowerErr.includes('confirm')
     ? 'confirmPassword'
-    : lowerErr.includes('password') || lowerErr.includes('at least 6') || lowerErr.includes('too common') || lowerErr.includes('numeric')
+    : lowerErr.includes('password') || lowerErr.includes('at least 8') || lowerErr.includes('at least 6') || lowerErr.includes('too common') || lowerErr.includes('numeric')
     ? 'password'
     : lowerErr.includes('email')
     ? 'email'
@@ -218,13 +218,13 @@ export default function RegisterScreen() {
       return;
     }
 
-    if (!password || password.length < 6) {
+    if (!password || password.length < 8) {
       setErrorMessage(
         language === 'gu'
-          ? 'પાસવર્ડ ઓછામાં ઓછા ૬ અક્ષરોનો હોવો જોઈએ.'
+          ? 'પાસવર્ડ ઓછામાં ઓછા ૮ અક્ષરોનો હોવો જોઈએ.'
           : language === 'hi'
-          ? 'पासवर्ड कम से कम ६ अक्षरों का होना चाहिए।'
-          : 'Password must be at least 6 characters long.'
+          ? 'पासवर्ड कम से कम ८ अक्षरों का होना चाहिए।'
+          : 'Password must be at least 8 characters long.'
       );
       soundEffects.playWrongSound();
       return;

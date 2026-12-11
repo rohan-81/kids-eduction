@@ -526,7 +526,6 @@ export default function RhymesScreen() {
           style={[
             styles.langTabBar,
             isNarrowLangBar && styles.langTabBarNarrow,
-            shouldWrapLangTabs && styles.langTabBarWrap,
           ]}
         >
           {LANG_TABS.map((tab) => {
@@ -541,18 +540,18 @@ export default function RhymesScreen() {
                 icon={
                   <Text
                     style={[styles.langTabEmoji, isNarrowLangBar && styles.langTabEmojiNarrow]}
-                    maxFontSizeMultiplier={1.2}
+                    maxFontSizeMultiplier={1.25}
                   >
                     {tab.emoji}
                   </Text>
                 }
                 title={tab.label}
-                faceStyle={isNarrowLangBar ? styles.langTabFaceNarrow : undefined}
+                faceStyle={isNarrowLangBar ? styles.langTabFaceNarrow : styles.langTabFace}
                 textStyle={[
                   !active ? { color: kidTones[tab.tone].text } : undefined,
                   isNarrowLangBar ? styles.langTabTextNarrow : undefined,
                 ]}
-                style={[styles.langTabBtn, shouldWrapLangTabs && styles.langTabBtnWrap]}
+                style={styles.langTabBtn}
               />
             );
           })}
@@ -570,8 +569,8 @@ export default function RhymesScreen() {
             const isSelected = activeRhymeIndex === idx;
             const tone = toneAt(idx);
             const spec = kidTones[tone];
-            // Strip emoji using explicit script ranges (Hermes-safe; no \p{} escapes).
-            const shortTitle = rhyme.title.replace(/[^A-Za-z0-9ऀ-ॿ઀-૿\s,'-]/g, '').trim().split(',')[0];
+            // Strip emoji using explicit script ranges (Hermes-safe; no \p{} escapes) without truncating commas.
+            const displayTitle = rhyme.title.replace(/[^A-Za-z0-9\u0900-\u097F\u0A80-\u0AFF\s,'-]/g, '').replace(/\s+/g, ' ').trim();
             const rhymeVisual = getRhyme3DVisual(rhyme.id);
             return (
               <Pressable
@@ -601,8 +600,8 @@ export default function RhymesScreen() {
                     <Text style={styles.songEmoji}>{rhyme.themeEmoji}</Text>
                   )}
                 </View>
-                <Text style={[styles.songTitle, { color: isSelected ? spec.onFill : kidPalette.inkSoft }]} numberOfLines={2}>
-                  {shortTitle || rhyme.title}
+                <Text style={[styles.songTitle, { color: isSelected ? spec.onFill : kidPalette.inkSoft }]} numberOfLines={3}>
+                  {displayTitle || rhyme.title}
                 </Text>
               </Pressable>
             );
@@ -662,7 +661,7 @@ export default function RhymesScreen() {
             <StageStar rhymeId={activeRhyme.id} emoji={activeRhyme.themeEmoji} playing={isPlaying} />
             <View style={styles.stageFloor} />
             <View style={styles.stageTitleWrap}>
-              <Text style={styles.stageTitle} numberOfLines={2}>
+              <Text style={[styles.stageTitle, isNarrowLangBar && styles.stageTitleNarrow]} numberOfLines={3}>
                 {activeRhyme.title}
               </Text>
               {Boolean(getRhymeDisplayTitleSecondary(activeRhyme, appLang)) && (
@@ -896,29 +895,25 @@ const styles = StyleSheet.create({
   },
   langTabBar: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 10,
   },
   langTabBarNarrow: {
-    gap: 6,
-  },
-  langTabBarWrap: {
-    flexWrap: 'wrap',
+    gap: 8,
   },
   langTabBtn: {
-    flex: 1,
-    minWidth: 0,
-  },
-  langTabBtnWrap: {
     flexGrow: 1,
-    flexBasis: '31%',
-    minWidth: 96,
+    flexShrink: 0,
+  },
+  langTabFace: {
+    paddingHorizontal: 12,
   },
   langTabFaceNarrow: {
-    paddingHorizontal: 4,
+    paddingHorizontal: 10,
   },
   langTabTextNarrow: {
-    fontSize: 12,
-    lineHeight: 16,
+    fontSize: 13.5,
+    lineHeight: 20,
     letterSpacing: 0,
   },
   langTabEmoji: {
@@ -933,14 +928,14 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   songTile: {
-    width: 120,
-    minHeight: 124,
+    width: 136,
+    minHeight: 138,
     borderRadius: kidRadii.card,
     borderWidth: 2,
     borderBottomWidth: 6,
     padding: 8,
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
   },
   songEmojiBubble: {
     width: 56,
@@ -953,10 +948,10 @@ const styles = StyleSheet.create({
     fontSize: 32,
   },
   songTitle: {
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: '600',
     textAlign: 'center',
-    lineHeight: 16,
+    lineHeight: 17,
   },
   stageCard: {
     backgroundColor: kidPalette.surface,
@@ -1001,7 +996,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: 64,
+    height: 76,
     backgroundColor: 'rgba(0,0,0,0.16)',
   },
   stageTitleWrap: {
@@ -1013,12 +1008,17 @@ const styles = StyleSheet.create({
   },
   stageTitle: {
     fontSize: 22,
+    lineHeight: 28,
     fontWeight: '700',
     color: '#FFFFFF',
     textAlign: 'center',
     textShadowColor: 'rgba(0,0,0,0.25)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 4,
+  },
+  stageTitleNarrow: {
+    fontSize: 19,
+    lineHeight: 24,
   },
   stageSubtitle: {
     fontSize: 13.5,

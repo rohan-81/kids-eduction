@@ -169,3 +169,68 @@ class OddOneOutIntegrityTest(TestCase):
         ids = [q['stable_id'] for q in res.json()]
         self.assertIn('oo-valid-1', ids)
         self.assertNotIn('oo-broken-1', ids)
+
+
+class BalloonAndChallengeMigrationTests(TestCase):
+    def test_removes_english_balloon_suffixes_for_gu_hi_and_backfills_daily_challenge(self):
+        gu_q = Question.objects.create(
+            stable_id='bp-gu-test',
+            question_type='balloon-pop',
+            language='gu',
+            question_text='લાલ ફુગ્ગો (Red Balloon) ફોડો!',
+            audio_text='લાલ ફુગ્ગો (Red Balloon) ફોડો',
+            options=[{'id': '1', 'label': 'લાલ'}, {'id': '2', 'label': 'લીલો'}],
+            correct_answer='1',
+            correct_option_id='1',
+        )
+        hi_q = Question.objects.create(
+            stable_id='bp-hi-test',
+            question_type='balloon-pop',
+            language='hi',
+            question_text='पीला गुब्बारा (Yellow Balloon) फोड़ो!',
+            audio_text='पीला गुब्बारा फोड़ो',
+            options=[{'id': '1', 'label': 'नीला'}, {'id': '2', 'label': 'पीला'}],
+            correct_answer='2',
+            correct_option_id='2',
+        )
+        en_q = Question.objects.create(
+            stable_id='bp-en-test',
+            question_type='balloon-pop',
+            language='en',
+            question_text='Pop the (Red Balloon)!',
+            options=[{'id': '1', 'label': 'Red'}, {'id': '2', 'label': 'Green'}],
+            correct_answer='1',
+            correct_option_id='1',
+        )
+        dc_gu = Question.objects.create(
+            stable_id='t-1',
+            question_type='daily-challenge',
+            language='gu',
+            question_text='old',
+            options=['ક', 'ખ', 'ગ', 'ઘ'],
+            correct_answer='ક',
+        )
+
+        migration = import_module('questions.migrations.0008_repair_balloon_and_daily_challenge')
+        schema_editor = SimpleNamespace(connection=SimpleNamespace(alias='default'))
+        migration.repair_balloon_and_daily_challenge(apps, schema_editor)
+        # Re-run to confirm idempotency
+        migration.repair_balloon_and_daily_challenge(apps, schema_editor)
+
+        gu_q.refresh_from_db()
+        hi_q.refresh_from_db()
+        en_q.refresh_from_db()
+        dc_gu.refresh_from_db()
+
+        self.assertEqual(gu_q.question_text, 'લાલ ફુગ્ગો ફોડો!')
+        self.assertEqual(gu_q.audio_text, 'લાલ ફુગ્ગો ફોડો')
+        self.assertEqual(gu_q.correct_option_id, '1')
+        self.assertEqual(hi_q.question_text, 'पीला गुब्बारा फोड़ो!')
+        self.assertEqual(hi_q.correct_option_id, '2')
+        self.assertEqual(en_q.question_text, 'Pop the (Red Balloon)!')
+
+        self.assertGreaterEqual(Question.objects.filter(question_type='daily-challenge', language='gu').count(), 25)
+        self.assertGreaterEqual(Question.objects.filter(question_type='daily-challenge', language='hi').count(), 25)
+        self.assertGreaterEqual(Question.objects.filter(question_type='daily-challenge', language='en').count(), 25)
+        self.assertEqual(dc_gu.correct_option_id, '1')
+

@@ -873,8 +873,14 @@ export default function SettingsScreen() {
                 style={styles.changePwConfirmBtn}
                 disabled={pwBusy}
                 onPress={async () => {
-                  if (!curPw || newPw.length < 6) {
-                    setPwError('Enter your current password and a new password of at least 6 characters.');
+                  if (!curPw || newPw.length < 8) {
+                    setPwError(
+                      language === 'gu'
+                        ? 'વર્તમાન પાસવર્ડ અને ઓછામાં ઓછા ૮ અક્ષરનો નવો પાસવર્ડ લખો.'
+                        : language === 'hi'
+                          ? 'वर्तमान पासवर्ड और कम से कम ८ अक्षरों का नया पासवर्ड दर्ज करें।'
+                          : 'Enter your current password and a new password of at least 8 characters.'
+                    );
                     return;
                   }
                   if (newPw !== confirmPw) {

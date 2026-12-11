@@ -62,7 +62,44 @@ export interface DownloadPackProgress {
   /** Bytes of the pack downloaded so far, so the setup screen can show "12.4 / 29.9 MB". */
   bytesWritten?: number;
   bytesTotal?: number;
+  /** Automatic transient-retry metadata (e.g. cold-starting Render backend). */
+  retryAttempt?: number;
+  maxRetries?: number;
+  statusHint?: 'waking_server' | 'retrying';
 }
+
+const DOWNLOAD_TIMEOUT_MS = 22_000;
+const TRANSIENT_BACKOFF_MS = [1200, 2800] as const;
+
+function isTransientDownloadError(err: unknown): boolean {
+  const msg = errorMessage(err, '').toLowerCase();
+  if (!msg) return true;
+  if (/http\s*404|http\s*401|http\s*403|http\s*400|__cancelled__|corrupt|invalid zip/.test(msg)) {
+    return false;
+  }
+  return /network|timeout|timed out|abort|econn|enotfound|fetch|502|503|504|500|429|socket|reset|offline|status\s*5\d\d/.test(msg) || !/http\s*4\d\d/.test(msg);
+}
+
+const sleepWithCancel = (ms: number, isCancelled: () => boolean) =>
+  new Promise<void>((resolve, reject) => {
+    if (ms <= 0) {
+      if (isCancelled()) reject(new Error('__CANCELLED__'));
+      else resolve();
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (isCancelled()) reject(new Error('__CANCELLED__'));
+      else resolve();
+    }, ms);
+    const pollCancel = setInterval(() => {
+      if (isCancelled()) {
+        clearTimeout(timer);
+        clearInterval(pollCancel);
+        reject(new Error('__CANCELLED__'));
+      }
+    }, 100);
+    setTimeout(() => clearInterval(pollCancel), ms + 25);
+  });
 
 /** Size of the content pack zip (29.9 MB), used when the server does not send a length. */
 export const FALLBACK_PACK_BYTES = 29_930_000;
@@ -160,7 +197,7 @@ export const contentPackService = {
    */
   async downloadAndInstallPack(
     onProgress?: (p: DownloadPackProgress) => void,
-    options?: { signal?: AbortSignal }
+    options?: { signal?: AbortSignal; retryDelaysMs?: readonly number[]; requestTimeoutMs?: number }
   ): Promise<{ success: boolean; cancelled?: boolean; error?: string }> {
     if (Platform.OS === 'web') {
       onProgress?.({ percent: 100, stage: 'done' });
@@ -208,86 +245,135 @@ export const contentPackService = {
       }
       await FileSystemLegacy.makeDirectoryAsync(packDir, { intermediates: true }).catch(() => {});
 
-      // 1. Download single ZIP archive at full CDN speed (with backend mirror fallback)
+      // 1. Download single ZIP archive with bounded request timeout and backoff retries for transient/cold-start failures
+      const retryDelays = options?.retryDelaysMs ?? TRANSIENT_BACKOFF_MS;
+      const timeoutMs = options?.requestTimeoutMs ?? DOWNLOAD_TIMEOUT_MS;
       let downloaded = false;
       let lastErr: Error | null = null;
-      for (const zipUrl of candidateUrls) {
-        if (isCancelled()) throw new Error('__CANCELLED__');
-        onProgress?.({ percent: 0, stage: 'downloading', bytesWritten: 0, bytesTotal: FALLBACK_PACK_BYTES });
-        let lastReportedBytes = 0;
-        let knownTotal = 0;
-        let acceptsProgress = true;
-        const modernDownload = typeof FileClass?.downloadFileAsync === 'function';
-        const reportBytes = (written: number, total: number) => {
-          if (!acceptsProgress || isCancelled()) return;
-          if (total > 0) knownTotal = total;
-          // Report every ~0.25 MB so the screen keeps moving on slow networks.
-          if (written <= lastReportedBytes || (written !== knownTotal && written - lastReportedBytes < 250_000)) return;
-          lastReportedBytes = written;
-          const bytesTotal = knownTotal > 0 ? knownTotal : FALLBACK_PACK_BYTES;
+      const maxAttempts = 1 + retryDelays.length;
+
+      for (let attempt = 0; attempt < maxAttempts && !downloaded; attempt++) {
+        if (attempt > 0) {
+          const delayMs = retryDelays[attempt - 1] ?? 1200;
           onProgress?.({
-            percent: downloadPercent(written, bytesTotal),
+            percent: 1,
             stage: 'downloading',
-            bytesWritten: Math.min(written, bytesTotal),
-            bytesTotal,
+            bytesWritten: 0,
+            bytesTotal: FALLBACK_PACK_BYTES,
+            retryAttempt: attempt,
+            maxRetries: retryDelays.length,
+            statusHint: attempt === 1 ? 'waking_server' : 'retrying',
           });
-        };
-        // Some Android builds send no progress events; measuring the file keeps the bar honest.
-        const poll = !modernDownload && typeof FileSystemLegacy.getInfoAsync === 'function'
-          ? setInterval(() => {
-              if (isCancelled()) return;
-              FileSystemLegacy.getInfoAsync(tempZipUri)
-                .then((info: { exists?: boolean; size?: number }) => {
-                  if (info?.exists && typeof info.size === 'number') reportBytes(info.size, 0);
-                })
-                .catch(() => {});
-            }, DOWNLOAD_POLL_MS)
-          : null;
-        try {
-          if (modernDownload && FileClass) {
-            const controller = new AbortController();
-            activeDownloadTask = { cancelAsync: async () => controller.abort() };
-            const file = await FileClass.downloadFileAsync(zipUrl, new FileClass(tempZipUri), {
-              idempotent: true,
-              signal: controller.signal,
-              onProgress: ({ bytesWritten, totalBytes }) => reportBytes(bytesWritten, totalBytes),
+          await sleepWithCancel(delayMs, isCancelled);
+        }
+
+        let attemptTransient = false;
+        for (const zipUrl of candidateUrls) {
+          if (isCancelled()) throw new Error('__CANCELLED__');
+          onProgress?.({
+            percent: attempt > 0 ? 1 : 0,
+            stage: 'downloading',
+            bytesWritten: 0,
+            bytesTotal: FALLBACK_PACK_BYTES,
+            retryAttempt: attempt > 0 ? attempt : undefined,
+            maxRetries: attempt > 0 ? retryDelays.length : undefined,
+          });
+          let lastReportedBytes = 0;
+          let knownTotal = 0;
+          let acceptsProgress = true;
+          const modernDownload = typeof FileClass?.downloadFileAsync === 'function';
+          const reportBytes = (written: number, total: number) => {
+            if (!acceptsProgress || isCancelled()) return;
+            if (total > 0) knownTotal = total;
+            if (written <= lastReportedBytes || (written !== knownTotal && written - lastReportedBytes < 250_000)) return;
+            lastReportedBytes = written;
+            const bytesTotal = knownTotal > 0 ? knownTotal : FALLBACK_PACK_BYTES;
+            onProgress?.({
+              percent: downloadPercent(written, bytesTotal),
+              stage: 'downloading',
+              bytesWritten: Math.min(written, bytesTotal),
+              bytesTotal,
             });
-            archiveSize = file.size || FALLBACK_PACK_BYTES;
-          } else if (typeof FileSystemLegacy.createDownloadResumable === 'function') {
-            const task = FileSystemLegacy.createDownloadResumable(
-              zipUrl,
-              tempZipUri,
-              {},
-              (dp: { totalBytesWritten: number; totalBytesExpectedToWrite: number }) => {
-                reportBytes(dp.totalBytesWritten, dp.totalBytesExpectedToWrite);
+          };
+          const poll = !modernDownload && typeof FileSystemLegacy.getInfoAsync === 'function'
+            ? setInterval(() => {
+                if (isCancelled()) return;
+                FileSystemLegacy.getInfoAsync(tempZipUri)
+                  .then((info: { exists?: boolean; size?: number }) => {
+                    if (info?.exists && typeof info.size === 'number') reportBytes(info.size, 0);
+                  })
+                  .catch(() => {});
+              }, DOWNLOAD_POLL_MS)
+            : null;
+          let attemptTimer: ReturnType<typeof setTimeout> | null = null;
+          try {
+            if (modernDownload && FileClass) {
+              const controller = new AbortController();
+              activeDownloadTask = { cancelAsync: async () => controller.abort() };
+              attemptTimer = setTimeout(() => controller.abort(), timeoutMs);
+              const file = await FileClass.downloadFileAsync(zipUrl, new FileClass(tempZipUri), {
+                idempotent: true,
+                signal: controller.signal,
+                onProgress: ({ bytesWritten, totalBytes }) => reportBytes(bytesWritten, totalBytes),
+              });
+              archiveSize = file.size || FALLBACK_PACK_BYTES;
+            } else if (typeof FileSystemLegacy.createDownloadResumable === 'function') {
+              const task = FileSystemLegacy.createDownloadResumable(
+                zipUrl,
+                tempZipUri,
+                {},
+                (dp: { totalBytesWritten: number; totalBytesExpectedToWrite: number }) => {
+                  reportBytes(dp.totalBytesWritten, dp.totalBytesExpectedToWrite);
+                }
+              );
+              activeDownloadTask = task;
+              const result = await Promise.race([
+                task.downloadAsync(),
+                new Promise<never>((_, reject) => {
+                  attemptTimer = setTimeout(() => {
+                    void task.cancelAsync?.().catch(() => {});
+                    reject(new Error('Request timed out while waiting for server'));
+                  }, timeoutMs);
+                }),
+              ]);
+              if (!result || (result.status && result.status >= 400)) {
+                throw new Error(`HTTP ${result?.status || 500}`);
               }
-            );
-            activeDownloadTask = task;
-            const result = await task.downloadAsync();
-            if (!result || (result.status && result.status >= 400)) {
-              throw new Error(`HTTP ${result?.status || 500}`);
+            } else {
+              const res = await Promise.race([
+                FileSystemLegacy.downloadAsync(zipUrl, tempZipUri),
+                new Promise<never>((_, reject) => {
+                  attemptTimer = setTimeout(() => reject(new Error('Request timed out')), timeoutMs);
+                }),
+              ]);
+              if (isCancelled()) throw new Error('__CANCELLED__');
+              if (res?.status && res.status >= 400) {
+                throw new Error(`HTTP ${res.status}`);
+              }
             }
-          } else {
-            const res = await FileSystemLegacy.downloadAsync(zipUrl, tempZipUri);
             if (isCancelled()) throw new Error('__CANCELLED__');
-            if (res?.status && res.status >= 400) {
-              throw new Error(`HTTP ${res.status}`);
+            if (!modernDownload) {
+              const info = await FileSystemLegacy.getInfoAsync(tempZipUri).catch(() => null);
+              archiveSize = (info?.exists ? info.size : 0) || knownTotal || FALLBACK_PACK_BYTES;
             }
+            downloaded = true;
+            break;
+          } catch (err: unknown) {
+            if (isCancelled()) throw new Error('__CANCELLED__');
+            lastErr = err instanceof Error ? err : new Error((err as { message?: string })?.message || 'Download failed');
+            if (isTransientDownloadError(lastErr)) {
+              attemptTransient = true;
+            }
+            await FileSystemLegacy.deleteAsync(tempZipUri, { idempotent: true }).catch(() => {});
+          } finally {
+            acceptsProgress = false;
+            if (attemptTimer) clearTimeout(attemptTimer);
+            if (poll) clearInterval(poll);
+            if (!isCancelled()) activeDownloadTask = null;
           }
-          if (isCancelled()) throw new Error('__CANCELLED__');
-          if (!modernDownload) {
-            const info = await FileSystemLegacy.getInfoAsync(tempZipUri).catch(() => null);
-            archiveSize = (info?.exists ? info.size : 0) || knownTotal || FALLBACK_PACK_BYTES;
-          }
-          downloaded = true;
+        }
+        if (downloaded || !attemptTransient) {
           break;
-        } catch (err: unknown) {
-          if (isCancelled()) throw new Error('__CANCELLED__');
-          lastErr = err instanceof Error ? err : new Error((err as { message?: string })?.message || 'Download failed');
-        } finally {
-          acceptsProgress = false;
-          if (poll) clearInterval(poll);
-          if (!isCancelled()) activeDownloadTask = null;
         }
       }
       if (!downloaded) {
@@ -295,7 +381,7 @@ export const contentPackService = {
       }
       if (isCancelled()) throw new Error('__CANCELLED__');
 
-      // 2. Stream-unpack ZIP in 256 KB chunks so the JS/UI thread never freezes on startup.
+      // 2. Verify ZIP archive integrity before extracting into app storage.
       const reportInstalledBytes = (percent: number, stage: DownloadPackProgress['stage']) =>
         onProgress?.({ percent, stage, bytesWritten: archiveSize, bytesTotal: archiveSize });
       reportInstalledBytes(71, 'extracting');
@@ -312,6 +398,9 @@ export const contentPackService = {
         for (let i = 0; i < binStr.length; i++) zipBytes[i] = binStr.charCodeAt(i);
       }
       if (isCancelled()) throw new Error('__CANCELLED__');
+      if (zipBytes.byteLength < 22 || zipBytes[0] !== 0x50 || zipBytes[1] !== 0x4b) {
+        throw new Error('Corrupted download: invalid content pack ZIP archive.');
+      }
       archiveSize = zipBytes.byteLength;
 
       // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -351,6 +440,7 @@ export const contentPackService = {
       let streamError: Error | null = null;
       let extractedFileCount = 0;
       let hasManifestEntry = false;
+      let manifestValid = false;
 
       const unzipper = new Unzip();
       unzipper.register(UnzipInflate);
@@ -379,6 +469,16 @@ export const contentPackService = {
               for (const chunk of chunks) {
                 combined.set(chunk, pos);
                 pos += chunk.length;
+              }
+            }
+            if (file.name === 'manifest.json') {
+              try {
+                const decoded = new TextDecoder().decode(combined);
+                const parsed = JSON.parse(decoded);
+                if (parsed && typeof parsed === 'object') manifestValid = true;
+              } catch {
+                streamError ??= new Error('Corrupted content pack manifest.');
+                return;
               }
             }
             extractedFileCount += 1;
@@ -422,6 +522,9 @@ export const contentPackService = {
       if (streamError) throw streamError;
       if (extractedFileCount === 0) {
         throw new Error('Content pack archive contained no files.');
+      }
+      if (hasManifestEntry && !manifestValid) {
+        throw new Error('Content pack manifest validation failed.');
       }
       if (hasManifestEntry && typeof FileSystemLegacy.getInfoAsync === 'function') {
         const manifestCheck = await FileSystemLegacy.getInfoAsync(`${packDir}manifest.json`);

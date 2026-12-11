@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   Platform,
-  Share,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,6 +21,7 @@ import { GuestLimitationModal } from '../src/components/common/GuestLimitationMo
 import { toHiDigits, toGujDigits, formatNumberDigits } from '../src/utils/languageData';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { useKidDialog } from '../src/components/fun';
+import { buildWorksheetPdfHtml, printPdfHtml, shareGeneratedPdf } from '../src/utils/pdfExport';
 
 type WorksheetType = 'kakko' | 'numbers' | 'ghadiya' | 'coloring';
 
@@ -231,6 +231,134 @@ export default function WorksheetsScreen() {
     ageGroup === '6-8' ? 'ghadiya' : ageGroup === '4-6' ? 'numbers' : 'kakko'
   );
   const [ghadiyaMode, setGhadiyaMode] = useState<'blank' | 'filled'>('blank');
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+
+  const buildWorksheetHtml = () => {
+    const title =
+      selectedSheet === 'kakko'
+        ? language === 'gu'
+          ? 'ગુજરાતી મૂળાક્ષરો (કક્કો) ઘૂંટો અને લખો'
+          : language === 'hi'
+            ? 'वर्णमाला अक्षर अभ्यास करें और लिखें'
+            : 'English Alphabet (A to Z) - Trace & Write'
+        : selectedSheet === 'numbers'
+          ? language === 'gu'
+            ? 'ગુજરાતી અંકો ૧ થી ૨૦ ઘૂંટો અને ગણો'
+            : language === 'hi'
+              ? 'संख्याएँ १ से २० लिखें और गिनें'
+              : 'Numbers 1 to 20 - Trace, Count & Write'
+          : selectedSheet === 'ghadiya'
+            ? ghadiyaMode === 'blank'
+              ? language === 'gu'
+                ? 'ઘડિયા પ્રેક્ટિસ વર્કશીટ (૧ થી ૧૦ ના ઘડિયા)'
+                : language === 'hi'
+                  ? 'पहाड़े अभ्यास वर्कशीट (१ से १०)'
+                  : 'Multiplication Practice Worksheet (1 to 10)'
+              : language === 'gu'
+                ? 'ઘડિયા સંદર્ભ ચાર્ટ (૧ થી ૧૦ ના ઘડિયા)'
+                : language === 'hi'
+                  ? 'पहाड़े संदर्भ चार्ट (१ से १०)'
+                  : 'Multiplication Reference Chart (1 to 10)'
+            : language === 'gu'
+              ? 'સુંદર ચિત્રોમાં મનગમતા રંગો પૂરો'
+              : language === 'hi'
+                ? 'सुंदर चित्रों में मनपसंद रंग भरें'
+                : 'Color the Fun Pictures with Beautiful Colors';
+
+    return buildWorksheetPdfHtml({
+      kind: selectedSheet,
+      language,
+      ageGroup,
+      ghadiyaMode,
+      brandLine:
+        language === 'gu'
+          ? 'KidsZone • ગુજરાતી બાળશિક્ષણ'
+          : language === 'hi'
+            ? 'KidsZone • बाल शिक्षण'
+            : 'KidsZone • Early Learning Academy',
+      title,
+      nameLabel: language === 'gu' ? 'નામ: ____________________' : language === 'hi' ? 'नाम: ____________________' : 'Name: ____________________',
+      dateLabel: language === 'gu' ? 'તારીખ: __________________' : language === 'hi' ? 'दिनांक: __________________' : 'Date: ____________________',
+      instructionText:
+        selectedSheet === 'ghadiya' && ghadiyaMode === 'blank'
+          ? language === 'gu'
+            ? 'સૂચના: દરેક દાખલો ગણો અને ખાલી બોક્સ [  ] માં સાચો જવાબ લખો.'
+            : language === 'hi'
+              ? 'निर्देश: प्रत्येक सवाल हल करें और खाली बॉक्स [  ] में सही उत्तर लिखें।'
+              : 'Instructions: Solve each problem and write the answer inside the box [  ].'
+          : undefined,
+      footerPraise:
+        language === 'gu'
+          ? 'સરસ પ્રયત્ન!'
+          : language === 'hi'
+            ? 'बहुत अच्छा प्रयास!'
+            : 'Great Job! (Good Effort!)',
+      footerSignature:
+        language === 'gu'
+          ? 'શિક્ષક / વાલીની સહી: _________________'
+          : language === 'hi'
+            ? 'शिक्षक / अभिभावक के हस्ताक्षर: _________________'
+            : 'Teacher / Parent Signature: _________________',
+      alphabetLetters,
+      numbersList,
+      formatDigits: (v) => formatNumberDigits(v, language),
+      getTableHeading: (tNum) =>
+        language === 'gu'
+          ? `${toGujDigits(tNum)} નો ઘડિયો`
+          : language === 'hi'
+            ? `${toHiDigits(tNum)} का पहाड़ा`
+            : `Table of ${tNum}`,
+      coloringItems: [
+        {
+          key: 'apple',
+          label: language === 'gu' ? 'સફરજન' : language === 'hi' ? 'सेब' : 'Apple',
+          hint: language === 'gu' ? 'લાલ રંગ પૂરો' : language === 'hi' ? 'लाल रंग भरें' : 'Color with Red',
+        },
+        {
+          key: 'mango',
+          label: language === 'gu' ? 'કેરી' : language === 'hi' ? 'आम' : 'Mango',
+          hint: language === 'gu' ? 'પીળો રંગ પૂરો' : language === 'hi' ? 'पीला रंग भरें' : 'Color with Yellow',
+        },
+        {
+          key: 'lion',
+          label: language === 'gu' ? 'સિંહ' : language === 'hi' ? 'शेर' : 'Lion',
+          hint: language === 'gu' ? 'કેસરી રંગ પૂરો' : language === 'hi' ? 'केसरिया रंग भरें' : 'Color with Orange',
+        },
+        {
+          key: 'elephant',
+          label: language === 'gu' ? 'હાથી' : language === 'hi' ? 'हाथी' : 'Elephant',
+          hint: language === 'gu' ? 'રાખોડી રંગ પૂરો' : language === 'hi' ? 'स्लेटी रंग भरें' : 'Color with Gray',
+        },
+      ],
+    });
+  };
+
+  const showPdfError = (status: 'unavailable' | 'permission-denied' | 'failed') => {
+    notify({
+      emblem: '📄',
+      tone: 'coral',
+      title: language === 'gu' ? 'PDF બની શકી નહીં' : language === 'hi' ? 'PDF तैयार नहीं हो सकी' : 'Could Not Export PDF',
+      message:
+        status === 'permission-denied'
+          ? language === 'gu'
+            ? 'ફાઇલ સાચવવા માટે ઉપકરણની મંજૂરી નકારવામાં આવી છે. કૃપા કરીને ફરી પ્રયાસ કરો.'
+            : language === 'hi'
+              ? 'फ़ाइल सहेजने की अनुमति अस्वीकार की गई है। कृपया पुनः प्रयास करें।'
+              : 'Permission was denied while saving the PDF file. Please try again.'
+          : status === 'unavailable'
+            ? language === 'gu'
+              ? 'આ ઉપકરણ પર PDF પ્રિન્ટ/શેર ઉપલબ્ધ નથી.'
+              : language === 'hi'
+                ? 'इस डिवाइस पर PDF प्रिंट/शेयर उपलब्ध नहीं है।'
+                : 'PDF printing or sharing is not available on this device.'
+            : language === 'gu'
+              ? 'વર્કશીટ PDF બનાવતી વખતે ભૂલ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.'
+              : language === 'hi'
+                ? 'वर्कशीट PDF बनाते समय त्रुटि हुई। कृपया पुनः प्रयास करें।'
+                : 'Could not generate the worksheet PDF right now. Please try again.',
+      okText: language === 'gu' ? 'ઠીક છે' : language === 'hi' ? 'ठीक है' : 'Got It!',
+    });
+  };
 
   const handlePrint = async () => {
     soundEffects.playTadaaa();
@@ -242,35 +370,49 @@ export default function WorksheetsScreen() {
       window.print();
       return;
     }
+    if (isExportingPdf) return;
+    setIsExportingPdf(true);
     try {
-      const sheetNames: Record<WorksheetType, Record<'gu' | 'hi' | 'en', string>> = {
-        kakko: { gu: 'મૂળાક્ષરો', hi: 'वर्णमाला', en: 'Alphabet' },
-        numbers: { gu: 'અંકો', hi: 'अंक', en: 'Numbers' },
-        ghadiya: { gu: 'ઘડિયા', hi: 'पहाड़े', en: 'Multiplication Tables' },
-        coloring: { gu: 'રંગપૂરણી', hi: 'रंग भरना', en: 'Coloring' },
-      };
-      const sheetName = sheetNames[selectedSheet][language];
-      const shareMessage =
-        language === 'gu'
-          ? `📄 કિડ્ઝઝોન વર્કશીટ (${sheetName})\nબાળકોના ઘરે લેખન મહાવરા માટે તૈયાર!`
-          : language === 'hi'
-            ? `📄 किड्सज़ोन वर्कशीट (${sheetName})\nबच्चों के घर पर लेखन अभ्यास के लिए तैयार!`
-            : `📄 KidsZone Practice Worksheet (${sheetName})\nReady for kids' handwriting & math practice!`;
-      const res = await Share.share({ title: shareMessage.split('\n')[0], message: shareMessage });
-      if (res.action === Share.sharedAction) return;
-    } catch {}
-    notify({
-      emblem: '📄',
-      tone: 'sky',
-      title: language === 'gu' ? 'વર્કશીટ તૈયાર છે!' : language === 'hi' ? 'वर्कशीट तैयार है!' : 'Worksheet Ready!',
-      message:
-        language === 'gu'
-          ? 'તમે આ વર્કશીટનો સ્ક્રીનશોટ લઈ શકો છો અથવા ફોટો સેવ કરીને પ્રિન્ટ કરી શકો છો.'
-          : language === 'hi'
-          ? 'आप इस वर्कशीट का स्क्रीनशॉट ले सकते हैं या सुरक्षित रखकर प्रिंट कर सकते हैं।'
-          : 'You can take a screenshot of this worksheet to save or print it!',
-      okText: language === 'gu' ? 'ઠીક છે' : language === 'hi' ? 'ठीक है' : 'Got It!',
-    });
+      const html = buildWorksheetHtml();
+      const outcome = await printPdfHtml(html, 'portrait');
+      if (!outcome.ok && outcome.status !== 'cancelled') {
+        showPdfError(outcome.status);
+      }
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
+  const handleSharePdf = async () => {
+    soundEffects.playTadaaa();
+    if (isGuest) {
+      setShowGuestLimitModal(true);
+      return;
+    }
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+      return;
+    }
+    if (isExportingPdf) return;
+    setIsExportingPdf(true);
+    try {
+      const html = buildWorksheetHtml();
+      const outcome = await shareGeneratedPdf(html, {
+        filePrefix: `KidsZone_Worksheet_${selectedSheet}_${language}`,
+        dialogTitle:
+          language === 'gu'
+            ? 'કિડ્ઝઝોન વર્કશીટ PDF'
+            : language === 'hi'
+              ? 'किड्सज़ोन वर्कशीट PDF'
+              : 'KidsZone Worksheet PDF',
+        landscape: false,
+      });
+      if (!outcome.ok && outcome.status !== 'cancelled') {
+        showPdfError(outcome.status);
+      }
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   const alphabetLetters =
@@ -325,39 +467,47 @@ export default function WorksheetsScreen() {
                 : 'Worksheets for Pencil Practice at Home'}
             </Text>
             <Text style={styles.headerBannerSub}>
-              {Platform.OS === 'web'
-                ? language === 'gu'
-                  ? 'વાલીઓ ૧-ક્લિકમાં A4 પેપર પર પ્રિન્ટ કરી શકે છે અથવા PDF સેવ કરી શકે છે.'
-                  : language === 'hi'
-                  ? 'अभिभावक १-क्लिक में A4 पेपर पर प्रिंट कर सकते हैं या PDF सेव कर सकते हैं।'
-                  : 'Parents can print on A4 paper or save as PDF in 1 click.'
-                : language === 'gu'
-                  ? 'તમે આ વર્કશીટ શેર કરી શકો છો અથવા પ્રિન્ટ માટે સ્ક્રીનશોટ લઈ શકો છો.'
-                  : language === 'hi'
-                  ? 'आप इस वर्कशीट को शेयर कर सकते हैं या प्रिंट के लिए स्क्रीनशॉट ले सकते हैं।'
-                  : 'Share this worksheet summary or take a screenshot to print.'}
+              {language === 'gu'
+                ? 'વાલીઓ ૧-ક્લિકમાં A4 પેપર પર પ્રિન્ટ કરી શકે છે અથવા PDF તરીકે સેવ અને શેર કરી શકે છે.'
+                : language === 'hi'
+                  ? 'अभिभावक १-क्लिक में A4 पेपर पर प्रिंट कर सकते हैं या PDF के रूप में सेव और शेयर कर सकते हैं।'
+                  : 'Parents can print on A4 paper, save as PDF, or share the worksheet PDF in 1 click.'}
             </Text>
           </View>
-          <TouchableOpacity
-            style={[styles.printBtn, shadows.card]}
-            onPress={handlePrint}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-          >
-            <Text style={styles.printBtnText}>
-              {Platform.OS === 'web'
-                ? language === 'gu'
+          <View style={styles.bannerActionsRow}>
+            <TouchableOpacity
+              style={[styles.printBtn, shadows.card]}
+              onPress={handlePrint}
+              disabled={isExportingPdf}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+            >
+              <Text style={styles.printBtnText}>
+                {language === 'gu'
                   ? 'પ્રિન્ટ / PDF ડાઉનલોડ'
                   : language === 'hi'
-                  ? 'प्रिंट / PDF डाउनलोड'
-                  : 'Print / Download PDF'
-                : language === 'gu'
-                  ? 'વર્કશીટ શેર કરો'
-                  : language === 'hi'
-                  ? 'वर्कशीट शेयर करें'
-                  : 'Share Worksheet'}
-            </Text>
-          </TouchableOpacity>
+                    ? 'प्रिंट / PDF डाउनलोड'
+                    : 'Print / Download PDF'}
+              </Text>
+            </TouchableOpacity>
+            {Platform.OS !== 'web' ? (
+              <TouchableOpacity
+                style={[styles.sharePdfBtn, shadows.card]}
+                onPress={handleSharePdf}
+                disabled={isExportingPdf}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+              >
+                <Text style={styles.printBtnText}>
+                  {language === 'gu'
+                    ? 'PDF શેર કરો'
+                    : language === 'hi'
+                      ? 'PDF शेयर करें'
+                      : 'Share PDF'}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
         </View>
 
         {/* Class Filter & Difficulty Level Indicator */}
@@ -807,6 +957,18 @@ const styles = StyleSheet.create({
   },
   printBtn: {
     backgroundColor: '#7C3AED',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 12,
+    borderRadius: radii.full,
+  },
+  bannerActionsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    alignItems: 'center',
+  },
+  sharePdfBtn: {
+    backgroundColor: '#0284C7',
     paddingHorizontal: spacing.lg,
     paddingVertical: 12,
     borderRadius: radii.full,

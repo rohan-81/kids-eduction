@@ -76,6 +76,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'accounts.admin_2fa.AdminTwoFactorMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -130,7 +131,7 @@ if database_url:
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
-    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 6}},
+    {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator', 'OPTIONS': {'min_length': 8}},
     {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
@@ -247,6 +248,7 @@ ADMIN_URL_PATH = (
 )
 if ADMIN_URL_PATH and not ADMIN_URL_PATH.endswith('/'):
     ADMIN_URL_PATH = f'{ADMIN_URL_PATH}/'
+ADMIN_REQUIRE_2FA = os.environ.get('DJANGO_ADMIN_REQUIRE_2FA', 'False').lower() in ['true', '1', 'yes']
 
 # Production Security Headers
 if not DEBUG:

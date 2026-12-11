@@ -5,6 +5,7 @@ import json
 import logging
 import re
 import secrets
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -311,6 +312,27 @@ class GoogleLoginView(APIView):
                 {'error': 'Unable to reach Google sign-in verification service.'},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
+
+        token_iss = str(payload.get('iss') or '').strip()
+        if token_iss and token_iss not in ('https://accounts.google.com', 'accounts.google.com'):
+            return Response(
+                {'error': 'Google token issuer is not trusted.'},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+
+        token_exp = payload.get('exp')
+        if token_exp is not None:
+            try:
+                if int(token_exp) < int(time.time()):
+                    return Response(
+                        {'error': 'Google sign-in token has expired.'},
+                        status=status.HTTP_401_UNAUTHORIZED,
+                    )
+            except (TypeError, ValueError):
+                return Response(
+                    {'error': 'Invalid Google token expiration.'},
+                    status=status.HTTP_401_UNAUTHORIZED,
+                )
 
         token_aud = str(payload.get('aud') or '').strip()
         if token_aud not in allowed_clients:

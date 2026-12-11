@@ -48,7 +48,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     )
     email = serializers.EmailField(required=True, allow_blank=False)
     otp = serializers.CharField(write_only=True, required=True, min_length=6, max_length=6)
-    password = serializers.CharField(write_only=True, min_length=6, style={'input_type': 'password'})
+    password = serializers.CharField(write_only=True, min_length=8, style={'input_type': 'password'})
 
     class Meta:
         model = User
@@ -234,7 +234,7 @@ class DeleteAccountSerializer(serializers.Serializer):
 
 class ChangePasswordSerializer(serializers.Serializer):
     current_password = serializers.CharField(required=True, allow_blank=False, write_only=True)
-    new_password = serializers.CharField(required=True, min_length=6, write_only=True)
+    new_password = serializers.CharField(required=True, min_length=8, write_only=True)
 
     def validate_new_password(self, value):
         validate_password(value)
@@ -261,7 +261,7 @@ class VerifyOtpSerializer(serializers.Serializer):
 class PasswordResetConfirmSerializer(serializers.Serializer):
     identifier = serializers.CharField(required=True)
     otp = serializers.CharField(required=True)
-    new_password = serializers.CharField(required=True, min_length=6, write_only=True)
+    new_password = serializers.CharField(required=True, min_length=8, write_only=True)
 
     def validate(self, data):
         identifier = (data.get('identifier') or '').strip()
