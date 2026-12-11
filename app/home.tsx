@@ -80,6 +80,7 @@ export default function HomeScreen() {
   const [guestNameDismissed, setGuestNameDismissed] = useState(false);
   const [showClassModal, setShowClassModal] = useState<boolean>(false);
   const [showLangTutorial, setShowLangTutorial] = useState<boolean>(false);
+  const [langTutorialDismissed, setLangTutorialDismissed] = useState(false);
   const [langSpotRect, setLangSpotRect] = useState<SpotlightRect | null>(null);
   const langBtnRef = useRef<ComponentRef<typeof View> | null>(null);
 
@@ -105,20 +106,25 @@ export default function HomeScreen() {
     audioService.prewarmEngine();
   }, [isLoading, isAuthenticated, isGuest, router]);
 
+  const canShowLangTutorial = !isLoading && (isAuthenticated || isGuest) &&
+    !hasSeenLanguageTutorial && !langTutorialDismissed && !showGuestNameModal && !showClassModal;
+
   useEffect(() => {
-    if (isLoading || (!isAuthenticated && !isGuest) || hasSeenLanguageTutorial || showGuestNameModal || showClassModal) {
-      return;
-    }
+    if (!canShowLangTutorial) return;
+    let cancelled = false;
     const timer = setTimeout(() => {
       langBtnRef.current?.measureInWindow((x, y, btnWidth, btnHeight) => {
-        if (btnWidth > 0 && btnHeight > 0) {
+        if (!cancelled && btnWidth > 0 && btnHeight > 0) {
           setLangSpotRect({ x, y, width: btnWidth, height: btnHeight });
           setShowLangTutorial(true);
         }
       });
     }, 450);
-    return () => clearTimeout(timer);
-  }, [isLoading, isAuthenticated, isGuest, hasSeenLanguageTutorial, showGuestNameModal, showClassModal, width]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [canShowLangTutorial, width]);
 
   const cycleLanguage = () => {
     soundEffects.playBubblePop();
@@ -128,6 +134,7 @@ export default function HomeScreen() {
 
   const handleDismissLangTutorial = () => {
     soundEffects.playBubblePop();
+    setLangTutorialDismissed(true);
     setShowLangTutorial(false);
     markLanguageTutorialSeen();
   };
@@ -140,7 +147,7 @@ export default function HomeScreen() {
   };
 
   let rawName = resolveChildName(progress);
-  if (rawName.trim().toLowerCase() === 'aa' || rawName.trim().toLowerCase() === 'bb') {
+  if (!progress.hasCompletedFirstTimeName && ['aa', 'bb'].includes(rawName.trim().toLowerCase())) {
     rawName = 'Little Star';
   }
   const childName = formatChildName(rawName, language);
@@ -233,7 +240,7 @@ export default function HomeScreen() {
       />
 
       <LanguageSpotlightTutorial
-        visible={showLangTutorial}
+        visible={canShowLangTutorial && showLangTutorial}
         targetRect={langSpotRect}
         language={language}
         onCycleLanguage={cycleLanguage}

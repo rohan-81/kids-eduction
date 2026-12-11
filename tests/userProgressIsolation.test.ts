@@ -119,14 +119,14 @@ describe('User Progress Isolation & Reset', () => {
     expect(profiles.some((p) => p.nickname === 'aa' || p.nickname === 'bb')).toBe(false);
 
     // Setting a dedicated guest profile with child's name
-    const guestProf = await backendService.setGuestProfile('Aarav', '4-6', 'avatar_3d_boy');
-    expect(guestProf.nickname).toBe('Aarav');
+    const guestProf = await backendService.setGuestProfile('aa', '4-6', 'avatar_3d_boy');
+    expect(guestProf.nickname).toBe('aa');
     expect(guestProf.age_group).toBe('4-6');
 
     const updatedProfiles = await backendService.getProfiles();
     expect(updatedProfiles).toHaveLength(1);
-    expect(updatedProfiles[0].nickname).toBe('Aarav');
-    expect(updatedProfiles[0].nickname).not.toBe('aa');
+    expect(updatedProfiles[0].nickname).toBe('aa');
+    expect(updatedProfiles[0].created_at).toBe(guestProf.created_at);
   });
 
   test('0 percent progress calculation strictly returns width 0% and opacity 0', () => {

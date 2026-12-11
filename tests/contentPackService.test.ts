@@ -112,6 +112,17 @@ describe('Group 3.4: contentPackService streaming unpack, failure, cancel, retry
     Object.assign(Platform, { OS: previousOS });
   });
 
+  test('reports a failed skip write and can persist the choice on retry', async () => {
+    const AsyncStorage = require('@react-native-async-storage/async-storage');
+    const { contentPackService } = require('../src/services/contentPackService');
+    AsyncStorage.setItem.mockRejectedValueOnce(new Error('Storage unavailable'));
+
+    await expect(contentPackService.markSetupSkipped()).rejects.toThrow('Storage unavailable');
+    await expect(contentPackService.isSetupSkipped()).resolves.toBe(false);
+    await contentPackService.markSetupSkipped();
+    await expect(contentPackService.isSetupSkipped()).resolves.toBe(true);
+  });
+
   test('streams unpack with progress and marks pack ready only after full success', async () => {
     const { contentPackService } = require('../src/services/contentPackService');
     const stages: string[] = [];

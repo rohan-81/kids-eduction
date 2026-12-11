@@ -132,7 +132,7 @@ export default function AvatarScreen() {
   const firstName = progress.firstName || '';
   const lastName = progress.lastName || '';
   let rawFullName = resolveChildName(progress);
-  if (rawFullName.trim().toLowerCase() === 'aa' || rawFullName.trim().toLowerCase() === 'bb') {
+  if (!progress.hasCompletedFirstTimeName && ['aa', 'bb'].includes(rawFullName.trim().toLowerCase())) {
     rawFullName = '';
   }
   const fullName = formatChildName(rawFullName, language) || (language === 'gu' ? 'નાનો તારો' : language === 'hi' ? 'छोटा तारा' : 'Little Star');

@@ -32,11 +32,13 @@ export default function SetupScreen() {
   const router = useRouter();
   const { language, setLanguage, isAuthenticated, isGuest } = useApp();
 
-  const [status, setStatus] = useState<'offline' | 'downloading' | 'error'>('downloading');
+  const [status, setStatus] = useState<'offline' | 'downloading' | 'error' | 'skip-error'>('downloading');
   const [progress, setProgress] = useState<DownloadPackProgress>(initialProgress);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const progressAnim = useRef(new Animated.Value(0)).current;
   const isMountedRef = useRef(true);
+  const skipInFlight = useRef(false);
+  const setupAttempt = useRef(0);
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const latestAuthRef = useRef({ isAuthenticated, isGuest });
   latestAuthRef.current = { isAuthenticated, isGuest };
@@ -58,27 +60,30 @@ export default function SetupScreen() {
   }, [progress.percent, progressAnim]);
 
   const startSetup = async () => {
+    if (skipInFlight.current) return;
+    const attempt = ++setupAttempt.current;
+    const isCurrent = () => isMountedRef.current && attempt === setupAttempt.current;
     setStatus('downloading');
     setErrorMsg('');
     setProgress(initialProgress);
     let downloadFinished = false;
     const result = await contentPackService.downloadAndInstallPack((p) => {
       if (p.stage !== 'downloading') downloadFinished = true;
-      if (isMountedRef.current) setProgress(p);
+      if (isCurrent()) setProgress(p);
     });
 
+    if (!isCurrent()) return;
     if (result.success) {
-      if (!isMountedRef.current) return;
       soundEffects.playTadaaa();
       if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
       redirectTimerRef.current = setTimeout(() => {
-        if (!isMountedRef.current) return;
+        if (!isCurrent()) return;
         const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;
         router.replace(authed || guest ? '/home' : '/login');
       }, 350);
     } else if (!result.cancelled) {
       const online = downloadFinished || await checkInternetAvailable(1200);
-      if (!isMountedRef.current) return;
+      if (!isCurrent()) return;
       setStatus(online ? 'error' : 'offline');
       setErrorMsg(result.error || 'Server waking up or network interrupted.');
     }
@@ -99,9 +104,20 @@ export default function SetupScreen() {
   };
 
   const handleSkipSetup = async () => {
+    if (skipInFlight.current) return;
+    skipInFlight.current = true;
+    setupAttempt.current += 1;
     soundEffects.playBubblePop();
+    if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
     contentPackService.cancelInstall();
-    await contentPackService.markSetupSkipped();
+    try {
+      await contentPackService.markSetupSkipped();
+    } catch {
+      if (isMountedRef.current) setStatus('skip-error');
+      return;
+    } finally {
+      skipInFlight.current = false;
+    }
     if (!isMountedRef.current) return;
     const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;
     router.replace(authed || guest ? '/home' : '/login');
@@ -215,6 +231,25 @@ export default function SetupScreen() {
                     : 'Download Later (Continue Offline)'}
                 </Text>
               </TouchableOpacity>
+            </View>
+          )}
+
+          {status === 'skip-error' && (
+            <View style={styles.stateBox}>
+              <Text style={styles.desc} accessibilityRole="alert">
+                {language === 'gu'
+                  ? 'સ્કિપની પસંદગી સાચવી શકાઈ નથી. ફરી પ્રયાસ કરો.'
+                  : language === 'hi'
+                    ? 'स्किप करने की पसंद सहेजी नहीं जा सकी। फिर से कोशिश करें।'
+                    : 'Could not save your choice to skip setup. Please try again.'}
+              </Text>
+              <ClayButton
+                tone="sky"
+                size="md"
+                style={styles.retryBtn}
+                onPress={handleSkipSetup}
+                title={language === 'gu' ? 'ફરી પ્રયાસ કરો' : language === 'hi' ? 'फिर से कोशिश करें' : 'Try Again'}
+              />
             </View>
           )}
 

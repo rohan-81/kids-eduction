@@ -132,9 +132,7 @@ export const contentPackService = {
   },
 
   async markSetupSkipped(): Promise<void> {
-    try {
-      await AsyncStorage.setItem(SETUP_SKIPPED_KEY, '1');
-    } catch {}
+    await AsyncStorage.setItem(SETUP_SKIPPED_KEY, '1');
   },
 
   async clearSetupSkipped(): Promise<void> {

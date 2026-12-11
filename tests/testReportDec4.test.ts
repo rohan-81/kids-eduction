@@ -41,6 +41,13 @@ describe('Test report Dec 4 fixes', () => {
     expect(src).toContain("'ફરીથી પ્રયત્ન કરો.'");
   });
 
+  test('Home ignores outdated language tutorial measurements and hides the overlay behind other dialogs', () => {
+    const home = read('app/home.tsx');
+    expect(home).toContain('if (!cancelled && btnWidth > 0 && btnHeight > 0)');
+    expect(home).toMatch(/return \(\) => \{\s*cancelled = true;\s*clearTimeout\(timer\);/);
+    expect(home).toContain('visible={canShowLangTutorial && showLangTutorial}');
+  });
+
   test('no UI string was saved as question marks (lost Gujarati/Hindi text)', () => {
     const hits: string[] = [];
     const walk = (dir: string) => {

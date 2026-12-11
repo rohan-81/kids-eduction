@@ -314,7 +314,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         let activeProg = savedProg;
         // Purge any stale legacy test profile names ('aa', 'bb')
-        if (activeProg.childName === 'aa' || activeProg.childName === 'bb') {
+        if (!activeProg.hasCompletedFirstTimeName && (activeProg.childName === 'aa' || activeProg.childName === 'bb')) {
           activeProg = await storageService.saveProgress({
             childName: 'Little Star',
             hasCompletedFirstTimeName: false,

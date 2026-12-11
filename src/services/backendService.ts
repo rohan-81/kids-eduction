@@ -143,10 +143,10 @@ class BackendService {
   private inFlightCreateLocalId: number | null = null;
   private remappedProfileIds = new Map<number, number>();
 
-  private normalizeProfiles(list: unknown[]): ChildProfile[] {
+  private normalizeProfiles(list: unknown[], keepCreatedGuestProfiles = false): ChildProfile[] {
     return list
       .filter(isProfileLike)
-      .filter((p) => !isStaleNickname(p.nickname))
+      .filter((p) => !isStaleNickname(p.nickname) || (keepCreatedGuestProfiles && p.nickname?.trim() && p.created_at))
       .map((p) => ({ ...p, id: Number(p.id), avatar: normalizeAvatarEmoji(p.avatar) }));
   }
 
@@ -155,7 +155,7 @@ class BackendService {
       const local = await AsyncStorage.getItem(storageKey);
       if (local) {
         const parsed = JSON.parse(local);
-        if (Array.isArray(parsed)) return this.normalizeProfiles(parsed);
+        if (Array.isArray(parsed)) return this.normalizeProfiles(parsed, storageKey === GUEST_PROFILES_KEY);
       }
     } catch {}
     return [];
