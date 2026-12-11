@@ -21,6 +21,8 @@ describe('Sign-in and sign-up forms work with browser autofill and password mana
     expect(hintFor(src, 'parentName')).toBe('name');
     expect(hintFor(src, 'username')).toBe('username');
     expect(hintFor(src, 'email')).toBe('email');
+    expect(src).toMatch(/value=\{email\}\s+autoComplete="email"\s+textContentType="emailAddress"\s+editable=\{!isLoading && !otpStep\}/);
+    expect(src).toMatch(/setEmail\(cleanEmail\);\s+setOtpStep\(true\);/);
     expect(hintFor(src, 'password')).toBe('new-password');
     expect(hintFor(src, 'confirmPassword')).toBe('new-password');
     expect(hintFor(src, 'otpCode')).toBe('one-time-code');

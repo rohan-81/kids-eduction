@@ -2,6 +2,7 @@ from datetime import timedelta
 from unittest import mock
 from django.test import TestCase, override_settings
 from django.contrib.auth.models import User
+from django.db import IntegrityError, OperationalError, transaction
 from django.utils import timezone
 from rest_framework.test import APIClient
 from rest_framework.authtoken.models import Token
@@ -23,6 +24,11 @@ def _seed_reg_otp(email: str, otp: str = '654321'):
 class AccountsAuthTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+
+    def test_database_rejects_case_only_username_duplicates(self):
+        User.objects.create_user(username='StoryParent', password='Sunflower#2026')
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            User.objects.create_user(username='storyparent', password='Fern!Leaf^905')
 
     def test_register_success_with_child_profile(self):
         _seed_reg_otp('sarah@example.com', '654321')
@@ -436,6 +442,42 @@ class AuthHardeningTests(TestCase):
 
 
 class RegistrationEmailOtpTests(TestCase):
+    def test_registration_otp_is_stored_before_email_is_sent(self):
+        email = 'storedotp@example.com'
+
+        def verify_stored_code(to_email, _name, code, *, purpose):
+            self.assertEqual(purpose, 'registration')
+            nonce, digest = RegistrationEmailOTP.objects.get(email=to_email).otp_hash.split('$')
+            self.assertEqual(digest, RegisterSerializer._reg_otp_digest(to_email, code, nonce))
+
+        with mock.patch('accounts.views._send_otp_email', side_effect=verify_stored_code) as send:
+            response = self.client.post('/api/auth/register/send-otp/', {'email': email}, format='json')
+        self.assertEqual(response.status_code, 200)
+        send.assert_called_once()
+
+    def test_storage_failure_returns_503_before_sending_any_email(self):
+        with (
+            mock.patch('accounts.views.RegistrationEmailOTP.objects.create', side_effect=OperationalError),
+            mock.patch('accounts.views._send_otp_email') as send,
+        ):
+            response = self.client.post(
+                '/api/auth/register/send-otp/', {'email': 'storefail@example.com'}, format='json',
+            )
+        self.assertEqual(response.status_code, 503)
+        send.assert_not_called()
+
+    def test_failed_resend_keeps_previous_code_usable(self):
+        email = 'previousotp@example.com'
+        previous = _seed_reg_otp(email)
+        with mock.patch('accounts.views._send_otp_email', side_effect=RuntimeError):
+            response = self.client.post('/api/auth/register/send-otp/', {'email': email}, format='json')
+        self.assertEqual(response.status_code, 502)
+        self.assertEqual(RegistrationEmailOTP.objects.get(email=email).pk, previous.pk)
+        response = self.client.post('/api/auth/register/', {
+            'email': email, 'username': 'previous_otp_parent', 'password': 'Sunflower#2026', 'otp': '654321',
+        }, format='json')
+        self.assertEqual(response.status_code, 201)
+
     def setUp(self):
         self.client = APIClient()
 

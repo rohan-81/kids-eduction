@@ -100,11 +100,11 @@ class RegisterSerializer(serializers.ModelSerializer):
         with transaction.atomic():
             otp_row = (
                 RegistrationEmailOTP.objects.select_for_update()
-                .filter(email=email, is_used=False)
-                .order_by('-created_at')
+                .filter(email=email)
+                .order_by('-pk')
                 .first()
             )
-            if not otp_row:
+            if not otp_row or otp_row.is_used:
                 err_msg = 'Please request an email verification OTP first.'
             elif otp_row.is_locked or otp_row.attempts >= otp_row.max_attempts:
                 otp_row.is_locked = True
@@ -150,7 +150,9 @@ class RegisterSerializer(serializers.ModelSerializer):
             with transaction.atomic():
                 if otp_row_id:
                     updated = RegistrationEmailOTP.objects.filter(
-                        pk=otp_row_id, is_used=False, is_locked=False
+                        pk=otp_row_id, is_used=False, is_locked=False, expires_at__gt=timezone.now()
+                    ).exclude(
+                        pk__lt=RegistrationEmailOTP.objects.filter(email=email).order_by('-pk').values('pk')[:1]
                     ).update(is_used=True)
                     if not updated:
                         raise serializers.ValidationError({'otp': ['Verification OTP is no longer valid. Please request a new OTP.']})

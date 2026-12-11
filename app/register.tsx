@@ -248,6 +248,7 @@ export default function RegisterScreen() {
         const otpRes = await authService.sendRegistrationOtp(cleanEmail);
         if (otpRes.success) {
           soundEffects.playBubblePop();
+          setEmail(cleanEmail);
           setOtpStep(true);
           setOtpCode('');
           setOtpInfoMsg(
@@ -509,6 +510,7 @@ export default function RegisterScreen() {
                   value={email}
                   autoComplete="email"
                   textContentType="emailAddress"
+                  editable={!isLoading && !otpStep}
                   onChangeText={(text) => {
                     setEmail(text);
                     if (errorMessage) setErrorMessage('');
@@ -753,6 +755,7 @@ export default function RegisterScreen() {
                       try {
                         const resend = await authService.sendRegistrationOtp(email.trim().toLowerCase());
                         if (resend.success) {
+                          setOtpCode('');
                           setOtpInfoMsg(
                             language === 'gu'
                               ? 'નવો ૬-અંકનો OTP મોકલ્યો છે.'

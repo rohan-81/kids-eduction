@@ -74,13 +74,11 @@ class SendRegistrationOtpView(APIView):
             )
 
         email = serializer.validated_data['email']
-        if _is_bucket_limited('reg_otp_req', email, OTP_MAX_REQUESTS, OTP_WINDOW_SECONDS):
+        if _increment_bucket('reg_otp_req', email, OTP_WINDOW_SECONDS) > OTP_MAX_REQUESTS:
             return Response(
                 {'error': 'Too many OTP requests. Please wait 15 minutes and try again.'},
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
-        _increment_bucket('reg_otp_req', email, OTP_WINDOW_SECONDS)
-
         now = timezone.now()
         cutoff = now - timedelta(seconds=OTP_WINDOW_SECONDS)
         if RegistrationEmailOTP.objects.filter(email=email, created_at__gte=cutoff).count() >= OTP_MAX_REQUESTS:
@@ -90,24 +88,31 @@ class SendRegistrationOtpView(APIView):
             )
 
         otp = f'{secrets.randbelow(900000) + 100000}'
+        nonce = secrets.token_hex(8)
+        digest = RegisterSerializer._reg_otp_digest(email, otp, nonce)
+        try:
+            challenge = RegistrationEmailOTP.objects.create(
+                email=email,
+                otp_hash=f'{nonce}${digest}',
+                expires_at=now + timedelta(minutes=10),
+            )
+        except (OperationalError, ProgrammingError):
+            logger.exception('Failed to store registration OTP')
+            return Response(
+                {'error': 'Verification codes are temporarily unavailable.'},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
         try:
             _send_otp_email(email, 'Parent', otp, purpose='registration')
         except Exception:
             logger.exception('Registration OTP email send failed')
+            try:
+                challenge.delete()
+            except (OperationalError, ProgrammingError):
+                logger.exception('Failed to remove undelivered registration OTP')
             return Response(
                 {'error': 'Failed to send verification OTP email. Please check email server settings.'},
                 status=status.HTTP_502_BAD_GATEWAY,
-            )
-
-        nonce = secrets.token_hex(8)
-        digest = RegisterSerializer._reg_otp_digest(email, otp, nonce)
-        stored_hash = f'{nonce}${digest}'
-        with transaction.atomic():
-            RegistrationEmailOTP.objects.filter(email=email, is_used=False).update(is_used=True)
-            RegistrationEmailOTP.objects.create(
-                email=email,
-                otp_hash=stored_hash,
-                expires_at=now + timedelta(minutes=10),
             )
 
         return Response(
@@ -125,8 +130,9 @@ class RegisterView(APIView):
     def post(self, request):
         serializer = RegisterSerializer(data=request.data)
         if serializer.is_valid():
-            user = serializer.save()
-            token_key = _issue_device_token(user)
+            with transaction.atomic():
+                user = serializer.save()
+                token_key = _issue_device_token(user)
             return Response(
                 {
                     'token': token_key,
