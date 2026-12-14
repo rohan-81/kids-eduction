@@ -33,6 +33,7 @@ import { soundEffects } from '../../src/services/soundEffects';
 import { audioService } from '../../src/services/audioService';
 import { apiService, findBundledLesson, mergeLesson } from '../../src/services/apiService';
 import { filterLessonSiblings, getMathOperationKey } from '../../src/utils/lessonNavigation';
+import { recordDailyMissionEvent } from '../../src/utils/dailyMissionTracker';
 import { getTodayDateKey } from '../../src/services/storageService';
 import { getScopedStorageKey } from '../../src/utils/dailyLocks';
 import { ClayButton, ImageFrame } from '../../src/components/clay';
@@ -517,6 +518,9 @@ export default function LessonDetailScreen() {
       // completeLesson already reports to the backend (signed-in parents only); a second,
       // uncaught syncLessonProgress call here double-counted plays on the server.
       await completeLesson(currentLesson.id).catch(() => undefined);
+      if (customResult && result.stars > 0) {
+        void recordDailyMissionEvent('tracing', getTodayDateKey());
+      }
     }
     setShowCelebration(true);
   };
@@ -667,6 +671,7 @@ export default function LessonDetailScreen() {
   })();
 
   const handlePlayPhonicsSound = () => {
+    clearKnowledgePauseTimer();
     soundEffects.playBubblePop();
     if (phonicsPrompt) {
       setSpeechFeedback({

@@ -11030,6 +11030,14 @@ export function getLessonAudio(
   lesson: LessonItem,
   currentLanguage: 'gu' | 'en' | 'hi'
 ): { text: string; lang: 'gu' | 'en' | 'hi' } {
+  // The bundled phonics copy includes the vowel or consonant being taught.
+  // Older lesson API records can omit those sounds or return a mixed-script prompt.
+  if (lesson.categoryId === 'gu-varnamala' || lesson.categoryId === 'gu-barakhadi' || lesson.categoryId === 'hi-varnamala') {
+    const curated = getLessonById(lesson.id);
+    if (currentLanguage === 'gu' && curated?.audioPromptGu) return { text: curated.audioPromptGu, lang: 'gu' };
+    if (currentLanguage === 'hi' && curated?.audioPromptHi) return { text: curated.audioPromptHi, lang: 'hi' };
+  }
+
   // Multiplication Tables (Ghadiya / पहाड़े)
   if (lesson.categoryId === 'ghadiya') {
     const parts = lesson.id.split('-');

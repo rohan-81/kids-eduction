@@ -367,7 +367,14 @@ export default function ParentsScreen() {
       else if (cat.id === 'hi-varnamala') localizedTitle = 'હિન્દી વર્ણમાલા (अ आ इ)';
       else if (cat.id === 'numbers') localizedTitle = 'અંકો અને ગણતરી (૧ થી ૩૦)';
       else if (cat.id === 'math') localizedTitle = 'સરવાળા અને બાદબાકી';
-      else if (cat.id === 'ghadiya') localizedTitle = 'ઘડિયા કોષ્ટક (૧ થી ૧૦)';
+      else if (cat.id === 'ghadiya') {
+        localizedTitle =
+          ageGroup === '2-4'
+            ? 'ઘડિયા કોષ્ટક (૧ થી ૨)'
+            : ageGroup === '4-6'
+              ? 'ઘડિયા કોષ્ટક (૧ થી ૫)'
+              : 'ઘડિયા કોષ્ટક (૧ થી ૧૦)';
+      }
       else if (cat.id === 'colors-shapes') localizedTitle = 'રંગો અને આકારો';
       else if (cat.id === 'animals') localizedTitle = 'પ્રાણીઓ અને પક્ષીઓ';
       else if (cat.id === 'fruits') localizedTitle = 'ફળો અને શાકભાજી';
@@ -380,7 +387,14 @@ export default function ParentsScreen() {
       else if (cat.id === 'hi-varnamala') localizedTitle = 'हिन्दी वर्णमाला (अ आ इ)';
       else if (cat.id === 'numbers') localizedTitle = 'संख्याएं और गिनती (१ से ३०)';
       else if (cat.id === 'math') localizedTitle = 'जोड़ और घटाव';
-      else if (cat.id === 'ghadiya') localizedTitle = 'पहाड़े तालिका (१ से १०)';
+      else if (cat.id === 'ghadiya') {
+        localizedTitle =
+          ageGroup === '2-4'
+            ? 'पहाड़े तालिका (१ से २)'
+            : ageGroup === '4-6'
+              ? 'पहाड़े तालिका (१ से ५)'
+              : 'पहाड़े तालिका (१ से १०)';
+      }
       else if (cat.id === 'colors-shapes') localizedTitle = 'रंग और आकार';
       else if (cat.id === 'animals') localizedTitle = 'जानवर और पक्षी';
       else if (cat.id === 'fruits') localizedTitle = 'फल और सब्जियां';

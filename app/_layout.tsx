@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, AppState, AppStateStatus, BackHandler, ToastAndroid, View, StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { Stack, usePathname } from 'expo-router';
+import { Stack, usePathname, useRouter } from 'expo-router';
+import { listenForDailyReminder } from '../src/services/dailyReminders';
 import { enableFreeze } from 'react-native-screens';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -14,6 +15,20 @@ import type { AppLanguage } from '../src/types';
 
 if (Platform.OS !== 'web') {
   enableFreeze(true);
+}
+
+function DailyReminderRoute() {
+  const router = useRouter();
+  React.useEffect(() => {
+    let active = true;
+    let stop: (() => void) | undefined;
+    void listenForDailyReminder(() => router.navigate('/daily'), () => active).then(unsubscribe => {
+      if (active) stop = unsubscribe;
+      else unsubscribe?.();
+    }).catch(() => {});
+    return () => { active = false; stop?.(); };
+  }, [router]);
+  return null;
 }
 
 const shellStyles = StyleSheet.create({
@@ -382,6 +397,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
       <AppProvider>
         <GlobalAudioRouteWatcher />
+        <DailyReminderRoute />
         <ScreenWellnessOverlay />
         <StatusBar style="dark" />
         {/* Responsive shell: full-bleed signature sky-to-sunshine gradient background */}

@@ -50,6 +50,7 @@ const ALIASES = {
   'react-native': path.join(mocks, 'reactNativeMock.js'),
   'react-native-svg': path.join(mocks, 'reactNativeSvgMock.js'),
   'expo-constants': path.join(mocks, 'expoConstantsMock.js'),
+  'expo-asset': path.join(mocks, 'expoAssetMock.js'),
   'expo-image': path.join(mocks, 'expoImageMock.js'),
   'expo-speech': path.join(mocks, 'expoSpeechMock.js'),
 };

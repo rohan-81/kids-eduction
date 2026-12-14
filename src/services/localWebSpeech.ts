@@ -48,7 +48,7 @@ export async function synthesizeLocalWebSpeech(
     pending.set(id, finish);
     signal?.addEventListener('abort', cancel, { once: true });
     try {
-      engine.postMessage({ id, text, lang, gender, pitch });
+      engine.postMessage({ id, text, lang, gender, pitch: Math.max(0.92, Math.min(1.08, pitch)) });
     } catch (error) {
       finish(error instanceof Error ? error : new Error(String(error)));
     }

@@ -118,5 +118,37 @@ describe('Group 2: Rewards and learning progress', () => {
     expect(wbSrc).toContain("recordScore('wordbuilder'");
     expect(wbSrc).toContain('skipBonusCoins: true');
   });
+
+  test('ghadiya row completion and lesson TracingCanvas credit daily missions cleanly', () => {
+    const ghadiyaSrc = fs.readFileSync(path.join(__dirname, '..', 'src', 'components', 'GhadiyaTableView.tsx'), 'utf8');
+    expect(ghadiyaSrc).toContain('markTableRowHeardToday');
+    expect(ghadiyaSrc).toContain('autoPlayingTable === tNum');
+    expect(ghadiyaSrc).not.toContain('backendService.syncLessonProgress');
+
+    const lessonDetailSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'lessons', '[id].tsx'), 'utf8');
+    const finishBlock = lessonDetailSrc.slice(
+      lessonDetailSrc.indexOf('const handleFinish ='),
+      lessonDetailSrc.indexOf('const navigateToLesson =')
+    );
+    expect(finishBlock).toContain('if (customResult && result.stars > 0)');
+    expect(finishBlock).toContain("recordDailyMissionEvent('tracing'");
+  });
+
+  test('ghadiya category headers match ageGroup table ranges and progress separates total vs weekly time', () => {
+    const lessonsIndexSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'lessons', 'index.tsx'), 'utf8');
+    expect(lessonsIndexSrc).toContain("'Math Tables (1 to 2)'");
+    expect(lessonsIndexSrc).toContain("'Tables 1 to 2 (Table format)'");
+    expect(lessonsIndexSrc).toContain("'Math Tables (1 to 10)'");
+    expect(lessonsIndexSrc).toContain("'Tables 1 to 10 (Table format)'");
+
+    const progressSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'progress.tsx'), 'utf8');
+    expect(progressSrc).toContain("'Total Learning Time'");
+    const weeklyFooterSection = progressSrc.slice(
+      progressSrc.indexOf('This Week Learning:'),
+      progressSrc.indexOf('Daily Goal Status:')
+    );
+    expect(weeklyFooterSection).toContain('<Art.ClockArt');
+    expect(weeklyFooterSection).not.toContain('ICON_3D_STAR');
+  });
 });
 

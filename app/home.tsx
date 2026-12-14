@@ -23,7 +23,7 @@ import { HomeHeader } from '../src/components/home/HomeHeader';
 import { LanguageSpotlightTutorial, type SpotlightRect } from '../src/components/home/LanguageSpotlightTutorial';
 import { HomeAdventureMapBanner } from '../src/components/home/HomeAdventureMapBanner';
 import { HomeStickerSceneBanner } from '../src/components/home/HomeStickerSceneBanner';
-import { DailyMysteryBox } from '../src/components/home/DailyMysteryBox';
+import { DailyHomeCard } from '../src/components/home/DailyHomeCard';
 import { audioService } from '../src/services/audioService';
 import { FeaturedGamesSection } from '../src/components/home/FeaturedGamesSection';
 import { HomeQuickFourButtons } from '../src/components/home/HomeQuickFourButtons';
@@ -183,8 +183,7 @@ export default function HomeScreen() {
         {/* 1b. Hero dashboard: live streak flame, coin bank, one-tap resume, daily challenge */}
         <HomeHeroDashboard language={language} progress={progress} />
 
-        {/* 2. Daily Mystery Star Box (High-engagement reward) */}
-        <DailyMysteryBox language={language} />
+        <DailyHomeCard />
 
         {/* 3. Top Upar Adventure Map (Master User Request) */}
         <HomeAdventureMapBanner language={language} />

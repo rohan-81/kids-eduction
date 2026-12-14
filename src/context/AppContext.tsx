@@ -20,6 +20,7 @@ import {
   getTodayDateKey,
 } from '../services/storageService';
 import { authService } from '../services/authService';
+import { setDailyReminder } from '../services/dailyReminders';
 import { sessionService } from '../services/sessionService';
 import { backendService } from '../services/backendService';
 import { screenWellnessService } from '../services/screenWellnessService';
@@ -77,6 +78,7 @@ interface AppContextValue {
   addCoins: (amount: number) => Promise<void>;
   claimMysteryReward: (date: string, stars: number, coins: number, stickerId?: string) => Promise<boolean>;
   claimLocalCoinReward: (legacyKey: string, itemId: string, coins: number) => Promise<boolean>;
+  unlockDailyStreakSticker: (stickerId: string) => Promise<boolean>;
   claimMissionRewards: (date: string, rewards: { id: string; coins: number }[], legacyKey: string) => Promise<boolean>;
   claimMissionChest: (date: string, reward: { coins: number; stars: number; water: number }) => Promise<boolean>;
   /** Spends coins; `grant` returns what was bought and is saved atomically with the deduction. */
@@ -164,6 +166,7 @@ export type ProgressContextValue = Pick<
   | 'addCoins'
   | 'claimMysteryReward'
   | 'claimLocalCoinReward'
+  | 'unlockDailyStreakSticker'
   | 'claimMissionRewards'
   | 'claimMissionChest'
   | 'spendCoins'
@@ -602,6 +605,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const claimLocalCoinReward: AppContextValue['claimLocalCoinReward'] = (legacyKey, itemId, coins) =>
     applyLocalReward(() => storageService.claimLocalCoinReward(legacyKey, itemId, coins)).catch(() => false);
 
+  const unlockDailyStreakSticker: AppContextValue['unlockDailyStreakSticker'] = stickerId =>
+    applyLocalReward(() => storageService.unlockDailyStreakSticker(stickerId)).catch(() => false);
+
   const claimMissionRewards: AppContextValue['claimMissionRewards'] = (date, rewards, legacyKey) =>
     applyLocalReward(() =>
       storageService.claimMissionRewards(
@@ -774,6 +780,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       screenWellnessService.resetAllUsageForCurrentScope(),
     ]);
     await storageService.resetAllData();
+    await setDailyReminder(false, preferences.language).catch(() => {});
     await sessionService.endSession();
     await backendService.clearLocalProfiles();
     await backendService.clearGuestProfiles();
@@ -1171,6 +1178,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addCoins,
       claimMysteryReward,
       claimLocalCoinReward,
+      unlockDailyStreakSticker,
       claimMissionRewards,
       claimMissionChest,
       spendCoins,

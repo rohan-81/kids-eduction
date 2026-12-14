@@ -16,6 +16,7 @@ interface ClayPressCardProps {
   colors: ClayCardColors;
   onPress: () => void;
   accessibilityLabel: string;
+  disabled?: boolean;
   /** Sound on tap (default: bubble pop). */
   sound?: 'pop' | 'levelUp';
   /** Lip height in px (default 5). */
@@ -37,6 +38,7 @@ export const ClayPressCard: React.FC<ClayPressCardProps> = ({
   colors,
   onPress,
   accessibilityLabel,
+  disabled = false,
   sound = 'pop',
   lip = CLAY_CARD_LIP,
   radius = 24,
@@ -62,12 +64,14 @@ export const ClayPressCard: React.FC<ClayPressCardProps> = ({
 
   return (
     <Pressable
+      disabled={disabled}
+      accessibilityState={{ disabled }}
       onPress={handlePress}
       onPressIn={() => Animated.timing(press, { toValue: 1, duration: 70, useNativeDriver: useNative }).start()}
       onPressOut={() => Animated.spring(press, { toValue: 0, friction: 4, tension: 170, useNativeDriver: useNative }).start()}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={[{ paddingBottom: lip }, webStyle({ cursor: 'pointer', userSelect: 'none' }), style]}
+      style={[{ paddingBottom: lip }, webStyle({ cursor: disabled ? 'default' : 'pointer', userSelect: 'none' }), style]}
     >
       <View style={[styles.lip, { top: lip, borderRadius: radius, backgroundColor: colors.lip, borderColor: colors.lip }]} />
       <Animated.View

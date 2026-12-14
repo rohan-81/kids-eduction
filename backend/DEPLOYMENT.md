@@ -207,3 +207,14 @@ The 30 MB pack the app downloads on first launch is **not kept in git** (each ve
   `python scripts/build_content_pack.py`
 - When pack files are replaced under the same names, bump `PACK_VERSION` there and `CONTENT_PACK_VERSION`
   in `src/services/contentPackService.ts` together.
+
+## Daily Games leaderboard and awards
+
+Apply the migrations before deploying the Daily Games API. Configure the backend's scheduled task
+to run python manage.py roll_daily_leagues from the backend directory daily at 18:35 UTC
+(35 18 * * *), which is 00:05 IST. The command closes the previous day's winners and creates
+the current weekly league memberships. Re-running it preserves existing trophies, promotions
+and coin credits.
+
+Daily reminders use native local notifications. Verify permission, the 08:00 local reminder
+and its tap-to-open behavior on a fresh native build before release.

@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 import * as localWebSpeech from '../src/services/localWebSpeech';
+import { getLessonAudio, getLessonById } from '../src/data/lessons';
+import { getPhonicsPrompt } from '../src/utils/phonicsData';
 import {
   detectContentLanguage,
   normalizeSpeechText,
@@ -52,6 +54,37 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       await audioService.speak('बच्चों का नया पाठ', 'hi');
       expect(synthesis.mock.calls[0]?.[0]).toBe('बच्चों का नया पाठ');
       expect(synthesis.mock.calls[0]?.[7]).toBe(voice);
+    });
+
+    test.each([['gu', 'કમળ'], ['hi', 'कमल']] as const)(
+      'uses the matching %s system voice for a lesson word',
+      async (lang, prompt) => {
+        Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
+        const createAudio = jest.fn();
+        Object.defineProperty(globalThis, 'Audio', { configurable: true, value: createAudio });
+        const voice = { lang: `${lang}-IN`, name: lang === 'gu' ? 'Microsoft Niranjan Online' : 'Microsoft Madhur Online' } as SpeechSynthesisVoice;
+        jest.spyOn(audioService, 'getAvailableWebVoices').mockReturnValue([voice]);
+        const synthesize = jest.spyOn(audioService, 'speakWebSynthesis').mockImplementation(() => {});
+        await audioService.setVoiceGender('male');
+        await audioService.speak(prompt + '!', lang);
+        expect(createAudio).not.toHaveBeenCalled();
+        expect(synthesize.mock.calls[0]?.[0]).toBe(prompt + '!');
+        expect(synthesize.mock.calls[0]?.[7]).toBe(voice);
+      },
+    );
+
+    test.each([
+      ['gu', 'gu-bk-ki', 'કિ'],
+      ['hi', 'hi-vyan-ka', 'क'],
+    ] as const)('keeps the %s syllable and full teaching prompt in their original script', (lang, lessonId, symbol) => {
+      const lesson = getLessonById(lessonId);
+      expect(lesson).toBeDefined();
+      const speech = getLessonAudio(lesson!, lang);
+      expect(speech.lang).toBe(lang);
+      expect(normalizeSpeechText(speech.text, speech.lang)).toContain(symbol);
+      const sound = getPhonicsPrompt(symbol, lang === 'gu' ? 'hi' : 'gu');
+      expect(sound?.text).toBe(symbol);
+      expect(detectContentLanguage(sound!.text, lang === 'gu' ? 'hi' : 'gu')).toBe(lang);
     });
 
     test.each([
@@ -119,6 +152,14 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(detectContentLanguage('Apple')).toBe('en');
       expect(detectContentLanguage('Well done, superstar!')).toBe('en');
       expect(detectContentLanguage('1 2 3')).toBe('en');
+    });
+
+    test('keeps math with a Latin multiplication sign in the selected Indic language', () => {
+      expect(detectContentLanguage('2 x 3 = 6', 'hi')).toBe('hi');
+      expect(normalizeSpeechText('2 x 3 = 6', 'hi')).toBe('दो गुणा तीन बराबर छह');
+      expect(normalizeSpeechText('૨×૩=૬', 'gu')).toBe('બે ગુણ્યા ત્રણ બરાબર છ');
+      expect(normalizeSpeechText('૫ > ૩', 'gu')).toBe('પાંચ એ ત્રણ કરતાં મોટું છે');
+      expect(normalizeSpeechText('०५%', 'hi')).toBe('शून्य पाँच प्रतिशत');
     });
 
     test('Falls back to preferred language when script is ambiguous', () => {
@@ -338,6 +379,29 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
         }));
       } finally {
         voices.mockRestore();
+      }
+    });
+
+    test('Android skips an explicit voice if its TTS engine loses the voice list', async () => {
+      const Speech = require('expo-speech');
+      const previousPlatform = Platform.OS;
+      const loadedVoices = jest.spyOn(audioService, 'loadNativeVoices').mockResolvedValue([
+        { identifier: 'gu', language: 'gu-IN', name: 'Gujarati', quality: 'Default' },
+      ] as Awaited<ReturnType<typeof audioService.loadNativeVoices>>);
+      const done = jest.fn();
+      Object.assign(Platform, { OS: 'android' });
+      Speech.speak.mockClear();
+      Speech.getAvailableVoicesAsync.mockResolvedValueOnce([]);
+      try {
+        await audioService.speak('અનાનસ', 'gu', done);
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(Speech.speak).not.toHaveBeenCalled();
+        expect(done).toHaveBeenCalledTimes(1);
+      } finally {
+        await audioService.stop();
+        Object.assign(Platform, { OS: previousPlatform });
+        loadedVoices.mockRestore();
       }
     });
 

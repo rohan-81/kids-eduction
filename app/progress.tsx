@@ -585,7 +585,7 @@ export default function ProgressScreen() {
               {formatDurationMinutes(totalLearningMinutes, language)}
             </Text>
             <Text style={styles.metricLabel}>
-              {language === 'gu' ? 'શીખવાનો સમય' : language === 'hi' ? 'सीखने का समय' : 'Learning Time'}
+              {language === 'gu' ? 'કુલ શીખવાનો સમય' : language === 'hi' ? 'कुल सीखने का समय' : 'Total Learning Time'}
             </Text>
           </View>
         </View>
@@ -752,7 +752,9 @@ export default function ProgressScreen() {
                 {language === 'gu' ? 'આ અઠવાડિયે શિક્ષણ:' : language === 'hi' ? 'इस सप्ताह अध्ययन:' : 'This Week Learning:'}
               </Text>
               <View style={styles.weeklyFooterValueRow}>
-                <Image source={ICON_3D_STAR} style={styles.footerStarIcon} contentFit="contain" />
+                <View style={styles.footerStarIcon}>
+                  <Art.ClockArt size={18} />
+                </View>
                 <Text style={styles.weeklyFooterValue} numberOfLines={1} adjustsFontSizeToFit>
                   {formatDurationMinutes(weeklyTotalMins, language)}
                 </Text>

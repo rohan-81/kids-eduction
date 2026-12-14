@@ -585,7 +585,7 @@ export default function TapToFillColoringScreen() {
   };
 
   const isWeb = Platform.OS === 'web';
-  /** Web: attach onPointerUp + onClick + onPress (deduped) so mobile touch and mouse clicks both register inside ScrollView. */
+  /** Web: attach onPointerUp + onClick (deduped) so mobile touch and mouse clicks register without triggering react-native-svg responder props on DOM. */
   const getPartEvents = (partId: string): {
     onPress?: (e?: { stopPropagation?: () => void }) => void;
     onClick?: (e?: { stopPropagation?: () => void }) => void;
@@ -603,7 +603,6 @@ export default function TapToFillColoringScreen() {
     };
     if (isWeb) {
       return {
-        onPress: handler,
         onClick: handler,
         onPointerUp: handler,
         style: { cursor: 'pointer', touchAction: 'manipulation' },

@@ -294,7 +294,8 @@ for id_part, lang, raw_text, norm_text, filename in mapping_entries:
 ts_lines.append("};")
 ts_lines.append("")
 
-out_map_path = 'src/services/promptAudioMap.ts'
+# Keep legacy exports separate from the app's TTS prompt map.
+out_map_path = 'src/services/legacyPromptAudioMap.ts'
 with open(out_map_path, 'w', encoding='utf-8') as f:
     f.write('\n'.join(ts_lines))
 

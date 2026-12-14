@@ -257,6 +257,31 @@ export const STICKER_CATALOG: StickerItem[] = [
   },
 ];
 
+const streakStickerNames = [
+  ['🌟', 'સ્ટ્રીક તારો', 'सिलसिले का तारा', 'Streak Star'],
+  ['🎪', 'રમતનો મેળો', 'खेल मेला', 'Game Fair'],
+  ['🪁', 'સાત દિવસનો પતંગ', 'सात दिनों की पतंग', 'Seven-day Kite'],
+  ['🌈', 'રંગીન અઠવાડિયું', 'रंगीन हफ़्ता', 'Rainbow Week'],
+  ['🏅', 'રમતનો ચંદ્રક', 'खेल पदक', 'Game Medal'],
+  ['🚀', 'રમતનું રોકેટ', 'खेल रॉकेट', 'Game Rocket'],
+  ['🎨', 'રમતના રંગો', 'खेल के रंग', 'Game Colours'],
+  ['👑', 'સ્ટ્રીક મુકુટ', 'सिलसिले का मुकुट', 'Streak Crown'],
+] as const;
+
+export const DAILY_STREAK_STICKERS: StickerItem[] = streakStickerNames.map(([emoji, gu, hi, en], index) => ({
+  id: 'daily-streak-' + (index + 1), emoji, category: 'magic', name: { gu, hi, en }, defaultUnlocked: false,
+}));
+
+export const DAILY_LEAGUE_STICKERS: StickerItem[] = [
+  ['🌙', 'ચંદ્ર લીગ', 'चाँद लीग', 'Moon League'],
+  ['☀️', 'સૂર્ય લીગ', 'सूरज लीग', 'Sun League'],
+  ['🦪', 'મોતી લીગ', 'मोती लीग', 'Pearl League'],
+  ['💎', 'હીરો લીગ', 'हीरा लीग', 'Diamond League'],
+  ['👑', 'મુકુટ લીગ', 'मुकुट लीग', 'Crown League'],
+].map(([emoji, gu, hi, en], index) => ({
+  id: 'daily-league-' + (index + 1), emoji, category: 'magic', name: { gu, hi, en }, defaultUnlocked: false,
+}));
+
 export function getStickerName(sticker: StickerItem, lang: AppLanguage): string {
   if (lang === 'gu') return sticker.name.gu || sticker.name.en;
   if (lang === 'hi') return sticker.name.hi || sticker.name.en;

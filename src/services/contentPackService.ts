@@ -102,8 +102,8 @@ const sleepWithCancel = (ms: number, isCancelled: () => boolean) =>
     setTimeout(() => clearInterval(pollCancel), ms + 25);
   });
 
-/** Size of the content pack zip (29.9 MB), used when the server does not send a length. */
-export const FALLBACK_PACK_BYTES = 29_930_000;
+/** Size of the compressed content pack zip (~19.65 MB), used when the server does not send a length. */
+export const FALLBACK_PACK_BYTES = 19_650_000;
 /** How often the partly downloaded file is measured, in case the download reports no progress. */
 const DOWNLOAD_POLL_MS = 1000;
 

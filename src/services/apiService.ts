@@ -63,10 +63,12 @@ const asAgeGroup = (v: unknown): LessonItem['ageGroup'] =>
 const opt = (v: string | null | undefined): string | undefined => (v === null || v === '' ? undefined : v);
 
 /** Maps one row from backend/lessons/serializers.py (LessonSerializer) to the app's LessonItem. */
-const isSingleLangPrompt = (val?: string): string | undefined => {
+const isSingleLangPrompt = (val: string | undefined, language: 'gu' | 'hi' | 'en'): string | undefined => {
   const s = (val || '').trim();
-  if (!s || s.includes('...') || s.includes('•')) return undefined;
-  return s;
+  const spoken = s.replace(/\([^)]*\)/g, '');
+  if (language === 'gu') return /\p{Script=Gujarati}/u.test(spoken) && !/\p{Script=Devanagari}/u.test(spoken) ? s : undefined;
+  if (language === 'hi') return /\p{Script=Devanagari}/u.test(spoken) && !/\p{Script=Gujarati}/u.test(spoken) ? s : undefined;
+  return /[a-z]/i.test(spoken) && !/[\p{Script=Gujarati}\p{Script=Devanagari}]/u.test(spoken) ? s : undefined;
 };
 
 export function mapBackendLesson(item: BackendLesson): LessonItem {
@@ -74,9 +76,9 @@ export function mapBackendLesson(item: BackendLesson): LessonItem {
   const exampleMeaning = opt(item.example_meaning);
   const audioPrompt = opt(item.audio_prompt);
   const image = opt(item.example_image) || extra.imageUrl;
-  const cleanPromptGu = isSingleLangPrompt(extra.audioPromptGu);
-  const cleanPromptHi = isSingleLangPrompt(extra.audioPromptHi);
-  const cleanPromptEn = isSingleLangPrompt(extra.audioPromptEn);
+  const cleanPromptGu = isSingleLangPrompt(extra.audioPromptGu, 'gu');
+  const cleanPromptHi = isSingleLangPrompt(extra.audioPromptHi, 'hi');
+  const cleanPromptEn = isSingleLangPrompt(extra.audioPromptEn, 'en');
   const guMeaningFallback = exampleMeaning && /[\u0A80-\u0AFF]/.test(exampleMeaning) ? exampleMeaning : undefined;
   const hiMeaningFallback = exampleMeaning && /[\u0900-\u097F]/.test(exampleMeaning) ? exampleMeaning : undefined;
   return {
@@ -96,9 +98,9 @@ export function mapBackendLesson(item: BackendLesson): LessonItem {
     exampleImage: image,
     imageUrl: image,
     audioPrompt: audioPrompt || item.title,
-    audioPromptGu: cleanPromptGu || (item.language === 'gu' ? isSingleLangPrompt(audioPrompt) : undefined),
-    audioPromptHi: cleanPromptHi || (item.language === 'hi' ? isSingleLangPrompt(audioPrompt) : undefined),
-    audioPromptEn: cleanPromptEn || (item.language === 'en' ? isSingleLangPrompt(audioPrompt) : undefined),
+    audioPromptGu: cleanPromptGu || (item.language === 'gu' ? isSingleLangPrompt(audioPrompt, 'gu') : undefined),
+    audioPromptHi: cleanPromptHi || (item.language === 'hi' ? isSingleLangPrompt(audioPrompt, 'hi') : undefined),
+    audioPromptEn: cleanPromptEn || (item.language === 'en' ? isSingleLangPrompt(audioPrompt, 'en') : undefined),
     subType: extra.subType,
     soundKey: extra.soundKey,
     audioUrl: extra.audioUrl,

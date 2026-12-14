@@ -979,26 +979,10 @@ export function getPhonicsPrompt(symbol: string, lang: AppLanguage): { text: str
     }
   }
 
-  // Gujarati letters (ક થી જ્ઞ, સ્વર અને વ્યંજન)
-  if (/^[\u0A85-\u0AB9\u0AE0-\u0AE1\u0A95-\u0AA8\u0AAA-\u0AB0\u0AB2-\u0AB3\u0AB5-\u0AB9\u0A95\u0ACD\u0AB7\u0A9C\u0ACD\u0A9E]+$/.test(trimmed) && trimmed.length <= 4) {
-    if (lang === 'gu') {
-      return { text: `${trimmed} ... ${trimmed} નો ઉચ્ચાર`, phoneme: `/${trimmed}/`, emoji: '🔤' };
-    }
-    if (lang === 'hi') {
-      return { text: `${trimmed} ... ${trimmed} का उच्चारण`, phoneme: `/${trimmed}/`, emoji: '🔤' };
-    }
-    return { text: `Letter ${trimmed} sound: /${trimmed}/`, phoneme: `/${trimmed}/`, emoji: '🔤' };
-  }
-
-  // Hindi letters (क से ज्ञ, स्वर और व्यंजन)
-  if (/^[\u0904-\u0939\u0960-\u0961\u0915-\u0928\u092A-\u0930\u0932-\u0939\u0915\u094D\u0937\u0924\u094D\u0930\u091C\u094D\u091E]+$/.test(trimmed) && trimmed.length <= 4) {
-    if (lang === 'gu') {
-      return { text: `${trimmed} ... ${trimmed} નો ઉચ્ચાર`, phoneme: `/${trimmed}/`, emoji: '🔤' };
-    }
-    if (lang === 'hi') {
-      return { text: `${trimmed} ... ${trimmed} का उच्चारण`, phoneme: `/${trimmed}/`, emoji: '🔤' };
-    }
-    return { text: `Letter ${trimmed} sound: /${trimmed}/`, phoneme: `/${trimmed}/`, emoji: '🔤' };
+  // Keep Indic letters, conjuncts and vowel signs together in the script being taught.
+  if (trimmed.length <= 5 && /^\p{L}[\p{L}\p{M}]*$/u.test(trimmed) &&
+      (/^\p{Script=Gujarati}+$/u.test(trimmed) || /^\p{Script=Devanagari}+$/u.test(trimmed))) {
+    return { text: trimmed, phoneme: `/${trimmed}/`, emoji: '🔤' };
   }
 
   return null;

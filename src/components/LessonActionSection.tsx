@@ -239,6 +239,24 @@ export const LessonActionSection: React.FC<LessonActionSectionProps> = ({
         )}
       </View>
 
+      {phonicsPrompt && onPlayPhonics ? (
+        <View style={styles.phonicsContainer}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`${phonicsLabel} ${phonicsPrompt.phoneme.replace(/\//g, '')}`}
+            onPress={onPlayPhonics}
+            activeOpacity={0.7}
+            style={styles.phonicsBtn}
+          >
+            <AppIcon name="speaker" size={18} />
+            <Text style={styles.phonicsText}>{phonicsLabel}</Text>
+            <View style={styles.phonemeBadge}>
+              <Text style={styles.phonemeText}>{phonicsPrompt.phoneme}</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
       {/* 2. SPEECH FEEDBACK BUBBLE */}
       {speechFeedback && speechFeedback.status !== 'idle' && speechFeedback.msg ? (
         <View style={[styles.speechBubble, shadows.soft]}>
@@ -356,6 +374,7 @@ const styles = StyleSheet.create({
   phonicsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    minHeight: 44,
     backgroundColor: '#F3E8FF',
     borderWidth: 1.5,
     borderColor: '#C084FC',

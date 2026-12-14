@@ -16,6 +16,8 @@ import { StickerSceneMaker } from '../src/components/stickers/StickerSceneMaker'
 import { formatChildName } from '../src/utils/nameTransliterator';
 import {
   STICKER_CATALOG,
+  DAILY_STREAK_STICKERS,
+  DAILY_LEAGUE_STICKERS,
   StickerItem,
   StickerScene,
   getStickerName,
@@ -209,7 +211,10 @@ export default function StickerAlbumScreen() {
   }, [mode]);
 
   // Catalogue: bundled immediately, replaced by the Django API (/api/rewards/stickers/).
-  const [catalog, setCatalog] = useState<StickerItem[]>(STICKER_CATALOG);
+  const [baseCatalog, setCatalog] = useState<StickerItem[]>(STICKER_CATALOG);
+  const catalog = useMemo(() => [...baseCatalog, ...[...DAILY_STREAK_STICKERS, ...DAILY_LEAGUE_STICKERS].filter(sticker =>
+    progress.unlockedStickers?.includes(sticker.id) && !baseCatalog.some(item => item.id === sticker.id)
+  )], [baseCatalog, progress.unlockedStickers]);
   const [activeCategory, setActiveCategory] = useState<string>(STICKER_CATALOG[0]?.category || 'animals');
   const [selectedId, setSelectedId] = useState<string>(STICKER_CATALOG[0]?.id || '');
   const [showConfetti, setShowConfetti] = useState(false);
@@ -1112,7 +1117,7 @@ const styles = StyleSheet.create({
     height: 44,
   },
   cardEmojiLocked: {
-    opacity: 0.18,
+    opacity: 0.62,
   },
   cardName: {
     fontSize: 13,

@@ -18,6 +18,12 @@ import { unrefTimer } from '../utils/runtime';
 
 export type VoiceGender = 'male' | 'female' | 'child';
 
+export const celebrationPhrases: Record<AppLanguage, string[]> = {
+  gu: ['શાબાશ! ખૂબ સરસ!', 'અરે વાહ! તમે કરી બતાવ્યું!', 'અદ્ભુત! તમે સુપર સ્ટાર છો!'],
+  hi: ['शाबाश! बहुत बढ़िया!', 'अरे वाह! कमाल कर दिया!', 'अद्भुत! आप सुपर स्टार हैं!'],
+  en: ['Awesome! Great job!', 'Hooray! You did it!', 'Super star! Fantastic work!'],
+};
+
 const VOICE_GENDER_KEY = '@kidszone_voice_gender';
 const VOICE_RATE_KEY = '@kidszone_voice_rate';
 const VOICE_PITCH_KEY = '@kidszone_voice_pitch';
@@ -188,7 +194,8 @@ function releaseActiveNativeAudio(): void {
 }
 let cachedWebVoices: SpeechSynthesisVoice[] = [];
 const voiceCache = new Map<string, SpeechSynthesisVoice>();
-const isPreferredIndicWebVoice = (voice: SpeechSynthesisVoice) =>
+const isPreferredIndicWebVoice = (voice: SpeechSynthesisVoice, lang: 'gu' | 'hi') =>
+  voice.lang.toLowerCase().split(/[-_]/)[0] === lang &&
   /google|neural|natural|online|dhwani|niranjan|swara|madhur/i.test(voice.name);
 let cachedNativeVoices: Speech.Voice[] = [];
 let isNativeVoicesLoaded = false;
@@ -373,7 +380,8 @@ function speakDeviceText(text: string, options: DeviceSpeechOptions): void {
 
   cancelAndroidSpeechWatchdog = finish;
   armTimeout(5000);
-  try {
+  const start = () => {
+    if (settled) return;
     Speech.speak(text, {
       ...options,
       onStart: () => {
@@ -390,10 +398,28 @@ function speakDeviceText(text: string, options: DeviceSpeechOptions): void {
       onStopped: () => { if (finish()) options.onStopped?.(); },
       onError: (error) => { if (finish()) options.onError?.(error); },
     });
-  } catch (error) {
-    finish();
-    throw error;
+  };
+  if (!options.voice) {
+    try {
+      start();
+    } catch (error) {
+      finish();
+      throw error;
+    }
+    return;
   }
+
+  // Android may restart its speech engine between utterances. Expo Speech
+  // dereferences the engine's voice list when an explicit voice is passed.
+  void Speech.getAvailableVoicesAsync().then(voices => {
+    if (settled) return;
+    if (!voices?.some(voice => voice.identifier === options.voice)) {
+      throw new Error('The selected Android text-to-speech voice is unavailable');
+    }
+    start();
+  }).catch(error => {
+    if (finish()) options.onError?.(error instanceof Error ? error : new Error(String(error)));
+  });
 }
 
 const MAX_PRELOADED_AUDIO_BLOBS = 80;
@@ -685,6 +711,9 @@ export const HINDI_DIGIT_WORDS: Record<string, string> = {
  */
 export function detectContentLanguage(text: string, preferredLang: AppLanguage = 'en'): AppLanguage {
   if (!text) return preferredLang;
+  if (preferredLang !== 'en' && /\d/.test(text) && /^[\d\s.,!?+xX×\-−–*/÷=<>%()]+$/.test(text)) {
+    return preferredLang;
+  }
 
   // 1. If text contains the script of the user's preferred language, strictly honor user preference
   // (Prevents compound titles like "Apple • સફરજન • सेब" from incorrectly forcing 'gu' in Hindi/English mode)
@@ -749,13 +778,15 @@ function numberTokenToWord(token: string, lang: 'gu' | 'hi'): string | null {
     .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
   const [integer, fraction] = ascii.split('.');
   const digits = integer.replace(/,/g, '');
-  // Preserve leading-zero multi-digit codes such as "05" as-is
-  if (!/^\d+$/.test(digits) || (digits.length > 1 && digits.startsWith('0'))) return null;
-  const whole = integerToWords(Number(digits), lang);
-  if (!whole || !fraction) return whole;
   const table = lang === 'gu' ? GUJARATI_NUMBERS : HINDI_NUMBERS;
+  if (!/^\d+$/.test(digits)) return null;
+  const spellDigits = (value: string) => Array.from(value, digit => table[Number(digit)]).join(' ');
+  const whole = digits.length > 1 && digits.startsWith('0')
+    ? spellDigits(digits)
+    : integerToWords(Number(digits), lang) ?? spellDigits(digits);
+  if (!fraction) return whole;
   const point = lang === 'gu' ? 'દશાંશ' : 'दशमलव';
-  return `${whole} ${point} ${Array.from(fraction, (digit) => table[Number(digit)]).join(' ')}`;
+  return `${whole} ${point} ${spellDigits(fraction)}`;
 }
 
 /**
@@ -774,13 +805,26 @@ function normalizeMathAndNumbers(text: string, lang: AppLanguage): string {
       ? { plus: ' जमा ', minus: ' घटा ', times: ' गुणा ', div: ' भाग ', eqWhat: ' बराबर कितना', eq: ' बराबर ' }
       : { plus: ' plus ', minus: ' minus ', times: ' times ', div: ' divided by ', eqWhat: ' equals what', eq: ' equals ' };
 
-  out = out.replace(new RegExp(`(${numPat})\\s*\\+\\s*(${numPat})`, 'g'), `$1${ops.plus}$2`);
-  // Only treat spaced hyphen/en-dash or mathematical minus (−, U+2212) as subtraction, so "૧-૨" stays hyphenated
-  out = out.replace(new RegExp(`(${numPat})(?:\\s+[-–]\\s+|\\s*−\\s*)(${numPat})`, 'g'), `$1${ops.minus}$2`);
-  out = out.replace(new RegExp(`(${numPat})\\s*[×✕✖]\\s*(${numPat})`, 'g'), `$1${ops.times}$2`);
-  out = out.replace(new RegExp(`(${numPat})\\s*(?:÷|\\s+/\\s+)\\s*(${numPat})`, 'g'), `$1${ops.div}$2`);
+  out = out.replace(new RegExp(`(${numPat})\\s*([<>])\\s*(${numPat})`, 'g'),
+    (expression, left: string, op: string, right: string) => {
+      const greater = op === '>';
+      if (lang === 'gu') return `${left} એ ${right} કરતાં ${greater ? 'મોટું' : 'નાનું'} છે`;
+      if (lang === 'hi') return `${left}, ${right} से ${greater ? 'बड़ा' : 'छोटा'} है`;
+      return expression;
+    });
+  const operators: Record<string, string> = {
+    '+': ops.plus, '-': ops.minus, '–': ops.minus, '−': ops.minus,
+    '×': ops.times, '✕': ops.times, '✖': ops.times, 'x': ops.times, 'X': ops.times, '*': ops.times, '÷': ops.div, '/': ops.div,
+    '=': ops.eq,
+  };
+  // Keep compact hyphens for ranges and compact slashes for dates and fractions.
+  out = out.replace(
+    new RegExp(`(${numPat})(\\s+[–/-]\\s+|\\s*[+−×✕✖xX*÷=]\\s*)(?=${numPat})`, 'g'),
+    (_full, left: string, operator: string) => left + operators[operator.trim()],
+  );
   out = out.replace(/=\s*\?/g, ops.eqWhat);
-  out = out.replace(new RegExp(`(${numPat})\\s*=\\s*(${numPat})`, 'g'), `$1${ops.eq}$2`);
+  const percent = lang === 'gu' ? ' ટકા' : lang === 'hi' ? ' प्रतिशत' : ' percent';
+  out = out.replace(new RegExp(`(${numPat})\\s*%`, 'g'), `$1${percent}`);
 
   if (lang === 'gu' || lang === 'hi') {
     const suffixPat = 'મી|મો|મું|માં|નો|ની|નું|ના|થી|वाँ|वीं|में|का|की|के|को|से';
@@ -815,12 +859,12 @@ export function normalizeSpeechText(text: string, lang: AppLanguage): string {
   // Bullets and arrows become a short comma pause so list items stay separated.
   clean = clean.replace(/<\/?[a-z][^<>]*>/gi, ' '); // stray HTML tags such as <b>...</b>
   clean = clean.replace(/\s*[•·▪►▶→←⇒]\s*/g, ', ');
-  clean = clean.replace(/[*#~|{}[\]✓✔✗✘_]/g, ' ');
+  clean = clean.replace(/[#~|{}[\]✓✔✗✘_]/g, ' ');
   // Keep < and > only for numeric comparisons such as "5 > 3"; strip them everywhere else.
   clean = clean.replace(/[<>]/g, (m, offset: number, str: string) => {
     const before = str.slice(0, offset).trimEnd();
     const after = str.slice(offset + 1).trimStart();
-    return /\d$/.test(before) && /^\d/.test(after) ? m : ' ';
+    return /[0-9૦-૯०-९]$/.test(before) && /^[0-9૦-૯०-९]/.test(after) ? m : ' ';
   });
 
   // 3. Language-specific normalization
@@ -850,6 +894,7 @@ export function normalizeSpeechText(text: string, lang: AppLanguage): string {
   // Clean double spaces, stray spaces before punctuation, and stray commas
   clean = clean
     .replace(/\s+([!?,.:;])/g, '$1')
+    .replace(/\*/g, ' ')
     .replace(/\s*,\s*/g, ', ')
     .replace(/\s{2,}/g, ' ')
     .replace(/(,\s*){2,}/g, ', ')
@@ -996,6 +1041,11 @@ export function getCalibratedPitch(
   }
 
   return 1.00;
+}
+
+// Indic voices carry their own accent and intonation. Preserve the voice's native pitch.
+function getIndicSpeechPitch(): number {
+  return Math.max(0.92, Math.min(1.08, currentVoicePitch / 1.2));
 }
 
 /**
@@ -1929,7 +1979,6 @@ export const audioService = {
         const offlineKey = `${effectiveLang}:${normalizedText}`;
         const localAudioUrl = WEB_PROMPT_AUDIO_MAP[offlineKey] || WEB_PROMPT_AUDIO_MAP[normalizedText];
 
-        // When pre-bundled offline audio is available and female voice is selected, play instant local asset
         if (localAudioUrl && currentVoiceGender === 'female') {
           this.speakWebNativeAudio(normalizedText, effectiveLang, requestId, doneCb);
           return;
@@ -1957,8 +2006,7 @@ export const audioService = {
           return;
         }
         const preferredVoices = voices.filter((voice) =>
-          voice.lang.toLowerCase().replace(/_/g, '-') === this.getLanguageLocale(effectiveLang).toLowerCase() &&
-          isPreferredIndicWebVoice(voice) &&
+          isPreferredIndicWebVoice(voice, effectiveLang) &&
           (currentVoiceGender !== 'male' || isMaleVoiceName(voice.name))
         );
         const voice = selectBestVoice(preferredVoices, effectiveLang, currentVoiceGender);
@@ -2007,8 +2055,10 @@ export const audioService = {
 
     // Priority 0: Check offline pre-bundled asset first for 100% offline, zero-latency, identical playback
     const offlineKey = `${lang}:${text}`;
-    const bundledSource = PROMPT_AUDIO_MAP[offlineKey] || PROMPT_AUDIO_MAP[text];
-    const localSource = currentVoiceGender === 'female' && !narration ? bundledSource : null;
+    const bundledSource = currentVoiceGender === 'female'
+      ? PROMPT_AUDIO_MAP[offlineKey] ?? PROMPT_AUDIO_MAP[text]
+      : undefined;
+    const localSource = !narration ? bundledSource : undefined;
     if (!localSource && lang !== 'en' && !narration && SERVER_VOICE_ENABLED) {
       const chunks = this.splitIntoSpeechChunks(text, 180, (chunk) => maskPrivateNames(chunk, lang).length);
       if (chunks.length > 1) {
@@ -2099,7 +2149,8 @@ export const audioService = {
             activeNativePaused = false;
             activeNativeFinish = finishOnce;
             try {
-              player.playbackRate = rate;
+              player.shouldCorrectPitch = true;
+              player.setPlaybackRate(rate);
             } catch {}
 
             if (typeof player.addListener === 'function') {
@@ -2187,8 +2238,8 @@ export const audioService = {
         return;
       }
       const isIndianNativeEnglish = targetLocale.toLowerCase().startsWith('en-in');
-      const speechPitch =
-        effectiveLang === 'en' && !isIndianNativeEnglish && currentVoiceGender === 'female'
+      const speechPitch = effectiveLang !== 'en' ? getIndicSpeechPitch()
+        : !isIndianNativeEnglish && currentVoiceGender === 'female'
           ? 0.94
           : getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
       const baseEffectiveRate = this.getEffectiveSpeechRate(effectiveLang);
@@ -2498,11 +2549,13 @@ export const audioService = {
 
       // Priority 0: Check offline local bundled asset first
       const offlineKey = `${lang}:${text}`;
-      const localAudioUrl = WEB_PROMPT_AUDIO_MAP[offlineKey] || WEB_PROMPT_AUDIO_MAP[text];
+      const localAudioUrl = currentVoiceGender === 'female' && !skipBundled
+        ? WEB_PROMPT_AUDIO_MAP[offlineKey] ?? WEB_PROMPT_AUDIO_MAP[text]
+        : undefined;
 
       const effectiveRate = this.getEffectiveSpeechRate(lang);
 
-      if (localAudioUrl && currentVoiceGender === 'female' && !skipBundled) {
+      if (localAudioUrl) {
         const audio = new Audio(localAudioUrl);
         activeWebAudio = audio;
         audio.defaultPlaybackRate = effectiveRate;
@@ -2770,12 +2823,13 @@ export const audioService = {
       };
 
       try {
-        const audioData = await synthesizeLocalWebSpeech(text, localLang, currentVoiceGender, currentVoicePitch, playback.controller.signal);
+        const audioData = await synthesizeLocalWebSpeech(text, localLang, currentVoiceGender, getIndicSpeechPitch(), playback.controller.signal);
         if (!isCurrent() || !globalSoundEnabled) return;
         playback.url = URL.createObjectURL(audioData);
         const audio = new Audio(playback.url);
         activeWebAudio = audio;
         audio.playbackRate = this.getEffectiveSpeechRate(localLang);
+        audio.preservesPitch = true;
         let started = false;
         let timings: WordTiming[] = [];
         let lastWord = -1;
@@ -2872,7 +2926,7 @@ export const audioService = {
         }
 
         const effectiveVoice = preferredVoice ?? selectedVoice;
-        if (lang !== 'en' && (!effectiveVoice || !isPreferredIndicWebVoice(effectiveVoice))) {
+        if (lang !== 'en' && (!effectiveVoice || !isPreferredIndicWebVoice(effectiveVoice, lang))) {
           if (allowFallback && SERVER_VOICE_ENABLED && !isCloudTtsOff()) {
             this.speakWebNativeAudio(text, lang, effectiveRequestId, onDone, false);
             return;
@@ -2913,8 +2967,8 @@ export const audioService = {
               ? Math.max(0.70, Math.round(baseEffectiveRate * 0.90 * 100) / 100)
               : Math.max(0.66, Math.round(baseEffectiveRate * 0.80 * 100) / 100)
             : baseEffectiveRate;
-        const speechPitch =
-          lang === 'en' && !isIndianEnglishVoice && currentVoiceGender === 'female'
+        const speechPitch = lang !== 'en' ? getIndicSpeechPitch()
+          : !isIndianEnglishVoice && currentVoiceGender === 'female'
             ? 0.94
             : basePitch;
 
@@ -3744,7 +3798,9 @@ export const audioService = {
         return;
       }
       const targetLocale = Platform.OS === 'android' ? String(resolvedLocale).split('-')[0] : resolvedLocale;
-      const speechPitch = getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale);
+      const speechPitch = effectiveLang === 'en'
+        ? getCalibratedPitch(currentVoiceGender, currentVoicePitch, voiceIsActuallyMale)
+        : getIndicSpeechPitch();
       const speechRate = effectiveRate;
 
       let sentenceTrackInterval: ReturnType<typeof setInterval> | null = null;
@@ -3953,8 +4009,7 @@ export const audioService = {
           if (localAudioUrl && currentVoiceGender === 'female') return;
           const voices = this.getAvailableWebVoices();
           const hasPreferredVoice = voices.some((voice) =>
-            voice.lang.toLowerCase().replace(/_/g, '-') === this.getLanguageLocale(detectedLang).toLowerCase() &&
-            isPreferredIndicWebVoice(voice) &&
+            isPreferredIndicWebVoice(voice, detectedLang) &&
             (currentVoiceGender !== 'male' || isMaleVoiceName(voice.name))
           );
           if (!hasPreferredVoice) {
@@ -3972,13 +4027,12 @@ export const audioService = {
           void this.loadNativeVoices();
         }
         if (detectedLang !== 'en' && !isCloudTtsOff()) {
-          const offlineKey = `${detectedLang}:${normalized}`;
-          const bundledSource = PROMPT_AUDIO_MAP[offlineKey] || PROMPT_AUDIO_MAP[normalized];
-          if (bundledSource && currentVoiceGender === 'female') return;
+          if (currentVoiceGender === 'female' &&
+              (PROMPT_AUDIO_MAP[`${detectedLang}:${normalized}`] || PROMPT_AUDIO_MAP[normalized])) return;
           const chunks = this.splitIntoSpeechChunks(normalized, 180, (chunk) => maskPrivateNames(chunk, detectedLang).length);
           for (const chunk of chunks) {
-            const chunkKey = `${detectedLang}:${chunk}`;
-            if (currentVoiceGender === 'female' && (PROMPT_AUDIO_MAP[chunkKey] || PROMPT_AUDIO_MAP[chunk])) {
+            if (currentVoiceGender === 'female' &&
+                (PROMPT_AUDIO_MAP[`${detectedLang}:${chunk}`] || PROMPT_AUDIO_MAP[chunk])) {
               continue;
             }
             enqueueNativeTtsPreload(buildTtsUrl(chunk, detectedLang));
@@ -3993,23 +4047,6 @@ export const audioService = {
    * in Gujarati, Hindi, or English.
    */
   async speakCelebration(lang: AppLanguage = 'en'): Promise<void> {
-    const celebrationPhrases: Record<AppLanguage, string[]> = {
-      gu: [
-        'શાબાશ! ખૂબ સરસ!',
-        'અરે વાહ! તમે કરી બતાવ્યું!',
-        'અદ્ભુત! તમે સુપર સ્ટાર છો!',
-      ],
-      hi: [
-        'शाबाश! बहुत बढ़िया!',
-        'अरे वाह! कमाल कर दिया!',
-        'अद्भुत! आप सुपर स्टार हैं!',
-      ],
-      en: [
-        'Awesome! Great job!',
-        'Hooray! You did it!',
-        'Super star! Fantastic work!',
-      ],
-    };
     const list = celebrationPhrases[lang] || celebrationPhrases.en;
     const phrase = list[Math.floor(Math.random() * list.length)];
     await this.speak(phrase, lang);

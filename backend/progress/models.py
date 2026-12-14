@@ -53,5 +53,62 @@ class DailyActivity(models.Model):
         ordering = ['-date']
         unique_together = ('child_profile', 'date')
 
+
+class DailyLeaderboardProfile(models.Model):
+    child = models.OneToOneField(ChildProfile, on_delete=models.CASCADE, related_name='daily_leaderboard')
+    alias = models.CharField(max_length=24, unique=True)
+    opted_in = models.BooleanField(default=False)
+    consented_at = models.DateTimeField(null=True, blank=True)
+    country = models.CharField(max_length=2, blank=True)
+    state = models.CharField(max_length=8, blank=True)
+
+
+class DailyGameAttempt(models.Model):
+    child = models.ForeignKey(ChildProfile, on_delete=models.CASCADE, related_name='daily_game_attempts')
+    game = models.CharField(max_length=20)
+    day = models.DateField()
+    age_group = models.CharField(max_length=10)
+    answer = models.CharField(max_length=32, blank=True)
+    hints = models.PositiveSmallIntegerField()
+    time_ms = models.PositiveIntegerField()
+    correct = models.BooleanField()
+    stars = models.PositiveSmallIntegerField()
+    points = models.PositiveSmallIntegerField()
+    flagged = models.BooleanField(default=False)
+    played_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['child', 'game', 'day'], name='unique_daily_game_attempt')]
+        indexes = [models.Index(fields=['day', 'game', 'age_group'], name='daily_game_rank_idx')]
+
+
+class DailyLeagueMember(models.Model):
+    child = models.ForeignKey(ChildProfile, on_delete=models.CASCADE)
+    week = models.DateField()
+    age_group = models.CharField(max_length=10)
+    level = models.PositiveSmallIntegerField(default=0)
+    group = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['week', 'child'], name='unique_daily_league_week_child')]
+        indexes = [models.Index(fields=['week', 'age_group', 'level', 'group'], name='daily_league_group_idx')]
+
+
+class DailyCompetitionAward(models.Model):
+    child = models.ForeignKey(ChildProfile, on_delete=models.CASCADE, related_name='daily_competition_awards')
+    key = models.CharField(max_length=50)
+    kind = models.CharField(max_length=20)
+    day = models.DateField()
+    game = models.CharField(max_length=20, blank=True)
+    points = models.PositiveIntegerField(default=0)
+    level = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['child', 'key'], name='unique_daily_competition_award'),
+            models.UniqueConstraint(fields=['key'], condition=models.Q(kind='trophy'), name='unique_daily_winner_award'),
+        ]
+        indexes = [models.Index(fields=['child', 'kind', 'day'], name='daily_award_history_idx')]
+
     def __str__(self):
         return f"{self.child_profile} on {self.date}: {self.minutes_active}m active"

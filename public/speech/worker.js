@@ -2,24 +2,30 @@ let fallbackEngine;
 let neuralModule;
 
 async function synthesize(text, lang, gender, pitch) {
+  let deadline;
   try {
     neuralModule ??= import('./indic-neural.mjs');
-    const neural = await (await neuralModule).synthesizeIndicSpeech(text, lang, gender);
+    const neural = await Promise.race([
+      neuralModule.then(module => module.synthesizeIndicSpeech(text, lang, gender)),
+      new Promise(resolve => { deadline = setTimeout(() => resolve(null), 7000); }),
+    ]);
     if (neural?.samples.length) return { chunks: [neural.samples], sampleRate: neural.sampleRate };
   } catch (error) {
     console.warn('Neural speech is temporarily unavailable', error);
+  } finally {
+    clearTimeout(deadline);
   }
 
   fallbackEngine ??= import('./vendor/espeak-ng.js')
     .then(({ default: initialize }) => initialize())
     .then(module => new module.eSpeakNGWorker());
   const voice = await fallbackEngine;
-  const variant = gender === 'female' ? '+f2' : gender === 'child' ? '+f4' : '';
+  const variant = gender === 'male' ? '' : '+f2';
   voice.set_voice(lang + variant);
-  voice.set_pitch(Math.min(99, Math.round(45 * pitch)));
+  voice.set_pitch(Math.round(50 * pitch));
   const chunks = [];
   voice.synthesize(text, samples => {
-    chunks.push(samples);
+    chunks.push(samples.slice());
     return false;
   });
   return { chunks, sampleRate: voice.get_samplerate() };

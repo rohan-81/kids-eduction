@@ -114,6 +114,8 @@ export const CHILD_DATA_KEY_PREFIXES: readonly string[] = [
   '@kidszone_lesson_bonus',
   '@kidszone_mission_rewards',
   '@kidszone_daily_mission_activity',
+  '@kidszone_daily_games_v1:',
+  '@kidszone_ghadiya_listened',
 ];
 
 export const DEFAULT_PROGRESS: UserProgress = {
@@ -545,6 +547,14 @@ export const storageService = {
         },
         result: true,
       };
+    }, true);
+  },
+
+  async unlockDailyStreakSticker(stickerId: string) {
+    return this.mutateProgress(current => {
+      const stickers = current.unlockedStickers || [];
+      if (stickers.includes(stickerId)) return { patch: null, result: false };
+      return { patch: { unlockedStickers: [...stickers, stickerId] }, result: true };
     }, true);
   },
 

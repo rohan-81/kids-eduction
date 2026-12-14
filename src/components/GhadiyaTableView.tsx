@@ -8,15 +8,16 @@ import {
   ScrollView,
   Dimensions,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from '../theme/colors';
 import { spacing, radii, shadows } from '../theme/spacing';
 import { LessonItem } from '../types';
 import { audioService } from '../services/audioService';
 import { soundEffects } from '../services/soundEffects';
-import { backendService } from '../services/backendService';
 import { useApp } from '../context/AppContext';
 import { recordDailyMissionEvent } from '../utils/dailyMissionTracker';
 import { getTodayDateKey } from '../services/storageService';
+import { getScopedStorageKey } from '../utils/dailyLocks';
 import {
   toGujDigits,
   toHiDigits,
@@ -81,14 +82,39 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
   const [selectedTable, setSelectedTable] = useState<number | 'all'>(tableList[0] || 1);
   const [activeRowId, setActiveRowId] = useState<string | null>(null);
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
+  const [autoPlayingTable, setAutoPlayingTable] = useState<number | null>(null);
   const autoPlayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoPlayRunRef = useRef(0);
   const autoPlayActiveRef = useRef(false);
+  const listenedDateRef = useRef<string>(getTodayDateKey());
+  const listenedRowsRef = useRef<Set<string>>(new Set());
 
   const tableLessonsMap = tableList.reduce((acc, tNum) => {
     acc[tNum] = lessons.filter((l) => l.id.startsWith(`ghadiya-${tNum}-`));
     return acc;
   }, {} as Record<number, LessonItem[]>);
+
+  useEffect(() => {
+    let active = true;
+    const todayKey = getTodayDateKey();
+    listenedDateRef.current = todayKey;
+    listenedRowsRef.current = new Set();
+    const storageKey = getScopedStorageKey('@kidszone_ghadiya_listened', todayKey);
+    AsyncStorage.getItem(storageKey)
+      .then((raw) => {
+        if (!active || !raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          for (const id of parsed) {
+            if (typeof id === 'string') listenedRowsRef.current.add(id);
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [lessons]);
 
   useEffect(() => {
     if (selectedTable !== 'all' && !tableList.includes(selectedTable)) {
@@ -120,6 +146,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
       autoPlayTimerRef.current = null;
     }
     setIsAutoPlaying(false);
+    setAutoPlayingTable(null);
     setActiveRowId(null);
     void audioService.stop();
   }, []);
@@ -166,6 +193,22 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
     };
   };
 
+  const markTableRowHeardToday = useCallback((itemId: string, tNum: number) => {
+    const todayKey = getTodayDateKey();
+    if (listenedDateRef.current !== todayKey) {
+      listenedDateRef.current = todayKey;
+      listenedRowsRef.current = new Set();
+    }
+    listenedRowsRef.current.add(itemId);
+    const storageKey = getScopedStorageKey('@kidszone_ghadiya_listened', todayKey);
+    void AsyncStorage.setItem(storageKey, JSON.stringify(Array.from(listenedRowsRef.current))).catch(() => {});
+
+    const tableRows = tableLessonsMap[tNum] || [];
+    if (tableRows.length > 0 && tableRows.every((row) => listenedRowsRef.current.has(row.id))) {
+      void recordDailyMissionEvent('ghadiya', todayKey);
+    }
+  }, [tableLessonsMap]);
+
   const playSingleRow = (item: LessonItem, tNum: number, rIndex: number) => {
     stopAutoPlay();
     setActiveRowId(item.id);
@@ -173,7 +216,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
     const promptInfo = getRowPrompt(tNum, rIndex, item);
     audioService.speak(promptInfo.audio, promptInfo.lang);
     onCompleteLesson(item.id);
-    backendService.syncLessonProgress(item.id);
+    markTableRowHeardToday(item.id, tNum);
   };
 
   const startAutoPlay = (tNum: number) => {
@@ -184,6 +227,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
     const run = autoPlayRunRef.current;
     autoPlayActiveRef.current = true;
     setIsAutoPlaying(true);
+    setAutoPlayingTable(tNum);
     soundEffects.playBubblePop();
 
     let step = 0;
@@ -193,6 +237,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
       if (step >= tableRows.length) {
         autoPlayActiveRef.current = false;
         setIsAutoPlaying(false);
+        setAutoPlayingTable(null);
         setActiveRowId(null);
         soundEffects.playTadaaa();
         void recordDailyMissionEvent('ghadiya', getTodayDateKey());
@@ -205,7 +250,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
       void audioService.speak(promptInfo.audio, promptInfo.lang, () => {
         if (run !== autoPlayRunRef.current) return;
         onCompleteLesson(currentItem.id);
-        backendService.syncLessonProgress(currentItem.id);
+        markTableRowHeardToday(currentItem.id, tNum);
         step++;
         autoPlayTimerRef.current = setTimeout(playNext, 180);
       });
@@ -233,10 +278,10 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
         ? `${toHiDigits(completedRowsCount)}/${toHiDigits(tableRows.length)} पूरे किए`
         : `${completedRowsCount}/${tableRows.length} completed`;
 
-    const autoPlayLabel = isAutoPlaying && selectedTable === tNum
+    const autoPlayActive = isAutoPlaying && autoPlayingTable === tNum;
+    const autoPlayLabel = autoPlayActive
       ? language === 'gu' ? 'રોકો' : language === 'hi' ? 'रोकें' : 'Stop'
       : language === 'gu' ? 'સળંગ ગાઓ' : language === 'hi' ? 'लगातार गाएं' : 'Chant All';
-    const autoPlayActive = isAutoPlaying && selectedTable === tNum;
 
     return (
       <View
@@ -272,13 +317,13 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
           <TouchableOpacity
             style={[
               styles.autoPlayBtn,
-              isAutoPlaying && selectedTable === tNum
+              autoPlayActive
                 ? styles.autoPlayBtnActive
                 : { backgroundColor: theme.accent },
               shadows.soft,
             ]}
             onPress={() => {
-              if (isAutoPlaying) {
+              if (autoPlayActive) {
                 stopAutoPlay();
               } else {
                 startAutoPlay(tNum);

@@ -1,0 +1,907 @@
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
+import Svg, { Path } from 'react-native-svg';
+import { DAILY_MAP_SHAPES } from '../../src/data/dailyMapData';
+import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { AudioSpeakerButton } from '../../src/components/AudioSpeakerButton';
+import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
+import { Header } from '../../src/components/Header';
+import { ClayButton } from '../../src/components/clay';
+import { StoryOrderBoard } from '../../src/components/daily/StoryOrderBoard';
+import { Glyph } from '../../src/components/fun/KidIcons';
+import { useApp } from '../../src/context/AppContext';
+import { dailyAnswerKey, dailyCopy, dailyGameTitle, dailyLoadError, dailyQuestion, dailyQuestionSpeech } from '../../src/data/dailyGameContent';
+import { dailyAlias, dailyBoardCopy, dailyLeagueLevels, dailyUiCopy } from '../../src/data/dailyBoardCopy';
+import { audioService } from '../../src/services/audioService';
+import { soundEffects } from '../../src/services/soundEffects';
+import { readDailyResults, saveDailyResult } from '../../src/services/dailyGameStorage';
+import { availableDailyGames, COINS_PER_DAILY_STAR, DAILY_COIN_LEDGER, dailyClock, goldenGame, nextDailyGame, scoreDailyGame, type DailyGame } from '../../src/utils/dailyGames';
+import { getDailyBoard, syncDailyResults, type DailyBoard } from '../../src/services/dailyGameApi';
+import { formatNumberDigits } from '../../src/utils/languageData';
+import { dailyGameTheme, goldenGameTheme } from '../../src/theme/dailyGameTheme';
+import { ICON_3D_STAR, REWARD_ART } from '../../src/utils/imageHelper';
+import { DailyVisual3D } from '../../src/components/daily/DailyVisual3D';
+import { FestivalSeekBoard } from '../../src/components/daily/FestivalSeekBoard';
+import { AppleArt, BallArt, BananaArt, BearCubArt, CarArt, FishArt, FlowerArt, StarArt, SunArt } from '../../src/components/art3d/Art3D';
+
+const BULB_3D = require('../../assets/images/3d_style/new_icon_bulb.webp');
+const CROWN_3D = require('../../assets/images/magic/ui_crown.webp');
+
+const countArt = {
+  '🍎': AppleArt, '⚽': BallArt, '🍌': BananaArt, '🧸': BearCubArt, '🚗': CarArt,
+  '🐟': FishArt, '🌸': FlowerArt, '⭐': StarArt, '☀️': SunArt,
+};
+const answerHeading = { en: 'Choose an answer', gu: 'જવાબ પસંદ કરો', hi: 'जवाब चुनो' };
+const ROUND_SECONDS = 60;
+const finishCopy = {
+  gu: { result: 'શાબાશ!', zeroResult: 'સાચો જવાબ!', all: 'આજની બધી રમતો પૂરી!', next: 'આગલી રમત', hub: 'આજની રમત પર પાછા જાઓ', sequence: 'વાર્તાનો સાચો ક્રમ', picked: 'ચિત્રો પસંદ કર્યાં' },
+  hi: { result: 'शाबाश!', zeroResult: 'सही जवाब!', all: 'आज के सभी खेल पूरे!', next: 'अगला खेल', hub: 'आज के खेलों पर वापस जाएँ', sequence: 'कहानी का सही क्रम', picked: 'चित्र चुने' },
+  en: { result: 'Well Done!', zeroResult: 'Good Try!', all: 'Today’s games are complete!', next: 'Next Game', hub: 'Back to today’s games', sequence: 'The story in order', picked: 'Pictures selected' },
+};
+const OPTION_TINTS = ['#E9FCF1', '#FFF6DF', '#F3ECFF', '#FFEBF1'];
+
+function formatStopwatch(ms: number) {
+  const clamped = Math.max(0, ms);
+  const mins = String(Math.floor(clamped / 60_000)).padStart(2, '0');
+  const secs = String(Math.floor((clamped % 60_000) / 1000)).padStart(2, '0');
+  const tenths = String(Math.floor((clamped % 1000) / 100));
+  return `${mins}:${secs}.${tenths}`;
+}
+
+export default function DailyGameRoute() {
+  const { game } = useLocalSearchParams<{ game: string }>();
+  const { currentUser, activeProfileId, ageGroup, isLoading } = useApp();
+  const scope = `${currentUser?.id ?? 'guest'}:${activeProfileId}`;
+  const selected = availableDailyGames(ageGroup).find(item => item === game);
+  if (isLoading) return null;
+  return selected ? <Game key={`${scope}:${selected}`} game={selected} scope={scope} /> : <Redirect href="/daily" />;
+}
+
+function Game({ game, scope }: { game: DailyGame; scope: string }) {
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const compact = width < 380;
+  const ultraCompact = width < 330;
+  const wide = width >= 680;
+  const { language, ageGroup, soundEnabled, speak, claimLocalCoinReward, currentUser, activeProfileId } = useApp();
+  const copy = dailyCopy[language];
+  const boardCopy = dailyBoardCopy[language];
+  const ui = dailyUiCopy[language];
+  const child = currentUser ? Number(activeProfileId) || undefined : undefined;
+  const endCopy = finishCopy[language];
+  const [day] = useState(() => dailyClock().day);
+  const [load, setLoad] = useState({ attempt: 0, status: 'loading' as 'loading' | 'ready' | 'error' });
+  const [stars, setStars] = useState<number>();
+  const [todayResults, setTodayResults] = useState<Partial<Record<DailyGame, number>>>({});
+  const [feedback, setFeedback] = useState('');
+  const [remainingSeconds, setRemainingSeconds] = useState(ROUND_SECONDS);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [finalTimeMs, setFinalTimeMs] = useState<number>();
+  const [timedOut, setTimedOut] = useState(false);
+  const [board, setBoard] = useState<DailyBoard>();
+  const [hints, setHints] = useState(0);
+  const [hasRetried, setHasRetried] = useState(false);
+  const [reveal, setReveal] = useState(0);
+  const [highlightedCount, setHighlightedCount] = useState(-1);
+  const retry = useRef(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [storyReset, setStoryReset] = useState(0);
+  const [draggingStory, setDraggingStory] = useState(false);
+  const selection = useRef<string[]>([]);
+  const [pending, setPending] = useState(false);
+  const saving = useRef(false);
+  const spoken = useRef(false);
+  const mounted = useRef(false);
+  const answerStartedAt = useRef<number | undefined>(undefined);
+  const questionOpenedAt = useRef(Date.now());
+  const timeoutHandled = useRef(false);
+  const question = dailyQuestion(game, day, language, ageGroup);
+  const golden = goldenGame(day, ageGroup) === game;
+  const tone = golden ? goldenGameTheme : dailyGameTheme[game];
+  const count = question.count ?? 0;
+  const CountArt = countArt[question.visual as keyof typeof countArt];
+  const ready = load.status === 'ready';
+  const showTimer = ageGroup === '6-8' && ready && stars === undefined;
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    const refresh = () => getDailyBoard(ageGroup, 'world', 'today', child, game)
+      .then(value => { if (active) setBoard(value); }).catch(() => {});
+    void refresh();
+    const timer = setInterval(refresh, 30_000);
+    return () => { active = false; clearInterval(timer); };
+  }, [ageGroup, child, game]));
+
+  useEffect(() => {
+    if (!ready || stars !== undefined) return;
+    const tick = () => {
+      const now = Date.now();
+      if (showTimer) {
+        if (answerStartedAt.current === undefined && now - questionOpenedAt.current >= 12_000) {
+          answerStartedAt.current = now;
+        }
+        if (answerStartedAt.current !== undefined) {
+          setRemainingSeconds(Math.max(0, ROUND_SECONDS - Math.floor((now - answerStartedAt.current) / 1000)));
+        }
+      }
+      setElapsedMs(Math.max(0, now - (answerStartedAt.current ?? questionOpenedAt.current)));
+    };
+    const interval = setInterval(tick, 150);
+    return () => clearInterval(interval);
+  }, [ready, stars, showTimer]);
+
+  useFocusEffect(useCallback(() => {
+    const checkDay = () => {
+      if (dailyClock().day !== day) router.replace('/daily');
+    };
+    checkDay();
+    const timer = setInterval(checkDay, 1000);
+    return () => clearInterval(timer);
+  }, [day, router]));
+
+  useEffect(() => {
+    if (!soundEnabled) answerStartedAt.current ??= Date.now();
+  }, [soundEnabled]);
+
+  function playSpeech(text: string, done?: () => void) {
+    if (!soundEnabled) {
+      done?.();
+      return;
+    }
+    speak(text, language, done);
+  }
+
+  useEffect(() => {
+    let active = true;
+    mounted.current = true;
+    const attempt = load.attempt;
+    readDailyResults(scope).then(results => {
+      if (active) {
+        setStars(results[day]?.[game]);
+        setTodayResults(results[day] ?? {});
+        questionOpenedAt.current = Date.now();
+        setLoad({ attempt, status: 'ready' });
+      }
+    }).catch(() => { if (active) setLoad({ attempt, status: 'error' }); });
+    return () => { active = false; mounted.current = false; void audioService.stop(); };
+  }, [scope, day, game, load.attempt]);
+
+  useEffect(() => {
+    if (game !== 'picture' || !ready || stars !== undefined) return;
+    const timer = setInterval(() => setReveal(value => Math.min(20, value + 1)), 900);
+    return () => clearInterval(timer);
+  }, [game, ready, stars]);
+
+  useEffect(() => {
+    if (!hints || !count || stars !== undefined) return;
+    let index = 0;
+    const timer = setInterval(() => {
+      setHighlightedCount(index);
+      index += 1;
+      if (index === count) clearInterval(timer);
+    }, 350);
+    return () => clearInterval(timer);
+  }, [hints, count, stars]);
+
+  function readQuestion() {
+    playSpeech(dailyQuestionSpeech(question, ageGroup), () => {
+      answerStartedAt.current ??= Date.now();
+    });
+  }
+
+  useEffect(() => {
+    if (ready && stars === undefined && !spoken.current) {
+      spoken.current = true;
+      readQuestion();
+    }
+  });
+
+  async function finish(answer: string | null) {
+    if (saving.current || stars !== undefined) return;
+    if (dailyClock().day !== day) {
+      router.replace('/daily');
+      return;
+    }
+    const timeMs = Math.min(86_400_000, Math.max(0, Date.now() - (answerStartedAt.current ?? questionOpenedAt.current)));
+    if (ageGroup === '6-8' && timeMs >= ROUND_SECONDS * 1000) {
+      answer = null;
+      setTimedOut(true);
+    }
+    const correct = answer === question.answer;
+    if (answer !== null && !correct && !retry.current) {
+      retry.current = true;
+      setHasRetried(true);
+      selection.current = [];
+      setSelected([]);
+      setStoryReset(value => value + 1);
+      setFeedback(copy.retry);
+      playSpeech(copy.retry);
+      return;
+    }
+    const speedBonus = ageGroup === '6-8' && timeMs < 20_000;
+    const score = scoreDailyGame(correct, hints, retry.current, golden, speedBonus);
+    const speed = ageGroup === '6-8' ? Math.max(0, 20 - Math.floor((timeMs * 20) / 30_000)) : 20;
+    const estimatedPoints = correct ? (60 + (2 - hints) * 10 + speed) * (golden ? 2 : 1) : 10;
+    const answerLabel = question.options.find(option => option.id === question.answer)?.label;
+    const message = correct ? copy.correct : [copy.answer, answerLabel].filter(Boolean).join(' · ');
+    saving.current = true;
+    setPending(true);
+    try {
+      const saved = await saveDailyResult(scope, day, game, score, child ? {
+        answer: dailyAnswerKey(game, answer), hints, retry: retry.current, time_ms: timeMs,
+      } : undefined, { stars: score, points: estimatedPoints, time_ms: timeMs, hints });
+      if (!mounted.current) return;
+      if (saved) {
+        setFinalTimeMs(timeMs);
+        setStars(score);
+        setTodayResults(previous => ({ ...previous, [game]: score }));
+        setFeedback(message);
+        if (correct) soundEffects.playCorrectSound();
+        playSpeech(message);
+        if (score) {
+          void claimLocalCoinReward(DAILY_COIN_LEDGER, `${scope}:${day}:${game}`, score * COINS_PER_DAILY_STAR).catch(() => {});
+        }
+        if (child) {
+          void syncDailyResults(scope, child).then(async results => {
+            if (mounted.current) {
+              setTodayResults(results[day] ?? {});
+              setStars(results[day]?.[game] ?? score);
+            }
+            const value = await getDailyBoard(ageGroup, 'world', 'today', child, game);
+            if (mounted.current) setBoard(value);
+          }).catch(() => {});
+        }
+      } else {
+        router.replace('/daily');
+      }
+    } catch {
+      if (mounted.current) {
+        setFeedback(copy.error);
+        selection.current = [];
+        setSelected([]);
+      }
+    } finally {
+      saving.current = false;
+      if (mounted.current) setPending(false);
+    }
+  }
+
+  const finishAtTimeout = useEffectEvent(() => void finish(null));
+  useEffect(() => {
+    if (!showTimer || remainingSeconds > 0 || timeoutHandled.current || saving.current) return;
+    timeoutHandled.current = true;
+    setTimedOut(true);
+    finishAtTimeout();
+  }, [showTimer, remainingSeconds, pending]);
+
+  function pick(id: string) {
+    if (saving.current || stars !== undefined || selection.current.includes(id)) return;
+    if (!question.sequence) {
+      void finish(id);
+      return;
+    }
+    const next = [...selection.current, id];
+    selection.current = next;
+    setSelected(next);
+    if (next.length === question.options.length) void finish(next.join(','));
+  }
+
+  const allAllowed = availableDailyGames(ageGroup);
+  const doneCount = allAllowed.filter(item => todayResults[item] !== undefined).length;
+  const nextGame = nextDailyGame(game, todayResults, ageGroup);
+  const gameTitle = dailyGameTitle(game, language);
+  const leader = board?.entries[0];
+  const leaderAlias = leader ? dailyAlias(leader.alias, language) : undefined;
+  const leaderTargetMs = leader?.time_ms ?? 15_000;
+  const raceRatio = Math.min(1, elapsedMs / Math.max(3000, leaderTargetMs));
+  const isAheadOfLeader = leader?.time_ms != null ? elapsedMs <= leader.time_ms : elapsedMs <= 12_000;
+  const boardLink = () => router.push({ pathname: '/daily/leaderboard', params: { view: 'podium', game } });
+  const storyFrames = question.options.filter(option => 'image' in option)
+    .sort((a, b) => Number(a.id) - Number(b.id));
+
+  const correctOption = question.options.find(option => option.id === question.answer);
+  const earnableStars = hasRetried ? 1 : Math.max(1, 3 - hints);
+  const shownStarsCount = stars === undefined ? 0 : Math.min(3, Math.max(0, Math.round(stars / (golden ? 2 : 1))));
+  const displayPoints = board?.my_points ?? (stars ? (60 + (2 - hints) * 10 + 15) * (golden ? 2 : 1) : 10);
+  const displayTimeSec = ((board?.my_time_ms ?? finalTimeMs ?? elapsedMs) / 1000).toFixed(1);
+  const displayHints = board?.my_hints ?? hints;
+  const topFiveEntries = (board?.entries ?? []).slice(0, 5);
+  const myAlias = board?.my_entry ? dailyAlias(board.my_entry.alias, language) : undefined;
+  const myRank = board?.my_place ?? board?.would_place ?? null;
+  const leagueName = dailyLeagueLevels[language][board?.level ?? 0];
+
+  return (
+    <SafeAreaView style={styles.screen}>
+      <AppGlobalBackground id="dailyGameBgGrad" />
+      <View style={styles.header}><Header title={gameTitle} backHref="/daily" showStars /></View>
+      <ScrollView key={stars === undefined ? 'play' : 'result'} scrollEnabled={!draggingStory} contentContainerStyle={styles.content}>
+        <View style={[styles.board, wide && styles.boardWide]}>
+          {load.status === 'loading' && <ActivityIndicator color="#6743a1" />}
+          {load.status === 'error' && <>
+            <Text accessibilityRole="alert">{dailyLoadError[language]}</Text>
+            <Pressable accessibilityRole="button" style={styles.option} onPress={() =>
+              setLoad(current => ({ attempt: current.attempt + 1, status: 'loading' }))}>
+              <Text style={styles.buttonText}>{copy.retry}</Text>
+            </Pressable>
+          </>}
+
+          {/* PLAY MODE (Imgs 2 & 3) */}
+          {ready && stars === undefined ? <>
+            {/* Live Challenger & Race HUD (Img 3) */}
+            {(leaderAlias || showTimer || elapsedMs > 0) && (
+              <View style={styles.raceHud}>
+                <View style={styles.raceRow}>
+                  <Pressable accessibilityRole="button" onPress={boardLink} style={styles.raceLeaderBox}>
+                    {leaderAlias ? (
+                      <>
+                        <Image source={leaderAlias.art} style={styles.raceAvatarImg} contentFit="contain" />
+                        <View style={styles.raceLeaderMeta}>
+                          <Text style={styles.raceLeaderLabel} numberOfLines={1}>
+                            {ui.todayFirst}: {leader?.time_ms != null ? `${formatNumberDigits((leader.time_ms / 1000).toFixed(1), language)} ${boardCopy.seconds}` : '—'}
+                          </Text>
+                          <Text style={styles.raceLeaderName} numberOfLines={1}>{leaderAlias.name}</Text>
+                        </View>
+                      </>
+                    ) : (
+                      <>
+                        <Image source={REWARD_ART.trophy} style={styles.raceAvatarImg} contentFit="contain" />
+                        <View style={styles.raceLeaderMeta}>
+                          <Text style={styles.raceLeaderLabel}>{ui.chaseLeader}</Text>
+                          <Text style={styles.raceLeaderName}>{boardCopy.winner}</Text>
+                        </View>
+                      </>
+                    )}
+                  </Pressable>
+
+                  <View style={styles.raceTimerPill}>
+                    <Glyph name="clock" size={16} color="#FFFFFF" strokeWidth={2.5} />
+                    <View>
+                      <Text style={styles.raceTimerCaption}>{ui.yourTime}</Text>
+                      <Text style={styles.raceTimerValue}>
+                        {formatNumberDigits(showTimer && remainingSeconds <= 15
+                          ? `${remainingSeconds} ${boardCopy.seconds}`
+                          : formatStopwatch(elapsedMs), language)}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View style={styles.racePlaceBox}>
+                    <Text style={styles.racePlaceLabel}>{ui.yourPlace}</Text>
+                    <Text style={styles.racePlaceVal}>—</Text>
+                  </View>
+                </View>
+
+                {leader && (
+                  <View style={styles.raceBarWrap}>
+                    <View style={styles.raceTrack}>
+                      <View style={[styles.raceFill, { width: `${Math.max(12, Math.round(raceRatio * 100))}%`, backgroundColor: isAheadOfLeader ? '#22C55E' : '#F59E0B' }]} />
+                    </View>
+                    {isAheadOfLeader && (
+                      <View style={styles.aheadPill}>
+                        <Text style={styles.aheadText}>{ui.aheadOfLeader}</Text>
+                      </View>
+                    )}
+                  </View>
+                )}
+              </View>
+            )}
+
+            {/* Golden Question Floating Pill + Lightbulb Question Card (Imgs 2 & 3) */}
+            <View style={styles.questionSection}>
+              {golden && (
+                <View style={styles.golden}>
+                  <Glyph name="star" size={14} color="#FFFFFF" strokeWidth={2.5} />
+                  <Text style={styles.goldenText}>{copy.golden} • {formatNumberDigits(2, language)}× {ui.starsSuffix}</Text>
+                  <Glyph name="star" size={14} color="#FFFFFF" strokeWidth={2.5} />
+                </View>
+              )}
+
+              <View style={[styles.questionCard, golden && styles.questionCardGolden, wide && styles.questionCardWide]}>
+                <View style={styles.questionOrb}>
+                  <Image source={golden ? ICON_3D_STAR : BULB_3D} style={styles.questionOrbImg} contentFit="contain" />
+                </View>
+                <Text accessibilityRole="header" style={[styles.questionText, wide && styles.questionTextWide]}>
+                  {question.storyTitle ?? question.prompt}
+                </Text>
+                {question.storyTitle && <Text style={styles.questionInstruction}>{copy.storyPrompt}</Text>}
+                {question.scene && <Text style={styles.questionInstruction}>{question.scene}</Text>}
+                <View style={styles.listenPill}>
+                  <AudioSpeakerButton size={44} label={copy.listen} onPress={readQuestion} labelColor="#0369A1" />
+                </View>
+              </View>
+            </View>
+
+            {question.image && (
+              <Image source={question.image} style={styles.picture} contentFit="contain"
+                blurRadius={stars === undefined ? Math.max(0, 20 - reveal - hints * 7) : 0} />
+            )}
+
+            {count ? (
+              <View style={[styles.stage, { borderColor: tone.border }]}>
+                <View style={styles.awning} aria-hidden>
+                  {Array.from({ length: 10 }, (_, index) => (
+                    <View key={index} style={[styles.stripe, { backgroundColor: index % 2 ? '#FFF7DF' : tone.lip }]} />
+                  ))}
+                </View>
+                <View style={[styles.items, styles.countBoard, wide && styles.countBoardWide, { backgroundColor: tone.fill }]}>
+                  {Array.from({ length: count }, (_, i) => (
+                    <View key={i} style={[styles.countItem, wide && styles.countItemWide, stars === undefined && i === highlightedCount && styles.highlight]}>
+                      {CountArt ? <CountArt size={wide ? 75 : 53} /> : <Text style={styles.item}>{question.visual}</Text>}
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            {game !== 'story' && <Text style={styles.answerHeading}>{answerHeading[language]}</Text>}
+
+            {game === 'story' ? (
+              <StoryOrderBoard key={storyReset} frames={question.options} language={language}
+                highlightedId={hints > 0 ? '1' : undefined} disabled={pending || remainingSeconds === 0}
+                onDragChange={setDraggingStory} onSubmit={answer => void finish(answer)} />
+            ) : question.sceneIndex !== undefined ? (
+              <FestivalSeekBoard sceneIndex={question.sceneIndex} options={question.options}
+                highlightedId={hints > 0 ? question.answer : undefined}
+                disabled={pending || remainingSeconds === 0} onPick={pick} />
+            ) : question.mapRegion ? (
+              <View style={[styles.map, compact && styles.mapCompact, wide && styles.mapWide]}>
+                <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <Path d={DAILY_MAP_SHAPES[question.mapRegion]} fill="#ABDFBD" stroke="#4C9874" strokeWidth="0.7" />
+                </Svg>
+                {question.options.map((option, index) => option.position && (
+                  <Pressable key={option.id} accessibilityRole="button"
+                    accessibilityLabel={gameTitle + ' ' + formatNumberDigits(index + 1, language)}
+                    disabled={pending} onPress={() => pick(option.id)}
+                    style={[styles.mapPin, { left: `${option.position[0]}%`, top: `${option.position[1]}%` },
+                      hints > 0 && option.id === question.answer && styles.highlight]}>
+                    <Text style={styles.mapPinText}>{formatNumberDigits(index + 1, language)}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : (
+              <View style={[styles.gridOptions, game === 'scale' && styles.scaleScene]}>
+                {game === 'scale' && (
+                  <View aria-hidden style={[styles.scaleBeam, hints > 0 && !question.sequence && {
+                    transform: [{ rotate: question.options[0]?.id === question.answer ? '-5deg' : '5deg' }],
+                  }]} />
+                )}
+                {question.options.map((option, index) => {
+                  const tint = OPTION_TINTS[index % OPTION_TINTS.length];
+                  const isPicked = selected.includes(option.id);
+                  return (
+                    <Pressable key={option.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={option.label || `${gameTitle} ${formatNumberDigits(index + 1, language)}`}
+                      disabled={pending || stars !== undefined || isPicked}
+                      onPress={() => pick(option.id)}
+                      style={({ pressed }) => [
+                        styles.optionGridCard,
+                        ultraCompact && styles.optionGridCardFull,
+                        { backgroundColor: tint, borderColor: tone.border, borderBottomColor: tone.lip },
+                        (pressed || isPicked) && styles.highlight,
+                      ]}>
+                      {'image' in option && option.image ? <Image source={option.image} style={styles.scene} contentFit="cover" /> : null}
+                      {option.visual ? (
+                        <View style={styles.option3dWrap}>
+                          <DailyVisual3D visual={option.visual} size={compact ? 52 : 64} />
+                        </View>
+                      ) : null}
+                      {option.label ? (
+                        <Text style={game === 'count' ? styles.numberOption : styles.buttonText} numberOfLines={2}>
+                          {game === 'count' ? option.label.replace(/[^0-9૦-૯०-९]/g, '') || option.label : option.label}
+                        </Text>
+                      ) : null}
+                      {isPicked && (
+                        <View style={styles.selectionBadge}>
+                          <Text style={styles.stepNumber}>{formatNumberDigits(selected.indexOf(option.id) + 1, language)}</Text>
+                        </View>
+                      )}
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+
+            {!!hints && !!question.hints?.length && (
+              <View style={styles.hintBubble}>
+                <Text accessibilityLiveRegion="polite" style={styles.hintBubbleText}>💡 {question.hints[hints - 1]}</Text>
+              </View>
+            )}
+
+            {/* Orange Glossy Hint CTA + Skip (Imgs 2 & 3) */}
+            <View style={styles.toolbar}>
+              <Pressable accessibilityRole="button" style={[styles.hintCta, hints === 2 && styles.disabled]} disabled={pending || hints === 2}
+                onPress={() => {
+                  if (question.hints?.[hints]) playSpeech(question.hints[hints]);
+                  setHints(value => Math.min(2, value + 1));
+                }}>
+                <Image source={BULB_3D} style={styles.hintCtaImg} contentFit="contain" />
+                <Text style={styles.hintCtaText}>{ui.getHint}</Text>
+                <View style={styles.hintCountPill}>
+                  <Text style={styles.hintCountText}>{formatNumberDigits(2 - hints, language)} {ui.left}</Text>
+                </View>
+              </Pressable>
+              <Pressable accessibilityRole="button" style={styles.skipBtn} disabled={pending} onPress={() => void finish(null)}>
+                <Text style={styles.skipBtnText}>{copy.skip}</Text>
+                <Glyph name="next" size={16} color="#50367C" strokeWidth={2.3} />
+              </Pressable>
+            </View>
+
+            {/* 3-Star Preview Meter (Imgs 2 & 3) */}
+            <View style={styles.starMeter}>
+              <View style={styles.starMeterRow}>
+                {[1, 2, 3].map(idx => (
+                  <Glyph
+                    key={idx}
+                    name="star"
+                    size={idx === 2 ? 32 : 24}
+                    color={idx <= earnableStars ? '#F59E0B' : '#CBD5E1'}
+                    strokeWidth={2.2}
+                  />
+                ))}
+              </View>
+              <Text style={styles.starMeterHint}>{ui.firstTryStars}</Text>
+            </View>
+          </> : null}
+
+          {stars === undefined && !!feedback && (
+            <Text accessibilityLiveRegion="polite" style={[styles.buttonText, styles.feedback]}>{feedback}</Text>
+          )}
+
+          {/* RESULT VIEW — Img 4 ("શાબાશ!" Celebratory Modal Card) */}
+          {stars !== undefined && <>
+            <View style={styles.resultTop}>
+              <View style={styles.resultStarsRow}>
+                {[1, 2, 3].map(idx => (
+                  <View key={idx} style={idx === 2 ? styles.centerResultStar : styles.sideResultStar}>
+                    <Image
+                      source={ICON_3D_STAR}
+                      style={[styles.resultStarImg, idx === 2 && styles.resultCenterStarImg, idx > shownStarsCount && styles.resultStarMuted]}
+                      contentFit="contain"
+                    />
+                  </View>
+                ))}
+              </View>
+              <Text accessibilityRole="header" style={styles.resultHeadline}>
+                {stars > 0 ? endCopy.result : endCopy.zeroResult}
+              </Text>
+              {timedOut && <Text style={styles.timeoutNote}>{boardCopy.outOfTime}</Text>}
+              <View style={styles.answerPill}>
+                {correctOption?.visual ? <DailyVisual3D visual={correctOption.visual} size={24} /> : null}
+                <Text style={styles.answerPillText} numberOfLines={2}>
+                  {ui.rightAnswer}: {correctOption?.label || gameTitle} ✓
+                </Text>
+              </View>
+            </View>
+
+            {/* 3-Column Stats Row: Points, Time, Hints (Img 4) */}
+            <View style={styles.statsRow}>
+              <View style={styles.statCell}>
+                <Text style={styles.statLabel}>{ui.points}</Text>
+                <Text style={styles.statValue}>{formatNumberDigits(displayPoints, language)}</Text>
+                {golden && (
+                  <View style={styles.goldenTag}><Text style={styles.goldenTagText}>{ui.golden2x}</Text></View>
+                )}
+              </View>
+              <View style={styles.statDivider} />
+              <View style={styles.statCell}>
+                <Text style={styles.statLabel}>{ui.time}</Text>
+                <Text style={styles.statValue}>{formatNumberDigits(displayTimeSec, language)} {boardCopy.seconds}</Text>
+              </View>
+              <View style={styles.statDivider} />
+              <View style={styles.statCell}>
+                <Text style={styles.statLabel}>{ui.hints}</Text>
+                <Text style={styles.statValue}>{formatNumberDigits(displayHints, language)}</Text>
+              </View>
+            </View>
+
+            {/* Purple Rank Banner (Img 4) */}
+            <View style={styles.rankBanner}>
+              <Image source={CROWN_3D} style={styles.rankCrown} contentFit="contain" />
+              <View style={styles.rankBannerCopy}>
+                <Text style={styles.rankBannerTitle}>
+                  {myRank != null ? `${ui.yourPlaceToday} #${formatNumberDigits(myRank, language)}` : boardCopy.view}
+                </Text>
+                <Text style={styles.rankBannerSub}>
+                  {board?.players
+                    ? `${formatNumberDigits(board.players, language)} ${ui.outOfKids} • ${leagueName} ${ui.leagueSuffix}`
+                    : `${leagueName} ${ui.leagueSuffix}`}
+                </Text>
+              </View>
+            </View>
+
+            {/* Embedded Today's Top 5 Mini-Leaderboard (Img 4) */}
+            {topFiveEntries.length > 0 && (
+              <View style={styles.topFiveCard}>
+                <View style={styles.topFiveHeader}>
+                  <Text style={styles.topFiveTitle}>{gameTitle} • {ui.topFiveTitle}</Text>
+                  <Text style={styles.topFiveCols}>{ui.ptsShort}</Text>
+                </View>
+                {topFiveEntries.map(entry => {
+                  const alias = dailyAlias(entry.alias, language);
+                  const isMine = myAlias ? entry.alias === board?.my_entry?.alias : false;
+                  return (
+                    <View key={`${entry.rank}:${entry.alias}`} style={[styles.topFiveRow, isMine && styles.topFiveRowMine]}>
+                      <View style={[styles.miniRankBadge, entry.rank === 1 && styles.miniRankGold]}>
+                        <Text style={[styles.miniRankText, entry.rank === 1 && styles.miniRankGoldText]}>
+                          {formatNumberDigits(entry.rank, language)}
+                        </Text>
+                      </View>
+                      <Image source={alias.art} style={styles.miniAvatarImg} contentFit="contain" />
+                      <View style={styles.miniNameWrap}>
+                        {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
+                        <Text style={styles.miniName} numberOfLines={1}>{alias.name}</Text>
+                        {isMine && entry.rank === 1 && (
+                          <View style={styles.recordTag}><Text style={styles.recordTagText}>{ui.newRecord}</Text></View>
+                        )}
+                      </View>
+                      <Text style={styles.miniPoints}>{formatNumberDigits(entry.points, language)}</Text>
+                      <Text style={styles.miniTime}>
+                        {entry.time_ms != null ? `${formatNumberDigits((entry.time_ms / 1000).toFixed(1), language)} ${boardCopy.seconds}` : '—'}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+
+            {/* Status Chips Row (Img 4) */}
+            <View style={styles.chipsRow}>
+              <View style={styles.leagueChip}>
+                <Text style={styles.leagueChipText}>⬆ {leagueName} {ui.leagueSuffix}{myRank != null ? ` (#${formatNumberDigits(myRank, language)})` : ''}</Text>
+              </View>
+              <View style={styles.countChip}>
+                <Text style={styles.countChipText}>🎮 {formatNumberDigits(doneCount, language)}/{formatNumberDigits(allAllowed.length, language)} {ui.gamesTodayChip}</Text>
+              </View>
+            </View>
+
+            {/* Story Sequence Recap */}
+            {question.storyTitle && (
+              <View style={styles.storyRecap}>
+                <Text style={styles.recapTitle}>{question.storyTitle}</Text>
+                <Text style={styles.recapCaption}>{endCopy.sequence}</Text>
+                <View style={styles.filmstrip}>
+                  {storyFrames.map((frame, index) => (
+                    <View key={frame.id} style={styles.filmFrame}>
+                      <Image source={'image' in frame && typeof frame.image === 'number' ? frame.image : undefined} contentFit="cover" style={styles.filmImage} />
+                      <View style={styles.stepBadge}><Text style={styles.stepNumber}>{formatNumberDigits(index + 1, language)}</Text></View>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            {/* Gold Next Game CTA + View Top Players Button (Img 4) */}
+            <View style={[styles.resultActions, wide && styles.resultActionsWide]}>
+              <View style={wide && styles.resultActionFlex}>
+                {nextGame ? (
+                  <ClayButton tone="sun" size="lg" numberOfLines={2}
+                    title={`${ui.nextGameCta} · ${dailyGameTitle(nextGame, language)}`}
+                    icon={<Glyph name="next" size={19} color="#5D3202" strokeWidth={2.6} />}
+                    onPress={() => {
+                      if (dailyClock().day !== day) {
+                        router.dismissTo('/daily');
+                        return;
+                      }
+                      router.replace({ pathname: '/daily/[game]', params: { game: nextGame } });
+                    }} />
+                ) : (
+                  <ClayButton tone="mint" size="lg" numberOfLines={2}
+                    title={endCopy.hub}
+                    icon={<Glyph name="home" size={18} color="#153A2D" strokeWidth={2.3} />}
+                    onPress={() => router.dismissTo('/daily')} />
+                )}
+              </View>
+              <View style={wide && styles.resultActionFlex}>
+                <ClayButton tone="white" size="lg" numberOfLines={2}
+                  title={ui.viewTopPlayers}
+                  icon={<Glyph name="star" size={18} color="#5B308F" strokeWidth={2.4} />}
+                  onPress={boardLink} />
+              </View>
+            </View>
+          </>}
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: 'transparent' },
+  header: { width: '100%', maxWidth: 844, alignSelf: 'center' },
+  content: { paddingHorizontal: 14, paddingBottom: 28, width: '100%', maxWidth: 844, alignSelf: 'center' },
+  board: {
+    borderRadius: 28, borderWidth: 1, borderColor: '#E5D5F3', backgroundColor: '#FFFDFF',
+    padding: 12, paddingBottom: 18, gap: 13, boxShadow: '0 10px 26px #5836791C',
+  },
+  boardWide: { padding: 18, paddingBottom: 24, gap: 16 },
+  raceHud: {
+    backgroundColor: '#F6F1FF', borderRadius: 20, borderWidth: 1, borderColor: '#E2D4FA',
+    padding: 8, gap: 7,
+  },
+  raceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+  raceLeaderBox: {
+    flex: 1, minWidth: 130, flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: '#FFFFFF', borderRadius: 14, padding: 7,
+  },
+  raceAvatarImg: { width: 28, height: 28, borderRadius: 14 },
+  raceLeaderMeta: { flex: 1, minWidth: 0 },
+  raceLeaderLabel: { fontSize: 10, fontWeight: '800', color: '#7A5EA4' },
+  raceLeaderName: { fontSize: 12, fontWeight: '900', color: '#392259' },
+  raceTimerPill: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#0284C7',
+    borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6,
+  },
+  raceTimerCaption: { color: '#DCF2FF', fontSize: 10, fontWeight: '800' },
+  raceTimerValue: { color: '#FFFFFF', fontSize: 14, fontWeight: '900', fontVariant: ['tabular-nums'] },
+  racePlaceBox: { alignItems: 'center', paddingHorizontal: 8 },
+  racePlaceLabel: { fontSize: 10, fontWeight: '800', color: '#6E5593' },
+  racePlaceVal: { fontSize: 15, fontWeight: '900', color: '#392259' },
+  raceBarWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  raceTrack: { flex: 1, height: 8, borderRadius: 99, backgroundColor: '#E4D9F7', overflow: 'hidden' },
+  raceFill: { height: '100%', borderRadius: 99 },
+  aheadPill: { backgroundColor: '#DCFCE7', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: '#86EFAC' },
+  aheadText: { color: '#15803D', fontSize: 10, fontWeight: '900' },
+  questionSection: { alignItems: 'center', gap: 10, paddingTop: 4 },
+  golden: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6,
+    borderRadius: 99, backgroundColor: '#F59E0B', borderWidth: 1, borderColor: '#D97706',
+  },
+  goldenText: { fontSize: 12, fontWeight: '900', color: '#FFFFFF' },
+  questionCard: {
+    width: '100%', marginTop: 14, borderRadius: 24, borderWidth: 2, borderColor: '#D8C2FA',
+    backgroundColor: '#FFFDF7', paddingHorizontal: 16, paddingTop: 28, paddingBottom: 16,
+    alignItems: 'center', gap: 10,
+  },
+  questionCardGolden: { borderColor: '#F2B830', backgroundColor: '#FFFDF0' },
+  questionCardWide: { paddingHorizontal: 28, paddingTop: 32 },
+  questionOrb: {
+    position: 'absolute', top: -22, width: 44, height: 44, borderRadius: 22,
+    backgroundColor: '#FEF3C7', borderWidth: 2, borderColor: '#F59E0B',
+    alignItems: 'center', justifyContent: 'center',
+  },
+  questionOrbImg: { width: 30, height: 30 },
+  questionText: { fontSize: 22, fontWeight: '900', color: '#331E54', textAlign: 'center', lineHeight: 30 },
+  questionTextWide: { fontSize: 28, lineHeight: 38 },
+  questionInstruction: { color: '#614887', fontSize: 14, fontWeight: '700', textAlign: 'center' },
+  listenPill: {
+    marginTop: 4, backgroundColor: '#E0F2FE', borderWidth: 1.5, borderColor: '#7DD3FC',
+    borderBottomWidth: 3, borderBottomColor: '#38BDF8', borderRadius: 20,
+    paddingHorizontal: 16, paddingVertical: 6, alignItems: 'center',
+  },
+  buttonText: { fontSize: 16, color: '#3B2064', fontWeight: '800', textAlign: 'center' },
+  picture: { width: '100%', height: 220 },
+  scene: { width: 108, height: 80, borderRadius: 10 },
+  items: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  stage: { borderWidth: 1, borderRadius: 22, overflow: 'hidden' },
+  awning: { height: 16, flexDirection: 'row' },
+  stripe: { flex: 1 },
+  countBoard: { paddingHorizontal: 8, paddingVertical: 15, minHeight: 124, alignItems: 'center' },
+  countBoardWide: { minHeight: 175, paddingVertical: 20, gap: 12 },
+  countItem: { width: 57, height: 65, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: '#FFFFFFB8' },
+  countItemWide: { width: 91, height: 98, borderRadius: 21 },
+  item: { fontSize: 35 },
+  answerHeading: { textAlign: 'center', fontWeight: '800', color: '#604680', fontSize: 14 },
+  gridOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
+  optionGridCard: {
+    flexBasis: '47%', flexGrow: 1, minHeight: 92, padding: 12, gap: 6,
+    alignItems: 'center', justifyContent: 'center', borderRadius: 20,
+    borderWidth: 1.5, borderBottomWidth: 5,
+  },
+  optionGridCardFull: { flexBasis: '100%' },
+  numberOption: { fontSize: 29, color: '#3B2064', fontWeight: '900', fontVariant: ['tabular-nums'] },
+  option: { padding: 12, minWidth: 100, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: '#F5EDFF' },
+  highlight: { backgroundColor: '#FFE094' },
+  disabled: { opacity: 0.5 },
+  hintBubble: { backgroundColor: '#FFF7E0', borderColor: '#F7D278', borderWidth: 1, borderRadius: 14, padding: 10 },
+  hintBubbleText: { color: '#6E4506', fontWeight: '800', fontSize: 14, textAlign: 'center' },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 4 },
+  hintCta: {
+    flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    minHeight: 48, borderRadius: 99, paddingHorizontal: 16, backgroundColor: '#F59E0B',
+    borderBottomWidth: 4, borderBottomColor: '#C77703',
+  },
+  hintCtaImg: { width: 22, height: 22 },
+  hintCtaText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
+  hintCountPill: { backgroundColor: '#FFF3C4', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
+  hintCountText: { color: '#78350F', fontSize: 12, fontWeight: '900' },
+  skipBtn: {
+    minHeight: 48, paddingHorizontal: 14, borderRadius: 99, backgroundColor: '#F2EAFF',
+    borderWidth: 1, borderColor: '#D6C3F7', flexDirection: 'row', alignItems: 'center', gap: 4,
+  },
+  skipBtnText: { color: '#50367C', fontSize: 14, fontWeight: '800' },
+  starMeter: { alignItems: 'center', gap: 4, paddingTop: 4 },
+  starMeterRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  starMeterHint: { fontSize: 12, fontWeight: '700', color: '#6D5491' },
+  selectionBadge: {
+    position: 'absolute', top: 6, right: 6, minWidth: 26, height: 26, borderRadius: 13,
+    backgroundColor: '#22664E', alignItems: 'center', justifyContent: 'center',
+  },
+  resultTop: {
+    alignItems: 'center', gap: 8, backgroundColor: '#FFF9E8', borderRadius: 22,
+    padding: 16, borderWidth: 1, borderColor: '#F6E2A5',
+  },
+  resultStarsRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
+  sideResultStar: { marginBottom: 2 },
+  centerResultStar: { marginBottom: 10 },
+  resultStarImg: { width: 42, height: 42 },
+  resultCenterStarImg: { width: 58, height: 58 },
+  resultStarMuted: { opacity: 0.28 },
+  resultHeadline: { fontSize: 30, fontWeight: '900', color: '#C25906', textAlign: 'center' },
+  timeoutNote: { fontSize: 13, fontWeight: '800', color: '#B45309' },
+  answerPill: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFFFFF',
+    borderColor: '#7BE0A8', borderWidth: 1.5, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 7,
+  },
+  answerPillText: { color: '#155D3C', fontSize: 14, fontWeight: '900' },
+  statsRow: {
+    flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF',
+    borderRadius: 18, borderWidth: 1, borderColor: '#E5DDF5', paddingVertical: 12,
+  },
+  statCell: { flex: 1, alignItems: 'center', gap: 3 },
+  statDivider: { width: 1, height: 34, backgroundColor: '#EDE6F8' },
+  statLabel: { fontSize: 11, fontWeight: '700', color: '#6E5A91' },
+  statValue: { fontSize: 20, fontWeight: '900', color: '#2F194F', fontVariant: ['tabular-nums'] },
+  goldenTag: { backgroundColor: '#F59E0B', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
+  goldenTagText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' },
+  rankBanner: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#3B1D7A',
+    borderRadius: 20, paddingHorizontal: 14, paddingVertical: 12,
+  },
+  rankCrown: { width: 38, height: 38 },
+  rankBannerCopy: { flex: 1, gap: 2 },
+  rankBannerTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
+  rankBannerSub: { color: '#E9D5FF', fontSize: 12, fontWeight: '700' },
+  topFiveCard: {
+    backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E6DCF6',
+    padding: 12, gap: 7,
+  },
+  topFiveHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  topFiveTitle: { fontSize: 14, fontWeight: '900', color: '#392259' },
+  topFiveCols: { fontSize: 11, fontWeight: '700', color: '#7D689B' },
+  topFiveRow: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12 },
+  topFiveRowMine: { backgroundColor: '#FFF1F4', borderWidth: 1.5, borderColor: '#E11D62' },
+  miniRankBadge: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1EAFC' },
+  miniRankGold: { backgroundColor: '#F59E0B' },
+  miniRankText: { fontSize: 12, fontWeight: '900', color: '#56308B' },
+  miniRankGoldText: { color: '#FFFFFF' },
+  miniAvatarImg: { width: 24, height: 24, borderRadius: 12 },
+  miniNameWrap: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: 0 },
+  miniName: { flexShrink: 1, fontSize: 13, fontWeight: '800', color: '#2E1C4A' },
+  youTag: { backgroundColor: '#E11D62', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 1 },
+  youTagText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' },
+  recordTag: { backgroundColor: '#F59E0B', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 1 },
+  recordTagText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' },
+  miniPoints: { fontSize: 13, fontWeight: '900', color: '#4B2882', fontVariant: ['tabular-nums'] },
+  miniTime: { fontSize: 11, fontWeight: '700', color: '#6E5B8C', minWidth: 42, textAlign: 'right' },
+  chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  leagueChip: { backgroundColor: '#DCFCE7', borderColor: '#86EFAC', borderWidth: 1, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5 },
+  leagueChipText: { color: '#15803D', fontSize: 12, fontWeight: '800' },
+  countChip: { backgroundColor: '#E0F2FE', borderColor: '#7DD3FC', borderWidth: 1, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5 },
+  countChipText: { color: '#0369A1', fontSize: 12, fontWeight: '800' },
+  resultActions: { gap: 10 },
+  resultActionsWide: { flexDirection: 'row' },
+  resultActionFlex: { flex: 1 },
+  storyRecap: { gap: 6, backgroundColor: '#EBF7F0', borderColor: '#BBE0CB', borderWidth: 1, borderRadius: 20, padding: 12 },
+  recapTitle: { color: '#214D3D', fontSize: 19, fontWeight: '900' },
+  recapCaption: { color: '#365F4E', fontSize: 13, fontWeight: '700' },
+  filmstrip: { flexDirection: 'row', gap: 5, marginTop: 4 },
+  filmFrame: { flex: 1, minWidth: 0, borderWidth: 3, borderColor: '#FFFFFF', borderRadius: 12, overflow: 'hidden' },
+  filmImage: { width: '100%', aspectRatio: 1.27 },
+  stepBadge: { position: 'absolute', bottom: 3, left: 3, minWidth: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#234D42' },
+  stepNumber: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
+  option3dWrap: { alignItems: 'center', justifyContent: 'center' },
+  scaleScene: { paddingBottom: 22 },
+  scaleBeam: { position: 'absolute', bottom: 10, width: '72%', height: 7, borderRadius: 6, backgroundColor: '#B96F37' },
+  map: { width: '100%', height: 300, backgroundColor: '#DDF3FF', borderRadius: 19, overflow: 'hidden' },
+  mapCompact: { height: 240 },
+  mapWide: { height: 360 },
+  mapPin: {
+    position: 'absolute', marginLeft: -16, marginTop: -16, width: 32, height: 32, borderRadius: 16,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: '#5F3892', borderWidth: 2, borderColor: '#FFFFFF',
+  },
+  mapPinText: { color: '#FFFFFF', fontWeight: '900' },
+  feedback: { textAlign: 'center', color: '#8A3D06' },
+});

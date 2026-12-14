@@ -123,7 +123,7 @@ const SceneBackdropSvg: React.FC<{ sceneId: string; uid: string }> = ({ sceneId,
       width="100%"
       height="100%"
       viewBox="0 0 400 250"
-      preserveAspectRatio="none"
+      preserveAspectRatio="xMidYMid slice"
       style={StyleSheet.absoluteFill}
     >
       <Defs>
@@ -496,10 +496,19 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
   }, [catalog, unlockedIds, activeTrayCat]);
 
   const trayCategories = useMemo(() => getStickerCategories(catalog), [catalog]);
-  const trayGap = rootWidth < 460 ? 8 : 10;
-  const trayCols = rootWidth >= 880 ? 8 : rootWidth >= 620 ? 6 : rootWidth >= 440 ? 4 : 3;
-  const trayCardW = Math.floor((Math.max(260, rootWidth) - trayGap * (trayCols - 1)) / trayCols);
-  const stageHeight = screenW < 420 ? 218 : 264;
+  const isWideStudio = rootWidth >= 820;
+  const stageColW = isWideStudio ? Math.floor((rootWidth - 18) * 0.52) : rootWidth;
+  const trayPanelW = isWideStudio ? Math.max(280, rootWidth - stageColW - 18 - 28) : rootWidth;
+  const trayGap = trayPanelW < 420 ? 8 : 10;
+  const trayCols = isWideStudio
+    ? (trayPanelW >= 430 ? 4 : 3)
+    : rootWidth >= 640
+      ? 5
+      : rootWidth >= 460
+        ? 4
+        : 3;
+  const trayCardW = Math.floor((Math.max(240, trayPanelW) - trayGap * (trayCols - 1)) / trayCols);
+  const stageHeight = isWideStudio ? 316 : screenW >= 540 ? 280 : 226;
 
   const commitList = useCallback(
     (next: PlacedSceneSticker[]) => {
@@ -992,348 +1001,375 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         <Text style={styles.studioSub}>{standardInfo.subtitle}</Text>
       </ClayCard>
 
-      {/* Scene Backdrop Switcher (includes 4 free worlds + coin-unlockable bonus worlds) */}
-      <HorizontalScrollRow
-        showsHorizontalScrollIndicator={false}
-        style={styles.scenesScroll}
-        contentContainerStyle={styles.scenesRow}
-      >
-        {ALL_STICKER_SCENES.map((scene) => {
-          const active = scene.id === activeSceneId;
-          const sceneCost = getSceneCoinPrice(scene.id);
-          const isSceneUnlocked = sceneCost === 0 || unlockedSceneBackdrops.includes(scene.id);
-          const theme = getSceneVisualTheme(scene.id);
-          const IconArt = SCENE_ICON_ART[scene.id] || Art.StarArt;
-          const countInScene = placedList.filter((p) => p.sceneId === scene.id).length;
+      <View style={isWideStudio ? styles.studioSplitRow : styles.studioStackCol}>
+        <View style={isWideStudio ? styles.studioStageCol : styles.studioFullCol}>
+          {/* Scene Backdrop Switcher (wraps cleanly on wide screens so no world pill clips) */}
+          {(() => {
+            const renderScenePills = () =>
+              ALL_STICKER_SCENES.map((scene) => {
+                const active = scene.id === activeSceneId;
+                const sceneCost = getSceneCoinPrice(scene.id);
+                const isSceneUnlocked = sceneCost === 0 || unlockedSceneBackdrops.includes(scene.id);
+                const theme = getSceneVisualTheme(scene.id);
+                const IconArt = SCENE_ICON_ART[scene.id] || Art.StarArt;
+                const countInScene = placedList.filter((p) => p.sceneId === scene.id).length;
 
-          return (
-            <TouchableOpacity
-              key={scene.id}
-              onPress={() => {
-                soundEffects.playBubblePop();
-                if (!isSceneUnlocked) {
-                  setPendingBuyScene(scene);
-                  return;
-                }
-                stopStoryPlayback();
-                setActiveSceneId(scene.id);
-                setSelectedPlacedId(null);
-                setStoryCaption(null);
-              }}
-              activeOpacity={0.88}
-              style={[
-                styles.scenePill,
-                active
-                  ? { backgroundColor: theme.badgeBg, borderColor: theme.accent, borderBottomWidth: 3 }
-                  : styles.scenePillInactive,
-                webStyle({ cursor: 'pointer' }),
-              ]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-            >
-              <IconArt size={20} />
-              <Text
-                style={[
-                  styles.scenePillText,
-                  active && { color: theme.badgeText },
-                ]}
-                numberOfLines={1}
+                return (
+                  <TouchableOpacity
+                    key={scene.id}
+                    onPress={() => {
+                      soundEffects.playBubblePop();
+                      if (!isSceneUnlocked) {
+                        setPendingBuyScene(scene);
+                        return;
+                      }
+                      stopStoryPlayback();
+                      setActiveSceneId(scene.id);
+                      setSelectedPlacedId(null);
+                      setStoryCaption(null);
+                    }}
+                    activeOpacity={0.88}
+                    style={[
+                      styles.scenePill,
+                      active
+                        ? { backgroundColor: theme.badgeBg, borderColor: theme.accent, borderBottomWidth: 3 }
+                        : styles.scenePillInactive,
+                      webStyle({ cursor: 'pointer' }),
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: active }}
+                  >
+                    <IconArt size={18} />
+                    <Text
+                      style={[
+                        styles.scenePillText,
+                        active && { color: theme.badgeText, fontWeight: '700' },
+                      ]}
+                      numberOfLines={1}
+                    >
+                      {scene.name[language] || scene.name.en}
+                    </Text>
+                    {!isSceneUnlocked ? (
+                      <View style={styles.scenePriceChip}>
+                        <GoldCoinIcon size={12} />
+                        <Text style={styles.scenePriceChipText}>
+                          {formatNumberDigits(sceneCost, language)}
+                        </Text>
+                      </View>
+                    ) : countInScene > 0 ? (
+                      <View style={styles.sceneMiniCount}>
+                        <Text style={styles.sceneMiniCountText}>{formatNumberDigits(countInScene, language)}</Text>
+                      </View>
+                    ) : null}
+                  </TouchableOpacity>
+                );
+              });
+
+            return rootWidth >= 520 ? (
+              <View style={styles.scenesWrapRow}>{renderScenePills()}</View>
+            ) : (
+              <HorizontalScrollRow
+                showsHorizontalScrollIndicator={false}
+                style={styles.scenesScroll}
+                contentContainerStyle={styles.scenesRow}
               >
-                {scene.name[language] || scene.name.en}
+                {renderScenePills()}
+              </HorizontalScrollRow>
+            );
+          })()}
+
+          {/* Interactive Drag-and-Drop Stage */}
+          <View
+            style={[
+              styles.stageFrame,
+              { height: stageHeight, borderColor: activeTheme.accent },
+              clayShadow(2),
+            ]}
+            onLayout={handleCanvasLayout}
+            testID="sticker-scene-canvas"
+          >
+            <View style={StyleSheet.absoluteFill} pointerEvents="none">
+              <SceneBackdropSvg sceneId={activeSceneId} uid="main" />
+            </View>
+            <Pressable
+              style={StyleSheet.absoluteFill}
+              onPress={() => setSelectedPlacedId(null)}
+              accessible={false}
+            />
+
+            <View style={[styles.stageTopChip, { backgroundColor: activeTheme.badgeBg }]} pointerEvents="none">
+              <Text style={[styles.stageTopChipText, { color: activeTheme.badgeText }]}>
+                {activeScene.name[language] || activeScene.name.en}
               </Text>
-              {!isSceneUnlocked ? (
-                <View style={styles.scenePriceChip}>
-                  <GoldCoinIcon size={12} />
-                  <Text style={styles.scenePriceChipText}>
-                    {formatNumberDigits(sceneCost, language)}
-                  </Text>
-                </View>
-              ) : countInScene > 0 ? (
-                <View style={styles.sceneMiniCount}>
-                  <Text style={styles.sceneMiniCountText}>{formatNumberDigits(countInScene, language)}</Text>
-                </View>
-              ) : null}
-            </TouchableOpacity>
-          );
-        })}
-      </HorizontalScrollRow>
+            </View>
 
-      {/* Interactive Drag-and-Drop Stage */}
-      <View
-        style={[
-          styles.stageFrame,
-          { height: stageHeight, borderColor: activeTheme.accent },
-          clayShadow(2),
-        ]}
-        onLayout={handleCanvasLayout}
-        testID="sticker-scene-canvas"
-      >
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <SceneBackdropSvg sceneId={activeSceneId} uid="main" />
+            {sceneStickers.length === 0 && (
+              <View style={styles.emptyStageHint} pointerEvents="none">
+                <Art.PaletteArt size={42} />
+                <Text style={[styles.emptyStageText, activeTheme.isNight && { color: '#FFFFFF', backgroundColor: 'rgba(15,23,42,0.72)' }]}>
+                  {tr(language, {
+                    gu: 'નીચેથી સ્ટીકર ટૅપ કરો અને અહીં ખેંચીને ગોઠવો!',
+                    hi: 'नीचे से स्टिकर टैप करें और यहाँ खींचकर सजाएं!',
+                    en: isWideStudio
+                      ? 'Tap any 3D sticker on the right, then drag & resize it here!'
+                      : 'Tap any 3D sticker below, then drag & resize it here!',
+                  })}
+                </Text>
+              </View>
+            )}
+
+            {sceneStickers.map((item) => {
+              const sticker = catalogById.get(item.stickerId);
+              if (!sticker) return null;
+              return (
+                <DraggablePlacedSticker
+                  key={item.id}
+                  item={item}
+                  sticker={sticker}
+                  canvasSize={canvasSize}
+                  selected={item.id === selectedPlacedId}
+                  isStorySpotlight={item.id === activeStoryItemId}
+                  onSelect={setSelectedPlacedId}
+                  onCommitPosition={handleCommitPosition}
+                />
+              );
+            })}
+          </View>
+
+          {/* Live Story Subtitle Banner */}
+          {storyCaption && (
+            <View style={[styles.captionBanner, { backgroundColor: kidTones.sun.tint, borderColor: kidTones.sun.edge }]}>
+              <VolumeIcon size={18} color={kidTones.sun.text} />
+              <Text style={styles.captionText}>{storyCaption}</Text>
+            </View>
+          )}
+
+          {/* Selected Sticker Resize / Sound / Remove Dock (no nested buttons!) */}
+          {selectedPlaced && selectedStickerItem && (
+            <ClayCard tone="lavender" elevation={1} style={styles.inspectorDock}>
+              <View style={styles.inspectorLeft}>
+                <Text style={styles.inspectorName} numberOfLines={1}>
+                  {getStickerName(selectedStickerItem, language)}
+                </Text>
+                <Text style={styles.inspectorHint}>
+                  {tr(language, { gu: 'કદ', hi: 'आकार', en: 'Size' })}{' '}
+                  {formatNumberDigits(Math.round(selectedPlaced.scale * 100), language)}%
+                </Text>
+              </View>
+              <View style={styles.inspectorActions}>
+                <TouchableOpacity
+                  onPress={() => handleResizeSelected(-0.15)}
+                  hitSlop={TOOL_CIRCLE_HIT_SLOP}
+                  disabled={selectedPlaced.scale <= MIN_STICKER_SCALE}
+                  style={[
+                    styles.toolCircleBtn,
+                    selectedPlaced.scale <= MIN_STICKER_SCALE && styles.toolBtnDisabled,
+                  ]}
+                  accessibilityLabel={accessibilityText(language, "Shrink sticker")}
+                >
+                  <Text style={styles.toolSymbol}>−</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => handleResizeSelected(0.15)}
+                  hitSlop={TOOL_CIRCLE_HIT_SLOP}
+                  disabled={selectedPlaced.scale >= MAX_STICKER_SCALE}
+                  style={[
+                    styles.toolCircleBtn,
+                    selectedPlaced.scale >= MAX_STICKER_SCALE && styles.toolBtnDisabled,
+                  ]}
+                  accessibilityLabel={accessibilityText(language, "Enlarge sticker")}
+                >
+                  <Text style={styles.toolSymbol}>＋</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => { void handleSpeakSelected(); }}
+                  hitSlop={TOOL_CIRCLE_HIT_SLOP}
+                  style={[styles.toolCircleBtn, { backgroundColor: '#DCFCE7', borderColor: '#16A34A' }]}
+                  accessibilityLabel={accessibilityText(language, "Speak sticker sound")}
+                >
+                  <VolumeIcon size={18} color="#15803D" />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={handleRemoveSelected}
+                  hitSlop={TOOL_CIRCLE_HIT_SLOP}
+                  style={[styles.toolCircleBtn, { backgroundColor: '#FFE4E6', borderColor: '#E11D48' }]}
+                  accessibilityLabel={accessibilityText(language, "Remove sticker")}
+                >
+                  <TrashIcon size={18} color="#BE123C" />
+                </TouchableOpacity>
+              </View>
+            </ClayCard>
+          )}
+
+          {/* Primary Action Row: Play Story + Save Keepsake + Clear */}
+          <View style={[styles.actionRow, !isWideStudio && rootWidth >= 600 && styles.actionRowCentered]}>
+            <ClayButton
+              tone={isPlayingStory ? 'coral' : 'mint'}
+              size="md"
+              onPress={handlePlayStory}
+              style={styles.actionPrimaryBtn}
+              testID="scene-play-story-btn"
+            >
+              <View style={styles.btnInner}>
+                <Glyph name={isPlayingStory ? 'stop' : 'play'} size={18} color="#FFFFFF" strokeWidth={2.6} />
+                <Text style={styles.btnLightLabel}>
+                  {isPlayingStory
+                    ? tr(language, { gu: 'વાર્તા રોકો', hi: 'कहानी रोकें', en: 'Stop Story' })
+                    : tr(language, { gu: 'વાર્તા ચલાવો', hi: 'कहानी चलाएं', en: 'Play Story' })}
+                </Text>
+              </View>
+            </ClayButton>
+
+            <ClayButton
+              tone="sun"
+              size="md"
+              onPress={handleOpenKeepsake}
+              style={styles.actionSaveBtn}
+              testID="scene-save-card-btn"
+            >
+              <View style={styles.btnInner}>
+                <Glyph name="sparkle" size={18} color="#FFFFFF" strokeWidth={2.4} />
+                <Text style={styles.btnLightLabel}>
+                  {tr(language, { gu: 'કાર્ડ સેવ', hi: 'कार्ड सेव', en: 'Save Card' })}
+                </Text>
+              </View>
+            </ClayButton>
+
+            {sceneStickers.length > 0 && (
+              <TouchableOpacity
+                onPress={handleClearScene}
+                style={styles.clearBtn}
+                hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
+                accessibilityRole="button"
+                accessibilityLabel={tr(language, { gu: 'સાફ કરો', hi: 'साफ़ करें', en: 'Clear scene' })}
+              >
+                <TrashIcon size={18} color="#64748B" />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={() => setSelectedPlacedId(null)}
-          accessible={false}
-        />
 
-        <View style={[styles.stageTopChip, { backgroundColor: activeTheme.badgeBg }]} pointerEvents="none">
-          <Text style={[styles.stageTopChipText, { color: activeTheme.badgeText }]}>
-            {activeScene.name[language] || activeScene.name.en}
-          </Text>
-        </View>
-
-        {sceneStickers.length === 0 && (
-          <View style={styles.emptyStageHint} pointerEvents="none">
-            <Art.PaletteArt size={42} />
-            <Text style={[styles.emptyStageText, activeTheme.isNight && { color: '#FFFFFF', backgroundColor: 'rgba(15,23,42,0.72)' }]}>
+        {/* Unlocked & Locked 3D Sticker Tray */}
+        <View style={[styles.trayPanel, isWideStudio && styles.studioTrayCol]}>
+          <View style={styles.trayHeader}>
+            <Text style={styles.trayTitle}>
               {tr(language, {
-                gu: 'નીચેથી સ્ટીકર ટૅપ કરો અને અહીં ખેંચીને ગોઠવો!',
-                hi: 'नीचे से स्टिकर टैप करें और यहाँ खींचकर सजाएं!',
-                en: 'Tap any 3D sticker below, then drag & resize it here!',
+                gu: 'સીનમાં મૂકવા માટે સ્ટીકર ટૅપ કરો',
+                hi: 'सीन में जोड़ने के लिए स्टिकर टैप करें',
+                en: 'Tap a 3D Sticker to Add',
               })}
             </Text>
           </View>
-        )}
 
-        {sceneStickers.map((item) => {
-          const sticker = catalogById.get(item.stickerId);
-          if (!sticker) return null;
-          return (
-            <DraggablePlacedSticker
-              key={item.id}
-              item={item}
-              sticker={sticker}
-              canvasSize={canvasSize}
-              selected={item.id === selectedPlacedId}
-              isStorySpotlight={item.id === activeStoryItemId}
-              onSelect={setSelectedPlacedId}
-              onCommitPosition={handleCommitPosition}
-            />
-          );
-        })}
-      </View>
-
-      {/* Live Story Subtitle Banner */}
-      {storyCaption && (
-        <View style={[styles.captionBanner, { backgroundColor: kidTones.sun.tint, borderColor: kidTones.sun.edge }]}>
-          <VolumeIcon size={18} color={kidTones.sun.text} />
-          <Text style={styles.captionText}>{storyCaption}</Text>
-        </View>
-      )}
-
-      {/* Selected Sticker Resize / Sound / Remove Dock (no nested buttons!) */}
-      {selectedPlaced && selectedStickerItem && (
-        <ClayCard tone="lavender" elevation={1} style={styles.inspectorDock}>
-          <View style={styles.inspectorLeft}>
-            <Text style={styles.inspectorName} numberOfLines={1}>
-              {getStickerName(selectedStickerItem, language)}
-            </Text>
-            <Text style={styles.inspectorHint}>
-              {tr(language, { gu: 'કદ', hi: 'आकार', en: 'Size' })}{' '}
-              {formatNumberDigits(Math.round(selectedPlaced.scale * 100), language)}%
-            </Text>
-          </View>
-          <View style={styles.inspectorActions}>
+          <HorizontalScrollRow showsHorizontalScrollIndicator={false} contentContainerStyle={styles.trayCatsRow}>
             <TouchableOpacity
-              onPress={() => handleResizeSelected(-0.15)}
-              hitSlop={TOOL_CIRCLE_HIT_SLOP}
-              disabled={selectedPlaced.scale <= MIN_STICKER_SCALE}
-              style={[
-                styles.toolCircleBtn,
-                selectedPlaced.scale <= MIN_STICKER_SCALE && styles.toolBtnDisabled,
-              ]}
-              accessibilityLabel={accessibilityText(language, "Shrink sticker")}
-            >
-              <Text style={styles.toolSymbol}>−</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => handleResizeSelected(0.15)}
-              hitSlop={TOOL_CIRCLE_HIT_SLOP}
-              disabled={selectedPlaced.scale >= MAX_STICKER_SCALE}
-              style={[
-                styles.toolCircleBtn,
-                selectedPlaced.scale >= MAX_STICKER_SCALE && styles.toolBtnDisabled,
-              ]}
-              accessibilityLabel={accessibilityText(language, "Enlarge sticker")}
-            >
-              <Text style={styles.toolSymbol}>＋</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => { void handleSpeakSelected(); }}
-              hitSlop={TOOL_CIRCLE_HIT_SLOP}
-              style={[styles.toolCircleBtn, { backgroundColor: '#DCFCE7', borderColor: '#16A34A' }]}
-              accessibilityLabel={accessibilityText(language, "Speak sticker sound")}
-            >
-              <VolumeIcon size={18} color="#15803D" />
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={handleRemoveSelected}
-              hitSlop={TOOL_CIRCLE_HIT_SLOP}
-              style={[styles.toolCircleBtn, { backgroundColor: '#FFE4E6', borderColor: '#E11D48' }]}
-              accessibilityLabel={accessibilityText(language, "Remove sticker")}
-            >
-              <TrashIcon size={18} color="#BE123C" />
-            </TouchableOpacity>
-          </View>
-        </ClayCard>
-      )}
-
-      {/* Primary Action Row: Play Story + Save Keepsake + Clear */}
-      <View style={styles.actionRow}>
-        <ClayButton
-          tone={isPlayingStory ? 'coral' : 'mint'}
-          size="md"
-          onPress={handlePlayStory}
-          style={styles.actionPrimaryBtn}
-          testID="scene-play-story-btn"
-        >
-          <View style={styles.btnInner}>
-            <Glyph name={isPlayingStory ? 'stop' : 'play'} size={18} color="#FFFFFF" strokeWidth={2.6} />
-            <Text style={styles.btnLightLabel}>
-              {isPlayingStory
-                ? tr(language, { gu: 'વાર્તા રોકો', hi: 'कहानी रोकें', en: 'Stop Story' })
-                : tr(language, { gu: 'વાર્તા ચલાવો', hi: 'कहानी चलाएं', en: 'Play Story' })}
-            </Text>
-          </View>
-        </ClayButton>
-
-        <ClayButton
-          tone="sun"
-          size="md"
-          onPress={handleOpenKeepsake}
-          style={styles.actionSaveBtn}
-          testID="scene-save-card-btn"
-        >
-          <View style={styles.btnInner}>
-            <Glyph name="sparkle" size={18} color="#FFFFFF" strokeWidth={2.4} />
-            <Text style={styles.btnLightLabel}>
-              {tr(language, { gu: 'કાર્ડ સેવ', hi: 'कार्ड सेव', en: 'Save Card' })}
-            </Text>
-          </View>
-        </ClayButton>
-
-        {sceneStickers.length > 0 && (
-          <TouchableOpacity
-            onPress={handleClearScene}
-            style={styles.clearBtn}
-            hitSlop={{ top: 4, bottom: 4, left: 4, right: 4 }}
-            accessibilityRole="button"
-            accessibilityLabel={tr(language, { gu: 'સાફ કરો', hi: 'साफ़ करें', en: 'Clear scene' })}
-          >
-            <TrashIcon size={18} color="#64748B" />
-          </TouchableOpacity>
-        )}
-      </View>
-
-      {/* Unlocked & Locked 3D Sticker Tray */}
-      <View style={styles.trayHeader}>
-        <Text style={styles.trayTitle}>
-          {tr(language, {
-            gu: 'સીનમાં મૂકવા માટે સ્ટીકર ટૅપ કરો',
-            hi: 'सीन में जोड़ने के लिए स्टिकर टैप करें',
-            en: 'Tap a 3D Sticker to Add',
-          })}
-        </Text>
-      </View>
-
-      <HorizontalScrollRow showsHorizontalScrollIndicator={false} contentContainerStyle={styles.trayCatsRow}>
-        <TouchableOpacity
-          onPress={() => {
-            soundEffects.playBubblePop();
-            setActiveTrayCat('all');
-          }}
-          hitSlop={TRAY_CHIP_HIT_SLOP}
-          activeOpacity={0.85}
-          style={[
-            styles.trayCatChip,
-            activeTrayCat === 'all' ? styles.trayCatChipActive : styles.trayCatChipInactive,
-            webStyle({ cursor: 'pointer' }),
-          ]}
-          accessibilityRole="button"
-          accessibilityState={{ selected: activeTrayCat === 'all' }}
-        >
-          <Text style={[styles.trayCatText, activeTrayCat === 'all' && styles.trayCatTextActive]}>
-            {tr(language, { gu: 'બધા', hi: 'सभी', en: 'All' })}
-          </Text>
-        </TouchableOpacity>
-        {trayCategories.map((cat) => {
-          const meta = getStickerCategoryMeta(cat, language);
-          const active = activeTrayCat === cat;
-          return (
-            <TouchableOpacity
-              key={cat}
               onPress={() => {
                 soundEffects.playBubblePop();
-                setActiveTrayCat(cat);
+                setActiveTrayCat('all');
               }}
               hitSlop={TRAY_CHIP_HIT_SLOP}
               activeOpacity={0.85}
               style={[
                 styles.trayCatChip,
-                active ? styles.trayCatChipActive : styles.trayCatChipInactive,
+                activeTrayCat === 'all' ? styles.trayCatChipActive : styles.trayCatChipInactive,
                 webStyle({ cursor: 'pointer' }),
               ]}
               accessibilityRole="button"
-              accessibilityState={{ selected: active }}
+              accessibilityState={{ selected: activeTrayCat === 'all' }}
             >
-              <Text style={[styles.trayCatText, active && styles.trayCatTextActive]}>
-                {meta.label}
+              <Text style={[styles.trayCatText, activeTrayCat === 'all' && styles.trayCatTextActive]}>
+                {tr(language, { gu: 'બધા', hi: 'सभी', en: 'All' })}
               </Text>
             </TouchableOpacity>
-          );
-        })}
-      </HorizontalScrollRow>
+            {trayCategories.map((cat) => {
+              const meta = getStickerCategoryMeta(cat, language);
+              const active = activeTrayCat === cat;
+              return (
+                <TouchableOpacity
+                  key={cat}
+                  onPress={() => {
+                    soundEffects.playBubblePop();
+                    setActiveTrayCat(cat);
+                  }}
+                  hitSlop={TRAY_CHIP_HIT_SLOP}
+                  activeOpacity={0.85}
+                  style={[
+                    styles.trayCatChip,
+                    active ? styles.trayCatChipActive : styles.trayCatChipInactive,
+                    webStyle({ cursor: 'pointer' }),
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                >
+                  <Text style={[styles.trayCatText, active && styles.trayCatTextActive]}>
+                    {meta.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </HorizontalScrollRow>
 
-      <View style={[styles.trayGrid, { gap: trayGap }]}>
-        {sortedCatalog.map((sticker) => {
-          const unlocked = unlockedIds.has(sticker.id);
-          const img = getStickerImage(sticker.id) || getStickerImage(sticker.emoji);
-          return (
-            <Pressable
-              key={sticker.id}
-              onPress={() => handleAddSticker(sticker)}
-              style={({ pressed }) => [
-                styles.trayCard,
-                { width: trayCardW },
-                unlocked ? styles.trayCardUnlocked : styles.trayCardLocked,
-                pressed && { transform: [{ scale: 0.94 }] },
-                webStyle({ cursor: unlocked ? 'pointer' : 'not-allowed' }),
-              ]}
-              accessibilityRole="button"
-              accessibilityLabel={getStickerName(sticker, language)}
-            >
-              <View style={styles.trayImgBox}>
-                {img ? (
-                  <Remote3DImage
-                    source={img}
-                    style={[styles.trayImg, !unlocked && { opacity: 0.25 }]}
-                    contentFit="contain"
-                    fallback={<Text style={[styles.trayEmoji, !unlocked && { opacity: 0.25 }]}>{sticker.emoji}</Text>}
-                  />
-                ) : (
-                  <Text style={[styles.trayEmoji, !unlocked && { opacity: 0.25 }]}>{sticker.emoji}</Text>
-                )}
-                {!unlocked && (
-                  <View style={styles.trayCoinPill}>
-                    <GoldCoinIcon size={11} />
-                    <Text style={styles.trayCoinText}>
-                      {formatNumberDigits(getStickerCoinPrice(sticker.id, sticker.category), language)}
-                    </Text>
+          <View style={[styles.trayGrid, { gap: trayGap }]}>
+            {sortedCatalog.map((sticker) => {
+              const unlocked = unlockedIds.has(sticker.id);
+              const img = getStickerImage(sticker.id) || getStickerImage(sticker.emoji);
+              const price = getStickerCoinPrice(sticker.id, sticker.category);
+              return (
+                <Pressable
+                  key={sticker.id}
+                  onPress={() => handleAddSticker(sticker)}
+                  style={({ pressed }) => [
+                    styles.trayCard,
+                    { width: trayCardW },
+                    unlocked ? styles.trayCardUnlocked : styles.trayCardLocked,
+                    pressed && { transform: [{ scale: 0.95 }] },
+                    webStyle({ cursor: 'pointer' }),
+                  ]}
+                  accessibilityRole="button"
+                  accessibilityLabel={getStickerName(sticker, language)}
+                >
+                  {!unlocked && (
+                    <View style={styles.trayCardLockDot} pointerEvents="none">
+                      <Glyph name="lock" size={9} color="#92400E" strokeWidth={2.6} />
+                    </View>
+                  )}
+                  <View style={[styles.trayImgBox, unlocked ? styles.trayImgBoxUnlocked : styles.trayImgBoxLocked]}>
+                    {img ? (
+                      <Remote3DImage
+                        source={img}
+                        style={[styles.trayImg, !unlocked && styles.trayImgLocked]}
+                        contentFit="contain"
+                        fallback={<Text style={[styles.trayEmoji, !unlocked && styles.trayImgLocked]}>{sticker.emoji}</Text>}
+                      />
+                    ) : (
+                      <Text style={[styles.trayEmoji, !unlocked && styles.trayImgLocked]}>{sticker.emoji}</Text>
+                    )}
                   </View>
-                )}
-              </View>
-              <Text
-                style={[styles.trayLabel, !unlocked && { color: kidPalette.inkFaint }]}
-                numberOfLines={2}
-                adjustsFontSizeToFit
-                minimumFontScale={0.85}
-              >
-                {getStickerName(sticker, language)}
-              </Text>
-            </Pressable>
-          );
-        })}
+                  <Text
+                    style={[styles.trayLabel, !unlocked && styles.trayLabelLocked]}
+                    numberOfLines={1}
+                  >
+                    {getStickerName(sticker, language)}
+                  </Text>
+                  {unlocked ? (
+                    <View style={styles.trayAddPill}>
+                      <Text style={styles.trayAddPillText}>
+                        + {tr(language, { gu: 'ઉમેરો', hi: 'जोड़ें', en: 'Add' })}
+                      </Text>
+                    </View>
+                  ) : (
+                    <View style={styles.trayCoinPill}>
+                      <GoldCoinIcon size={11} />
+                      <Text style={styles.trayCoinText}>
+                        {formatNumberDigits(price, language)}
+                      </Text>
+                    </View>
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
       </View>
 
       {/* Keepsake Postcard Preview & Download Modal */}
@@ -1661,23 +1697,62 @@ const styles = StyleSheet.create({
     color: kidPalette.inkMuted,
     marginTop: 2,
   },
+  studioSplitRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 18,
+    width: '100%',
+  },
+  studioStackCol: {
+    width: '100%',
+    gap: 12,
+  },
+  studioStageCol: {
+    flex: 1.08,
+    minWidth: 0,
+    gap: 12,
+  },
+  studioFullCol: {
+    width: '100%',
+    gap: 12,
+  },
+  trayPanel: {
+    width: '100%',
+    gap: 8,
+  },
+  studioTrayCol: {
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: 'rgba(255,255,255,0.88)',
+    borderRadius: 24,
+    padding: 14,
+    borderWidth: 2,
+    borderColor: '#E2E8F0',
+  },
   scenesScroll: {
     width: '100%',
     flexGrow: 0,
   },
+  scenesWrapRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 2,
+  },
   scenesRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     paddingVertical: 4,
   },
   scenePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    minHeight: 52,
+    gap: 7,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    minHeight: 42,
     borderRadius: kidRadii.pill,
     borderWidth: 2,
   },
@@ -1832,6 +1907,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  actionRowCentered: {
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
+  },
   actionPrimaryBtn: {
     flex: 1.35,
   },
@@ -1903,51 +1983,62 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   trayCard: {
-    minHeight: 100,
+    minHeight: 112,
     paddingVertical: 8,
     paddingHorizontal: 6,
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 2,
-    borderBottomWidth: 4,
+    borderWidth: 1.5,
+    borderBottomWidth: 3.5,
+    position: 'relative',
   },
   trayCardUnlocked: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#BAE6FD',
-    borderBottomColor: '#7DD3FC',
+    borderColor: '#7DD3FC',
+    borderBottomColor: '#38BDF8',
   },
   trayCardLocked: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderColor: '#E2E8F0',
     borderBottomColor: '#CBD5E1',
   },
-  trayImgBox: {
-    width: 50,
-    height: 50,
+  trayCardLockDot: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
+    zIndex: 2,
+  },
+  trayImgBox: {
+    width: 54,
+    height: 54,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  trayImgBoxUnlocked: {
+    backgroundColor: '#F0F9FF',
+  },
+  trayImgBoxLocked: {
+    backgroundColor: '#F8FAFC',
   },
   trayImg: {
-    width: 46,
-    height: 46,
+    width: 44,
+    height: 44,
+  },
+  trayImgLocked: {
+    opacity: 0.78,
   },
   trayEmoji: {
-    fontSize: 32,
-  },
-  trayLockBadge: {
-    position: 'absolute',
-    right: -2,
-    bottom: -2,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    alignItems: 'center',
-    justifyContent: 'center',
+    fontSize: 30,
   },
   trayLabel: {
     marginTop: 4,
@@ -1957,6 +2048,23 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: kidPalette.ink,
     textAlign: 'center',
+  },
+  trayLabelLocked: {
+    color: kidPalette.inkSoft,
+  },
+  trayAddPill: {
+    marginTop: 4,
+    backgroundColor: '#ECFDF5',
+    borderWidth: 1,
+    borderColor: '#6EE7B7',
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  trayAddPillText: {
+    fontSize: 10.5,
+    fontWeight: '700',
+    color: '#047857',
   },
   keepsakePreviewFrame: {
     width: '100%',
@@ -2023,22 +2131,20 @@ const styles = StyleSheet.create({
     color: '#B45309',
   },
   trayCoinPill: {
-    position: 'absolute',
-    right: -4,
-    bottom: -4,
+    marginTop: 4,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: 3,
     backgroundColor: '#FEF3C7',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#F59E0B',
-    borderRadius: 10,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
+    borderRadius: 999,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
   },
   trayCoinText: {
-    fontSize: 10,
-    fontWeight: '500',
+    fontSize: 10.5,
+    fontWeight: '700',
     color: '#92400E',
   },
   unlockPreviewBox: {

@@ -58,6 +58,7 @@ module.exports = ({ config }) => {
     plugins: [
       ...(config.plugins || []),
       ['expo-secure-store', { configureAndroidBackup: false }],
+      'expo-notifications',
       './plugins/withSmallAndroidApk',
     ],
     android: {

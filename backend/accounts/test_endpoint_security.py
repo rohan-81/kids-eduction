@@ -26,7 +26,10 @@ from datetime import timedelta
 from django.utils import timezone
 from parent_controls.models import ScreenTimeLog, ScreenTimeSetting, WrongAnswerLog
 from personalization.models import AvatarItem, ChildAvatar, GardenPlant
-from progress.models import DailyActivity, GameResult, LessonProgress
+from progress.models import (
+    DailyActivity, DailyCompetitionAward, DailyGameAttempt, DailyLeaderboardProfile, DailyLeagueMember,
+    GameResult, LessonProgress,
+)
 from rewards.models import Reward
 
 CHILD = {'child_id': 1}
@@ -46,6 +49,7 @@ PRIVATE = {
     'game-results-root-list': {}, 'game-results-root-detail': PK,
     'game-results-nested-list': {}, 'game-results-nested-detail': PK,
     'daily-activity-list': {}, 'daily-activity-detail': PK,
+    'daily-attempt': {}, 'daily-consent': {}, 'daily-family': {}, 'daily-trophies': {},
     'screen-time-settings': CHILD, 'screen-time-log': CHILD,
     'wrong-answers-list': {}, 'wrong-answers-detail': PK,
 }
@@ -65,6 +69,7 @@ PUBLIC_READ = {
     'avatar-items-list': {}, 'avatar-items-detail': {'item_id': 'x'},
     'badges-list': {}, 'badges-detail': {'slug': 'x'},
     'stickers-list': {}, 'stickers-detail': {'slug': 'x'},
+    'daily-board': {}, 'daily-winners': {},
 }
 
 # Public by design: they accept anonymous POSTs (credentials / answer checking).
@@ -85,6 +90,25 @@ def _api_route_names():
                 yield prefix + str(p.pattern), p.name
 
     return {name for path, name in walk(get_resolver().url_patterns) if path.startswith('api')}
+
+
+def _child_related_rows(child):
+    return {
+        relation.related_model.__name__: relation.related_model.objects.filter(**{relation.field.attname: child.pk})
+        for relation in ChildProfile._meta.related_objects
+        if isinstance(relation.field, (ForeignKey, OneToOneField))
+    }
+
+
+def _seed_daily_competition(child):
+    day = '2026-12-07'
+    DailyLeaderboardProfile.objects.create(child=child, alias='Blue Bear 1')
+    DailyGameAttempt.objects.create(
+        child=child, day=day, game='count', age_group='6-8', hints=0, time_ms=2000,
+        correct=True, stars=3, points=100,
+    )
+    DailyLeagueMember.objects.create(child=child, week=day, age_group='6-8')
+    DailyCompetitionAward.objects.create(child=child, kind='trophy', key='test-trophy', day=day, game='count')
 
 
 class EndpointClassificationTests(TestCase):
@@ -178,20 +202,18 @@ class ChildDeletionPurgeTests(_ParentFixture):
         GameResult.objects.create(child_profile=child, game_type='quiz')
         DailyActivity.objects.create(child_profile=child, date='2026-01-01')
         Reward.objects.create(child_profile=child)
+        _seed_daily_competition(child)
 
         # Every model pointing at ChildProfile must be covered by the fixture above.
-        related = {
-            rel.related_model for rel in ChildProfile._meta.related_objects
-            if isinstance(rel.field, (ForeignKey, OneToOneField))
-        }
-        for model in related:
-            self.assertTrue(model.objects.filter(child_profile=child).exists(), f'fixture misses {model.__name__}')
+        related = _child_related_rows(child)
+        for model_name, rows in related.items():
+            self.assertTrue(rows.exists(), f'fixture misses {model_name}')
 
         response = self.client.delete(f'/api/profiles/{child.id}/')
         self.assertEqual(response.status_code, 204)
 
         self.assertFalse(ChildProfile.objects.filter(id=child.id).exists())
-        leftovers = {m.__name__: m.objects.filter(child_profile_id=child.id).count() for m in related}
+        leftovers = {name: rows.count() for name, rows in related.items()}
         self.assertEqual({k: v for k, v in leftovers.items() if v}, {})
 
     def test_cannot_delete_another_parents_child(self):
@@ -482,6 +504,10 @@ class AccountDeletionPurgeTests(_ParentFixture):
         GameResult.objects.create(child_profile=child, game_type='quiz', score=5)
         DailyActivity.objects.create(child_profile=child, date='2026-12-03', games_played=1)
         Reward.objects.create(child_profile=child, reward_type='badge', title='Starter', icon='*', points=10)
+        _seed_daily_competition(child)
+        related = _child_related_rows(child)
+        for model_name, rows in related.items():
+            self.assertTrue(rows.exists(), f'fixture misses {model_name}')
 
         # Wrong password must fail without deleting anything
         bad_res = self.client.post('/api/auth/delete-account/', {'password': 'wrong-password'}, format='json')
@@ -494,11 +520,7 @@ class AccountDeletionPurgeTests(_ParentFixture):
         self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
         self.assertFalse(Token.objects.filter(key=self.token.key).exists())
         self.assertFalse(ChildProfile.objects.filter(pk=child.pk).exists())
-        related = {
-            rel.related_model for rel in ChildProfile._meta.related_objects
-            if isinstance(rel.field, (ForeignKey, OneToOneField))
-        }
-        leftovers = {m.__name__: m.objects.filter(child_profile_id=child.id).count() for m in related}
+        leftovers = {name: rows.count() for name, rows in related.items()}
         self.assertEqual({k: v for k, v in leftovers.items() if v}, {})
         # Old token must no longer authenticate
         self.assertEqual(self.client.get('/api/auth/me/').status_code, 401)

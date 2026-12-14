@@ -45,13 +45,17 @@ describe('Group 4: Downloads, rendering, and accessibility', () => {
     expect(certSrc.toLowerCase()).not.toContain('screenshot');
   });
 
-  test('4.2 coloring.tsx attaches pointer, click, and press handlers with dedupe for mobile web', () => {
+  test('4.2 coloring.tsx attaches pointer and click on web without triggering react-native-svg onPress responder props', () => {
     const coloringSrc = fs.readFileSync(path.join(__dirname, '..', 'app', 'coloring.tsx'), 'utf8');
     expect(coloringSrc).toContain('onPointerUp: handler');
     expect(coloringSrc).toContain('onClick: handler');
     expect(coloringSrc).toContain('onPress: handler');
     expect(coloringSrc).toContain("touchAction: 'manipulation'");
     expect(coloringSrc).toContain('lastPartTapRef');
+    const webStart = coloringSrc.indexOf('if (isWeb) {');
+    const webEnd = coloringSrc.indexOf('return {', webStart + 20);
+    const webBlock = coloringSrc.slice(webStart, webEnd);
+    expect(webBlock).not.toContain('onPress:');
   });
 
   test('4.3 normal quiz answer cards declare accessibilityRole="button" and accessibilityLabel', () => {

@@ -10,6 +10,7 @@ interface AudioSpeakerButtonProps {
   onPress: () => void;
   size?: number;
   label?: string;
+  labelColor?: string;
   testID?: string;
 }
 
@@ -17,6 +18,7 @@ export const AudioSpeakerButton: React.FC<AudioSpeakerButtonProps> = ({
   onPress,
   size = 56,
   label,
+  labelColor,
   testID,
 }) => {
   const [isPressing, setIsPressing] = useState(false);
@@ -48,6 +50,8 @@ export const AudioSpeakerButton: React.FC<AudioSpeakerButtonProps> = ({
     <View style={styles.container}>
       <TouchableOpacity
         onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={label}
         activeOpacity={0.7}
         style={[
           styles.button,
@@ -68,7 +72,7 @@ export const AudioSpeakerButton: React.FC<AudioSpeakerButtonProps> = ({
           <AppIcon name="speaker" size={Math.round(size * 0.52)} />
         )}
       </TouchableOpacity>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label ? <Text style={[styles.label, labelColor && { color: labelColor }]}>{label}</Text> : null}
     </View>
   );
 };

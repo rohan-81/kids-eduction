@@ -1,0 +1,267 @@
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
+import Svg, { Path } from 'react-native-svg';
+import { DiamondArt, MoonArt, SphereArt, StarArt, SunArt } from '../art3d/Art3D';
+import { dailyAlias, dailyBoardCopy, dailyLeagueLevels, dailyUiCopy } from '../../data/dailyBoardCopy';
+import type { DailyBoard } from '../../services/dailyGameApi';
+import type { DailyResults } from '../../services/dailyGameStorage';
+import type { AgeGroup, AppLanguage } from '../../types';
+import { dailyClock, nextDailyGame } from '../../utils/dailyGames';
+import { formatNumberDigits } from '../../utils/languageData';
+
+const TIER_COLORS = ['#38BDF8', '#8B5CF6', '#F59E0B', '#94A3B8', '#06B6D4', '#EAB308'];
+const CROWN_3D = require('../../../assets/images/magic/ui_crown.webp');
+
+function renderTier3dIcon(idx: number, size: number) {
+  switch (idx) {
+    case 0: return <StarArt size={size} />;
+    case 1: return <MoonArt size={size} />;
+    case 2: return <SunArt size={size} />;
+    case 3: return <SphereArt size={size} />;
+    case 4: return <DiamondArt size={size} />;
+    default: return <Image source={CROWN_3D} style={{ width: size, height: size }} contentFit="contain" />;
+  }
+}
+
+interface Props {
+  language: AppLanguage;
+  ageGroup: AgeGroup;
+  board?: DailyBoard;
+  myAliasKey?: string;
+  myDisplayName?: string;
+  todayResults?: DailyResults;
+  knownConsent?: { child: number; optedIn: boolean };
+  onRequestConsent: (stateCode: string) => void;
+}
+
+export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisplayName, todayResults = {}, knownConsent, onRequestConsent }: Props) {
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const compact = width < 380;
+  const copy = dailyBoardCopy[language];
+  const ui = dailyUiCopy[language];
+  const levels = dailyLeagueLevels[language];
+  const currentLevel = board?.level ?? 0;
+  const daysLeft = board?.days_left ?? 3;
+  const entries = board?.entries ?? [];
+  const promoEntries = entries.slice(0, 5);
+  const lowerEntries = entries.slice(5);
+  const myAlias = board?.my_entry ? dailyAlias(board.my_entry.alias, language) : undefined;
+  const effectiveMyKey = myAliasKey ?? board?.my_entry?.alias;
+  const fifthPoints = entries[4]?.points;
+  const myPlace = board?.my_place ?? null;
+  const myPoints = board?.my_entry?.points ?? board?.my_points ?? 0;
+  const isInTopFive = myPlace != null && myPlace <= 5;
+  const pointsGap = myPlace != null && myPlace > 5 && fifthPoints != null
+    ? Math.max(1, fifthPoints - myPoints + 1)
+    : 0;
+  const nextUnplayed = nextDailyGame('count', todayResults[dailyClock().day] ?? {}, ageGroup);
+
+  return (
+    <View style={styles.container}>
+      {/* Top League Title + Days Left Pill (Img 7) */}
+      <View style={styles.topRow}>
+        <Text style={styles.leagueHeading}>{levels[currentLevel]} {ui.leagueSuffix}</Text>
+        <View style={styles.daysLeftPill}>
+          <Text style={styles.daysLeftText}>⏱ {formatNumberDigits(daysLeft, language)} {ui.daysLeft}</Text>
+        </View>
+      </View>
+
+      {/* 6-Tier Heraldic SVG Shield Ladder (Direct fills so it renders crisply on every device) */}
+      <View style={styles.ladderStrip}>
+        {levels.map((label, idx) => {
+          const active = idx === currentLevel;
+          const locked = idx > currentLevel;
+          const fill = locked ? '#CBD5E1' : TIER_COLORS[idx];
+          const w = active ? (compact ? 44 : 52) : (compact ? 35 : 42);
+          const h = active ? (compact ? 49 : 58) : (compact ? 39 : 46);
+          return (
+            <View key={label} style={[styles.tierItem, active && styles.tierActive]}>
+              <View style={[styles.shieldWrap, { width: w, height: h }]}>
+                <Svg width={w} height={h} viewBox="0 0 48 54" style={StyleSheet.absoluteFill}>
+                  <Path
+                    d="M24,3 L43,10 L43,26 C43,39 34,47 24,51 C14,47 5,39 5,26 L5,10 Z"
+                    fill={fill}
+                    stroke={active ? '#FEF08A' : '#FFFFFF'}
+                    strokeWidth={active ? '3' : '2'}
+                  />
+                  <Path d="M24,6 L40,12 L40,24 L8,24 L8,12 Z" fill="#FFFFFF" opacity="0.22" />
+                </Svg>
+                {renderTier3dIcon(idx, active ? (compact ? 22 : 27) : (compact ? 17 : 21))}
+                {locked && (
+                  <View style={styles.lockOverlay}><Text style={styles.lockMini}>🔒</Text></View>
+                )}
+              </View>
+              <Text style={[styles.tierName, active && styles.tierNameActive]} numberOfLines={1}>{label}</Text>
+            </View>
+          );
+        })}
+      </View>
+
+      {/* Promotion Info Pill (Img 7) */}
+      <View style={styles.promoHintPill}>
+        <Text style={styles.promoHintText}>⬆ {ui.topFivePromote}</Text>
+      </View>
+
+      {knownConsent && !knownConsent.optedIn && !myAlias ? (
+        <View style={styles.optInCard}>
+          <Text style={styles.optInText}>{ui.joinToSeeRank}</Text>
+          <Pressable accessibilityRole="button" style={styles.optInBtn} onPress={() => onRequestConsent('')}>
+            <Text style={styles.optInBtnText}>{copy.join}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <>
+          {/* Promotion Zone Container (Ranks 1–5) (Img 7) */}
+          <View style={styles.promoZoneBox}>
+            <View style={styles.promoZoneHeader}>
+              <Text style={styles.promoZoneLabel}>⬆ {ui.promoZone}</Text>
+            </View>
+            {promoEntries.length ? promoEntries.map(entry => {
+              const alias = dailyAlias(entry.alias, language);
+              const isMine = !!effectiveMyKey && entry.alias === effectiveMyKey;
+              return (
+                <View key={`${entry.rank}:${entry.alias}`} style={[styles.rankRow, isMine && styles.mineRow]}>
+                  <View style={[
+                    styles.rankNumCircle,
+                    entry.rank === 1 && styles.goldCircle,
+                    entry.rank === 2 && styles.silverCircle,
+                    entry.rank === 3 && styles.bronzeCircle,
+                  ]}>
+                    <Text style={[styles.rankNumText, entry.rank <= 3 && styles.whiteText]}>
+                      {formatNumberDigits(entry.rank, language)}
+                    </Text>
+                  </View>
+                  <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
+                  {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
+                  <Text style={styles.rowAlias} numberOfLines={1}>{isMine && myDisplayName ? myDisplayName : alias.name}</Text>
+                  <Text style={[styles.rowPts, isMine && styles.minePts]}>{formatNumberDigits(entry.points, language)} {copy.points}</Text>
+                </View>
+              );
+            }) : <Text style={styles.emptyText}>{copy.empty}</Text>}
+          </View>
+
+          {/* Lower Ranks 6+ (Img 7) */}
+          {lowerEntries.length > 0 && (
+            <View style={styles.lowerList}>
+              {lowerEntries.map(entry => {
+                const alias = dailyAlias(entry.alias, language);
+                const isMine = !!effectiveMyKey && entry.alias === effectiveMyKey;
+                return (
+                  <View key={`${entry.rank}:${entry.alias}`} style={[styles.rankRow, isMine && styles.mineRow]}>
+                    <Text style={[styles.lowerRankNum, isMine && styles.mineRankNum]}>
+                      {formatNumberDigits(entry.rank, language)}
+                    </Text>
+                    <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
+                    {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
+                    <Text style={styles.rowAlias} numberOfLines={1}>{isMine && myDisplayName ? myDisplayName : alias.name}</Text>
+                    <Text style={[styles.rowPts, isMine && styles.minePts]}>
+                      {formatNumberDigits(entry.points, language)} {copy.points}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </>
+      )}
+
+      {/* Dark Navy Action Bar (Img 7) */}
+      <View style={styles.stickyFooter}>
+        <View style={styles.footerUpBadge}><Text style={styles.footerUpArrow}>⬆</Text></View>
+        <Text style={styles.footerCopy}>
+          {isInTopFive
+            ? ui.inTopFive
+            : pointsGap > 0
+              ? `${ui.needForFive} ${formatNumberDigits(pointsGap, language)} ${ui.pointsNeeded}`
+              : ui.playToEnterTopFive}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          style={styles.playGoldBtn}
+          onPress={() => {
+            if (nextUnplayed) {
+              router.push({ pathname: '/daily/[game]', params: { game: nextUnplayed } });
+            } else {
+              router.push('/daily');
+            }
+          }}
+        >
+          <Text style={styles.playGoldText}>▶ {ui.play}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { gap: 12 },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 },
+  leagueHeading: { fontSize: 22, fontWeight: '900', color: '#4A1D06' },
+  daysLeftPill: {
+    backgroundColor: '#FFF7ED', borderColor: '#FDBA74', borderWidth: 1, borderRadius: 99,
+    paddingHorizontal: 11, paddingVertical: 5,
+  },
+  daysLeftText: { color: '#C2410C', fontSize: 12, fontWeight: '900' },
+  ladderStrip: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 4, paddingVertical: 6 },
+  tierItem: { flex: 1, alignItems: 'center', gap: 5 },
+  tierActive: { transform: [{ translateY: -4 }] },
+  shieldWrap: { alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  lockOverlay: { position: 'absolute', bottom: -3, right: -3, backgroundColor: '#FFFFFF', borderRadius: 99, padding: 1 },
+  lockMini: { fontSize: 9 },
+  tierName: { fontSize: 11, fontWeight: '700', color: '#64748B' },
+  tierNameActive: { backgroundColor: '#F59E0B', color: '#FFFFFF', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, overflow: 'hidden', fontWeight: '900' },
+  promoHintPill: {
+    alignSelf: 'center', backgroundColor: '#DCFCE7', borderColor: '#86EFAC', borderWidth: 1,
+    borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5,
+  },
+  promoHintText: { color: '#15803D', fontSize: 12, fontWeight: '900' },
+  optInCard: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#E5D8F6' },
+  optInText: { fontSize: 14, fontWeight: '800', color: '#4B306D', textAlign: 'center' },
+  optInBtn: { backgroundColor: '#6D28D9', borderRadius: 14, paddingHorizontal: 18, paddingVertical: 9 },
+  optInBtnText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
+  promoZoneBox: {
+    borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: '#10B981',
+    backgroundColor: '#ECFDF580', padding: 10, paddingTop: 18, gap: 6, position: 'relative',
+  },
+  promoZoneHeader: {
+    position: 'absolute', top: -11, alignSelf: 'center', backgroundColor: '#10B981',
+    borderRadius: 99, paddingHorizontal: 12, paddingVertical: 3,
+  },
+  promoZoneLabel: { color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
+  lowerList: { gap: 6 },
+  rankRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFFFFF',
+    borderRadius: 15, paddingVertical: 8, paddingHorizontal: 10, borderWidth: 1, borderColor: '#E5E7EB',
+  },
+  mineRow: { backgroundColor: '#FFF1F4', borderWidth: 2, borderColor: '#E11D62' },
+  rankNumCircle: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1F5F9' },
+  goldCircle: { backgroundColor: '#F59E0B' },
+  silverCircle: { backgroundColor: '#94A3B8' },
+  bronzeCircle: { backgroundColor: '#D97706' },
+  rankNumText: { fontSize: 12, fontWeight: '900', color: '#334155' },
+  whiteText: { color: '#FFFFFF' },
+  lowerRankNum: { width: 26, textAlign: 'center', fontSize: 13, fontWeight: '900', color: '#475569' },
+  mineRankNum: { color: '#E11D62' },
+  rowAvatarImg: { width: 24, height: 24, borderRadius: 12 },
+  youTag: { backgroundColor: '#E11D62', borderRadius: 99, paddingHorizontal: 7, paddingVertical: 1 },
+  youTagText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' },
+  rowAlias: { flex: 1, fontSize: 13, fontWeight: '800', color: '#1E293B' },
+  rowPts: { fontSize: 13, fontWeight: '900', color: '#475569', fontVariant: ['tabular-nums'] },
+  minePts: { color: '#E11D62' },
+  emptyText: { textAlign: 'center', color: '#64748B', fontWeight: '700', paddingVertical: 10 },
+  stickyFooter: {
+    backgroundColor: '#1E295E', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 10,
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10,
+  },
+  footerUpBadge: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#10B981', alignItems: 'center', justifyContent: 'center' },
+  footerUpArrow: { color: '#FFFFFF', fontSize: 16, fontWeight: '900' },
+  footerCopy: { flex: 1, color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
+  playGoldBtn: {
+    backgroundColor: '#F59E0B', borderRadius: 99, paddingHorizontal: 18, paddingVertical: 9,
+    borderBottomWidth: 3, borderBottomColor: '#B45309',
+  },
+  playGoldText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+});
+

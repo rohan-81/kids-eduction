@@ -40,6 +40,24 @@ describe('Lesson Titles, Did You Know Knowledge & Drill Audio', () => {
     expect(mapped.exampleMeaningHi).toBeUndefined();
   });
 
+  test('keeps localized phonics prompts with teaching pauses from the API', () => {
+    const mapped = mapBackendLesson({
+      stable_id: 'gu-bk-ki', category: 'gu-barakhadi', language: 'gu', symbol: 'કિ', title: 'કિ',
+      audio_prompt: 'કિ ... ક ને હ્રસ્વ ઇ કિ',
+      lesson_data: { audioPromptHi: 'कि ... क में छोटी इ की मात्रा कि' },
+    });
+    expect(getLessonAudio(mapped, 'gu').text).toBe('કિ ... ક ને હ્રસ્વ ઇ કિ');
+    expect(getLessonAudio(mapped, 'hi').text).toBe('कि ... क में छोटी इ की मात्रा कि');
+  });
+
+  test('uses the curated recording key when an older API record drops the vowel', () => {
+    const mapped = mapBackendLesson({
+      stable_id: 'gu-bk-ki', category: 'gu-barakhadi', language: 'gu', symbol: 'કિ', title: 'કિ',
+      audio_prompt: 'કિ ... ક ને હ્રસ્વ કિ',
+    });
+    expect(getLessonSpeechPayload(mapped, 'gu', '4-6').text).toBe('કિ ... ક ને હ્રસ્વ ઇ કિ');
+  });
+
   test('time-days-week and time-months-year have clean single-language funFacts', () => {
     for (const id of ['time-days-week', 'time-months-year']) {
       const lesson = LESSONS.find((l) => l.id === id)!;

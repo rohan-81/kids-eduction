@@ -5,11 +5,11 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Modal,
+  useWindowDimensions,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
@@ -17,7 +17,7 @@ import { soundEffects } from '../src/services/soundEffects';
 import { getTodayDateKey } from '../src/services/storageService';
 import { getScopedStorageKey } from '../src/utils/dailyLocks';
 import { getDailyMissionActivity, type DailyMissionActivity } from '../src/utils/dailyMissionTracker';
-import { KidModal } from '../src/components/fun';
+import { Glyph, KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
 import { kidTones, kidPalette } from '../src/theme/kidTheme';
 import { formatNumberDigits } from '../src/utils/languageData';
@@ -25,6 +25,7 @@ import { GoldCoinIcon, GoldCoinStack, CoinLabel } from '../src/components/common
 import * as Art from '../src/components/art3d/Art3D';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import type { AppRoute } from '../src/utils/navigationHelper';
+import { REWARD_ART } from '../src/utils/imageHelper';
 
 /** Mission / reward emoji ids -> 3D vector art (no raw emoji on screen). */
 const MISSION_ART: Record<string, React.FC<{ size?: number }>> = {
@@ -38,6 +39,13 @@ const MISSION_ART: Record<string, React.FC<{ size?: number }>> = {
 
 /** Daily Missions treasure chest reward (single source for the grant and the popup). */
 const CHEST_REWARD = { coins: 50, water: 5, stars: 3 };
+const MISSIONS_TO_UNLOCK = 2;
+const MISSION_COLORS = [
+  { fill: '#E6F6FF', edge: '#A9D8F1', ink: '#164D75' },
+  { fill: '#F2E9FF', edge: '#D9BFF4', ink: '#5D328A' },
+  { fill: '#E6F8EC', edge: '#AFE0C2', ink: '#235D46' },
+  { fill: '#FFF0D9', edge: '#F3CD94', ink: '#764610' },
+];
 
 interface MissionItem {
   id: string;
@@ -53,6 +61,7 @@ interface MissionItem {
 
 export default function MissionsScreen() {
   const router = useRouter();
+  const wide = useWindowDimensions().width >= 760;
   const { progress, claimMissionRewards, claimMissionChest, speak, language, currentUser, activeProfileId } = useApp();
   const activeLang = language || 'en';
 
@@ -161,7 +170,7 @@ export default function MissionsScreen() {
   }, [missions, today, currentUser?.id, activeProfileId, claimMissionRewards]);
 
   const completedCount = missions.filter((m) => m.current >= m.target).length;
-  const canOpenChest = completedCount >= 2;
+  const canOpenChest = completedCount >= MISSIONS_TO_UNLOCK;
 
   const handleOpenChest = async () => {
     if (chestOpened || chestBusyRef.current) return;
@@ -206,7 +215,7 @@ export default function MissionsScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="missionsBgGrad" />
-      <Header
+      <View style={styles.header}><Header
         title={
           activeLang === 'en'
             ? 'Daily Missions'
@@ -216,61 +225,76 @@ export default function MissionsScreen() {
         }
         showBack={true}
         backHref="/home"
-      />
+      /></View>
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* Surprise Treasure Chest Hero Card */}
-        <View style={[styles.chestHeroCard, shadows.card]}>
-          <View style={[styles.chestEmoji, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-            {chestOpened ? <Art.StarArt size={34} /> : null}
-            {canOpenChest || chestOpened ? <Art.GiftArt size={72} /> : <Art.KeyArt size={64} />}
-            {chestOpened ? <Art.StarArt size={34} /> : null}
+        <View style={[styles.chestHeroCard, wide && styles.chestHeroWide, shadows.card]}>
+          <View style={[styles.chestArt, wide && styles.chestArtWide]} pointerEvents="none">
+            <View style={styles.chestHalo} />
+            <Image source={REWARD_ART.gift} style={styles.gift} contentFit="contain" />
+            <View style={styles.chestKey}>
+              {canOpenChest || chestOpened ? <Art.StarArt size={50} /> : <Art.KeyArt size={50} />}
+            </View>
           </View>
-          <Text style={styles.chestTitle}>
-            {chestOpened
-              ? (activeLang === 'en' ? 'Treasure Chest Opened!' : activeLang === 'hi' ? 'जादुई संदूक खुल गया!' : 'તિજોરી ખૂલી ગઈ!')
-              : canOpenChest
-              ? (activeLang === 'en' ? 'Ready to Open Chest!' : activeLang === 'hi' ? 'संदूक खोलने के लिए तैयार!' : 'તિજોરી ખોલવા માટે તૈયાર!')
-              : (activeLang === 'en' ? 'Magic Treasure Chest' : activeLang === 'hi' ? 'जादुई गुप्त संदूक' : 'જાદુઈ સરપ્રાઈઝ તિજોરી')}
-          </Text>
-          <Text style={styles.chestSubtitle}>
-            {chestOpened
-              ? (activeLang === 'en'
-                  ? "You unlocked today's big treasure!"
-                  : activeLang === 'hi'
-                  ? 'आपने आज का बड़ा खजाना पा लिया है!'
-                  : 'તમે આજનો મોટો ખજાનો મેળવી લીધો છે!')
-              : canOpenChest
-              ? (activeLang === 'en'
-                  ? 'Congratulations! Tap to open the chest!'
-                  : activeLang === 'hi'
-                  ? 'बधाई हो! संदूक खोलने के लिए टैप करें!'
-                  : 'અભિનંદન! તિજોરી ખોલવા માટે ટેપ કરો!')
-              : (activeLang === 'en'
-                  ? 'Complete 2 missions to unlock the mystery treasure!'
-                  : activeLang === 'hi'
-                  ? '२ मिशन पूरे करें और रहस्यमयी खजाना खोलें!'
-                  : '૨ મિશન્સ પૂરા કરો અને અંદર રહેલો ખજાનો અનલોક કરો!')}
-          </Text>
-
-          <TouchableOpacity
-            style={[
-              styles.openChestBtn,
-              !canOpenChest && !chestOpened && styles.openChestBtnDisabled,
-              chestOpened && styles.openChestBtnCompleted,
-            ]}
-            onPress={handleOpenChest}
-            disabled={chestOpened || !canOpenChest}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.openChestBtnText}>
+          <View style={[styles.chestCopy, wide && styles.chestCopyWide]}>
+            <Text accessibilityRole="header" style={[styles.chestTitle, wide && styles.chestTitleWide]}>
               {chestOpened
-                ? (activeLang === 'en' ? 'Treasure Claimed (+50 coins)' : activeLang === 'hi' ? 'खजाना मिला (+५० सिक्के)' : 'ખજાનો મેળવી લીધો (+૫૦ સિક્કા)')
+                ? (activeLang === 'en' ? 'Treasure Chest Opened!' : activeLang === 'hi' ? 'जादुई संदूक खुल गया!' : 'તિજોરી ખૂલી ગઈ!')
                 : canOpenChest
-                ? (activeLang === 'en' ? 'Open Chest!' : activeLang === 'hi' ? 'संदूक खोलें!' : 'તિજોરી ખોલો!')
-                : (activeLang === 'en' ? 'Still Locked' : activeLang === 'hi' ? 'अभी बंद है' : 'હજી લોક છે')}
+                ? (activeLang === 'en' ? 'Ready to Open Chest!' : activeLang === 'hi' ? 'संदूक खोलने के लिए तैयार!' : 'તિજોરી ખોલવા માટે તૈયાર!')
+                : (activeLang === 'en' ? 'Magic Treasure Chest' : activeLang === 'hi' ? 'जादुई गुप्त संदूक' : 'જાદુઈ સરપ્રાઈઝ તિજોરી')}
             </Text>
-          </TouchableOpacity>
+            <Text style={styles.chestSubtitle}>
+              {chestOpened
+                ? (activeLang === 'en'
+                    ? "You unlocked today's big treasure!"
+                    : activeLang === 'hi'
+                    ? 'आपने आज का बड़ा खजाना पा लिया है!'
+                    : 'તમે આજનો મોટો ખજાનો મેળવી લીધો છે!')
+                : canOpenChest
+                ? (activeLang === 'en'
+                    ? 'Congratulations! Tap to open the chest!'
+                    : activeLang === 'hi'
+                    ? 'बधाई हो! संदूक खोलने के लिए टैप करें!'
+                    : 'અભિનંદન! તિજોરી ખોલવા માટે ટેપ કરો!')
+                : (activeLang === 'en'
+                    ? 'Complete 2 missions to unlock the mystery treasure!'
+                    : activeLang === 'hi'
+                    ? '२ मिशन पूरे करें और रहस्यमयी खजाना खोलें!'
+                    : '૨ મિશન્સ પૂરા કરો અને અંદર રહેલો ખજાનો અનલોક કરો!')}
+            </Text>
+
+            <View style={styles.unlockProgress}
+              accessibilityRole="progressbar"
+              accessibilityValue={{ min: 0, max: MISSIONS_TO_UNLOCK, now: Math.min(completedCount, MISSIONS_TO_UNLOCK) }}>
+              {Array.from({ length: MISSIONS_TO_UNLOCK }, (_, index) => (
+                <View key={index} style={[styles.unlockSegment, (chestOpened || completedCount > index) && styles.unlockSegmentFilled]} />
+              ))}
+              <Text style={styles.unlockCount}>{formatNumberDigits(Math.min(completedCount, MISSIONS_TO_UNLOCK), activeLang)}/{formatNumberDigits(MISSIONS_TO_UNLOCK, activeLang)}</Text>
+            </View>
+            <TouchableOpacity
+              accessibilityRole="button"
+              style={[
+                styles.openChestBtn,
+                !canOpenChest && !chestOpened && styles.openChestBtnDisabled,
+                chestOpened && styles.openChestBtnCompleted,
+              ]}
+              onPress={handleOpenChest}
+              disabled={chestOpened || !canOpenChest}
+              activeOpacity={0.8}
+            >
+              <Glyph name={chestOpened ? 'check' : canOpenChest ? 'sparkle' : 'lock'} size={18}
+                color={!canOpenChest && !chestOpened ? '#F9E3A3' : '#502C17'} strokeWidth={2.3} />
+              <Text style={[styles.openChestBtnText, !canOpenChest && !chestOpened && styles.openChestBtnTextLocked]}>
+                {chestOpened
+                  ? (activeLang === 'en' ? 'Treasure Claimed (+50 coins)' : activeLang === 'hi' ? 'खजाना मिला (+५० सिक्के)' : 'ખજાનો મેળવી લીધો (+૫૦ સિક્કા)')
+                  : canOpenChest
+                  ? (activeLang === 'en' ? 'Open Chest!' : activeLang === 'hi' ? 'संदूक खोलें!' : 'તિજોરી ખોલો!')
+                  : (activeLang === 'en' ? 'Still Locked' : activeLang === 'hi' ? 'अभी बंद है' : 'હજી લોક છે')}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Progress Tracker */}
@@ -292,16 +316,18 @@ export default function MissionsScreen() {
         </View>
 
         {/* Missions List */}
-        <View style={styles.missionsList}>
-          {missions.map((m) => {
+        <View style={[styles.missionsList, wide && styles.missionsGrid]}>
+          {missions.map((m, index) => {
             const isDone = m.current >= m.target;
+            const tone = MISSION_COLORS[index % MISSION_COLORS.length];
 
             return (
-              <View key={m.id} style={[styles.missionCard, isDone && styles.missionCardDone, shadows.soft]}>
+              <View key={m.id} style={[styles.missionCard, wide && styles.missionCardWide,
+                { backgroundColor: tone.fill, borderColor: tone.edge }, isDone && styles.missionCardDone]}>
                 <View style={styles.missionLeftCol}>
-                  <View style={styles.missionIcon}>{React.createElement(MISSION_ART[m.icon] ?? Art.StarArt, { size: 38 })}</View>
+                  <View style={styles.missionIcon}>{React.createElement(MISSION_ART[m.icon] ?? Art.StarArt, { size: 44 })}</View>
                   <View style={styles.missionTexts}>
-                    <Text style={styles.missionCardTitle}>
+                    <Text style={[styles.missionCardTitle, { color: tone.ink }]}>
                       {getMissionTitle(m)}
                     </Text>
                     <CoinLabel size={16} iconAfter textStyle={styles.missionRewardText}>
@@ -316,19 +342,23 @@ export default function MissionsScreen() {
 
                 {isDone ? (
                   <View style={styles.doneBadge}>
+                    <Glyph name="check" size={15} color="#FFFFFF" strokeWidth={2.5} />
                     <Text style={styles.doneText}>
                       {activeLang === 'en' ? 'Done' : activeLang === 'gu' ? 'પૂર્ણ' : 'पूर्ण'}
                     </Text>
                   </View>
                 ) : (
                   <TouchableOpacity
-                    style={styles.goBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel={getMissionTitle(m)}
+                    style={[styles.goBtn, { backgroundColor: tone.ink }]}
                     onPress={() => router.push(m.route)}
                     activeOpacity={0.8}
                   >
                     <Text style={styles.goBtnText}>
                       {activeLang === 'en' ? 'Start' : activeLang === 'hi' ? 'शुरू करें' : 'શરૂ કરો'}
                     </Text>
+                    <Glyph name="next" size={15} strokeWidth={2.5} />
                   </TouchableOpacity>
                 )}
               </View>
@@ -383,9 +413,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
   },
+  header: { width: '100%', maxWidth: 1080, alignSelf: 'center' },
   container: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxxl * 2,
+    width: '100%', maxWidth: 1080, alignSelf: 'center',
+    paddingHorizontal: 14, paddingBottom: 34,
   },
   chestTokens: {
     flexDirection: 'row',
@@ -410,47 +441,60 @@ const styles = StyleSheet.create({
     color: kidPalette.inkMuted,
   },
   chestHeroCard: {
-    backgroundColor: '#FEF9E7',
-    borderRadius: radii.card + 6,
-    padding: spacing.xl,
+    backgroundColor: '#352055',
+    borderRadius: 30,
+    padding: 17,
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#F9E79F',
-    marginBottom: spacing.xl,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: '#684594',
+    marginBottom: 22,
   },
-  chestEmoji: {
-    marginBottom: spacing.xs,
-  },
+  chestHeroWide: { flexDirection: 'row', minHeight: 244, padding: 24, gap: 34 },
+  chestArt: { width: 144, height: 116, justifyContent: 'center', alignItems: 'center' },
+  chestArtWide: { width: 229, height: 200 },
+  chestHalo: { position: 'absolute', width: '82%', aspectRatio: 1, borderRadius: 130, borderWidth: 1, borderColor: '#9472BB', backgroundColor: '#56347C' },
+  gift: { width: '89%', height: '100%' },
+  chestKey: { position: 'absolute', bottom: 0, right: 0, padding: 1, borderRadius: 30, backgroundColor: '#FFE7AA' },
+  chestCopy: { alignItems: 'center', gap: 10, minWidth: 0, alignSelf: 'stretch' },
+  chestCopyWide: { flex: 1, alignSelf: 'center', alignItems: 'flex-start' },
   chestTitle: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: '#7D6608',
-    marginBottom: 4,
+    fontSize: 25,
+    fontWeight: '900',
+    color: '#FFF7E3',
   },
+  chestTitleWide: { fontSize: 34 },
   chestSubtitle: {
     fontSize: 14,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginBottom: spacing.lg,
+    fontWeight: '600',
+    color: '#F2E6FF',
   },
+  unlockProgress: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  unlockSegment: { width: 48, height: 8, borderRadius: 5, backgroundColor: '#6A498D' },
+  unlockSegmentFilled: { backgroundColor: '#F6CF65' },
+  unlockCount: { fontSize: 13, color: '#FFFFFF', fontWeight: '800' },
   openChestBtn: {
-    backgroundColor: '#F39C12',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radii.full,
-    ...shadows.soft,
+    backgroundColor: '#FFD778',
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    minHeight: 44,
+    borderRadius: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
   },
   openChestBtnDisabled: {
-    backgroundColor: '#BDC3C7',
+    backgroundColor: '#533572',
   },
   openChestBtnCompleted: {
-    backgroundColor: '#27AE60',
+    backgroundColor: '#B5EACB',
   },
   openChestBtnText: {
     color: '#451A03',
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '800',
   },
+  openChestBtnTextLocked: { color: '#FFF1D6' },
   progressHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -458,28 +502,34 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   progressTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    fontSize: 22,
+    fontWeight: '900',
+    color: '#352055',
   },
   progressCounter: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.accent,
+    color: '#255D46',
+    backgroundColor: '#DFF5E8',
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
   missionsList: {
-    gap: spacing.md,
+    gap: 12,
   },
+  missionsGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   missionCard: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: radii.card,
-    padding: spacing.md + 2,
-    borderWidth: 1.5,
-    borderColor: '#EAEDED',
+    borderRadius: 23,
+    padding: 12,
+    borderWidth: 1,
+    borderBottomWidth: 4,
+    minHeight: 83,
   },
+  missionCardWide: { flexBasis: '47%', flexGrow: 1, minHeight: 105, padding: 15 },
   missionCardDone: {
     backgroundColor: '#EAFAF1',
     borderColor: '#A9DFBF',
@@ -493,9 +543,13 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   missionIcon: {
-    width: 38,
-    height: 38,
+    width: 53,
+    height: 53,
     flexShrink: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 15,
+    backgroundColor: '#FFFFFFC9',
   },
   missionTexts: {
     flex: 1,
@@ -503,22 +557,17 @@ const styles = StyleSheet.create({
   },
   missionCardTitle: {
     fontSize: 16,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  missionCardSubtitle: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 1,
+    fontWeight: '900',
   },
   missionRewardText: {
     fontSize: 12,
-    fontWeight: '500',
-    color: '#E67E22',
+    fontWeight: '800',
+    color: '#77430A',
     marginTop: 2,
   },
   doneBadge: {
-    backgroundColor: '#27AE60',
+    backgroundColor: '#236C4B',
+    flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2,
     borderRadius: radii.full,
@@ -530,70 +579,15 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   goBtn: {
-    backgroundColor: '#2C3E50',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
-    borderRadius: radii.full,
+    paddingHorizontal: 9,
+    minHeight: 43,
+    borderRadius: 13,
     flexShrink: 0,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4,
   },
   goBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '500',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.xl,
-  },
-  modalBox: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: radii.card + 6,
-    padding: spacing.xl,
-    alignItems: 'center',
-    maxWidth: 360,
-    width: '100%',
-  },
-  modalEmoji: {
-    fontSize: 44,
-    marginBottom: spacing.sm,
-  },
-  modalTitle: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: '#F39C12',
-    marginBottom: spacing.xs,
-  },
-  modalDesc: {
-    fontSize: 14,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: spacing.lg,
-  },
-  rewardsList: {
-    backgroundColor: '#FEF9E7',
-    padding: spacing.md,
-    borderRadius: radii.md,
-    width: '100%',
-    gap: spacing.xs,
-    marginBottom: spacing.lg,
-  },
-  rewardItem: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#7D6608',
-  },
-  modalCloseBtn: {
-    backgroundColor: '#27AE60',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radii.full,
-  },
-  modalCloseText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '800',
   },
 });

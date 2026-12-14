@@ -25,6 +25,8 @@ import { BottomNav } from '../src/components/BottomNav';
 import { soundEffects } from '../src/services/soundEffects';
 import { AppLanguage } from '../src/types';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { getDailyConsent, setDailyConsent } from '../src/services/dailyGameApi';
+import { dailyBoardCopy } from '../src/data/dailyBoardCopy';
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -40,12 +42,17 @@ export default function SettingsScreen() {
     resetAll,
     deleteAccount,
     currentUser,
+    activeProfileId,
     isAuthenticated,
     session,
     logoutUser,
   } = useApp();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
+  const leaderboardChild = isAuthenticated ? Number(activeProfileId) || undefined : undefined;
+  const [boardConsent, setBoardConsent] = useState<{ child: number; optedIn: boolean }>();
+  const [boardError, setBoardError] = useState(false);
+  const showOnBoard = { en: 'Show on leaderboard', gu: 'લીડરબોર્ડ પર બતાવો', hi: 'लीडरबोर्ड पर दिखाएँ' };
 
   // Wellness controls are persisted through screenWellnessService (they were local-only state
   // before, so changing them had no effect). Loosening them is a parent decision -> math gate.
@@ -57,6 +64,7 @@ export default function SettingsScreen() {
     | { kind: 'reset' }
     | { kind: 'deleteAccount' }
     | { kind: 'changePassword' }
+    | { kind: 'leaderboard'; child: number; value: boolean }
     | null
   >(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -76,6 +84,15 @@ export default function SettingsScreen() {
   const dialogDelayRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    if (!leaderboardChild) return;
+    let active = true;
+    getDailyConsent(leaderboardChild).then(value => {
+      if (active) setBoardConsent({ child: leaderboardChild, optedIn: value.opted_in });
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [leaderboardChild]);
+
+  useEffect(() => {
     screenWellnessService.getScreenTimeLimit().then(setScreenLimit);
     screenWellnessService.getEyeCareEnabled().then(setEyeCare);
     return () => {
@@ -87,7 +104,16 @@ export default function SettingsScreen() {
     const change = pendingChange;
     setPendingChange(null);
     if (!change) return;
-    if (change.kind === 'limit') {
+    if (change.kind === 'leaderboard') {
+      if (change.child !== leaderboardChild) return;
+      setBoardError(false);
+      try {
+        const result = await setDailyConsent(change.child, change.value);
+        setBoardConsent({ child: change.child, optedIn: result.opted_in });
+      } catch {
+        setBoardError(true);
+      }
+    } else if (change.kind === 'limit') {
       await screenWellnessService.setScreenTimeLimit(change.id);
       setScreenLimit(change.id);
     } else if (change.kind === 'eye') {
@@ -429,6 +455,18 @@ export default function SettingsScreen() {
           </View>
         </View>
 
+        {leaderboardChild && boardConsent?.child === leaderboardChild && <View style={[styles.sectionCard, shadows.card]}>
+          <View style={styles.settingRow}>
+            <View style={styles.settingTextCol}>
+              <Text style={styles.settingLabel}>{showOnBoard[language]}</Text>
+              <Text style={styles.settingSub}>{dailyBoardCopy[language].private}</Text>
+            </View>
+            <Switch value={boardConsent.optedIn} accessibilityLabel={showOnBoard[language]}
+              onValueChange={value => setPendingChange({ kind: 'leaderboard', child: leaderboardChild, value })} />
+          </View>
+          {boardError && <Text accessibilityRole="alert" style={styles.settingSub}>{dailyBoardCopy[language].unavailable}</Text>}
+        </View>}
+
         {/* Audio Controls */}
         <View style={[styles.sectionCard, shadows.card]}>
           <Text style={styles.sectionTitle}>
@@ -638,7 +676,9 @@ export default function SettingsScreen() {
         visible={pendingChange !== null}
         language={language}
         reason={
-          pendingChange?.kind === 'deleteAccount'
+          pendingChange?.kind === 'leaderboard'
+            ? dailyBoardCopy[language].parent
+            : pendingChange?.kind === 'deleteAccount'
             ? language === 'gu'
               ? 'એકાઉન્ટ ડિલીટ કરવા માટે કૃપા કરીને આ સવાલનો જવાબ આપો:'
               : language === 'hi'

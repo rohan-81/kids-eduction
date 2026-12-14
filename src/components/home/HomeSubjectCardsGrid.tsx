@@ -35,18 +35,6 @@ const CHALLENGE_TONE: ClayCardColors = { fill: '#F5F3FF', border: '#C4B5FD', lip
 
 export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ language }) => {
   const router = useSafeRouter();
-  const { progress, currentUser, activeProfileId } = useApp();
-  const scopeToken = `${currentUser?.id ?? 'guest'}:${activeProfileId}`;
-  const { isClaimedToday: isChallengeDoneToday } = useDailyLock('challenge', progress.lastChallengeDate, scopeToken);
-  const [countdown, setCountdown] = React.useState<string>(() => getRemainingTimeToMidnight());
-
-  React.useEffect(() => {
-    if (!isChallengeDoneToday) return;
-    setCountdown(getRemainingTimeToMidnight());
-    const timer = setInterval(() => setCountdown(getRemainingTimeToMidnight()), 1000);
-    return () => clearInterval(timer);
-  }, [isChallengeDoneToday]);
-
   const { width } = useWindowDimensions();
   const cardWidth: DimensionValue = width < 310 ? '100%' : width >= 768 ? '31.8%' : '48.2%';
   const artSize = width < 360 ? 68 : width < 768 ? 80 : 92;
@@ -89,73 +77,90 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
         })}
       </View>
 
-      {/* ==================== TODAY'S CHALLENGE ==================== */}
-      <ClayPressCard
-        colors={CHALLENGE_TONE}
-        sound="levelUp"
-        lip={4}
-        onPress={() => router.push('/challenge')}
-        accessibilityLabel={accessibilityText(language, "Today's Challenge")}
-        style={styles.challengeOuter}
-        faceStyle={styles.challengeFace}
-        background={
-          <Svg width="100%" height="100%">
-            <Defs>
-              <LinearGradient id="home-challenge-glow" x1="0" y1="0" x2="1" y2="1">
-                <Stop offset="0%" stopColor="#EDE9FE" />
-                <Stop offset="55%" stopColor="#F5F3FF" />
-                <Stop offset="100%" stopColor="#E0F2FE" />
-              </LinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#home-challenge-glow)" />
-          </Svg>
-        }
-      >
-        {(press) => (
-          <>
-            <View style={styles.starBubble}>
-              <Image source={SUBJECT_CARD_ART.star} contentFit="contain" style={styles.starArt} />
-            </View>
-            <View style={styles.challengeTextCol}>
-              <Text style={styles.challengeHeading} numberOfLines={2}>
-                {isChallengeDoneToday
-                  ? tr(language, { gu: 'આજનો પડકાર ✓', hi: 'आज की चुनौती ✓', en: "Today's Challenge ✓" })
-                  : tr(language, { gu: 'આજનો પડકાર', hi: 'आज की चुनौती', en: "Today's Challenge" })}
-              </Text>
-              <Text style={styles.challengeSub} numberOfLines={2}>
-                {isChallengeDoneToday
-                  ? tr(language, {
-                      gu: `આજનો ક્વિઝ પૂર્ણ! નવો ક્વિઝ: ${formatMathExpression(countdown, language)}`,
-                      hi: `आज की क्विज़ पूरी! नई क्विज़: ${formatMathExpression(countdown, language)}`,
-                      en: `Completed today! Next quiz in: ${countdown}`,
-                    })
-                  : tr(language, {
-                      gu: '૫ પ્રશ્નો પૂર્ણ કરો અને સ્ટાર મેળવો!',
-                      hi: '५ सवाल पूरे करें और सितारा पाएं!',
-                      en: 'Complete 5 questions and earn a star!',
-                    })}
-              </Text>
-            </View>
-            {/* 3D round arrow button: sinks onto its own lip with the card press */}
-            <View style={styles.arrowOuter}>
-              <View style={styles.arrowLip} />
-              <Animated.View
-                style={[
-                  styles.arrowFace,
-                  { transform: [{ translateY: press.interpolate({ inputRange: [0, 1], outputRange: [0, 4] }) }] },
-                ]}
-              >
-                <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-                  <Path d="M9 5.5L15.5 12L9 18.5" stroke="#FFFFFF" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
-                </Svg>
-              </Animated.View>
-            </View>
-          </>
-        )}
-      </ClayPressCard>
     </View>
   );
 };
+
+export function DailyChallengeCard({ language }: HomeSubjectCardsGridProps) {
+  const router = useSafeRouter();
+  const { progress, currentUser, activeProfileId } = useApp();
+  const scopeToken = `${currentUser?.id ?? 'guest'}:${activeProfileId}`;
+  const { isClaimedToday: isChallengeDoneToday } = useDailyLock('challenge', progress.lastChallengeDate, scopeToken);
+  const [countdown, setCountdown] = React.useState<string>(() => getRemainingTimeToMidnight());
+
+  React.useEffect(() => {
+    if (!isChallengeDoneToday) return;
+    setCountdown(getRemainingTimeToMidnight());
+    const timer = setInterval(() => setCountdown(getRemainingTimeToMidnight()), 1000);
+    return () => clearInterval(timer);
+  }, [isChallengeDoneToday]);
+
+  return (
+    <ClayPressCard
+      colors={CHALLENGE_TONE}
+      sound="levelUp"
+      lip={4}
+      onPress={() => router.push('/challenge')}
+      accessibilityLabel={accessibilityText(language, "Today's Challenge")}
+      style={styles.challengeOuter}
+      faceStyle={styles.challengeFace}
+      background={
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="home-challenge-glow" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0%" stopColor="#EDE9FE" />
+              <Stop offset="55%" stopColor="#F5F3FF" />
+              <Stop offset="100%" stopColor="#E0F2FE" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#home-challenge-glow)" />
+        </Svg>
+      }
+    >
+      {(press) => (
+        <>
+          <View style={styles.starBubble}>
+            <Image source={SUBJECT_CARD_ART.star} contentFit="contain" style={styles.starArt} />
+          </View>
+          <View style={styles.challengeTextCol}>
+            <Text style={styles.challengeHeading} numberOfLines={2}>
+              {isChallengeDoneToday
+                ? tr(language, { gu: 'આજનો પડકાર ✓', hi: 'आज की चुनौती ✓', en: "Today's Challenge ✓" })
+                : tr(language, { gu: 'આજનો પડકાર', hi: 'आज की चुनौती', en: "Today's Challenge" })}
+            </Text>
+            <Text style={styles.challengeSub} numberOfLines={2}>
+              {isChallengeDoneToday
+                ? tr(language, {
+                    gu: `આજનો ક્વિઝ પૂર્ણ! નવો ક્વિઝ: ${formatMathExpression(countdown, language)}`,
+                    hi: `आज की क्विज़ पूरी! नई क्विज़: ${formatMathExpression(countdown, language)}`,
+                    en: `Completed today! Next quiz in: ${countdown}`,
+                  })
+                : tr(language, {
+                    gu: '૫ પ્રશ્નો પૂર્ણ કરો અને સ્ટાર મેળવો!',
+                    hi: '५ सवाल पूरे करें और सितारा पाएं!',
+                    en: 'Complete 5 questions and earn a star!',
+                  })}
+            </Text>
+          </View>
+          {/* 3D round arrow button: sinks onto its own lip with the card press */}
+          <View style={styles.arrowOuter}>
+            <View style={styles.arrowLip} />
+            <Animated.View
+              style={[
+                styles.arrowFace,
+                { transform: [{ translateY: press.interpolate({ inputRange: [0, 1], outputRange: [0, 4] }) }] },
+              ]}
+            >
+              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+                <Path d="M9 5.5L15.5 12L9 18.5" stroke="#FFFFFF" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
+            </Animated.View>
+          </View>
+        </>
+      )}
+    </ClayPressCard>
+  );
+}
 
 const styles = StyleSheet.create({
   sectionContainer: {
