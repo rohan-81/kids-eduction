@@ -24,6 +24,11 @@ describe('Dynamic Content & Model Service', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
+    jest.spyOn(global, 'fetch').mockRejectedValue(new Error('Offline'));
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   test('fetchCategories returns categories and falls back gracefully', async () => {

@@ -61,6 +61,7 @@ export default function SetupScreen() {
 
   const startSetup = async () => {
     if (skipInFlight.current) return;
+    if (status === 'downloading' && setupAttempt.current > 0) return;
     const attempt = ++setupAttempt.current;
     const isCurrent = () => isMountedRef.current && attempt === setupAttempt.current;
     setStatus('downloading');
@@ -144,6 +145,13 @@ export default function SetupScreen() {
         : language === 'hi'
         ? 'सब तैयार है! 🎉'
         : 'All ready! 🎉';
+    }
+    if (progress.retryAttempt && progress.retryAttempt > 0) {
+      return language === 'gu'
+        ? `સર્વર ચાલુ થઈ રહ્યું છે... ફરી પ્રયાસ (${progress.retryAttempt}/${progress.maxRetries || 2})`
+        : language === 'hi'
+        ? `सर्वर शुरू हो रहा है... पुनः प्रयास (${progress.retryAttempt}/${progress.maxRetries || 2})`
+        : `Server waking up... retrying (${progress.retryAttempt}/${progress.maxRetries || 2})`;
     }
     return language === 'gu'
       ? 'લર્નિંગ પેક ડાઉનલોડ થઈ રહ્યું છે (~30 MB, એક જ વાર)...'

@@ -9,12 +9,14 @@ export interface ParsedSentryDsn {
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const TOKEN_RE = /\b(?:Token|Bearer)\s+[A-Za-z0-9._-]{12,}/gi;
 const HEX_SECRET_RE = /\b[a-f0-9]{32,64}\b/gi;
+const SENSITIVE_KV_RE = /\b(password|passcode|otp|childName|child_name|nickname|id_token|secret)\b\s*[:=]\s*(['"]?)[^,\s}&"']+\2/gi;
 
 export function scrubSensitiveText(input: string): string {
   return String(input || '')
     .replace(EMAIL_RE, '[redacted-email]')
     .replace(TOKEN_RE, '[redacted-token]')
     .replace(HEX_SECRET_RE, '[redacted-hex]')
+    .replace(SENSITIVE_KV_RE, '$1=[redacted]')
     .slice(0, 1200);
 }
 

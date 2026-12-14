@@ -236,12 +236,12 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home' }) => 
         { paddingBottom: Math.max(insets.bottom, Platform.OS === 'ios' ? 14 : 10) },
       ]}
     >
-      {/* Seamless fade shield softly fades scrolling content above the bar and hides anything below it */}
+      {/* Fade scrolling content beneath the floating bar. */}
       <View
         pointerEvents="none"
         style={[
           styles.navShield,
-          { height: 128 + Math.max(insets.bottom, Platform.OS === 'ios' ? 14 : 10) },
+          { height: (isCompact ? 64 : kidSizes.tabBar) + Math.max(insets.bottom, Platform.OS === 'ios' ? 14 : 10) },
         ]}
       >
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>

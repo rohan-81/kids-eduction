@@ -219,6 +219,13 @@ export function mapBackendGameQuestion(item: BackendGameQuestion, fallbackType: 
   let prompt = item.question_text;
   let audioText = item.audio_text || item.question_text;
 
+  if (resolvedType === 'balloon-pop' && lang !== 'en') {
+    const stripEnglishBalloon = (text: string) =>
+      text.replace(/\s*\([A-Za-z][A-Za-z\s]*Balloon\)/gi, '').replace(/\s{2,}/g, ' ').trim();
+    prompt = stripEnglishBalloon(prompt);
+    audioText = stripEnglishBalloon(audioText);
+  }
+
   if (resolvedType === 'picture-matching') {
     const vis = item.display_visual || '';
     const isBird = vis === '🦚' || vis === '🦆' || /પક્ષી|bird|पक्षी/.test(prompt);
@@ -692,7 +699,12 @@ export const apiService = {
       gameType === 'picture-matching' &&
       Array.isArray(cached) &&
       cached.some((q) => /ગૌમાતા|દૂધ આપનાર|ચિત્ર જુઓ:|Look at the picture:|चित्र देखें:/.test(q?.prompt || ''));
-    if (Array.isArray(cached) && cached.length > 0 && !hasStalePicturePrompt) {
+    const hasStaleBalloonPrompt =
+      gameType === 'balloon-pop' &&
+      language !== 'en' &&
+      Array.isArray(cached) &&
+      cached.some((q) => /\([A-Za-z\s]*Balloon\)/i.test(q?.prompt || ''));
+    if (Array.isArray(cached) && cached.length > 0 && !hasStalePicturePrompt && !hasStaleBalloonPrompt) {
       void refresh();
       return cached;
     }

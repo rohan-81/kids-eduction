@@ -107,10 +107,12 @@ describe('Test report Dec 7 fixes', () => {
     expect(src).toContain('isPasswordFieldError && styles.inputContainerError');
   });
 
-  test('D: game play area sits a little high instead of in the middle', () => {
+  test('D: game play area sits comfortably with balanced spacing on tall screens', () => {
     const src = read('app/games/[type].tsx');
-    expect(src).toMatch(/fillSpacerTop: \{\s*flexGrow: 1,\s*maxHeight: 16,/);
-    expect(src).toMatch(/fillSpacerBottom: \{\s*flexGrow: 3,/);
+    expect(src).toMatch(/fillSpacerTop: \{\s*flexGrow: 0\.25,\s*maxHeight: 12,/);
+    expect(src).toMatch(/fillSpacerBottom: \{\s*flexGrow: 0\.35,/);
+    expect(src).toContain('playAreaRoomy');
+    expect(src).toContain('gameContentRoomy');
     expect(src).toMatch(/<View style=\{styles\.fillSpacerTop\} pointerEvents="none" \/>\s*\{\/\* Game-show HUD/);
     expect(src).toMatch(/<View style=\{styles\.fillSpacerBottom\} pointerEvents="none" \/>\s*<\/ScrollView>/);
   });

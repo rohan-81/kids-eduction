@@ -337,7 +337,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     rowGap: 8,
-    columnGap: 8,
   },
   worldChip: {
     borderWidth: 1.5,
@@ -348,7 +347,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   worldChipMobile: {
-    width: '48.6%',
+    width: '48%',
   },
   worldChipWide: {
     width: '23.6%',

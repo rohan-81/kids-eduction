@@ -168,10 +168,18 @@ export default function GameRunnerScreen() {
 
   const { language, speak, recordScore, recordWrongAnswer, clearWrongAnswer, t, ageGroup, addCoins } = useApp();
   const { width, height, fontScale } = useWindowDimensions();
-  const isCompactViewport = width < 360 || height < 720 || fontScale > 1.18;
-  /** Tall phone screens: grow the play area so the lower part of the screen is not left empty. */
-  const isRoomyViewport = !isCompactViewport && height >= 780 && width < 700;
-  const balloonCellW = isRoomyViewport ? 128 : BALLOON_CELL_W;
+  const isCompactViewport = width < 360 || height < 680 || fontScale > 1.25;
+  const isTabletViewport = width >= 700;
+  /** Standard & tall phones plus tablets expand the play area so the lower screen is not left empty. */
+  const isRoomyViewport = !isCompactViewport && (height >= 720 || isTabletViewport);
+  const balloonCellW = isTabletViewport
+    ? 148
+    : isRoomyViewport
+      ? Math.min(152, Math.max(126, Math.floor((Math.min(width, 520) - 48) / 2)))
+      : BALLOON_CELL_W;
+  const balloonBodyH = Math.round(balloonCellW * 1.12);
+  const memoryGap = isTabletViewport ? 14 : 10;
+  const memoryAvailW = Math.min(width - spacing.xl * 2, isTabletViewport ? 560 : 420);
   const quizOptionWidth: `${number}%` =
     width < 290 || (width < 370 && fontScale > 1.45) ? '100%' : '47.5%';
 
@@ -236,6 +244,13 @@ export default function GameRunnerScreen() {
   const [memoryCards, setMemoryCards] = useState<
     Array<{ id: number; val: string; isFlipped: boolean; isMatched: boolean }>
   >([]);
+  const memoryRows = Math.max(1, Math.ceil((memoryCards.length || 12) / 4));
+  const memoryCardW = Math.min(132, Math.floor((memoryAvailW - memoryGap * 3) / 4));
+  const memoryGridWidth = memoryCardW * 4 + memoryGap * 3;
+  const memoryCardH = Math.min(
+    Math.round(memoryCardW * 1.24),
+    Math.max(56, Math.floor((height - 290 - memoryGap * (memoryRows - 1)) / memoryRows))
+  );
   const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
 
   // For Picture Puzzle specific game state
@@ -1108,11 +1123,11 @@ export default function GameRunnerScreen() {
           )}
         </View>
 
-        {/* Play area (kept together with the HUD) */}
-        <View style={styles.playArea}>
+        {/* Play area (expands cleanly across phones & tablets so lower area stays balanced) */}
+        <View style={[styles.playArea, !isCompactViewport && styles.playAreaRoomy]}>
         {/* 1. MEMORY MATCH SPECIAL INTERFACE */}
         {gameType === 'memory-match' ? (
-          <View style={styles.memoryContainer}>
+          <View style={[styles.memoryContainer, !isCompactViewport && styles.memoryContainerRoomy]}>
             <Text style={styles.promptText}>
               {language === 'gu'
                 ? 'જોડી શોધો - ૨ સરખા કાર્ડ મેળવો'
@@ -1120,7 +1135,12 @@ export default function GameRunnerScreen() {
                   ? 'जोड़ी खोजें - २ समान कार्ड मिलाएं'
                   : 'Match Pairs - Flip 2 cards'}
             </Text>
-            <View style={[styles.memoryGrid, isRoomyViewport && styles.memoryGridRoomy]}>
+            <View
+              style={[
+                styles.memoryGrid,
+                { width: memoryGridWidth, gap: memoryGap },
+              ]}
+            >
               {memoryCards.map((card, idx) => (
                 <TouchableOpacity
                   key={card.id}
@@ -1128,7 +1148,7 @@ export default function GameRunnerScreen() {
                   activeOpacity={0.8}
                   style={[
                     styles.memoryCard,
-                    isRoomyViewport && styles.memoryCardRoomy,
+                    { width: memoryCardW, height: memoryCardH },
                     card.isFlipped || card.isMatched
                       ? styles.memoryCardFlipped
                       : styles.memoryCardBack,
@@ -1136,9 +1156,9 @@ export default function GameRunnerScreen() {
                   ]}
                 >
                   {card.isFlipped || card.isMatched ? (
-                    <VisualArt value={card.val} size={46} textStyle={styles.memoryCardText} />
+                    <VisualArt value={card.val} size={Math.round(memoryCardW * 0.56)} textStyle={styles.memoryCardText} />
                   ) : (
-                    <Glyph name="help" size={30} color="#FFFFFF" strokeWidth={2.6} />
+                    <Glyph name="help" size={Math.round(memoryCardW * 0.38)} color={kidTones.sky.text} strokeWidth={2.6} />
                   )}
                 </TouchableOpacity>
               ))}
@@ -1146,7 +1166,7 @@ export default function GameRunnerScreen() {
           </View>
         ) : gameType === 'picture-puzzle' ? (
           /* 2. PICTURE PUZZLE INTERFACE */
-          <View style={styles.puzzleContainer}>
+          <View style={[styles.puzzleContainer, !isCompactViewport && styles.puzzleContainerRoomy]}>
             {/* Piece Count Selector (4, 6, 9) */}
             <View style={styles.puzzleModeSelector}>
               {([4, 6, 9] as const).map((mode) => {
@@ -1234,13 +1254,17 @@ export default function GameRunnerScreen() {
             {(() => {
               const cols = puzzlePieceMode === 4 ? 2 : puzzlePieceMode === 6 ? 3 : 3;
               const rows = puzzlePieceMode === 4 ? 2 : puzzlePieceMode === 6 ? 2 : 3;
-              const boardW = Math.min(
-                width - 56,
-                width < 520
-                  ? isPuzzleSolved
-                    ? isRoomyViewport ? 230 : 196
-                    : isRoomyViewport ? 300 : 246
-                  : isPuzzleSolved ? 260 : 320
+              const boardW = Math.max(
+                220,
+                Math.min(
+                  width - 40,
+                  height - (isPuzzleSolved ? 340 : 280),
+                  isTabletViewport
+                    ? isPuzzleSolved ? 360 : 460
+                    : isRoomyViewport
+                      ? isPuzzleSolved ? 260 : 350
+                      : isPuzzleSolved ? 204 : 256
+                )
               );
               const pieceW = Math.floor(boardW / cols);
               const pieceH = Math.floor(boardW / rows);
@@ -1459,7 +1483,7 @@ export default function GameRunnerScreen() {
           </View>
         ) : (
           /* 4. STANDARD EDUCATIONAL GAMES INTERFACE */
-          <View style={styles.gameContent}>
+          <View style={[styles.gameContent, !isCompactViewport && styles.gameContentRoomy]}>
             {/* Question Prompt */}
             <View
               style={[
@@ -1718,7 +1742,11 @@ export default function GameRunnerScreen() {
             <View
               style={
                 isBalloonPop
-                  ? [styles.balloonGrid, { maxWidth: width >= BALLOON_WIDE_MIN ? undefined : balloonCellW * 2 + BALLOON_GAP }]
+                  ? [
+                      styles.balloonGrid,
+                      isRoomyViewport && styles.balloonGridRoomy,
+                      { maxWidth: width >= BALLOON_WIDE_MIN ? undefined : balloonCellW * 2 + BALLOON_GAP * 1.5 },
+                    ]
                   : [styles.optionsGrid, isQuizMode && styles.quizOptionsGrid]
               }
             >
@@ -1767,8 +1795,13 @@ export default function GameRunnerScreen() {
                         <View
                           style={[
                             styles.balloonBody,
-                            isRoomyViewport && styles.balloonBodyRoomy,
                             {
+                              width: Math.max(104, Math.round(balloonCellW * 0.94)),
+                              height: Math.max(118, balloonBodyH),
+                              borderTopLeftRadius: Math.round(balloonCellW * 0.45),
+                              borderTopRightRadius: Math.round(balloonCellW * 0.45),
+                              borderBottomLeftRadius: Math.round(balloonCellW * 0.38),
+                              borderBottomRightRadius: Math.round(balloonCellW * 0.38),
                               backgroundColor: balloonColor,
                               borderColor: balloonBorder,
                             },
@@ -2321,14 +2354,18 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   fillSpacerTop: {
-    flexGrow: 1,
-    maxHeight: 16,
+    flexGrow: 0.25,
+    maxHeight: 12,
   },
   fillSpacerBottom: {
-    flexGrow: 3,
+    flexGrow: 0.35,
   },
   playArea: {
     width: '100%',
+  },
+  playAreaRoomy: {
+    flexGrow: 1,
+    justifyContent: 'space-evenly',
   },
   centerBox: {
     flex: 1,
@@ -2355,6 +2392,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 620,
     alignSelf: 'center',
+  },
+  gameContentRoomy: {
+    flexGrow: 1,
+    justifyContent: 'space-evenly',
+    gap: 14,
   },
   balloonContainer: {
     paddingHorizontal: 12,
@@ -2478,7 +2520,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 5,
   },
   quizOptionCardRoomy: {
-    minHeight: 90,
+    minHeight: 108,
+    paddingVertical: 18,
   },
   quizOptionCardCompact: {
     minHeight: 62,
@@ -2550,6 +2593,11 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     alignSelf: 'center',
     width: '100%',
+  },
+  balloonGridRoomy: {
+    rowGap: 18,
+    columnGap: 16,
+    paddingVertical: 8,
   },
   balloonWrapper: {
     // The whole balloon (body + knot + string, ~104 x 140) is the touch target.
@@ -2930,26 +2978,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
   },
+  memoryContainerRoomy: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingVertical: 8,
+  },
   memoryGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
     justifyContent: 'center',
     marginTop: spacing.md,
-    maxWidth: 360,
     alignSelf: 'center',
   },
-  memoryCardRoomy: {
-    width: 78,
-    height: 96,
-  },
-  memoryGridRoomy: {
-    gap: 10,
-    maxWidth: 360,
-  },
   memoryCard: {
-    width: 68,
-    height: 78,
     borderRadius: radii.md,
     alignItems: 'center',
     justifyContent: 'center',
@@ -3007,6 +3049,11 @@ const styles = StyleSheet.create({
   puzzleContainer: {
     width: '100%',
     alignItems: 'center',
+  },
+  puzzleContainerRoomy: {
+    flexGrow: 1,
+    justifyContent: 'space-evenly',
+    gap: 10,
   },
   puzzleModeSelector: {
     flexDirection: 'row',

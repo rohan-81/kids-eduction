@@ -590,6 +590,8 @@ export default function DuelGameScreen() {
           style={styles.resetPill}
           onPress={resetGame}
           activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={language === 'gu' ? 'ફરી શરૂ કરો' : language === 'hi' ? 'फिर से शुरू करें' : 'Restart game'}
         >
           <Glyph name="replay" size={18} color="#475569" strokeWidth={2.8} />
         </TouchableOpacity>
@@ -738,9 +740,11 @@ const styles = StyleSheet.create({
   },
   topBar: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 14,
+    gap: 6,
+    paddingHorizontal: 8,
     paddingVertical: 10,
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
     borderBottomWidth: 2,

@@ -45,16 +45,20 @@ describe('crashReportingService', () => {
     expect(parseSentryDsn('not-a-url')).toBeNull();
   });
 
-  it('scrubs emails, auth tokens, and hex secrets from error text', () => {
+  it('scrubs emails, auth tokens, hex secrets, and credential/child key-value pairs from error text', () => {
     const raw =
-      'Failed for parent@example.com with Token abcdef1234567890 and secret 0123456789abcdef0123456789abcdef';
+      'Failed for parent@example.com with Token abcdef1234567890 password=Secret99! childName="Aarav" and secret 0123456789abcdef0123456789abcdef';
     const scrubbed = scrubSensitiveText(raw);
     expect(scrubbed).not.toContain('parent@example.com');
     expect(scrubbed).not.toContain('abcdef1234567890');
     expect(scrubbed).not.toContain('0123456789abcdef0123456789abcdef');
+    expect(scrubbed).not.toContain('Secret99!');
+    expect(scrubbed).not.toContain('Aarav');
     expect(scrubbed).toContain('[redacted-email]');
     expect(scrubbed).toContain('[redacted-token]');
     expect(scrubbed).toContain('[redacted-hex]');
+    expect(scrubbed).toContain('password=[redacted]');
+    expect(scrubbed).toContain('childName=[redacted]');
   });
 
   it('no-ops when EXPO_PUBLIC_SENTRY_DSN is not set', async () => {

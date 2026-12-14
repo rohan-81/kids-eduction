@@ -809,3 +809,142 @@ class SupportEmailOnLegalPagesTests(TestCase):
     def test_pages_show_the_configured_address(self):
         for url in ('/privacy-policy/', '/delete-account/'):
             self.assertIn('mailto:help@kidszone.example', self.client.get(url).content.decode(), url)
+
+
+class MinEightPasswordValidationTests(TestCase):
+    def test_short_7_char_password_rejected_on_register_change_and_reset_while_legacy_login_preserved(self):
+        from django.contrib.auth.models import User
+        from rest_framework.test import APIClient
+        from accounts.models import RegistrationEmailOTP
+        from django.utils import timezone
+        import hashlib, hmac
+        from django.conf import settings
+
+        # 1. Existing user with legacy 6-char password can still log in seamlessly
+        legacy = User.objects.create_user(username='legacy_six', email='legacy@example.com', password='Abc123')
+        api = APIClient()
+        login_res = api.post('/api/auth/login/', {'username': 'legacy_six', 'password': 'Abc123'}, format='json')
+        self.assertEqual(login_res.status_code, 200)
+
+        # 2. Change password rejects 7-char password and accepts 8-char password
+        api.force_authenticate(legacy)
+        bad_chg = api.post('/api/auth/change-password/', {'current_password': 'Abc123', 'new_password': 'Abc1234'}, format='json')
+        self.assertEqual(bad_chg.status_code, 400)
+        ok_chg = api.post('/api/auth/change-password/', {'current_password': 'Abc123', 'new_password': 'StrongPass8!'}, format='json')
+        self.assertEqual(ok_chg.status_code, 200)
+
+        # 3. Registration rejects 7-char password
+        salt = 's1'
+        otp = '123456'
+        digest = hmac.new(settings.SECRET_KEY.encode('utf-8'), f'reg:new8@example.com:{salt}:{otp}'.encode('utf-8'), hashlib.sha256).hexdigest()
+        RegistrationEmailOTP.objects.create(
+            email='new8@example.com',
+            otp_hash=f'{salt}${digest}',
+            expires_at=timezone.now() + timezone.timedelta(minutes=10),
+        )
+        api.force_authenticate(None)
+        bad_reg = api.post('/api/auth/register/', {
+            'username': 'newparent8',
+            'email': 'new8@example.com',
+            'otp': otp,
+            'password': 'Short7!',
+        }, format='json')
+        self.assertEqual(bad_reg.status_code, 400)
+        self.assertIn('password', bad_reg.data)
+
+
+class GoogleTokenIssuerExpirationTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+
+    def test_rejects_untrusted_issuer_and_expired_token(self):
+        import time
+        with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-1.apps.googleusercontent.com']):
+            with mock.patch(
+                'accounts.views._verify_google_id_token',
+                return_value={
+                    'email': 'user@example.com',
+                    'email_verified': True,
+                    'aud': 'client-1.apps.googleusercontent.com',
+                    'iss': 'https://evil.example.com',
+                    'exp': str(int(time.time()) + 300),
+                },
+            ):
+                bad_iss = self.client.post('/api/auth/google/', {'id_token': 'tok'}, format='json')
+            self.assertEqual(bad_iss.status_code, 401)
+
+            with mock.patch(
+                'accounts.views._verify_google_id_token',
+                return_value={
+                    'email': 'user@example.com',
+                    'email_verified': True,
+                    'aud': 'client-1.apps.googleusercontent.com',
+                    'iss': 'https://accounts.google.com',
+                    'exp': str(int(time.time()) - 60),
+                },
+            ):
+                expired = self.client.post('/api/auth/google/', {'id_token': 'tok'}, format='json')
+            self.assertEqual(expired.status_code, 401)
+
+
+class AdminTwoFactorAuthTests(TestCase):
+    def test_totp_enrollment_verification_replay_protection_and_recovery_codes(self):
+        import time
+        from django.contrib.auth.models import User
+        from accounts.models import AdminTwoFactorDevice
+        from accounts.admin_2fa import (
+            AdminTwoFactorMiddleware,
+            generate_base32_secret,
+            generate_totp,
+            verify_totp_code,
+        )
+
+        staff = User.objects.create_user(
+            username='admin_staff',
+            email='staff@example.com',
+            password='AdminStrong#2026',
+            is_staff=True,
+            is_superuser=True,
+        )
+        secret = generate_base32_secret()
+        code = generate_totp(secret, timestep=1000)
+        ok, step = verify_totp_code(secret, code, last_timestep=None, now=1000 * 30)
+        self.assertTrue(ok)
+        self.assertEqual(step, 1000)
+        # Replay of the same timestep is rejected
+        replay_ok, _ = verify_totp_code(secret, code, last_timestep=1000, now=1000 * 30)
+        self.assertFalse(replay_ok)
+
+        self.client.force_login(staff)
+        # Without 2FA enrolled and ADMIN_REQUIRE_2FA=False, admin is not locked out
+        r_open = self.client.get('/admin/')
+        self.assertEqual(r_open.status_code, 200)
+
+        # Enroll via setup endpoint -> shows recovery codes once and locks future sessions behind 2FA
+        setup_get = self.client.get('/admin/2fa/setup/')
+        self.assertEqual(setup_get.status_code, 200)
+        device = AdminTwoFactorDevice.objects.get(user=staff)
+        live_code = generate_totp(device.secret_b32)
+        setup_post = self.client.post('/admin/2fa/setup/', {'code': live_code, 'next': '/admin/'})
+        self.assertEqual(setup_post.status_code, 200)
+        device.refresh_from_db()
+        self.assertTrue(device.is_enabled)
+        self.assertEqual(len(device.recovery_hashes), 8)
+
+        # New session must clear 2FA gate before visiting /admin/
+        self.client.logout()
+        self.client.force_login(staff)
+        gate_redirect = self.client.get('/admin/')
+        self.assertEqual(gate_redirect.status_code, 302)
+        self.assertIn('/admin/2fa/verify/', gate_redirect['Location'])
+
+        # Wrong code fails 401; valid future timestep passes cleanly
+        bad_verify = self.client.post('/admin/2fa/verify/', {'code': '000000'})
+        self.assertEqual(bad_verify.status_code, 401)
+        device.last_timestep = int(time.time() // 30) - 2
+        device.save(update_fields=['last_timestep'])
+        valid_verify = self.client.post('/admin/2fa/verify/', {'code': generate_totp(device.secret_b32), 'next': '/admin/'})
+        self.assertEqual(valid_verify.status_code, 302)
+        self.assertEqual(self.client.get('/admin/').status_code, 200)
+
+

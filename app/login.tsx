@@ -804,8 +804,14 @@ export default function LoginScreen() {
                   size="md"
                   disabled={forgotLoading}
                   onPress={async () => {
-                    if (newResetPassword.length < 6) {
-                      setForgotErrorMsg('Password must be at least 6 characters.');
+                    if (newResetPassword.length < 8) {
+                      setForgotErrorMsg(
+                        language === 'gu'
+                          ? 'પાસવર્ડ ઓછામાં ઓછા ૮ અક્ષરનો હોવો જોઈએ.'
+                          : language === 'hi'
+                            ? 'पासवर्ड कम से कम ८ अक्षरों का होना चाहिए।'
+                            : 'Password must be at least 8 characters.'
+                      );
                       return;
                     }
                     if (newResetPassword !== confirmResetPassword) {

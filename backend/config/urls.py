@@ -6,6 +6,7 @@ from django.conf import settings
 from config.media import serve_media
 from accounts.legal_views import PublicPrivacyPolicyView, PublicDeleteAccountView
 from accounts import author_views
+from accounts.admin_2fa import admin_2fa_setup_view, admin_2fa_verify_view
 
 urlpatterns = [
     path('authors/', author_views.author_home, name='author-home'),
@@ -30,6 +31,8 @@ urlpatterns = [
 
 if settings.ADMIN_URL_PATH:
     urlpatterns.insert(0, path(settings.ADMIN_URL_PATH, admin.site.urls))
+    urlpatterns.insert(0, path(f'{settings.ADMIN_URL_PATH}2fa/verify/', admin_2fa_verify_view, name='admin-2fa-verify'))
+    urlpatterns.insert(0, path(f'{settings.ADMIN_URL_PATH}2fa/setup/', admin_2fa_setup_view, name='admin-2fa-setup'))
 
 if (settings.DEBUG or getattr(settings, 'SERVE_MEDIA', False)) and settings.MEDIA_URL.startswith('/'):
     # One route for local and production, so byte ranges and cache headers behave the same in both.

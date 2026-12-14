@@ -157,21 +157,43 @@ sudo certbot --nginx -d api.yourkidsdomain.com
 
 ## 7. PostgreSQL Backup & Restore Strategy
 
-### Automated Nightly Backup Cron
-Add to crontab (`crontab -e`):
+### Backup Frequency, Retention & Access Control
+- **Frequency:** Automated encrypted daily logical backups (`02:00 UTC`) plus a manual pre-migration snapshot before running any destructive schema/data migration.
+- **Retention:** Retain 7 daily snapshots, 4 weekly snapshots, and 3 monthly snapshots in private, versioned off-site object storage (S3 Glacier / GCS) encrypted at rest with IAM least-privilege access.
+- **Child Privacy Rule:** Never commit SQL dumps to Git, never overwrite live production directly during verification, and never copy production parent/child rows into local development databases.
+- **Hosted Infrastructure Check:** Owner verification is required on the Neon / Render PostgreSQL dashboard to confirm automated Point-in-Time Recovery (PITR) / snapshot retention matches the policy above.
+
+### Automated Nightly Custom-Format Backup (`pg_dump -Fc`)
 ```bash
-0 2 * * * pg_dump -U kidszone_user -h localhost kidszone_db | gzip > /var/backups/kidszone_db_$(date +\%F).sql.gz
+0 2 * * * pg_dump -Fc --no-owner --no-acl -U kidszone_user -h localhost kidszone_db > /var/backups/kidszone_db_$(date +\%F).dump
 ```
 
-### Manual Backup:
+### Safe Verification Restore (Disposable Database Only)
 ```bash
-pg_dump -U kidszone_user -h localhost kidszone_db > backup_kidszone.sql
+# Create an isolated scratch database first — NEVER target live production directly:
+createdb -U kidszone_user -h localhost kidszone_restore_test
+pg_restore -U kidszone_user -h localhost -d kidszone_restore_test --clean --if-exists /var/backups/kidszone_db_YYYY-MM-DD.dump
+python manage.py check
+dropdb -U kidszone_user -h localhost kidszone_restore_test
 ```
 
-### Restore:
-```bash
-psql -U kidszone_user -h localhost kidszone_db < backup_kidszone.sql
-```
+---
+
+## 8. Hosting Plan & Sleeping Server Behavior (Cold Starts)
+
+- On free-tier Render Web Services, idle instances spin down after ~15 minutes of inactivity and take ~30–60s on cold start.
+- The mobile client mitigates transient cold-start timeouts via bounded request timeouts and automatic exponential backoff retries in `src/services/contentPackService.ts` and `src/services/apiService.ts`.
+- Client retries **cannot eliminate** server cold starts; upgrading the API service to an always-on non-sleeping Render/VPS plan requires owner infrastructure approval and billing configuration.
+
+---
+
+## 9. Android Release Signing & AAB Build Preparation
+
+- `applicationId`: `com.kidszone.learning` (`android/app/build.gradle`)
+- Store release keystores (`.jks`) **outside Git** (already gitignored by `*.jks`) and manage cloud builds via EAS (`eas.json` `production` profile) or CI secrets:
+  - Required EAS/build secrets: `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_MEDIA_URL` (ending in `/media`), `EXPO_PUBLIC_SUPPORT_EMAIL`, and optional `EXPO_PUBLIC_SENTRY_DSN` / `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
+  - Release build command (when keystore / EAS credentials are authorized): `eas build --platform android --profile production` (produces Play-ready signed `.aab`).
+  - Before Play upload, increment `versionCode` & `version` in `app.json`, configure Play App Signing, and complete external DPDP / Google Play Families legal & audio provenance sign-off.
 
 ## Offline content pack (`content_pack_<version>.zip`)
 

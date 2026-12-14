@@ -1,6 +1,6 @@
 {
   "meta": {
-    "exportedAt": "2026-12-03T07:55:34.554Z",
+    "exportedAt": "2026-12-11T09:21:30.108Z",
     "generator": "KidsZone Static Data Extractor",
     "version": "1.0.0"
   },
@@ -737,7 +737,7 @@
         "exampleMeaningGu": "ગણપતિ",
         "exampleMeaningHi": "गणपति",
         "audioPrompt": "ગ ... ગણપતિ નો ગ",
-        "audioPromptGu": "ગ ... ગણપતી નો ગ",
+        "audioPromptGu": "ગ, ગણપતિનો ગ",
         "audioPromptHi": "ग ... गणपती का ग",
         "audioPromptEn": "Ga for Ganpati",
         "visualColor": "#D1FAE5",
@@ -1159,7 +1159,7 @@
         "exampleMeaningGu": "યજ્ઞ",
         "exampleMeaningHi": "यज्ञ",
         "audioPrompt": "ય ... યજ્ઞ નો ય",
-        "audioPromptGu": "ય ... યગ્ન નો ય",
+        "audioPromptGu": "ય, યજ્ઞનો ય",
         "audioPromptHi": "य ... यज्ञ का य",
         "audioPromptEn": "Ya for Yajna",
         "visualColor": "#EDE9FE",
@@ -1361,7 +1361,7 @@
         "exampleMeaningGu": "જ્ઞાની (પંડિત)",
         "exampleMeaningHi": "ज्ञानी पंडित",
         "audioPrompt": "જ્ઞ ... જ્ઞાની નો જ્ઞ",
-        "audioPromptGu": "ગ્ન ... ગ્નાની નો ગ્ન",
+        "audioPromptGu": "જ્ઞ, જ્ઞાનીનો જ્ઞ",
         "audioPromptHi": "ज्ञ ... ज्ञानी का ज्ञ",
         "audioPromptEn": "Gna for Scholar",
         "visualColor": "#EDE9FE",
@@ -1623,7 +1623,7 @@
         "exampleMeaningGu": "સફરજન",
         "exampleMeaningHi": "सेब",
         "audioPrompt": "A ... A for Apple ... Apple",
-        "audioPromptGu": "A ... A ફોર એપલ ... સફરજન",
+        "audioPromptGu": "એ, એ ફોર એપલ, સફરજન",
         "audioPromptHi": "ए ... ए फॉर एप्पल ... सेब",
         "audioPromptEn": "A ... A for Apple ... Apple",
         "visualColor": "#FFE4E6",
@@ -1644,7 +1644,7 @@
         "exampleMeaningGu": "દડો",
         "exampleMeaningHi": "गेंद",
         "audioPrompt": "B ... B for Ball ... Ball",
-        "audioPromptGu": "B ... B ફોર બોલ ... દડો",
+        "audioPromptGu": "બી, બી ફોર બોલ, દડો",
         "audioPromptHi": "बी ... बी फॉर बॉल ... गेंद",
         "audioPromptEn": "B ... B for Ball ... Ball",
         "visualColor": "#E0F2FE",
@@ -1664,7 +1664,7 @@
         "exampleMeaningGu": "બિલાડી",
         "exampleMeaningHi": "बिल्ली",
         "audioPrompt": "C ... C for Cat ... Cat",
-        "audioPromptGu": "C ... C ફોર કેટ ... બિલાડી",
+        "audioPromptGu": "સી, સી ફોર કેટ, બિલાડી",
         "audioPromptHi": "सी ... सी फॉर कैट ... बिल्ली",
         "audioPromptEn": "C ... C for Cat ... Cat",
         "visualColor": "#FEF3C7",
@@ -1685,7 +1685,7 @@
         "exampleMeaningGu": "કૂતરો",
         "exampleMeaningHi": "कुत्ता",
         "audioPrompt": "D ... D for Dog ... Dog",
-        "audioPromptGu": "D ... D ફોર ડોગ ... કૂતરો",
+        "audioPromptGu": "ડી, ડી ફોર ડોગ, કૂતરો",
         "audioPromptHi": "डी ... डी फॉर डॉग ... कुत्ता",
         "audioPromptEn": "D ... D for Dog ... Dog",
         "visualColor": "#D1FAE5",
@@ -1706,7 +1706,7 @@
         "exampleMeaningGu": "હાથી",
         "exampleMeaningHi": "हाथी",
         "audioPrompt": "E ... E for Elephant ... Elephant",
-        "audioPromptGu": "E ... E ફોર એલિફન્ટ ... હાથી",
+        "audioPromptGu": "ઈ, ઈ ફોર એલિફન્ટ, હાથી",
         "audioPromptHi": "ई ... ई फॉर एलिफेंट ... हाथी",
         "audioPromptEn": "E ... E for Elephant ... Elephant",
         "visualColor": "#EDE9FE",
@@ -1727,7 +1727,7 @@
         "exampleMeaningGu": "માછલી",
         "exampleMeaningHi": "मछली",
         "audioPrompt": "F ... F for Fish ... Fish",
-        "audioPromptGu": "F ... F ફોર ફિશ ... માછલી",
+        "audioPromptGu": "એફ, એફ ફોર ફિશ, માછલી",
         "audioPromptHi": "एफ ... एफ फॉर फिश ... मछली",
         "audioPromptEn": "F ... F for Fish ... Fish",
         "visualColor": "#E0F2FE",
@@ -1747,7 +1747,7 @@
         "exampleMeaningGu": "દ્રાક્ષ",
         "exampleMeaningHi": "अंगूर",
         "audioPrompt": "G ... G for Grapes ... Grapes",
-        "audioPromptGu": "G ... G ફોર ગ્રેપ્સ ... દ્રાક્ષ",
+        "audioPromptGu": "જી, જી ફોર ગ્રેપ્સ, દ્રાક્ષ",
         "audioPromptHi": "जी ... जी फॉर ग्रेप्स ... अंगूर",
         "audioPromptEn": "G ... G for Grapes ... Grapes",
         "visualColor": "#D1FAE5",
@@ -1768,7 +1768,7 @@
         "exampleMeaningGu": "ઘોડો",
         "exampleMeaningHi": "घोड़ा",
         "audioPrompt": "H ... H for Horse ... Horse",
-        "audioPromptGu": "H ... H ફોર હોર્સ ... ઘોડો",
+        "audioPromptGu": "એચ, એચ ફોર હોર્સ, ઘોડો",
         "audioPromptHi": "एच ... एच फॉर हॉर्स ... घोड़ा",
         "audioPromptEn": "H ... H for Horse ... Horse",
         "visualColor": "#FFE4E6",
@@ -1789,7 +1789,7 @@
         "exampleMeaningGu": "આઈસ્ક્રીમ",
         "exampleMeaningHi": "आइसक्रीम",
         "audioPrompt": "I ... I for Ice Cream ... Ice Cream",
-        "audioPromptGu": "I ... I ફોર આઈસ્ક્રીમ ... આઈસ્ક્રીમ",
+        "audioPromptGu": "આઈ, આઈ ફોર આઈસ્ક્રીમ",
         "audioPromptHi": "आई ... आई फॉर आइसक्रीम ... आइसक्रीम",
         "audioPromptEn": "I ... I for Ice Cream ... Ice Cream",
         "visualColor": "#FEF3C7",
@@ -1809,7 +1809,7 @@
         "exampleMeaningGu": "જગ (કૂંજો)",
         "exampleMeaningHi": "जग",
         "audioPrompt": "J ... J for Jug ... Jug",
-        "audioPromptGu": "J ... J ફોર જગ ... કૂંજો",
+        "audioPromptGu": "જે, જે ફોર જગ, કૂંજો",
         "audioPromptHi": "जे ... जे फॉर जग ... जग",
         "audioPromptEn": "J ... J for Jug ... Jug",
         "visualColor": "#E0F2FE",
@@ -1829,7 +1829,7 @@
         "exampleMeaningGu": "પતંગ",
         "exampleMeaningHi": "पतंग",
         "audioPrompt": "K ... K for Kite ... Kite",
-        "audioPromptGu": "K ... K ફોર કાઈટ ... પતંગ",
+        "audioPromptGu": "કે, કે ફોર કાઈટ, પતંગ",
         "audioPromptHi": "के ... के फॉर काइट ... पतंग",
         "audioPromptEn": "K ... K for Kite ... Kite",
         "visualColor": "#EDE9FE",
@@ -1849,7 +1849,7 @@
         "exampleMeaningGu": "સિંહ",
         "exampleMeaningHi": "शेर",
         "audioPrompt": "L ... L for Lion ... Lion",
-        "audioPromptGu": "L ... L ફોર લાયન ... સિંહ",
+        "audioPromptGu": "એલ, એલ ફોર લાયન, સિંહ",
         "audioPromptHi": "एल ... एल फॉर लायन ... शेर",
         "audioPromptEn": "L ... L for Lion ... Lion",
         "visualColor": "#FEF3C7",
@@ -1870,7 +1870,7 @@
         "exampleMeaningGu": "કેરી",
         "exampleMeaningHi": "आम",
         "audioPrompt": "M ... M for Mango ... Mango",
-        "audioPromptGu": "M ... M ફોર મેંગો ... કેરી",
+        "audioPromptGu": "એમ, એમ ફોર મેંગો, કેરી",
         "audioPromptHi": "एम ... एम फॉर मैंगो ... आम",
         "audioPromptEn": "M ... M for Mango ... Mango",
         "visualColor": "#FFE4E6",
@@ -1891,7 +1891,7 @@
         "exampleMeaningGu": "માળો",
         "exampleMeaningHi": "घोंसला",
         "audioPrompt": "N ... N for Nest ... Nest",
-        "audioPromptGu": "N ... N ફોર નેસ્ટ ... માળો",
+        "audioPromptGu": "એન, એન ફોર નેસ્ટ, માળો",
         "audioPromptHi": "एन ... एन फॉर नेस्ट ... घोंसला",
         "audioPromptEn": "N ... N for Nest ... Nest",
         "visualColor": "#D1FAE5",
@@ -1911,7 +1911,7 @@
         "exampleMeaningGu": "નારંગી (સંતરા)",
         "exampleMeaningHi": "संतरा",
         "audioPrompt": "O ... O for Orange ... Orange",
-        "audioPromptGu": "O ... O ફોર ઓરેન્જ ... નારંગી",
+        "audioPromptGu": "ઓ, ઓ ફોર ઓરેન્જ, નારંગી",
         "audioPromptHi": "ओ ... ओ फॉर ऑरेंज ... संतरा",
         "audioPromptEn": "O ... O for Orange ... Orange",
         "visualColor": "#FFE4E6",
@@ -1932,7 +1932,7 @@
         "exampleMeaningGu": "મોર",
         "exampleMeaningHi": "मोर",
         "audioPrompt": "P ... P for Peacock ... Peacock",
-        "audioPromptGu": "P ... P ફોર પીકોક ... મોર",
+        "audioPromptGu": "પી, પી ફોર પીકોક, મોર",
         "audioPromptHi": "पी ... पी फॉर पीकॉक ... मोर",
         "audioPromptEn": "P ... P for Peacock ... Peacock",
         "visualColor": "#E0F2FE",
@@ -1953,7 +1953,7 @@
         "exampleMeaningGu": "રાણી",
         "exampleMeaningHi": "रानी",
         "audioPrompt": "Q ... Q for Queen ... Queen",
-        "audioPromptGu": "Q ... Q ફોર ક્વીન ... રાણી",
+        "audioPromptGu": "ક્યૂ, ક્યૂ ફોર ક્વીન, રાણી",
         "audioPromptHi": "क्यू ... क्यू फॉर क्वीन ... रानी",
         "audioPromptEn": "Q ... Q for Queen ... Queen",
         "visualColor": "#EDE9FE",
@@ -1973,7 +1973,7 @@
         "exampleMeaningGu": "સસલું",
         "exampleMeaningHi": "खरगोश",
         "audioPrompt": "R ... R for Rabbit ... Rabbit",
-        "audioPromptGu": "R ... R ફોર રેબિટ ... સસલું",
+        "audioPromptGu": "આર, આર ફોર રેબિટ, સસલું",
         "audioPromptHi": "आर ... आर फॉर रैबिट ... खरगोश",
         "audioPromptEn": "R ... R for Rabbit ... Rabbit",
         "visualColor": "#D1FAE5",
@@ -1994,7 +1994,7 @@
         "exampleMeaningGu": "સૂર્ય",
         "exampleMeaningHi": "सूरज",
         "audioPrompt": "S ... S for Sun ... Sun",
-        "audioPromptGu": "S ... S ફોર સન ... સૂર્ય",
+        "audioPromptGu": "એસ, એસ ફોર સન, સૂર્ય",
         "audioPromptHi": "एस ... एस फॉर सन ... सूरज",
         "audioPromptEn": "S ... S for Sun ... Sun",
         "visualColor": "#FEF3C7",
@@ -2014,7 +2014,7 @@
         "exampleMeaningGu": "વાઘ",
         "exampleMeaningHi": "बाघ",
         "audioPrompt": "T ... T for Tiger ... Tiger",
-        "audioPromptGu": "T ... T ફોર ટાઈગર ... વાઘ",
+        "audioPromptGu": "ટી, ટી ફોર ટાઈગર, વાઘ",
         "audioPromptHi": "टी ... टी फॉर टाइगर ... बाघ",
         "audioPromptEn": "T ... T for Tiger ... Tiger",
         "visualColor": "#FFE4E6",
@@ -2035,7 +2035,7 @@
         "exampleMeaningGu": "છત્રી",
         "exampleMeaningHi": "छाता",
         "audioPrompt": "U ... U for Umbrella ... Umbrella",
-        "audioPromptGu": "U ... U ફોર અમ્બ્રેલા ... છત્રી",
+        "audioPromptGu": "યુ, યુ ફોર અમ્બ્રેલા, છત્રી",
         "audioPromptHi": "यू ... यू फॉर अम्ब्रेला ... छाता",
         "audioPromptEn": "U ... U for Umbrella ... Umbrella",
         "visualColor": "#E0F2FE",
@@ -2055,7 +2055,7 @@
         "exampleMeaningGu": "વાન (ગાડી)",
         "exampleMeaningHi": "वैन गाड़ी",
         "audioPrompt": "V ... V for Van ... Van",
-        "audioPromptGu": "V ... V ફોર વેન ... ગાડી",
+        "audioPromptGu": "વી, વી ફોર વેન, ગાડી",
         "audioPromptHi": "वी ... वी फॉर वैन ... गाड़ी",
         "audioPromptEn": "V ... V for Van ... Van",
         "visualColor": "#EDE9FE",
@@ -2075,7 +2075,7 @@
         "exampleMeaningGu": "ઘડિયાળ",
         "exampleMeaningHi": "घड़ी",
         "audioPrompt": "W ... W for Watch ... Watch",
-        "audioPromptGu": "W ... W ફોર વૉચ ... ઘડિયાળ",
+        "audioPromptGu": "ડબલ્યુ, ડબલ્યુ ફોર વૉચ, ઘડિયાળ",
         "audioPromptHi": "डब्ल्यू ... डब्ल्यू फॉर वॉच ... घड़ी",
         "audioPromptEn": "W ... W for Watch ... Watch",
         "visualColor": "#D1FAE5",
@@ -2095,7 +2095,7 @@
         "exampleMeaningGu": "ઝાયલોફોન (વાજિંત્ર)",
         "exampleMeaningHi": "जाइलोफोन",
         "audioPrompt": "X ... X for Xylophone ... Xylophone",
-        "audioPromptGu": "X ... X ફોર ઝાયલોફોન ... વાજિંત્ર",
+        "audioPromptGu": "એક્સ, એક્સ ફોર ઝાયલોફોન, વાજિંત્ર",
         "audioPromptHi": "एक्स ... एक्स फॉर जाइलोफोन ... बाजा",
         "audioPromptEn": "X ... X for Xylophone ... Xylophone",
         "visualColor": "#FEF3C7",
@@ -2115,7 +2115,7 @@
         "exampleMeaningGu": "યાક",
         "exampleMeaningHi": "याक",
         "audioPrompt": "Y ... Y for Yak ... Yak",
-        "audioPromptGu": "Y ... Y ફોર યાક ... યાક",
+        "audioPromptGu": "વાય, વાય ફોર યાક",
         "audioPromptHi": "वाई ... वाई फॉर याक ... याक",
         "audioPromptEn": "Y ... Y for Yak ... Yak",
         "visualColor": "#FFE4E6",
@@ -2135,7 +2135,7 @@
         "exampleMeaningGu": "ઝીબ્રા",
         "exampleMeaningHi": "ज़ेबरा",
         "audioPrompt": "Z ... Z for Zebra ... Zebra",
-        "audioPromptGu": "Z ... Z ફોર ઝીબ્રા ... ઝીબ્રા",
+        "audioPromptGu": "ઝેડ, ઝેડ ફોર ઝીબ્રા",
         "audioPromptHi": "ज़ेड ... ज़ेड फॉर ज़ेबरा ... ज़ेबरा",
         "audioPromptEn": "Z ... Z for Zebra ... Zebra",
         "visualColor": "#E0F2FE",
@@ -3248,10 +3248,10 @@
         "exampleWord": "પાંચ",
         "exampleMeaning": "Five",
         "exampleMeaningGu": "૫ પાંચ",
-        "exampleMeaningHi": "पांच",
+        "exampleMeaningHi": "पाँच",
         "audioPrompt": "પાંચ",
         "audioPromptGu": "પાંચ",
-        "audioPromptHi": "पांच",
+        "audioPromptHi": "पाँच",
         "audioPromptEn": "Five",
         "visualColor": "#EDE9FE",
         "illustrationType": "number",
@@ -3536,15 +3536,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૧૯",
-        "title": "૧૯ • ઓગણત્રીસ",
-        "subtitle": "૧૯ ઓગણત્રીસ (Nineteen)",
+        "title": "૧૯ • ઓગણીસ",
+        "subtitle": "૧૯ ઓગણીસ (Nineteen)",
         "phonetic": "Nineteen",
-        "exampleWord": "ઓગણત્રીસ",
+        "exampleWord": "ઓગણીસ",
         "exampleMeaning": "Nineteen",
-        "exampleMeaningGu": "૧૯ ઓગણત્રીસ",
+        "exampleMeaningGu": "૧૯ ઓગણીસ",
         "exampleMeaningHi": "उन्नीस",
-        "audioPrompt": "ઓગણત્રીસ",
-        "audioPromptGu": "ઓગણત્રીસ",
+        "audioPrompt": "ઓગણીસ",
+        "audioPromptGu": "ઓગણીસ",
         "audioPromptHi": "उन्नीस",
         "audioPromptEn": "Nineteen",
         "visualColor": "#FEF3C7",
@@ -3620,15 +3620,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૨૩",
-        "title": "૨૩ • ત્રેવીસ",
-        "subtitle": "૨૩ ત્રેવીસ (Twenty Three)",
+        "title": "૨૩ • તેવીસ",
+        "subtitle": "૨૩ તેવીસ (Twenty Three)",
         "phonetic": "Twenty Three",
-        "exampleWord": "ત્રેવીસ",
+        "exampleWord": "તેવીસ",
         "exampleMeaning": "Twenty Three",
-        "exampleMeaningGu": "૨૩ ત્રેવીસ",
+        "exampleMeaningGu": "૨૩ તેવીસ",
         "exampleMeaningHi": "तेईस",
-        "audioPrompt": "ત્રેવીસ",
-        "audioPromptGu": "ત્રેવીસ",
+        "audioPrompt": "તેવીસ",
+        "audioPromptGu": "તેવીસ",
         "audioPromptHi": "तेईस",
         "audioPromptEn": "Twenty Three",
         "visualColor": "#FFE4E6",
@@ -3704,15 +3704,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૨૭",
-        "title": "૨૭ • સત્યાવીસ",
-        "subtitle": "૨૭ સત્યાવીસ (Twenty Seven)",
+        "title": "૨૭ • સત્તાવીસ",
+        "subtitle": "૨૭ સત્તાવીસ (Twenty Seven)",
         "phonetic": "Twenty Seven",
-        "exampleWord": "સત્યાવીસ",
+        "exampleWord": "સત્તાવીસ",
         "exampleMeaning": "Twenty Seven",
-        "exampleMeaningGu": "૨૭ સત્યાવીસ",
+        "exampleMeaningGu": "૨૭ સત્તાવીસ",
         "exampleMeaningHi": "सत्ताईस",
-        "audioPrompt": "સત્યાવીસ",
-        "audioPromptGu": "સત્યાવીસ",
+        "audioPrompt": "સત્તાવીસ",
+        "audioPromptGu": "સત્તાવીસ",
         "audioPromptHi": "सत्ताईस",
         "audioPromptEn": "Twenty Seven",
         "visualColor": "#E0F2FE",
@@ -4061,15 +4061,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૪૪",
-        "title": "૪૪ • ચોમાલીસ",
-        "subtitle": "૪૪ ચોમાલીસ (Forty Four)",
+        "title": "૪૪ • ચુંમાલીસ",
+        "subtitle": "૪૪ ચુંમાલીસ (Forty Four)",
         "phonetic": "Forty Four",
-        "exampleWord": "ચોમાલીસ",
+        "exampleWord": "ચુંમાલીસ",
         "exampleMeaning": "Forty Four",
-        "exampleMeaningGu": "૪૪ ચોમાલીસ",
+        "exampleMeaningGu": "૪૪ ચુંમાલીસ",
         "exampleMeaningHi": "चवालीस",
-        "audioPrompt": "ચોમાલીસ",
-        "audioPromptGu": "ચોમાલીસ",
+        "audioPrompt": "ચુંમાલીસ",
+        "audioPromptGu": "ચુંમાલીસ",
         "audioPromptHi": "चवालीस",
         "audioPromptEn": "Forty Four",
         "visualColor": "#FEF3C7",
@@ -4544,15 +4544,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૬૭",
-        "title": "૬૭ • સાડસઠ",
-        "subtitle": "૬૭ સાડસઠ (Sixty Seven)",
+        "title": "૬૭ • સડસઠ",
+        "subtitle": "૬૭ સડસઠ (Sixty Seven)",
         "phonetic": "Sixty Seven",
-        "exampleWord": "સાડસઠ",
+        "exampleWord": "સડસઠ",
         "exampleMeaning": "Sixty Seven",
-        "exampleMeaningGu": "૬૭ સાડસઠ",
+        "exampleMeaningGu": "૬૭ સડસઠ",
         "exampleMeaningHi": "सरसठ",
-        "audioPrompt": "સાડસઠ",
-        "audioPromptGu": "સાડસઠ",
+        "audioPrompt": "સડસઠ",
+        "audioPromptGu": "સડસઠ",
         "audioPromptHi": "सरसठ",
         "audioPromptEn": "Sixty Seven",
         "visualColor": "#E0F2FE",
@@ -4586,15 +4586,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૬૯",
-        "title": "૬૯ • ઓગણોસિત્તેર",
-        "subtitle": "૬૯ ઓગણોસિત્તેર (Sixty Nine)",
+        "title": "૬૯ • ઓગણસિત્તેર",
+        "subtitle": "૬૯ ઓગણસિત્તેર (Sixty Nine)",
         "phonetic": "Sixty Nine",
-        "exampleWord": "ઓગણોસિત્તેર",
+        "exampleWord": "ઓગણસિત્તેર",
         "exampleMeaning": "Sixty Nine",
-        "exampleMeaningGu": "૬૯ ઓગણોસિત્તેર",
+        "exampleMeaningGu": "૬૯ ઓગણસિત્તેર",
         "exampleMeaningHi": "उनहत्तर",
-        "audioPrompt": "ઓગણોસિત્તેર",
-        "audioPromptGu": "ઓગણોસિત્તેર",
+        "audioPrompt": "ઓગણસિત્તેર",
+        "audioPromptGu": "ઓગણસિત્તેર",
         "audioPromptHi": "उनहत्तर",
         "audioPromptEn": "Sixty Nine",
         "visualColor": "#FEF3C7",
@@ -4628,15 +4628,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૭૧",
-        "title": "૭૧ • ઇકોતેર",
-        "subtitle": "૭૧ ઇકોતેર (Seventy One)",
+        "title": "૭૧ • એકોતેર",
+        "subtitle": "૭૧ એકોતેર (Seventy One)",
         "phonetic": "Seventy One",
-        "exampleWord": "ઇકોતેર",
+        "exampleWord": "એકોતેર",
         "exampleMeaning": "Seventy One",
-        "exampleMeaningGu": "૭૧ ઇકોતેર",
+        "exampleMeaningGu": "૭૧ એકોતેર",
         "exampleMeaningHi": "इकहत्तर",
-        "audioPrompt": "ઇકોતેર",
-        "audioPromptGu": "ઇકોતેર",
+        "audioPrompt": "એકોતેર",
+        "audioPromptGu": "એકોતેર",
         "audioPromptHi": "इकहत्तर",
         "audioPromptEn": "Seventy One",
         "visualColor": "#D1FAE5",
@@ -4670,15 +4670,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૭૩",
-        "title": "૭૩ • તેરોતેર",
-        "subtitle": "૭૩ તેરોતેર (Seventy Three)",
+        "title": "૭૩ • તોતેર",
+        "subtitle": "૭૩ તોતેર (Seventy Three)",
         "phonetic": "Seventy Three",
-        "exampleWord": "તેરોતેર",
+        "exampleWord": "તોતેર",
         "exampleMeaning": "Seventy Three",
-        "exampleMeaningGu": "૭૩ તેરોતેર",
+        "exampleMeaningGu": "૭૩ તોતેર",
         "exampleMeaningHi": "तिहत्तर",
-        "audioPrompt": "તેરોતેર",
-        "audioPromptGu": "તેરોતેર",
+        "audioPrompt": "તોતેર",
+        "audioPromptGu": "તોતેર",
         "audioPromptHi": "तिहत्तर",
         "audioPromptEn": "Seventy Three",
         "visualColor": "#FFE4E6",
@@ -4739,10 +4739,10 @@
         "exampleWord": "છોતેર",
         "exampleMeaning": "Seventy Six",
         "exampleMeaningGu": "૭૬ છોતેર",
-        "exampleMeaningHi": "छहत्तर",
+        "exampleMeaningHi": "छिहत्तर",
         "audioPrompt": "છોતેર",
         "audioPromptGu": "છોતેર",
-        "audioPromptHi": "छहत्तर",
+        "audioPromptHi": "छिहत्तर",
         "audioPromptEn": "Seventy Six",
         "visualColor": "#D1FAE5",
         "illustrationType": "number",
@@ -4754,15 +4754,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૭૭",
-        "title": "૭૭ • સંતોતેર",
-        "subtitle": "૭૭ સંતોતેર (Seventy Seven)",
+        "title": "૭૭ • સિત્તોતેર",
+        "subtitle": "૭૭ સિત્તોતેર (Seventy Seven)",
         "phonetic": "Seventy Seven",
-        "exampleWord": "સંતોતેર",
+        "exampleWord": "સિત્તોતેર",
         "exampleMeaning": "Seventy Seven",
-        "exampleMeaningGu": "૭૭ સંતોતેર",
+        "exampleMeaningGu": "૭૭ સિત્તોતેર",
         "exampleMeaningHi": "सतहत्तर",
-        "audioPrompt": "સંતોતેર",
-        "audioPromptGu": "સંતોતેર",
+        "audioPrompt": "સિત્તોતેર",
+        "audioPromptGu": "સિત્તોતેર",
         "audioPromptHi": "सतहत्तर",
         "audioPromptEn": "Seventy Seven",
         "visualColor": "#E0F2FE",
@@ -4775,15 +4775,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૭૮",
-        "title": "૭૮ • ઇઠોતેર",
-        "subtitle": "૭૮ ઇઠોતેર (Seventy Eight)",
+        "title": "૭૮ • ઇઠ્યોતેર",
+        "subtitle": "૭૮ ઇઠ્યોતેર (Seventy Eight)",
         "phonetic": "Seventy Eight",
-        "exampleWord": "ઇઠોતેર",
+        "exampleWord": "ઇઠ્યોતેર",
         "exampleMeaning": "Seventy Eight",
-        "exampleMeaningGu": "૭૮ ઇઠોતેર",
+        "exampleMeaningGu": "૭૮ ઇઠ્યોતેર",
         "exampleMeaningHi": "अठहत्तर",
-        "audioPrompt": "ઇઠોતેર",
-        "audioPromptGu": "ઇઠોતેર",
+        "audioPrompt": "ઇઠ્યોતેર",
+        "audioPromptGu": "ઇઠ્યોતેર",
         "audioPromptHi": "अठहत्तर",
         "audioPromptEn": "Seventy Eight",
         "visualColor": "#FFE4E6",
@@ -4796,16 +4796,16 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૭૯",
-        "title": "૭૯ • ઓગણાએંસી",
-        "subtitle": "૭૯ ઓગણાએંસી (Seventy Nine)",
+        "title": "૭૯ • ઓગણએંસી",
+        "subtitle": "૭૯ ઓગણએંસી (Seventy Nine)",
         "phonetic": "Seventy Nine",
-        "exampleWord": "ઓગણાએંસી",
+        "exampleWord": "ઓગણએંસી",
         "exampleMeaning": "Seventy Nine",
-        "exampleMeaningGu": "૭૯ ઓગણાએંસી",
-        "exampleMeaningHi": "उन्नासी",
-        "audioPrompt": "ઓગણાએંસી",
-        "audioPromptGu": "ઓગણાએંસી",
-        "audioPromptHi": "उन्नासी",
+        "exampleMeaningGu": "૭૯ ઓગણએંસી",
+        "exampleMeaningHi": "उनासी",
+        "audioPrompt": "ઓગણએંસી",
+        "audioPromptGu": "ઓગણએંસી",
+        "audioPromptHi": "उनासी",
         "audioPromptEn": "Seventy Nine",
         "visualColor": "#FEF3C7",
         "illustrationType": "number",
@@ -4964,15 +4964,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૮૭",
-        "title": "૮૭ • સત્યાસી",
-        "subtitle": "૮૭ સત્યાસી (Eighty Seven)",
+        "title": "૮૭ • સિત્યાસી",
+        "subtitle": "૮૭ સિત્યાસી (Eighty Seven)",
         "phonetic": "Eighty Seven",
-        "exampleWord": "સત્યાસી",
+        "exampleWord": "સિત્યાસી",
         "exampleMeaning": "Eighty Seven",
-        "exampleMeaningGu": "૮૭ સત્યાસી",
+        "exampleMeaningGu": "૮૭ સિત્યાસી",
         "exampleMeaningHi": "सत्तासी",
-        "audioPrompt": "સત્યાસી",
-        "audioPromptGu": "સત્યાસી",
+        "audioPrompt": "સિત્યાસી",
+        "audioPromptGu": "સિત્યાસી",
         "audioPromptHi": "सत्तासी",
         "audioPromptEn": "Eighty Seven",
         "visualColor": "#E0F2FE",
@@ -4991,10 +4991,10 @@
         "exampleWord": "અઠ્યાસી",
         "exampleMeaning": "Eighty Eight",
         "exampleMeaningGu": "૮૮ અઠ્યાસી",
-        "exampleMeaningHi": "अठासी",
+        "exampleMeaningHi": "अट्ठासी",
         "audioPrompt": "અઠ્યાસી",
         "audioPromptGu": "અઠ્યાસી",
-        "audioPromptHi": "अठासी",
+        "audioPromptHi": "अट्ठासी",
         "audioPromptEn": "Eighty Eight",
         "visualColor": "#FFE4E6",
         "illustrationType": "number",
@@ -5216,15 +5216,15 @@
         "language": "all",
         "ageGroup": "all",
         "symbol": "૯૯",
-        "title": "૯૯ • નવાણું",
-        "subtitle": "૯૯ નવાણું (Ninety Nine)",
+        "title": "૯૯ • નવ્વાણું",
+        "subtitle": "૯૯ નવ્વાણું (Ninety Nine)",
         "phonetic": "Ninety Nine",
-        "exampleWord": "નવાણું",
+        "exampleWord": "નવ્વાણું",
         "exampleMeaning": "Ninety Nine",
-        "exampleMeaningGu": "૯૯ નવાણું",
+        "exampleMeaningGu": "૯૯ નવ્વાણું",
         "exampleMeaningHi": "निन्यानवे",
-        "audioPrompt": "નવાણું",
-        "audioPromptGu": "નવાણું",
+        "audioPrompt": "નવ્વાણું",
+        "audioPromptGu": "નવ્વાણું",
         "audioPromptHi": "निन्यानवे",
         "audioPromptEn": "Ninety Nine",
         "visualColor": "#FEF3C7",
@@ -8735,10 +8735,10 @@
         "exampleWord": "એક પંચા પાંચ",
         "exampleMeaning": "1 x 5 = 5",
         "exampleMeaningGu": "એક પંચા પાંચ",
-        "exampleMeaningHi": "एक पंचे पांच",
+        "exampleMeaningHi": "एक पंचे पाँच",
         "audioPrompt": "એક પંચા પાંચ",
         "audioPromptGu": "એક પંચા પાંચ",
-        "audioPromptHi": "एक पंचे पांच",
+        "audioPromptHi": "एक पंचे पाँच",
         "audioPromptEn": "1 times 5 equals 5",
         "visualColor": "#EDE9FE",
         "illustrationType": "math"
@@ -8795,10 +8795,10 @@
         "exampleWord": "એક અઠા આઠ",
         "exampleMeaning": "1 x 8 = 8",
         "exampleMeaningGu": "એક અઠા આઠ",
-        "exampleMeaningHi": "एक अट्टे आठ",
+        "exampleMeaningHi": "एक अट्ठे आठ",
         "audioPrompt": "એક અઠા આઠ",
         "audioPromptGu": "એક અઠા આઠ",
-        "audioPromptHi": "एक अट्टे आठ",
+        "audioPromptHi": "एक अट्ठे आठ",
         "audioPromptEn": "1 times 8 equals 8",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -8995,10 +8995,10 @@
         "exampleWord": "બે અઠા સોળ",
         "exampleMeaning": "2 x 8 = 16",
         "exampleMeaningGu": "બે અઠા સોળ",
-        "exampleMeaningHi": "दो अट्टे सोलह",
+        "exampleMeaningHi": "दो अट्ठे सोलह",
         "audioPrompt": "બે અઠા સોળ",
         "audioPromptGu": "બે અઠા સોળ",
-        "audioPromptHi": "दो अट्टे सोलह",
+        "audioPromptHi": "दो अट्ठे सोलह",
         "audioPromptEn": "2 times 8 equals 16",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -9195,10 +9195,10 @@
         "exampleWord": "ત્રણ અઠા ચોવીસ",
         "exampleMeaning": "3 x 8 = 24",
         "exampleMeaningGu": "ત્રણ અઠા ચોવીસ",
-        "exampleMeaningHi": "तीन अट्टे चौबीस",
+        "exampleMeaningHi": "तीन अट्ठे चौबीस",
         "audioPrompt": "ત્રણ અઠા ચોવીસ",
         "audioPromptGu": "ત્રણ અઠા ચોવીસ",
-        "audioPromptHi": "तीन अट्टे चौबीस",
+        "audioPromptHi": "तीन अट्ठे चौबीस",
         "audioPromptEn": "3 times 8 equals 24",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -9395,10 +9395,10 @@
         "exampleWord": "ચાર અઠા બત્રીસ",
         "exampleMeaning": "4 x 8 = 32",
         "exampleMeaningGu": "ચાર અઠા બત્રીસ",
-        "exampleMeaningHi": "चार अट्टे बत्तीस",
+        "exampleMeaningHi": "चार अट्ठे बत्तीस",
         "audioPrompt": "ચાર અઠા બત્રીસ",
         "audioPromptGu": "ચાર અઠા બત્રીસ",
-        "audioPromptHi": "चार अट्टे बत्तीस",
+        "audioPromptHi": "चार अट्ठे बत्तीस",
         "audioPromptEn": "4 times 8 equals 32",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -9455,10 +9455,10 @@
         "exampleWord": "પાંચ એકા પાંચ",
         "exampleMeaning": "5 x 1 = 5",
         "exampleMeaningGu": "પાંચ એકા પાંચ",
-        "exampleMeaningHi": "पांच एकम पांच",
+        "exampleMeaningHi": "पाँच एकम पाँच",
         "audioPrompt": "પાંચ એકા પાંચ",
         "audioPromptGu": "પાંચ એકા પાંચ",
-        "audioPromptHi": "पांच एकम पांच",
+        "audioPromptHi": "पाँच एकम पाँच",
         "audioPromptEn": "5 times 1 equals 5",
         "visualColor": "#D1FAE5",
         "illustrationType": "math"
@@ -9475,10 +9475,10 @@
         "exampleWord": "પાંચ દુ દસ",
         "exampleMeaning": "5 x 2 = 10",
         "exampleMeaningGu": "પાંચ દુ દસ",
-        "exampleMeaningHi": "पांच दूनी दस",
+        "exampleMeaningHi": "पाँच दूनी दस",
         "audioPrompt": "પાંચ દુ દસ",
         "audioPromptGu": "પાંચ દુ દસ",
-        "audioPromptHi": "पांच दूनी दस",
+        "audioPromptHi": "पाँच दूनी दस",
         "audioPromptEn": "5 times 2 equals 10",
         "visualColor": "#E0F2FE",
         "illustrationType": "math"
@@ -9495,10 +9495,10 @@
         "exampleWord": "પાંચ તરી પંદર",
         "exampleMeaning": "5 x 3 = 15",
         "exampleMeaningGu": "પાંચ તરી પંદર",
-        "exampleMeaningHi": "पांच तिया पंद्रह",
+        "exampleMeaningHi": "पाँच तिया पंद्रह",
         "audioPrompt": "પાંચ તરી પંદર",
         "audioPromptGu": "પાંચ તરી પંદર",
-        "audioPromptHi": "पांच तिया पंद्रह",
+        "audioPromptHi": "पाँच तिया पंद्रह",
         "audioPromptEn": "5 times 3 equals 15",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -9515,10 +9515,10 @@
         "exampleWord": "પાંચ ચોક વીસ",
         "exampleMeaning": "5 x 4 = 20",
         "exampleMeaningGu": "પાંચ ચોક વીસ",
-        "exampleMeaningHi": "पांच चौके बीस",
+        "exampleMeaningHi": "पाँच चौके बीस",
         "audioPrompt": "પાંચ ચોક વીસ",
         "audioPromptGu": "પાંચ ચોક વીસ",
-        "audioPromptHi": "पांच चौके बीस",
+        "audioPromptHi": "पाँच चौके बीस",
         "audioPromptEn": "5 times 4 equals 20",
         "visualColor": "#FEF3C7",
         "illustrationType": "math"
@@ -9535,10 +9535,10 @@
         "exampleWord": "પાંચ પંચા પચ્ચીસ",
         "exampleMeaning": "5 x 5 = 25",
         "exampleMeaningGu": "પાંચ પંચા પચ્ચીસ",
-        "exampleMeaningHi": "पांच पंचे पच्चीस",
+        "exampleMeaningHi": "पाँच पंचे पच्चीस",
         "audioPrompt": "પાંચ પંચા પચ્ચીસ",
         "audioPromptGu": "પાંચ પંચા પચ્ચીસ",
-        "audioPromptHi": "पांच पंचे पच्चीस",
+        "audioPromptHi": "पाँच पंचे पच्चीस",
         "audioPromptEn": "5 times 5 equals 25",
         "visualColor": "#EDE9FE",
         "illustrationType": "math"
@@ -9555,10 +9555,10 @@
         "exampleWord": "પાંચ છક ત્રીસ",
         "exampleMeaning": "5 x 6 = 30",
         "exampleMeaningGu": "પાંચ છક ત્રીસ",
-        "exampleMeaningHi": "पांच छक्के तीस",
+        "exampleMeaningHi": "पाँच छक्के तीस",
         "audioPrompt": "પાંચ છક ત્રીસ",
         "audioPromptGu": "પાંચ છક ત્રીસ",
-        "audioPromptHi": "पांच छक्के तीस",
+        "audioPromptHi": "पाँच छक्के तीस",
         "audioPromptEn": "5 times 6 equals 30",
         "visualColor": "#D1FAE5",
         "illustrationType": "math"
@@ -9575,10 +9575,10 @@
         "exampleWord": "પાંચ સતા પાંત્રીસ",
         "exampleMeaning": "5 x 7 = 35",
         "exampleMeaningGu": "પાંચ સતા પાંત્રીસ",
-        "exampleMeaningHi": "पांच सत्ते पैंतीस",
+        "exampleMeaningHi": "पाँच सत्ते पैंतीस",
         "audioPrompt": "પાંચ સતા પાંત્રીસ",
         "audioPromptGu": "પાંચ સતા પાંત્રીસ",
-        "audioPromptHi": "पांच सत्ते पैंतीस",
+        "audioPromptHi": "पाँच सत्ते पैंतीस",
         "audioPromptEn": "5 times 7 equals 35",
         "visualColor": "#E0F2FE",
         "illustrationType": "math"
@@ -9595,10 +9595,10 @@
         "exampleWord": "પાંચ અઠા ચાલીસ",
         "exampleMeaning": "5 x 8 = 40",
         "exampleMeaningGu": "પાંચ અઠા ચાલીસ",
-        "exampleMeaningHi": "पांच अट्टे चालीस",
+        "exampleMeaningHi": "पाँच अट्ठे चालीस",
         "audioPrompt": "પાંચ અઠા ચાલીસ",
         "audioPromptGu": "પાંચ અઠા ચાલીસ",
-        "audioPromptHi": "पांच अट्टे चालीस",
+        "audioPromptHi": "पाँच अट्ठे चालीस",
         "audioPromptEn": "5 times 8 equals 40",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -9615,10 +9615,10 @@
         "exampleWord": "પાંચ નવા પિસ્તાલીસ",
         "exampleMeaning": "5 x 9 = 45",
         "exampleMeaningGu": "પાંચ નવા પિસ્તાલીસ",
-        "exampleMeaningHi": "पांच निम्मे पैंतालीस",
+        "exampleMeaningHi": "पाँच निम्मे पैंतालीस",
         "audioPrompt": "પાંચ નવા પિસ્તાલીસ",
         "audioPromptGu": "પાંચ નવા પિસ્તાલીસ",
-        "audioPromptHi": "पांच निम्मे पैंतालीस",
+        "audioPromptHi": "पाँच निम्मे पैंतालीस",
         "audioPromptEn": "5 times 9 equals 45",
         "visualColor": "#FEF3C7",
         "illustrationType": "math"
@@ -9635,10 +9635,10 @@
         "exampleWord": "પાંચ દાન પચાસ",
         "exampleMeaning": "5 x 10 = 50",
         "exampleMeaningGu": "પાંચ દાન પચાસ",
-        "exampleMeaningHi": "पांच दहाई पचास",
+        "exampleMeaningHi": "पाँच दहाई पचास",
         "audioPrompt": "પાંચ દાન પચાસ",
         "audioPromptGu": "પાંચ દાન પચાસ",
-        "audioPromptHi": "पांच दहाई पचास",
+        "audioPromptHi": "पाँच दहाई पचास",
         "audioPromptEn": "5 times 10 equals 50",
         "visualColor": "#EDE9FE",
         "illustrationType": "math"
@@ -9795,10 +9795,10 @@
         "exampleWord": "છ અઠા અડતાલીસ",
         "exampleMeaning": "6 x 8 = 48",
         "exampleMeaningGu": "છ અઠા અડતાલીસ",
-        "exampleMeaningHi": "छह अट्टे अड़तालीस",
+        "exampleMeaningHi": "छह अट्ठे अड़तालीस",
         "audioPrompt": "છ અઠા અડતાલીસ",
         "audioPromptGu": "છ અઠા અડતાલીસ",
-        "audioPromptHi": "छह अट्टे अड़तालीस",
+        "audioPromptHi": "छह अट्ठे अड़तालीस",
         "audioPromptEn": "6 times 8 equals 48",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -9995,10 +9995,10 @@
         "exampleWord": "સાત અઠા છપ્પન",
         "exampleMeaning": "7 x 8 = 56",
         "exampleMeaningGu": "સાત અઠા છપ્પન",
-        "exampleMeaningHi": "सात अट्टे छप्पन",
+        "exampleMeaningHi": "सात अट्ठे छप्पन",
         "audioPrompt": "સાત અઠા છપ્પન",
         "audioPromptGu": "સાત અઠા છપ્પન",
-        "audioPromptHi": "सात अट्टे छप्पन",
+        "audioPromptHi": "सात अट्ठे छप्पन",
         "audioPromptEn": "7 times 8 equals 56",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -10195,10 +10195,10 @@
         "exampleWord": "આઠ અઠા ચોસઠ",
         "exampleMeaning": "8 x 8 = 64",
         "exampleMeaningGu": "આઠ અઠા ચોસઠ",
-        "exampleMeaningHi": "आठ अट्टे चौंसठ",
+        "exampleMeaningHi": "आठ अट्ठे चौंसठ",
         "audioPrompt": "આઠ અઠા ચોસઠ",
         "audioPromptGu": "આઠ અઠા ચોસઠ",
-        "audioPromptHi": "आठ अट्टे चौंसठ",
+        "audioPromptHi": "आठ अट्ठे चौंसठ",
         "audioPromptEn": "8 times 8 equals 64",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -10395,10 +10395,10 @@
         "exampleWord": "નવ અઠા બોતેર",
         "exampleMeaning": "9 x 8 = 72",
         "exampleMeaningGu": "નવ અઠા બોતેર",
-        "exampleMeaningHi": "नौ अट्टे बहत्तर",
+        "exampleMeaningHi": "नौ अट्ठे बहत्तर",
         "audioPrompt": "નવ અઠા બોતેર",
         "audioPromptGu": "નવ અઠા બોતેર",
-        "audioPromptHi": "नौ अट्टे बहत्तर",
+        "audioPromptHi": "नौ अट्ठे बहत्तर",
         "audioPromptEn": "9 times 8 equals 72",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -10595,10 +10595,10 @@
         "exampleWord": "દસ અઠા એંસી",
         "exampleMeaning": "10 x 8 = 80",
         "exampleMeaningGu": "દસ અઠા એંસી",
-        "exampleMeaningHi": "दस अट्टे अस्सी",
+        "exampleMeaningHi": "दस अट्ठे अस्सी",
         "audioPrompt": "દસ અઠા એંસી",
         "audioPromptGu": "દસ અઠા એંસી",
-        "audioPromptHi": "दस अट्टे अस्सी",
+        "audioPromptHi": "दस अट्ठे अस्सी",
         "audioPromptEn": "10 times 8 equals 80",
         "visualColor": "#FFE4E6",
         "illustrationType": "math"
@@ -11564,7 +11564,7 @@
         "exampleMeaningGu": "કોઈપણ વ્યક્તિ, સ્થળ, પ્રાણી કે વસ્તુનું નામ એટલે Noun",
         "exampleMeaningHi": "किसी व्यक्ति, स्थान, पशु या वस्तु का नाम संज्ञा (Noun) कहलाता है",
         "audioPrompt": "Noun ... Naming words like Boy, School, Dog and Book",
-        "audioPromptGu": "નામ પદ (Noun) એટલે વ્યક્તિ, સ્થળ કે વસ્તુનું નામ",
+        "audioPromptGu": "નામપદ એટલે વ્યક્તિ, સ્થળ કે વસ્તુનું નામ",
         "audioPromptHi": "संज्ञा किसी व्यक्ति, वस्तु या स्थान का नाम होती है",
         "audioPromptEn": "A noun is a naming word for person, place, animal or thing",
         "visualColor": "#FFE4E6",
@@ -11584,7 +11584,7 @@
         "exampleMeaningGu": "કામ દર્શાવતા ક્રિયા શબ્દો (જેમ કે દોડવું, વાંચવું, ખાવું)",
         "exampleMeaningHi": "काम बताने वाले शब्द क्रिया (Verb) कहलाते हैं",
         "audioPrompt": "Verb ... Action words like Run, Jump, Eat and Play",
-        "audioPromptGu": "ક્રિયાપદ (Verb) એટલે જે ક્રિયા દર્શાવે છે",
+        "audioPromptGu": "ક્રિયાપદ એટલે જે ક્રિયા દર્શાવે છે",
         "audioPromptHi": "क्रिया शब्द किसी कार्य के होने का बोध कराते हैं",
         "audioPromptEn": "A verb is an action word that tells what someone is doing",
         "visualColor": "#D1FAE5",
@@ -11611,7 +11611,7 @@
         "exampleMeaningGu": "વસ્તુની ખાસિયત બતાવતા શબ્દો (મોટું, મીઠું, લાલ)",
         "exampleMeaningHi": "संज्ञा की विशेषता बताने वाले शब्द विशेषण कहलाते हैं",
         "audioPrompt": "Adjective ... Describing words like Big, Sweet and Red",
-        "audioPromptGu": "વિશેષણ (Adjective) વસ્તુની વિશેષતા દર્શાવે છે",
+        "audioPromptGu": "વિશેષણ વસ્તુની વિશેષતા દર્શાવે છે",
         "audioPromptHi": "विशेषण जैसे बड़ा, लाल, मीठा और सुंदर",
         "audioPromptEn": "An adjective describes how a noun looks, sounds or feels",
         "visualColor": "#FEF3C7",
@@ -11631,7 +11631,7 @@
         "exampleMeaningGu": "નામના બદલે વપરાતા શબ્દો જેમ કે તે, તેણી, અમે",
         "exampleMeaningHi": "नाम के स्थान पर प्रयोग होने वाले शब्द सर्वनाम कहलाते हैं",
         "audioPrompt": "Pronoun ... Words like He, She, It and We",
-        "audioPromptGu": "સર્વનામ (Pronoun) નામના બદલે વપરાય છે",
+        "audioPromptGu": "સર્વનામ નામના બદલે વપરાય છે",
         "audioPromptHi": "सर्वनाम संज्ञा की पुनरावृत्ति रोकते हैं",
         "audioPromptEn": "Pronouns take the place of nouns, like He, She and They",
         "visualColor": "#E0F2FE",
@@ -11679,7 +11679,7 @@
         "exampleMeaningHi": "वाक्य की शुरुआत हमेशा बड़े अक्षर (Capital) से होती है",
         "audioPrompt": "Capital Letters ... Always start a sentence with a Capital Letter",
         "audioPromptGu": "વાક્યની શરૂઆતમાં હંમેશા કેપિટલ અક્ષર આવે",
-        "audioPromptHi": "वाक्य का पहला अक्षर बड़ा (Capital) होता है",
+        "audioPromptHi": "वाक्य का पहला अक्षर बड़ा होता है।",
         "audioPromptEn": "Start every sentence with a big bold Capital Letter",
         "visualColor": "#FEF3C7",
         "illustrationType": "letter",
@@ -12151,6 +12151,7 @@
         "visualColor": "#FEF3C7",
         "illustrationType": "object",
         "lessonData": {
+          "audioPromptEn": "The Sun is bright.",
           "cardKnowledge": {
             "en": "The Sun shines brightly and warms Earth. In the sentence The Sun is bright, bright describes the Sun.",
             "gu": "સૂર્ય તેજસ્વી રીતે ચમકે છે અને પૃથ્વીને ગરમી આપે છે. The Sun is bright વાક્યમાં bright સૂર્યનું વર્ણન કરે છે.",
@@ -12160,8 +12161,7 @@
             "en": "The Sun is bright. Say this sentence aloud.",
             "gu": "The Sun is bright એટલે સૂર્ય તેજસ્વી છે. આ વાક્ય મોટેથી બોલો.",
             "hi": "The Sun is bright का मतलब है सूर्य चमकदार है। यह वाक्य बोलकर देखो।"
-          },
-          "audioPromptEn": "The Sun is bright."
+          }
         }
       },
       {
@@ -14449,8 +14449,8 @@
         "exampleMeaningGu": "સવારના સમય માટે AM અને બપોર/સાંજના સમય માટે PM",
         "exampleMeaningHi": "सुबह के समय को AM और दोपहर के बाद को PM कहते हैं",
         "audioPrompt": "AM and PM ... સવાર અને સાંજનો સમય ... एएम और पीएम",
-        "audioPromptGu": "સવારે સ્કૂલે જવાનો સમય AM અને સાંજે રમવાનો સમય PM કહેવાય છે",
-        "audioPromptHi": "सुबह का समय AM और शाम का समय PM होता है",
+        "audioPromptGu": "બપોરના બાર પહેલાંનો સમય એ એમ, અને બપોરના બારથી મધરાત સુધીનો સમય પી એમ કહેવાય છે.",
+        "audioPromptHi": "दोपहर के बारह बजे से पहले का समय ए एम, और दोपहर के बारह बजे से आधी रात तक का समय पी एम कहलाता है।",
         "audioPromptEn": "AM means morning time before noon, and PM means afternoon and night",
         "visualColor": "#FEF3C7",
         "illustrationType": "math",
@@ -24209,7 +24209,7 @@
       "game_type": "balloon-pop",
       "language": "gu",
       "age_group": "all",
-      "question_text": "લાલ ફુગ્ગો (Red Balloon) ફોડો!",
+      "question_text": "લાલ ફુગ્ગો ફોડો!",
       "audio_text": "લાલ ફુગ્ગો ફોડો",
       "display_visual": "🎈",
       "count_target": null,
@@ -24289,7 +24289,7 @@
       "game_type": "balloon-pop",
       "language": "gu",
       "age_group": "all",
-      "question_text": "પીળો ફુગ્ગો (Yellow Balloon) ફોડો!",
+      "question_text": "પીળો ફુગ્ગો ફોડો!",
       "audio_text": "પીળો ફુગ્ગો ફોડો",
       "display_visual": "🎈",
       "count_target": null,
@@ -24369,7 +24369,7 @@
       "game_type": "balloon-pop",
       "language": "gu",
       "age_group": "all",
-      "question_text": "લીલો ફુગ્ગો (Green Balloon) ફોડો!",
+      "question_text": "લીલો ફુગ્ગો ફોડો!",
       "audio_text": "લીલો ફુગ્ગો ફોડો",
       "display_visual": "🎈",
       "count_target": null,
@@ -24449,7 +24449,7 @@
       "game_type": "balloon-pop",
       "language": "gu",
       "age_group": "all",
-      "question_text": "વાદળી ફુગ્ગો (Blue Balloon) ફોડો!",
+      "question_text": "વાદળી ફુગ્ગો ફોડો!",
       "audio_text": "વાદળી ફુગ્ગો ફોડો",
       "display_visual": "🎈",
       "count_target": null,
@@ -24569,7 +24569,7 @@
       "game_type": "balloon-pop",
       "language": "gu",
       "age_group": "all",
-      "question_text": "ગુલાબી ફુગ્ગો (Pink Balloon) ફોડો!",
+      "question_text": "ગુલાબી ફુગ્ગો ફોડો!",
       "audio_text": "ગુલાબી ફુગ્ગો ફોડો",
       "display_visual": "🎈",
       "count_target": null,
@@ -24649,7 +24649,7 @@
       "game_type": "balloon-pop",
       "language": "gu",
       "age_group": "all",
-      "question_text": "નારંગી ફુગ્ગો (Orange Balloon) ફોડો!",
+      "question_text": "નારંગી ફુગ્ગો ફોડો!",
       "audio_text": "નારંગી ફુગ્ગો ફોડો",
       "display_visual": "🎈",
       "count_target": null,
@@ -25169,7 +25169,7 @@
       "game_type": "balloon-pop",
       "language": "hi",
       "age_group": "all",
-      "question_text": "लाल गुब्बारा (Red Balloon) फोड़ो!",
+      "question_text": "लाल गुब्बारा फोड़ो!",
       "audio_text": "लाल गुब्बारा फोड़ो",
       "display_visual": "🎈",
       "count_target": null,
@@ -25249,7 +25249,7 @@
       "game_type": "balloon-pop",
       "language": "hi",
       "age_group": "all",
-      "question_text": "पीला गुब्बारा (Yellow Balloon) फोड़ो!",
+      "question_text": "पीला गुब्बारा फोड़ो!",
       "audio_text": "पीला गुब्बारा फोड़ो",
       "display_visual": "🎈",
       "count_target": null,
@@ -25329,7 +25329,7 @@
       "game_type": "balloon-pop",
       "language": "hi",
       "age_group": "all",
-      "question_text": "हरा गुब्बारा (Green Balloon) फोड़ो!",
+      "question_text": "हरा गुब्बारा फोड़ो!",
       "audio_text": "हरा गुब्बारा फोड़ो",
       "display_visual": "🎈",
       "count_target": null,
@@ -25409,7 +25409,7 @@
       "game_type": "balloon-pop",
       "language": "hi",
       "age_group": "all",
-      "question_text": "नीला गुब्बारा (Blue Balloon) फोड़ो!",
+      "question_text": "नीला गुब्बारा फोड़ो!",
       "audio_text": "नीला गुब्बारा फोड़ो",
       "display_visual": "🎈",
       "count_target": null,
@@ -25529,7 +25529,7 @@
       "game_type": "balloon-pop",
       "language": "hi",
       "age_group": "all",
-      "question_text": "गुलाबी गुब्बारा (Pink Balloon) फोड़ो!",
+      "question_text": "गुलाबी गुब्बारा फोड़ो!",
       "audio_text": "गुलाबी गुब्बारा फोड़ो",
       "display_visual": "🎈",
       "count_target": null,
@@ -25609,7 +25609,7 @@
       "game_type": "balloon-pop",
       "language": "hi",
       "age_group": "all",
-      "question_text": "नारंगी गुब्बारा (Orange Balloon) फोड़ो!",
+      "question_text": "नारंगी गुब्बारा फोड़ो!",
       "audio_text": "नारंगी गुब्बारा फोड़ो",
       "display_visual": "🎈",
       "count_target": null,
@@ -30688,15 +30688,97 @@
       "stable_id": "t-1",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "2-4",
       "category": "કક્કો (Alphabet)",
       "question_text": "\"કમળ\" નો પ્રથમ અક્ષર કયો છે?",
       "options": [
-        "ક",
-        "ખ",
-        "ગ",
-        "ઘ"
+        {
+          "id": "1",
+          "label": "ક"
+        },
+        {
+          "id": "2",
+          "label": "ખ"
+        },
+        {
+          "id": "3",
+          "label": "ગ"
+        },
+        {
+          "id": "4",
+          "label": "ઘ"
+        }
       ],
-      "correct_answer": "ક",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-1-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "2-4",
+      "category": "वर्णमाला (Alphabet)",
+      "question_text": "\"कमल\" का पहला अक्षर कौन सा है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "क"
+        },
+        {
+          "id": "2",
+          "label": "ख"
+        },
+        {
+          "id": "3",
+          "label": "ग"
+        },
+        {
+          "id": "4",
+          "label": "घ"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-1-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "2-4",
+      "category": "Alphabet (Letters)",
+      "question_text": "What is the first letter of \"Apple\"?",
+      "options": [
+        {
+          "id": "1",
+          "label": "A"
+        },
+        {
+          "id": "2",
+          "label": "B"
+        },
+        {
+          "id": "3",
+          "label": "C"
+        },
+        {
+          "id": "4",
+          "label": "D"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30708,15 +30790,97 @@
       "stable_id": "t-2",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "અંક ગણતરી (Numbers)",
       "question_text": "અંક \"૧૯\" પછી કયો અંક આવે?",
       "options": [
-        "૨૦ (વીસ)",
-        "૨૧ (એકવીસ)",
-        "૧૮ (અઢાર)",
-        "૨૫ (પચીસ)"
+        {
+          "id": "1",
+          "label": "૨૦ (વીસ)"
+        },
+        {
+          "id": "2",
+          "label": "૨૧ (એકવીસ)"
+        },
+        {
+          "id": "3",
+          "label": "૧૮ (અઢાર)"
+        },
+        {
+          "id": "4",
+          "label": "૨૫ (પચીસ)"
+        }
       ],
-      "correct_answer": "૨૦ (વીસ)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-2-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "संख्या गिनती (Numbers)",
+      "question_text": "संख्या \"१९\" के बाद कौन सी संख्या आती है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "२० (बीस)"
+        },
+        {
+          "id": "2",
+          "label": "२१ (इक्कीस)"
+        },
+        {
+          "id": "3",
+          "label": "१८ (अठारह)"
+        },
+        {
+          "id": "4",
+          "label": "२५ (पच्चीस)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-2-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "Numbers & Counting",
+      "question_text": "Which number comes right after 19?",
+      "options": [
+        {
+          "id": "1",
+          "label": "20 (Twenty)"
+        },
+        {
+          "id": "2",
+          "label": "21 (Twenty One)"
+        },
+        {
+          "id": "3",
+          "label": "18 (Eighteen)"
+        },
+        {
+          "id": "4",
+          "label": "25 (Twenty Five)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30728,15 +30892,97 @@
       "stable_id": "t-3",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "6-8",
       "category": "ઘડિયા (Tables)",
       "question_text": "બે તરી કેટલા થાય? (૨ × ૩ = ?)",
       "options": [
-        "૬ (છ)",
-        "૪ (ચાર)",
-        "૮ (આઠ)",
-        "૧૦ (દસ)"
+        {
+          "id": "1",
+          "label": "૬ (છ)"
+        },
+        {
+          "id": "2",
+          "label": "૪ (ચાર)"
+        },
+        {
+          "id": "3",
+          "label": "૮ (આઠ)"
+        },
+        {
+          "id": "4",
+          "label": "૧૦ (દસ)"
+        }
       ],
-      "correct_answer": "૬ (છ)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-3-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "6-8",
+      "category": "पहाड़े (Tables)",
+      "question_text": "दो तीया कितना होता है? (२ × ३ = ?)",
+      "options": [
+        {
+          "id": "1",
+          "label": "६ (छह)"
+        },
+        {
+          "id": "2",
+          "label": "४ (चार)"
+        },
+        {
+          "id": "3",
+          "label": "८ (आठ)"
+        },
+        {
+          "id": "4",
+          "label": "१० (दस)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-3-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "6-8",
+      "category": "Math Multiplication",
+      "question_text": "What is 2 multiplied by 3? (2 × 3 = ?)",
+      "options": [
+        {
+          "id": "1",
+          "label": "6 (Six)"
+        },
+        {
+          "id": "2",
+          "label": "4 (Four)"
+        },
+        {
+          "id": "3",
+          "label": "8 (Eight)"
+        },
+        {
+          "id": "4",
+          "label": "10 (Ten)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30748,15 +30994,97 @@
       "stable_id": "t-4",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "ગણિત (Math)",
       "question_text": "૫ + ૫ બરાબર કેટલા થાય?",
       "options": [
-        "૧૦ (દસ)",
-        "૧૨ (બાર)",
-        "૮ (આઠ)",
-        "૧૫ (પંદર)"
+        {
+          "id": "1",
+          "label": "૧૦ (દસ)"
+        },
+        {
+          "id": "2",
+          "label": "૧૨ (બાર)"
+        },
+        {
+          "id": "3",
+          "label": "૮ (આઠ)"
+        },
+        {
+          "id": "4",
+          "label": "૧૫ (પંદર)"
+        }
       ],
-      "correct_answer": "૧૦ (દસ)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-4-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "गणित (Math)",
+      "question_text": "५ + ५ बराबर कितना होता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "१० (दस)"
+        },
+        {
+          "id": "2",
+          "label": "१२ (बारह)"
+        },
+        {
+          "id": "3",
+          "label": "८ (आठ)"
+        },
+        {
+          "id": "4",
+          "label": "१५ (पंद्रह)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-4-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "Addition (Math)",
+      "question_text": "What is 5 + 5?",
+      "options": [
+        {
+          "id": "1",
+          "label": "10 (Ten)"
+        },
+        {
+          "id": "2",
+          "label": "12 (Twelve)"
+        },
+        {
+          "id": "3",
+          "label": "8 (Eight)"
+        },
+        {
+          "id": "4",
+          "label": "15 (Fifteen)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30768,15 +31096,97 @@
       "stable_id": "t-5",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "સામાન્ય જ્ઞાન (GK)",
       "question_text": "આપણું રાષ્ટ્રીય પ્રાણી કયું છે?",
       "options": [
-        "વાઘ (Tiger)",
-        "સિંહ (Lion)",
-        "હાથી (Elephant)",
-        "હરણ (Deer)"
+        {
+          "id": "1",
+          "label": "વાઘ (Tiger)"
+        },
+        {
+          "id": "2",
+          "label": "સિંહ (Lion)"
+        },
+        {
+          "id": "3",
+          "label": "હાથી (Elephant)"
+        },
+        {
+          "id": "4",
+          "label": "હરણ (Deer)"
+        }
       ],
-      "correct_answer": "વાઘ (Tiger)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-5-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "सामान्य ज्ञान (GK)",
+      "question_text": "हमारा राष्ट्रीय पशु कौन सा है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "बाघ (Tiger)"
+        },
+        {
+          "id": "2",
+          "label": "शेर (Lion)"
+        },
+        {
+          "id": "3",
+          "label": "हाथी (Elephant)"
+        },
+        {
+          "id": "4",
+          "label": "हिरण (Deer)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-5-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "General Knowledge (GK)",
+      "question_text": "Which is our National Animal of India?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Tiger 🐅"
+        },
+        {
+          "id": "2",
+          "label": "Lion 🦁"
+        },
+        {
+          "id": "3",
+          "label": "Elephant 🐘"
+        },
+        {
+          "id": "4",
+          "label": "Deer 🦌"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30788,15 +31198,97 @@
       "stable_id": "t-6",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "2-4",
       "category": "આકારો (Shapes)",
       "question_text": "ત્રિકોણને કેટલી બાજુઓ (ખૂણા) હોય છે?",
       "options": [
-        "૩ (ત્રણ)",
-        "૪ (ચાર)",
-        "૫ (પાંચ)",
-        "૨ (બે)"
+        {
+          "id": "1",
+          "label": "૩ (ત્રણ)"
+        },
+        {
+          "id": "2",
+          "label": "૪ (ચાર)"
+        },
+        {
+          "id": "3",
+          "label": "૫ (પાંચ)"
+        },
+        {
+          "id": "4",
+          "label": "૨ (બે)"
+        }
       ],
-      "correct_answer": "૩ (ત્રણ)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-6-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "2-4",
+      "category": "आकृतियाँ (Shapes)",
+      "question_text": "त्रिकोण की कितनी भुजाएं (कोने) होती हैं?",
+      "options": [
+        {
+          "id": "1",
+          "label": "३ (तीन)"
+        },
+        {
+          "id": "2",
+          "label": "४ (चार)"
+        },
+        {
+          "id": "3",
+          "label": "५ (पांच)"
+        },
+        {
+          "id": "4",
+          "label": "२ (दो)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-6-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "2-4",
+      "category": "Shapes & Geometry",
+      "question_text": "How many sides does a triangle have?",
+      "options": [
+        {
+          "id": "1",
+          "label": "3 (Three)"
+        },
+        {
+          "id": "2",
+          "label": "4 (Four)"
+        },
+        {
+          "id": "3",
+          "label": "5 (Five)"
+        },
+        {
+          "id": "4",
+          "label": "2 (Two)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30808,15 +31300,97 @@
       "stable_id": "t-7",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "2-4",
       "category": "રંગો (Colors)",
       "question_text": "પાકેલા કેળાનો રંગ કેવો હોય છે?",
       "options": [
-        "પીળો (Yellow)",
-        "લાલ (Red)",
-        "વાદળી (Blue)",
-        "લીલો (Green)"
+        {
+          "id": "1",
+          "label": "પીળો (Yellow)"
+        },
+        {
+          "id": "2",
+          "label": "લાલ (Red)"
+        },
+        {
+          "id": "3",
+          "label": "વાદળી (Blue)"
+        },
+        {
+          "id": "4",
+          "label": "લીલો (Green)"
+        }
       ],
-      "correct_answer": "પીળો (Yellow)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-7-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "2-4",
+      "category": "रंग (Colors)",
+      "question_text": "पके हुए केले का रंग कैसा होता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "पीला (Yellow)"
+        },
+        {
+          "id": "2",
+          "label": "लाल (Red)"
+        },
+        {
+          "id": "3",
+          "label": "नीला (Blue)"
+        },
+        {
+          "id": "4",
+          "label": "हरा (Green)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-7-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "2-4",
+      "category": "Colors & Senses",
+      "question_text": "What color is a ripe banana?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Yellow 🍌"
+        },
+        {
+          "id": "2",
+          "label": "Red 🍎"
+        },
+        {
+          "id": "3",
+          "label": "Blue 🔵"
+        },
+        {
+          "id": "4",
+          "label": "Green 🍏"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30828,15 +31402,97 @@
       "stable_id": "t-8",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "બાદબાકી (Subtraction)",
       "question_text": "૧૦ - ૪ બરાબર કેટલા થાય?",
       "options": [
-        "૬ (છ)",
-        "૫ (પાંચ)",
-        "૪ (ચાર)",
-        "૭ (સાત)"
+        {
+          "id": "1",
+          "label": "૬ (છ)"
+        },
+        {
+          "id": "2",
+          "label": "૫ (પાંચ)"
+        },
+        {
+          "id": "3",
+          "label": "૪ (ચાર)"
+        },
+        {
+          "id": "4",
+          "label": "૭ (સાત)"
+        }
       ],
-      "correct_answer": "૬ (છ)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-8-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "घटाव (Subtraction)",
+      "question_text": "१० - ४ बराबर कितना होता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "६ (छह)"
+        },
+        {
+          "id": "2",
+          "label": "५ (पांच)"
+        },
+        {
+          "id": "3",
+          "label": "४ (चार)"
+        },
+        {
+          "id": "4",
+          "label": "७ (सात)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-8-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "Math Subtraction",
+      "question_text": "What is 10 - 4?",
+      "options": [
+        {
+          "id": "1",
+          "label": "6 (Six)"
+        },
+        {
+          "id": "2",
+          "label": "5 (Five)"
+        },
+        {
+          "id": "3",
+          "label": "4 (Four)"
+        },
+        {
+          "id": "4",
+          "label": "7 (Seven)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30848,15 +31504,97 @@
       "stable_id": "t-9",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "6-8",
       "category": "સૂર્યમંડળ (Solar System)",
       "question_text": "આપણે કયા ગ્રહ પર રહીએ છીએ?",
       "options": [
-        "પૃથ્વી (Earth)",
-        "મંગળ (Mars)",
-        "ગુરુ (Jupiter)",
-        "શુક્ર (Venus)"
+        {
+          "id": "1",
+          "label": "પૃથ્વી (Earth)"
+        },
+        {
+          "id": "2",
+          "label": "મંગળ (Mars)"
+        },
+        {
+          "id": "3",
+          "label": "ગુરુ (Jupiter)"
+        },
+        {
+          "id": "4",
+          "label": "શુક્ર (Venus)"
+        }
       ],
-      "correct_answer": "પૃથ્વી (Earth)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-9-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "6-8",
+      "category": "सौरमंडल (Solar System)",
+      "question_text": "हम किस ग्रह पर रहते हैं?",
+      "options": [
+        {
+          "id": "1",
+          "label": "पृथ्वी (Earth)"
+        },
+        {
+          "id": "2",
+          "label": "मंगल (Mars)"
+        },
+        {
+          "id": "3",
+          "label": "बृहस्पति (Jupiter)"
+        },
+        {
+          "id": "4",
+          "label": "शुक्र (Venus)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-9-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "6-8",
+      "category": "Solar System & Science",
+      "question_text": "Which planet do we live on?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Earth 🌍"
+        },
+        {
+          "id": "2",
+          "label": "Mars 🔴"
+        },
+        {
+          "id": "3",
+          "label": "Jupiter 🪐"
+        },
+        {
+          "id": "4",
+          "label": "Venus ⭐"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30868,15 +31606,97 @@
       "stable_id": "t-10",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "2-4",
       "category": "પક્ષીઓ (Birds)",
       "question_text": "કયું પક્ષી પાણીમાં તરી શકે છે અને \"ક્વેક-ક્વેક\" કરે છે?",
       "options": [
-        "બતક (Duck)",
-        "કાગડો (Crow)",
-        "પોપટ (Parrot)",
-        "મોર (Peacock)"
+        {
+          "id": "1",
+          "label": "બતક (Duck)"
+        },
+        {
+          "id": "2",
+          "label": "કાગડો (Crow)"
+        },
+        {
+          "id": "3",
+          "label": "પોપટ (Parrot)"
+        },
+        {
+          "id": "4",
+          "label": "મોર (Peacock)"
+        }
       ],
-      "correct_answer": "બતક (Duck)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-10-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "2-4",
+      "category": "पक्षी (Birds)",
+      "question_text": "कौन सा पक्षी पानी में तैर सकता है और \"क्वेक-क्वेक\" करता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "बत्तख (Duck)"
+        },
+        {
+          "id": "2",
+          "label": "कौआ (Crow)"
+        },
+        {
+          "id": "3",
+          "label": "तोता (Parrot)"
+        },
+        {
+          "id": "4",
+          "label": "मोर (Peacock)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-10-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "2-4",
+      "category": "Birds & Nature",
+      "question_text": "Which bird swims in water and says \"quack-quack\"?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Duck 🦆"
+        },
+        {
+          "id": "2",
+          "label": "Crow 🐦‍⬛"
+        },
+        {
+          "id": "3",
+          "label": "Parrot 🦜"
+        },
+        {
+          "id": "4",
+          "label": "Peacock 🦚"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30888,15 +31708,97 @@
       "stable_id": "t-11",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "સમય (Time & Days)",
       "question_text": "એક અઠવાડિયામાં કેટલા દિવસો હોય છે?",
       "options": [
-        "૭ (સાત)",
-        "૫ (પાંચ)",
-        "૬ (છ)",
-        "૮ (આઠ)"
+        {
+          "id": "1",
+          "label": "૭ (સાત)"
+        },
+        {
+          "id": "2",
+          "label": "૫ (પાંચ)"
+        },
+        {
+          "id": "3",
+          "label": "૬ (છ)"
+        },
+        {
+          "id": "4",
+          "label": "૮ (આઠ)"
+        }
       ],
-      "correct_answer": "૭ (સાત)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-11-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "समय (Time & Days)",
+      "question_text": "एक सप्ताह में कितने दिन होते हैं?",
+      "options": [
+        {
+          "id": "1",
+          "label": "७ (सात)"
+        },
+        {
+          "id": "2",
+          "label": "५ (पांच)"
+        },
+        {
+          "id": "3",
+          "label": "६ (छह)"
+        },
+        {
+          "id": "4",
+          "label": "८ (आठ)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-11-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "Calendar & Days",
+      "question_text": "How many days are there in a week?",
+      "options": [
+        {
+          "id": "1",
+          "label": "7 (Seven)"
+        },
+        {
+          "id": "2",
+          "label": "5 (Five)"
+        },
+        {
+          "id": "3",
+          "label": "6 (Six)"
+        },
+        {
+          "id": "4",
+          "label": "8 (Eight)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30908,15 +31810,97 @@
       "stable_id": "t-12",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "6-8",
       "category": "ઘડિયા (Tables)",
       "question_text": "ત્રણ તરી કેટલા થાય? (૩ × ૩ = ?)",
       "options": [
-        "૯ (નવ)",
-        "૬ (છ)",
-        "૧૨ (બાર)",
-        "૧૫ (પંદર)"
+        {
+          "id": "1",
+          "label": "૯ (નવ)"
+        },
+        {
+          "id": "2",
+          "label": "૬ (છ)"
+        },
+        {
+          "id": "3",
+          "label": "૧૨ (બાર)"
+        },
+        {
+          "id": "4",
+          "label": "૧૫ (પંદર)"
+        }
       ],
-      "correct_answer": "૯ (નવ)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-12-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "6-8",
+      "category": "पहाड़े (Tables)",
+      "question_text": "तीन तीया कितना होता है? (३ × ३ = ?)",
+      "options": [
+        {
+          "id": "1",
+          "label": "९ (नौ)"
+        },
+        {
+          "id": "2",
+          "label": "६ (छह)"
+        },
+        {
+          "id": "3",
+          "label": "१२ (बारह)"
+        },
+        {
+          "id": "4",
+          "label": "१५ (पंद्रह)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-12-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "6-8",
+      "category": "Math Multiplication",
+      "question_text": "What is 3 multiplied by 3? (3 × 3 = ?)",
+      "options": [
+        {
+          "id": "1",
+          "label": "9 (Nine)"
+        },
+        {
+          "id": "2",
+          "label": "6 (Six)"
+        },
+        {
+          "id": "3",
+          "label": "12 (Twelve)"
+        },
+        {
+          "id": "4",
+          "label": "15 (Fifteen)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30928,15 +31912,97 @@
       "stable_id": "t-13",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "2-4",
       "category": "કક્કો (Alphabet)",
       "question_text": "અંગ્રેજી એબીસીડી (A-Z) નો છેલ્લો અક્ષર કયો છે?",
       "options": [
-        "Z",
-        "Y",
-        "X",
-        "W"
+        {
+          "id": "1",
+          "label": "Z"
+        },
+        {
+          "id": "2",
+          "label": "Y"
+        },
+        {
+          "id": "3",
+          "label": "X"
+        },
+        {
+          "id": "4",
+          "label": "W"
+        }
       ],
-      "correct_answer": "Z",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-13-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "2-4",
+      "category": "वर्णमाला (Alphabet)",
+      "question_text": "अंग्रेजी एबीसीडी (A-Z) का अंतिम अक्षर कौन सा है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Z"
+        },
+        {
+          "id": "2",
+          "label": "Y"
+        },
+        {
+          "id": "3",
+          "label": "X"
+        },
+        {
+          "id": "4",
+          "label": "W"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-13-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "2-4",
+      "category": "Alphabet (Letters)",
+      "question_text": "Which is the last letter of the English alphabet?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Z"
+        },
+        {
+          "id": "2",
+          "label": "Y"
+        },
+        {
+          "id": "3",
+          "label": "X"
+        },
+        {
+          "id": "4",
+          "label": "W"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30948,15 +32014,97 @@
       "stable_id": "t-14",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "2-4",
       "category": "પ્રાણીઓ (Animals)",
       "question_text": "જંગલનો રાજા કોણ કહેવાય છે?",
       "options": [
-        "સિંહ (Lion)",
-        "હાથી (Elephant)",
-        "શિયાળ (Fox)",
-        "રીંછ (Bear)"
+        {
+          "id": "1",
+          "label": "સિંહ (Lion)"
+        },
+        {
+          "id": "2",
+          "label": "હાથી (Elephant)"
+        },
+        {
+          "id": "3",
+          "label": "શિયાળ (Fox)"
+        },
+        {
+          "id": "4",
+          "label": "રીંછ (Bear)"
+        }
       ],
-      "correct_answer": "સિંહ (Lion)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-14-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "2-4",
+      "category": "जानवर (Animals)",
+      "question_text": "जंगल का राजा किसे कहा जाता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "शेर (Lion)"
+        },
+        {
+          "id": "2",
+          "label": "हाथी (Elephant)"
+        },
+        {
+          "id": "3",
+          "label": "लोमड़ी (Fox)"
+        },
+        {
+          "id": "4",
+          "label": "भालू (Bear)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-14-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "2-4",
+      "category": "Wild Animals",
+      "question_text": "Who is known as the King of the Jungle?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Lion 🦁"
+        },
+        {
+          "id": "2",
+          "label": "Elephant 🐘"
+        },
+        {
+          "id": "3",
+          "label": "Fox 🦊"
+        },
+        {
+          "id": "4",
+          "label": "Bear 🐻"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30968,15 +32116,97 @@
       "stable_id": "t-15",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "સારી ટેવો (Good Habits)",
       "question_text": "આપણે દાંત ક્યારે સાફ (બ્રશ) કરવા જોઈએ?",
       "options": [
-        "દિવસમાં બે વાર (Twice a day)",
-        "અઠવાડિયામાં એક વાર",
-        "ક્યારેય નહીં",
-        "માત્ર રવિવારે"
+        {
+          "id": "1",
+          "label": "દિવસમાં બે વાર (Twice a day)"
+        },
+        {
+          "id": "2",
+          "label": "અઠવાડિયામાં એક વાર"
+        },
+        {
+          "id": "3",
+          "label": "ક્યારેય નહીં"
+        },
+        {
+          "id": "4",
+          "label": "માત્ર રવિવારે"
+        }
       ],
-      "correct_answer": "દિવસમાં બે વાર (Twice a day)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-15-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "अच्छी आदतें (Good Habits)",
+      "question_text": "हमें दांत कब ब्रश करने चाहिए?",
+      "options": [
+        {
+          "id": "1",
+          "label": "दिन में दो बार (Twice a day)"
+        },
+        {
+          "id": "2",
+          "label": "हफ्ते में एक बार"
+        },
+        {
+          "id": "3",
+          "label": "कभी नहीं"
+        },
+        {
+          "id": "4",
+          "label": "केवल रविवार को"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-15-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "Health & Hygiene",
+      "question_text": "How often should we brush our teeth?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Twice a day (Morning & Night)"
+        },
+        {
+          "id": "2",
+          "label": "Once a week"
+        },
+        {
+          "id": "3",
+          "label": "Never"
+        },
+        {
+          "id": "4",
+          "label": "Only on Sunday"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -30988,15 +32218,97 @@
       "stable_id": "t-16",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "અંક ગણતરી (Numbers)",
       "question_text": "અંક \"૧૫\" પહેલાં કયો અંક આવે?",
       "options": [
-        "૧૪ (ચૌદ)",
-        "૧૩ (તેર)",
-        "૧૬ (સોળ)",
-        "૧૨ (બાર)"
+        {
+          "id": "1",
+          "label": "૧૪ (ચૌદ)"
+        },
+        {
+          "id": "2",
+          "label": "૧૩ (તેર)"
+        },
+        {
+          "id": "3",
+          "label": "૧૬ (સોળ)"
+        },
+        {
+          "id": "4",
+          "label": "૧૨ (બાર)"
+        }
       ],
-      "correct_answer": "૧૪ (ચૌદ)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-16-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "संख्या गिनती (Numbers)",
+      "question_text": "संख्या \"१५\" से पहले कौन सी संख्या आती है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "१४ (चौदह)"
+        },
+        {
+          "id": "2",
+          "label": "१३ (तेरह)"
+        },
+        {
+          "id": "3",
+          "label": "१६ (सोलह)"
+        },
+        {
+          "id": "4",
+          "label": "१२ (बारह)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-16-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "Numbers & Counting",
+      "question_text": "Which number comes right before 15?",
+      "options": [
+        {
+          "id": "1",
+          "label": "14 (Fourteen)"
+        },
+        {
+          "id": "2",
+          "label": "13 (Thirteen)"
+        },
+        {
+          "id": "3",
+          "label": "16 (Sixteen)"
+        },
+        {
+          "id": "4",
+          "label": "12 (Twelve)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -31008,15 +32320,97 @@
       "stable_id": "t-17",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "2-4",
       "category": "ફળો (Fruits)",
       "question_text": "ફળોનો રાજા કયું ફળ કહેવાય છે?",
       "options": [
-        "કેરી (Mango)",
-        "કેળું (Banana)",
-        "નારંગી (Orange)",
-        "સફરજન (Apple)"
+        {
+          "id": "1",
+          "label": "કેરી (Mango)"
+        },
+        {
+          "id": "2",
+          "label": "કેળું (Banana)"
+        },
+        {
+          "id": "3",
+          "label": "નારંગી (Orange)"
+        },
+        {
+          "id": "4",
+          "label": "સફરજન (Apple)"
+        }
       ],
-      "correct_answer": "કેરી (Mango)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-17-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "2-4",
+      "category": "फल (Fruits)",
+      "question_text": "फलों का राजा किस फल को कहा जाता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "आम (Mango)"
+        },
+        {
+          "id": "2",
+          "label": "केला (Banana)"
+        },
+        {
+          "id": "3",
+          "label": "संतरा (Orange)"
+        },
+        {
+          "id": "4",
+          "label": "सेब (Apple)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-17-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "2-4",
+      "category": "Fruits & Nutrition",
+      "question_text": "Which fruit is known as the \"King of Fruits\"?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Mango 🥭"
+        },
+        {
+          "id": "2",
+          "label": "Banana 🍌"
+        },
+        {
+          "id": "3",
+          "label": "Orange 🍊"
+        },
+        {
+          "id": "4",
+          "label": "Apple 🍎"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -31028,15 +32422,97 @@
       "stable_id": "t-18",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "સરવાળા (Addition)",
       "question_text": "૭ + ૮ બરાબર કેટલા થાય?",
       "options": [
-        "૧૫ (પંદર)",
-        "૧૪ (ચૌદ)",
-        "૧૬ (સોળ)",
-        "૧૩ (તેર)"
+        {
+          "id": "1",
+          "label": "૧૫ (પંદર)"
+        },
+        {
+          "id": "2",
+          "label": "૧૪ (ચૌદ)"
+        },
+        {
+          "id": "3",
+          "label": "૧૬ (સોળ)"
+        },
+        {
+          "id": "4",
+          "label": "૧૩ (તેર)"
+        }
       ],
-      "correct_answer": "૧૫ (પંદર)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-18-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "जोड़ (Addition)",
+      "question_text": "७ + ८ बराबर कितना होता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "१५ (पंद्रह)"
+        },
+        {
+          "id": "2",
+          "label": "१४ (चौदह)"
+        },
+        {
+          "id": "3",
+          "label": "१६ (सोलह)"
+        },
+        {
+          "id": "4",
+          "label": "१३ (तेरह)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-18-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "Math Addition",
+      "question_text": "What is 7 + 8?",
+      "options": [
+        {
+          "id": "1",
+          "label": "15 (Fifteen)"
+        },
+        {
+          "id": "2",
+          "label": "14 (Fourteen)"
+        },
+        {
+          "id": "3",
+          "label": "16 (Sixteen)"
+        },
+        {
+          "id": "4",
+          "label": "13 (Thirteen)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -31048,15 +32524,97 @@
       "stable_id": "t-19",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "6-8",
       "category": "કુદરત (Nature)",
       "question_text": "દિવસ દરમિયાન આપણને પ્રકાશ અને ગરમી કોણ આપે છે?",
       "options": [
-        "સૂર્ય (Sun)",
-        "ચંદ્ર (Moon)",
-        "તારા (Stars)",
-        "વાદળ (Clouds)"
+        {
+          "id": "1",
+          "label": "સૂર્ય (Sun)"
+        },
+        {
+          "id": "2",
+          "label": "ચંદ્ર (Moon)"
+        },
+        {
+          "id": "3",
+          "label": "તારા (Stars)"
+        },
+        {
+          "id": "4",
+          "label": "વાદળ (Clouds)"
+        }
       ],
-      "correct_answer": "સૂર્ય (Sun)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-19-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "6-8",
+      "category": "प्रकृति (Nature)",
+      "question_text": "दिन के समय हमें रोशनी और गर्मी कौन देता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "सूरज (Sun)"
+        },
+        {
+          "id": "2",
+          "label": "चाँद (Moon)"
+        },
+        {
+          "id": "3",
+          "label": "तारे (Stars)"
+        },
+        {
+          "id": "4",
+          "label": "बादल (Clouds)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-19-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "6-8",
+      "category": "Sun & Nature",
+      "question_text": "What provides us light and warmth during daytime?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Sun ☀️"
+        },
+        {
+          "id": "2",
+          "label": "Moon 🌙"
+        },
+        {
+          "id": "3",
+          "label": "Stars ⭐"
+        },
+        {
+          "id": "4",
+          "label": "Clouds ☁️"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -31068,15 +32626,97 @@
       "stable_id": "t-20",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "2-4",
       "category": "આકારો (Shapes)",
       "question_text": "ગોળ (સર્કલ) ને કેટલા ખૂણા હોય છે?",
       "options": [
-        "૦ (શૂન્ય)",
-        "૧ (એક)",
-        "૨ (બે)",
-        "૪ (ચાર)"
+        {
+          "id": "1",
+          "label": "૦ (શૂન્ય)"
+        },
+        {
+          "id": "2",
+          "label": "૧ (એક)"
+        },
+        {
+          "id": "3",
+          "label": "૨ (બે)"
+        },
+        {
+          "id": "4",
+          "label": "૪ (ચાર)"
+        }
       ],
-      "correct_answer": "૦ (શૂન્ય)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-20-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "2-4",
+      "category": "आकृतियाँ (Shapes)",
+      "question_text": "गोलाकार (सर्कल) के कितने कोने होते हैं?",
+      "options": [
+        {
+          "id": "1",
+          "label": "० (शून्य)"
+        },
+        {
+          "id": "2",
+          "label": "१ (एक)"
+        },
+        {
+          "id": "3",
+          "label": "२ (दो)"
+        },
+        {
+          "id": "4",
+          "label": "४ (चार)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-20-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "2-4",
+      "category": "Shapes & Corners",
+      "question_text": "How many corners does a circle have?",
+      "options": [
+        {
+          "id": "1",
+          "label": "0 (Zero)"
+        },
+        {
+          "id": "2",
+          "label": "1 (One)"
+        },
+        {
+          "id": "3",
+          "label": "2 (Two)"
+        },
+        {
+          "id": "4",
+          "label": "4 (Four)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -31088,15 +32728,97 @@
       "stable_id": "t-21",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "રાષ્ટ્રીય પ્રતીકો (Symbols)",
       "question_text": "આપણું રાષ્ટ્રીય પક્ષી કયું છે?",
       "options": [
-        "મોર (Peacock)",
-        "ચકલી (Sparrow)",
-        "કબૂતર (Pigeon)",
-        "ગરુડ (Eagle)"
+        {
+          "id": "1",
+          "label": "મોર (Peacock)"
+        },
+        {
+          "id": "2",
+          "label": "ચકલી (Sparrow)"
+        },
+        {
+          "id": "3",
+          "label": "કબૂતર (Pigeon)"
+        },
+        {
+          "id": "4",
+          "label": "ગરુડ (Eagle)"
+        }
       ],
-      "correct_answer": "મોર (Peacock)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-21-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "राष्ट्रीय प्रतीक (Symbols)",
+      "question_text": "हमारा राष्ट्रीय पक्षी कौन सा है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "मोर (Peacock)"
+        },
+        {
+          "id": "2",
+          "label": "गौरैया (Sparrow)"
+        },
+        {
+          "id": "3",
+          "label": "कबूतर (Pigeon)"
+        },
+        {
+          "id": "4",
+          "label": "चील (Eagle)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-21-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "National Symbols",
+      "question_text": "Which is the National Bird of India?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Peacock 🦚"
+        },
+        {
+          "id": "2",
+          "label": "Sparrow 🐦"
+        },
+        {
+          "id": "3",
+          "label": "Pigeon 🕊️"
+        },
+        {
+          "id": "4",
+          "label": "Eagle 🦅"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -31108,15 +32830,97 @@
       "stable_id": "t-22",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "6-8",
       "category": "બાદબાકી (Subtraction)",
       "question_text": "૨૦ - ૫ બરાબર કેટલા થાય?",
       "options": [
-        "૧૫ (પંદર)",
-        "૧૦ (દસ)",
-        "૧૨ (બાર)",
-        "૧૮ (અઢાર)"
+        {
+          "id": "1",
+          "label": "૧૫ (પંદર)"
+        },
+        {
+          "id": "2",
+          "label": "૧૦ (દસ)"
+        },
+        {
+          "id": "3",
+          "label": "૧૨ (બાર)"
+        },
+        {
+          "id": "4",
+          "label": "૧૮ (અઢાર)"
+        }
       ],
-      "correct_answer": "૧૫ (પંદર)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-22-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "6-8",
+      "category": "घटाव (Subtraction)",
+      "question_text": "२० - ५ बराबर कितना होता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "१५ (पंद्रह)"
+        },
+        {
+          "id": "2",
+          "label": "१० (दस)"
+        },
+        {
+          "id": "3",
+          "label": "१२ (बारह)"
+        },
+        {
+          "id": "4",
+          "label": "१८ (अठारह)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-22-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "6-8",
+      "category": "Math Subtraction",
+      "question_text": "What is 20 - 5?",
+      "options": [
+        {
+          "id": "1",
+          "label": "15 (Fifteen)"
+        },
+        {
+          "id": "2",
+          "label": "10 (Ten)"
+        },
+        {
+          "id": "3",
+          "label": "12 (Twelve)"
+        },
+        {
+          "id": "4",
+          "label": "18 (Eighteen)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -31128,15 +32932,97 @@
       "stable_id": "t-23",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "2-4",
       "category": "રંગો (Colors)",
       "question_text": "લીલા ઘાસ અને ઝાડના પાંદડાનો રંગ કેવો હોય છે?",
       "options": [
-        "લીલો (Green)",
-        "વાદળી (Blue)",
-        "લાલ (Red)",
-        "પીળો (Yellow)"
+        {
+          "id": "1",
+          "label": "લીલો (Green)"
+        },
+        {
+          "id": "2",
+          "label": "વાદળી (Blue)"
+        },
+        {
+          "id": "3",
+          "label": "લાલ (Red)"
+        },
+        {
+          "id": "4",
+          "label": "પીળો (Yellow)"
+        }
       ],
-      "correct_answer": "લીલો (Green)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-23-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "2-4",
+      "category": "रंग (Colors)",
+      "question_text": "घास और पेड़ के पत्तों का रंग कैसा होता है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "हरा (Green)"
+        },
+        {
+          "id": "2",
+          "label": "नीला (Blue)"
+        },
+        {
+          "id": "3",
+          "label": "लाल (Red)"
+        },
+        {
+          "id": "4",
+          "label": "पीला (Yellow)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-23-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "2-4",
+      "category": "Colors & Nature",
+      "question_text": "What color is the grass and plant leaves?",
+      "options": [
+        {
+          "id": "1",
+          "label": "Green 🌿"
+        },
+        {
+          "id": "2",
+          "label": "Blue 💧"
+        },
+        {
+          "id": "3",
+          "label": "Red 🔴"
+        },
+        {
+          "id": "4",
+          "label": "Yellow ☀️"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -31148,15 +33034,97 @@
       "stable_id": "t-24",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "4-6",
       "category": "કક્કો (Alphabet)",
       "question_text": "\"હાથી\" શબ્દનો પ્રથમ અક્ષર કયો છે?",
       "options": [
-        "હ",
-        "થ",
-        "ર",
-        "ક"
+        {
+          "id": "1",
+          "label": "હ"
+        },
+        {
+          "id": "2",
+          "label": "થ"
+        },
+        {
+          "id": "3",
+          "label": "ર"
+        },
+        {
+          "id": "4",
+          "label": "ક"
+        }
       ],
-      "correct_answer": "હ",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-24-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "4-6",
+      "category": "वर्णमाला (Alphabet)",
+      "question_text": "\"हाथी\" शब्द का पहला अक्षर कौन सा है?",
+      "options": [
+        {
+          "id": "1",
+          "label": "ह"
+        },
+        {
+          "id": "2",
+          "label": "थ"
+        },
+        {
+          "id": "3",
+          "label": "र"
+        },
+        {
+          "id": "4",
+          "label": "क"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-24-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "4-6",
+      "category": "Alphabet (Phonics)",
+      "question_text": "What is the first letter of \"Elephant\"?",
+      "options": [
+        {
+          "id": "1",
+          "label": "E"
+        },
+        {
+          "id": "2",
+          "label": "F"
+        },
+        {
+          "id": "3",
+          "label": "A"
+        },
+        {
+          "id": "4",
+          "label": "L"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",
@@ -31168,15 +33136,97 @@
       "stable_id": "t-25",
       "game_type": "daily-challenge",
       "language": "gu",
+      "age_group": "6-8",
       "category": "ઘડિયા (Tables)",
       "question_text": "પાંચ ચોક કેટલા થાય? (૫ × ૪ = ?)",
       "options": [
-        "૨૦ (વીસ)",
-        "૧૫ (પંદર)",
-        "૨૫ (પચીસ)",
-        "૧૦ (દસ)"
+        {
+          "id": "1",
+          "label": "૨૦ (વીસ)"
+        },
+        {
+          "id": "2",
+          "label": "૧૫ (પંદર)"
+        },
+        {
+          "id": "3",
+          "label": "૨૫ (પચીસ)"
+        },
+        {
+          "id": "4",
+          "label": "૧૦ (દસ)"
+        }
       ],
-      "correct_answer": "૨૦ (વીસ)",
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-25-hi",
+      "game_type": "daily-challenge",
+      "language": "hi",
+      "age_group": "6-8",
+      "category": "पहाड़े (Tables)",
+      "question_text": "पांच चौके कितना होता है? (५ × ४ = ?)",
+      "options": [
+        {
+          "id": "1",
+          "label": "२० (बीस)"
+        },
+        {
+          "id": "2",
+          "label": "१५ (पंद्रह)"
+        },
+        {
+          "id": "3",
+          "label": "२५ (पच्चीस)"
+        },
+        {
+          "id": "4",
+          "label": "१० (दस)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
+      "explanation": "",
+      "hint": "",
+      "image": "",
+      "audio": "",
+      "points": 15,
+      "difficulty": 1
+    },
+    {
+      "stable_id": "t-25-en",
+      "game_type": "daily-challenge",
+      "language": "en",
+      "age_group": "6-8",
+      "category": "Math Multiplication",
+      "question_text": "What is 5 multiplied by 4? (5 × 4 = ?)",
+      "options": [
+        {
+          "id": "1",
+          "label": "20 (Twenty)"
+        },
+        {
+          "id": "2",
+          "label": "15 (Fifteen)"
+        },
+        {
+          "id": "3",
+          "label": "25 (Twenty Five)"
+        },
+        {
+          "id": "4",
+          "label": "10 (Ten)"
+        }
+      ],
+      "correct_answer": "1",
+      "correct_option_id": "1",
       "explanation": "",
       "hint": "",
       "image": "",

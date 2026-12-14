@@ -140,24 +140,69 @@ if (GAME_QUESTIONS) {
   }
 }
 
-// 2. From TEST_QUESTIONS
+// 2. From TEST_QUESTIONS (exported across gu, hi, and en for multilingual Daily Challenge sync)
 if (Array.isArray(TEST_QUESTIONS)) {
   TEST_QUESTIONS.forEach((q, idx) => {
-    questionsList.push({
-      stable_id: q.id || `tq-${idx + 1}`,
-      game_type: 'daily-challenge',
-      language: 'gu',
-      category: q.subjectGu || 'general',
-      question_text: q.promptGu || q.promptEn || '',
-      options: q.optionsGu || q.optionsEn || [],
-      correct_answer: String(q.correctAnswerGu || q.correctAnswerEn || ''),
-      explanation: '',
-      hint: '',
-      image: '',
-      audio: '',
-      points: 15,
-      difficulty: 1,
-    });
+    const baseId = q.id || `tq-${idx + 1}`;
+    const variants: Array<{
+      stableId: string;
+      lang: 'gu' | 'hi' | 'en';
+      subject: string;
+      prompt: string;
+      options: string[];
+      correctAnswer: string;
+    }> = [
+      {
+        stableId: baseId,
+        lang: 'gu',
+        subject: q.subjectGu || 'general',
+        prompt: q.promptGu || q.promptEn || '',
+        options: q.optionsGu || [],
+        correctAnswer: String(q.correctAnswerGu || ''),
+      },
+      {
+        stableId: `${baseId}-hi`,
+        lang: 'hi',
+        subject: q.subjectHi || 'general',
+        prompt: q.promptHi || q.promptEn || '',
+        options: q.optionsHi || [],
+        correctAnswer: String(q.correctAnswerHi || ''),
+      },
+      {
+        stableId: `${baseId}-en`,
+        lang: 'en',
+        subject: q.subjectEn || 'general',
+        prompt: q.promptEn || '',
+        options: q.optionsEn || [],
+        correctAnswer: String(q.correctAnswerEn || ''),
+      },
+    ];
+
+    for (const v of variants) {
+      const optionObjs = v.options.map((label, optIdx) => ({
+        id: String(optIdx + 1),
+        label,
+      }));
+      const matchedOpt = optionObjs.find((o) => o.label === v.correctAnswer);
+      const correctOptionId = matchedOpt ? matchedOpt.id : '1';
+      questionsList.push({
+        stable_id: v.stableId,
+        game_type: 'daily-challenge',
+        language: v.lang,
+        age_group: q.ageGroup || 'all',
+        category: v.subject,
+        question_text: v.prompt,
+        options: optionObjs,
+        correct_answer: correctOptionId,
+        correct_option_id: correctOptionId,
+        explanation: '',
+        hint: '',
+        image: '',
+        audio: '',
+        points: 15,
+        difficulty: 1,
+      });
+    }
   });
 }
 
