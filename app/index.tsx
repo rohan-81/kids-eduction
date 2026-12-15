@@ -214,7 +214,7 @@ export default function SplashScreen() {
 
           {/* App Branding & Typography at bottom on the fluffy clouds */}
           <View style={styles.textContainer}>
-            <Text style={styles.appName}>KidsZone</Text>
+            <Text style={styles.appName}>Clevo Kids</Text>
             <View style={styles.subtitleCol}>
               <Text style={styles.subtitle}>{language === 'gu' ? 'આજે શીખો' : language === 'hi' ? 'आज सीखें' : 'Learn Today'}</Text>
               <Text style={styles.subtitle}>{language === 'gu' ? 'આવતીકાલે નેતૃત્વ કરો' : language === 'hi' ? 'कल नेतृत्व करें' : 'Lead Tomorrow'}</Text>

@@ -91,7 +91,7 @@ export const dailyGameSubtitles = {
 export const dailyUiCopy = {
   gu: {
     helloExplorer: 'નમસ્તે ચેમ્પિયન! આજે શું રમીશું?',
-    hubTag: 'KidsZone',
+    hubTag: 'Clevo Kids',
     hubSub: 'નવી રમતો • દરેકમાં ૧ મોકો',
     newGamesIn: 'નવી રમત આ પછી',
     completed: 'પૂર્ણ',
@@ -181,7 +181,7 @@ export const dailyUiCopy = {
   },
   hi: {
     helloExplorer: 'नमस्ते चैंपियन! आज क्या खेलेंगे?',
-    hubTag: 'KidsZone',
+    hubTag: 'Clevo Kids',
     hubSub: 'नए खेल • हर खेल में १ मौका',
     newGamesIn: 'नए खेल शुरू होंगे',
     completed: 'पूरा',
@@ -271,7 +271,7 @@ export const dailyUiCopy = {
   },
   en: {
     helloExplorer: 'Hey Explorer! Ready for today’s quest?',
-    hubTag: 'KidsZone',
+    hubTag: 'Clevo Kids',
     hubSub: 'new games • 1 try each',
     newGamesIn: 'New games in',
     completed: 'done',

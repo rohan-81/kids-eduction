@@ -63,9 +63,9 @@ describe('KidsZone Educational Content & Data Tests', () => {
   });
 
   test('localization helper resolves Gujarati, Hindi, and English correctly', () => {
-    expect(getTranslation('en', 'appName')).toBe('KidsZone');
-    expect(getTranslation('gu', 'appName')).toBe('KidsZone');
-    expect(getTranslation('hi', 'appName')).toBe('KidsZone');
+    expect(getTranslation('en', 'appName')).toBe('Clevo Kids');
+    expect(getTranslation('gu', 'appName')).toBe('Clevo Kids');
+    expect(getTranslation('hi', 'appName')).toBe('Clevo Kids');
 
     expect(getTranslation('gu', 'tagline')).toBe('શીખો, રમો અને આગળ વધો');
     expect(getTranslation('hi', 'tagline')).toBe('सीखें, खेलें और आगे बढ़ें');

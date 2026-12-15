@@ -372,7 +372,7 @@ export function downloadCertificatePng(data: CertificateExportData): boolean {
   ctx.fillText(data.parentLabel.toUpperCase(), rightX, 1012);
 
   const safeSlug = displayName.replace(/[^a-zA-Z0-9\u0A80-\u0AFF\u0900-\u097F_-]+/g, '_').slice(0, 32) || 'Child';
-  const fileName = `KidsZone_Certificate_${safeSlug}.png`;
+  const fileName = `ClevoKids_Certificate_${safeSlug}.png`;
 
   const triggerLink = (href: string) => {
     const link = document.createElement('a');

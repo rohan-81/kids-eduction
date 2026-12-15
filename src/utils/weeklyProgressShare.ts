@@ -85,7 +85,7 @@ export function buildWeeklyProgressMessage(input: WeeklyProgressShareInput): str
   }
 
   const lines = [
-    `🌟 KidsZone Weekly Learning Report 🌟`,
+    `🌟 Clevo Kids Weekly Learning Report 🌟`,
     `👧🧒 Student: ${safeName} (${classLabel})`,
     `📚 Lessons Completed: ${lessonsStr}${pctStr ? ` (${pctStr})` : ''}`,
     `⭐ Stars: ${starsStr}  |  🪙 Coins: ${coinsStr}`,
@@ -106,7 +106,7 @@ export async function shareWeeklyProgress(input: WeeklyProgressShareInput): Prom
       ? 'કિડ્ઝઝોન પ્રગતિ અહેવાલ'
       : input.language === 'hi'
         ? 'किड्सज़ोन प्रगति रिपोर्ट'
-        : 'KidsZone Learning Report';
+        : 'Clevo Kids Learning Report';
 
   if (Platform.OS === 'web') {
     try {

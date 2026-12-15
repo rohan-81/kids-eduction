@@ -934,7 +934,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         tr(language, {
           gu: 'કાર્ડ તમારા આલ્બમમાં સુરક્ષિત સેવ થઈ ગયું!',
           hi: 'कार्ड आपके एल्बम में सुरक्षित सेव हो गया!',
-          en: 'Scene saved safely to your KidsZone Album!',
+          en: 'Scene saved safely to your Clevo Kids Album!',
         })
       );
     } finally {
@@ -1430,7 +1430,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
           })}
           <View style={styles.keepsakeWatermark}>
             <Text style={styles.keepsakeWatermarkText}>
-              KidsZone • {formatNumberDigits(sceneStickers.length, language)}{' '}
+              Clevo Kids • {formatNumberDigits(sceneStickers.length, language)}{' '}
               {tr(language, { gu: 'સ્ટીકરો', hi: 'स्टिकर', en: 'Stickers' })}
             </Text>
           </View>

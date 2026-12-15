@@ -651,7 +651,7 @@ export default function SettingsScreen() {
               ? 'બાળકોની સુરક્ષા અને ડેટા નીતિ વિશે વાંચો'
               : language === 'hi'
               ? 'बच्चों की सुरक्षा और डेटा नीति के बारे में पढ़ें'
-              : 'Read how KidsZone protects children’s privacy and family data'}
+              : 'Read how Clevo Kids protects children’s privacy and family data'}
           </Text>
           <TouchableOpacity
             style={styles.privacyLinkBtn}

@@ -44,7 +44,7 @@ export default function PrivacyPolicyScreen() {
       ? [
           {
             title: '૧. અમારી મુખ્ય પ્રતિબદ્ધતા',
-            body: 'KidsZone માં કોઈ પણ પ્રકારની થર્ડ-પાર્ટી જાહેરાતો (Ads) કે બિહેવિયરલ ટ્રેકિંગ નથી. અમે બાળકોનો વ્યક્તિગત ડેટા વેચતા નથી.',
+            body: 'Clevo Kids માં કોઈ પણ પ્રકારની થર્ડ-પાર્ટી જાહેરાતો (Ads) કે બિહેવિયરલ ટ્રેકિંગ નથી. અમે બાળકોનો વ્યક્તિગત ડેટા વેચતા નથી.',
           },
           {
             title: '૨. કયો ડેટા સંગ્રહિત થાય છે?',
@@ -52,7 +52,7 @@ export default function PrivacyPolicyScreen() {
           },
           {
             title: '૩. માઇક્રોફોન અને કેમેરા પરવાનગી',
-            body: 'KidsZone માઇક્રોફોન કે ઓડિયો રેકોર્ડિંગની પરવાનગી માંગતું નથી કે ઉપયોગ કરતું નથી.',
+            body: 'Clevo Kids માઇક્રોફોન કે ઓડિયો રેકોર્ડિંગની પરવાનગી માંગતું નથી કે ઉપયોગ કરતું નથી.',
           },
           {
             title: '૪. વોઇસ અને ટેક્સ્ટ-ટુ-સ્પીચ (TTS)',
@@ -67,7 +67,7 @@ export default function PrivacyPolicyScreen() {
       ? [
           {
             title: '१. हमारी मुख्य प्रतिबद्धता',
-            body: 'KidsZone में कोई भी थर्ड-पार्टी विज्ञापन (Ads) या बिहेवियरल ट्रैकिंग नहीं है। हम बच्चों का व्यक्तिगत डेटा कभी नहीं बेचते।',
+            body: 'Clevo Kids में कोई भी थर्ड-पार्टी विज्ञापन (Ads) या बिहेवियरल ट्रैकिंग नहीं है। हम बच्चों का व्यक्तिगत डेटा कभी नहीं बेचते।',
           },
           {
             title: '२. कौन सा डेटा संग्रहीत होता है?',
@@ -75,7 +75,7 @@ export default function PrivacyPolicyScreen() {
           },
           {
             title: '३. माइक्रोफ़ोन और ऑडियो रिकॉर्डिंग',
-            body: 'KidsZone माइक्रोफ़ोन अनुमति का अनुरोध नहीं करता है और कोई भी आवाज़ रिकॉर्ड नहीं करता है।',
+            body: 'Clevo Kids माइक्रोफ़ोन अनुमति का अनुरोध नहीं करता है और कोई भी आवाज़ रिकॉर्ड नहीं करता है।',
           },
           {
             title: '४. आवाज़ और टेक्स्ट-टू-स्पीच (TTS)',
@@ -89,7 +89,7 @@ export default function PrivacyPolicyScreen() {
       : [
           {
             title: '1. Core Commitment',
-            body: 'KidsZone contains zero third-party advertisements and zero behavioral tracking. We never sell personal data or collect unnecessary personal information from children.',
+            body: 'Clevo Kids contains zero third-party advertisements and zero behavioral tracking. We never sell personal data or collect unnecessary personal information from children.',
           },
           {
             title: '2. Information We Collect',
@@ -97,7 +97,7 @@ export default function PrivacyPolicyScreen() {
           },
           {
             title: '3. Microphone & Permissions',
-            body: 'KidsZone does not request microphone access and never records or uploads voice audio from your device.',
+            body: 'Clevo Kids does not request microphone access and never records or uploads voice audio from your device.',
           },
           {
             title: '4. Voice & Text-to-Speech (TTS)',

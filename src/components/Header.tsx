@@ -138,7 +138,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
           </TouchableOpacity>
         ) : (
           <View style={styles.brandContainer}>
-            <Text style={[styles.brandTitle, isNarrow && styles.brandTitleNarrow]}>KidsZone</Text>
+            <Text style={[styles.brandTitle, isNarrow && styles.brandTitleNarrow]}>Clevo Kids</Text>
           </View>
         )}
       </View>

@@ -731,7 +731,7 @@ export default function ChallengeCertificateScreen() {
                         ? '🎖️ કિડ્ઝઝોન પ્રમાણિત'
                         : language === 'hi'
                         ? '🎖️ किड्सज़ोन प्रमाणित'
-                        : '🎖️ KidsZone Certified'}
+                        : '🎖️ Clevo Kids Certified'}
                     </Text>
                     <Text style={styles.certFooterLbl}>
                       {language === 'gu' ? 'સિદ્ધિ' : language === 'hi' ? 'उपलब्धि' : 'Honor'}

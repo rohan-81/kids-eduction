@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "KidsZone",
+    "name": "Clevo Kids",
     "slug": "kidszone",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,7 +25,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome-icon.png",
-        "backgroundColor": "#43278E"
+        "backgroundColor": "#46ADF2"
       },
       "package": "com.kidszone.learning",
       "versionCode": 1,

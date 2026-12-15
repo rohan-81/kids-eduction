@@ -28,7 +28,7 @@ export async function setDailyReminder(enabled: boolean, language: AppLanguage) 
   }
   if (Platform.OS === 'android') {
     await notifications.setNotificationChannelAsync(CHANNEL, {
-      name: 'KidsZone Daily Games',
+      name: 'Clevo Kids Daily Games',
       importance: notifications.AndroidImportance.DEFAULT,
     });
   }
