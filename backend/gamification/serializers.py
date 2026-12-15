@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import AdventureLevel, ChildAdventureProgress, ChildWallet, CoinTransaction, DailyStreak, LuckySpinHistory
+from .models import AdventureLevel, ChildAdventureProgress, ChildWallet, CoinTransaction, DailyStreak
 
 class AdventureLevelSerializer(serializers.ModelSerializer):
     class Meta:
@@ -65,17 +65,5 @@ class DailyStreakSerializer(serializers.ModelSerializer):
             'longest_streak',
             'last_active_date',
             'updated_at',
-        ]
-
-
-class LuckySpinHistorySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = LuckySpinHistory
-        fields = [
-            'id',
-            'child_profile',
-            'prize_type',
-            'prize_value',
-            'spun_at',
         ]
         read_only_fields = ['id', 'spun_at']

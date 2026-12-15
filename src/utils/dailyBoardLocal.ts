@@ -7,9 +7,17 @@ export interface LocalGameSummary {
   stars: number;
   points: number;
   time_ms?: number;
+  hints?: number;
+  coins?: number;
 }
 
 export const LOCAL_USER_ALIAS = '000000000001';
+
+export function computeRankPercentile(place: number | null | undefined, total: number | null | undefined): number | null {
+  if (!place || !total || place <= 0 || total <= 0) return null;
+  if (place <= 1 || total <= 1) return 1;
+  return Math.max(1, Math.min(99, Math.floor(((place - 1) * 100) / total) + 1));
+}
 
 export function getLocalGameAttempt(
   game: DailyGame,
@@ -19,12 +27,12 @@ export function getLocalGameAttempt(
   meta: DailyMetaMap,
 ): LocalGameSummary | undefined {
   const m: DailyGameMeta | undefined = meta[day]?.[game];
-  if (m) return { stars: m.stars, points: m.points, time_ms: m.time_ms };
+  if (m) return { stars: m.stars, points: m.points, time_ms: m.time_ms, hints: m.hints, coins: m.stars * 5 };
   const stars = results[day]?.[game];
   if (stars === undefined) return undefined;
   const isGolden = goldenGame(day, ageGroup) === game;
   const points = stars > 0 ? (60 + Math.min(2, Math.max(0, stars - 1)) * 10 + 15) * (isGolden ? 2 : 1) : 10;
-  return { stars, points };
+  return { stars, points, coins: stars * 5 };
 }
 
 export function getLocalPeriodPoints(
@@ -37,11 +45,13 @@ export function getLocalPeriodPoints(
 ): { played: number; points: number; time_ms?: number } {
   const allowed = availableDailyGames(ageGroup);
   const start = weekStart(day);
-  const days = period === 'yesterday'
-    ? [day - 1]
-    : period === 'today'
-      ? [day]
-      : Array.from({ length: 7 }, (_, i) => start + i).filter(d => d <= day);
+  const days = period === 'all_time'
+    ? Object.keys(results).map(Number).filter(d => !Number.isNaN(d) && d <= day)
+    : period === 'yesterday'
+      ? [day - 1]
+      : period === 'today'
+        ? [day]
+        : Array.from({ length: 7 }, (_, i) => start + i).filter(d => d <= day);
 
   let played = 0;
   let points = 0;
@@ -86,7 +96,7 @@ export function mergeBoardWithLocal(
     rank: 1,
     alias: LOCAL_USER_ALIAS,
     points: local.points,
-    country: 'IN',
+    country: board.selected_country || 'IN',
     ...(local.time_ms !== undefined ? { time_ms: local.time_ms } : {}),
   };
 
@@ -99,6 +109,8 @@ export function mergeBoardWithLocal(
   const ranked = combined.map((entry, idx) => ({ ...entry, rank: idx + 1 }));
   const mineRanked = ranked.find(item => item.alias === LOCAL_USER_ALIAS) ?? myEntry;
   const totalPlayers = Math.max(board.players + 1, ranked.length);
+  const above = mineRanked.rank > 1 ? ranked[mineRanked.rank - 2] : undefined;
+  const nextRankGap = mineRanked.rank === 1 || !above ? 0 : Math.max(1, (above.points - mineRanked.points) + 1);
 
   return {
     board: {
@@ -108,6 +120,8 @@ export function mergeBoardWithLocal(
       my_place: mineRanked.rank,
       my_points: local.points,
       would_place: mineRanked.rank,
+      next_rank_gap: nextRankGap,
+      percentile: computeRankPercentile(mineRanked.rank, totalPlayers),
       players: totalPlayers,
     },
     myAliasKey: LOCAL_USER_ALIAS,
@@ -138,7 +152,17 @@ export function mergeWinnersWithLocal(
       is_mine: false,
       winner: null,
     };
-    const myAttempt = getLocalGameAttempt(game, opts.targetDay, opts.ageGroup, opts.results, opts.meta);
+    const serverAttempt = existing.my_attempt;
+    const localAttempt = getLocalGameAttempt(game, opts.targetDay, opts.ageGroup, opts.results, opts.meta);
+    const myAttempt: LocalGameSummary | undefined = serverAttempt
+      ? {
+          stars: serverAttempt.stars,
+          points: serverAttempt.points,
+          time_ms: serverAttempt.time_ms,
+          hints: serverAttempt.hints,
+          coins: serverAttempt.coins,
+        }
+      : localAttempt;
     if (!myAttempt) return existing;
     const w = existing.winner;
     const beatsLeader = existing.is_mine || !w || myAttempt.points > w.points
@@ -146,6 +170,7 @@ export function mergeWinnersWithLocal(
     if (beatsLeader && !existing.is_mine) {
       return {
         ...existing,
+        status: 'completed',
         players: existing.players + 1,
         is_mine: true,
         myAttempt,
@@ -153,11 +178,13 @@ export function mergeWinnersWithLocal(
           alias: LOCAL_USER_ALIAS,
           country: 'IN',
           points: myAttempt.points,
-          ...(myAttempt.time_ms !== undefined ? { time_ms: myAttempt.time_ms } : {}),
+          stars: myAttempt.stars,
+          hints: myAttempt.hints,
+          ...(myAttempt.time_ms !== undefined ? { time_ms: myAttempt.time_ms, duration_ms: myAttempt.time_ms } : {}),
         },
       };
     }
-    return { ...existing, myAttempt };
+    return { ...existing, status: 'completed', myAttempt };
   });
 }
 

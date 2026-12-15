@@ -62,6 +62,9 @@ class DailyLeaderboardProfile(models.Model):
     country = models.CharField(max_length=2, blank=True)
     state = models.CharField(max_length=8, blank=True)
 
+    class Meta:
+        indexes = [models.Index(fields=['opted_in', 'country', 'state'], name='daily_profile_scope_idx')]
+
 
 class DailyGameAttempt(models.Model):
     child = models.ForeignKey(ChildProfile, on_delete=models.CASCADE, related_name='daily_game_attempts')
@@ -79,7 +82,10 @@ class DailyGameAttempt(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=['child', 'game', 'day'], name='unique_daily_game_attempt')]
-        indexes = [models.Index(fields=['day', 'game', 'age_group'], name='daily_game_rank_idx')]
+        indexes = [
+            models.Index(fields=['day', 'game', 'age_group'], name='daily_game_rank_idx'),
+            models.Index(fields=['age_group', 'flagged', 'day'], name='daily_game_age_day_idx'),
+        ]
 
 
 class DailyLeagueMember(models.Model):
@@ -111,4 +117,4 @@ class DailyCompetitionAward(models.Model):
         indexes = [models.Index(fields=['child', 'kind', 'day'], name='daily_award_history_idx')]
 
     def __str__(self):
-        return f"{self.child_profile} on {self.date}: {self.minutes_active}m active"
+        return f"{self.child} [{self.kind}] {self.key} ({self.day})"

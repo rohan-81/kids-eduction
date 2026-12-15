@@ -77,11 +77,19 @@ def scores(correct, hints, retry, time_ms, age, golden):
     return stars, points
 
 
-def eligible_attempts():
-    return DailyGameAttempt.objects.filter(
+def eligible_attempts(include_all_time=False):
+    qs = DailyGameAttempt.objects.filter(
         flagged=False, child__is_active=True, child__daily_leaderboard__opted_in=True,
-        day__gte=today_ist() - timedelta(days=35),
     )
+    if not include_all_time:
+        qs = qs.filter(day__gte=today_ist() - timedelta(days=35))
+    return qs
+
+
+def compute_percentile(place, total):
+    if not place or not total or place <= 1 or total <= 1:
+        return 1
+    return max(1, min(99, ((place - 1) * 100) // total + 1))
 
 
 def weekly_rows(attempts, start):
@@ -93,9 +101,33 @@ def weekly_rows(attempts, start):
         attempts.filter(day__range=(start, start + timedelta(days=6)))
         .annotate(previous_day=Cast(F('day') - timedelta(days=1), DateField()))
         .annotate(continuing=Exists(previous))
-        .values('child_id', 'child__daily_leaderboard__alias', 'child__daily_leaderboard__country')
+        .values(
+            'child_id',
+            'child__daily_leaderboard__alias',
+            'child__daily_leaderboard__country',
+            'child__daily_leaderboard__state',
+        )
         .annotate(points=Sum('points') + 10 * Count('day', distinct=True, filter=Q(continuing=True)),
                   correct=Count('id', filter=Q(correct=True)), hints=Sum('hints'), reached=Max('played_at'))
+        .order_by('-points', '-correct', 'hints', 'reached', 'child_id')
+    )
+
+
+def all_time_rows(attempts):
+    return (
+        attempts
+        .values(
+            'child_id',
+            'child__daily_leaderboard__alias',
+            'child__daily_leaderboard__country',
+            'child__daily_leaderboard__state',
+        )
+        .annotate(
+            points=Sum('points'),
+            correct=Count('id', filter=Q(correct=True)),
+            hints=Sum('hints'),
+            reached=Max('played_at'),
+        )
         .order_by('-points', '-correct', 'hints', 'reached', 'child_id')
     )
 
@@ -248,19 +280,38 @@ class DailyBoardView(APIView):
         game = params.get('game')
         tab = params.get('tab', 'world')
         period = params.get('period', 'today')
-        if age not in AGES or tab not in ('world', 'country', 'state', 'league') or period not in ('today', 'yesterday', 'week'):
+        if age not in AGES or tab not in ('world', 'country', 'state', 'league') or period not in ('today', 'yesterday', 'week', 'all_time'):
             raise ValidationError('Invalid leaderboard filters.')
         if game and game not in GAMES:
             raise ValidationError('Invalid game.')
+        country_param = str(params.get('country', '') or '').strip().upper()
+        state_param = str(params.get('state', '') or '').strip().upper()
+        if country_param and not re.fullmatch('[A-Z]{2}', country_param):
+            raise ValidationError('Invalid country filter.')
+        if state_param and not re.fullmatch('[A-Z]{2}-[A-Z0-9]{1,4}', state_param):
+            raise ValidationError('Invalid state filter.')
+        try:
+            page = max(1, int(params.get('page', 1)))
+        except (TypeError, ValueError):
+            page = 1
+        try:
+            page_size = max(1, min(50, int(params.get('page_size', 50))))
+        except (TypeError, ValueError):
+            page_size = 50
         today = today_ist()
         start = week_start(today)
-        base_attempts = eligible_attempts().filter(age_group=age)
+        base_attempts = eligible_attempts(include_all_time=(period == 'all_time')).filter(age_group=age)
         attempts = base_attempts
         profile = DailyLeaderboardProfile.objects.filter(child=child).first() if child else None
         membership = None
-        if tab in ('country', 'state'):
-            value = getattr(profile, tab, '') if profile else ''
-            attempts = attempts.filter(**{'child__daily_leaderboard__' + tab: value}) if value else attempts.none()
+        selected_country = country_param or (getattr(profile, 'country', '') if profile else '')
+        selected_state = state_param or (getattr(profile, 'state', '') if profile else '')
+        if tab == 'country':
+            attempts = attempts.filter(child__daily_leaderboard__country=selected_country) if selected_country else attempts.none()
+        elif tab == 'state':
+            attempts = attempts.filter(child__daily_leaderboard__state=selected_state) if selected_state else attempts.none()
+        elif tab == 'world' and country_param:
+            attempts = attempts.filter(child__daily_leaderboard__country=country_param)
         if tab == 'league':
             if profile and profile.opted_in:
                 membership = DailyLeagueMember.objects.filter(week=start, child=child).first()
@@ -276,59 +327,91 @@ class DailyBoardView(APIView):
             period = 'week'
         if game:
             attempts = attempts.filter(game=game)
-        timed = bool(game and period != 'week')
+        timed = bool(game and period in ('today', 'yesterday'))
         day = today if period == 'today' else today - timedelta(days=1)
 
         def build_ranked(qs):
+            if period == 'all_time':
+                return all_time_rows(qs)
             if period == 'week':
                 return weekly_rows(qs, start)
             filtered = qs.filter(day=day, played_at__lt=close_of_day(day))
             if timed:
                 return filtered.values(
-                    'child_id', 'child__daily_leaderboard__alias', 'child__daily_leaderboard__country', 'points', 'time_ms',
+                    'child_id', 'child__daily_leaderboard__alias', 'child__daily_leaderboard__country',
+                    'child__daily_leaderboard__state', 'points', 'time_ms', 'hints', 'correct',
                 ).order_by('-points', 'time_ms', 'played_at', 'child_id')
             return weekly_rows(filtered, week_start(day))
 
         ranked = build_ranked(attempts)
-        rows = list(ranked[:50])
+        total_players = ranked.count()
+        total_pages = max(1, (total_players + page_size - 1) // page_size) if total_players else 1
+        offset = (page - 1) * page_size
+        rows = list(ranked[offset:offset + page_size])
+        has_more = offset + len(rows) < total_players
+
+        prev_rank_map = {}
+        if period in ('week', 'all_time') and total_players > 0:
+            prev_qs = attempts.filter(day__lt=today)
+            if period == 'week' and today > start:
+                prev_ranked = weekly_rows(prev_qs, start)
+            elif period == 'all_time':
+                prev_ranked = all_time_rows(prev_qs)
+            else:
+                prev_ranked = None
+            if prev_ranked is not None:
+                for p_rank, cid in enumerate(prev_ranked.values_list('child_id', flat=True).iterator(), start=1):
+                    prev_rank_map[cid] = p_rank
+
         my_place = None
         would_place = None
         my_points = None
         my_time_ms = None
         my_hints = None
         my_entry = None
+        next_rank_gap = None
         country_place = None
         country_players = 0
         state_place = None
         state_players = 0
         if child and profile and profile.opted_in:
+            prev_points = None
             for rank, row in enumerate(ranked.iterator(), start=1):
                 if row['child_id'] == child.id:
                     my_place = rank
                     my_points = row['points']
                     my_time_ms = row.get('time_ms')
+                    next_rank_gap = 0 if rank == 1 or prev_points is None else max(1, (prev_points - row['points']) + 1)
+                    prev_r = prev_rank_map.get(child.id)
                     my_entry = {
                         'rank': rank,
                         'alias': row['child__daily_leaderboard__alias'],
                         'country': row['child__daily_leaderboard__country'],
+                        'state': row.get('child__daily_leaderboard__state', ''),
                         'points': row['points'],
+                        'correct': int(row.get('correct') or 0),
+                        'hints': int(row.get('hints') or 0),
+                        'rank_delta': (prev_r - rank) if prev_r is not None else None,
                         **({'time_ms': row['time_ms']} if timed and age == '6-8' else {}),
                     }
                     break
-            if profile.country:
+                prev_points = row['points']
+            active_country = selected_country or profile.country
+            if active_country:
                 c_ranked = build_ranked(
-                    base_attempts.filter(child__daily_leaderboard__country=profile.country)
-                    if not game else base_attempts.filter(game=game, child__daily_leaderboard__country=profile.country)
+                    base_attempts.filter(child__daily_leaderboard__country=active_country)
+                    if not game else base_attempts.filter(game=game, child__daily_leaderboard__country=active_country)
                 )
                 country_players = c_ranked.count()
                 for rank, cid in enumerate(c_ranked.values_list('child_id', flat=True).iterator(), start=1):
                     if cid == child.id:
                         country_place = rank
                         break
-            if profile.state:
+            active_state = selected_state or profile.state
+            if active_state:
                 s_ranked = build_ranked(
-                    base_attempts.filter(child__daily_leaderboard__state=profile.state)
-                    if not game else base_attempts.filter(game=game, child__daily_leaderboard__state=profile.state)
+                    base_attempts.filter(child__daily_leaderboard__state=active_state)
+                    if not game else base_attempts.filter(game=game, child__daily_leaderboard__state=active_state)
                 )
                 state_players = s_ranked.count()
                 for rank, cid in enumerate(s_ranked.values_list('child_id', flat=True).iterator(), start=1):
@@ -349,9 +432,12 @@ class DailyBoardView(APIView):
                         | Q(points=own_attempt.points, time_ms__lt=own_attempt.time_ms)
                         | Q(points=own_attempt.points, time_ms=own_attempt.time_ms, played_at__lt=own_attempt.played_at)
                     ).count()
-        country_scope = base_attempts if period == 'week' else base_attempts.filter(day=day, played_at__lt=close_of_day(day))
-        if period == 'week':
-            country_scope = country_scope.filter(day__range=(start, start + timedelta(days=6)))
+        if period == 'all_time':
+            country_scope = base_attempts
+        elif period == 'week':
+            country_scope = base_attempts.filter(day__range=(start, start + timedelta(days=6)))
+        else:
+            country_scope = base_attempts.filter(day=day, played_at__lt=close_of_day(day))
         country_counts = [
             {'country': item['child__daily_leaderboard__country'], 'players': item['players']}
             for item in country_scope.exclude(child__daily_leaderboard__country='')
@@ -359,17 +445,43 @@ class DailyBoardView(APIView):
             .annotate(players=Count('child_id', distinct=True))
             .order_by('-players', 'child__daily_leaderboard__country')[:8]
         ]
+        state_base = country_scope.exclude(child__daily_leaderboard__state='')
+        if selected_country:
+            state_base = state_base.filter(child__daily_leaderboard__country=selected_country)
+        state_counts = [
+            {'state': item['child__daily_leaderboard__state'], 'players': item['players']}
+            for item in state_base.values('child__daily_leaderboard__state')
+            .annotate(players=Count('child_id', distinct=True))
+            .order_by('-players', 'child__daily_leaderboard__state')[:8]
+        ]
         active_now = (
             eligible_attempts().filter(age_group=age, played_at__gte=timezone.now() - timedelta(minutes=30))
             .values('child_id').distinct().count()
         )
         played_today = DailyGameAttempt.objects.filter(child=child, day=today).count() if child else 0
+        demotion_start_rank = (
+            max(6, total_players - 4)
+            if tab == 'league' and age != '2-4' and total_players > 5
+            else None
+        )
         return Response({
             'entries': [
-                {'rank': i, 'alias': row['child__daily_leaderboard__alias'],
-                 'country': row['child__daily_leaderboard__country'], 'points': row['points'],
-                 **({'time_ms': row['time_ms']} if timed and age == '6-8' else {})}
-                for i, row in enumerate(rows, 1)
+                {
+                    'rank': i,
+                    'alias': row['child__daily_leaderboard__alias'],
+                    'country': row['child__daily_leaderboard__country'],
+                    'state': row.get('child__daily_leaderboard__state', ''),
+                    'points': row['points'],
+                    'correct': int(row.get('correct') or 0),
+                    'hints': int(row.get('hints') or 0),
+                    'rank_delta': (
+                        (prev_rank_map[row['child_id']] - i)
+                        if row['child_id'] in prev_rank_map
+                        else None
+                    ),
+                    **({'time_ms': row['time_ms']} if timed and age == '6-8' else {}),
+                }
+                for i, row in enumerate(rows, offset + 1)
             ],
             'my_place': my_place,
             'my_points': my_points,
@@ -377,16 +489,27 @@ class DailyBoardView(APIView):
             'my_hints': my_hints,
             'my_entry': my_entry,
             'would_place': would_place,
-            'players': ranked.count(),
+            'next_rank_gap': next_rank_gap,
+            'percentile': compute_percentile(my_place, total_players) if my_place and total_players else None,
+            'players': total_players,
+            'page': page,
+            'page_size': page_size,
+            'total_pages': total_pages,
+            'has_more': has_more,
             'active_now': active_now,
             'level': membership.level if membership else None,
             'days_left': 7 - today.weekday(),
+            'promo_spots': 5,
+            'demotion_start_rank': demotion_start_rank,
             'played_today': played_today,
+            'selected_country': selected_country,
+            'selected_state': selected_state,
             'country_place': country_place,
             'country_players': country_players,
             'state_place': state_place,
             'state_players': state_players,
             'country_counts': country_counts,
+            'state_counts': state_counts,
         })
 
 
@@ -415,21 +538,46 @@ class DailyWinnersView(APIView):
         day = today_ist() - timedelta(days=period == 'yesterday')
         golden, answers = daily_answers(day, age)
         attempts = eligible_attempts().filter(age_group=age, day=day, played_at__lt=close_of_day(day))
+        own_by_game = {}
+        if child:
+            for att in DailyGameAttempt.objects.filter(child=child, day=day):
+                own_by_game[att.game] = att
         winners = []
         for game in answers:
             game_attempts = attempts.filter(game=game)
             row = game_attempts.order_by('-points', 'time_ms', 'played_at', 'child_id').values(
-                'child_id', 'points', 'time_ms', 'child__daily_leaderboard__alias', 'child__daily_leaderboard__country',
+                'child_id', 'points', 'time_ms', 'stars', 'hints', 'correct',
+                'child__daily_leaderboard__alias', 'child__daily_leaderboard__country',
             ).first()
+            my_att = own_by_game.get(game)
             winners.append({
-                'game': game, 'golden': game == golden, 'players': game_attempts.count(),
+                'game': game,
+                'golden': game == golden,
+                'question_count': 1,
+                'players': game_attempts.count(),
                 'is_mine': bool(child and row and row['child_id'] == child.id),
-                'winner': {'alias': row['child__daily_leaderboard__alias'],
-                           'country': row['child__daily_leaderboard__country'],
-                           'points': row['points'],
-                           'time_ms': row['time_ms'] if age == '6-8' else None} if row else None,
+                'status': 'completed' if my_att else 'play',
+                'my_attempt': {
+                    'points': my_att.points,
+                    'stars': my_att.stars,
+                    'coins': my_att.stars * 5,
+                    'time_ms': my_att.time_ms,
+                    'hints': my_att.hints,
+                    'correct': my_att.correct,
+                    'played_at': my_att.played_at.isoformat(),
+                } if my_att else None,
+                'winner': {
+                    'alias': row['child__daily_leaderboard__alias'],
+                    'country': row['child__daily_leaderboard__country'],
+                    'points': row['points'],
+                    'stars': row['stars'],
+                    'hints': row['hints'],
+                    'correct': row['correct'],
+                    'duration_ms': row['time_ms'],
+                    'time_ms': row['time_ms'] if age == '6-8' else None,
+                } if row else None,
             })
-        return Response({'winners': winners})
+        return Response({'winners': winners, 'day': (day - EPOCH).days})
 
 
 def close_daily_winners(day):
@@ -489,7 +637,27 @@ class DailyTrophiesView(APIView):
                 trophies.append({'day': (attempt.day - EPOCH).days, 'game': attempt.game, 'points': attempt.points})
         trophies.sort(key=lambda trophy: (-trophy['day'], trophy['game']))
         extra = DailyCompetitionAward.objects.filter(child=child).exclude(kind='trophy').order_by('-day', 'id')
-        return Response({'trophies': trophies, 'awards': [
-            {'kind': item.kind, 'day': (item.day - EPOCH).days, 'points': item.points, 'level': item.level}
-            for item in extra
-        ]})
+        history = [
+            {
+                'day': (att.day - EPOCH).days,
+                'game': att.game,
+                'points': att.points,
+                'stars': att.stars,
+                'coins': att.stars * 5,
+                'time_ms': att.time_ms,
+                'hints': att.hints,
+                'correct': att.correct,
+                'played_at': att.played_at.isoformat(),
+            }
+            for att in DailyGameAttempt.objects.filter(
+                child=child, day__gte=today - timedelta(days=30),
+            ).order_by('-day', '-played_at')[:60]
+        ]
+        return Response({
+            'trophies': trophies,
+            'awards': [
+                {'kind': item.kind, 'day': (item.day - EPOCH).days, 'points': item.points, 'level': item.level}
+                for item in extra
+            ],
+            'history': history,
+        })

@@ -33,9 +33,11 @@ interface Props {
   todayResults?: DailyResults;
   knownConsent?: { child: number; optedIn: boolean };
   onRequestConsent: (stateCode: string) => void;
+  onLoadMore?: () => void;
+  loadingMore?: boolean;
 }
 
-export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisplayName, todayResults = {}, knownConsent, onRequestConsent }: Props) {
+export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisplayName, todayResults = {}, knownConsent, onRequestConsent, onLoadMore, loadingMore }: Props) {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const compact = width < 380;
@@ -43,19 +45,29 @@ export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisp
   const ui = dailyUiCopy[language];
   const levels = dailyLeagueLevels[language];
   const currentLevel = board?.level ?? 0;
+  const nextLevelName = currentLevel < levels.length - 1 ? levels[currentLevel + 1] : undefined;
   const daysLeft = board?.days_left ?? 3;
   const entries = board?.entries ?? [];
+  const totalPlayers = board?.players ?? entries.length;
+  const demotionStartRank = board?.demotion_start_rank ?? (ageGroup !== '2-4' && totalPlayers > 5 ? Math.max(6, totalPlayers - 4) : null);
   const promoEntries = entries.slice(0, 5);
-  const lowerEntries = entries.slice(5);
+  const safeEntries = entries.slice(5).filter(e => !demotionStartRank || e.rank < demotionStartRank);
+  const demotionEntries = demotionStartRank ? entries.slice(5).filter(e => e.rank >= demotionStartRank) : [];
   const myAlias = board?.my_entry ? dailyAlias(board.my_entry.alias, language) : undefined;
   const effectiveMyKey = myAliasKey ?? board?.my_entry?.alias;
   const fifthPoints = entries[4]?.points;
   const myPlace = board?.my_place ?? null;
   const myPoints = board?.my_entry?.points ?? board?.my_points ?? 0;
   const isInTopFive = myPlace != null && myPlace <= 5;
+  const isInDemotion = !!(demotionStartRank && myPlace != null && myPlace >= demotionStartRank);
   const pointsGap = myPlace != null && myPlace > 5 && fifthPoints != null
     ? Math.max(1, fifthPoints - myPoints + 1)
     : 0;
+  const progressPct = isInTopFive
+    ? 100
+    : fifthPoints && fifthPoints > 0
+      ? Math.max(6, Math.min(99, Math.round((myPoints / fifthPoints) * 100)))
+      : myPoints > 0 ? 50 : 0;
   const nextUnplayed = nextDailyGame('count', todayResults[dailyClock().day] ?? {}, ageGroup);
 
   return (
@@ -99,6 +111,27 @@ export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisp
         })}
       </View>
 
+      {/* League Progress Bar & Weekly Reset Cycle */}
+      <View style={styles.progressCard}>
+        <View style={styles.progressTop}>
+          <Text style={styles.progressTitle}>
+            {ui.leagueProgress}{nextLevelName ? ` → ${nextLevelName}` : ''}
+          </Text>
+          <Text style={styles.progressPct}>{formatNumberDigits(progressPct, language)}%</Text>
+        </View>
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${progressPct}%` }]} />
+        </View>
+        <View style={styles.progressFoot}>
+          <Text style={styles.resetNote}>🔄 {ui.weeklyResetNote}</Text>
+          {myPlace != null && (
+            <Text style={[styles.zoneBadge, isInTopFive ? styles.zonePromo : isInDemotion ? styles.zoneDemo : styles.zoneSafe]}>
+              {isInTopFive ? ui.promoZone : isInDemotion ? ui.demotionZone : ui.safeZone}
+            </Text>
+          )}
+        </View>
+      </View>
+
       {/* Promotion Info Pill (Img 7) */}
       <View style={styles.promoHintPill}>
         <Text style={styles.promoHintText}>⬆ {ui.topFivePromote}</Text>
@@ -136,16 +169,22 @@ export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisp
                   <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
                   {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
                   <Text style={styles.rowAlias} numberOfLines={1}>{isMine && myDisplayName ? myDisplayName : alias.name}</Text>
+                  {typeof entry.rank_delta === 'number' && entry.rank_delta !== 0 && (
+                    <Text style={[styles.deltaMini, entry.rank_delta > 0 ? styles.deltaUp : styles.deltaDown]}>
+                      {entry.rank_delta > 0 ? `▲${formatNumberDigits(entry.rank_delta, language)}` : `▼${formatNumberDigits(Math.abs(entry.rank_delta), language)}`}
+                    </Text>
+                  )}
                   <Text style={[styles.rowPts, isMine && styles.minePts]}>{formatNumberDigits(entry.points, language)} {copy.points}</Text>
                 </View>
               );
             }) : <Text style={styles.emptyText}>{copy.empty}</Text>}
           </View>
 
-          {/* Lower Ranks 6+ (Img 7) */}
-          {lowerEntries.length > 0 && (
+          {/* Safe Zone (Ranks 6 .. demotion-1) */}
+          {safeEntries.length > 0 && (
             <View style={styles.lowerList}>
-              {lowerEntries.map(entry => {
+              <Text style={styles.zoneSectionLabel}>• {ui.safeZone}</Text>
+              {safeEntries.map(entry => {
                 const alias = dailyAlias(entry.alias, language);
                 const isMine = !!effectiveMyKey && entry.alias === effectiveMyKey;
                 return (
@@ -156,6 +195,11 @@ export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisp
                     <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
                     {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
                     <Text style={styles.rowAlias} numberOfLines={1}>{isMine && myDisplayName ? myDisplayName : alias.name}</Text>
+                    {typeof entry.rank_delta === 'number' && entry.rank_delta !== 0 && (
+                      <Text style={[styles.deltaMini, entry.rank_delta > 0 ? styles.deltaUp : styles.deltaDown]}>
+                        {entry.rank_delta > 0 ? `▲${formatNumberDigits(entry.rank_delta, language)}` : `▼${formatNumberDigits(Math.abs(entry.rank_delta), language)}`}
+                      </Text>
+                    )}
                     <Text style={[styles.rowPts, isMine && styles.minePts]}>
                       {formatNumberDigits(entry.points, language)} {copy.points}
                     </Text>
@@ -163,6 +207,43 @@ export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisp
                 );
               })}
             </View>
+          )}
+
+          {/* Demotion Zone (Bottom 5 for Grades 1-5) */}
+          {demotionEntries.length > 0 && (
+            <View style={styles.demoZoneBox}>
+              <View style={styles.demoZoneHeader}>
+                <Text style={styles.promoZoneLabel}>⬇ {ui.demotionZone}</Text>
+              </View>
+              {demotionEntries.map(entry => {
+                const alias = dailyAlias(entry.alias, language);
+                const isMine = !!effectiveMyKey && entry.alias === effectiveMyKey;
+                return (
+                  <View key={`${entry.rank}:${entry.alias}`} style={[styles.rankRow, isMine && styles.mineRow]}>
+                    <Text style={[styles.lowerRankNum, isMine && styles.mineRankNum]}>
+                      {formatNumberDigits(entry.rank, language)}
+                    </Text>
+                    <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
+                    {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
+                    <Text style={styles.rowAlias} numberOfLines={1}>{isMine && myDisplayName ? myDisplayName : alias.name}</Text>
+                    {typeof entry.rank_delta === 'number' && entry.rank_delta !== 0 && (
+                      <Text style={[styles.deltaMini, entry.rank_delta > 0 ? styles.deltaUp : styles.deltaDown]}>
+                        {entry.rank_delta > 0 ? `▲${formatNumberDigits(entry.rank_delta, language)}` : `▼${formatNumberDigits(Math.abs(entry.rank_delta), language)}`}
+                      </Text>
+                    )}
+                    <Text style={[styles.rowPts, isMine && styles.minePts]}>
+                      {formatNumberDigits(entry.points, language)} {copy.points}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+          )}
+
+          {board?.has_more && onLoadMore && (
+            <Pressable accessibilityRole="button" style={styles.loadMoreBtn} onPress={onLoadMore} disabled={loadingMore}>
+              <Text style={styles.loadMoreText}>{loadingMore ? '...' : ui.loadMore}</Text>
+            </Pressable>
           )}
         </>
       )}
@@ -263,5 +344,37 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3, borderBottomColor: '#B45309',
   },
   playGoldText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  progressCard: {
+    backgroundColor: '#FFFFFF', borderRadius: 18, padding: 12, gap: 7,
+    borderWidth: 1, borderColor: '#FDE68A',
+  },
+  progressTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  progressTitle: { fontSize: 13, fontWeight: '900', color: '#4A1D06', flex: 1 },
+  progressPct: { fontSize: 13, fontWeight: '900', color: '#D97706' },
+  progressTrack: { height: 10, borderRadius: 99, backgroundColor: '#FEF3C7', overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: 99, backgroundColor: '#F59E0B' },
+  progressFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 },
+  resetNote: { fontSize: 11, fontWeight: '700', color: '#64748B' },
+  zoneBadge: { fontSize: 10, fontWeight: '900', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  zonePromo: { backgroundColor: '#DCFCE7', color: '#15803D' },
+  zoneSafe: { backgroundColor: '#E0F2FE', color: '#0369A1' },
+  zoneDemo: { backgroundColor: '#FEE2E2', color: '#B91C1C' },
+  zoneSectionLabel: { fontSize: 11, fontWeight: '800', color: '#64748B', paddingHorizontal: 4 },
+  demoZoneBox: {
+    borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: '#EF4444',
+    backgroundColor: '#FEF2F280', padding: 10, paddingTop: 18, gap: 6, position: 'relative',
+  },
+  demoZoneHeader: {
+    position: 'absolute', top: -11, alignSelf: 'center', backgroundColor: '#EF4444',
+    borderRadius: 99, paddingHorizontal: 12, paddingVertical: 3,
+  },
+  deltaMini: { fontSize: 11, fontWeight: '900' },
+  deltaUp: { color: '#15803D' },
+  deltaDown: { color: '#B91C1C' },
+  loadMoreBtn: {
+    alignSelf: 'center', backgroundColor: '#FFF7ED', borderRadius: 99,
+    paddingHorizontal: 16, paddingVertical: 7, borderWidth: 1, borderColor: '#FDBA74',
+  },
+  loadMoreText: { fontSize: 12, fontWeight: '900', color: '#C2410C' },
 });
 

@@ -20,7 +20,6 @@ from rest_framework.test import APIClient
 from child_profiles.models import ChildProfile
 from gamification.models import (
     AdventureLevel, ChildAdventureProgress, ChildWallet, CoinTransaction, DailyStreak, DeviceCoinCounter,
-    LuckySpinHistory,
 )
 from datetime import timedelta
 from django.utils import timezone
@@ -39,7 +38,7 @@ PK = {'pk': 1}
 PRIVATE = {
     'user-me': {}, 'logout': {}, 'session': {}, 'delete-account': {}, 'change-password': {},
     'profile-list': {}, 'profile-detail': PK,
-    'child-wallet': CHILD, 'child-streak': CHILD, 'child-spin': CHILD,
+    'child-wallet': CHILD, 'child-streak': CHILD,
     'child-avatar': CHILD, 'purchase-avatar-item': CHILD,
     'garden-plants-list': {}, 'garden-plants-detail': PK,
     'reward-list': {}, 'reward-detail': PK,
@@ -192,7 +191,6 @@ class ChildDeletionPurgeTests(_ParentFixture):
         CoinTransaction.objects.create(child_profile=child, amount=5)
         DeviceCoinCounter.objects.create(child_profile=child, device_id='phone', spent_total=5)
         DailyStreak.objects.create(child_profile=child)
-        LuckySpinHistory.objects.create(child_profile=child)
         ScreenTimeSetting.objects.create(child_profile=child)
         ScreenTimeLog.objects.create(child_profile=child, date='2026-01-01')
         WrongAnswerLog.objects.create(child_profile=child, question_text='q', user_answer='a', correct_answer='b')
@@ -494,7 +492,6 @@ class AccountDeletionPurgeTests(_ParentFixture):
         CoinTransaction.objects.create(child_profile=child, amount=50)
         DeviceCoinCounter.objects.create(child_profile=child, device_id='web', spent_total=10)
         DailyStreak.objects.create(child_profile=child)
-        LuckySpinHistory.objects.create(child_profile=child)
         ScreenTimeSetting.objects.create(child_profile=child)
         ScreenTimeLog.objects.create(child_profile=child, date='2026-12-03')
         WrongAnswerLog.objects.create(child_profile=child, question_text='q', user_answer='a', correct_answer='b')

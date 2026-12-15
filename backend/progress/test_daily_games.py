@@ -183,3 +183,72 @@ class DailyGameTests(APITestCase):
             }, format='json')
             self.assertEqual(fresh.status_code, 200)
             self.assertTrue(fresh.data['created'])
+
+    def test_all_time_pagination_rank_delta_next_gap_percentile_and_history(self):
+        self.client.post('/api/daily/consent/', {
+            'child': self.child.id, 'opted_in': True, 'country': 'IN', 'state': 'IN-GJ',
+        }, format='json')
+        other_child = ChildProfile.objects.create(parent=self.other, nickname='Private Two', age_group='6-8')
+        other_client = APIClient()
+        other_client.force_authenticate(self.other)
+        other_client.post('/api/daily/consent/', {
+            'child': other_child.id, 'opted_in': True, 'country': 'IN', 'state': 'IN-MH',
+        }, format='json')
+
+        # Old attempt (> 35 days ago) should appear in all_time, not week/today
+        old_day = self.day - timedelta(days=45)
+        DailyGameAttempt.objects.create(
+            child=self.child, game='count', day=old_day, age_group='6-8',
+            answer='1', hints=0, time_ms=4000, correct=True, stars=3, points=95,
+        )
+        # Yesterday within same week: other_child ahead on Monday (self.day is Tuesday 2026-12-15)
+        yesterday = self.day - timedelta(days=1)
+        DailyGameAttempt.objects.create(
+            child=other_child, game='count', day=yesterday, age_group='6-8',
+            answer='1', hints=0, time_ms=4000, correct=True, stars=3, points=90,
+        )
+        DailyGameAttempt.objects.create(
+            child=self.child, game='count', day=yesterday, age_group='6-8',
+            answer='1', hints=1, time_ms=5000, correct=True, stars=2, points=70,
+        )
+        # Today self.child overtakes other_child!
+        self.assertEqual(self.attempt().status_code, 200)
+
+        week_board = self.client.get(
+            f'/api/daily/board/?age=6-8&tab=world&period=week&child={self.child.id}&page=1&page_size=1'
+        ).data
+        self.assertEqual(week_board['players'], 2)
+        self.assertEqual(week_board['page'], 1)
+        self.assertEqual(week_board['total_pages'], 2)
+        self.assertTrue(week_board['has_more'])
+        self.assertEqual(week_board['percentile'], 1)
+        self.assertEqual(week_board['my_place'], 1)
+        self.assertEqual(week_board['next_rank_gap'], 0)
+        self.assertEqual(week_board['my_entry']['rank_delta'], 1)
+
+        page2 = self.client.get(
+            f'/api/daily/board/?age=6-8&tab=world&period=week&child={self.child.id}&page=2&page_size=1'
+        ).data
+        self.assertFalse(page2['has_more'])
+        self.assertEqual(page2['entries'][0]['rank'], 2)
+        self.assertEqual(page2['entries'][0]['rank_delta'], -1)
+
+        all_time = self.client.get(
+            f'/api/daily/board/?age=6-8&tab=world&period=all_time&child={self.child.id}'
+        ).data
+        self.assertGreater(all_time['my_points'], 200)
+
+        filtered_state = self.client.get('/api/daily/board/?age=6-8&tab=state&period=week&state=IN-MH').data
+        self.assertEqual(filtered_state['players'], 1)
+        self.assertEqual(filtered_state['state_counts'][0]['state'], 'IN-GJ')
+
+        winners = self.client.get(f'/api/daily/winners/?age=6-8&period=today&child={self.child.id}').data['winners']
+        count_row = next(w for w in winners if w['game'] == 'count')
+        self.assertEqual(count_row['status'], 'completed')
+        self.assertEqual(count_row['my_attempt']['coins'], count_row['my_attempt']['stars'] * 5)
+
+        trophies = self.client.get(f'/api/daily/trophies/?child={self.child.id}').data
+        self.assertGreaterEqual(len(trophies['history']), 2)
+
+        award = DailyCompetitionAward.objects.create(child=self.child, key='str-test', kind='trophy', day=self.day, game='count')
+        self.assertIn('trophy', str(award))

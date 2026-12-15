@@ -178,6 +178,28 @@ export const dailyUiCopy = {
     joinToSeeRank: 'રેન્ક જોવા બોર્ડમાં જોડાઓ',
     yourScore: 'તમારો સ્કોર',
     localScoreHint: 'લોકલ સ્કોર • સાઇન ઇન કરીને પબ્લિક બોર્ડમાં જોડાઓ',
+    allTimeTab: 'બધા સમય',
+    topTenTitle: 'ટોપ ૧૦ ખેલાડી',
+    ptsToNext: 'આગળ વધવા',
+    leadingFirst: 'તમે #૧ સ્થાને આગળ છો!',
+    demotionZone: 'નીચે જવાનું ઝોન (છેલ્લા ૫)',
+    safeZone: 'સુરક્ષિત ઝોન',
+    leagueProgress: 'આગલી લીગ તરફ પ્રગતિ',
+    weeklyResetNote: 'દર રવિવારે રાત્રે લીગ અપડેટ થાય છે',
+    viewResults: 'પરિણામ જુઓ',
+    hideResults: 'બંધ કરો',
+    coinsLabel: 'સિક્કા',
+    attemptLabel: 'પ્રયાસ ૧/૧',
+    recentHistoryTitle: 'પૂરી થયેલી રમતોનો ઇતિહાસ',
+    stateRace: 'રાજ્ય સ્પર્ધા',
+    filterCountryPlaceholder: 'દેશ મુજબ જુઓ',
+    filterStatePlaceholder: 'રાજ્ય મુજબ જુઓ',
+    allScope: 'બધા',
+    loadMore: 'વધુ ખેલાડી જુઓ',
+    retryLoad: 'ફરી પ્રયાસ કરો',
+    loadErrorHint: 'તાજો બોર્ડ લોડ થઈ શક્યો નહીં.',
+    noWinnerSection: 'હજુ આજની વિજેતા યાદી ખાલી છે',
+    availableGamesTitle: 'આજની રમતો',
   },
   hi: {
     helloExplorer: 'नमस्ते चैंपियन! आज क्या खेलेंगे?',
@@ -268,6 +290,28 @@ export const dailyUiCopy = {
     joinToSeeRank: 'रैंक देखने के लिए बोर्ड से जुड़ें',
     yourScore: 'तुम्हारा स्कोर',
     localScoreHint: 'लोकल स्कोर • साइन इन कर सार्वजनिक बोर्ड से जुड़ें',
+    allTimeTab: 'ऑल-टाइम',
+    topTenTitle: 'टॉप १० खिलाड़ी',
+    ptsToNext: 'आगे बढ़ने के लिए',
+    leadingFirst: 'तुम #१ स्थान पर सबसे आगे हो!',
+    demotionZone: 'डिमोशन ज़ोन (नीचे के ५)',
+    safeZone: 'सुरक्षित ज़ोन',
+    leagueProgress: 'अगली लीग की ओर प्रगति',
+    weeklyResetNote: 'हर रविवार रात लीग रीसेट होती है',
+    viewResults: 'परिणाम देखें',
+    hideResults: 'छुपाएँ',
+    coinsLabel: 'सिक्के',
+    attemptLabel: 'प्रयास १/१',
+    recentHistoryTitle: 'पूरे किए गए खेलों का इतिहास',
+    stateRace: 'राज्य स्पर्धा',
+    filterCountryPlaceholder: 'देश के अनुसार देखें',
+    filterStatePlaceholder: 'राज्य के अनुसार देखें',
+    allScope: 'सभी',
+    loadMore: 'और खिलाड़ी देखें',
+    retryLoad: 'फिर प्रयास करें',
+    loadErrorHint: 'ताज़ा बोर्ड लोड नहीं हो सका।',
+    noWinnerSection: 'आज के विजेता अभी घोषित नहीं हैं',
+    availableGamesTitle: 'आज के खेल',
   },
   en: {
     helloExplorer: 'Hey Explorer! Ready for today’s quest?',
@@ -358,6 +402,28 @@ export const dailyUiCopy = {
     joinToSeeRank: 'Join the public board to track rank',
     yourScore: 'Your Score',
     localScoreHint: 'Local score • Sign in & join board to publish',
+    allTimeTab: 'All Time',
+    topTenTitle: 'Top 10 Leaderboard',
+    ptsToNext: 'to pass',
+    leadingFirst: 'You lead the board at #1!',
+    demotionZone: 'Demotion Zone (Bottom 5)',
+    safeZone: 'Safe Zone',
+    leagueProgress: 'Progress to Next League',
+    weeklyResetNote: 'Leagues reset every Sunday night IST',
+    viewResults: 'View Results',
+    hideResults: 'Hide',
+    coinsLabel: 'coins',
+    attemptLabel: 'Attempt 1/1',
+    recentHistoryTitle: 'Completed Game History',
+    stateRace: 'State Race',
+    filterCountryPlaceholder: 'Browse by Country',
+    filterStatePlaceholder: 'Browse by State',
+    allScope: 'All',
+    loadMore: 'Load More Players',
+    retryLoad: 'Retry',
+    loadErrorHint: 'Could not refresh the live board.',
+    noWinnerSection: 'No winners recorded yet for this round',
+    availableGamesTitle: 'Today’s Challenges',
   },
 } as const;
 
@@ -377,4 +443,27 @@ export function countryDisplay(code: string | undefined, language: AppLanguage) 
   if (entry) return { flag: entry.flag, name: entry[language], code: upper };
   if (upper.length === 2) return { flag: '🌍', name: upper, code: upper };
   return { flag: '🌍', name: language === 'gu' ? 'દુનિયા' : language === 'hi' ? 'दुनिया' : 'World', code: '' };
+}
+
+const STATE_NAMES: Record<string, { gu: string; hi: string; en: string }> = {
+  'IN-GJ': { gu: 'ગુજરાત', hi: 'गुजरात', en: 'Gujarat' },
+  'IN-MH': { gu: 'મહારાષ્ટ્ર', hi: 'महाराष्ट्र', en: 'Maharashtra' },
+  'IN-DL': { gu: 'દિલ્હી', hi: 'दिल्ली', en: 'Delhi' },
+  'IN-KA': { gu: 'કર્ણાટક', hi: 'कर्नाटक', en: 'Karnataka' },
+  'IN-RJ': { gu: 'રાજસ્થાન', hi: 'राजस्थान', en: 'Rajasthan' },
+  'IN-UP': { gu: 'ઉત્તર પ્રદેશ', hi: 'उत्तर प्रदेश', en: 'Uttar Pradesh' },
+  'US-CA': { gu: 'કેલિફોર્નિયા', hi: 'कैलिफ़ोर्निया', en: 'California' },
+  'US-TX': { gu: 'ટેક્સાસ', hi: 'टेक्सास', en: 'Texas' },
+  'GB-LND': { gu: 'લંડન', hi: 'लंदन', en: 'London' },
+  'CA-ON': { gu: 'ઓન્ટારિયો', hi: 'ओंटारियो', en: 'Ontario' },
+  'AU-NSW': { gu: 'ન્યૂ સાઉથ વેલ્સ', hi: 'न्यू साउथ वेल्स', en: 'New South Wales' },
+};
+
+export function stateDisplay(code: string | undefined, language: AppLanguage) {
+  const upper = (code || '').toUpperCase();
+  const entry = STATE_NAMES[upper];
+  const country = upper.slice(0, 2);
+  const flag = COUNTRY_NAMES[country]?.flag ?? '📍';
+  if (entry) return { flag, name: entry[language], code: upper };
+  return { flag, name: upper || (language === 'gu' ? 'રાજ્ય' : language === 'hi' ? 'राज्य' : 'State'), code: upper };
 }

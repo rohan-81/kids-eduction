@@ -4,25 +4,76 @@ import { authService } from './authService';
 import { safeGetApiBaseUrl } from './apiConfig';
 import { readDailyResults, readDailySubmissions, settleDailySubmissions, type DailyResults, type DailySubmission } from './dailyGameStorage';
 
-export interface DailyBoardEntry { rank: number; alias: string; points: number; time_ms?: number; country?: string }
+export interface DailyBoardEntry {
+  rank: number;
+  alias: string;
+  points: number;
+  time_ms?: number;
+  country?: string;
+  state?: string;
+  correct?: number;
+  hints?: number;
+  rank_delta?: number | null;
+}
 export interface DailyCountryCount { country: string; players: number }
+export interface DailyStateCount { state: string; players: number }
 export interface DailyBoard {
-  entries: DailyBoardEntry[]; players: number; my_place: number | null; level: number | null;
-  my_points: number | null; would_place: number | null;
-  my_time_ms?: number | null; my_hints?: number | null; my_entry?: DailyBoardEntry | null;
-  active_now?: number; days_left?: number; played_today?: number;
-  country_place?: number | null; country_players?: number;
-  state_place?: number | null; state_players?: number;
+  entries: DailyBoardEntry[];
+  players: number;
+  my_place: number | null;
+  level: number | null;
+  my_points: number | null;
+  would_place: number | null;
+  my_time_ms?: number | null;
+  my_hints?: number | null;
+  my_entry?: DailyBoardEntry | null;
+  next_rank_gap?: number | null;
+  percentile?: number | null;
+  page?: number;
+  page_size?: number;
+  total_pages?: number;
+  has_more?: boolean;
+  active_now?: number;
+  days_left?: number;
+  promo_spots?: number;
+  demotion_start_rank?: number | null;
+  played_today?: number;
+  selected_country?: string;
+  selected_state?: string;
+  country_place?: number | null;
+  country_players?: number;
+  state_place?: number | null;
+  state_players?: number;
   country_counts?: DailyCountryCount[];
+  state_counts?: DailyStateCount[];
+}
+export interface DailyAttemptDetail {
+  points: number;
+  stars: number;
+  coins: number;
+  time_ms: number;
+  hints: number;
+  correct: boolean;
+  played_at?: string;
 }
 export interface DailyWinner {
-  game: DailyGame; golden: boolean; players: number; is_mine?: boolean;
-  winner: (Omit<DailyBoardEntry, 'rank'>) | null;
+  game: DailyGame;
+  golden: boolean;
+  question_count?: number;
+  players: number;
+  is_mine?: boolean;
+  status?: 'completed' | 'play';
+  my_attempt?: DailyAttemptDetail | null;
+  winner: (Omit<DailyBoardEntry, 'rank'> & { stars?: number; hints?: number; correct?: boolean; duration_ms?: number }) | null;
 }
 export interface DailyTrophy { day: number; game: DailyGame; points: number }
 export interface DailyAward { day: number; points: number; level: number; kind: 'win_badge' | 'league_badge' | 'league_trophy' }
+export interface DailyHistoryItem extends DailyAttemptDetail {
+  day: number;
+  game: DailyGame;
+}
 export type BoardTab = 'world' | 'country' | 'state' | 'league';
-export type BoardPeriod = 'today' | 'yesterday' | 'week';
+export type BoardPeriod = 'today' | 'yesterday' | 'week' | 'all_time';
 
 async function request<T>(path: string, body?: object, headers = authService.getAuthHeaders()): Promise<T> {
   const controller = new AbortController();
@@ -39,10 +90,21 @@ async function request<T>(path: string, body?: object, headers = authService.get
   }
 }
 
-export function getDailyBoard(age: AgeGroup, tab: BoardTab, period: BoardPeriod, child?: number, game?: DailyGame) {
+export function getDailyBoard(
+  age: AgeGroup,
+  tab: BoardTab,
+  period: BoardPeriod,
+  child?: number,
+  game?: DailyGame,
+  opts?: { page?: number; pageSize?: number; country?: string; state?: string },
+) {
   const params = new URLSearchParams({ age, tab, period });
   if (child) params.set('child', String(child));
   if (game) params.set('game', game);
+  if (opts?.page) params.set('page', String(opts.page));
+  if (opts?.pageSize) params.set('page_size', String(opts.pageSize));
+  if (opts?.country) params.set('country', opts.country);
+  if (opts?.state) params.set('state', opts.state);
   return request<DailyBoard>('board/?' + params.toString());
 }
 
@@ -53,11 +115,11 @@ export function getDailyConsent(child: number) {
 export function getDailyWinners(age: AgeGroup, period: 'today' | 'yesterday', child?: number) {
   const params = new URLSearchParams({ age, period });
   if (child) params.set('child', String(child));
-  return request<{ winners: DailyWinner[] }>('winners/?' + params.toString());
+  return request<{ winners: DailyWinner[]; day?: number }>('winners/?' + params.toString());
 }
 
 export function getDailyTrophies(child: number) {
-  return request<{ trophies: DailyTrophy[]; awards: DailyAward[] }>('trophies/?child=' + child);
+  return request<{ trophies: DailyTrophy[]; awards: DailyAward[]; history?: DailyHistoryItem[] }>('trophies/?child=' + child);
 }
 
 export function setDailyConsent(child: number, optedIn: boolean, state = '') {

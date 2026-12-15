@@ -12,7 +12,7 @@ import { LeagueLadderView } from '../../src/components/daily/LeagueLadderView';
 import { TopPlayersPodiumView } from '../../src/components/daily/TopPlayersPodiumView';
 import { useApp } from '../../src/context/AppContext';
 import { dailyBoardCopy, dailyUiCopy } from '../../src/data/dailyBoardCopy';
-import { getDailyBoard, getDailyConsent, getDailyTrophies, getDailyWinners, setDailyConsent, type BoardPeriod, type BoardTab, type DailyAward, type DailyBoard, type DailyTrophy, type DailyWinner } from '../../src/services/dailyGameApi';
+import { getDailyBoard, getDailyConsent, getDailyTrophies, getDailyWinners, setDailyConsent, type BoardPeriod, type BoardTab, type DailyAward, type DailyBoard, type DailyHistoryItem, type DailyTrophy, type DailyWinner } from '../../src/services/dailyGameApi';
 import { readDailyMeta, readDailyResults, type DailyMetaMap, type DailyResults } from '../../src/services/dailyGameStorage';
 import { readDailyReminder, setDailyReminder, supportsDailyReminders } from '../../src/services/dailyReminders';
 import { mergeBoardWithLocal, mergeWinnersWithLocal } from '../../src/utils/dailyBoardLocal';
@@ -41,10 +41,16 @@ export default function DailyLeaderboardScreen() {
   const [worldTab, setWorldTab] = useState<BoardTab>('world');
   const [podiumPeriod, setPodiumPeriod] = useState<BoardPeriod>('week');
   const [winnersTab, setWinnersTab] = useState<'today' | 'yesterday' | 'trophies'>('today');
+  const [selectedCountry, setSelectedCountry] = useState('');
+  const [selectedState, setSelectedState] = useState('');
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [revision, setRevision] = useState(0);
   const [board, setBoard] = useState<{ key: string; board?: DailyBoard }>();
   const [winners, setWinners] = useState<{ period: 'today' | 'yesterday'; entries: DailyWinner[] }>();
-  const [trophies, setTrophies] = useState<{ child: number; items: DailyTrophy[]; awards: DailyAward[] }>();
+  const [winnersLoading, setWinnersLoading] = useState(false);
+  const [winnersError, setWinnersError] = useState(false);
+  const [trophies, setTrophies] = useState<{ child: number; items: DailyTrophy[]; awards: DailyAward[]; history: DailyHistoryItem[] }>();
   const [todayResults, setTodayResults] = useState<DailyResults>({});
   const [dailyMeta, setDailyMeta] = useState<DailyMetaMap>({});
   const [reminderEnabled, setReminderEnabled] = useState(false);
@@ -81,26 +87,65 @@ export default function DailyLeaderboardScreen() {
         ? (winnersTab === 'yesterday' ? 'yesterday' : 'today')
         : 'today';
   const activeGame = view === 'world' ? game : undefined;
-  const key = [child, view, activeTab, activePeriod, activeGame, clock.day, revision].join(':');
+  const key = [child, view, activeTab, activePeriod, activeGame, selectedCountry, selectedState, clock.day, revision].join(':');
   const shown = board?.key === key ? board : undefined;
+
+  useEffect(() => {
+    setPage(1);
+  }, [child, view, activeTab, activePeriod, activeGame, selectedCountry, selectedState, ageGroup]);
 
   useFocusEffect(useCallback(() => {
     let active = true;
-    const refresh = () => getDailyBoard(ageGroup, activeTab, activePeriod, child, activeGame)
-      .then(value => { if (active) setBoard({ key, board: value }); })
-      .catch(() => { if (active) setBoard(previous => previous?.key === key && previous.board ? previous : { key }); });
-    void refresh();
-    const timer = setInterval(refresh, 30_000);
-    return () => { active = false; clearInterval(timer); };
-  }, [ageGroup, activeTab, activePeriod, child, activeGame, key]));
+    const refresh = (targetPage = page) => getDailyBoard(ageGroup, activeTab, activePeriod, child, activeGame, {
+      page: targetPage,
+      pageSize: 25,
+      country: activeTab === 'country' || activeTab === 'world' ? selectedCountry || undefined : undefined,
+      state: activeTab === 'state' ? selectedState || undefined : undefined,
+    })
+      .then(value => {
+        if (!active) return;
+        if (targetPage > 1) {
+          setBoard(prev => {
+            if (!prev || prev.key !== key || !prev.board) return { key, board: value };
+            const seen = new Set(prev.board.entries.map(e => `${e.rank}:${e.alias}`));
+            const appended = [...prev.board.entries, ...value.entries.filter(e => !seen.has(`${e.rank}:${e.alias}`))];
+            return { key, board: { ...value, entries: appended } };
+          });
+          setLoadingMore(false);
+        } else {
+          setBoard({ key, board: value });
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoadingMore(false);
+        if (targetPage === 1) {
+          setBoard(previous => previous?.key === key && previous.board ? previous : { key });
+        }
+      });
+    void refresh(page);
+    const timer = page === 1 ? setInterval(() => void refresh(1), 30_000) : undefined;
+    return () => { active = false; if (timer) clearInterval(timer); };
+  }, [ageGroup, activeTab, activePeriod, child, activeGame, selectedCountry, selectedState, key, page]));
 
   useFocusEffect(useCallback(() => {
     void revision;
     let active = true;
     const winPeriod: 'today' | 'yesterday' = view === 'winners' && winnersTab === 'yesterday' ? 'yesterday' : 'today';
+    setWinnersLoading(true);
+    setWinnersError(false);
     const refresh = () => getDailyWinners(ageGroup, winPeriod, child).then(value => {
-      if (active) setWinners({ period: winPeriod, entries: value.winners });
-    }).catch(() => {});
+      if (active) {
+        setWinners({ period: winPeriod, entries: value.winners });
+        setWinnersLoading(false);
+        setWinnersError(false);
+      }
+    }).catch(() => {
+      if (active) {
+        setWinnersLoading(false);
+        setWinnersError(true);
+      }
+    });
     void refresh();
     const timer = setInterval(refresh, 30_000);
     return () => { active = false; clearInterval(timer); };
@@ -121,7 +166,7 @@ export default function DailyLeaderboardScreen() {
       if (active) setConsent({ child, optedIn: value.opted_in });
     }).catch(() => { if (active) setConsent(undefined); });
     getDailyTrophies(child).then(value => {
-      if (active) setTrophies({ child, items: value.trophies, awards: value.awards ?? [] });
+      if (active) setTrophies({ child, items: value.trophies, awards: value.awards ?? [], history: value.history ?? [] });
     }).catch(() => {});
     return () => { active = false; };
   }, [child, scope, revision]));
@@ -163,7 +208,7 @@ export default function DailyLeaderboardScreen() {
         <Header title={viewTitles[view]} backHref="/daily" showStars />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView style={styles.scrollView} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={[styles.viewSwitcher, narrow && styles.viewSwitcherWrap]}>
           {VIEWS.map(item => (
             <Pressable
@@ -200,6 +245,12 @@ export default function DailyLeaderboardScreen() {
             knownConsent={knownConsent}
             consentError={consentError}
             onRequestConsent={stateCode => { setConsentError(false); setGate({ kind: 'consent', state: stateCode }); }}
+            selectedCountry={selectedCountry}
+            onSelectCountry={setSelectedCountry}
+            selectedState={selectedState}
+            onSelectState={setSelectedState}
+            loadingMore={loadingMore}
+            onLoadMore={() => { setLoadingMore(true); setPage(p => p + 1); }}
           />
         ) : view === 'winners' ? (
           <WinnersBoardView
@@ -211,7 +262,11 @@ export default function DailyLeaderboardScreen() {
             myDisplayName={myDisplayName}
             trophies={trophies?.child === child ? trophies?.items : undefined}
             awards={trophies?.child === child ? trophies?.awards : undefined}
+            history={trophies?.child === child ? trophies?.history : undefined}
             todayResults={todayResults}
+            winnersLoading={winnersLoading && !winners}
+            winnersError={winnersError && !winners}
+            onRetryWinners={() => setRevision(r => r + 1)}
             reminderEnabled={reminderEnabled}
             reminderAvailable={supportsDailyReminders}
             reminderError={reminderError ? ({
@@ -235,6 +290,8 @@ export default function DailyLeaderboardScreen() {
             todayResults={todayResults}
             knownConsent={knownConsent}
             onRequestConsent={stateCode => { setConsentError(false); setGate({ kind: 'consent', state: stateCode }); }}
+            loadingMore={loadingMore}
+            onLoadMore={() => { setLoadingMore(true); setPage(p => p + 1); }}
           />
         ) : (
           <TopPlayersPodiumView
@@ -248,6 +305,8 @@ export default function DailyLeaderboardScreen() {
             isLocalPreview={isLocalPreview}
             winners={mergedWinners}
             todayResults={todayResults}
+            loadingMore={loadingMore}
+            onLoadMore={() => { setLoadingMore(true); setPage(p => p + 1); }}
           />
         )}
       </ScrollView>
@@ -285,8 +344,9 @@ export default function DailyLeaderboardScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: 'transparent' },
+  scrollView: { flex: 1 },
   header: { width: '100%', maxWidth: 820, alignSelf: 'center' },
-  content: { width: '100%', maxWidth: 820, alignSelf: 'center', paddingHorizontal: 14, paddingBottom: 132, gap: 12 },
+  content: { width: '100%', maxWidth: 820, alignSelf: 'center', paddingHorizontal: 14, paddingBottom: 156, gap: 12 },
   viewSwitcher: {
     flexDirection: 'row', gap: 5, backgroundColor: '#FFFFFF', borderRadius: 16,
     padding: 5, borderWidth: 1, borderColor: '#E5D8F6',

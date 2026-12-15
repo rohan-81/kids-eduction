@@ -1,10 +1,11 @@
-import { Pressable, StyleSheet, Switch, Text, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { dailyAlias, dailyBoardCopy, dailyLeagueLevels, dailyUiCopy } from '../../data/dailyBoardCopy';
 import { dailyGameTitle, dailyQuestion } from '../../data/dailyGameContent';
-import type { DailyAward, DailyTrophy } from '../../services/dailyGameApi';
+import type { DailyAward, DailyHistoryItem, DailyTrophy } from '../../services/dailyGameApi';
 import type { DailyResults } from '../../services/dailyGameStorage';
 import type { LocalAwareWinner } from '../../utils/dailyBoardLocal';
 import { dailyGameTheme, goldenGameTheme } from '../../theme/dailyGameTheme';
@@ -25,7 +26,11 @@ interface Props {
   myDisplayName?: string;
   trophies?: DailyTrophy[];
   awards?: DailyAward[];
+  history?: DailyHistoryItem[];
   todayResults?: DailyResults;
+  winnersLoading?: boolean;
+  winnersError?: boolean;
+  onRetryWinners?: () => void;
   reminderEnabled: boolean;
   reminderAvailable?: boolean;
   reminderError?: string;
@@ -34,10 +39,11 @@ interface Props {
 }
 
 export function WinnersBoardView({
-  language, ageGroup, subTab, onSelectSubTab, winners = [], myDisplayName, trophies = [], awards = [], todayResults = {}, reminderEnabled, reminderAvailable = true, reminderError, onToggleReminder, countdown,
+  language, ageGroup, subTab, onSelectSubTab, winners = [], myDisplayName, trophies = [], awards = [], history = [], todayResults = {}, winnersLoading, winnersError, onRetryWinners, reminderEnabled, reminderAvailable = true, reminderError, onToggleReminder, countdown,
 }: Props) {
   const router = useRouter();
   const compact = useWindowDimensions().width < 380;
+  const [expandedGame, setExpandedGame] = useState<string | null>(null);
   const copy = dailyBoardCopy[language];
   const ui = dailyUiCopy[language];
   const clock = dailyClock();
@@ -128,24 +134,58 @@ export function WinnersBoardView({
                 </Text>
               </View>
             </View>
-          )) : awards.length ? null : <Text style={styles.emptyBox}>{copy.empty}</Text>}
+          )) : awards.length || history.length ? null : <Text style={styles.emptyBox}>{copy.empty}</Text>}
+
+          {history.length > 0 && (
+            <View style={styles.historyBlock}>
+              <Text style={styles.sectionSubTitle}>{ui.recentHistoryTitle}</Text>
+              {history.slice(0, 12).map(h => (
+                <View key={`${h.day}:${h.game}`} style={styles.historyRow}>
+                  <Image source={dailyGameTheme[h.game].art} style={styles.gameArt} contentFit="contain" />
+                  <View style={styles.flexOne}>
+                    <Text style={styles.winnerAlias}>{dailyGameTitle(h.game, language)}</Text>
+                    <Text style={styles.historyMeta}>
+                      ★ {formatNumberDigits(h.points, language)} {copy.points} · {formatNumberDigits(h.stars, language)} ⭐ · +{formatNumberDigits(h.coins, language)} {ui.coinsLabel}
+                      {h.time_ms ? ` · ${formatNumberDigits((h.time_ms / 1000).toFixed(1), language)} ${copy.seconds}` : ''}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
+      ) : winnersLoading ? (
+        <ActivityIndicator color="#6D28D9" style={styles.loaderPad} />
+      ) : winnersError ? (
+        <Pressable accessibilityRole="button" style={styles.errorCard} onPress={onRetryWinners}>
+          <Text style={styles.errorCardText}>{ui.loadErrorHint} {ui.retryLoad}</Text>
+        </Pressable>
       ) : (
         <View style={styles.list}>
+          <Text style={styles.sectionSubTitle}>
+            {winners.some(w => !!w.winner) ? `${ui.todayWinners} (${formatNumberDigits(winners.filter(w => !!w.winner).length, language)})` : ui.availableGamesTitle}
+          </Text>
+          {!winners.some(w => !!w.winner) && (
+            <Text style={styles.emptyBannerHint}>{ui.noWinnerSection}</Text>
+          )}
           {games.map(game => {
             const entry = winnerMap.get(game);
             const isGolden = entry ? entry.golden : goldenGame(targetDay, ageGroup) === game;
             const tone = isGolden ? goldenGameTheme : dailyGameTheme[game];
             const question = dailyQuestion(game, targetDay, language, ageGroup);
             const winnerAlias = entry?.winner ? dailyAlias(entry.winner.alias, language) : undefined;
-            const played = todayResults[clock.day]?.[game] !== undefined;
-            const ctaLabel = entry?.is_mine
-              ? `🏆 ${ui.youWin}`
-              : subTab === 'today' && played
-                ? `✓ ${ui.completed}`
-                : subTab === 'today'
-                  ? (winnerAlias ? ui.beatRecord : ui.beFirst)
-                  : copy.view;
+            const playedToday = todayResults[clock.day]?.[game] !== undefined;
+            const hasAttempt = !!entry?.myAttempt || (subTab === 'today' && playedToday);
+            const isExpanded = expandedGame === game;
+            const ctaLabel = subTab === 'yesterday'
+              ? (isExpanded ? ui.hideResults : ui.viewResults)
+              : entry?.is_mine
+                ? `🏆 ${ui.youWin}`
+                : hasAttempt
+                  ? (isExpanded ? ui.hideResults : ui.viewResults)
+                  : winnerAlias
+                    ? ui.beatRecord
+                    : ui.beFirst;
 
             return (
               <View key={game} style={[styles.gameCard, isGolden && styles.goldenCard, entry?.is_mine && styles.mineCard]}>
@@ -156,6 +196,11 @@ export function WinnersBoardView({
                   </Text>
                   <View style={styles.ageTag}><Text style={styles.ageTagText}>{ui.ageLabels[ageGroup]}</Text></View>
                   {isGolden && <View style={styles.goldTag}><Text style={styles.goldTagText}>2×</Text></View>}
+                  <View style={[styles.statusBadge, hasAttempt && styles.statusBadgeDone]}>
+                    <Text style={[styles.statusBadgeText, hasAttempt && styles.statusBadgeTextDone]}>
+                      {hasAttempt ? `✓ ${ui.completed}` : ui.play}
+                    </Text>
+                  </View>
                   <View style={styles.playersBadge}>
                     <Text style={styles.playersBadgeText}>👥 {formatNumberDigits(entry?.players ?? 0, language)}</Text>
                   </View>
@@ -177,7 +222,9 @@ export function WinnersBoardView({
                           </View>
                           <Text style={styles.winnerMeta}>
                             ⭐ {formatNumberDigits(entry.winner.points, language)}
-                            {ageGroup === '6-8' && entry.winner.time_ms != null ? `  •  ⏱ ${formatNumberDigits((entry.winner.time_ms / 1000).toFixed(1), language)} ${copy.seconds}` : ''}
+                            {(entry.winner.time_ms ?? entry.winner.duration_ms) != null
+                              ? `  •  ⏱ ${formatNumberDigits((((entry.winner.time_ms ?? entry.winner.duration_ms) || 0) / 1000).toFixed(1), language)} ${copy.seconds}`
+                              : ''}
                           </Text>
                         </View>
                       </>
@@ -188,8 +235,14 @@ export function WinnersBoardView({
 
                   <Pressable
                     accessibilityRole="button"
-                    style={[styles.actionBtn, { backgroundColor: entry?.is_mine ? '#F59E0B' : dailyGameTheme[game].cta }]}
-                    onPress={() => router.push({ pathname: '/daily/[game]', params: { game } })}
+                    style={[styles.actionBtn, { backgroundColor: entry?.is_mine ? '#F59E0B' : hasAttempt || subTab === 'yesterday' ? '#6D28D9' : dailyGameTheme[game].cta }]}
+                    onPress={() => {
+                      if (hasAttempt || subTab === 'yesterday') {
+                        setExpandedGame(prev => (prev === game ? null : game));
+                      } else {
+                        router.push({ pathname: '/daily/[game]', params: { game } });
+                      }
+                    }}
                   >
                     <Text style={styles.actionBtnText}>{ctaLabel}</Text>
                   </Pressable>
@@ -200,8 +253,36 @@ export function WinnersBoardView({
                     <View style={styles.youTagMini}><Text style={styles.youTagMiniText}>{ui.youBadge}</Text></View>
                     <Text style={styles.myAttemptText}>
                       {ui.yourScore}: ★ {formatNumberDigits(entry.myAttempt.points, language)} {copy.points} ({formatNumberDigits(entry.myAttempt.stars, language)} ⭐)
-                      {ageGroup === '6-8' && entry.myAttempt.time_ms != null ? ` • ${formatNumberDigits((entry.myAttempt.time_ms / 1000).toFixed(1), language)} ${copy.seconds}` : ''}
+                      {entry.myAttempt.time_ms != null ? ` • ${formatNumberDigits((entry.myAttempt.time_ms / 1000).toFixed(1), language)} ${copy.seconds}` : ''}
                     </Text>
+                  </View>
+                )}
+
+                {isExpanded && (
+                  <View style={styles.detailDrawer}>
+                    <Text style={styles.detailLine}>
+                      {ui.attemptLabel} · {formatNumberDigits(entry?.question_count ?? 1, language)} Q
+                    </Text>
+                    {entry?.myAttempt ? (
+                      <Text style={styles.detailMeta}>
+                        ★ {formatNumberDigits(entry.myAttempt.points, language)} {copy.points} · {formatNumberDigits(entry.myAttempt.stars, language)} ⭐ · +{formatNumberDigits(entry.myAttempt.coins ?? entry.myAttempt.stars * 5, language)} {ui.coinsLabel}
+                        {entry.myAttempt.time_ms != null ? ` · ⏱ ${formatNumberDigits((entry.myAttempt.time_ms / 1000).toFixed(1), language)} ${copy.seconds}` : ''}
+                        {entry.myAttempt.hints !== undefined ? ` · 💡 ${formatNumberDigits(entry.myAttempt.hints, language)}` : ''}
+                      </Text>
+                    ) : entry?.winner ? (
+                      <Text style={styles.detailMeta}>
+                        {winnerAlias?.name}: ★ {formatNumberDigits(entry.winner.points, language)} {copy.points}
+                        {(entry.winner.duration_ms ?? entry.winner.time_ms) != null
+                          ? ` · ⏱ ${formatNumberDigits((((entry.winner.duration_ms ?? entry.winner.time_ms) || 0) / 1000).toFixed(1), language)} ${copy.seconds}`
+                          : ''}
+                      </Text>
+                    ) : (
+                      <Text style={styles.detailMeta}>{ui.noOneYet}</Text>
+                    )}
+                    <Pressable accessibilityRole="button" style={styles.drawerOpenBtn}
+                      onPress={() => router.push({ pathname: '/daily/[game]', params: { game } })}>
+                      <Text style={styles.drawerOpenText}>{copy.view}</Text>
+                    </Pressable>
                   </View>
                 )}
               </View>
@@ -339,5 +420,28 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#DDD6FE',
   },
   remindLabel: { fontSize: 13, fontWeight: '800', color: '#33224D', flex: 1 },
+  loaderPad: { paddingVertical: 20 },
+  errorCard: { backgroundColor: '#FFF1F2', borderRadius: 16, padding: 14, borderWidth: 1, borderColor: '#FECDD3' },
+  errorCardText: { color: '#B91C1C', fontWeight: '800', textAlign: 'center', fontSize: 13 },
+  sectionSubTitle: { fontSize: 14, fontWeight: '900', color: '#3B0764', paddingHorizontal: 2 },
+  emptyBannerHint: { fontSize: 12, fontWeight: '700', color: '#64748B', paddingHorizontal: 2 },
+  statusBadge: { backgroundColor: '#E0F2FE', borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 },
+  statusBadgeDone: { backgroundColor: '#DCFCE7' },
+  statusBadgeText: { fontSize: 10, fontWeight: '800', color: '#0369A1' },
+  statusBadgeTextDone: { color: '#15803D' },
+  detailDrawer: {
+    backgroundColor: '#F5F3FF', borderRadius: 14, padding: 10, gap: 6,
+    borderWidth: 1, borderColor: '#DDD6FE',
+  },
+  detailLine: { fontSize: 11, fontWeight: '900', color: '#5B21B6' },
+  detailMeta: { fontSize: 12, fontWeight: '800', color: '#1E1B4B' },
+  drawerOpenBtn: { alignSelf: 'flex-start', backgroundColor: '#6D28D9', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5 },
+  drawerOpenText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
+  historyBlock: { gap: 8, marginTop: 4 },
+  historyRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
+    borderRadius: 16, padding: 10, borderWidth: 1, borderColor: '#E5D8F6',
+  },
+  historyMeta: { fontSize: 11, fontWeight: '700', color: '#475569' },
 });
 
