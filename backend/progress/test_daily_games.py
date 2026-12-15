@@ -107,7 +107,7 @@ class DailyGameTests(APITestCase):
         self.client.force_authenticate(None)
         rows = self.client.get(path).data['entries']
         self.assertEqual(len(rows), 1)
-        self.assertNotIn('Private child name', str(rows))
+        self.assertEqual(rows[0]['display_name'], 'Private child name')
         self.assertNotIn('child_id', rows[0])
 
     def test_time_rules_by_age(self):
@@ -138,7 +138,7 @@ class DailyGameTests(APITestCase):
         winners = self.client.get(f'/api/daily/winners/?age=6-8&period=today&child={self.child.id}').data['winners']
         count_winner = next(item for item in winners if item['game'] == 'count')
         self.assertTrue(count_winner['is_mine'])
-        self.assertNotIn('Private child name', str(winners))
+        self.assertEqual(count_winner['winner']['display_name'], 'Private child name')
         self.assertNotIn('child_id', str(winners))
 
     def test_seed_daily_demo_populates_boards_and_clears_cleanly(self):

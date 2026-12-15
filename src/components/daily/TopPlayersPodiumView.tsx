@@ -1,18 +1,13 @@
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
 import Svg, { Circle, Path, Polygon, Rect } from 'react-native-svg';
 import { StarArt } from '../art3d/Art3D';
 import { REWARD_ART } from '../../utils/imageHelper';
-import { dailyAlias, dailyBoardCopy, dailyUiCopy } from '../../data/dailyBoardCopy';
-import { dailyGameTitle } from '../../data/dailyGameContent';
+import { countryDisplay, dailyAlias, dailyBoardCopy, dailyUiCopy } from '../../data/dailyBoardCopy';
 import type { BoardPeriod, DailyBoard } from '../../services/dailyGameApi';
 import type { DailyResults } from '../../services/dailyGameStorage';
-import { dailyGameTheme } from '../../theme/dailyGameTheme';
 import type { AgeGroup, AppLanguage } from '../../types';
-import { dailyClock } from '../../utils/dailyGames';
 import type { LocalAwareWinner } from '../../utils/dailyBoardLocal';
-import { countryDisplay } from '../../data/dailyBoardCopy';
 import { formatNumberDigits } from '../../utils/languageData';
 
 const CROWN_3D = require('../../../assets/images/magic/ui_crown.webp');
@@ -29,14 +24,15 @@ interface Props {
   isLocalPreview?: boolean;
   winners?: LocalAwareWinner[];
   todayResults?: DailyResults;
+  knownConsent?: { child: number; optedIn: boolean };
+  onRequestConsent?: (stateCode: string) => void;
   onLoadMore?: () => void;
   loadingMore?: boolean;
 }
 
 export function TopPlayersPodiumView({
-  language, period, onSelectPeriod, board, myAliasKey, myDisplayName, isLocalPreview, winners = [], todayResults = {}, onLoadMore, loadingMore,
+  language, period, onSelectPeriod, board, myAliasKey, myDisplayName, isLocalPreview, knownConsent, onRequestConsent, onLoadMore, loadingMore,
 }: Props) {
-  const router = useRouter();
   const { width } = useWindowDimensions();
   const compact = width < 380;
   const copy = dailyBoardCopy[language];
@@ -47,8 +43,6 @@ export function TopPlayersPodiumView({
   const third = entries[2];
   const myEntry = board?.my_entry;
   const myAlias = myEntry ? dailyAlias(myEntry.alias, language) : undefined;
-  const shownWinners = winners;
-  const day = dailyClock().day;
   const topRows = entries.slice(0, Math.max(10, entries.length));
   const nextRankGap = board?.next_rank_gap;
   const gapLabel = myEntry
@@ -62,7 +56,7 @@ export function TopPlayersPodiumView({
   const renderPillar = (entry: typeof first, place: 1 | 2 | 3) => {
     const alias = entry ? dailyAlias(entry.alias, language) : undefined;
     const isMine = !!entry && !!myAliasKey && entry.alias === myAliasKey;
-    const displayName = isMine && myDisplayName ? myDisplayName : alias?.name;
+    const displayName = (isMine && myDisplayName) || entry?.display_name || alias?.name;
     const heightStyle = place === 1 ? styles.pillar1 : place === 2 ? styles.pillar2 : styles.pillar3;
     const boxStyle = place === 1 ? styles.goldBox : place === 2 ? styles.silverBox : styles.bronzeBox;
     return (
@@ -96,7 +90,7 @@ export function TopPlayersPodiumView({
       {/* 3-Tab Period Toggle Pill: Today | This Week | All Time */}
       <View style={styles.toggleRow}>
         {([
-          ['today', ui.todayWinnersTab],
+          ['today', ui.todayTab],
           ['week', ui.thisWeekTab],
           ['all_time', ui.allTimeTab],
         ] as const).map(([key, label]) => (
@@ -131,16 +125,33 @@ export function TopPlayersPodiumView({
       </View>
 
       {/* Dedicated "You" Score Card right below Podium when player has points */}
+      {!myEntry && knownConsent && !knownConsent.optedIn && onRequestConsent && (
+        <View style={styles.joinPromptCard}>
+          <Text style={styles.joinPromptText}>{ui.joinToSeeRank}</Text>
+          <Pressable accessibilityRole="button" style={styles.joinBoardMiniBtn} onPress={() => onRequestConsent('')}>
+            <Text style={styles.joinBoardMiniText}>{copy.join}</Text>
+          </Pressable>
+        </View>
+      )}
       {myEntry && myAlias && (
         <View style={styles.mySummaryCard}>
           <Text style={styles.myRankNum}>#{formatNumberDigits(myEntry.rank, language)}</Text>
           <Image source={myAlias.art} style={styles.myAvatarImg} contentFit="contain" />
           <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>
           <View style={styles.myInfoCol}>
-            <Text style={styles.myNameText} numberOfLines={1}>{myDisplayName || myAlias.name}</Text>
+            <Text style={styles.myNameText} numberOfLines={1}>{myDisplayName || myEntry.display_name || myAlias.name}</Text>
             {gapLabel && <Text style={styles.myGapSub} numberOfLines={1}>{gapLabel}</Text>}
-            {isLocalPreview && <Text style={styles.myLocalSub} numberOfLines={1}>{ui.localScoreHint}</Text>}
+            {isLocalPreview && (
+              <Text style={styles.myLocalSub} numberOfLines={2}>
+                {knownConsent ? ui.privateScoreHint : ui.localScoreHint}
+              </Text>
+            )}
           </View>
+          {knownConsent && !knownConsent.optedIn && onRequestConsent && (
+            <Pressable accessibilityRole="button" style={styles.joinBoardMiniBtn} onPress={() => onRequestConsent('')}>
+              <Text style={styles.joinBoardMiniText}>{copy.join}</Text>
+            </Pressable>
+          )}
           {typeof myEntry.rank_delta === 'number' && myEntry.rank_delta !== 0 && (
             <View style={[styles.deltaBadge, myEntry.rank_delta > 0 ? styles.deltaUp : styles.deltaDown]}>
               <Text style={styles.deltaText}>
@@ -187,13 +198,13 @@ export function TopPlayersPodiumView({
                     <View style={styles.winnerRowMini}>
                       {isMine && <View style={styles.youTagMini}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
                       <Text style={styles.winnerName} numberOfLines={1}>
-                        {isMine && myDisplayName ? myDisplayName : alias.name}
-                        {cInfo?.code ? ` ${cInfo.flag}` : ''}
+                        {(isMine && myDisplayName) || entry.display_name || alias.name}
+                        {cInfo?.code ? (Platform.OS === 'web' ? ` · ${cInfo.name}` : ` ${cInfo.flag}`) : ''}
                       </Text>
                     </View>
                     {idx > 0 && gapToAbove > 0 && (
                       <Text style={styles.rowGapSub}>
-                        -{formatNumberDigits(gapToAbove, language)} {copy.points}
+                        {formatNumberDigits(gapToAbove, language)} {copy.points} {ui.ptsBehind}
                       </Text>
                     )}
                   </View>
@@ -220,7 +231,7 @@ export function TopPlayersPodiumView({
                   </View>
                   <Image source={alias.art} style={styles.miniWinnerImg} contentFit="contain" />
                   <Text style={[styles.winnerName, { flex: 1 }]} numberOfLines={1}>
-                    {isMine && myDisplayName ? myDisplayName : alias.name}
+                    {(isMine && myDisplayName) || entry.display_name || alias.name}
                   </Text>
                   <Text style={[styles.topRowPoints, isMine && styles.topRowPointsMine]}>
                     ★ {formatNumberDigits(entry.points, language)}
@@ -237,59 +248,6 @@ export function TopPlayersPodiumView({
         ) : (
           <Text style={styles.emptyText}>{copy.empty}</Text>
         )}
-      </View>
-
-      {/* Today's Winners Quick List */}
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>{ui.todayWinners}</Text>
-        <Text style={styles.sectionCount}>
-          {formatNumberDigits(shownWinners.length, language)} {ui.gamesTodayChip}
-        </Text>
-      </View>
-
-      <View style={styles.winnersList}>
-        {shownWinners.length ? shownWinners.map(item => {
-          const winner = item.winner ? dailyAlias(item.winner.alias, language) : undefined;
-          const played = todayResults[day]?.[item.game] !== undefined;
-          const tone = dailyGameTheme[item.game];
-          const winnerName = item.is_mine && myDisplayName ? myDisplayName : winner?.name;
-          return (
-            <View key={item.game} style={[styles.winnerRow, item.golden && styles.winnerRowGolden, item.is_mine && styles.winnerRowMine]}>
-              <Image source={tone.art} style={styles.gameIcon} contentFit="contain" />
-              <View style={styles.winnerInfo}>
-                <View style={styles.winnerTitleLine}>
-                  <Text style={[styles.gameName, { color: tone.ink }]}>{dailyGameTitle(item.game, language)}</Text>
-                  {item.golden && <View style={styles.goldChip}><Text style={styles.goldChipText}>2×</Text></View>}
-                </View>
-                {winner && item.winner ? (
-                  <>
-                    <View style={styles.winnerRowMini}>
-                      <Image source={winner.art} style={styles.miniWinnerImg} contentFit="contain" />
-                      {item.is_mine && <View style={styles.youTagMini}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
-                      <Text style={styles.winnerName} numberOfLines={1}>{winnerName}</Text>
-                    </View>
-                    <Text style={styles.winnerSub}>
-                      {formatNumberDigits(item.winner.points, language)} {copy.points}
-                      {item.winner.time_ms != null ? ` • ${formatNumberDigits((item.winner.time_ms / 1000).toFixed(1), language)} ${copy.seconds}` : ''}
-                    </Text>
-                    {!item.is_mine && item.myAttempt && (
-                      <Text style={styles.myInlineScore}>
-                        {ui.youBadge}: {formatNumberDigits(item.myAttempt.points, language)} {copy.points}
-                      </Text>
-                    )}
-                  </>
-                ) : (
-                  <Text style={styles.winnerSub}>{ui.noOneYet}</Text>
-                )}
-              </View>
-              <Pressable accessibilityRole="button"
-                style={[styles.playTooBtn, { backgroundColor: played ? '#10B981' : tone.cta }]}
-                onPress={() => router.push({ pathname: '/daily/[game]', params: { game: item.game } })}>
-                <Text style={styles.playTooText}>{played ? `✓ ${ui.completed}` : ui.playToo}</Text>
-              </Pressable>
-            </View>
-          );
-        }) : <Text style={styles.emptyText}>{copy.empty}</Text>}
       </View>
 
       {/* "વિજેતા કેવી રીતે?" 4-Rule Card with 3D Icons */}
@@ -358,6 +316,14 @@ const styles = StyleSheet.create({
   myNameText: { fontSize: 14, fontWeight: '900', color: '#33224D' },
   myGapSub: { fontSize: 11, fontWeight: '800', color: '#6D28D9' },
   myLocalSub: { fontSize: 10, fontWeight: '700', color: '#9D174D' },
+  joinBoardMiniBtn: { backgroundColor: '#6D28D9', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 },
+  joinBoardMiniText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
+  joinPromptCard: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10,
+    backgroundColor: '#FFFFFF', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10,
+    borderWidth: 1, borderColor: '#DDD6FE',
+  },
+  joinPromptText: { flex: 1, fontSize: 13, fontWeight: '800', color: '#4B306D' },
   deltaBadge: { borderRadius: 99, paddingHorizontal: 7, paddingVertical: 3 },
   deltaBadgeMini: { borderRadius: 99, paddingHorizontal: 5, paddingVertical: 1 },
   deltaUp: { backgroundColor: '#DCFCE7' },

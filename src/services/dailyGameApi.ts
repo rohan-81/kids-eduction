@@ -7,6 +7,7 @@ import { readDailyResults, readDailySubmissions, settleDailySubmissions, type Da
 export interface DailyBoardEntry {
   rank: number;
   alias: string;
+  display_name?: string;
   points: number;
   time_ms?: number;
   country?: string;
@@ -77,7 +78,7 @@ export type BoardPeriod = 'today' | 'yesterday' | 'week' | 'all_time';
 
 async function request<T>(path: string, body?: object, headers = authService.getAuthHeaders()): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 7000);
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
     const response = await fetch(safeGetApiBaseUrl() + '/daily/' + path, {
       headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
@@ -90,7 +91,7 @@ async function request<T>(path: string, body?: object, headers = authService.get
   }
 }
 
-export function getDailyBoard(
+export async function getDailyBoard(
   age: AgeGroup,
   tab: BoardTab,
   period: BoardPeriod,
@@ -98,14 +99,25 @@ export function getDailyBoard(
   game?: DailyGame,
   opts?: { page?: number; pageSize?: number; country?: string; state?: string },
 ) {
-  const params = new URLSearchParams({ age, tab, period });
-  if (child) params.set('child', String(child));
-  if (game) params.set('game', game);
-  if (opts?.page) params.set('page', String(opts.page));
-  if (opts?.pageSize) params.set('page_size', String(opts.pageSize));
-  if (opts?.country) params.set('country', opts.country);
-  if (opts?.state) params.set('state', opts.state);
-  return request<DailyBoard>('board/?' + params.toString());
+  const buildQuery = (childId?: number) => {
+    const params = new URLSearchParams({ age, tab, period });
+    if (childId) params.set('child', String(childId));
+    if (game) params.set('game', game);
+    if (opts?.page) params.set('page', String(opts.page));
+    if (opts?.pageSize) params.set('page_size', String(opts.pageSize));
+    if (opts?.country) params.set('country', opts.country);
+    if (opts?.state) params.set('state', opts.state);
+    return 'board/?' + params.toString();
+  };
+  try {
+    return await request<DailyBoard>(buildQuery(child));
+  } catch (error) {
+    const status = typeof error === 'object' && error !== null && 'status' in error ? Number(error.status) : 0;
+    if (child && [400, 401, 403, 404].includes(status)) {
+      return request<DailyBoard>(buildQuery(undefined), undefined, {});
+    }
+    throw error;
+  }
 }
 
 export function getDailyConsent(child: number) {
@@ -124,7 +136,14 @@ export function getDailyTrophies(child: number) {
 
 export function setDailyConsent(child: number, optedIn: boolean, state = '') {
   let region = '';
-  try { region = new Intl.Locale(Intl.DateTimeFormat().resolvedOptions().locale).region ?? ''; } catch {}
+  try {
+    const resolved = Intl.DateTimeFormat().resolvedOptions();
+    if (resolved.timeZone === 'Asia/Kolkata' || resolved.timeZone === 'Asia/Calcutta') {
+      region = 'IN';
+    } else {
+      region = new Intl.Locale(resolved.locale).region ?? '';
+    }
+  } catch {}
   return request<{ opted_in: boolean }>('consent/', {
     child, opted_in: optedIn, country: state ? state.slice(0, 2) : region.length === 2 ? region : '', state,
   });

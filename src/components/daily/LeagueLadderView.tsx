@@ -168,7 +168,7 @@ export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisp
                   </View>
                   <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
                   {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
-                  <Text style={styles.rowAlias} numberOfLines={1}>{isMine && myDisplayName ? myDisplayName : alias.name}</Text>
+                  <Text style={styles.rowAlias} numberOfLines={1}>{(isMine && myDisplayName) || entry.display_name || alias.name}</Text>
                   {typeof entry.rank_delta === 'number' && entry.rank_delta !== 0 && (
                     <Text style={[styles.deltaMini, entry.rank_delta > 0 ? styles.deltaUp : styles.deltaDown]}>
                       {entry.rank_delta > 0 ? `▲${formatNumberDigits(entry.rank_delta, language)}` : `▼${formatNumberDigits(Math.abs(entry.rank_delta), language)}`}
@@ -194,7 +194,7 @@ export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisp
                     </Text>
                     <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
                     {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
-                    <Text style={styles.rowAlias} numberOfLines={1}>{isMine && myDisplayName ? myDisplayName : alias.name}</Text>
+                    <Text style={styles.rowAlias} numberOfLines={1}>{(isMine && myDisplayName) || entry.display_name || alias.name}</Text>
                     {typeof entry.rank_delta === 'number' && entry.rank_delta !== 0 && (
                       <Text style={[styles.deltaMini, entry.rank_delta > 0 ? styles.deltaUp : styles.deltaDown]}>
                         {entry.rank_delta > 0 ? `▲${formatNumberDigits(entry.rank_delta, language)}` : `▼${formatNumberDigits(Math.abs(entry.rank_delta), language)}`}
@@ -225,7 +225,7 @@ export function LeagueLadderView({ language, ageGroup, board, myAliasKey, myDisp
                     </Text>
                     <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
                     {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
-                    <Text style={styles.rowAlias} numberOfLines={1}>{isMine && myDisplayName ? myDisplayName : alias.name}</Text>
+                    <Text style={styles.rowAlias} numberOfLines={1}>{(isMine && myDisplayName) || entry.display_name || alias.name}</Text>
                     {typeof entry.rank_delta === 'number' && entry.rank_delta !== 0 && (
                       <Text style={[styles.deltaMini, entry.rank_delta > 0 ? styles.deltaUp : styles.deltaDown]}>
                         {entry.rank_delta > 0 ? `▲${formatNumberDigits(entry.rank_delta, language)}` : `▼${formatNumberDigits(Math.abs(entry.rank_delta), language)}`}

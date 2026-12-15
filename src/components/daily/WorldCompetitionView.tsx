@@ -267,7 +267,7 @@ export function WorldCompetitionView({
                   <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
                   {isMine && <View style={styles.youBadge}><Text style={styles.youBadgeText}>{ui.youBadge}</Text></View>}
                   <Text style={styles.rowName} numberOfLines={1}>
-                    {isMine && myDisplayName ? myDisplayName : alias.name}
+                    {(isMine && myDisplayName) || entry.display_name || alias.name}
                     {countryInfo.code ? ` ${countryInfo.flag} ${countryInfo.name}` : ''}
                     {tab === 'state' && stateInfo?.code ? ` · ${stateInfo.name}` : ''}
                   </Text>
@@ -294,7 +294,7 @@ export function WorldCompetitionView({
                   <Text style={styles.pinnedRank}>{formatNumberDigits(myEntry.rank, language)}</Text>
                   <Image source={myAlias.art} style={styles.rowAvatarImg} contentFit="contain" />
                   <View style={styles.youBadge}><Text style={styles.youBadgeText}>{ui.youBadge}</Text></View>
-                  <Text style={styles.rowName} numberOfLines={1}>{myDisplayName || myAlias.name}</Text>
+                  <Text style={styles.rowName} numberOfLines={1}>{myDisplayName || myEntry.display_name || myAlias.name}</Text>
                   <Text style={styles.pinnedPoints}>{formatNumberDigits(myEntry.points, language)}</Text>
                 </View>
               </>

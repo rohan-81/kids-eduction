@@ -217,7 +217,7 @@ export function WinnersBoardView({
                           <View style={styles.winnerNameLine}>
                             {entry.is_mine && <View style={styles.youTagMini}><Text style={styles.youTagMiniText}>{ui.youBadge}</Text></View>}
                             <Text style={styles.winnerAlias} numberOfLines={1}>
-                              {entry.is_mine && myDisplayName ? myDisplayName : winnerAlias.name}
+                              {(entry.is_mine && myDisplayName) || entry.winner.display_name || winnerAlias.name}
                             </Text>
                           </View>
                           <Text style={styles.winnerMeta}>
@@ -271,7 +271,7 @@ export function WinnersBoardView({
                       </Text>
                     ) : entry?.winner ? (
                       <Text style={styles.detailMeta}>
-                        {winnerAlias?.name}: ★ {formatNumberDigits(entry.winner.points, language)} {copy.points}
+                        {entry.winner.display_name || winnerAlias?.name}: ★ {formatNumberDigits(entry.winner.points, language)} {copy.points}
                         {(entry.winner.duration_ms ?? entry.winner.time_ms) != null
                           ? ` · ⏱ ${formatNumberDigits((((entry.winner.duration_ms ?? entry.winner.time_ms) || 0) / 1000).toFixed(1), language)} ${copy.seconds}`
                           : ''}

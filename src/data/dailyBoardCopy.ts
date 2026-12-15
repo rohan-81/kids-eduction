@@ -178,6 +178,7 @@ export const dailyUiCopy = {
     joinToSeeRank: 'રેન્ક જોવા બોર્ડમાં જોડાઓ',
     yourScore: 'તમારો સ્કોર',
     localScoreHint: 'લોકલ સ્કોર • સાઇન ઇન કરીને પબ્લિક બોર્ડમાં જોડાઓ',
+    privateScoreHint: 'સેવ થયેલ સ્કોર • પબ્લિક બોર્ડ પર દેખાવા "બોર્ડમાં જોડાઓ" દબાવો',
     allTimeTab: 'બધા સમય',
     topTenTitle: 'ટોપ ૧૦ ખેલાડી',
     ptsToNext: 'આગળ વધવા',
@@ -200,6 +201,8 @@ export const dailyUiCopy = {
     loadErrorHint: 'તાજો બોર્ડ લોડ થઈ શક્યો નહીં.',
     noWinnerSection: 'હજુ આજની વિજેતા યાદી ખાલી છે',
     availableGamesTitle: 'આજની રમતો',
+    todayTab: 'આજે',
+    ptsBehind: 'પાછળ',
   },
   hi: {
     helloExplorer: 'नमस्ते चैंपियन! आज क्या खेलेंगे?',
@@ -290,6 +293,7 @@ export const dailyUiCopy = {
     joinToSeeRank: 'रैंक देखने के लिए बोर्ड से जुड़ें',
     yourScore: 'तुम्हारा स्कोर',
     localScoreHint: 'लोकल स्कोर • साइन इन कर सार्वजनिक बोर्ड से जुड़ें',
+    privateScoreHint: 'सेव किया गया स्कोर • पब्लिक बोर्ड पर दिखने के लिए "बोर्ड से जुड़ें" दबाएँ',
     allTimeTab: 'ऑल-टाइम',
     topTenTitle: 'टॉप १० खिलाड़ी',
     ptsToNext: 'आगे बढ़ने के लिए',
@@ -312,6 +316,8 @@ export const dailyUiCopy = {
     loadErrorHint: 'ताज़ा बोर्ड लोड नहीं हो सका।',
     noWinnerSection: 'आज के विजेता अभी घोषित नहीं हैं',
     availableGamesTitle: 'आज के खेल',
+    todayTab: 'आज',
+    ptsBehind: 'पीछे',
   },
   en: {
     helloExplorer: 'Hey Explorer! Ready for today’s quest?',
@@ -402,6 +408,7 @@ export const dailyUiCopy = {
     joinToSeeRank: 'Join the public board to track rank',
     yourScore: 'Your Score',
     localScoreHint: 'Local score • Sign in & join board to publish',
+    privateScoreHint: 'Saved privately • Tap "Join Board" to publish on leaderboard',
     allTimeTab: 'All Time',
     topTenTitle: 'Top 10 Leaderboard',
     ptsToNext: 'to pass',
@@ -424,6 +431,8 @@ export const dailyUiCopy = {
     loadErrorHint: 'Could not refresh the live board.',
     noWinnerSection: 'No winners recorded yet for this round',
     availableGamesTitle: 'Today’s Challenges',
+    todayTab: 'Today',
+    ptsBehind: 'behind',
   },
 } as const;
 

@@ -99,7 +99,7 @@ export default function DailyLeaderboardScreen() {
     const refresh = (targetPage = page) => getDailyBoard(ageGroup, activeTab, activePeriod, child, activeGame, {
       page: targetPage,
       pageSize: 25,
-      country: activeTab === 'country' || activeTab === 'world' ? selectedCountry || undefined : undefined,
+      country: activeTab === 'country' ? selectedCountry || undefined : undefined,
       state: activeTab === 'state' ? selectedState || undefined : undefined,
     })
       .then(value => {
@@ -305,6 +305,8 @@ export default function DailyLeaderboardScreen() {
             isLocalPreview={isLocalPreview}
             winners={mergedWinners}
             todayResults={todayResults}
+            knownConsent={knownConsent}
+            onRequestConsent={stateCode => { setConsentError(false); setGate({ kind: 'consent', state: stateCode }); }}
             loadingMore={loadingMore}
             onLoadMore={() => { setLoadingMore(true); setPage(p => p + 1); }}
           />
@@ -346,7 +348,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: 'transparent' },
   scrollView: { flex: 1 },
   header: { width: '100%', maxWidth: 820, alignSelf: 'center' },
-  content: { width: '100%', maxWidth: 820, alignSelf: 'center', paddingHorizontal: 14, paddingBottom: 156, gap: 12 },
+  content: { width: '100%', maxWidth: 820, alignSelf: 'center', paddingHorizontal: 14, paddingBottom: 180, gap: 12 },
   viewSwitcher: {
     flexDirection: 'row', gap: 5, backgroundColor: '#FFFFFF', borderRadius: 16,
     padding: 5, borderWidth: 1, borderColor: '#E5D8F6',

@@ -103,6 +103,7 @@ def weekly_rows(attempts, start):
         .annotate(continuing=Exists(previous))
         .values(
             'child_id',
+            'child__nickname',
             'child__daily_leaderboard__alias',
             'child__daily_leaderboard__country',
             'child__daily_leaderboard__state',
@@ -118,6 +119,7 @@ def all_time_rows(attempts):
         attempts
         .values(
             'child_id',
+            'child__nickname',
             'child__daily_leaderboard__alias',
             'child__daily_leaderboard__country',
             'child__daily_leaderboard__state',
@@ -338,7 +340,7 @@ class DailyBoardView(APIView):
             filtered = qs.filter(day=day, played_at__lt=close_of_day(day))
             if timed:
                 return filtered.values(
-                    'child_id', 'child__daily_leaderboard__alias', 'child__daily_leaderboard__country',
+                    'child_id', 'child__nickname', 'child__daily_leaderboard__alias', 'child__daily_leaderboard__country',
                     'child__daily_leaderboard__state', 'points', 'time_ms', 'hints', 'correct',
                 ).order_by('-points', 'time_ms', 'played_at', 'child_id')
             return weekly_rows(filtered, week_start(day))
@@ -386,6 +388,7 @@ class DailyBoardView(APIView):
                     my_entry = {
                         'rank': rank,
                         'alias': row['child__daily_leaderboard__alias'],
+                        'display_name': row.get('child__nickname') or '',
                         'country': row['child__daily_leaderboard__country'],
                         'state': row.get('child__daily_leaderboard__state', ''),
                         'points': row['points'],
@@ -469,6 +472,7 @@ class DailyBoardView(APIView):
                 {
                     'rank': i,
                     'alias': row['child__daily_leaderboard__alias'],
+                    'display_name': row.get('child__nickname') or '',
                     'country': row['child__daily_leaderboard__country'],
                     'state': row.get('child__daily_leaderboard__state', ''),
                     'points': row['points'],
@@ -546,7 +550,7 @@ class DailyWinnersView(APIView):
         for game in answers:
             game_attempts = attempts.filter(game=game)
             row = game_attempts.order_by('-points', 'time_ms', 'played_at', 'child_id').values(
-                'child_id', 'points', 'time_ms', 'stars', 'hints', 'correct',
+                'child_id', 'child__nickname', 'points', 'time_ms', 'stars', 'hints', 'correct',
                 'child__daily_leaderboard__alias', 'child__daily_leaderboard__country',
             ).first()
             my_att = own_by_game.get(game)
@@ -568,6 +572,7 @@ class DailyWinnersView(APIView):
                 } if my_att else None,
                 'winner': {
                     'alias': row['child__daily_leaderboard__alias'],
+                    'display_name': row.get('child__nickname') or '',
                     'country': row['child__daily_leaderboard__country'],
                     'points': row['points'],
                     'stars': row['stars'],

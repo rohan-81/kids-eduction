@@ -63,7 +63,6 @@ PUBLIC_READ = {
     'story-list': {}, 'story-detail': {'slug': 'x'},
     'rhyme-list': {}, 'rhyme-detail': {'slug': 'x'},
     'coloring-list': {}, 'coloring-detail': {'slug': 'x'},
-    'worksheets-list': {}, 'worksheets-detail': {'slug': 'x'},
     'adventure-levels-list': {}, 'adventure-levels-detail': {'level_number': 1},
     'avatar-items-list': {}, 'avatar-items-detail': {'item_id': 'x'},
     'badges-list': {}, 'badges-detail': {'slug': 'x'},
