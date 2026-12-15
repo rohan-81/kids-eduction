@@ -6,16 +6,18 @@ import {
   Animated,
   TouchableOpacity,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
+import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Stop, Rect, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
 import { contentPackService } from '../src/services/contentPackService';
 import { checkInternetAvailable } from '../src/utils/networkCheck';
 
 export default function SplashScreen() {
+  const { height } = useWindowDimensions();
   const router = useRouter();
   const { isLoading, isAuthenticated, isGuest, language } = useApp();
 
@@ -62,7 +64,7 @@ export default function SplashScreen() {
         useNativeDriver: true,
       }),
       Animated.timing(scaleAnim, {
-        toValue: 1.05,
+        toValue: 1,
         duration: 400,
         useNativeDriver: true,
       }),
@@ -171,30 +173,38 @@ export default function SplashScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isLoading]);
 
-  const isWeb = Platform.OS === 'web';
-
   return (
     <SafeAreaView style={styles.safeContainer} edges={['top', 'bottom']}>
-      {/* Seamless full-screen illustration background */}
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Image
-          source={require('../assets/images/splash_boy_pencil.webp')}
-          style={styles.fullBgImage}
-          contentFit="cover"
-        />
-        {/* Soft subtle bottom scrim to blend into the clouds and keep SmartKids crisp */}
+      <View pointerEvents="none" style={styles.background}>
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
           <Defs>
-            <LinearGradient id="splashBottomScrim" x1="0" y1="0.65" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-              <Stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.45" />
-              <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.88" />
+            <LinearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+              <Stop offset="0%" stopColor="#6CCFF0" />
+              <Stop offset="55%" stopColor="#85E5FA" />
+              <Stop offset="82%" stopColor="#E3F6FF" />
+              <Stop offset="95%" stopColor="#FFFFFF" />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#sky)" />
+        </Svg>
+        <Image
+          source={require('../assets/images/splash_boy_pencil.webp')}
+          style={styles.illustration}
+          contentFit="contain"
+          contentPosition="top center"
+        />
+        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+          <Defs>
+            <LinearGradient id="splashBottomScrim" x1="0%" y1="0%" x2="0%" y2="100%">
+              <Stop offset="65%" stopColor="#FFFFFF" stopOpacity="0" />
+              <Stop offset="83%" stopColor="#FFFFFF" stopOpacity="0.45" />
+              <Stop offset="99%" stopColor="#FFFFFF" stopOpacity="1" />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#splashBottomScrim)" />
         </Svg>
+        <View style={styles.fadeEdge} />
       </View>
-
       <TouchableOpacity
         activeOpacity={1}
         onPress={navigateToOnboarding}
@@ -209,11 +219,11 @@ export default function SplashScreen() {
             },
           ]}
         >
-          {/* Middle spacer - the boy on the pencil rocket is already seamlessly in the background! */}
-          <View style={styles.centerSpacer} />
-
-          {/* App Branding & Typography at bottom on the fluffy clouds */}
-          <View style={styles.textContainer}>
+          <View style={[styles.textContainer, height < 680 && {
+            paddingBottom: 0,
+            transformOrigin: 'bottom',
+            transform: [{ scale: Math.max(0.65, height / 680) }],
+          }]}>
             <Text style={styles.appName}>KidsZone</Text>
             <View style={styles.subtitleCol}>
               <Text style={styles.subtitle}>{language === 'gu' ? 'આજે શીખો' : language === 'hi' ? 'आज सीखें' : 'Learn Today'}</Text>
@@ -255,7 +265,7 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   safeContainer: {
     flex: 1,
-    backgroundColor: '#7CC7FF',
+    backgroundColor: '#FFFFFF',
   },
   touchableArea: {
     flex: 1,
@@ -268,23 +278,33 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     paddingVertical: 20,
     paddingHorizontal: 20,
   },
-  fullBgImage: {
-    width: '100%',
-    height: '100%',
+  background: {
+    // Match the fade to the visible 9:16 artwork, including on taller screens.
     position: 'absolute',
+    top: 0,
+    width: '100%',
+    aspectRatio: 9 / 16,
+    maxHeight: '100%',
+  },
+  fadeEdge: {
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    height: 2,
+    backgroundColor: '#FFFFFF',
+  },
+  illustration: {
+    height: '100%',
+    width: '100%',
   },
   topStarsContainer: {
     width: '100%',
     height: 90,
     position: 'relative',
-  },
-  centerSpacer: {
-    flex: 1,
-    width: '100%',
   },
   floatingStar: {
     position: 'absolute',
