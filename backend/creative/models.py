@@ -19,20 +19,3 @@ class ColoringTemplate(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.category})"
-
-
-class Worksheet(models.Model):
-    slug = models.SlugField(max_length=100, primary_key=True)
-    title = models.CharField(max_length=120)
-    category = models.CharField(max_length=60, default='alphabet', db_index=True)
-    grade_level = models.CharField(max_length=20, default='nursery')
-    image_url = models.CharField(max_length=255, blank=True)
-    pdf_url = models.CharField(max_length=255, blank=True)
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ['slug']
-
-    def __str__(self):
-        return f"{self.title} - {self.grade_level}"

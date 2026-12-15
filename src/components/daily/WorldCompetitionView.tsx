@@ -1,12 +1,13 @@
-import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { REWARD_ART } from '../../utils/imageHelper';
 
 const GLOBE_3D = require('../../../assets/images/3d_style/new_icon_globe.webp');
-import { countryDisplay, dailyAlias, dailyBoardCopy, dailyUiCopy } from '../../data/dailyBoardCopy';
+import { countryDisplay, dailyAlias, dailyBoardCopy, dailyUiCopy, stateDisplay } from '../../data/dailyBoardCopy';
 import type { BoardTab, DailyBoard } from '../../services/dailyGameApi';
 import type { AgeGroup, AppLanguage } from '../../types';
+import { computeRankPercentile } from '../../utils/dailyBoardLocal';
 import { formatNumberDigits } from '../../utils/languageData';
 
 interface Props {
@@ -22,6 +23,12 @@ interface Props {
   knownConsent?: { child: number; optedIn: boolean };
   consentError: boolean;
   onRequestConsent: (stateCode: string) => void;
+  selectedCountry?: string;
+  onSelectCountry?: (code: string) => void;
+  selectedState?: string;
+  onSelectState?: (code: string) => void;
+  onLoadMore?: () => void;
+  loadingMore?: boolean;
 }
 
 const TABS: BoardTab[] = ['world', 'country', 'state', 'league'];
@@ -36,23 +43,36 @@ const PIN_POSITIONS: Record<string, { left: `${number}%`; top: `${number}%`; col
 
 export function WorldCompetitionView({
   language, ageGroup, tab, onSelectTab, board, myAliasKey, myDisplayName, isLocalPreview, child, knownConsent, consentError, onRequestConsent,
+  selectedCountry = '', onSelectCountry, selectedState = '', onSelectState, onLoadMore, loadingMore,
 }: Props) {
   const { width } = useWindowDimensions();
   const narrow = width < 420;
   const copy = dailyBoardCopy[language];
   const ui = dailyUiCopy[language];
   const entries = board?.entries ?? [];
-  const topFive = entries.slice(0, 5);
+  const shownEntries = entries.length > 5 ? entries : entries.slice(0, 5);
   const myEntry = board?.my_entry;
   const effectiveMyKey = myAliasKey ?? myEntry?.alias;
-  const showPinnedRow = !!myEntry && (myEntry.rank > 5 || !topFive.some(item => item.alias === effectiveMyKey));
+  const showPinnedRow = !!myEntry && !shownEntries.some(item => item.alias === effectiveMyKey);
   const countryList = board?.country_counts ?? [];
+  const stateList = board?.state_counts ?? [];
   const maxCountryPlayers = Math.max(1, countryList[0]?.players ?? 1);
+  const maxStatePlayers = Math.max(1, stateList[0]?.players ?? 1);
   const topCountry = countryList[0] ? countryDisplay(countryList[0].country, language) : undefined;
   const myAlias = myEntry ? dailyAlias(myEntry.alias, language) : undefined;
-  const percentile = board?.my_place && board.players
-    ? Math.max(1, Math.min(99, Math.ceil((board.my_place / board.players) * 100)))
-    : null;
+  const percentile = board?.percentile ?? computeRankPercentile(board?.my_place, board?.players);
+  const activeCountryCode = selectedCountry || board?.selected_country || '';
+  const activeStateCode = selectedState || board?.selected_state || '';
+  const scopeRankHeading = tab === 'country' && activeCountryCode
+    ? `${countryDisplay(activeCountryCode, language).flag} ${countryDisplay(activeCountryCode, language).name}`
+    : tab === 'state' && activeStateCode
+      ? `${stateDisplay(activeStateCode, language).flag} ${stateDisplay(activeStateCode, language).name}`
+      : ui.inWorld;
+  const scopePlace = tab === 'country'
+    ? (board?.country_place ?? board?.my_place)
+    : tab === 'state'
+      ? (board?.state_place ?? board?.my_place)
+      : board?.my_place;
 
   return (
     <View style={styles.container}>
@@ -98,14 +118,13 @@ export function WorldCompetitionView({
             <Circle cx="268" cy="112" r="11" fill="#FDE047" opacity="0.22" />
             <Circle cx="268" cy="112" r="5" fill="#FDE047" />
           </Svg>
-          {(countryList.length ? countryList : [{ country: 'IN', players: board?.players ?? 0 }]).slice(0, 5).map(item => {
+          {countryList.slice(0, 5).map(item => {
             const pos = PIN_POSITIONS[item.country] ?? { left: '48%', top: '42%', color: '#6366F1' };
             const info = countryDisplay(item.country, language);
-            const prefix = Platform.OS === 'web' ? null : <Text style={styles.pinFlag}>{info.flag}</Text>;
             return (
               <View key={item.country} style={[styles.pinBadge, { left: pos.left, top: pos.top }]}>
                 <View style={[styles.pinColorDot, { backgroundColor: pos.color }]} />
-                {prefix}
+                <Text style={styles.pinFlag}>{info.flag}</Text>
                 <Text style={styles.pinText}>{info.name} · {formatNumberDigits(item.players, language)}</Text>
               </View>
             );
@@ -132,7 +151,7 @@ export function WorldCompetitionView({
               <Text style={styles.rankAlias}>{myDisplayName || myAlias.name}</Text>
             </View>
             <Text style={styles.bigRankLine}>
-              {ui.inWorld} <Text style={styles.bigRankNum}>#{formatNumberDigits(board.my_place, language)}</Text>
+              {scopeRankHeading} <Text style={styles.bigRankNum}>#{formatNumberDigits(scopePlace ?? board.my_place, language)}</Text>
             </Text>
             <View style={styles.rankChipsRow}>
               {myEntry && (
@@ -184,15 +203,54 @@ export function WorldCompetitionView({
         ))}
       </View>
 
-      {/* Top 5 Entries + Pinned User Row (Img 5) */}
+      {/* Interactive Country / State Filter Chips when browsing Country or State */}
+      {tab === 'country' && countryList.length > 0 && onSelectCountry && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterChipsRow}>
+          {countryList.map(item => {
+            const cInfo = countryDisplay(item.country, language);
+            const active = activeCountryCode === item.country;
+            return (
+              <Pressable key={item.country} accessibilityRole="button"
+                style={[styles.filterChip, active && styles.filterChipActive]}
+                onPress={() => onSelectCountry(item.country)}>
+                <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>
+                  {cInfo.flag} {cInfo.name} ({formatNumberDigits(item.players, language)})
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
+      {tab === 'state' && stateList.length > 0 && onSelectState && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterChipsRow}>
+          {stateList.map(item => {
+            const sInfo = stateDisplay(item.state, language);
+            const active = activeStateCode === item.state;
+            return (
+              <Pressable key={item.state} accessibilityRole="button"
+                style={[styles.filterChip, active && styles.filterChipActive]}
+                onPress={() => onSelectState(item.state)}>
+                <Text style={[styles.filterChipText, active && styles.filterChipTextActive]}>
+                  {sInfo.flag} {sInfo.name} ({formatNumberDigits(item.players, language)})
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+      )}
+
+      {/* Ranked Leaderboard Entries + Pinned User Row */}
       <View style={styles.listCard}>
-        {!child && tab !== 'world' && tab !== 'league' ? (
-          <Text style={styles.emptyText}>{ui.joinToSeeRank}</Text>
-        ) : topFive.length ? (
+        {tab === 'country' && !activeCountryCode && !child ? (
+          <Text style={styles.emptyText}>{countryList.length ? ui.filterCountryPlaceholder : ui.joinToSeeRank}</Text>
+        ) : tab === 'state' && !activeStateCode && !child ? (
+          <Text style={styles.emptyText}>{stateList.length ? ui.filterStatePlaceholder : ui.joinToSeeRank}</Text>
+        ) : shownEntries.length ? (
           <>
-            {topFive.map(entry => {
+            {shownEntries.map(entry => {
               const alias = dailyAlias(entry.alias, language);
               const countryInfo = countryDisplay(entry.country, language);
+              const stateInfo = entry.state ? stateDisplay(entry.state, language) : undefined;
               const isMine = !!effectiveMyKey && entry.alias === effectiveMyKey;
               return (
                 <View key={`${entry.rank}:${entry.alias}`} style={[styles.row, isMine && styles.pinnedRow]}>
@@ -209,8 +267,15 @@ export function WorldCompetitionView({
                   <Image source={alias.art} style={styles.rowAvatarImg} contentFit="contain" />
                   {isMine && <View style={styles.youBadge}><Text style={styles.youBadgeText}>{ui.youBadge}</Text></View>}
                   <Text style={styles.rowName} numberOfLines={1}>
-                    {isMine && myDisplayName ? myDisplayName : alias.name}{countryInfo.code ? (Platform.OS === 'web' ? ` • ${countryInfo.name}` : ` ${countryInfo.flag}`) : ''}
+                    {(isMine && myDisplayName) || entry.display_name || alias.name}
+                    {countryInfo.code ? ` ${countryInfo.flag} ${countryInfo.name}` : ''}
+                    {tab === 'state' && stateInfo?.code ? ` · ${stateInfo.name}` : ''}
                   </Text>
+                  {typeof entry.rank_delta === 'number' && entry.rank_delta !== 0 && (
+                    <Text style={[styles.deltaTag, entry.rank_delta > 0 ? styles.deltaUpText : styles.deltaDownText]}>
+                      {entry.rank_delta > 0 ? `▲${formatNumberDigits(entry.rank_delta, language)}` : `▼${formatNumberDigits(Math.abs(entry.rank_delta), language)}`}
+                    </Text>
+                  )}
                   <Text style={[styles.rowPoints, isMine && styles.pinnedPoints]}>{formatNumberDigits(entry.points, language)}</Text>
                   {entry.time_ms !== undefined && (
                     <View style={styles.timePill}>
@@ -229,10 +294,15 @@ export function WorldCompetitionView({
                   <Text style={styles.pinnedRank}>{formatNumberDigits(myEntry.rank, language)}</Text>
                   <Image source={myAlias.art} style={styles.rowAvatarImg} contentFit="contain" />
                   <View style={styles.youBadge}><Text style={styles.youBadgeText}>{ui.youBadge}</Text></View>
-                  <Text style={styles.rowName} numberOfLines={1}>{myDisplayName || myAlias.name}</Text>
+                  <Text style={styles.rowName} numberOfLines={1}>{myDisplayName || myEntry.display_name || myAlias.name}</Text>
                   <Text style={styles.pinnedPoints}>{formatNumberDigits(myEntry.points, language)}</Text>
                 </View>
               </>
+            )}
+            {board?.has_more && onLoadMore && (
+              <Pressable accessibilityRole="button" style={styles.loadMoreBtn} onPress={onLoadMore} disabled={loadingMore}>
+                <Text style={styles.loadMoreText}>{loadingMore ? '...' : ui.loadMore}</Text>
+              </Pressable>
             )}
           </>
         ) : (
@@ -248,29 +318,34 @@ export function WorldCompetitionView({
         </View>
         {countryList.length ? (
           <>
-            {countryList.slice(0, 4).map((item, idx) => {
+            {countryList.slice(0, 6).map((item, idx) => {
               const info = countryDisplay(item.country, language);
               const pct = Math.max(12, Math.round((item.players / maxCountryPlayers) * 100));
               return (
-                <View key={item.country} style={styles.countryBarRow}>
+                <Pressable key={item.country} accessibilityRole="button"
+                  style={styles.countryBarRow}
+                  onPress={() => {
+                    onSelectTab('country');
+                    onSelectCountry?.(item.country);
+                  }}>
                   <View style={styles.countryLabelWrap}>
                     <View style={[styles.pinColorDot, { backgroundColor: BAR_COLORS[idx % BAR_COLORS.length] }]} />
                     <Text style={styles.countryFlagName} numberOfLines={1}>
-                      {Platform.OS === 'web' ? info.name : `${info.flag} ${info.name}`}
+                      {info.flag} {info.name}
                     </Text>
                   </View>
                   <View style={styles.countryTrack}>
                     <View style={[styles.countryFill, { width: `${pct}%`, backgroundColor: BAR_COLORS[idx % BAR_COLORS.length] }]} />
                   </View>
                   <Text style={styles.countryCount}>{formatNumberDigits(item.players, language)}</Text>
-                </View>
+                </Pressable>
               );
             })}
             {topCountry && (
               <View style={styles.topCountryBanner}>
                 <Image source={REWARD_ART.trophy} style={styles.topCountryImg} contentFit="contain" />
                 <Text style={styles.topCountryText}>
-                  {ui.topCountryToday} {topCountry.name}{Platform.OS === 'web' ? '' : ` ${topCountry.flag}`}
+                  {ui.topCountryToday} {topCountry.flag} {topCountry.name}
                 </Text>
               </View>
             )}
@@ -279,6 +354,39 @@ export function WorldCompetitionView({
           <Text style={styles.emptyText}>{copy.empty}</Text>
         )}
       </View>
+
+      {/* State Breakdown Card when real DB states exist */}
+      {stateList.length > 0 && (
+        <View style={styles.countryCard}>
+          <View style={styles.countryHeaderRow}>
+            <Text style={styles.pinFlag}>📍</Text>
+            <Text style={styles.countryHeader}>{ui.stateRace}</Text>
+          </View>
+          {stateList.slice(0, 5).map((item, idx) => {
+            const info = stateDisplay(item.state, language);
+            const pct = Math.max(12, Math.round((item.players / maxStatePlayers) * 100));
+            return (
+              <Pressable key={item.state} accessibilityRole="button"
+                style={styles.countryBarRow}
+                onPress={() => {
+                  onSelectTab('state');
+                  onSelectState?.(item.state);
+                }}>
+                <View style={styles.countryLabelWrap}>
+                  <View style={[styles.pinColorDot, { backgroundColor: BAR_COLORS[(idx + 2) % BAR_COLORS.length] }]} />
+                  <Text style={styles.countryFlagName} numberOfLines={1}>
+                    {info.flag} {info.name}
+                  </Text>
+                </View>
+                <View style={styles.countryTrack}>
+                  <View style={[styles.countryFill, { width: `${pct}%`, backgroundColor: BAR_COLORS[(idx + 2) % BAR_COLORS.length] }]} />
+                </View>
+                <Text style={styles.countryCount}>{formatNumberDigits(item.players, language)}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
 
       {/* Privacy & Parent Gate */}
       <View style={styles.privacyBox}>
@@ -398,5 +506,21 @@ const styles = StyleSheet.create({
   consentAltBtn: { backgroundColor: '#F2E9FF', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 },
   consentAltText: { color: '#48266C', fontSize: 12, fontWeight: '800' },
   errorText: { color: '#B91C1C', fontSize: 12, fontWeight: '800' },
+  filterChipsRow: { gap: 8, paddingVertical: 2 },
+  filterChip: {
+    backgroundColor: '#FFFFFF', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6,
+    borderWidth: 1, borderColor: '#DDD6FE',
+  },
+  filterChipActive: { backgroundColor: '#5B3787', borderColor: '#5B3787' },
+  filterChipText: { fontSize: 12, fontWeight: '800', color: '#4B306D' },
+  filterChipTextActive: { color: '#FFFFFF' },
+  deltaTag: { fontSize: 11, fontWeight: '900' },
+  deltaUpText: { color: '#15803D' },
+  deltaDownText: { color: '#B91C1C' },
+  loadMoreBtn: {
+    alignSelf: 'center', marginTop: 4, backgroundColor: '#F3E8FF', borderRadius: 99,
+    paddingHorizontal: 16, paddingVertical: 7, borderWidth: 1, borderColor: '#D8B4FE',
+  },
+  loadMoreText: { fontSize: 12, fontWeight: '900', color: '#5B21B6' },
 });
 

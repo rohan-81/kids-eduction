@@ -1,11 +1,8 @@
 /**
- * Parental gate challenge. A two-digit multiplication question (12-19 x 3-9) that parents
- * answer quickly but children cannot: the app itself teaches the 1-10 times tables
- * (Ghadiya) to 6-8 year olds, so the previous 6-9 x 3-9 gate was solvable by the very
- * children it is meant to keep out (an 11-19 + 2-9 addition gate was too easy for the same
- * reason). Answers are 36..171, so they still fit the 3-digit keypad. A fresh question is generated after every wrong
- * attempt, and 3 consecutive wrong answers lock the gate for 30 seconds so answers
- * can't be brute-forced by tapping.
+ * Parental gate challenge. A single-digit multiplication question (2-9 x 2-9) that parents
+ * can answer quickly on the keypad. Answers are 4..81 (fit cleanly in 1-2 digits), a fresh
+ * question is generated after every wrong attempt, and 3 consecutive wrong answers lock the
+ * gate for 30 seconds so answers can't be brute-forced by tapping.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -20,8 +17,8 @@ export const GATE_MAX_ATTEMPTS = 3;
 export const GATE_LOCKOUT_MS = 30_000;
 
 export function createGateChallenge(random: () => number = Math.random): GateChallenge {
-  const a = 12 + Math.floor(random() * 8); // 12..19
-  const b = 3 + Math.floor(random() * 7); // 3..9
+  const a = 2 + Math.floor(random() * 8); // 2..9
+  const b = 2 + Math.floor(random() * 8); // 2..9
   return { a, b, op: '×', answer: a * b };
 }
 

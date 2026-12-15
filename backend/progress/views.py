@@ -12,7 +12,7 @@ from lessons.models import Lesson
 from .models import LessonProgress, GameResult, DailyActivity
 from .serializers import LessonProgressSerializer, GameResultSerializer, DailyActivitySerializer
 
-from gamification.models import ChildWallet, CoinTransaction, DeviceCoinCounter, DailyStreak, AdventureLevel, ChildAdventureProgress, LuckySpinHistory
+from gamification.models import ChildWallet, CoinTransaction, DeviceCoinCounter, DailyStreak, AdventureLevel, ChildAdventureProgress
 from gamification.serializers import ChildWalletSerializer, DailyStreakSerializer
 from personalization.models import ChildAvatar, GardenPlant
 from personalization.serializers import ChildAvatarSerializer, GardenPlantSerializer
@@ -627,7 +627,6 @@ class CloudSyncView(APIView):
                 DailyActivity.objects.filter(child_profile=child).delete()
                 ChildAdventureProgress.objects.filter(child_profile=child).delete()
                 GardenPlant.objects.filter(child_profile=child).delete()
-                LuckySpinHistory.objects.filter(child_profile=child).delete()
                 CoinTransaction.objects.filter(child_profile=child).delete()
 
             # Acquire per-child wallet row lock first so concurrent syncs serialize cleanly

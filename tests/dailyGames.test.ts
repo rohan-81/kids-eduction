@@ -1,6 +1,6 @@
-import { countryDisplay, dailyAlias, dailyGameSubtitles, dailyLeagueLevels, dailyUiCopy } from '../src/data/dailyBoardCopy';
+import { countryDisplay, dailyAlias, dailyGameSubtitles, dailyLeagueLevels, dailyUiCopy, stateDisplay } from '../src/data/dailyBoardCopy';
 import type { DailyResults } from '../src/services/dailyGameStorage';
-import { mergeBoardWithLocal, mergeWinnersWithLocal } from '../src/utils/dailyBoardLocal';
+import { computeRankPercentile, mergeBoardWithLocal, mergeWinnersWithLocal } from '../src/utils/dailyBoardLocal';
 import { availableDailyGames, dailyClock, eligibleLeaveDay, goldenGame, nextDailyGame, questionIndex, scoreDailyGame, weekStart } from '../src/utils/dailyGames';
 
 describe('today’s games', () => {
@@ -110,5 +110,35 @@ describe('today’s games', () => {
     );
     expect(nextDayBoard.isLocalPreview).toBe(false);
     expect(nextDayBoard.board?.my_place).toBeNull();
+  });
+
+  test('computes rank percentile accurately (never Top 99% for #1), next-player gap, all_time totals, and state display', () => {
+    expect(computeRankPercentile(1, 1)).toBe(1);
+    expect(computeRankPercentile(1, 10)).toBe(1);
+    expect(computeRankPercentile(5, 10)).toBe(41);
+    expect(computeRankPercentile(null, 10)).toBeNull();
+    expect(stateDisplay('IN-GJ', 'en').name).toBe('Gujarat');
+
+    const day = 20801;
+    const allTime = mergeBoardWithLocal(
+      {
+        entries: [{ rank: 1, alias: 'aaaa1111bbbb2222', points: 400 }],
+        players: 1,
+        my_place: null,
+        level: null,
+        my_points: null,
+        would_place: null,
+      },
+      {
+        todayDay: day,
+        ageGroup: '2-4',
+        period: 'all_time',
+        results: { [day - 40]: { count: 3 }, [day]: { picture: 3 } },
+        meta: {},
+      },
+    );
+    expect(allTime.board?.my_place).toBe(2);
+    expect(allTime.board?.percentile).toBe(51);
+    expect(allTime.board?.next_rank_gap).toBe(400 - (allTime.board?.my_points ?? 0) + 1);
   });
 });

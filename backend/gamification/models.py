@@ -58,7 +58,6 @@ class CoinTransaction(models.Model):
         ('game_reward', 'Game Victory Reward'),
         ('shop_purchase', 'Shop Purchase'),
         ('device_spend', 'In-App Spending (synced)'),
-        ('lucky_spin', 'Lucky Wheel Spin'),
         ('daily_streak', 'Daily Streak Bonus'),
         ('adventure_reward', 'Adventure Level Reward'),
         ('manual_adjustment', 'Parent or Admin Adjustment'),
@@ -88,19 +87,6 @@ class DailyStreak(models.Model):
 
     def __str__(self):
         return f"{self.child_profile.nickname}: {self.current_streak} days streak"
-
-
-class LuckySpinHistory(models.Model):
-    child_profile = models.ForeignKey(ChildProfile, on_delete=models.CASCADE, related_name='spin_history')
-    prize_type = models.CharField(max_length=50, default='coins')
-    prize_value = models.PositiveIntegerField(default=0)
-    spun_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ['-spun_at']
-
-    def __str__(self):
-        return f"{self.child_profile}: Won {self.prize_value} {self.prize_type}"
 
 
 class DeviceCoinCounter(models.Model):

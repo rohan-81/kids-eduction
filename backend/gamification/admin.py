@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import AdventureLevel, ChildAdventureProgress, ChildWallet, CoinTransaction, DailyStreak, LuckySpinHistory
+from .models import AdventureLevel, ChildAdventureProgress, ChildWallet, CoinTransaction, DailyStreak
 
 @admin.register(AdventureLevel)
 class AdventureLevelAdmin(admin.ModelAdmin):
@@ -27,10 +27,4 @@ class CoinTransactionAdmin(admin.ModelAdmin):
 @admin.register(DailyStreak)
 class DailyStreakAdmin(admin.ModelAdmin):
     list_display = ('id', 'child_profile', 'current_streak', 'longest_streak', 'last_active_date', 'updated_at')
-    search_fields = ('child_profile__nickname',)
-
-@admin.register(LuckySpinHistory)
-class LuckySpinHistoryAdmin(admin.ModelAdmin):
-    list_display = ('id', 'child_profile', 'prize_type', 'prize_value', 'spun_at')
-    list_filter = ('prize_type',)
     search_fields = ('child_profile__nickname',)

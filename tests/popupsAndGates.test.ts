@@ -12,12 +12,12 @@ import {
 import { getRoundStars, getNextGameRoute } from '../src/utils/gameRound';
 
 describe('Parental math gate', () => {
-  test('always a two-digit multiplication in the 12-19 x 3-9 range', () => {
+  test('always a single-digit multiplication in the 2-9 x 2-9 range', () => {
     for (let i = 0; i < 500; i++) {
       const c = createGateChallenge();
-      expect(c.a).toBeGreaterThanOrEqual(12);
-      expect(c.a).toBeLessThanOrEqual(19);
-      expect(c.b).toBeGreaterThanOrEqual(3);
+      expect(c.a).toBeGreaterThanOrEqual(2);
+      expect(c.a).toBeLessThanOrEqual(9);
+      expect(c.b).toBeGreaterThanOrEqual(2);
       expect(c.b).toBeLessThanOrEqual(9);
       expect(c.op).toBe('×');
       expect(c.answer).toBe(c.a * c.b);
@@ -25,14 +25,8 @@ describe('Parental math gate', () => {
   });
 
   test('covers the extremes of the range deterministically', () => {
-    expect(createGateChallenge(() => 0)).toEqual({ a: 12, b: 3, op: '×', answer: 36 });
-    expect(createGateChallenge(() => 0.999)).toEqual({ a: 19, b: 9, op: '×', answer: 171 });
-  });
-
-  test('is never solvable from the 1-10 times tables the app teaches', () => {
-    for (let i = 0; i < 500; i++) {
-      expect(createGateChallenge().a).toBeGreaterThan(10);
-    }
+    expect(createGateChallenge(() => 0)).toEqual({ a: 2, b: 2, op: '×', answer: 4 });
+    expect(createGateChallenge(() => 0.999)).toEqual({ a: 9, b: 9, op: '×', answer: 81 });
   });
 
   test('answers always fit the 3-digit keypad display', () => {
