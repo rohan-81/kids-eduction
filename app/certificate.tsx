@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image as ExpoImage } from 'expo-image';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { soundEffects } from '../src/services/soundEffects';
@@ -220,15 +221,15 @@ export default function CertificateScreen() {
   const localizedSerial = formatNumberDigits(certificateSerial, language);
   const academyTitleText =
     language === 'gu'
-      ? 'કિડ્ઝઝોન શ્રેષ્ઠતા એકેડેમી'
+      ? 'ક્લેવો કિડ્સ શ્રેષ્ઠતા એકેડેમી'
       : language === 'hi'
-      ? 'किड्सज़ोन उत्कृष्टता अकादमी'
-      : 'KIDSZONE ACADEMY OF EXCELLENCE';
+      ? 'क्लेवो किड्स उत्कृष्टता अकादमी'
+      : 'CLEVO KIDS ACADEMY OF EXCELLENCE';
   const directorNameText =
     language === 'gu'
-      ? 'કિડ્ઝઝોન શૈક્ષણિક બોર્ડ'
+      ? 'ક્લેવો કિડ્સ શૈક્ષણિક બોર્ડ'
       : language === 'hi'
-      ? 'किड्सज़ोन शैक्षणिक बोर्ड'
+      ? 'क्लेवो किड्स शैक्षणिक बोर्ड'
       : 'Clevo Kids Academic Board';
   const sealTopText = language === 'gu' ? 'સત્તાવાર' : language === 'hi' ? 'आधिकारिक' : 'OFFICIAL';
   const sealBottomText = language === 'gu' ? 'ગોલ્ડ સીલ' : language === 'hi' ? 'गोल्ड सील' : 'GOLD SEAL';
@@ -265,9 +266,9 @@ export default function CertificateScreen() {
       studentName: verifiedStudentName,
       citationBody:
         language === 'gu'
-          ? 'એમણે કિડ્સઝોન લર્નિંગ એકેડેમી પર અવિરત ઉત્સાહ, નિયમિત અભ્યાસ અને સખત મહેનત સાથે નીચે દર્શાવેલ સિદ્ધિમાં સંપૂર્ણ શ્રેષ્ઠતા સાબિત કરી છે:'
+          ? 'એમણે ક્લેવો કિડ્સ લર્નિંગ એકેડેમી પર અવિરત ઉત્સાહ, નિયમિત અભ્યાસ અને સખત મહેનત સાથે નીચે દર્શાવેલ સિદ્ધિમાં સંપૂર્ણ શ્રેષ્ઠતા સાબિત કરી છે:'
           : language === 'hi'
-            ? 'इन्होंने किड्सज़ोन लर्निंग अकादमी पर निरंतर लगन, नियमित अभ्यास और निष्ठा के साथ निम्नलिखित उपलब्धि में पूर्ण उत्कृष्टता सिद्ध की है:'
+            ? 'इन्होंने क्लेवो किड्स लर्निंग अकादमी पर निरंतर लगन, नियमित अभ्यास और निष्ठा के साथ निम्नलिखित उपलब्धि में पूर्ण उत्कृष्टता सिद्ध की है:'
             : 'for demonstrating remarkable enthusiasm, consistent academic dedication, and achieving the official learning milestone in:',
       subjectTitle: categoryTitle,
       subjectBadge: categoryBadge,
@@ -404,9 +405,9 @@ export default function CertificateScreen() {
         studentName: verifiedStudentName,
         citationBody:
           language === 'gu'
-            ? 'એમણે કિડ્સઝોન લર્નિંગ એકેડેમી પર અવિરત ઉત્સાહ, નિયમિત અભ્યાસ અને સખત મહેનત સાથે નીચે દર્શાવેલ વિષયમાં સંપૂર્ણ શ્રેષ્ઠતા સાબિત કરી છે:'
+            ? 'એમણે ક્લેવો કિડ્સ લર્નિંગ એકેડેમી પર અવિરત ઉત્સાહ, નિયમિત અભ્યાસ અને સખત મહેનત સાથે નીચે દર્શાવેલ વિષયમાં સંપૂર્ણ શ્રેષ્ઠતા સાબિત કરી છે:'
             : language === 'hi'
-            ? 'इन्होंने किड्सज़ोन लर्निंग अकादमी पर निरंतर लगन, नियमित अभ्यास और निष्ठा के साथ निम्नलिखित विषय में पूर्ण उत्कृष्टता सिद्ध की है:'
+            ? 'इन्होंने क्लेवो किड्स लर्निंग अकादमी पर निरंतर लगन, नियमित अभ्यास और निष्ठा के साथ निम्नलिखित विषय में पूर्ण उत्कृष्टता सिद्ध की है:'
             : 'for demonstrating remarkable enthusiasm, consistent academic dedication, and mastering the curriculum with highest distinction in:',
         subjectTitle: categoryTitle,
         subjectBadge: categoryBadge,
@@ -709,6 +710,12 @@ export default function CertificateScreen() {
 
                     {/* Top Academy Coat of Arms / Crest */}
                     <View style={styles.topCrestContainer}>
+                      <ExpoImage
+                        source={require('../assets/images/brand/clevo_wordmark.webp')}
+                        style={styles.certLogo}
+                        contentFit="contain"
+                        accessibilityLabel="Clevo Kids"
+                      />
                       <View style={styles.crestShield}>
                         <Art.TempleArt size={40} />
                       </View>
@@ -783,9 +790,9 @@ export default function CertificateScreen() {
                     {/* Commendation Citation Text */}
                     <Text style={[styles.citationBody, language === 'en' && styles.fontSerif]}>
                       {language === 'gu'
-                        ? 'એમણે કિડ્સઝોન લર્નિંગ એકેડેમી પર અવિરત ઉત્સાહ, નિયમિત અભ્યાસ અને સખત મહેનત સાથે નીચે દર્શાવેલ સિદ્ધિમાં સંપૂર્ણ શ્રેષ્ઠતા સાબિત કરી છે:'
+                        ? 'એમણે ક્લેવો કિડ્સ લર્નિંગ એકેડેમી પર અવિરત ઉત્સાહ, નિયમિત અભ્યાસ અને સખત મહેનત સાથે નીચે દર્શાવેલ સિદ્ધિમાં સંપૂર્ણ શ્રેષ્ઠતા સાબિત કરી છે:'
                         : language === 'hi'
-                        ? 'इन्होंने किड्सज़ोन लर्निंग अकादमी पर निरंतर लगन, नियमित अभ्यास और निष्ठा के साथ निम्नलिखित उपलब्धि में पूर्ण उत्कृष्टता सिद्ध की है:'
+                        ? 'इन्होंने क्लेवो किड्स लर्निंग अकादमी पर निरंतर लगन, नियमित अभ्यास और निष्ठा के साथ निम्नलिखित उपलब्धि में पूर्ण उत्कृष्टता सिद्ध की है:'
                         : 'for demonstrating remarkable enthusiasm, consistent academic dedication, and achieving the official learning milestone in:'}
                     </Text>
 
@@ -1340,6 +1347,11 @@ const styles = StyleSheet.create({
   bracketBL: { bottom: 6, left: 6, borderBottomWidth: 2, borderLeftWidth: 2 },
   bracketBR: { bottom: 6, right: 6, borderBottomWidth: 2, borderRightWidth: 2 },
 
+  certLogo: {
+    height: 34,
+    aspectRatio: 720 / 159,
+    marginBottom: 6,
+  },
   topCrestContainer: {
     alignItems: 'center',
     marginBottom: 10,

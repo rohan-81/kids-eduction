@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
@@ -18,7 +18,7 @@ import { audioService } from '../../src/services/audioService';
 import { soundEffects } from '../../src/services/soundEffects';
 import { readDailyResults, saveDailyResult } from '../../src/services/dailyGameStorage';
 import { availableDailyGames, COINS_PER_DAILY_STAR, DAILY_COIN_LEDGER, dailyClock, goldenGame, nextDailyGame, scoreDailyGame, type DailyGame } from '../../src/utils/dailyGames';
-import { getDailyBoard, syncDailyResults, type DailyBoard } from '../../src/services/dailyGameApi';
+import { getDailyBoard, markDailyStart, syncDailyResults, type DailyBoard } from '../../src/services/dailyGameApi';
 import { formatNumberDigits } from '../../src/utils/languageData';
 import { dailyGameTheme, goldenGameTheme } from '../../src/theme/dailyGameTheme';
 import { ICON_3D_STAR, REWARD_ART } from '../../src/utils/imageHelper';
@@ -162,11 +162,12 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
         setStars(results[day]?.[game]);
         setTodayResults(results[day] ?? {});
         questionOpenedAt.current = Date.now();
+        if (child && results[day]?.[game] === undefined) void markDailyStart(child, day, game);
         setLoad({ attempt, status: 'ready' });
       }
     }).catch(() => { if (active) setLoad({ attempt, status: 'error' }); });
     return () => { active = false; mounted.current = false; void audioService.stop(); };
-  }, [scope, day, game, load.attempt]);
+  }, [scope, day, game, load.attempt, child]);
 
   useEffect(() => {
     if (game !== 'picture' || !ready || stars !== undefined) return;
@@ -205,10 +206,6 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
       return;
     }
     const timeMs = Math.min(86_400_000, Math.max(0, Date.now() - (answerStartedAt.current ?? questionOpenedAt.current)));
-    if (ageGroup === '6-8' && timeMs >= ROUND_SECONDS * 1000) {
-      answer = null;
-      setTimedOut(true);
-    }
     const correct = answer === question.answer;
     if (answer !== null && !correct && !retry.current) {
       retry.current = true;
@@ -241,7 +238,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
         if (correct) soundEffects.playCorrectSound();
         playSpeech(message);
         if (score) {
-          void claimLocalCoinReward(DAILY_COIN_LEDGER, `${scope}:${day}:${game}`, score * COINS_PER_DAILY_STAR).catch(() => {});
+          void claimLocalCoinReward(DAILY_COIN_LEDGER, `${scope}:${day}:${game}`, score * COINS_PER_DAILY_STAR, score).catch(() => {});
         }
         if (child) {
           void syncDailyResults(scope, child).then(async results => {
@@ -268,13 +265,12 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
     }
   }
 
-  const finishAtTimeout = useEffectEvent(() => void finish(null));
+  // When the bonus timer runs out the child can still answer; only the speed bonus is lost.
   useEffect(() => {
-    if (!showTimer || remainingSeconds > 0 || timeoutHandled.current || saving.current) return;
+    if (!showTimer || remainingSeconds > 0 || timeoutHandled.current) return;
     timeoutHandled.current = true;
     setTimedOut(true);
-    finishAtTimeout();
-  }, [showTimer, remainingSeconds, pending]);
+  }, [showTimer, remainingSeconds]);
 
   function pick(id: string) {
     if (saving.current || stars !== undefined || selection.current.includes(id)) return;
@@ -304,7 +300,8 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
   const correctOption = question.options.find(option => option.id === question.answer);
   const earnableStars = hasRetried ? 1 : Math.max(1, 3 - hints);
   const shownStarsCount = stars === undefined ? 0 : Math.min(3, Math.max(0, Math.round(stars / (golden ? 2 : 1))));
-  const displayPoints = board?.my_points ?? (stars ? (60 + (2 - hints) * 10 + 15) * (golden ? 2 : 1) : 10);
+  const shownSpeedPoints = ageGroup === '6-8' ? Math.max(0, 20 - Math.floor(((finalTimeMs ?? 0) * 20) / 30_000)) : 20;
+  const displayPoints = board?.my_points ?? (stars ? (60 + (2 - hints) * 10 + shownSpeedPoints) * (golden ? 2 : 1) : 10);
   const displayTimeSec = ((board?.my_time_ms ?? finalTimeMs ?? elapsedMs) / 1000).toFixed(1);
   const displayHints = board?.my_hints ?? hints;
   const topFiveEntries = (board?.entries ?? []).slice(0, 5);
@@ -463,9 +460,12 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
             ) : (
               <View style={[styles.gridOptions, game === 'scale' && styles.scaleScene]}>
                 {game === 'scale' && (
-                  <View aria-hidden style={[styles.scaleBeam, hints > 0 && !question.sequence && {
-                    transform: [{ rotate: question.options[0]?.id === question.answer ? '-5deg' : '5deg' }],
-                  }]} />
+                  <View aria-hidden pointerEvents="none" style={styles.scaleStand}>
+                    <View style={[styles.scaleBeam, hints > 0 && !question.sequence && {
+                      transform: [{ rotate: question.options[0]?.id === question.answer ? '-5deg' : '5deg' }],
+                    }]} />
+                    <View style={styles.scaleFulcrum} />
+                  </View>
                 )}
                 {question.options.map((option, index) => {
                   const tint = OPTION_TINTS[index % OPTION_TINTS.length];
@@ -893,8 +893,17 @@ const styles = StyleSheet.create({
   stepBadge: { position: 'absolute', bottom: 3, left: 3, minWidth: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#234D42' },
   stepNumber: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
   option3dWrap: { alignItems: 'center', justifyContent: 'center' },
-  scaleScene: { paddingBottom: 22 },
-  scaleBeam: { position: 'absolute', bottom: 10, width: '72%', height: 7, borderRadius: 6, backgroundColor: '#B96F37' },
+  scaleScene: { paddingBottom: 34 },
+  scaleStand: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center' },
+  scaleBeam: {
+    width: '72%', height: 8, borderRadius: 6, backgroundColor: '#E2A93B',
+    borderBottomWidth: 2, borderBottomColor: '#A16207',
+  },
+  scaleFulcrum: {
+    width: 0, height: 0, marginTop: -1,
+    borderLeftWidth: 14, borderRightWidth: 14, borderBottomWidth: 20,
+    borderLeftColor: 'transparent', borderRightColor: 'transparent', borderBottomColor: '#B45309',
+  },
   map: { width: '100%', height: 300, backgroundColor: '#DDF3FF', borderRadius: 19, overflow: 'hidden' },
   mapCompact: { height: 240 },
   mapWide: { height: 360 },

@@ -7,19 +7,19 @@ export const dailyBoardCopy = {
     empty: 'અહીં હજી કોઈ સ્કોર નથી.', unavailable: 'બોર્ડ લોડ થયું નહીં. ફરી પ્રયત્ન કરો.', join: 'જાહેર બોર્ડમાં જોડાઓ',
     leave: 'જાહેર બોર્ડ છોડો', parent: 'જાહેર બોર્ડની પરવાનગી આપવા માતા-પિતા માટેનો સવાલ.', myPlace: 'તમારો ક્રમ',
     private: 'બોર્ડ પર આપમેળે મળેલું ઉપનામ દેખાય છે.', level: 'લીગ સ્તર', seconds: 'સે', next: 'આગળનો ખેલાડી',
-    time: 'બાકી સમય', outOfTime: 'સમય પૂરો થયો!', winner: 'આજના ટોચના ખેલાડી', view: 'બોર્ડ જુઓ' },
+    time: 'બાકી સમય', outOfTime: 'ઝડપ બોનસ ચૂકી ગયા', winner: 'આજના ટોચના ખેલાડી', view: 'બોર્ડ જુઓ' },
   hi: { title: 'लीडरबोर्ड और विजेता', world: 'दुनिया', country: 'मेरा देश', state: 'मेरा राज्य', league: 'मेरी लीग',
     today: 'आज', yesterday: 'कल', week: 'इस हफ़्ते', all: 'सभी खेल', points: 'अंक', players: 'खिलाड़ी',
     empty: 'यहाँ अभी कोई स्कोर नहीं है।', unavailable: 'बोर्ड लोड नहीं हुआ। फिर कोशिश करो।', join: 'सार्वजनिक बोर्ड से जुड़ें',
     leave: 'सार्वजनिक बोर्ड छोड़ें', parent: 'सार्वजनिक बोर्ड की अनुमति के लिए माता-पिता का सवाल।', myPlace: 'तुम्हारी रैंक',
     private: 'बोर्ड पर अपने आप मिला उपनाम दिखता है।', level: 'लीग स्तर', seconds: 'से', next: 'अगला खिलाड़ी',
-    time: 'बाकी समय', outOfTime: 'समय पूरा!', winner: 'आज का शीर्ष खिलाड़ी', view: 'बोर्ड देखें' },
+    time: 'बाकी समय', outOfTime: 'स्पीड बोनस छूट गया', winner: 'आज का शीर्ष खिलाड़ी', view: 'बोर्ड देखें' },
   en: { title: 'Leaderboard & winners', world: 'World', country: 'My country', state: 'My state', league: 'My league',
     today: 'Today', yesterday: 'Yesterday', week: 'This week', all: 'All games', points: 'points', players: 'players',
     empty: 'There are no scores here yet.', unavailable: 'The board could not load. Try again.', join: 'Join the public board',
     leave: 'Leave the public board', parent: 'A parent needs to approve this leaderboard setting.', myPlace: 'Your rank',
     private: 'The board shows an automatically assigned nickname.', level: 'League level', seconds: 's', next: 'Next player',
-    time: 'Time left', outOfTime: 'Time’s up!', winner: 'Today’s top player', view: 'View board' },
+    time: 'Time left', outOfTime: 'Speed bonus missed', winner: 'Today’s top player', view: 'View board' },
 };
 
 const colors = {

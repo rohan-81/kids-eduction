@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
+import * as NativeSplash from 'expo-splash-screen';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../src/context/AppContext';
@@ -47,6 +48,7 @@ export default function SplashScreen() {
     artReadyRef.current = true;
     artShownAtRef.current = Date.now();
     setArtReady(true);
+    NativeSplash.hideAsync().catch(() => {});
     Animated.timing(artOpacity, { toValue: 1, duration: 350, useNativeDriver: true }).start();
   };
 

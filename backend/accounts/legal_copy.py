@@ -9,17 +9,17 @@ COPY = {
         "ખાતું કાઢી નાખો",
         "खाता हटाएँ",
     ),
-    "KidsZone Family Privacy Policy": (
-        "KidsZone પરિવારની ગોપનીયતા નીતિ",
-        "KidsZone परिवार गोपनीयता नीति",
+    "Clevo Kids Family Privacy Policy": (
+        "Clevo Kids પરિવારની ગોપનીયતા નીતિ",
+        "Clevo Kids परिवार गोपनीयता नीति",
     ),
     "Zero Ads &amp; Zero Tracking:": (
         "જાહેરાત અને ટ્રૅકિંગ વિનાનું:",
         "विज्ञापन और ट्रैकिंग रहित:",
     ),
-    "KidsZone contains no third-party advertisements, no behavioral analytics, and never sells personal data.": (
-        "KidsZone તૃતીય પક્ષની જાહેરાતો બતાવતું નથી, વર્તનનું વિશ્લેષણ કરતું નથી અને વ્યક્તિગત ડેટા વેચતું નથી.",
-        "KidsZone तृतीय-पक्ष विज्ञापन नहीं दिखाता, व्यवहार का विश्लेषण नहीं करता और व्यक्तिगत डेटा कभी नहीं बेचता।",
+    "Clevo Kids contains no third-party advertisements, no behavioral analytics, and never sells personal data.": (
+        "Clevo Kids તૃતીય પક્ષની જાહેરાતો બતાવતું નથી, વર્તનનું વિશ્લેષણ કરતું નથી અને વ્યક્તિગત ડેટા વેચતું નથી.",
+        "Clevo Kids तृतीय-पक्ष विज्ञापन नहीं दिखाता, व्यवहार का विश्लेषण नहीं करता और व्यक्तिगत डेटा कभी नहीं बेचता।",
     ),
     "1. Information We Collect": (
         "૧. અમે કઈ માહિતી એકત્ર કરીએ છીએ",
@@ -45,9 +45,9 @@ COPY = {
         "૨. પરવાનગીઓ અને અવાજ (TTS)",
         "२. अनुमतियाँ और आवाज़ (TTS)",
     ),
-    "KidsZone does not request microphone or camera permissions and never records children&apos;s voices. Lessons and stories are read aloud by the device&apos;s own speech voice or by recorded audio included in the app; no text or child name is sent to our server or any other service to create speech. On the website (a computer browser), if the browser has no Gujarati or Hindi voice, an open-source voice model is downloaded from Hugging Face and runs inside the browser; only the model files are requested, and no text or child data goes to our server or to Hugging Face. The mobile app uses only the phone&apos;s voice and audio included in the app.": (
-        "KidsZone માઇક્રોફોન કે કૅમેરાની પરવાનગી માંગતું નથી અને બાળકોનો અવાજ રેકોર્ડ કરતું નથી. પાઠ અને વાર્તાઓ ઉપકરણના અવાજથી અથવા એપમાં સામેલ રેકોર્ડિંગથી સંભળાવવામાં આવે છે. અવાજ બનાવવા કોઈ લખાણ કે બાળકનું નામ અમારા સર્વર કે અન્ય સેવાઓને મોકલાતું નથી. કમ્પ્યુટરના બ્રાઉઝરમાં Gujarati કે Hindi અવાજ ન હોય તો Hugging Face પરથી ઓપન સોર્સ અવાજ મોડેલ ડાઉનલોડ થાય છે અને બ્રાઉઝરમાં જ ચાલે છે. ફક્ત મોડેલની ફાઇલો મંગાવવામાં આવે છે. લખાણ કે બાળકની માહિતી અમારા સર્વર કે Hugging Face પર જતી નથી. મોબાઇલ એપ ફોનનો અવાજ અને એપમાં સામેલ ઑડિયો વાપરે છે.",
-        "KidsZone माइक्रोफ़ोन या कैमरे की अनुमति नहीं माँगता और बच्चों की आवाज़ रिकॉर्ड नहीं करता। पाठ और कहानियाँ डिवाइस की आवाज़ या ऐप में शामिल रिकॉर्डिंग से सुनाई जाती हैं। आवाज़ बनाने के लिए कोई पाठ या बच्चे का नाम हमारे सर्वर या किसी अन्य सेवा को नहीं भेजा जाता। कंप्यूटर के ब्राउज़र में गुजराती या हिंदी आवाज़ न होने पर Hugging Face से ओपन सोर्स आवाज़ मॉडल डाउनलोड होता है और ब्राउज़र में ही चलता है। केवल मॉडल फ़ाइलें मँगाई जाती हैं। पाठ या बच्चे का डेटा हमारे सर्वर या Hugging Face को नहीं जाता। मोबाइल ऐप फ़ोन की आवाज़ और ऐप में शामिल ऑडियो का उपयोग करता है।",
+    "Clevo Kids does not request microphone or camera permissions and never records children&apos;s voices. Lessons and stories are read aloud by the device&apos;s own speech voice or by recorded audio included in the app; no text or child name is sent to our server or any other service to create speech. On the website (a computer browser), if the browser has no Gujarati or Hindi voice, an open-source voice model is downloaded from Hugging Face and runs inside the browser; only the model files are requested, and no text or child data goes to our server or to Hugging Face. The mobile app uses only the phone&apos;s voice and audio included in the app.": (
+        "Clevo Kids માઇક્રોફોન કે કૅમેરાની પરવાનગી માંગતું નથી અને બાળકોનો અવાજ રેકોર્ડ કરતું નથી. પાઠ અને વાર્તાઓ ઉપકરણના અવાજથી અથવા એપમાં સામેલ રેકોર્ડિંગથી સંભળાવવામાં આવે છે. અવાજ બનાવવા કોઈ લખાણ કે બાળકનું નામ અમારા સર્વર કે અન્ય સેવાઓને મોકલાતું નથી. કમ્પ્યુટરના બ્રાઉઝરમાં Gujarati કે Hindi અવાજ ન હોય તો Hugging Face પરથી ઓપન સોર્સ અવાજ મોડેલ ડાઉનલોડ થાય છે અને બ્રાઉઝરમાં જ ચાલે છે. ફક્ત મોડેલની ફાઇલો મંગાવવામાં આવે છે. લખાણ કે બાળકની માહિતી અમારા સર્વર કે Hugging Face પર જતી નથી. મોબાઇલ એપ ફોનનો અવાજ અને એપમાં સામેલ ઑડિયો વાપરે છે.",
+        "Clevo Kids माइक्रोफ़ोन या कैमरे की अनुमति नहीं माँगता और बच्चों की आवाज़ रिकॉर्ड नहीं करता। पाठ और कहानियाँ डिवाइस की आवाज़ या ऐप में शामिल रिकॉर्डिंग से सुनाई जाती हैं। आवाज़ बनाने के लिए कोई पाठ या बच्चे का नाम हमारे सर्वर या किसी अन्य सेवा को नहीं भेजा जाता। कंप्यूटर के ब्राउज़र में गुजराती या हिंदी आवाज़ न होने पर Hugging Face से ओपन सोर्स आवाज़ मॉडल डाउनलोड होता है और ब्राउज़र में ही चलता है। केवल मॉडल फ़ाइलें मँगाई जाती हैं। पाठ या बच्चे का डेटा हमारे सर्वर या Hugging Face को नहीं जाता। मोबाइल ऐप फ़ोन की आवाज़ और ऐप में शामिल ऑडियो का उपयोग करता है।",
     ),
     "3. Infrastructure &amp; Data Hosting": (
         "૩. ઇન્ફ્રાસ્ટ્રક્ચર અને ડેટા હોસ્ટિંગ",
@@ -89,9 +89,9 @@ COPY = {
         "ઇમેઇલ:",
         "ईमेल:",
     ),
-    "Delete KidsZone Parent Account": (
-        "KidsZone વાલીનું ખાતું કાઢી નાખો",
-        "KidsZone अभिभावक खाता हटाएँ",
+    "Delete Clevo Kids Parent Account": (
+        "Clevo Kids વાલીનું ખાતું કાઢી નાખો",
+        "Clevo Kids अभिभावक खाता हटाएँ",
     ),
     "This permanently deletes your Parent account, all child profiles, learning progress, coins, stars, and session tokens.": (
         "આ પગલાથી વાલીનું ખાતું, તમામ બાળ પ્રોફાઇલ, અભ્યાસની પ્રગતિ, સિક્કા, તારા અને સેશન ટોકન કાયમ માટે કાઢી નાખવામાં આવશે.",
@@ -145,9 +145,9 @@ COPY = {
         "લૉગિન વિગતો ખોટી છે અથવા ખાતું કાઢવાનો કોડ સમાપ્ત થઈ ગયો છે.",
         "लॉगिन विवरण अमान्य हैं या खाता हटाने के कोड की अवधि समाप्त हो गई है।",
     ),
-    "Your KidsZone Parent account and all associated child data have been permanently deleted.": (
-        "તમારું KidsZone વાલી ખાતું અને તેની સાથે જોડાયેલો બધો બાળ ડેટા કાયમ માટે કાઢી નાખવામાં આવ્યો છે.",
-        "आपका KidsZone अभिभावक खाता और उससे जुड़ा सारा बाल डेटा हमेशा के लिए हटा दिया गया है।",
+    "Your Clevo Kids Parent account and all associated child data have been permanently deleted.": (
+        "તમારું Clevo Kids વાલી ખાતું અને તેની સાથે જોડાયેલો બધો બાળ ડેટા કાયમ માટે કાઢી નાખવામાં આવ્યો છે.",
+        "आपका Clevo Kids अभिभावक खाता और उससे जुड़ा सारा बाल डेटा हमेशा के लिए हटा दिया गया है।",
     ),
 }
 

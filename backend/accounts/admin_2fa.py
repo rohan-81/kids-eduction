@@ -83,8 +83,8 @@ def generate_recovery_codes(user_id: int, count: int = 8) -> tuple[list[str], li
 
 
 def build_otpauth_uri(user, secret_b32: str) -> str:
-    label = quote(f'KidsZoneAdmin:{user.username}')
-    query = urlencode({'secret': secret_b32, 'issuer': 'KidsZoneAdmin', 'digits': TOTP_DIGITS, 'period': TOTP_STEP_SECONDS})
+    label = quote(f'ClevoKidsAdmin:{user.username}')
+    query = urlencode({'secret': secret_b32, 'issuer': 'ClevoKidsAdmin', 'digits': TOTP_DIGITS, 'period': TOTP_STEP_SECONDS})
     return f'otpauth://totp/{label}?{query}'
 
 
@@ -176,7 +176,7 @@ def admin_2fa_setup_view(request):
                 f'<h1>Two-Factor Authentication Enabled</h1>'
                 f'<p>Store these single-use recovery codes safely. They are only shown once:</p>'
                 f'<div class="codes">{codes_html}</div>'
-                f'<p><a href="{html.escape(next_url)}">Continue to KidsZone Admin</a></p>',
+                f'<p><a href="{html.escape(next_url)}">Continue to Clevo Kids Admin</a></p>',
             )
 
     from django.middleware.csrf import get_token

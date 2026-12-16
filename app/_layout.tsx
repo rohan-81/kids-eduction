@@ -5,6 +5,13 @@ import { listenForDailyReminder } from '../src/services/dailyReminders';
 import { enableFreeze } from 'react-native-screens';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import * as NativeSplash from 'expo-splash-screen';
+
+// Keep the native splash until the first screen is drawn, so no blank white frame shows.
+NativeSplash.preventAutoHideAsync().catch(() => {});
+setTimeout(() => {
+  NativeSplash.hideAsync().catch(() => {});
+}, 4000);
 import { Image as ExpoImage } from 'expo-image';
 import { AppProvider, useSettings } from '../src/context/AppContext';
 import { kidPalette, kidSizes } from '../src/theme/kidTheme';

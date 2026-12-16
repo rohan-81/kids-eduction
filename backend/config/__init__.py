@@ -1,3 +1,3 @@
 """
-KidsZone Django Backend Config
+Clevo Kids Django Backend Config
 """

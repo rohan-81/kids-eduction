@@ -8,13 +8,14 @@ from rest_framework.test import APIClient, APITestCase
 
 from child_profiles.models import ChildProfile
 from gamification.models import ChildWallet
-from .daily_games import EPOCH, close_of_day, daily_answers, eligible_attempts, scores, update_leagues, week_start, weekly_rows
-from .models import DailyCompetitionAward, DailyGameAttempt, DailyLeaderboardProfile
+from .daily_games import EPOCH, close_of_day, daily_answers, eligible_attempts, scores, today_ist, update_leagues, week_start, weekly_rows
+from .models import DailyCompetitionAward, DailyGameAttempt, DailyGameStart, DailyLeaderboardProfile
 
 
 class DailyGameTests(APITestCase):
     def setUp(self):
-        self.day = date(2026, 12, 15)
+        # Use the real IST date: played_at is stamped with the real clock, so a fixed date breaks once it passes.
+        self.day = today_ist()
         patcher = patch('progress.daily_games.today_ist', return_value=self.day)
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -79,10 +80,33 @@ class DailyGameTests(APITestCase):
 
     def attempt(self, **overrides):
         _, answers = daily_answers(self.day, '6-8')
+        DailyGameStart.objects.get_or_create(child=self.child, game=overrides.get('game', 'count'), day=self.day)
         return self.client.post('/api/daily/attempt/', {
             'child': self.child.id, 'day': (self.day - EPOCH).days, 'game': 'count',
             'answer': answers['count'], 'hints': 0, 'retry': False, 'time_ms': 2100, **overrides,
         }, format='json')
+
+    def test_slow_answer_stays_correct_old_days_close_and_unstarted_games_stay_off_boards(self):
+        slow = self.attempt(time_ms=90_000)
+        self.assertEqual(slow.status_code, 200, slow.data)
+        self.assertGreater(slow.data['stars'], 0)
+        self.assertFalse(DailyGameAttempt.objects.get(child=self.child, game='count').flagged)
+        old = self.client.post('/api/daily/attempt/', {
+            'child': self.child.id, 'day': (self.day - EPOCH).days - 2, 'game': 'count',
+            'answer': '', 'hints': 0, 'retry': False, 'time_ms': 5000,
+        }, format='json')
+        self.assertEqual(old.status_code, 400)
+        _, answers = daily_answers(self.day, '6-8')
+        unstarted = self.client.post('/api/daily/attempt/', {
+            'child': self.child.id, 'day': (self.day - EPOCH).days, 'game': 'scale',
+            'answer': answers.get('scale', ''), 'hints': 0, 'retry': False, 'time_ms': 5000,
+        }, format='json')
+        if unstarted.status_code == 200:
+            self.assertTrue(DailyGameAttempt.objects.get(child=self.child, game='scale').flagged)
+        started = self.client.post('/api/daily/start/', {
+            'child': self.child.id, 'day': (self.day - EPOCH).days, 'game': 'count',
+        }, format='json')
+        self.assertEqual(started.status_code, 200)
 
     def test_deduplicates_attempt_and_computes_score_from_answer(self):
         first = self.attempt(stars=999, points=999)
@@ -143,7 +167,7 @@ class DailyGameTests(APITestCase):
 
     def test_seed_daily_demo_populates_boards_and_clears_cleanly(self):
         out = StringIO()
-        call_command('seed_daily_demo', stdout=out)
+        call_command('seed_daily_demo', '--allow-production', stdout=out)
         self.assertGreater(DailyLeaderboardProfile.objects.count(), 0)
         self.client.force_authenticate(None)
         world = self.client.get('/api/daily/board/?age=2-4&tab=world&period=today').data

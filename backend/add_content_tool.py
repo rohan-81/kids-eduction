@@ -1,10 +1,10 @@
 #!/usr/bin/env python
 """
-KidsZone Content Management CLI Tool
+Clevo Kids Content Management CLI Tool
 ====================================
 A command-line tool for developers and team members to inspect, validate,
 and bulk-import educational content (Questions, Stories, Rhymes, Lessons)
-into the KidsZone SQLite/PostgreSQL database.
+into the Clevo Kids SQLite/PostgreSQL database.
 
 Features:
   - Atomic batch transactions (all-or-nothing rollback on failure)
@@ -44,7 +44,7 @@ from creative.models import ColoringTemplate
 def show_status():
     """Prints live counts of all educational content in the database."""
     print("=" * 65)
-    print("  KIDSZONE DATABASE CONTENT STATUS (LIVE DB)")
+    print("  CLEVO KIDS DATABASE CONTENT STATUS (LIVE DB)")
     print("=" * 65)
     print(f"  * Questions (All Games):    {Question.objects.count():>5} items")
     print(f"  * Lessons:                  {Lesson.objects.count():>5} items")
@@ -71,7 +71,7 @@ def show_status():
 def list_game_types():
     """Prints all supported game question types and their descriptions."""
     print("=" * 70)
-    print("  SUPPORTED GAME TYPES IN KIDSZONE")
+    print("  SUPPORTED GAME TYPES IN CLEVO KIDS")
     print("=" * 70)
     for code, name in Question.QUESTION_TYPES:
         print(f"  * {code:<20} -> {name}")
@@ -427,7 +427,7 @@ def add_single_question(args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="KidsZone Content Management CLI Tool")
+    parser = argparse.ArgumentParser(description="Clevo Kids Content Management CLI Tool")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     # Command: status

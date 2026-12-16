@@ -138,7 +138,7 @@ class RegisterView(APIView):
                 {
                     'token': token_key,
                     'user': UserSerializer(user).data,
-                    'message': 'Account created successfully! Welcome to KidsZone.',
+                    'message': 'Account created successfully! Welcome to Clevo Kids.',
                 },
                 status=status.HTTP_201_CREATED,
             )
@@ -567,25 +567,25 @@ logger = logging.getLogger(__name__)
 def _send_otp_email(to_email: str, greeting_name: str, otp: str, purpose: str = 'reset') -> None:
     """Send password reset or registration verification OTP email via Resend API, Brevo API, or SMTP."""
     if purpose == 'registration':
-        subject = 'Verify your KidsZone Parent Account'
+        subject = 'Verify your Clevo Kids Parent Account'
         body = (
             f'Hello {greeting_name},\n\n'
-            f'Your KidsZone email verification OTP is: {otp}\n\n'
+            f'Your Clevo Kids email verification OTP is: {otp}\n\n'
             f'This code is valid for 10 minutes. '
             f'Enter this code in the app to complete your parent account setup.'
         )
     elif purpose == 'delete':
-        subject = 'Confirm your KidsZone account deletion'
+        subject = 'Confirm your Clevo Kids account deletion'
         body = (
             f'Hello {greeting_name},\n\n'
             f'Your account deletion confirmation code is: {otp}\n\n'
             'It expires in 10 minutes. Only enter it if you intend to permanently delete your account.'
         )
     else:
-        subject = 'KidsZone Password Reset OTP'
+        subject = 'Clevo Kids Password Reset OTP'
         body = (
             f'Hello {greeting_name},\n\n'
-            f'Your KidsZone password reset OTP is: {otp}\n\n'
+            f'Your Clevo Kids password reset OTP is: {otp}\n\n'
             f'This code is valid for 10 minutes. '
             f'If you did not request this, you can safely ignore this email.'
         )
@@ -602,7 +602,7 @@ def _send_otp_email(to_email: str, greeting_name: str, otp: str, purpose: str = 
                 headers={
                     'Authorization': f'Bearer {resend_key}',
                     'Content-Type': 'application/json',
-                    'User-Agent': 'KidsZone-Backend/1.0',
+                    'User-Agent': 'ClevoKids-Backend/1.0',
                 },
                 method='POST',
             )
@@ -622,7 +622,7 @@ def _send_otp_email(to_email: str, greeting_name: str, otp: str, purpose: str = 
             req = urllib.request.Request(
                 'https://api.brevo.com/v3/smtp/email',
                 data=json.dumps({
-                    'sender': {'name': 'KidsZone', 'email': from_email},
+                    'sender': {'name': 'Clevo Kids', 'email': from_email},
                     'to': [{'email': to_email}],
                     'subject': subject,
                     'textContent': body,
@@ -630,7 +630,7 @@ def _send_otp_email(to_email: str, greeting_name: str, otp: str, purpose: str = 
                 headers={
                     'api-key': brevo_key,
                     'Content-Type': 'application/json',
-                    'User-Agent': 'KidsZone-Backend/1.0',
+                    'User-Agent': 'ClevoKids-Backend/1.0',
                 },
                 method='POST',
             )

@@ -219,7 +219,7 @@ export default function DailyScreen() {
             <Text style={[styles.questHello, compact && styles.questHelloCompact]} numberOfLines={2}>{ui.helloExplorer}</Text>
           </View>
           <View style={styles.questAgeBadge}>
-            <Text style={styles.questAgeText}>🎓 {ui.ageLabels[ageGroup]}</Text>
+            <Text style={styles.questAgeText} numberOfLines={1}>🎓 {ui.ageLabels[ageGroup] ?? ui.ageLabels['2-4']}</Text>
           </View>
         </View>
 
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
   questHelloCompact: { fontSize: 13 },
   questAgeBadge: {
     backgroundColor: '#DCFCE7', borderColor: '#86EFAC', borderWidth: 1,
-    borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4,
+    borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, flexShrink: 0, minWidth: 72, alignItems: 'center',
   },
   questAgeText: { color: '#166534', fontSize: 11, fontWeight: '900' },
   hero: {

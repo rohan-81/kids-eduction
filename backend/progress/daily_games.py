@@ -18,7 +18,7 @@ from rest_framework.views import APIView
 
 from child_profiles.models import ChildProfile
 from gamification.models import ChildWallet, CoinTransaction
-from .models import DailyCompetitionAward, DailyGameAttempt, DailyLeaderboardProfile, DailyLeagueMember
+from .models import DailyCompetitionAward, DailyGameAttempt, DailyGameStart, DailyLeaderboardProfile, DailyLeagueMember
 
 
 IST = ZoneInfo('Asia/Kolkata')
@@ -225,6 +225,45 @@ class DailyConsentView(APIView):
         return Response({'opted_in': profile.opted_in})
 
 
+START_GRACE_MS = 3_000
+READING_MS = 12_000
+MAX_LIVE_MS = 10 * 60_000
+
+
+def server_checked_time(child, game, day, age, client_ms):
+    """Return the play time to score, and whether it can be trusted for ranking.
+
+    The phone's own time can only be shortened by up to a few seconds of network delay
+    compared with what the server saw. Games with no recorded start, or sent much later
+    (offline play), still earn stars but stay off the boards.
+    """
+    start = DailyGameStart.objects.filter(child=child, game=game, day=day).first()
+    if start is None:
+        return client_ms, False
+    elapsed = int((timezone.now() - start.started_at).total_seconds() * 1000)
+    if elapsed > MAX_LIVE_MS:
+        return client_ms, False
+    reading = READING_MS if age == '6-8' else 0
+    floor = max(0, elapsed - START_GRACE_MS - reading)
+    return max(client_ms, floor), True
+
+
+class DailyStartView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        data = request.data
+        child = owned_child(request, data.get('child'))
+        try:
+            day = EPOCH + timedelta(days=int(data.get('day', -1)))
+        except (TypeError, ValueError, OverflowError):
+            raise ValidationError('Invalid day.')
+        if day != today_ist() or data.get('game') not in GAMES:
+            raise ValidationError('Invalid game start.')
+        DailyGameStart.objects.get_or_create(child=child, game=data['game'], day=day)
+        return Response({'ok': True})
+
+
 class DailyAttemptView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -246,8 +285,9 @@ class DailyAttemptView(APIView):
             day = EPOCH + timedelta(days=int(data.get('day', -1)))
         except (TypeError, ValueError, OverflowError):
             raise ValidationError('Invalid day.')
-        if not week_start(now) <= day <= now:
-            raise ValidationError('This game week has closed.')
+        # Today only, plus yesterday so a game played offline just before midnight can still sync.
+        if not now - timedelta(days=1) <= day <= now:
+            raise ValidationError('This game day has closed.')
         game = data.get('game')
         answer = data.get('answer')
         hints = data.get('hints')
@@ -262,12 +302,14 @@ class DailyAttemptView(APIView):
         golden, answers = daily_answers(day, age)
         if game not in answers:
             raise ValidationError('This game is unavailable for this age group.')
-        correct = answer == answers[game] and (age != '6-8' or time_ms < 60_000)
+        # A slow answer only loses the speed bonus; it is never marked wrong.
+        correct = answer == answers[game]
+        time_ms, trusted = server_checked_time(child, game, day, age, time_ms)
         stars, points = scores(correct, hints, retry, time_ms, age, game == golden)
         attempt, created = DailyGameAttempt.objects.get_or_create(
             child=child, game=game, day=day,
             defaults=dict(age_group=age, answer=answer, hints=hints, time_ms=time_ms, correct=correct,
-                          stars=stars, points=points, flagged=time_ms < 1000),
+                          stars=stars, points=points, flagged=time_ms < 1000 or not trusted),
         )
         return Response({'stars': attempt.stars, 'points': attempt.points, 'created': created})
 

@@ -38,7 +38,7 @@ from personalization.models import AvatarItem
 
 def run_seed():
     print("==================================================")
-    print("   🚀 KIDSZONE DATABASE AUTOMATED SEED ENGINE     ")
+    print("   🚀 CLEVO KIDS DATABASE AUTOMATED SEED ENGINE     ")
     print("==================================================")
 
     # 1. Run migrations automatically first
@@ -209,12 +209,12 @@ def run_seed():
             'name_gu': 'પ્રથમ ડગલું',
             'name_hi': 'पहला कदम',
             'name_en': 'First Step Explorer',
-            'desc_gu': 'KidsZone માં સ્વાગત છે! નવું શિક્ષણ સાહસ શરૂ થયું!',
-            'desc_hi': 'KidsZone में स्वागत है! नई सीखने की यात्रा शुरू हुई!',
-            'desc_en': 'Welcome to KidsZone! Joined the learning adventure!',
+            'desc_gu': 'Clevo Kids માં સ્વાગત છે! નવું શિક્ષણ સાહસ શરૂ થયું!',
+            'desc_hi': 'Clevo Kids में स्वागत है! नई सीखने की यात्रा शुरू हुई!',
+            'desc_en': 'Welcome to Clevo Kids! Joined the learning adventure!',
             'req_gu': 'એપમાં પ્રવેશ કર્યો',
             'req_hi': 'ऐप में शामिल हुए',
-            'req_en': 'Joined KidsZone',
+            'req_en': 'Joined Clevo Kids',
             'icon': '🚀',
             'reward_coins': 10,
             'order': 1,

@@ -3,10 +3,10 @@ from lessons.models import Lesson
 from questions.models import Question
 
 class Command(BaseCommand):
-    help = 'Seeds KidsZone database with comprehensive Gujarati, English, Hindi lessons & questions'
+    help = 'Seeds Clevo Kids database with comprehensive Gujarati, English, Hindi lessons & questions'
 
     def handle(self, *args, **options):
-        self.stdout.write('Seeding KidsZone educational data...')
+        self.stdout.write('Seeding Clevo Kids educational data...')
 
         lessons_data = [
             # Gujarati Swar & Vyanjan

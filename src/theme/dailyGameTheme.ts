@@ -2,7 +2,7 @@ import { GAME_3D_ART } from '../utils/imageHelper';
 import type { DailyGame } from '../utils/dailyGames';
 
 export const dailyGameTheme = {
-  scale: { art: GAME_3D_ART.shopgame, fill: '#E7FAF0', border: '#A7E8C7', lip: '#16B57A', ink: '#145840', cta: '#14B87A', ctaLip: '#0D8A5A', ctaInk: '#FFFFFF' },
+  scale: { art: require('../../assets/images/daily_scale_3d.webp'), fill: '#E7FAF0', border: '#A7E8C7', lip: '#16B57A', ink: '#145840', cta: '#14B87A', ctaLip: '#0D8A5A', ctaInk: '#FFFFFF' },
   count: { art: GAME_3D_ART.counting, fill: '#FFEAF0', border: '#FBC0CE', lip: '#EC3B6E', ink: '#7B1D3B', cta: '#EC3B6E', ctaLip: '#BF2150', ctaInk: '#FFFFFF' },
   picture: { art: GAME_3D_ART.picturePuzzle, fill: '#F1EAFF', border: '#D4BFFA', lip: '#8347EA', ink: '#4D2287', cta: '#7C3AED', ctaLip: '#5B21B6', ctaInk: '#FFFFFF' },
   riddle: { art: GAME_3D_ART.wordbuilder, fill: '#FFF5D6', border: '#F6CB5B', lip: '#EAA116', ink: '#6F3C04', cta: '#F59E0B', ctaLip: '#C77703', ctaInk: '#FFFFFF' },

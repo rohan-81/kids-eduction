@@ -1,5 +1,5 @@
 """
-KidsZone One-Click Complete Database Setup Script (inside backend)
+Clevo Kids One-Click Complete Database Setup Script (inside backend)
 Usage:
     python setup_db.py
 """

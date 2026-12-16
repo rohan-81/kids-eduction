@@ -120,6 +120,12 @@ export async function getDailyBoard(
   }
 }
 
+/** Tells the server when a child opens today's game, so play time is measured on the server. */
+export function markDailyStart(child: number, day: number, game: DailyGame) {
+  if (!child || !authService.isAuthenticated()) return Promise.resolve();
+  return request<{ ok: boolean }>('start/', { child, day, game }).then(() => undefined).catch(() => undefined);
+}
+
 export function getDailyConsent(child: number) {
   return request<{ opted_in: boolean }>('consent/?child=' + child);
 }
