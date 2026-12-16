@@ -8,7 +8,6 @@ import { spacing, radii, shadows } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
-import { HOME_CARD_ART } from '../src/utils/imageHelper';
 import { ClayBadgeToken } from '../src/components/SubjectBadgeIcons';
 import * as Art from '../src/components/art3d/Art3D';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
@@ -33,11 +32,12 @@ export default function AboutScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.aboutCard, shadows.card]}>
-          <View style={styles.logoBadge}>
-            <Image source={HOME_CARD_ART.storybook} contentFit="contain" style={{ width: 64, height: 64 }} />
-          </View>
-
-          <Text style={styles.appName}>Clevo Kids</Text>
+          <Image
+            source={require('../assets/images/brand/clevo_logo.webp')}
+            contentFit="contain"
+            style={styles.brandLogo}
+            accessibilityLabel="Clevo Kids"
+          />
           <Text style={styles.versionTag}>
             {language === 'gu' ? 'આવૃત્તિ ૧.૦.૦ • નાના બાળકો માટે' : language === 'hi' ? 'संस्करण १.०.० • छोटे बच्चों के लिए' : 'Version 1.0.0 • Early Childhood Edition'}
           </Text>
@@ -125,6 +125,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
+  },
+  brandLogo: {
+    width: 220,
+    aspectRatio: 640 / 410,
+    marginBottom: 10,
   },
   logoBadge: {
     width: 80,

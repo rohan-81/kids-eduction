@@ -16,8 +16,15 @@ import { useApp } from '../src/context/AppContext';
 import { contentPackService } from '../src/services/contentPackService';
 import { checkInternetAvailable } from '../src/utils/networkCheck';
 
+const SPARKLES = [
+  { key: 's1', top: '9%', left: '12%', size: 22, flip: false },
+  { key: 's2', top: '14%', left: '80%', size: 26, flip: true },
+  { key: 's3', top: '42%', left: '8%', size: 18, flip: true },
+  { key: 's4', top: '36%', left: '86%', size: 20, flip: false },
+] as const;
+
 export default function SplashScreen() {
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const router = useRouter();
   const { isLoading, isAuthenticated, isGuest, language } = useApp();
 
@@ -174,7 +181,7 @@ export default function SplashScreen() {
   }, [isLoading]);
 
   return (
-    <SafeAreaView style={styles.safeContainer} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safeContainer} edges={['bottom']}>
       <View pointerEvents="none" style={styles.background}>
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
           <Defs>
@@ -187,12 +194,42 @@ export default function SplashScreen() {
           </Defs>
           <Rect width="100%" height="100%" fill="url(#sky)" />
         </Svg>
-        <Image
-          source={require('../assets/images/splash_boy_pencil.webp')}
-          style={styles.illustration}
-          contentFit="contain"
-          contentPosition="top center"
-        />
+        <Animated.View
+          style={[
+            styles.illustrationWrap,
+            {
+              transform: [
+                { translateY: floatAnim },
+                { scale: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: [1.1, 1.06] }) },
+                { rotate: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: ['-1.2deg', '0.6deg'] }) },
+              ],
+            },
+          ]}
+        >
+          <Image
+            source={require('../assets/images/splash_boy_pencil.webp')}
+            style={styles.illustration}
+            contentFit="cover"
+            contentPosition="center"
+          />
+        </Animated.View>
+        {SPARKLES.map((sp) => (
+          <Animated.Text
+            key={sp.key}
+            style={[
+              styles.sparkle,
+              {
+                top: sp.top,
+                left: sp.left,
+                fontSize: sp.size,
+                opacity: starPulseAnim.interpolate({ inputRange: [1, 1.15], outputRange: sp.flip ? [1, 0.25] : [0.25, 1] }),
+                transform: [{ scale: starPulseAnim }],
+              },
+            ]}
+          >
+            ✦
+          </Animated.Text>
+        ))}
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
           <Defs>
             <LinearGradient id="splashBottomScrim" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -224,7 +261,12 @@ export default function SplashScreen() {
             transformOrigin: 'bottom',
             transform: [{ scale: Math.max(0.65, height / 680) }],
           }]}>
-            <Text style={styles.appName}>Clevo Kids</Text>
+            <Image
+              source={require('../assets/images/brand/clevo_wordmark.webp')}
+              style={[styles.wordmark, { width: Math.min(340, width * 0.84) }]}
+              contentFit="contain"
+              accessibilityLabel="Clevo Kids"
+            />
             <View style={styles.subtitleCol}>
               <Text style={styles.subtitle}>{language === 'gu' ? 'આજે શીખો' : language === 'hi' ? 'आज सीखें' : 'Learn Today'}</Text>
               <Text style={styles.subtitle}>{language === 'gu' ? 'આવતીકાલે નેતૃત્વ કરો' : language === 'hi' ? 'कल नेतृत्व करें' : 'Lead Tomorrow'}</Text>
@@ -283,12 +325,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   background: {
-    // Match the fade to the visible 9:16 artwork, including on taller screens.
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    overflow: 'hidden',
+  },
+  illustrationWrap: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+  },
+  sparkle: {
     position: 'absolute',
-    top: 0,
-    width: '100%',
-    aspectRatio: 9 / 16,
-    maxHeight: '100%',
+    color: '#FFF6C2',
+    textShadowColor: 'rgba(245, 158, 11, 0.8)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
+  },
+  wordmark: {
+    aspectRatio: 720 / 159,
+    marginBottom: 10,
   },
   fadeEdge: {
     position: 'absolute',
