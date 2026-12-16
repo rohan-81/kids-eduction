@@ -201,6 +201,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
   return (
     <View style={styles.headerContainer}>
+      <Image
+        source={require('../../../assets/images/brand/clevo_wordmark.webp')}
+        style={styles.brandLogo}
+        resizeMode="contain"
+        accessibilityLabel="Clevo Kids"
+      />
       {/* Top Header Row: Profile Icon, Child Greeting, Class Badge, Language Selection, and Notification Bell */}
       <View style={styles.topUtilitiesRow}>
         <View style={styles.userProfileRow}>
@@ -562,6 +568,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 const styles = StyleSheet.create({
   headerContainer: {
     width: '100%',
+    marginBottom: 8,
+  },
+  brandLogo: {
+    alignSelf: 'center',
+    height: 28,
+    aspectRatio: 720 / 159,
     marginBottom: 8,
   },
   topUtilitiesRow: {

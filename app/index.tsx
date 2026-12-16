@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -25,6 +25,10 @@ const SPARKLES = [
 
 export default function SplashScreen() {
   const { width, height } = useWindowDimensions();
+  // Show the whole 9:16 picture, centred a little above the middle, on any screen shape.
+  const artWidth = Math.min(width, (height * 9) / 16);
+  const artHeight = (artWidth * 16) / 9;
+  const artTop = Math.max(0, (height - artHeight) * 0.3);
   const router = useRouter();
   const { isLoading, isAuthenticated, isGuest, language } = useApp();
 
@@ -33,6 +37,18 @@ export default function SplashScreen() {
   const floatAnim = useRef(new Animated.Value(0)).current;
   const starPulseAnim = useRef(new Animated.Value(1)).current;
   const progressBarAnim = useRef(new Animated.Value(0)).current;
+
+  const artOpacity = useRef(new Animated.Value(0)).current;
+  const [artReady, setArtReady] = useState(false);
+  const artReadyRef = useRef(false);
+  const artShownAtRef = useRef(0);
+  const markArtReady = () => {
+    if (artReadyRef.current) return;
+    artReadyRef.current = true;
+    artShownAtRef.current = Date.now();
+    setArtReady(true);
+    Animated.timing(artOpacity, { toValue: 1, duration: 350, useNativeDriver: true }).start();
+  };
 
   const hasNavigated = useRef(false);
   const bootCheckRef = useRef<Promise<{ packInstalled: boolean; setupSkipped: boolean; online: boolean }> | null>(null);
@@ -91,6 +107,11 @@ export default function SplashScreen() {
   };
 
   const mountTimeRef = useRef(Date.now());
+  useEffect(() => {
+    const fallback = setTimeout(markArtReady, 2500);
+    return () => clearTimeout(fallback);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Visual entrance & idle floating loops (mount only)
   useEffect(() => {
@@ -166,8 +187,9 @@ export default function SplashScreen() {
 
   // Fast, responsive splash transition: minimum 1000ms brand reveal, then instant navigation once ready
   useEffect(() => {
-    const minSplashDuration = 1000;
-    const elapsed = Date.now() - mountTimeRef.current;
+    if (!artReady) return;
+    const minSplashDuration = 3000;
+    const elapsed = Date.now() - artShownAtRef.current;
     const remainingTime = Math.max(0, minSplashDuration - elapsed);
 
     const timer = setTimeout(() => {
@@ -178,7 +200,7 @@ export default function SplashScreen() {
 
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading]);
+  }, [isLoading, artReady]);
 
   return (
     <SafeAreaView style={styles.safeContainer} edges={['bottom']}>
@@ -186,10 +208,9 @@ export default function SplashScreen() {
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
           <Defs>
             <LinearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
-              <Stop offset="0%" stopColor="#6CCFF0" />
-              <Stop offset="55%" stopColor="#85E5FA" />
-              <Stop offset="82%" stopColor="#E3F6FF" />
-              <Stop offset="95%" stopColor="#FFFFFF" />
+              <Stop offset="0%" stopColor="#69D1FB" />
+              <Stop offset="60%" stopColor="#7FD0F5" />
+              <Stop offset="100%" stopColor="#9DD1EF" />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#sky)" />
@@ -198,10 +219,15 @@ export default function SplashScreen() {
           style={[
             styles.illustrationWrap,
             {
+              width: artWidth,
+              height: artHeight,
+              top: artTop,
+              left: (width - artWidth) / 2,
+              opacity: artOpacity,
               transform: [
-                { translateY: floatAnim },
-                { scale: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: [1.1, 1.06] }) },
-                { rotate: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: ['-1.2deg', '0.6deg'] }) },
+                { translateY: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: [-6, 0] }) },
+                { scale: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: [1.03, 1] }) },
+                { rotate: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: ['-0.5deg', '0.3deg'] }) },
               ],
             },
           ]}
@@ -209,9 +235,20 @@ export default function SplashScreen() {
           <Image
             source={require('../assets/images/splash_boy_pencil.webp')}
             style={styles.illustration}
-            contentFit="cover"
-            contentPosition="center"
+            contentFit="contain"
+            priority="high"
+            onLoad={markArtReady}
+            onError={markArtReady}
           />
+          <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+            <Defs>
+              <LinearGradient id="artBottomBlend" x1="0%" y1="0%" x2="0%" y2="100%">
+                <Stop offset="80%" stopColor="#9DD1EF" stopOpacity="0" />
+                <Stop offset="100%" stopColor="#9DD1EF" stopOpacity="1" />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#artBottomBlend)" />
+          </Svg>
         </Animated.View>
         {SPARKLES.map((sp) => (
           <Animated.Text
@@ -230,17 +267,6 @@ export default function SplashScreen() {
             ✦
           </Animated.Text>
         ))}
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-          <Defs>
-            <LinearGradient id="splashBottomScrim" x1="0%" y1="0%" x2="0%" y2="100%">
-              <Stop offset="65%" stopColor="#FFFFFF" stopOpacity="0" />
-              <Stop offset="83%" stopColor="#FFFFFF" stopOpacity="0.45" />
-              <Stop offset="99%" stopColor="#FFFFFF" stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#splashBottomScrim)" />
-        </Svg>
-        <View style={styles.fadeEdge} />
       </View>
       <TouchableOpacity
         activeOpacity={1}
@@ -251,7 +277,7 @@ export default function SplashScreen() {
           style={[
             styles.contentContainer,
             {
-              opacity: fadeAnim,
+              opacity: Animated.multiply(fadeAnim, artOpacity),
               transform: [{ scale: scaleAnim }],
             },
           ]}
@@ -307,7 +333,7 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   safeContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#69D1FB',
   },
   touchableArea: {
     flex: 1,
@@ -329,7 +355,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   illustrationWrap: {
-    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    position: 'absolute',
   },
   sparkle: {
     position: 'absolute',
@@ -377,8 +403,19 @@ const styles = StyleSheet.create({
   textContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: Platform.OS === 'ios' ? 30 : 24,
-    width: '100%',
+    alignSelf: 'center',
+    maxWidth: '100%',
+    marginBottom: Platform.OS === 'ios' ? 26 : 18,
+    paddingTop: 14,
+    paddingBottom: 14,
+    paddingHorizontal: 20,
+    borderRadius: 28,
+    backgroundColor: 'rgba(255, 255, 255, 0.82)',
+    shadowColor: '#1E3A8A',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    elevation: 4,
   },
   appName: {
     fontSize: 42,
