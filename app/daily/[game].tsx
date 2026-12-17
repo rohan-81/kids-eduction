@@ -16,8 +16,9 @@ import { dailyAnswerKey, dailyCopy, dailyGameTitle, dailyLoadError, dailyQuestio
 import { dailyAlias, dailyBoardCopy, dailyLeagueLevels, dailyUiCopy } from '../../src/data/dailyBoardCopy';
 import { audioService } from '../../src/services/audioService';
 import { soundEffects } from '../../src/services/soundEffects';
-import { readDailyResults, saveDailyResult } from '../../src/services/dailyGameStorage';
+import { readDailyMeta, readDailyResults, saveDailyResult, type DailyGameMeta } from '../../src/services/dailyGameStorage';
 import { availableDailyGames, COINS_PER_DAILY_STAR, DAILY_COIN_LEDGER, dailyClock, goldenGame, nextDailyGame, scoreDailyGame, type DailyGame } from '../../src/utils/dailyGames';
+import { mergeBoardWithLocal } from '../../src/utils/dailyBoardLocal';
 import { getDailyBoard, syncDailyResults, type DailyBoard } from '../../src/services/dailyGameApi';
 import { formatNumberDigits } from '../../src/utils/languageData';
 import { dailyGameTheme, goldenGameTheme } from '../../src/theme/dailyGameTheme';
@@ -65,7 +66,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
   const compact = width < 380;
   const ultraCompact = width < 330;
   const wide = width >= 680;
-  const { language, ageGroup, soundEnabled, speak, claimLocalCoinReward, currentUser, activeProfileId } = useApp();
+  const { language, ageGroup, soundEnabled, speak, claimLocalCoinReward, currentUser, activeProfileId, progress } = useApp();
   const copy = dailyCopy[language];
   const boardCopy = dailyBoardCopy[language];
   const ui = dailyUiCopy[language];
@@ -75,6 +76,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
   const [load, setLoad] = useState({ attempt: 0, status: 'loading' as 'loading' | 'ready' | 'error' });
   const [stars, setStars] = useState<number>();
   const [todayResults, setTodayResults] = useState<Partial<Record<DailyGame, number>>>({});
+  const dailyMetaRef = useRef<Partial<Record<DailyGame, DailyGameMeta>>>({});
   const [feedback, setFeedback] = useState('');
   const [remainingSeconds, setRemainingSeconds] = useState(ROUND_SECONDS);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -157,20 +159,29 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
     let active = true;
     mounted.current = true;
     const attempt = load.attempt;
-    readDailyResults(scope).then(results => {
+    Promise.all([readDailyResults(scope), readDailyMeta(scope)]).then(([results, allMeta]) => {
       if (active) {
-        setStars(results[day]?.[game]);
-        setTodayResults(results[day] ?? {});
+        const dayResults = results[day] ?? {};
+        const dayMeta = allMeta[day] ?? {};
+        dailyMetaRef.current = dayMeta;
+        setStars(dayResults[game]);
+        setTodayResults(dayResults);
+        if (dayResults[game] !== undefined) {
+          setBoard(prev => prev ?? mergeBoardWithLocal(
+            { entries: [], players: 0, my_place: null, level: null, my_points: null, would_place: null },
+            { todayDay: day, ageGroup, period: 'today', game, results: { [day]: dayResults }, meta: { [day]: dayMeta } },
+          ).board);
+        }
         questionOpenedAt.current = Date.now();
         setLoad({ attempt, status: 'ready' });
       }
     }).catch(() => { if (active) setLoad({ attempt, status: 'error' }); });
     return () => { active = false; mounted.current = false; void audioService.stop(); };
-  }, [scope, day, game, load.attempt]);
+  }, [scope, day, game, ageGroup, load.attempt]);
 
   useEffect(() => {
     if (game !== 'picture' || !ready || stars !== undefined) return;
-    const timer = setInterval(() => setReveal(value => Math.min(20, value + 1)), 900);
+    const timer = setInterval(() => setReveal(value => Math.min(8, value + 1)), 900);
     return () => clearInterval(timer);
   }, [game, ready, stars]);
 
@@ -229,15 +240,23 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
     saving.current = true;
     setPending(true);
     try {
+      const metaEntry: DailyGameMeta = { stars: score, points: estimatedPoints, time_ms: timeMs, hints };
       const saved = await saveDailyResult(scope, day, game, score, child ? {
         answer: dailyAnswerKey(game, answer), hints, retry: retry.current, time_ms: timeMs,
-      } : undefined, { stars: score, points: estimatedPoints, time_ms: timeMs, hints });
+      } : undefined, metaEntry);
       if (!mounted.current) return;
       if (saved) {
+        const nextDayResults = { ...todayResults, [game]: score };
+        const nextDayMeta = { ...dailyMetaRef.current, [game]: metaEntry };
+        dailyMetaRef.current = nextDayMeta;
         setFinalTimeMs(timeMs);
         setStars(score);
-        setTodayResults(previous => ({ ...previous, [game]: score }));
+        setTodayResults(nextDayResults);
         setFeedback(message);
+        setBoard(prev => mergeBoardWithLocal(
+          prev ?? { entries: [], players: 0, my_place: null, level: null, my_points: null, would_place: null },
+          { todayDay: day, ageGroup, period: 'today', game, results: { [day]: nextDayResults }, meta: { [day]: nextDayMeta } },
+        ).board);
         if (correct) soundEffects.playCorrectSound();
         playSpeech(message);
         if (score) {
@@ -415,7 +434,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
 
             {question.image && (
               <Image source={question.image} style={styles.picture} contentFit="contain"
-                blurRadius={stars === undefined ? Math.max(0, 20 - reveal - hints * 7) : 0} />
+                blurRadius={stars === undefined ? Math.max(0, 8 - reveal - hints * 4) : 0} />
             )}
 
             {count ? (
@@ -597,8 +616,8 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
               </View>
             </View>
 
-            {/* Purple Rank Banner (Img 4) */}
-            <View style={styles.rankBanner}>
+            {/* Purple Rank Banner with Top Players Link */}
+            <Pressable accessibilityRole="button" style={styles.rankBanner} onPress={boardLink}>
               <Image source={CROWN_3D} style={styles.rankCrown} contentFit="contain" />
               <View style={styles.rankBannerCopy}>
                 <Text style={styles.rankBannerTitle}>
@@ -610,18 +629,27 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                     : `${leagueName} ${ui.leagueSuffix}`}
                 </Text>
               </View>
-            </View>
+              <View style={styles.rankBannerLinkPill}>
+                <Text style={styles.rankBannerLinkText}>{ui.viewTopPlayers} ›</Text>
+              </View>
+            </Pressable>
 
-            {/* Embedded Today's Top 5 Mini-Leaderboard (Img 4) */}
+            {/* Embedded Today's Top 5 Mini-Leaderboard */}
             {topFiveEntries.length > 0 && (
               <View style={styles.topFiveCard}>
                 <View style={styles.topFiveHeader}>
                   <Text style={styles.topFiveTitle}>{gameTitle} • {ui.topFiveTitle}</Text>
-                  <Text style={styles.topFiveCols}>{ui.ptsShort}</Text>
+                  <View style={styles.topFiveRight}>
+                    <Text style={styles.topFiveCols}>{ui.ptsShort}</Text>
+                    <Pressable accessibilityRole="link" onPress={boardLink} style={styles.topFiveLinkBtn}>
+                      <Text style={styles.topFiveLinkText}>{ui.viewTopPlayers} →</Text>
+                    </Pressable>
+                  </View>
                 </View>
                 {topFiveEntries.map(entry => {
                   const alias = dailyAlias(entry.alias, language);
                   const isMine = myAlias ? entry.alias === board?.my_entry?.alias : false;
+                  const playerName = (isMine && (progress.childName || entry.display_name)) || entry.display_name || alias.name;
                   return (
                     <View key={`${entry.rank}:${entry.alias}`} style={[styles.topFiveRow, isMine && styles.topFiveRowMine]}>
                       <View style={[styles.miniRankBadge, entry.rank === 1 && styles.miniRankGold]}>
@@ -632,7 +660,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                       <Image source={alias.art} style={styles.miniAvatarImg} contentFit="contain" />
                       <View style={styles.miniNameWrap}>
                         {isMine && <View style={styles.youTag}><Text style={styles.youTagText}>{ui.youBadge}</Text></View>}
-                        <Text style={styles.miniName} numberOfLines={1}>{alias.name}</Text>
+                        <Text style={styles.miniName} numberOfLines={1}>{playerName}</Text>
                         {isMine && entry.rank === 1 && (
                           <View style={styles.recordTag}><Text style={styles.recordTagText}>{ui.newRecord}</Text></View>
                         )}
@@ -673,9 +701,9 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
               </View>
             )}
 
-            {/* Gold Next Game CTA + View Top Players Button (Img 4) */}
-            <View style={[styles.resultActions, wide && styles.resultActionsWide]}>
-              <View style={wide && styles.resultActionFlex}>
+            {/* Gold Next Game CTA */}
+            <View style={styles.resultActions}>
+              <View>
                 {nextGame ? (
                   <ClayButton tone="sun" size="lg" numberOfLines={2}
                     title={`${ui.nextGameCta} · ${dailyGameTitle(nextGame, language)}`}
@@ -693,12 +721,6 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                     icon={<Glyph name="home" size={18} color="#153A2D" strokeWidth={2.3} />}
                     onPress={() => router.dismissTo('/daily')} />
                 )}
-              </View>
-              <View style={wide && styles.resultActionFlex}>
-                <ClayButton tone="white" size="lg" numberOfLines={2}
-                  title={ui.viewTopPlayers}
-                  icon={<Glyph name="star" size={18} color="#5B308F" strokeWidth={2.4} />}
-                  onPress={boardLink} />
               </View>
             </View>
           </>}
@@ -854,13 +876,21 @@ const styles = StyleSheet.create({
   rankBannerCopy: { flex: 1, gap: 2 },
   rankBannerTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
   rankBannerSub: { color: '#E9D5FF', fontSize: 12, fontWeight: '700' },
+  rankBannerLinkPill: {
+    backgroundColor: 'rgba(255, 255, 255, 0.16)', borderRadius: 99,
+    paddingHorizontal: 10, paddingVertical: 5, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.28)',
+  },
+  rankBannerLinkText: { color: '#FDE047', fontSize: 11, fontWeight: '900' },
   topFiveCard: {
     backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#E6DCF6',
     padding: 12, gap: 7,
   },
-  topFiveHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  topFiveHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6 },
   topFiveTitle: { fontSize: 14, fontWeight: '900', color: '#392259' },
+  topFiveRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   topFiveCols: { fontSize: 11, fontWeight: '700', color: '#7D689B' },
+  topFiveLinkBtn: { backgroundColor: '#F3E8FF', borderRadius: 99, paddingHorizontal: 9, paddingVertical: 3 },
+  topFiveLinkText: { fontSize: 11, fontWeight: '900', color: '#5B21B6' },
   topFiveRow: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12 },
   topFiveRowMine: { backgroundColor: '#FFF1F4', borderWidth: 1.5, borderColor: '#E11D62' },
   miniRankBadge: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F1EAFC' },

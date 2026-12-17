@@ -77,18 +77,29 @@ export type BoardTab = 'world' | 'country' | 'state' | 'league';
 export type BoardPeriod = 'today' | 'yesterday' | 'week' | 'all_time';
 
 async function request<T>(path: string, body?: object, headers = authService.getAuthHeaders()): Promise<T> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
-  try {
-    const response = await fetch(safeGetApiBaseUrl() + '/daily/' + path, {
-      headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
-      signal: controller.signal,
-    });
-    if (!response.ok) throw Object.assign(new Error('Daily game request failed'), { status: response.status });
-    return await response.json();
-  } finally {
-    clearTimeout(timer);
+  const maxAttempts = body ? 1 : 2;
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
+    try {
+      const response = await fetch(safeGetApiBaseUrl() + '/daily/' + path, {
+        headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw Object.assign(new Error('Daily game request failed'), { status: response.status });
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+      const status = typeof error === 'object' && error !== null && 'status' in error ? Number(error.status) : 0;
+      if (status && status < 500) throw error;
+      if (attempt < maxAttempts) continue;
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw lastError;
 }
 
 export async function getDailyBoard(

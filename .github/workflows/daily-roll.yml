@@ -1,0 +1,29 @@
+name: Daily Games Midnight Roll (IST)
+
+on:
+  schedule:
+    # 18:35 UTC = 00:05 IST daily
+    - cron: "35 18 * * *"
+  workflow_dispatch:
+
+jobs:
+  roll-daily-leagues:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Roll yesterday winners and weekly leagues (free tier trigger)
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL || 'https://kids-eduction.onrender.com/api' }}
+        run: |
+          set -e
+          for attempt in 1 2 3 4; do
+            status=$(curl -sS -o /tmp/roll_resp.json -w "%{http_code}" --max-time 60 "${API_BASE_URL%/}/daily/winners/?period=yesterday" || echo "000")
+            echo "Attempt $attempt status=$status"
+            if [ "$status" = "200" ]; then
+              curl -sS --max-time 30 "${API_BASE_URL%/}/health/" || true
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "Daily roll trigger failed after retries"
+          exit 1
+
