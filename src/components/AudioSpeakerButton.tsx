@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { TouchableOpacity, Text, StyleSheet, View, ActivityIndicator } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import { colors } from '../theme/colors';
 import { radii, shadows, spacing } from '../theme/spacing';
-import { audioService } from '../services/audioService';
 
 import { AppIcon } from './AppIcon';
 
@@ -22,13 +21,10 @@ export const AudioSpeakerButton: React.FC<AudioSpeakerButtonProps> = ({
   testID,
 }) => {
   const [isPressing, setIsPressing] = useState(false);
-  const [isAudioLoading, setIsAudioLoading] = useState(false);
   const pressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const unsub = audioService.addSpeechLoadingListener(setIsAudioLoading);
     return () => {
-      unsub();
       if (pressTimerRef.current) {
         clearTimeout(pressTimerRef.current);
         pressTimerRef.current = null;
@@ -60,17 +56,13 @@ export const AudioSpeakerButton: React.FC<AudioSpeakerButtonProps> = ({
             width: size,
             height: size,
             borderRadius: radii.full,
-            backgroundColor: isPressing || isAudioLoading ? '#E9D5FF' : '#F3E8FF',
+            backgroundColor: isPressing ? '#E9D5FF' : '#F3E8FF',
             borderColor: '#DDD6FE',
           },
         ]}
         testID={testID}
       >
-        {isAudioLoading ? (
-          <ActivityIndicator size="small" color="#7C3AED" />
-        ) : (
-          <AppIcon name="speaker" size={Math.round(size * 0.52)} />
-        )}
+        <AppIcon name="speaker" size={Math.round(size * 0.52)} />
       </TouchableOpacity>
       {label ? <Text style={[styles.label, labelColor && { color: labelColor }]}>{label}</Text> : null}
     </View>

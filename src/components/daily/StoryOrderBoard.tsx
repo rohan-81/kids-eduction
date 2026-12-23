@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentProps, ComponentRef, PointerEvent as WebPointerEvent } from 'react';
-import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import type { AppLanguage } from '../../types';
 import { ClayButton } from '../clay';
@@ -24,9 +24,10 @@ export function arrangeStoryFrame(slots: (string | null)[], id: string, destinat
   return next;
 }
 
-function DraggableFrame({ frame, label, disabled, highlighted, onPress, onDrop, onDragChange }: {
+function DraggableFrame({ frame, label, disabled, highlighted, onPress, onDrop, onDragChange, grid, inSlot }: {
   frame: Frame; label: string; disabled?: boolean; highlighted?: boolean;
   onPress: () => void; onDrop: (x: number, y: number) => void; onDragChange: (active: boolean) => void;
+  grid?: boolean; inSlot?: boolean;
 }) {
   const offset = useRef(new Animated.ValueXY()).current;
   const [dragging, setDragging] = useState(false);
@@ -99,7 +100,7 @@ function DraggableFrame({ frame, label, disabled, highlighted, onPress, onDrop, 
   } as unknown as Partial<ComponentProps<typeof View>>;
 
   return <Animated.View
-    style={[styles.tile, Platform.OS === 'web' && webDragStyle,
+    style={[inSlot ? styles.tileInSlot : styles.tile, !inSlot && grid && styles.tileGrid, Platform.OS === 'web' && webDragStyle,
       dragging && styles.dragging, { transform: offset.getTranslateTransform() }]}
     {...(Platform.OS === 'web' ? webHandlers : responder.current.panHandlers)}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={() => {
@@ -118,6 +119,8 @@ export function StoryOrderBoard({ frames, language, highlightedId, disabled, onS
   frames: Frame[]; language: AppLanguage; highlightedId?: string; disabled: boolean;
   onSubmit: (answer: string) => void; onDragChange: (active: boolean) => void;
 }) {
+  const { width } = useWindowDimensions();
+  const twoByTwo = width < 600;
   const [slots, setSlots] = useState<(string | null)[]>(() => frames.map(() => null));
   const zones = useRef<(ComponentRef<typeof View> | null)[]>([]);
   const text = copy[language];
@@ -135,26 +138,31 @@ export function StoryOrderBoard({ frames, language, highlightedId, disabled, onS
   };
 
   return <View style={styles.board}>
-    <Text style={styles.instruction}>{text.instruction}</Text>
-    <View style={[styles.row, styles.sourceRow]}>
-      {frames.map((frame, index) => {
-        const placed = slots.includes(frame.id);
-        return placed ? <View key={frame.id} style={[styles.tile, styles.sourcePlaceholder]} /> : (
-          <DraggableFrame key={frame.id} frame={frame} disabled={disabled} highlighted={frame.id === highlightedId}
-            label={text.frame + ' ' + formatNumberDigits(index + 1, language)}
-            onDragChange={onDragChange}
-            onDrop={(x, y) => drop(frame.id, x, y)}
-            onPress={() => setSlots(previous => arrangeStoryFrame(previous, frame.id, previous.indexOf(null)))} />
-        );
-      })}
-    </View>
+    {!complete && (
+      <>
+        <Text style={styles.instruction}>{text.instruction}</Text>
+        <View style={[styles.row, styles.sourceRow, twoByTwo && styles.gridRow]}>
+          {frames.map((frame, index) => {
+            const placed = slots.includes(frame.id);
+            return placed ? <View key={frame.id} style={[styles.tile, twoByTwo && styles.tileGrid, styles.sourcePlaceholder]} /> : (
+              <DraggableFrame key={frame.id} frame={frame} disabled={disabled} highlighted={frame.id === highlightedId}
+                grid={twoByTwo}
+                label={text.frame + ' ' + formatNumberDigits(index + 1, language)}
+                onDragChange={onDragChange}
+                onDrop={(x, y) => drop(frame.id, x, y)}
+                onPress={() => setSlots(previous => arrangeStoryFrame(previous, frame.id, previous.indexOf(null)))} />
+            );
+          })}
+        </View>
+      </>
+    )}
     <Text style={styles.title}>{text.panel}</Text>
-    <View style={styles.row}>
+    <View style={[styles.row, twoByTwo && styles.gridRow]}>
       {slots.map((id, index) => {
         const frame = frames.find(item => item.id === id);
         const number = formatNumberDigits(index + 1, language);
-        return <View key={index} ref={node => { zones.current[index] = node; }} collapsable={false} style={[styles.tile, styles.slot]}>
-          {frame ? <DraggableFrame frame={frame} disabled={disabled} label={text.remove + ' · ' + text.slot + ' ' + number}
+        return <View key={index} ref={node => { zones.current[index] = node; }} collapsable={false} style={[styles.tile, twoByTwo && styles.tileGrid, styles.slot]}>
+          {frame ? <DraggableFrame frame={frame} disabled={disabled} inSlot label={text.remove + ' · ' + text.slot + ' ' + number}
             onDragChange={onDragChange} onDrop={(x, y) => drop(frame.id, x, y)}
             onPress={() => setSlots(previous => previous.map((value, i) => i === index ? null : value))} /> : null}
           <View pointerEvents="none" style={styles.number}><Text style={styles.numberText}>{number}</Text></View>
@@ -168,12 +176,15 @@ export function StoryOrderBoard({ frames, language, highlightedId, disabled, onS
 }
 
 const styles = StyleSheet.create({
-  board: { gap: 10, padding: 10, borderRadius: 18, backgroundColor: '#EAF7EF' },
-  instruction: { color: '#315E4B', fontSize: 14, fontWeight: '700', textAlign: 'center' },
-  title: { color: '#215B45', fontSize: 16, fontWeight: '900', textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 5, alignItems: 'stretch' },
+  board: { gap: 6, padding: 8, borderRadius: 18, backgroundColor: '#EAF7EF' },
+  instruction: { color: '#315E4B', fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  title: { color: '#215B45', fontSize: 14, fontWeight: '900', textAlign: 'center' },
+  row: { flexDirection: 'row', gap: 6, alignItems: 'stretch' },
+  gridRow: { flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6 },
   sourceRow: { zIndex: 2 },
-  tile: { flex: 1, minWidth: 0, minHeight: 56, aspectRatio: 1.13 },
+  tile: { flex: 1, minWidth: 0, minHeight: 58, aspectRatio: 1.32 },
+  tileGrid: { flexBasis: '48.5%', flexGrow: 0, minHeight: 56, aspectRatio: 1.75 },
+  tileInSlot: { flex: 1, width: '100%', height: '100%' },
   dragging: { zIndex: 8, elevation: 8 },
   frame: { flex: 1, borderRadius: 10, borderWidth: 2, borderColor: '#FFFFFF', overflow: 'hidden' },
   highlighted: { borderColor: '#D99A2A', borderWidth: 3 },

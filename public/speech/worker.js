@@ -1,19 +1,42 @@
 let fallbackEngine;
 let neuralModule;
+const neuralReady = new Map();
+const neuralWarming = new Set();
+
+function warmNeural(lang) {
+  if (neuralReady.has(lang) || neuralWarming.has(lang)) return;
+  neuralWarming.add(lang);
+  neuralModule ??= import('./indic-neural.mjs');
+  neuralModule
+    .then(module => module.synthesizeIndicSpeech(' ', lang, 'female'))
+    .then(() => {
+      neuralReady.set(lang, true);
+    })
+    .catch(() => {
+      neuralReady.set(lang, false);
+    })
+    .finally(() => {
+      neuralWarming.delete(lang);
+    });
+}
 
 async function synthesize(text, lang, gender, pitch) {
-  let deadline;
-  try {
-    neuralModule ??= import('./indic-neural.mjs');
-    const neural = await Promise.race([
-      neuralModule.then(module => module.synthesizeIndicSpeech(text, lang, gender)),
-      new Promise(resolve => { deadline = setTimeout(() => resolve(null), 7000); }),
-    ]);
-    if (neural?.samples.length) return { chunks: [neural.samples], sampleRate: neural.sampleRate };
-  } catch (error) {
-    console.warn('Neural speech is temporarily unavailable', error);
-  } finally {
-    clearTimeout(deadline);
+  if (neuralReady.get(lang) === true) {
+    let deadline;
+    try {
+      neuralModule ??= import('./indic-neural.mjs');
+      const neural = await Promise.race([
+        neuralModule.then(module => module.synthesizeIndicSpeech(text, lang, gender)),
+        new Promise(resolve => { deadline = setTimeout(() => resolve(null), 3000); }),
+      ]);
+      if (neural?.samples.length) return { chunks: [neural.samples], sampleRate: neural.sampleRate };
+    } catch (error) {
+      console.warn('Neural speech is temporarily unavailable', error);
+    } finally {
+      clearTimeout(deadline);
+    }
+  } else {
+    warmNeural(lang);
   }
 
   fallbackEngine ??= import('./vendor/espeak-ng.js')

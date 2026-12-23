@@ -77,7 +77,7 @@ interface AppContextValue {
   updateProgress: (newProg: Partial<UserProgress>) => Promise<void>;
   addCoins: (amount: number) => Promise<void>;
   claimMysteryReward: (date: string, stars: number, coins: number, stickerId?: string) => Promise<boolean>;
-  claimLocalCoinReward: (legacyKey: string, itemId: string, coins: number) => Promise<boolean>;
+  claimLocalCoinReward: (legacyKey: string, itemId: string, coins: number, stars?: number) => Promise<boolean>;
   unlockDailyStreakSticker: (stickerId: string) => Promise<boolean>;
   claimMissionRewards: (date: string, rewards: { id: string; coins: number }[], legacyKey: string) => Promise<boolean>;
   claimMissionChest: (date: string, reward: { coins: number; stars: number; water: number }) => Promise<boolean>;
@@ -602,8 +602,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const claimMysteryReward: AppContextValue['claimMysteryReward'] = (date, stars, coins, stickerId) =>
     applyLocalReward(() => storageService.claimMysteryReward(date, stars, coins, stickerId));
 
-  const claimLocalCoinReward: AppContextValue['claimLocalCoinReward'] = (legacyKey, itemId, coins) =>
-    applyLocalReward(() => storageService.claimLocalCoinReward(legacyKey, itemId, coins)).catch(() => false);
+  const claimLocalCoinReward: AppContextValue['claimLocalCoinReward'] = (legacyKey, itemId, coins, stars = 0) =>
+    applyLocalReward(() => storageService.claimLocalCoinReward(legacyKey, itemId, coins, stars)).catch(() => false);
 
   const unlockDailyStreakSticker: AppContextValue['unlockDailyStreakSticker'] = stickerId =>
     applyLocalReward(() => storageService.unlockDailyStreakSticker(stickerId)).catch(() => false);

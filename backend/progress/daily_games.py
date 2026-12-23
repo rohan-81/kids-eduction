@@ -284,6 +284,9 @@ class DailyAttemptView(APIView):
             defaults=dict(age_group=age, answer=answer, hints=hints, time_ms=time_ms, correct=correct,
                           stars=stars, points=points, flagged=time_ms < 1000),
         )
+        if created and attempt.stars > 0:
+            wallet, _ = ChildWallet.objects.get_or_create(child_profile=child)
+            ChildWallet.objects.filter(pk=wallet.pk).update(total_stars=F('total_stars') + attempt.stars)
         return Response({'stars': attempt.stars, 'points': attempt.points, 'created': created})
 
 

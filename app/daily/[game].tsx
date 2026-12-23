@@ -5,7 +5,7 @@ import { Image } from 'expo-image';
 import Svg, { Path } from 'react-native-svg';
 import { DAILY_MAP_SHAPES } from '../../src/data/dailyMapData';
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { AudioSpeakerButton } from '../../src/components/AudioSpeakerButton';
+import { AppIcon } from '../../src/components/AppIcon';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
 import { Header } from '../../src/components/Header';
 import { ClayButton } from '../../src/components/clay';
@@ -37,8 +37,8 @@ const countArt = {
 const answerHeading = { en: 'Choose an answer', gu: 'જવાબ પસંદ કરો', hi: 'जवाब चुनो' };
 const ROUND_SECONDS = 60;
 const finishCopy = {
-  gu: { result: 'શાબાશ!', zeroResult: 'સાચો જવાબ!', all: 'આજની બધી રમતો પૂરી!', next: 'આગલી રમત', hub: 'આજની રમત પર પાછા જાઓ', sequence: 'વાર્તાનો સાચો ક્રમ', picked: 'ચિત્રો પસંદ કર્યાં' },
-  hi: { result: 'शाबाश!', zeroResult: 'सही जवाब!', all: 'आज के सभी खेल पूरे!', next: 'अगला खेल', hub: 'आज के खेलों पर वापस जाएँ', sequence: 'कहानी का सही क्रम', picked: 'चित्र चुने' },
+  gu: { result: 'શાબાશ!', zeroResult: 'કોઈ વાંધો નહીં!', all: 'આજની બધી રમતો પૂરી!', next: 'આગલી રમત', hub: 'આજની રમત પર પાછા જાઓ', sequence: 'વાર્તાનો સાચો ક્રમ', picked: 'ચિત્રો પસંદ કર્યાં' },
+  hi: { result: 'शाबाश!', zeroResult: 'अच्छी कोशिश!', all: 'आज के सभी खेल पूरे!', next: 'अगला खेल', hub: 'आज के खेलों पर वापस जाएँ', sequence: 'कहानी का सही क्रम', picked: 'चित्र चुने' },
   en: { result: 'Well Done!', zeroResult: 'Good Try!', all: 'Today’s games are complete!', next: 'Next Game', hub: 'Back to today’s games', sequence: 'The story in order', picked: 'Pictures selected' },
 };
 const OPTION_TINTS = ['#E9FCF1', '#FFF6DF', '#F3ECFF', '#FFEBF1'];
@@ -120,15 +120,17 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
     if (!ready || stars !== undefined) return;
     const tick = () => {
       const now = Date.now();
-      if (showTimer) {
-        if (answerStartedAt.current === undefined && now - questionOpenedAt.current >= 12_000) {
-          answerStartedAt.current = now;
-        }
-        if (answerStartedAt.current !== undefined) {
+      if (answerStartedAt.current === undefined && now - questionOpenedAt.current >= 12_000) {
+        answerStartedAt.current = now;
+      }
+      if (answerStartedAt.current !== undefined) {
+        if (showTimer) {
           setRemainingSeconds(Math.max(0, ROUND_SECONDS - Math.floor((now - answerStartedAt.current) / 1000)));
         }
+        setElapsedMs(Math.max(0, now - answerStartedAt.current));
+      } else {
+        setElapsedMs(0);
       }
-      setElapsedMs(Math.max(0, now - (answerStartedAt.current ?? questionOpenedAt.current)));
     };
     const interval = setInterval(tick, 150);
     return () => clearInterval(interval);
@@ -234,9 +236,9 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
     const speedBonus = ageGroup === '6-8' && timeMs < 20_000;
     const score = scoreDailyGame(correct, hints, retry.current, golden, speedBonus);
     const speed = ageGroup === '6-8' ? Math.max(0, 20 - Math.floor((timeMs * 20) / 30_000)) : 20;
-    const estimatedPoints = correct ? (60 + (2 - hints) * 10 + speed) * (golden ? 2 : 1) : 10;
+    const estimatedPoints = correct ? (60 + (2 - hints) * 10 + speed) * (golden ? 2 : 1) : (answer !== null ? 10 : 0);
     const answerLabel = question.options.find(option => option.id === question.answer)?.label;
-    const message = correct ? copy.correct : [copy.answer, answerLabel].filter(Boolean).join(' · ');
+    const message = correct ? copy.correct : (answer === null && !answerLabel ? endCopy.zeroResult : [copy.answer, answerLabel].filter(Boolean).join(' · '));
     saving.current = true;
     setPending(true);
     try {
@@ -260,7 +262,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
         if (correct) soundEffects.playCorrectSound();
         playSpeech(message);
         if (score) {
-          void claimLocalCoinReward(DAILY_COIN_LEDGER, `${scope}:${day}:${game}`, score * COINS_PER_DAILY_STAR).catch(() => {});
+          void claimLocalCoinReward(DAILY_COIN_LEDGER, `${scope}:${day}:${game}`, score * COINS_PER_DAILY_STAR, score).catch(() => {});
         }
         if (child) {
           void syncDailyResults(scope, child).then(async results => {
@@ -426,9 +428,15 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                 </Text>
                 {question.storyTitle && <Text style={styles.questionInstruction}>{copy.storyPrompt}</Text>}
                 {question.scene && <Text style={styles.questionInstruction}>{question.scene}</Text>}
-                <View style={styles.listenPill}>
-                  <AudioSpeakerButton size={44} label={copy.listen} onPress={readQuestion} labelColor="#0369A1" />
-                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={copy.listen}
+                  onPress={readQuestion}
+                  style={({ pressed }) => [styles.listenPill, pressed && styles.highlight]}
+                >
+                  <AppIcon name="speaker" size={18} />
+                  <Text style={styles.listenPillText}>{copy.listen}</Text>
+                </Pressable>
               </View>
             </View>
 
@@ -547,22 +555,6 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                 <Glyph name="next" size={16} color="#50367C" strokeWidth={2.3} />
               </Pressable>
             </View>
-
-            {/* 3-Star Preview Meter (Imgs 2 & 3) */}
-            <View style={styles.starMeter}>
-              <View style={styles.starMeterRow}>
-                {[1, 2, 3].map(idx => (
-                  <Glyph
-                    key={idx}
-                    name="star"
-                    size={idx === 2 ? 32 : 24}
-                    color={idx <= earnableStars ? '#F59E0B' : '#CBD5E1'}
-                    strokeWidth={2.2}
-                  />
-                ))}
-              </View>
-              <Text style={styles.starMeterHint}>{ui.firstTryStars}</Text>
-            </View>
           </> : null}
 
           {stars === undefined && !!feedback && (
@@ -587,12 +579,14 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                 {stars > 0 ? endCopy.result : endCopy.zeroResult}
               </Text>
               {timedOut && <Text style={styles.timeoutNote}>{boardCopy.outOfTime}</Text>}
-              <View style={styles.answerPill}>
-                {correctOption?.visual ? <DailyVisual3D visual={correctOption.visual} size={24} /> : null}
-                <Text style={styles.answerPillText} numberOfLines={2}>
-                  {ui.rightAnswer}: {correctOption?.label || gameTitle} ✓
-                </Text>
-              </View>
+              {game !== 'story' && (
+                <View style={styles.answerPill}>
+                  {correctOption?.visual ? <DailyVisual3D visual={correctOption.visual} size={24} /> : null}
+                  <Text style={styles.answerPillText} numberOfLines={2}>
+                    {ui.rightAnswer}: {correctOption?.label || gameTitle} ✓
+                  </Text>
+                </View>
+              )}
             </View>
 
             {/* 3-Column Stats Row: Points, Time, Hints (Img 4) */}
@@ -766,33 +760,35 @@ const styles = StyleSheet.create({
   raceFill: { height: '100%', borderRadius: 99 },
   aheadPill: { backgroundColor: '#DCFCE7', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderColor: '#86EFAC' },
   aheadText: { color: '#15803D', fontSize: 10, fontWeight: '900' },
-  questionSection: { alignItems: 'center', gap: 10, paddingTop: 4 },
+  questionSection: { alignItems: 'center', gap: 6, paddingTop: 2 },
   golden: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6,
+    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 5,
     borderRadius: 99, backgroundColor: '#F59E0B', borderWidth: 1, borderColor: '#D97706',
   },
   goldenText: { fontSize: 12, fontWeight: '900', color: '#FFFFFF' },
   questionCard: {
-    width: '100%', marginTop: 14, borderRadius: 24, borderWidth: 2, borderColor: '#D8C2FA',
-    backgroundColor: '#FFFDF7', paddingHorizontal: 16, paddingTop: 28, paddingBottom: 16,
-    alignItems: 'center', gap: 10,
+    width: '100%', marginTop: 10, borderRadius: 22, borderWidth: 2, borderColor: '#D8C2FA',
+    backgroundColor: '#FFFDF7', paddingHorizontal: 14, paddingTop: 22, paddingBottom: 12,
+    alignItems: 'center', gap: 6,
   },
   questionCardGolden: { borderColor: '#F2B830', backgroundColor: '#FFFDF0' },
-  questionCardWide: { paddingHorizontal: 28, paddingTop: 32 },
+  questionCardWide: { paddingHorizontal: 28, paddingTop: 30 },
   questionOrb: {
-    position: 'absolute', top: -22, width: 44, height: 44, borderRadius: 22,
+    position: 'absolute', top: -18, width: 38, height: 38, borderRadius: 19,
     backgroundColor: '#FEF3C7', borderWidth: 2, borderColor: '#F59E0B',
     alignItems: 'center', justifyContent: 'center',
   },
-  questionOrbImg: { width: 30, height: 30 },
-  questionText: { fontSize: 22, fontWeight: '900', color: '#331E54', textAlign: 'center', lineHeight: 30 },
+  questionOrbImg: { width: 26, height: 26 },
+  questionText: { fontSize: 20, fontWeight: '900', color: '#331E54', textAlign: 'center', lineHeight: 26 },
   questionTextWide: { fontSize: 28, lineHeight: 38 },
-  questionInstruction: { color: '#614887', fontSize: 14, fontWeight: '700', textAlign: 'center' },
+  questionInstruction: { color: '#614887', fontSize: 13, fontWeight: '700', textAlign: 'center' },
   listenPill: {
-    marginTop: 4, backgroundColor: '#E0F2FE', borderWidth: 1.5, borderColor: '#7DD3FC',
-    borderBottomWidth: 3, borderBottomColor: '#38BDF8', borderRadius: 20,
-    paddingHorizontal: 16, paddingVertical: 6, alignItems: 'center',
+    marginTop: 2, flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: '#E0F2FE', borderWidth: 1.5, borderColor: '#7DD3FC',
+    borderBottomWidth: 3, borderBottomColor: '#38BDF8', borderRadius: 99,
+    paddingHorizontal: 14, paddingVertical: 6,
   },
+  listenPillText: { color: '#0369A1', fontSize: 13, fontWeight: '800' },
   buttonText: { fontSize: 16, color: '#3B2064', fontWeight: '800', textAlign: 'center' },
   picture: { width: '100%', height: 220 },
   scene: { width: 108, height: 80, borderRadius: 10 },

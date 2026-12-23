@@ -627,7 +627,7 @@ export default function LoginScreen() {
                 : 'Reset Parent Password'}
             </Text>
 
-            <AuthErrorBanner message={forgotErrorMsg} style={{ marginBottom: 12 }} />
+            <AuthErrorBanner message={forgotErrorMsg ? localizeAuthError(forgotErrorMsg, language) : ''} style={{ marginBottom: 12 }} />
 
             {forgotStatusMsg ? (
               <View style={styles.modalSuccessBox}>
