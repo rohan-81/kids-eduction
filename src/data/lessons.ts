@@ -10854,6 +10854,43 @@ function resolveLessonDisplayLabels(
     };
   }
 
+  // 1.5 Real-world label normalization for Time & Indian Currency coins (covers live API rows too)
+  const realWorldLabels: Record<string, Record<'gu' | 'hi' | 'en', { primaryLabel: string; secondaryBracket: string }>> = {
+    'time-clock-hours': {
+      gu: { primaryLabel: 'ઘડિયાળ અને કલાક', secondaryBracket: '' },
+      hi: { primaryLabel: 'घड़ी और घंटे', secondaryBracket: '' },
+      en: { primaryLabel: 'Clock Hours', secondaryBracket: '' },
+    },
+    'time-am-pm': {
+      gu: { primaryLabel: 'બપોર પહેલાં અને પછી', secondaryBracket: 'AM / PM' },
+      hi: { primaryLabel: 'दोपहर से पहले और बाद', secondaryBracket: 'AM / PM' },
+      en: { primaryLabel: 'AM & PM', secondaryBracket: 'Before & After Noon' },
+    },
+    'money-coin-1': {
+      gu: { primaryLabel: '૧ રૂપિયાનો સિક્કો', secondaryBracket: '' },
+      hi: { primaryLabel: '₹१ का सिक्का', secondaryBracket: '' },
+      en: { primaryLabel: '₹1 Coin', secondaryBracket: '' },
+    },
+    'money-coin-2': {
+      gu: { primaryLabel: '૨ રૂપિયાનો સિક્કો', secondaryBracket: '' },
+      hi: { primaryLabel: '₹२ का सिक्का', secondaryBracket: '' },
+      en: { primaryLabel: '₹2 Coin', secondaryBracket: '' },
+    },
+    'money-coin-5': {
+      gu: { primaryLabel: '૫ રૂપિયાનો સિક્કો', secondaryBracket: '' },
+      hi: { primaryLabel: '₹५ का सिक्का', secondaryBracket: '' },
+      en: { primaryLabel: '₹5 Coin', secondaryBracket: '' },
+    },
+    'money-coin-10': {
+      gu: { primaryLabel: '૧૦ રૂપિયાનો સિક્કો', secondaryBracket: '' },
+      hi: { primaryLabel: '₹१० का सिक्का', secondaryBracket: '' },
+      en: { primaryLabel: '₹10 Coin', secondaryBracket: '' },
+    },
+  };
+  if (item.id && realWorldLabels[item.id]?.[language]) {
+    return realWorldLabels[item.id][language];
+  }
+
   // 2. Math Category
   if (item.categoryId === 'math') {
     const measLabels: Record<string, Record<'gu' | 'hi' | 'en', { primaryLabel: string; secondaryBracket: string }>> = {

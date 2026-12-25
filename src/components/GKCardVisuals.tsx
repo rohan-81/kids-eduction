@@ -480,19 +480,23 @@ export function formatGKCardTitle(
     const [name, capital] = enPart.split(arrow).map((s) => s.trim());
 
     if (language === 'gu') {
+      const capMatch = guPart.match(/\(([^)]+)\)/);
       const guName = guPart ? guPart.replace(/\(.*?\)/g, '').trim() : name;
+      const guCapital = capMatch ? capMatch[1].trim() : capital;
       return {
         primaryName: guName || name,
-        detailPill: `📍 ${capital}`,
-        localSub: `(${name} — ${capital})`,
+        detailPill: guCapital ? `📍 ${guCapital}` : '',
+        localSub: '',
       };
     }
     if (language === 'hi') {
+      const capMatch = hiPart.match(/\(([^)]+)\)/);
       const hiName = hiPart ? hiPart.replace(/\(.*?\)/g, '').trim() : name;
+      const hiCapital = capMatch ? capMatch[1].trim() : capital;
       return {
         primaryName: hiName || name,
-        detailPill: `📍 ${capital}`,
-        localSub: `(${name} — ${capital})`,
+        detailPill: hiCapital ? `📍 ${hiCapital}` : '',
+        localSub: '',
       };
     }
     return {
