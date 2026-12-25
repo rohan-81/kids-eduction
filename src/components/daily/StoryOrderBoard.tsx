@@ -6,6 +6,7 @@ import type { AppLanguage } from '../../types';
 import { ClayButton } from '../clay';
 import { Glyph } from '../fun/KidIcons';
 import { formatNumberDigits } from '../../utils/languageData';
+import { webStyle } from '../../utils/webStyle';
 
 type Frame = { id: string; image?: number };
 type Zone = { x: number; y: number; width: number; height: number };
@@ -100,7 +101,7 @@ function DraggableFrame({ frame, label, disabled, highlighted, onPress, onDrop, 
   } as unknown as Partial<ComponentProps<typeof View>>;
 
   return <Animated.View
-    style={[inSlot ? styles.tileInSlot : styles.tile, !inSlot && grid && styles.tileGrid, Platform.OS === 'web' && webDragStyle,
+    style={[inSlot ? styles.tileInSlot : styles.tile, !inSlot && grid && styles.tileGrid, webDragStyle,
       dragging && styles.dragging, { transform: offset.getTranslateTransform() }]}
     {...(Platform.OS === 'web' ? webHandlers : responder.current.panHandlers)}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={() => {
@@ -113,7 +114,7 @@ function DraggableFrame({ frame, label, disabled, highlighted, onPress, onDrop, 
   </Animated.View>;
 }
 
-const webDragStyle = { touchAction: 'none', userSelect: 'none' } as const;
+const webDragStyle = webStyle({ touchAction: 'none', userSelect: 'none' });
 
 export function StoryOrderBoard({ frames, language, highlightedId, disabled, onSubmit, onDragChange }: {
   frames: Frame[]; language: AppLanguage; highlightedId?: string; disabled: boolean;
