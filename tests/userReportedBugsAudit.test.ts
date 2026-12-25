@@ -489,7 +489,7 @@ describe('User Reported Bugs Audit & Regression Suite', () => {
       const appJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../app.json'), 'utf-8'));
       const easJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../eas.json'), 'utf-8'));
 
-      expect(appJson.expo.ios.bundleIdentifier).toBe('com.kidszone.learning');
+      expect(appJson.expo.ios.bundleIdentifier).toBe('com.clevokids.app');
       expect(appJson.expo.ios.supportsTablet).toBe(true);
       expect(appJson.expo.ios.infoPlist.ITSAppUsesNonExemptEncryption).toBe(false);
       expect(appJson.expo.android.blockedPermissions).toEqual(

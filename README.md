@@ -6,7 +6,7 @@
 [![Django](https://img.shields.io/badge/Django-5.x-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/)
 [![Tests](https://img.shields.io/badge/Tests-64%20Suites%20%7C%20717%20Passed-brightgreen?style=flat-square)](tests/)
 
-**KidsZone** (`com.kidszone.learning`) is an offline-first, trilingual (**Gujarati • Hindi • English**) learning app for children aged **2 to 8 years**. It combines interactive lessons, handwriting tracing, 14 educational games, creative studios, coin rewards, and parent controls across **Android, iOS, and Web**.
+**KidsZone** (`com.clevokids.app`) is an offline-first, trilingual (**Gujarati • Hindi • English**) learning app for children aged **2 to 8 years**. It combines interactive lessons, handwriting tracing, 14 educational games, creative studios, coin rewards, and parent controls across **Android, iOS, and Web**.
 
 ---
 

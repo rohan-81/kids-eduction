@@ -16,7 +16,7 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.kidszone.learning",
+      "bundleIdentifier": "com.clevokids.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -27,7 +27,7 @@
         "monochromeImage": "./assets/monochrome-icon.png",
         "backgroundColor": "#46ADF2"
       },
-      "package": "com.kidszone.learning",
+      "package": "com.clevokids.app",
       "versionCode": 1,
       "permissions": [
         "INTERNET",

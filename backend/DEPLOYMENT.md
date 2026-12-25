@@ -189,7 +189,7 @@ dropdb -U kidszone_user -h localhost kidszone_restore_test
 
 ## 9. Android Release Signing & AAB Build Preparation
 
-- `applicationId`: `com.kidszone.learning` (`android/app/build.gradle`)
+- `applicationId`: `com.clevokids.app` (`android/app/build.gradle`)
 - Store release keystores (`.jks`) **outside Git** (already gitignored by `*.jks`) and manage cloud builds via EAS (`eas.json` `production` profile) or CI secrets:
   - Required EAS/build secrets: `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_MEDIA_URL` (ending in `/media`), `EXPO_PUBLIC_SUPPORT_EMAIL`, and optional `EXPO_PUBLIC_SENTRY_DSN` / `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`.
   - Release build command (when keystore / EAS credentials are authorized): `eas build --platform android --profile production` (produces Play-ready signed `.aab`).
