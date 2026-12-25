@@ -20,18 +20,20 @@ export function DailyHomeCard() {
   const [status, setStatus] = useState<{ scope: string; day: number; remaining: number }>();
   useFocusEffect(useCallback(() => {
     let active = true;
+    let midnightTimer: ReturnType<typeof setTimeout> | null = null;
     const refresh = () => {
-      const { day } = dailyClock();
+      const { day, remainingSeconds } = dailyClock();
       readDailyResults(scope).then(results => {
         if (active) {
           const remaining = availableDailyGames(ageGroup).filter(game => results[day]?.[game] === undefined).length;
           setStatus({ scope, day, remaining });
         }
       }).catch(() => { if (active) setStatus(undefined); });
+      if (midnightTimer) clearTimeout(midnightTimer);
+      midnightTimer = setTimeout(refresh, Math.max(1000, (remainingSeconds + 2) * 1000));
     };
     refresh();
-    const timer = setInterval(refresh, 30_000);
-    return () => { active = false; clearInterval(timer); };
+    return () => { active = false; if (midnightTimer) clearTimeout(midnightTimer); };
   }, [scope, ageGroup]));
   return (
     <ClayPressCard accessibilityLabel={copy.title} colors={cardColors} style={styles.card}

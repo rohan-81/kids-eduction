@@ -55,6 +55,11 @@ module.exports = function withSmallAndroidApk(config) {
     const arm64Only = process.env.ANDROID_ARM64_ONLY === '1' || profile === 'development';
     const archList = arm64Only ? 'arm64-v8a' : 'armeabi-v7a,arm64-v8a';
     const props = [
+      { key: 'org.gradle.jvmargs', value: '-Xmx2560m -XX:MaxMetaspaceSize=512m' },
+      { key: 'org.gradle.parallel', value: 'true' },
+      { key: 'org.gradle.caching', value: 'true' },
+      { key: 'org.gradle.workers.max', value: '4' },
+      { key: 'kotlin.incremental', value: 'true' },
       { key: 'reactNativeArchitectures', value: archList },
       { key: 'expo.useLegacyPackaging', value: 'true' },
       { key: 'expo.gif.enabled', value: 'false' },

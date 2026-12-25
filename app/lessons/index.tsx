@@ -960,15 +960,15 @@ export default function CategoryLessonsScreen() {
                         : 'Patterns & Sequences'
                     : currentCategory.id === 'math'
                       ? mathOperation === 'meas' || (subcategoryId || '').toLowerCase() === 'measurement'
-                        ? language === 'gu' ? 'માપન (Measurement)' : language === 'hi' ? 'मापन' : 'Measurement'
+                        ? language === 'gu' ? 'માપન' : language === 'hi' ? 'मापन' : 'Measurement'
                         : mathOperation === 'div' || (subcategoryId || '').toLowerCase() === 'division'
-                          ? language === 'gu' ? 'ભાગાકાર (Division)' : language === 'hi' ? 'भाग' : 'Division'
+                          ? language === 'gu' ? 'ભાગાકાર' : language === 'hi' ? 'भाग' : 'Division'
                           : mathOperation === 'mul' || (subcategoryId || '').toLowerCase() === 'multiplication'
-                            ? language === 'gu' ? 'ગુણાકાર (Multiplication)' : language === 'hi' ? 'गुणा' : 'Multiplication'
+                            ? language === 'gu' ? 'ગુણાકાર' : language === 'hi' ? 'गुणा' : 'Multiplication'
                             : mathOperation === 'frac' || (subcategoryId || '').toLowerCase() === 'fractions'
-                              ? language === 'gu' ? 'અપૂર્ણાંક (Fractions)' : language === 'hi' ? 'भिन्न' : 'Fractions'
+                              ? language === 'gu' ? 'અપૂર્ણાંક' : language === 'hi' ? 'भिन्न' : 'Fractions'
                               : mathOperation === 'dec' || (subcategoryId || '').toLowerCase() === 'decimals'
-                                ? language === 'gu' ? 'દશાંશ (Decimals)' : language === 'hi' ? 'दशमलव' : 'Decimals'
+                                ? language === 'gu' ? 'દશાંશ' : language === 'hi' ? 'दशमलव' : 'Decimals'
                                 : language === 'gu'
                                   ? 'ગણિત'
                                   : language === 'hi'
@@ -1397,8 +1397,8 @@ export default function CategoryLessonsScreen() {
   const rawMathOps: MathOpItem[] = [
     {
       id: 'all',
-      labelGu: 'બધું (All)',
-      labelHi: 'सभी (All)',
+      labelGu: 'બધું',
+      labelHi: 'सभी',
       labelEn: 'All',
       symbol: '🔢',
       accentColor: '#2563EB',

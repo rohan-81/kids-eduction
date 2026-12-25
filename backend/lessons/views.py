@@ -11,6 +11,7 @@ import os
 import re
 import logging
 from config.media import serve_media
+from config.catalog_cache import PublicCatalogCacheMixin
 from .models import Category, Lesson, CharacterAsset
 from .serializers import CategorySerializer, LessonSerializer, CharacterAssetSerializer
 
@@ -57,7 +58,7 @@ class AnimalAudioView(APIView):
             logger.exception('Failed to read animal audio %s', target_file.name)
             return Response({'error': 'Audio could not be loaded.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
+class CategoryViewSet(PublicCatalogCacheMixin, viewsets.ReadOnlyModelViewSet):
     queryset = Category.objects.filter(is_active=True).order_by('order', 'slug')
     serializer_class = CategorySerializer
     pagination_class = None

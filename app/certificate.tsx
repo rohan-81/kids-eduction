@@ -31,6 +31,18 @@ import {
   type CertificateArtKey,
 } from '../src/data/certificatesData';
 
+function ensureCertificateFonts(): void {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  const id = 'clevo-cert-google-fonts';
+  if (document.getElementById(id)) return;
+  const link = document.createElement('link');
+  link.id = id;
+  link.rel = 'stylesheet';
+  link.href =
+    'https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Great+Vibes&display=swap';
+  document.head.appendChild(link);
+}
+
 const ART_BY_KEY: Record<CertificateArtKey, { art: BadgeArt; tone: TokenTone }> = {
   explore: { art: SUBJECT_CARD_ART.star, tone: 'gold' },
   gu: { art: HOME_CARD_ART.abc.gu, tone: 'lavender' },
@@ -111,6 +123,7 @@ export default function CertificateScreen() {
 
   useEffect(() => {
     if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      ensureCertificateFonts();
       const styleId = 'certificate-print-exclusive-styles';
       let styleTag = document.getElementById(styleId) as HTMLStyleElement | null;
       if (!styleTag) {

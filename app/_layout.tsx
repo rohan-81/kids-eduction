@@ -8,7 +8,6 @@ import { StatusBar } from 'expo-status-bar';
 import { Image as ExpoImage } from 'expo-image';
 import { AppProvider, useSettings } from '../src/context/AppContext';
 import { kidPalette, kidSizes } from '../src/theme/kidTheme';
-import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { crashReportingService } from '../src/services/crashReportingService';
 import { DEFAULT_PREFERENCES, storageService } from '../src/services/storageService';
 import type { AppLanguage } from '../src/types';
@@ -49,8 +48,7 @@ import { audioService, ensureNativeAudioMode, type SpeechFailure } from '../src/
 import { rhymeAudioService } from '../src/services/rhymeAudioService';
 import { soundEffects } from '../src/services/soundEffects';
 import { ScreenWellnessOverlay } from '../src/components/ScreenWellnessOverlay';
-import { schedulePrefetchCharacterAssets } from '../src/services/assetPrefetchService';
-import { apiService } from '../src/services/apiService';
+import { warmUpBackend } from '../src/services/backendWarmup';
 import { contentPackService } from '../src/services/contentPackService';
 
 function GlobalAudioRouteWatcher() {
@@ -278,9 +276,11 @@ export default function RootLayout() {
     crashReportingService.init();
     audioService.loadNativeVoices().catch(() => {});
     contentPackService.init().then((installed) => {
-      apiService.warmUpBackend();
+      warmUpBackend();
       if (!installed) {
-        schedulePrefetchCharacterAssets();
+        void import('../src/services/assetPrefetchService')
+          .then((mod) => mod.schedulePrefetchCharacterAssets())
+          .catch(() => {});
       }
     }).catch(() => {});
 
@@ -312,7 +312,7 @@ export default function RootLayout() {
         link.id = fontLinkId;
         link.rel = 'stylesheet';
         link.href =
-          'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Great+Vibes&display=swap';
+          'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap';
         document.head.appendChild(link);
 
         const style = document.createElement('style');
@@ -329,12 +329,12 @@ export default function RootLayout() {
              Gujarati: Noto Sans Gujarati
              Hindi: Noto Sans Devanagari
           */
-          *, *::before, *::after, html, body, div, span, p, h1, h2, h3, h4, h5, h6, a, button, input, select, textarea, [dir="ltr"], [dir="rtl"], [dir="auto"] {
-            font-family: 'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Inter', 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+          html, body, #root, button, input, select, textarea {
+            font-family: 'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Inter', 'Noto Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
             text-rendering: optimizeLegibility;
-            letter-spacing: normal !important;
+            letter-spacing: normal;
           }
 
           /* Global safeguards: prevent clipping of upper matras (શિરોરેખા/માત્રા) and lower vowel signs */
@@ -383,12 +383,17 @@ export default function RootLayout() {
           }
         }
       };
-      window.addEventListener('pointerdown', handleWebPointerDown, { passive: true });
-      window.addEventListener('popstate', () => {
+      const handleWebPopState = () => {
         if (document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
-      });
+      };
+      window.addEventListener('pointerdown', handleWebPointerDown, { passive: true });
+      window.addEventListener('popstate', handleWebPopState);
+      return () => {
+        window.removeEventListener('pointerdown', handleWebPointerDown);
+        window.removeEventListener('popstate', handleWebPopState);
+      };
     }
   }, []);
 
@@ -402,7 +407,6 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         {/* Responsive shell: full-bleed signature sky-to-sunshine gradient background */}
         <View style={shellStyles.page}>
-          <AppGlobalBackground id="shellGlobalBg" />
           <View style={shellStyles.column}>
             <Stack
               screenOptions={{

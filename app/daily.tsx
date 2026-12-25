@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -50,6 +50,30 @@ function sumWeek(results: DailyResults, start: number) {
   return total;
 }
 
+const DailyCountdownClock = memo(function DailyCountdownClock({ language, compact }: { language: 'gu' | 'hi' | 'en'; compact: boolean }) {
+  const [remainingSeconds, setRemainingSeconds] = useState(() => dailyClock().remainingSeconds);
+  useFocusEffect(useCallback(() => {
+    setRemainingSeconds(dailyClock().remainingSeconds);
+    const interval = setInterval(() => setRemainingSeconds(dailyClock().remainingSeconds), 1000);
+    return () => clearInterval(interval);
+  }, []));
+  const hours = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
+  const minutes = String(Math.floor(remainingSeconds / 60) % 60).padStart(2, '0');
+  const seconds = String(remainingSeconds % 60).padStart(2, '0');
+  return (
+    <View style={styles.timerRow}>
+      {[hours, minutes, seconds].map((part, idx) => (
+        <View key={idx} style={styles.timerGroup}>
+          <View style={[styles.timerBox, compact && styles.timerBoxCompact]}>
+            <Text style={[styles.timerDigit, compact && styles.timerDigitCompact]}>{formatNumberDigits(part, language)}</Text>
+          </View>
+          {idx < 2 && <Text style={styles.timerColon}>:</Text>}
+        </View>
+      ))}
+    </View>
+  );
+});
+
 export default function DailyScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -93,9 +117,14 @@ export default function DailyScreen() {
   }, [mascotFloat]);
 
   useFocusEffect(useCallback(() => {
-    setClock(dailyClock());
-    const interval = setInterval(() => setClock(dailyClock()), 1000);
-    return () => clearInterval(interval);
+    const syncDay = () => {
+      const next = dailyClock();
+      setClock(prev => prev.day === next.day && prev.weekday === next.weekday ? prev : next);
+      return next.remainingSeconds;
+    };
+    const rem = syncDay();
+    const midnightTimer = setTimeout(syncDay, Math.max(1000, (rem + 2) * 1000));
+    return () => clearTimeout(midnightTimer);
   }, []));
 
   useFocusEffect(useCallback(() => {
@@ -182,10 +211,6 @@ export default function DailyScreen() {
     .map(week => DAILY_STREAK_STICKERS[questionIndex(week, DAILY_STREAK_STICKERS.length)])
     .find(item => !wallet.unlockedStickers?.includes(item.id));
 
-  const hours = String(Math.floor(clock.remainingSeconds / 3600)).padStart(2, '0');
-  const minutes = String(Math.floor(clock.remainingSeconds / 60) % 60).padStart(2, '0');
-  const seconds = String(clock.remainingSeconds % 60).padStart(2, '0');
-
   const allowed = availableDailyGames(ageGroup);
   const games = DISPLAY_ORDER.filter(item => allowed.includes(item));
   const regularGamesCount = games.filter(item => item !== 'festival').length;
@@ -248,16 +273,7 @@ export default function DailyScreen() {
               </Text>
               <Text style={styles.heroSub}>{formatNumberDigits(games.length, language)} {ui.hubSub}</Text>
               <Text style={styles.clockHeading}>⏳ {ui.newGamesIn}</Text>
-              <View style={styles.timerRow}>
-                {[hours, minutes, seconds].map((part, idx) => (
-                  <View key={idx} style={styles.timerGroup}>
-                    <View style={[styles.timerBox, compact && styles.timerBoxCompact]}>
-                      <Text style={[styles.timerDigit, compact && styles.timerDigitCompact]}>{formatNumberDigits(part, language)}</Text>
-                    </View>
-                    {idx < 2 && <Text style={styles.timerColon}>:</Text>}
-                  </View>
-                ))}
-              </View>
+              <DailyCountdownClock language={language} compact={compact} />
             </View>
 
             <Animated.View style={[styles.heroMascotCol, { transform: [{ translateY: mascotFloat }] }]} pointerEvents="none">

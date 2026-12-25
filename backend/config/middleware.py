@@ -2,11 +2,13 @@ from django.middleware.gzip import GZipMiddleware
 
 
 class NonBinaryGZipMiddleware(GZipMiddleware):
-    """Avoids compressing binary audio/image streams or mutating byte-range headers."""
+    """Avoids compressing binary audio/image/video/model streams or mutating byte-range headers."""
 
     def process_response(self, request, response):
+        if response.has_header('Content-Encoding') or response.has_header('Accept-Ranges'):
+            return response
         content_type = (response.get('Content-Type') or '').lower()
-        if content_type.startswith(('audio/', 'image/', 'video/')) or response.has_header('Accept-Ranges'):
+        if content_type.startswith(('audio/', 'image/', 'video/', 'application/octet-stream', 'application/zip')):
             return response
         return super().process_response(request, response)
 

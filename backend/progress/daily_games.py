@@ -1,6 +1,7 @@
 import json
 import re
 import secrets
+import threading
 from datetime import date, datetime, time, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -33,6 +34,7 @@ def today_ist():
 
 
 _ROLLED_DAYS = {}
+_ROLL_LOCK = threading.Lock()
 
 
 def ensure_daily_roll():
@@ -41,9 +43,13 @@ def ensure_daily_roll():
     db_key = str(settings.DATABASES.get('default', {}).get('NAME', 'default'))
     if _ROLLED_DAYS.get(db_key) == today:
         return
-    _ROLLED_DAYS[db_key] = today
-    close_daily_winners(today - timedelta(days=1))
-    update_leagues(week_start(today))
+    with _ROLL_LOCK:
+        if _ROLLED_DAYS.get(db_key) == today:
+            return
+        close_daily_winners(today - timedelta(days=1))
+        update_leagues(week_start(today))
+        # Mark done only after both succeed so transient DB errors retry on the next call.
+        _ROLLED_DAYS[db_key] = today
 
 
 def week_start(day):
@@ -660,6 +666,7 @@ def close_daily_winners(day):
         return
     attempts = (
         eligible_attempts()
+        .select_related('child')
         .filter(day=day, played_at__lt=close_of_day(day), age_group__in=AGES, game__in=GAMES)
         .order_by('age_group', 'game', '-points', 'time_ms', 'played_at', 'child_id')
     )
@@ -702,26 +709,35 @@ class DailyTrophiesView(APIView):
     def get(self, request):
         child = owned_child(request, request.query_params.get('child'))
         today = today_ist()
-        close_daily_winners(today - timedelta(days=1))
-        candidates = eligible_attempts().filter(
-            day__gte=today - timedelta(days=30), day__lt=today,
-        )
+        ensure_daily_roll()
+        window_start = today - timedelta(days=30)
+        candidates = eligible_attempts().filter(day__gte=window_start, day__lt=today)
         # Compare against the public winner at closing time, excluding later uploads.
         trophies = [{
             'day': (award.day - EPOCH).days, 'game': award.game, 'points': award.points,
-        } for award in DailyCompetitionAward.objects.filter(child=child, kind='trophy', day__gte=today - timedelta(days=30))]
+        } for award in DailyCompetitionAward.objects.filter(child=child, kind='trophy', day__gte=window_start)]
         saved = {(item['day'], item['game']) for item in trophies}
-        for attempt in candidates.filter(child=child).order_by('-day', 'game'):
-            cutoff = close_of_day(attempt.day)
-            if attempt.played_at >= cutoff:
-                continue
-            if ((attempt.day - EPOCH).days, attempt.game) in saved:
-                continue
-            winner = candidates.filter(
-                day=attempt.day, game=attempt.game, age_group=attempt.age_group, played_at__lt=cutoff,
-            ).order_by('-points', 'time_ms', 'played_at', 'child_id').values_list('pk', flat=True).first()
-            if winner == attempt.pk:
-                trophies.append({'day': (attempt.day - EPOCH).days, 'game': attempt.game, 'points': attempt.points})
+        child_attempts = [
+            att for att in candidates.filter(child=child).order_by('-day', 'game')
+            if att.played_at < close_of_day(att.day) and ((att.day - EPOCH).days, att.game) not in saved
+        ]
+        if child_attempts:
+            slots = {(att.day, att.game, att.age_group) for att in child_attempts}
+            days = {d for d, _, _ in slots}
+            games = {g for _, g, _ in slots}
+            ages = {a for _, _, a in slots}
+            winner_pk_by_slot = {}
+            for att_pk, att_day, att_game, att_age, att_played_at in candidates.filter(
+                day__in=days, game__in=games, age_group__in=ages,
+            ).order_by('day', 'game', 'age_group', '-points', 'time_ms', 'played_at', 'child_id').values_list(
+                'pk', 'day', 'game', 'age_group', 'played_at'
+            ):
+                slot = (att_day, att_game, att_age)
+                if slot in slots and slot not in winner_pk_by_slot and att_played_at < close_of_day(att_day):
+                    winner_pk_by_slot[slot] = att_pk
+            for attempt in child_attempts:
+                if winner_pk_by_slot.get((attempt.day, attempt.game, attempt.age_group)) == attempt.pk:
+                    trophies.append({'day': (attempt.day - EPOCH).days, 'game': attempt.game, 'points': attempt.points})
         trophies.sort(key=lambda trophy: (-trophy['day'], trophy['game']))
         extra = DailyCompetitionAward.objects.filter(child=child).exclude(kind='trophy').order_by('-day', 'id')
         history = [
