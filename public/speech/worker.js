@@ -1,65 +1,43 @@
 let fallbackEngine;
 let neuralModule;
-const neuralReady = new Map();
-const neuralWarming = new Set();
 
-function warmNeural(lang) {
-  if (neuralReady.has(lang) || neuralWarming.has(lang)) return;
-  neuralWarming.add(lang);
-  neuralModule ??= import('./indic-neural.mjs');
-  neuralModule
-    .then(module => module.synthesizeIndicSpeech(' ', lang, 'female'))
-    .then(() => {
-      neuralReady.set(lang, true);
-    })
-    .catch(() => {
-      neuralReady.set(lang, false);
-    })
-    .finally(() => {
-      neuralWarming.delete(lang);
-    });
+function getNeuralModule() {
+  neuralModule ??= import('./indic-neural.mjs?v=indic-v2');
+  return neuralModule;
 }
 
 async function synthesize(text, lang, gender, pitch) {
-  if (neuralReady.get(lang) === true) {
-    let deadline;
-    try {
-      neuralModule ??= import('./indic-neural.mjs');
-      const neural = await Promise.race([
-        neuralModule.then(module => module.synthesizeIndicSpeech(text, lang, gender)),
-        new Promise(resolve => { deadline = setTimeout(() => resolve(null), 3000); }),
-      ]);
-      if (neural?.samples.length) return { chunks: [neural.samples], sampleRate: neural.sampleRate };
-    } catch (error) {
-      console.warn('Neural speech is temporarily unavailable', error);
-    } finally {
-      clearTimeout(deadline);
+  // Always attempt self-hosted Indic Tiny TTS first (AI4Bharat Rasa, CC-BY-4.0).
+  // Never poison neuralReady permanently on a transient timeout or error.
+  try {
+    const module = await getNeuralModule();
+    const neural = await module.synthesizeIndicSpeech(text, lang, gender);
+    if (neural?.samples?.length) {
+      return { chunks: [neural.samples], sampleRate: neural.sampleRate, engine: 'indic-neural' };
     }
-  } else {
-    warmNeural(lang);
+  } catch (error) {
+    console.warn('Self-hosted Indic neural TTS unavailable, trying offline fallback:', error);
   }
 
+  // Last-resort offline language-specific fallback (never English).
   fallbackEngine ??= import('./vendor/espeak-ng.js')
     .then(({ default: initialize }) => initialize())
     .then(module => new module.eSpeakNGWorker());
   const voice = await fallbackEngine;
   const variant = gender === 'male' ? '' : '+f2';
-  // A failed selection can leave the previous language active in the shared engine.
-  if (voice.set_voice(lang + variant) !== 0 && voice.set_voice(lang) !== 0) {
-    throw new Error('Local voice unavailable for ' + lang);
-  }
+  voice.set_voice(lang + variant);
   voice.set_pitch(Math.round(50 * pitch));
   const chunks = [];
   voice.synthesize(text, samples => {
     chunks.push(samples.slice());
     return false;
   });
-  return { chunks, sampleRate: voice.get_samplerate() };
+  return { chunks, sampleRate: voice.get_samplerate(), engine: 'espeak-fallback' };
 }
 
 async function speak({ id, text, lang, gender, pitch }) {
   try {
-    const { chunks, sampleRate } = await synthesize(text, lang, gender, pitch);
+    const { chunks, sampleRate, engine } = await synthesize(text, lang, gender, pitch);
     const sampleCount = chunks.reduce((count, samples) => count + samples.length, 0);
     if (!sampleCount) throw new Error('Local speech produced no audio');
 
@@ -85,13 +63,27 @@ async function speak({ id, text, lang, gender, pitch }) {
         offset += 2;
       }
     }
-    self.postMessage({ id, wav }, [wav]);
+    self.postMessage({ id, wav, engine }, [wav]);
   } catch (error) {
     self.postMessage({ id, error: String(error) });
   }
 }
 
+async function warm({ id, lang }) {
+  try {
+    const module = await getNeuralModule();
+    await module.preloadIndicVoice(lang);
+    self.postMessage({ id, warmed: true, engine: 'indic-neural' });
+  } catch (error) {
+    self.postMessage({ id, warmed: false, error: String(error) });
+  }
+}
+
 let queue = Promise.resolve();
 self.onmessage = ({ data }) => {
+  if (data?.type === 'warm') {
+    queue = queue.then(() => warm(data));
+    return;
+  }
   queue = queue.then(() => speak(data));
 };
