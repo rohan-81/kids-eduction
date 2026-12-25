@@ -625,7 +625,7 @@ class RegistrationEmailOtpTests(TestCase):
         self.assertEqual(res.status_code, 200)
         req = mocked.call_args[0][0]
         self.assertEqual(req.full_url, 'https://api.brevo.com/v3/smtp/email')
-        self.assertEqual(req.get_header('User-agent'), 'KidsZone-Backend/1.0')
+        self.assertEqual(req.get_header('User-agent'), 'ClevoKids-Backend/1.0')
 
 
 class GoogleLoginTests(TestCase):
