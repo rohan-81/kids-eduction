@@ -21,6 +21,12 @@
       },
       "environment": "preview"
     },
+    "preview-fast": {
+      "extends": "preview",
+      "env": {
+        "ANDROID_ARM64_ONLY": "1"
+      }
+    },
     "production": {
       "android": {
         "buildType": "app-bundle"

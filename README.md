@@ -275,6 +275,17 @@ eas build --platform all --profile preview
 eas build --platform all --profile production
 ```
 
+### Faster test APK for ARM64 phones
+
+Use `eas build --platform android --profile preview-fast` for a cloud APK.
+It inherits the preview environment. On Windows with the generated Android
+project and release environment variables set, run `npm run apk:fast` from
+the project root. The local command reuses Gradle outputs and writes to
+the same release APK path as the command below. Avoid cleaning between builds.
+
+Both shortcuts target only `arm64-v8a` and skip code and resource shrinking.
+Use the regular preview build for 32-bit devices and final release checks.
+
 ### Local Android Release APK (Testing)
 
 `plugins/withSmallAndroidApk.js` and `android/gradle.properties` build dual-ABI binaries (`armeabi-v7a` + `arm64-v8a`) so both 32-bit and 64-bit Android phones are supported:
@@ -284,6 +295,7 @@ eas build --platform all --profile production
 cd android
 $env:EXPO_PUBLIC_API_URL="https://your-api-domain.com/api"
 $env:EXPO_PUBLIC_MEDIA_URL="https://your-api-domain.com/media"
+$env:EXPO_PUBLIC_SUPPORT_EMAIL="support@your-domain.com"
 .\gradlew.bat assembleRelease
 ```
 
