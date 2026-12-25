@@ -196,7 +196,7 @@ const MENU_ITEMS: MenuItem[] = [
     titleEn: 'About the App',
     titleGu: 'એપ વિશે',
     titleHi: 'ऐप के बारे में',
-    descEn: 'KidsZone curriculum version and safety standards',
+    descEn: 'Clevo Kids curriculum version and safety standards',
     descGu: 'સલામત બાળ શિક્ષણ અને વર્ઝન વિગતો',
     descHi: 'सुरक्षित बाल शिक्षा विवरण',
     bgColor: '#F8FAFC',

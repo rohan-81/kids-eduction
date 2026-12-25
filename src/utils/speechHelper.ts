@@ -1,6 +1,6 @@
 /**
 /**
- * Speech Recognition and Pronunciation Matching Utilities for KidsZone
+ * Speech Recognition and Pronunciation Matching Utilities for Clevo Kids
  */
 
 /** Clean speech transcript or target word for accurate comparison */

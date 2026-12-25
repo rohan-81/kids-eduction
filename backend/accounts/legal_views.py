@@ -27,7 +27,7 @@ def _html_shell(title: str, body: str, language: str) -> HttpResponse:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{html.escape(title)} - KidsZone</title>
+  <title>{html.escape(title)} - Clevo Kids</title>
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #FAF9F6; color: #1E293B; margin: 0; padding: 24px 16px; }}
     .card {{ max-width: 760px; margin: 0 auto; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 28px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); }}
@@ -70,16 +70,16 @@ class PublicPrivacyPolicyView(View):
             deletion_page=f'<a href="/delete-account/?lang={language}">{delete_label}</a>',
         )
         body = f"""
-        <div class="badge">{legal_text(language, 'KidsZone Family Privacy Policy')}</div>
+        <div class="badge">{legal_text(language, 'Clevo Kids Family Privacy Policy')}</div>
         <h1>{legal_text(language, 'Privacy Policy')}</h1>
-        <p><strong>{legal_text(language, 'Zero Ads &amp; Zero Tracking:')}</strong> {legal_text(language, 'KidsZone contains no third-party advertisements, no behavioral analytics, and never sells personal data.')}</p>
+        <p><strong>{legal_text(language, 'Zero Ads &amp; Zero Tracking:')}</strong> {legal_text(language, 'Clevo Kids contains no third-party advertisements, no behavioral analytics, and never sells personal data.')}</p>
         <h2>{legal_text(language, '1. Information We Collect')}</h2>
         <ul>
           <li><strong>{legal_text(language, 'Guest Mode:')}</strong> {legal_text(language, 'Child nicknames, age group, avatar, and learning progress stay strictly on your device.')}</li>
           <li><strong>{legal_text(language, 'Parent Account:')}</strong> {legal_text(language, 'Parent username, email address (for cloud sync &amp; OTP password reset), hashed password, and child learning progress.')}</li>
         </ul>
         <h2>{legal_text(language, '2. Permissions &amp; Voice (TTS)')}</h2>
-        <p>{legal_text(language, 'KidsZone does not request microphone or camera permissions and never records children&apos;s voices. Lessons and stories are read aloud by the device&apos;s own speech voice or by recorded audio included in the app; no text or child name is sent to our server or any other service to create speech. On the website (a computer browser), if the browser has no Gujarati or Hindi voice, an open-source voice model is downloaded from Hugging Face and runs inside the browser; only the model files are requested, and no text or child data goes to our server or to Hugging Face. The mobile app uses only the phone&apos;s voice and audio included in the app.')}</p>
+        <p>{legal_text(language, 'Clevo Kids does not request microphone or camera permissions and never records children&apos;s voices. Lessons and stories are read aloud by the device&apos;s own speech voice or by recorded audio included in the app; no text or child name is sent to our server or any other service to create speech. On the website (a computer browser), if the browser has no Gujarati or Hindi voice, an open-source voice model is downloaded from Hugging Face and runs inside the browser; only the model files are requested, and no text or child data goes to our server or to Hugging Face. The mobile app uses only the phone&apos;s voice and audio included in the app.')}</p>
         <h2>{legal_text(language, '3. Infrastructure &amp; Data Hosting')}</h2>
         <p>{legal_text(language, 'Cloud account data is hosted on managed cloud infrastructure (Render application server and managed PostgreSQL database) with HTTPS encryption in transit.')}</p>
         <h2>{legal_text(language, '4. Parent Controls')}</h2>
@@ -102,7 +102,7 @@ class PublicDeleteAccountView(View):
         safe_email = html.escape(settings.SUPPORT_EMAIL or '')
         contact = f'<a href="mailto:{safe_email}">{safe_email}</a> &middot;' if safe_email else ''
         body = f"""
-        <h1>{legal_text(language, 'Delete KidsZone Parent Account')}</h1>
+        <h1>{legal_text(language, 'Delete Clevo Kids Parent Account')}</h1>
         <p>{legal_text(language, 'This permanently deletes your Parent account, all child profiles, learning progress, coins, stars, and session tokens.')}</p>
         {alert}
         <form method="post" action="/delete-account/?lang={language}">
@@ -166,4 +166,4 @@ class PublicDeleteAccountView(View):
             _revoke_all_user_tokens(authed)
             authed.delete()
             _clear_bucket('web_delete_account', bucket)
-        return self._render_form(request, 'Your KidsZone Parent account and all associated child data have been permanently deleted.')
+        return self._render_form(request, 'Your Clevo Kids Parent account and all associated child data have been permanently deleted.')

@@ -1,5 +1,5 @@
 /**
- * Unified Backend Service for KidsZone
+ * Unified Backend Service for Clevo Kids
  * Handles profile management, progress synchronization, and offline fallback.
  *
  * Offline model (audit P1-1 / P1-2 / P1-3):

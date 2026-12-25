@@ -119,7 +119,7 @@ const WEB_AUDIO_FILE_MAP: Record<string, string> = {
   vulture: '/audio/animals/vulture.mp3',
 };
 
-// KidsZone Kid-Friendly Sound Effects & Authentic Animal Audio
+// Clevo Kids Kid-Friendly Sound Effects & Authentic Animal Audio
 class SoundEffectsService {
   private currentAnimalSound: AudioPlayer | null = null;
   /**

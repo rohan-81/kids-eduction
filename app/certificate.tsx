@@ -223,13 +223,13 @@ export default function CertificateScreen() {
       ? 'કિડ્ઝઝોન શ્રેષ્ઠતા એકેડેમી'
       : language === 'hi'
       ? 'किड्सज़ोन उत्कृष्टता अकादमी'
-      : 'KIDSZONE ACADEMY OF EXCELLENCE';
+      : 'CLEVO KIDS ACADEMY OF EXCELLENCE';
   const directorNameText =
     language === 'gu'
       ? 'કિડ્ઝઝોન શૈક્ષણિક બોર્ડ'
       : language === 'hi'
       ? 'किड्सज़ोन शैक्षणिक बोर्ड'
-      : 'KidsZone Academic Board';
+      : 'Clevo Kids Academic Board';
   const sealTopText = language === 'gu' ? 'સત્તાવાર' : language === 'hi' ? 'आधिकारिक' : 'OFFICIAL';
   const sealBottomText = language === 'gu' ? 'ગોલ્ડ સીલ' : language === 'hi' ? 'गोल्ड सील' : 'GOLD SEAL';
 
@@ -350,7 +350,7 @@ export default function CertificateScreen() {
     setIsExportingPdf(true);
     try {
       const outcome = await shareGeneratedPdf(buildCertificateHtml(), {
-        filePrefix: `KidsZone_Certificate_${selectedMilestone.code}_${language}`,
+        filePrefix: `ClevoKids_Certificate_${selectedMilestone.code}_${language}`,
         dialogTitle:
           language === 'gu'
             ? 'પ્રમાણપત્ર PDF શેર કરો'

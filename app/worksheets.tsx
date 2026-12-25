@@ -272,10 +272,10 @@ export default function WorksheetsScreen() {
       ghadiyaMode,
       brandLine:
         language === 'gu'
-          ? 'KidsZone • ગુજરાતી બાળશિક્ષણ'
+          ? 'Clevo Kids • ગુજરાતી બાળશિક્ષણ'
           : language === 'hi'
-            ? 'KidsZone • बाल शिक्षण'
-            : 'KidsZone • Early Learning Academy',
+            ? 'Clevo Kids • बाल शिक्षण'
+            : 'Clevo Kids • Early Learning Academy',
       title,
       nameLabel: language === 'gu' ? 'નામ: ____________________' : language === 'hi' ? 'नाम: ____________________' : 'Name: ____________________',
       dateLabel: language === 'gu' ? 'તારીખ: __________________' : language === 'hi' ? 'दिनांक: __________________' : 'Date: ____________________',
@@ -398,13 +398,13 @@ export default function WorksheetsScreen() {
     try {
       const html = buildWorksheetHtml();
       const outcome = await shareGeneratedPdf(html, {
-        filePrefix: `KidsZone_Worksheet_${selectedSheet}_${language}`,
+        filePrefix: `ClevoKids_Worksheet_${selectedSheet}_${language}`,
         dialogTitle:
           language === 'gu'
             ? 'કિડ્ઝઝોન વર્કશીટ PDF'
             : language === 'hi'
               ? 'किड्सज़ोन वर्कशीट PDF'
-              : 'KidsZone Worksheet PDF',
+              : 'Clevo Kids Worksheet PDF',
         landscape: false,
       });
       if (!outcome.ok && outcome.status !== 'cancelled') {
@@ -660,10 +660,10 @@ export default function WorksheetsScreen() {
             <View style={styles.paperTitleCol}>
               <Text style={styles.paperBrand}>
                 {language === 'gu'
-                  ? 'KidsZone • ગુજરાતી બાળશિક્ષણ'
+                  ? 'Clevo Kids • ગુજરાતી બાળશિક્ષણ'
                   : language === 'hi'
-                  ? 'KidsZone • बाल शिक्षण'
-                  : 'KidsZone • Early Learning Academy'}
+                  ? 'Clevo Kids • बाल शिक्षण'
+                  : 'Clevo Kids • Early Learning Academy'}
               </Text>
               <Text style={styles.paperTitle}>
                 {selectedSheet === 'kakko' &&

@@ -1778,7 +1778,7 @@ export default function ParentsScreen() {
             {/* Header Ribbon */}
             <View style={styles.reportRibbon}>
               <Text style={styles.reportRibbonText}>
-                KidsZone • {language === 'gu' ? 'બાળ પ્રગતિ પત્રક' : language === 'hi' ? 'बाल प्रगति पत्रक' : 'Official Report Card'}
+                Clevo Kids • {language === 'gu' ? 'બાળ પ્રગતિ પત્રક' : language === 'hi' ? 'बाल प्रगति पत्रक' : 'Official Report Card'}
               </Text>
             </View>
 

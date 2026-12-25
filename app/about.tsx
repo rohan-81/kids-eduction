@@ -37,17 +37,17 @@ export default function AboutScreen() {
             <Image source={HOME_CARD_ART.storybook} contentFit="contain" style={{ width: 64, height: 64 }} />
           </View>
 
-          <Text style={styles.appName}>KidsZone</Text>
+          <Text style={styles.appName}>Clevo Kids</Text>
           <Text style={styles.versionTag}>
             {language === 'gu' ? 'આવૃત્તિ ૧.૦.૦ • નાના બાળકો માટે' : language === 'hi' ? 'संस्करण १.०.० • छोटे बच्चों के लिए' : 'Version 1.0.0 • Early Childhood Edition'}
           </Text>
 
           <Text style={styles.aboutText}>
             {language === 'gu'
-              ? 'KidsZone એ ૨ થી ૮ વર્ષના બાળકો માટે વિશિષ્ટ રીતે રચાયેલ એક રંગીન, સલામત અને આકર્ષક શૈક્ષણિક પ્લેટફોર્મ છે. આ એપમાં પ્રી-સ્કૂલ, ધોરણ ૧-૨ અને ધોરણ ૩-૫ નો વ્યાપક અભ્યાસક્રમ સમાવિષ્ટ છે.'
+              ? 'Clevo Kids એ ૨ થી ૮ વર્ષના બાળકો માટે વિશિષ્ટ રીતે રચાયેલ એક રંગીન, સલામત અને આકર્ષક શૈક્ષણિક પ્લેટફોર્મ છે. આ એપમાં પ્રી-સ્કૂલ, ધોરણ ૧-૨ અને ધોરણ ૩-૫ નો વ્યાપક અભ્યાસક્રમ સમાવિષ્ટ છે.'
               : language === 'hi'
-              ? 'KidsZone २ से ८ वर्ष के बच्चों के लिए विशेष रूप से डिज़ाइन किया गया एक सुरक्षित, रंगीन और आकर्षक शैक्षिक मंच है। इसमें प्री-स्कूल से लेकर कक्षा ५ तक का पाठ्यक्रम शामिल है।'
-              : 'KidsZone is a child-friendly, interactive learning app designed for ages 2 to 8. Featuring structured curricula for Pre-School Nursery, Class 1-2, and Class 3-5 across multilingual scripts.'}
+              ? 'Clevo Kids २ से ८ वर्ष के बच्चों के लिए विशेष रूप से डिज़ाइन किया गया एक सुरक्षित, रंगीन और आकर्षक शैक्षिक मंच है। इसमें प्री-स्कूल से लेकर कक्षा ५ तक का पाठ्यक्रम शामिल है।'
+              : 'Clevo Kids is a child-friendly, interactive learning app designed for ages 2 to 8. Featuring structured curricula for Pre-School Nursery, Class 1-2, and Class 3-5 across multilingual scripts.'}
           </Text>
 
           <View style={styles.featuresList}>

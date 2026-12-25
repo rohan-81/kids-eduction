@@ -81,7 +81,7 @@ export default function HelpScreen() {
             {language === 'gu' ? 'અમે તમારી મદદ માટે અહીં છીએ' : language === 'hi' ? 'हम आपकी सहायता के लिए तैयार हैं' : 'Parent & Learner Support'}
           </Text>
           <Text style={styles.heroSub}>
-            {language === 'gu' ? 'KidsZone નો શ્રેષ્ઠ ઉપયોગ કરવા માટે નીચેના પ્રશ્નો વાંચો.' : language === 'hi' ? 'KidsZone का सर्वोत्तम उपयोग करने के लिए नीचे दिए गए प्रश्नों को पढ़ें।' : 'Find quick answers on classes, audio, printing, and child progress.'}
+            {language === 'gu' ? 'Clevo Kids નો શ્રેષ્ઠ ઉપયોગ કરવા માટે નીચેના પ્રશ્નો વાંચો.' : language === 'hi' ? 'Clevo Kids का सर्वोत्तम उपयोग करने के लिए नीचे दिए गए प्रश्नों को पढ़ें।' : 'Find quick answers on classes, audio, printing, and child progress.'}
           </Text>
         </View>
 

@@ -1,7 +1,7 @@
 {
-  "name": "kidszone",
+  "name": "clevo-kids",
   "version": "1.0.0",
-  "description": "KidsZone — Learn, Play & Grow: Educational Mobile App for Children aged 2–8",
+  "description": "Clevo Kids — Learn, Play & Grow: Educational Mobile App for Children aged 2–8",
   "main": "expo-router/entry",
   "scripts": {
     "postinstall": "node scripts/copy_web_speech.cjs",

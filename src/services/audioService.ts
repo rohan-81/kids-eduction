@@ -78,7 +78,7 @@ let globalSoundEnabled: boolean = true;
 // instead of waiting for another error on every sentence. A reload checks the server again.
 // ---------------------------------------------------------------------------------------------
 /**
- * KidsZone uses device voices, bundled recordings, and local web synthesis.
+ * Clevo Kids uses device voices, bundled recordings, and local web synthesis.
  * No lesson or story text is sent to a remote speech service.
  */
 export const SERVER_VOICE_ENABLED = false;

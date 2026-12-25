@@ -201,10 +201,10 @@ export default function SetupScreen() {
 
           <Text style={styles.title}>
             {language === 'gu'
-              ? 'KidsZone સેટઅપ'
+              ? 'Clevo Kids સેટઅપ'
               : language === 'hi'
-              ? 'KidsZone सेटअप'
-              : 'KidsZone Setup'}
+              ? 'Clevo Kids सेटअप'
+              : 'Clevo Kids Setup'}
           </Text>
 
           {status === 'downloading' && (
