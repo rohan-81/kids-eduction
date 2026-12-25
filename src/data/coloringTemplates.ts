@@ -1,4 +1,4 @@
-// Kid-friendly Coloring Book Templates for KidsZone Drawing Studio
+// Kid-friendly Coloring Book Templates for Clevo Kids Drawing Studio
 // Features 8 recognizable, adorable cartoon outlines with bold lines for toddlers and young children
 
 export interface ColoringTemplate {

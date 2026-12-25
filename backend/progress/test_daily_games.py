@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from io import StringIO
 from unittest.mock import patch
 
@@ -8,17 +8,21 @@ from rest_framework.test import APIClient, APITestCase
 
 from child_profiles.models import ChildProfile
 from gamification.models import ChildWallet
-from .daily_games import EPOCH, close_of_day, daily_answers, eligible_attempts, scores, today_ist, update_leagues, week_start, weekly_rows
+from .daily_games import EPOCH, IST, _ROLLED_DAYS, close_of_day, daily_answers, eligible_attempts, scores, today_ist, update_leagues, week_start, weekly_rows
 from .models import DailyCompetitionAward, DailyGameAttempt, DailyGameStart, DailyLeaderboardProfile
 
 
 class DailyGameTests(APITestCase):
     def setUp(self):
+        _ROLLED_DAYS.clear()
         # Use the real IST date: played_at is stamped with the real clock, so a fixed date breaks once it passes.
         self.day = today_ist()
         patcher = patch('progress.daily_games.today_ist', return_value=self.day)
         patcher.start()
         self.addCleanup(patcher.stop)
+        now_patcher = patch('django.utils.timezone.now', return_value=datetime(2026, 12, 15, 10, 0, tzinfo=IST))
+        now_patcher.start()
+        self.addCleanup(now_patcher.stop)
         self.parent = User.objects.create_user('daily-parent')
         self.other = User.objects.create_user('daily-other')
         self.child = ChildProfile.objects.create(parent=self.parent, nickname='Private child name', age_group='6-8')
@@ -187,7 +191,9 @@ class DailyGameTests(APITestCase):
         self.assertEqual(self.attempt().status_code, 200)
 
         next_day = self.day + timedelta(days=1)
-        with patch('progress.daily_games.today_ist', return_value=next_day):
+        with patch('progress.daily_games.today_ist', return_value=next_day), patch(
+            'django.utils.timezone.now', return_value=datetime(2026, 12, 16, 10, 0, tzinfo=IST)
+        ):
             today_board = self.client.get(f'/api/daily/board/?game=count&age=6-8&period=today&child={self.child.id}').data
             yesterday_board = self.client.get(f'/api/daily/board/?game=count&age=6-8&period=yesterday&child={self.child.id}').data
             today_winners = self.client.get('/api/daily/winners/?age=6-8&period=today').data['winners']
@@ -276,3 +282,20 @@ class DailyGameTests(APITestCase):
 
         award = DailyCompetitionAward.objects.create(child=self.child, key='str-test', kind='trophy', day=self.day, game='count')
         self.assertIn('trophy', str(award))
+
+    def test_health_endpoint_and_auto_daily_roll_on_winners_view(self):
+        self.opt_in()
+        previous = self.day - timedelta(days=1)
+        row = DailyGameAttempt.objects.create(
+            child=self.child, day=previous, game='count', age_group='6-8', points=110, time_ms=5000,
+            hints=0, correct=True, stars=3,
+        )
+        DailyGameAttempt.objects.filter(pk=row.pk).update(played_at=close_of_day(previous) - timedelta(minutes=10))
+        health = self.client.get('/api/health/')
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json()['status'], 'ok')
+
+        _ROLLED_DAYS.clear()
+        win_res = self.client.get('/api/daily/winners/?age=6-8&period=yesterday')
+        self.assertEqual(win_res.status_code, 200)
+        self.assertTrue(DailyCompetitionAward.objects.filter(child=self.child, kind='trophy', day=previous, game='count').exists())

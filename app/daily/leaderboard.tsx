@@ -88,13 +88,16 @@ export default function DailyLeaderboardScreen() {
         : 'today';
   const activeGame = view === 'world' ? game : undefined;
   const key = [child, view, activeTab, activePeriod, activeGame, selectedCountry, selectedState, clock.day, revision].join(':');
-  const shown = board?.key === key ? board : undefined;
+  const boardCacheRef = useRef<Record<string, DailyBoard>>({});
+  const cachedBoard = boardCacheRef.current[key];
+  const shown = board?.key === key ? board : cachedBoard ? { key, board: cachedBoard } : undefined;
 
   useEffect(() => {
     setPage(1);
   }, [child, view, activeTab, activePeriod, activeGame, selectedCountry, selectedState, ageGroup]);
 
   useFocusEffect(useCallback(() => {
+    if (view === 'winners') return;
     let active = true;
     const refresh = (targetPage = page) => getDailyBoard(ageGroup, activeTab, activePeriod, child, activeGame, {
       page: targetPage,
@@ -104,6 +107,9 @@ export default function DailyLeaderboardScreen() {
     })
       .then(value => {
         if (!active) return;
+        if (targetPage === 1) {
+          boardCacheRef.current[key] = value;
+        }
         if (targetPage > 1) {
           setBoard(prev => {
             if (!prev || prev.key !== key || !prev.board) return { key, board: value };
@@ -119,19 +125,20 @@ export default function DailyLeaderboardScreen() {
       .catch(() => {
         if (!active) return;
         setLoadingMore(false);
-        if (targetPage === 1) {
+        if (targetPage === 1 && !boardCacheRef.current[key]) {
           setBoard(previous => previous?.key === key && previous.board ? previous : { key });
         }
       });
     void refresh(page);
     const timer = page === 1 ? setInterval(() => void refresh(1), 30_000) : undefined;
     return () => { active = false; if (timer) clearInterval(timer); };
-  }, [ageGroup, activeTab, activePeriod, child, activeGame, selectedCountry, selectedState, key, page]));
+  }, [view, ageGroup, activeTab, activePeriod, child, activeGame, selectedCountry, selectedState, key, page]));
 
   useFocusEffect(useCallback(() => {
+    if (view !== 'winners') return;
     void revision;
     let active = true;
-    const winPeriod: 'today' | 'yesterday' = view === 'winners' && winnersTab === 'yesterday' ? 'yesterday' : 'today';
+    const winPeriod: 'today' | 'yesterday' = winnersTab === 'yesterday' ? 'yesterday' : 'today';
     setWinnersLoading(true);
     setWinnersError(false);
     const refresh = () => getDailyWinners(ageGroup, winPeriod, child).then(value => {
@@ -161,15 +168,22 @@ export default function DailyLeaderboardScreen() {
       }
     }).catch(() => {});
     readDailyReminder().then(enabled => { if (active) setReminderEnabled(enabled); }).catch(() => {});
-    if (!child) return () => { active = false; };
-    getDailyConsent(child).then(value => {
-      if (active) setConsent({ child, optedIn: value.opted_in });
-    }).catch(() => { if (active) setConsent(undefined); });
+    if (!child || view !== 'winners' || winnersTab !== 'trophies') return () => { active = false; };
     getDailyTrophies(child).then(value => {
       if (active) setTrophies({ child, items: value.trophies, awards: value.awards ?? [], history: value.history ?? [] });
     }).catch(() => {});
     return () => { active = false; };
-  }, [child, scope, revision]));
+  }, [child, scope, revision, view, winnersTab]));
+
+  useFocusEffect(useCallback(() => {
+    void revision;
+    if (!child) return;
+    let active = true;
+    getDailyConsent(child).then(value => {
+      if (active) setConsent({ child, optedIn: value.opted_in });
+    }).catch(() => { if (active) setConsent(undefined); });
+    return () => { active = false; };
+  }, [child, revision]));
 
   const knownConsent = child && consent?.child === child ? consent : undefined;
   const { board: effectiveBoard, myAliasKey, isLocalPreview } = mergeBoardWithLocal(shown?.board, {

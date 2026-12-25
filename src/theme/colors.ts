@@ -1,5 +1,5 @@
 /**
- * Legacy colour tokens, aligned to the unified KidsZone "60-30-10" palette
+ * Legacy colour tokens, aligned to the unified Clevo Kids "60-30-10" palette
  * (see src/theme/kidTheme.ts for the full tone system):
  *   60% warm milk-cream canvas  #FDFBF7
  *   30% white surface cards     #FFFFFF with #E2E8F0 outlines

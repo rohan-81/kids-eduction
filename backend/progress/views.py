@@ -976,10 +976,11 @@ class CloudSyncView(APIView):
                 if screen_limit_out is None:
                     screen_limit_out = 30
 
-            # 5b. Offline game stats sync (ensures offline games aren't lost without quadratic DailyActivity inflation)
+            # 5b. Offline game stats sync (batched lookup/write; avoids per-game N+1 queries)
             game_stats_data = request.data.get('game_stats')
             if isinstance(game_stats_data, dict):
                 total_device_played = 0
+                parsed_stats = {}
                 for raw_game_type, st in list(game_stats_data.items())[:50]:
                     if not isinstance(st, dict):
                         continue
@@ -989,17 +990,38 @@ class CloudSyncView(APIView):
                     device_played = safe_int(st.get('timesPlayed'), default=0, lo=0, hi=10_000)
                     device_high = safe_int(st.get('highScore'), default=0, lo=0, hi=MAX_SCORE)
                     total_device_played += device_played
-                    existing_result = GameResult.objects.filter(child_profile=child, game_type=gtype).order_by('-score', '-id').first()
-                    if not existing_result and device_played > 0:
-                        GameResult.objects.create(
-                            child_profile=child,
-                            game_type=gtype,
-                            score=device_high,
-                            total_questions=max(device_high, 10),
-                        )
-                    elif existing_result and device_high > existing_result.score:
-                        existing_result.score = device_high
-                        existing_result.save(update_fields=['score'])
+                    prev = parsed_stats.get(gtype)
+                    if prev is None:
+                        parsed_stats[gtype] = (device_played, device_high)
+                    else:
+                        parsed_stats[gtype] = (max(prev[0], device_played), max(prev[1], device_high))
+
+                if parsed_stats:
+                    best_by_type = {}
+                    for res in GameResult.objects.filter(
+                        child_profile=child, game_type__in=list(parsed_stats.keys())
+                    ).order_by('game_type', '-score', '-id'):
+                        if res.game_type not in best_by_type:
+                            best_by_type[res.game_type] = res
+
+                    to_create = []
+                    to_update = []
+                    for gtype, (device_played, device_high) in parsed_stats.items():
+                        existing_result = best_by_type.get(gtype)
+                        if not existing_result and device_played > 0:
+                            to_create.append(GameResult(
+                                child_profile=child,
+                                game_type=gtype,
+                                score=device_high,
+                                total_questions=max(device_high, 10),
+                            ))
+                        elif existing_result and device_high > existing_result.score:
+                            existing_result.score = device_high
+                            to_update.append(existing_result)
+                    if to_create:
+                        GameResult.objects.bulk_create(to_create)
+                    if to_update:
+                        GameResult.objects.bulk_update(to_update, ['score'])
 
                 server_games_recorded = (
                     DailyActivity.objects.filter(child_profile=child).aggregate(s=models.Sum('games_played'))['s'] or 0

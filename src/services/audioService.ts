@@ -78,7 +78,7 @@ let globalSoundEnabled: boolean = true;
 // instead of waiting for another error on every sentence. A reload checks the server again.
 // ---------------------------------------------------------------------------------------------
 /**
- * KidsZone uses device voices, bundled recordings, and local web synthesis.
+ * Clevo Kids uses device voices, bundled recordings, and local web synthesis.
  * No lesson or story text is sent to a remote speech service.
  */
 export const SERVER_VOICE_ENABLED = false;
@@ -196,7 +196,7 @@ let cachedWebVoices: SpeechSynthesisVoice[] = [];
 const voiceCache = new Map<string, SpeechSynthesisVoice>();
 const isPreferredIndicWebVoice = (voice: SpeechSynthesisVoice, lang: 'gu' | 'hi') =>
   voice.lang.toLowerCase().split(/[-_]/)[0] === lang &&
-  /google|neural|natural|online|dhwani|niranjan|swara|madhur/i.test(voice.name);
+  !/desktop|kalpana|espeak|compact/i.test(voice.name);
 let cachedNativeVoices: Speech.Voice[] = [];
 let isNativeVoicesLoaded = false;
 let nativeVoicesInFlightPromise: Promise<Speech.Voice[]> | null = null;
@@ -868,6 +868,10 @@ export function normalizeSpeechText(text: string, lang: AppLanguage): string {
   });
 
   // 3. Language-specific normalization
+  if (lang !== 'en') {
+    // Give lesson headings and dialogue a short pause without changing math minus signs.
+    clean = clean.replace(/\s*[;—]\s*|\s+–\s+/g, ', ');
+  }
   if (lang === 'gu') {
     // Strip Latin/English parenthetical annotations e.g. "સિંહ (Lion)" -> "સિંહ"
     clean = clean.replace(/\s*\([A-Za-z\s-]+\)/g, '');
@@ -1067,6 +1071,14 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
     const vLang = (v.lang || v.language || '').toLowerCase().replace(/_/g, '-');
     if (vLang.split('-')[0] !== lang) return -50000;
     let score = vLang === `${lang}-in` ? 6300 : 6000;
+    if (lang !== 'en') {
+      const quality = 'quality' in v ? v.quality : undefined;
+      if (quality === 'Enhanced' || /enhanced|premium|natural|neural/.test(name)) {
+        score += 1800;
+      } else if (/compact|espeak/.test(name)) {
+        score -= 3000;
+      }
+    }
     if (lang === 'en') {
       if (
         vLang.startsWith('en-in') ||
@@ -1357,7 +1369,9 @@ async function playRecordedStoryScene(
   const candidates = getStoryAudioCandidateUrls(options.storyId, options.page, effectiveLang, options.audioUrl);
   if (candidates.length === 0) return false;
 
-  const recordedRate = Math.max(0.75, Math.min(1.4, currentVoiceRate || 1.0));
+  const recordedRate = effectiveLang === 'en'
+    ? Math.max(0.75, Math.min(1.4, currentVoiceRate || 1.0))
+    : audioService.getEffectiveSpeechRate(effectiveLang);
 
   // --- Web Playback ---
   if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.Audio !== 'undefined') {
@@ -1644,6 +1658,7 @@ async function playRecordedStoryScene(
       activeNativeFinish = finishOnce;
       try {
         player.playbackRate = recordedRate;
+        if (effectiveLang !== 'en') player.shouldCorrectPitch = true;
       } catch {}
 
       if (typeof player.addListener === 'function') {
@@ -1790,10 +1805,9 @@ export const audioService = {
 
   getEffectiveSpeechRate(lang: AppLanguage = 'en', baseRate?: number): number {
     const rateToUse = typeof baseRate === 'number' && !isNaN(baseRate) ? baseRate : currentVoiceRate;
-    if (lang === 'gu') {
-      return Math.min(1.35, Math.max(0.75, Math.round(0.95 * rateToUse * 100) / 100));
-    } else if (lang === 'hi') {
-      return Math.min(1.35, Math.max(0.75, Math.round(0.96 * rateToUse * 100) / 100));
+    if (lang === 'gu' || lang === 'hi') {
+      // Keep all three speed options distinct, including on devices with an older saved rate.
+      return Math.min(1, Math.max(0.68, Math.round(80 * rateToUse) / 100));
     }
     // Calibrated slower, clearer English cadence so Indian children (ages 2-8) catch every word
     return Math.min(1.35, Math.max(0.72, Math.round(0.86 * rateToUse * 100) / 100));
@@ -2248,8 +2262,6 @@ export const audioService = {
         speechRate = isIndianNativeEnglish
           ? Math.max(0.70, Math.round(baseEffectiveRate * 0.92 * 100) / 100)
           : Math.max(0.68, Math.round(baseEffectiveRate * 0.85 * 100) / 100);
-      } else if (currentVoiceGender === 'male') {
-        speechRate = Math.min(1.3, Math.max(0.85, Math.round(baseEffectiveRate * 0.96 * 100) / 100));
       }
 
       let hasReceivedNativeBoundary = false;

@@ -275,7 +275,7 @@ export const GK_LESSONS: LessonItem[] = [
     language: 'all',
     ageGroup: 'all',
     symbol: '🇺🇸',
-    title: 'USA → Washington D.C. • અમેરિકા (વૉશિંગ્ટન) • अमेरिका (वाशिंगटन)',
+    title: 'USA → Washington D.C. • અમેરિકા (વૉશિંગ્ટન ડી.સી.) • अमेरिका (वाशिंगटन डी.सी.)',
     subtitle: 'United States of America with 50 states; Capital is Washington D.C.',
     phonetic: 'USA - Washington D.C.',
     exampleWord: 'Washington D.C.',

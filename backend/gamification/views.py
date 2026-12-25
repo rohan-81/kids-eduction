@@ -1,6 +1,7 @@
 from rest_framework import viewsets, permissions, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from config.catalog_cache import PublicCatalogCacheMixin
 from django.db import transaction
 from django.http import Http404
 from django.utils import timezone
@@ -15,7 +16,7 @@ from child_profiles.models import ChildProfile
 from child_profiles.utils import resolve_child_profile, parse_bounded_pk
 
 
-class AdventureLevelViewSet(viewsets.ReadOnlyModelViewSet):
+class AdventureLevelViewSet(PublicCatalogCacheMixin, viewsets.ReadOnlyModelViewSet):
     queryset = AdventureLevel.objects.filter(is_active=True).order_by('level_number')
     serializer_class = AdventureLevelSerializer
     pagination_class = None

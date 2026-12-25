@@ -69,17 +69,16 @@ describe('Story Word Highlighting & Speech Synchronization Tests', () => {
     const guRate = audioService.getEffectiveSpeechRate('gu');
     const enRate = audioService.getEffectiveSpeechRate('en');
 
-    expect(hiRate).toBeGreaterThanOrEqual(1.0);
-    expect(hiRate).toBeLessThanOrEqual(1.35);
-    expect(guRate).toBeGreaterThanOrEqual(1.0);
+    expect(hiRate).toBe(0.94);
+    expect(guRate).toBe(0.94);
     expect(enRate).toBeGreaterThanOrEqual(1.0);
 
-    // Explicit settings baseRate overrides (e.g. 1.0x slow, 1.30x fast)
-    const slowRate = audioService.getEffectiveSpeechRate('hi', 1.0);
-    const fastRate = audioService.getEffectiveSpeechRate('hi', 1.30);
-    expect(slowRate).toBeLessThan(fastRate);
-    expect(slowRate).toBe(0.96);
-    expect(fastRate).toBe(1.25);
+    for (const lang of ['gu', 'hi'] as const) {
+      expect(audioService.getEffectiveSpeechRate(lang, 0.8)).toBe(0.68);
+      expect(audioService.getEffectiveSpeechRate(lang, 1)).toBe(0.8);
+      expect(audioService.getEffectiveSpeechRate(lang, 1.5)).toBe(1);
+    }
+    await audioService.setVoiceRate(1);
   });
 
   it('Monotonic boundary guard prevents backward jumps and clamps excessive leaps', () => {

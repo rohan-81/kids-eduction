@@ -10854,14 +10854,106 @@ function resolveLessonDisplayLabels(
     };
   }
 
+  // 1.5 Real-world label normalization for Time & Indian Currency coins (covers live API rows too)
+  const realWorldLabels: Record<string, Record<'gu' | 'hi' | 'en', { primaryLabel: string; secondaryBracket: string }>> = {
+    'time-clock-hours': {
+      gu: { primaryLabel: 'ઘડિયાળ અને કલાક', secondaryBracket: '' },
+      hi: { primaryLabel: 'घड़ी और घंटे', secondaryBracket: '' },
+      en: { primaryLabel: 'Clock Hours', secondaryBracket: '' },
+    },
+    'time-am-pm': {
+      gu: { primaryLabel: 'બપોર પહેલાં અને પછી', secondaryBracket: 'AM / PM' },
+      hi: { primaryLabel: 'दोपहर से पहले और बाद', secondaryBracket: 'AM / PM' },
+      en: { primaryLabel: 'AM & PM', secondaryBracket: 'Before & After Noon' },
+    },
+    'money-coin-1': {
+      gu: { primaryLabel: '૧ રૂપિયાનો સિક્કો', secondaryBracket: '' },
+      hi: { primaryLabel: '₹१ का सिक्का', secondaryBracket: '' },
+      en: { primaryLabel: '₹1 Coin', secondaryBracket: '' },
+    },
+    'money-coin-2': {
+      gu: { primaryLabel: '૨ રૂપિયાનો સિક્કો', secondaryBracket: '' },
+      hi: { primaryLabel: '₹२ का सिक्का', secondaryBracket: '' },
+      en: { primaryLabel: '₹2 Coin', secondaryBracket: '' },
+    },
+    'money-coin-5': {
+      gu: { primaryLabel: '૫ રૂપિયાનો સિક્કો', secondaryBracket: '' },
+      hi: { primaryLabel: '₹५ का सिक्का', secondaryBracket: '' },
+      en: { primaryLabel: '₹5 Coin', secondaryBracket: '' },
+    },
+    'money-coin-10': {
+      gu: { primaryLabel: '૧૦ રૂપિયાનો સિક્કો', secondaryBracket: '' },
+      hi: { primaryLabel: '₹१० का सिक्का', secondaryBracket: '' },
+      en: { primaryLabel: '₹10 Coin', secondaryBracket: '' },
+    },
+  };
+  if (item.id && realWorldLabels[item.id]?.[language]) {
+    return realWorldLabels[item.id][language];
+  }
+
   // 2. Math Category
   if (item.categoryId === 'math') {
-    const primaryLabel = formatMathExpression(item.exampleWord || item.symbol, language);
+    const measLabels: Record<string, Record<'gu' | 'hi' | 'en', { primaryLabel: string; secondaryBracket: string }>> = {
+      'math-meas-1': {
+        gu: { primaryLabel: 'માપપટ્ટી', secondaryBracket: 'સેન્ટીમીટર અને મીટર' },
+        hi: { primaryLabel: 'मापपट्टी', secondaryBracket: 'सेंटीमीटर और मीटर' },
+        en: { primaryLabel: 'Ruler', secondaryBracket: 'Centimeters and meters' },
+      },
+      'math-meas-2': {
+        gu: { primaryLabel: 'ત્રાજવું', secondaryBracket: 'કિલોગ્રામ અને ગ્રામ' },
+        hi: { primaryLabel: 'तराजू', secondaryBracket: 'किलोग्राम और ग्राम' },
+        en: { primaryLabel: 'Weight Scale', secondaryBracket: 'Kilograms and grams' },
+      },
+      'math-meas-3': {
+        gu: { primaryLabel: 'લિટર અને મિલીલિટર', secondaryBracket: 'પ્રવાહીનું માપન' },
+        hi: { primaryLabel: 'लीटर और मिलीलीटर', secondaryBracket: 'तरल का माप' },
+        en: { primaryLabel: 'Liters', secondaryBracket: 'Liters and milliliters' },
+      },
+      'math-meas-4': {
+        gu: { primaryLabel: 'ઊંચાઈ', secondaryBracket: 'ઊંચું અને નીચું' },
+        hi: { primaryLabel: 'ऊँचाई', secondaryBracket: 'ऊँचा और नीचा' },
+        en: { primaryLabel: 'Height', secondaryBracket: 'Tall and short' },
+      },
+      'math-meas-5': {
+        gu: { primaryLabel: 'મેઝરિંગ ટેપ', secondaryBracket: 'લંબાઈ અને અંતર' },
+        hi: { primaryLabel: 'नापने का फीता', secondaryBracket: 'लंबाई और दूरी' },
+        en: { primaryLabel: 'Tape', secondaryBracket: 'Measuring tape for distance' },
+      },
+      'math-meas-6': {
+        gu: { primaryLabel: 'થર્મોમીટર', secondaryBracket: 'ગરમી અને ઠંડીનું તાપમાન' },
+        hi: { primaryLabel: 'थर्मामीटर', secondaryBracket: 'गर्मी और ठंड का तापमान' },
+        en: { primaryLabel: 'Thermometer', secondaryBracket: 'Temperature and thermometer' },
+      },
+    };
+    const measOverride = measLabels[item.id]?.[language];
+    if (measOverride) return measOverride;
+
+    const rawPrimary = item.exampleWord || item.symbol;
+    const isEnglishOnlyWord =
+      /[A-Za-z]/.test(rawPrimary) && !/[\u0A80-\u0AFF\u0900-\u097F]/.test(rawPrimary);
+    const titleParts = (item.title || '').includes('•')
+      ? item.title.split('•').map((s) => s.trim())
+      : null;
+
+    if (language === 'gu' && isEnglishOnlyWord && titleParts && titleParts.length >= 2) {
+      return {
+        primaryLabel: titleParts[1],
+        secondaryBracket: item.audioPromptGu || item.exampleMeaningGu || '',
+      };
+    }
+    if (language === 'hi' && isEnglishOnlyWord && titleParts && titleParts.length >= 3) {
+      return {
+        primaryLabel: titleParts[2],
+        secondaryBracket: item.audioPromptHi || item.exampleMeaningHi || '',
+      };
+    }
+
+    const primaryLabel = formatMathExpression(rawPrimary, language);
     let secondaryBracket = '';
     if (language === 'gu') {
-      secondaryBracket = item.audioPromptGu || item.phonetic || '';
+      secondaryBracket = item.audioPromptGu || item.exampleMeaningGu || (isEnglishOnlyWord ? '' : item.phonetic || '');
     } else if (language === 'hi') {
-      secondaryBracket = item.audioPromptHi || item.phonetic || '';
+      secondaryBracket = item.audioPromptHi || item.exampleMeaningHi || (isEnglishOnlyWord ? '' : item.phonetic || '');
     } else {
       secondaryBracket = item.phonetic || item.audioPromptEn || '';
     }

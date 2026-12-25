@@ -1,15 +1,52 @@
 import type { VoiceGender } from './audioService';
 
+export type LocalSpeechEngine = 'indic-neural' | 'espeak-fallback' | null;
+
 let worker: Worker | undefined;
 let nextId = 0;
-const pending = new Map<number, (error?: Error, wav?: ArrayBuffer) => void>();
+let lastEngine: LocalSpeechEngine = null;
+const pending = new Map<number, (error?: Error, wav?: ArrayBuffer, engine?: LocalSpeechEngine) => void>();
 const SYNTHESIS_TIMEOUT_MS = 20000;
+const WORKER_SCRIPT_URL = '/speech/worker.js?v=indic-v3';
+
+function ensureWorker(): Worker {
+  if (!worker) {
+    const engine = new Worker(WORKER_SCRIPT_URL, { type: 'module' });
+    worker = engine;
+    engine.onmessage = ({ data: { id, wav, error, engine: usedEngine } }) => {
+      if (worker !== engine) return;
+      if (usedEngine === 'indic-neural' || usedEngine === 'espeak-fallback') {
+        lastEngine = usedEngine;
+      }
+      pending.get(id)?.(error ? new Error(error) : undefined, wav, usedEngine ?? null);
+    };
+    engine.onerror = () => {
+      resetWorker(engine, new Error('Local speech engine failed to load'));
+    };
+  }
+  return worker;
+}
 
 function resetWorker(engine: Worker, error: Error): void {
   if (worker !== engine) return;
   worker = undefined;
   engine.terminate();
   for (const finish of pending.values()) finish(error);
+}
+
+/** Reports which local speech engine produced the most recent Gujarati/Hindi clip. */
+export function getLastLocalSpeechEngine(): LocalSpeechEngine {
+  return lastEngine;
+}
+
+/** Proactively warms the self-hosted Indic neural TTS model in the browser worker. */
+export function warmLocalWebSpeech(lang: 'hi' | 'gu'): void {
+  if (typeof Worker === 'undefined') return;
+  try {
+    const engine = ensureWorker();
+    const id = ++nextId;
+    engine.postMessage({ id, type: 'warm', lang });
+  } catch {}
 }
 
 export async function synthesizeLocalWebSpeech(
@@ -20,19 +57,7 @@ export async function synthesizeLocalWebSpeech(
   signal?: AbortSignal,
 ): Promise<Blob> {
   if (signal?.aborted) throw new Error('Local speech cancelled');
-  if (!worker) {
-    const engine = new Worker('/speech/worker.js', { type: 'module' });
-    worker = engine;
-    engine.onmessage = ({ data: { id, wav, error } }) => {
-      if (worker !== engine) return;
-      pending.get(id)?.(error ? new Error(error) : undefined, wav);
-    };
-    engine.onerror = () => {
-      resetWorker(engine, new Error('Local speech engine failed to load'));
-    };
-  }
-
-  const engine = worker;
+  const engine = ensureWorker();
   const id = ++nextId;
   return new Promise((resolve, reject) => {
     const finish = (error?: Error, wav?: ArrayBuffer) => {

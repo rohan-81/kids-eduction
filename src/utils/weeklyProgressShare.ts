@@ -106,7 +106,7 @@ export async function shareWeeklyProgress(input: WeeklyProgressShareInput): Prom
       ? 'ક્લેવો કિડ્સ પ્રગતિ અહેવાલ'
       : input.language === 'hi'
         ? 'क्लेवो किड्स प्रगति रिपोर्ट'
-        : 'Clevo Kids Learning Report';
+        : 'Clevo Kids Report';
 
   if (Platform.OS === 'web') {
     try {

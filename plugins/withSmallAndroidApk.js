@@ -50,22 +50,26 @@ if (System.getProperty("os.name").toLowerCase().contains("windows")) {
 module.exports = function withSmallAndroidApk(config) {
   config = withGradleProperties(config, (cfg) => {
     const profile = process.env.EAS_BUILD_PROFILE || '';
+    // Only the opt-in test APK skips R8 and resource shrinking.
+    const optimize = profile !== 'preview-fast';
     const arm64Only = process.env.ANDROID_ARM64_ONLY === '1' || profile === 'development';
     const archList = arm64Only ? 'arm64-v8a' : 'armeabi-v7a,arm64-v8a';
     const props = [
+      { key: 'org.gradle.jvmargs', value: '-Xmx2560m -XX:MaxMetaspaceSize=512m' },
+      { key: 'org.gradle.parallel', value: 'true' },
+      { key: 'org.gradle.caching', value: 'true' },
+      { key: 'org.gradle.workers.max', value: '4' },
+      { key: 'kotlin.incremental', value: 'true' },
       { key: 'reactNativeArchitectures', value: archList },
       { key: 'expo.useLegacyPackaging', value: 'true' },
       { key: 'expo.gif.enabled', value: 'false' },
-      { key: 'android.enableMinifyInReleaseBuilds', value: 'true' },
-      { key: 'android.enableShrinkResourcesInReleaseBuilds', value: 'true' },
+      { key: 'android.enableMinifyInReleaseBuilds', value: String(optimize) },
+      { key: 'android.enableShrinkResourcesInReleaseBuilds', value: String(optimize) },
     ];
     for (const { key, value } of props) {
-      const existing = cfg.modResults.find((item) => item.type === 'property' && item.key === key);
-      if (existing) {
-        existing.value = value;
-      } else {
-        cfg.modResults.push({ type: 'property', key, value });
-      }
+      // Generated projects may already contain duplicate keys. Gradle uses the last value.
+      cfg.modResults = cfg.modResults.filter(item => item.type !== 'property' || item.key !== key);
+      cfg.modResults.push({ type: 'property', key, value });
     }
     return cfg;
   });

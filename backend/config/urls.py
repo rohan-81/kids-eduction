@@ -1,14 +1,29 @@
 from django.contrib import admin
 import re
 
+from django.db import connection
+from django.http import JsonResponse
 from django.urls import path, include, re_path
 from django.conf import settings
+from django.views.decorators.http import require_http_methods
 from config.media import serve_media
 from accounts.legal_views import PublicPrivacyPolicyView, PublicDeleteAccountView
 from accounts import author_views
 from accounts.admin_2fa import admin_2fa_setup_view, admin_2fa_verify_view
 
+
+@require_http_methods(['GET', 'HEAD'])
+def health_check(_request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+        return JsonResponse({'status': 'ok', 'db': 'ok'})
+    except Exception:
+        return JsonResponse({'status': 'error', 'db': 'unavailable'}, status=503)
+
+
 urlpatterns = [
+    path('api/health/', health_check, name='health-check'),
     path('authors/', author_views.author_home, name='author-home'),
     path('authors/login/', author_views.author_login, name='author-login'),
     path('authors/logout/', author_views.author_logout, name='author-logout'),

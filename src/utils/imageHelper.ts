@@ -1,4 +1,4 @@
-// Centralized local & remote image resolver for KidsZone
+// Centralized local & remote image resolver for Clevo Kids
 // Ensures all animal, bird, and fruit photos are 100% authentic, verified, and bundled locally
 import { EXTRA_RENDERS_BY_LESSON } from './extraRenders';
 import { ANIMAL_RENDERS_BY_LESSON } from './animalRenders';

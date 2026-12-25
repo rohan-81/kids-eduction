@@ -171,12 +171,28 @@ function renderOfflineFallback(item: LessonItem, size: number): React.ReactNode 
  * Renders high-definition 3D vector art for lesson cards and detail screens.
  * Returns null if no 3D asset is mapped (allowing caller to fall back to photo or typography).
  */
+// These time concepts have bespoke multi-element vector art that matches the label better than generic/duplicate renders.
+const PREFER_VECTOR_ART_IDS = new Set([
+  'time-day-night',
+  'time-yesterday-today',
+  'time-sixty-seconds',
+]);
+
 export function renderLesson3DVisual(
   item: LessonItem,
   size: number = 64,
   _language?: AppLanguage
 ): React.ReactNode {
   if (!item) return null;
+
+  if (item.id && PREFER_VECTOR_ART_IDS.has(item.id) && LESSON_ID_TO_ART[item.id]) {
+    const ArtComp = LESSON_ID_TO_ART[item.id];
+    return (
+      <View style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <ArtComp size={size} />
+      </View>
+    );
+  }
 
   // 0. Real 3D renders beat any vector stand-in. Priority:
   //    a) the render the backend database assigned to this lesson (Lesson.example_image), then

@@ -32,8 +32,8 @@ let activeInstallToken = 0;
 let activeInstall: Promise<void> | null = null;
 let activeDownloadTask: { pauseAsync?: () => Promise<unknown>; cancelAsync?: () => Promise<unknown> } | null = null;
 
-const UNZIP_CHUNK_BYTES = 262_144; // 256 KB per tick so Hermes/RN UI thread stays responsive
-const UNZIP_UI_BUDGET_MS = 12;
+const UNZIP_CHUNK_BYTES = 65_536; // 64 KB per tick so Hermes/RN UI thread stays responsive
+const UNZIP_UI_BUDGET_MS = 10;
 const yieldToUi = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 function getPackBaseDirUri(version: string = CONTENT_PACK_VERSION): string | null {
@@ -308,7 +308,7 @@ export const contentPackService = {
               bytesTotal,
             });
           };
-          const poll = !modernDownload && typeof FileSystemLegacy.getInfoAsync === 'function'
+          const poll = typeof FileSystemLegacy.getInfoAsync === 'function'
             ? setInterval(() => {
                 if (isCancelled()) return;
                 FileSystemLegacy.getInfoAsync(tempZipUri)
@@ -319,18 +319,29 @@ export const contentPackService = {
               }, DOWNLOAD_POLL_MS)
             : null;
           try {
+            let usedModern = false;
             if (modernDownload && FileClass) {
               const controller = new AbortController();
               activeDownloadTask = { cancelAsync: async () => controller.abort() };
               onTimeout = () => controller.abort();
               armTimeout(firstByteTimeoutMs);
-              const file = await FileClass.downloadFileAsync(zipUrl, new FileClass(tempZipUri), {
-                idempotent: true,
-                signal: controller.signal,
-                onProgress: ({ bytesWritten, totalBytes }) => reportBytes(bytesWritten, totalBytes),
-              });
-              archiveSize = file.size || FALLBACK_PACK_BYTES;
-            } else if (typeof FileSystemLegacy.createDownloadResumable === 'function') {
+              try {
+                const file = await FileClass.downloadFileAsync(zipUrl, new FileClass(tempZipUri), {
+                  idempotent: true,
+                  signal: controller.signal,
+                  onProgress: ({ bytesWritten, totalBytes }) => reportBytes(bytesWritten, totalBytes),
+                });
+                archiveSize = file.size || FALLBACK_PACK_BYTES;
+                usedModern = true;
+              } catch (modernErr: unknown) {
+                if (isCancelled() || typeof FileSystemLegacy.createDownloadResumable !== 'function') {
+                  throw modernErr;
+                }
+                if (attemptTimer) clearTimeout(attemptTimer);
+                await FileSystemLegacy.deleteAsync(tempZipUri, { idempotent: true }).catch(() => {});
+              }
+            }
+            if (!usedModern && typeof FileSystemLegacy.createDownloadResumable === 'function') {
               const task = FileSystemLegacy.createDownloadResumable(
                 zipUrl,
                 tempZipUri,
@@ -353,7 +364,7 @@ export const contentPackService = {
               if (!result || (result.status && result.status >= 400)) {
                 throw new Error(`HTTP ${result?.status || 500}`);
               }
-            } else {
+            } else if (!usedModern) {
               const res = await Promise.race([
                 FileSystemLegacy.downloadAsync(zipUrl, tempZipUri),
                 new Promise<never>((_, reject) => {
@@ -367,7 +378,7 @@ export const contentPackService = {
               }
             }
             if (isCancelled()) throw new Error('__CANCELLED__');
-            if (!modernDownload) {
+            if (!usedModern) {
               const info = await FileSystemLegacy.getInfoAsync(tempZipUri).catch(() => null);
               archiveSize = (info?.exists ? info.size : 0) || knownTotal || FALLBACK_PACK_BYTES;
             }
@@ -515,8 +526,10 @@ export const contentPackService = {
           unzipper.push(zipBytes.subarray(offset, end), isLast);
 
           // Drain queued file writes incrementally so memory stays bounded.
-          if (pendingWrites.length >= 16 || isLast) {
+          if (pendingWrites.length >= 8 || isLast) {
             await Promise.all(pendingWrites.splice(0, pendingWrites.length));
+            await yieldToUi();
+            lastUiYieldAt = Date.now();
           }
           if (streamError) throw streamError;
 

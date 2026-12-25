@@ -602,7 +602,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const claimMysteryReward: AppContextValue['claimMysteryReward'] = (date, stars, coins, stickerId) =>
     applyLocalReward(() => storageService.claimMysteryReward(date, stars, coins, stickerId));
 
-  const claimLocalCoinReward: AppContextValue['claimLocalCoinReward'] = (legacyKey, itemId, coins, stars) =>
+  const claimLocalCoinReward: AppContextValue['claimLocalCoinReward'] = (legacyKey, itemId, coins, stars = 0) =>
     applyLocalReward(() => storageService.claimLocalCoinReward(legacyKey, itemId, coins, stars)).catch(() => false);
 
   const unlockDailyStreakSticker: AppContextValue['unlockDailyStreakSticker'] = stickerId =>

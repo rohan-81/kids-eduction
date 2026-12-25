@@ -1,4 +1,4 @@
-// Child Name Display Formatter for KidsZone
+// Child Name Display Formatter for Clevo Kids
 // Preserves user-entered and suggested child names verbatim without translating or transliterating scripts.
 
 import type { AppLanguage } from '../types';

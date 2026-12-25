@@ -1,11 +1,12 @@
 from rest_framework import viewsets, permissions, status
 from rest_framework.response import Response
+from config.catalog_cache import PublicCatalogCacheMixin
 from child_profiles.utils import resolve_child_profile, safe_int
 from .models import Badge, Reward, Sticker
 from .serializers import BadgeSerializer, RewardSerializer, StickerSerializer
 
 
-class StickerViewSet(viewsets.ReadOnlyModelViewSet):
+class StickerViewSet(PublicCatalogCacheMixin, viewsets.ReadOnlyModelViewSet):
     """GET /api/rewards/stickers/ (optionally ?category=animals) and /api/rewards/stickers/<slug>/."""
     serializer_class = StickerSerializer
     pagination_class = None
@@ -19,7 +20,7 @@ class StickerViewSet(viewsets.ReadOnlyModelViewSet):
             queryset = queryset.filter(category=category)
         return queryset.order_by('order', 'slug')
 
-class BadgeViewSet(viewsets.ReadOnlyModelViewSet):
+class BadgeViewSet(PublicCatalogCacheMixin, viewsets.ReadOnlyModelViewSet):
     queryset = Badge.objects.filter(is_active=True).order_by('slug')
     serializer_class = BadgeSerializer
     pagination_class = None
@@ -35,7 +36,7 @@ class RewardViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         profile_id = self.request.query_params.get('profile_id') or self.request.query_params.get('child_id')
-        queryset = Reward.objects.filter(child_profile__parent=self.request.user).order_by('-earned_at')
+        queryset = Reward.objects.filter(child_profile__parent=self.request.user).select_related('badge').order_by('-earned_at')
         if profile_id:
             queryset = queryset.filter(child_profile_id=safe_int(profile_id, default=-1, lo=-1, hi=2**62))
         return queryset

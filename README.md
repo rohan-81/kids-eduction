@@ -1,296 +1,195 @@
-# KidsZone — Learn, Play & Grow 🌟
+<img src="assets/icon.png" width="80" alt="Clevo Kids app icon">
 
-[![React Native](https://img.shields.io/badge/React_Native-0.88.0-61DAFB?style=flat-square&logo=react&logoColor=white)](https://reactnative.dev/)
-[![Expo SDK](https://img.shields.io/badge/Expo_SDK-58.0.0-000020?style=flat-square&logo=expo&logoColor=white)](https://expo.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Django](https://img.shields.io/badge/Django-5.x-092E20?style=flat-square&logo=django&logoColor=white)](https://www.djangoproject.com/)
-[![Tests](https://img.shields.io/badge/Tests-64%20Suites%20%7C%20717%20Passed-brightgreen?style=flat-square)](tests/)
+# Clevo Kids
 
-**KidsZone** (`com.clevokids.app`) is an offline-first, trilingual (**Gujarati • Hindi • English**) learning app for children aged **2 to 8 years**. It combines interactive lessons, handwriting tracing, 14 educational games, creative studios, coin rewards, and parent controls across **Android, iOS, and Web**.
+Clevo Kids helps children aged 2–8 learn in **Gujarati, Hindi and English**. Children can trace letters, practise maths, play games and listen to narrated stories. Parents can manage profiles and follow learning progress across web, Android and iOS.
 
----
+[Try the website](https://clevokids.techphinlabs.com) · [Download ZIP](https://github.com/rohan-81/kids-eduction/archive/refs/heads/main.zip) · [Local setup](#run-the-app-locally) · [Troubleshooting](#troubleshooting)
 
-## 📋 Table of Contents
+## Run the app locally
 
-- [✨ Why KidsZone?](#-why-kidszone)
-- [🎯 Age-Based Learning Tiers](#-age-based-learning-tiers)
-- [📚 Curriculum & Features](#-curriculum--features)
-  - [1. Lessons, Audio & Handwriting Tracing](#1-lessons-audio--handwriting-tracing)
-  - [2. 14 Educational Games](#2-14-educational-games)
-  - [3. Creative, Coins & Rewards](#3-creative-coins--rewards)
-  - [4. Parent Corner & Child Safety](#4-parent-corner--child-safety)
-- [🛠️ Tech Stack](#️-tech-stack)
-- [📁 Project Structure](#-project-structure)
-  - [📘 Full Architecture & Developer Guide](docs/PROJECT_ARCHITECTURE_AND_GUIDE.md)
-- [🚀 Quick Start (Local Development)](#-quick-start-local-development)
-  - [1. Frontend (Expo / React Native)](#1-frontend-expo--react-native)
-  - [2. Backend (Django REST + PostgreSQL / SQLite)](#2-backend-django-rest--postgresql--sqlite)
-- [🧪 Tests, Typecheck & Data Sync](#-tests-typecheck--data-sync)
-- [📡 Main Backend API Routes](#-main-backend-api-routes)
-- [📦 Building for Android & iOS](#-building-for-android--ios)
+**Start with the web version.** You need two terminals. Django runs the API and saves your data in SQLite. Expo displays the app in your browser. You can play as a guest without creating an account.
 
----
+### 1. Install the tools
 
-## ✨ Why KidsZone?
+| Tool | Recommended version | Check in a new terminal |
+| --- | --- | --- |
+| [Node.js with npm](https://nodejs.org/en/download) | Node.js 22 LTS, 22.13 or later in that series | `node -v` and `npm -v` |
+| [Python with pip](https://www.python.org/downloads/) | Python 3.11 | Windows `py -3.11 --version` or macOS/Linux `python3.11 --version` |
+| [VS Code](https://code.visualstudio.com/) (optional) | Any recent version | Use **File → Open Folder** |
 
-- **100% Offline-First Core:** All **773 lessons** across **41 categories**, **427 quiz questions**, games, worksheets, and audio prompts work offline using bundled TypeScript datasets, syncing automatically when online.
-- **Full Trilingual Experience:** Instant switching across **Gujarati (`gu`)**, **Hindi (`hi`)**, and **English (`en`)** for UI labels, numerals, phonics, facts, and voice narration.
-- **Unified Voice + Knowledge Audio:** Every concept lesson reads out the clean topic label and age-tailored educational fact together, with automatic **Gujarati-to-Devanagari TTS fallback** so narration works reliably on both iOS and Android devices without preinstalled Gujarati voice packs.
-- **Calm, Kid-Friendly Design:** Soft pastel claymorphic cards, large touch targets, encouraging feedback, and zero third-party ads or trackers.
+You need internet access to install dependencies. Git, Android Studio, PostgreSQL and a cloud account are optional for the local web setup.
 
----
+### 2. Extract the ZIP and find the project root
 
-## 🎯 Age-Based Learning Tiers
-
-| Age Group | Focus | What Unlockable Views Show |
-|---|---|---|
-| **Ages 2–4 (Pre-School)** | Visual & sound discovery | Alphabet, basic numbers `1–10`, colors, shapes, animals with animal voices, fruits. |
-| **Ages 4–6 (Class 1–2)** | Literacy & early math | Full Gujarati/Hindi Varnamala & Barakhadi, phonics tips, sentence examples, counting & basic math. |
-| **Ages 6–8 (Class 3–5)** | Full syllabus mastery | All **773 lessons**, Ghadiya (`1–10` tables), Fractions, Decimals, Time, Money, GK (Monuments, Geography, Inventions, Symbols), Science, and "Did You Know?" facts. |
-
----
-
-## 📚 Curriculum & Features
-
-### 1. Lessons, Audio & Handwriting Tracing
-- **41 Learning Categories / 773 Lessons** covering Gujarati (`gu-varnamala`, `gu-barakhadi`), Hindi (`hi-varnamala`), English (`en-alphabet`, `en-phonics`, `en-vowels`, `en-words`, `en-grammar`, `en-nouns`, `en-verbs`, `en-sentences`), Numbers (`1–100`), Math (`+ − × ÷`, Fractions, Measurement, Decimals, Missing Numbers, Word Problems, Time, Money, Ghadiya `1–10`), Science (Animals, Plants, Human Body, Water & Air, Weather, Earth, Space, Discoveries), and General Knowledge (States, Countries, Monuments, History, Geography, Vehicles, Personalities, Inventions, National Symbols, Sports).
-- **Geometric Handwriting Engine (`src/utils/tracingEngine.ts`):** Evaluates finger/stylus stroke accuracy, path coverage, and structural segments without artificial score inflation.
-
-### 2. 14 Educational Games
-Found in `app/games/` and `src/data/gamesData.ts`:
-1. **Balloon Pop** (`balloon-pop`)
-2. **Colors & Shapes Quiz** (`colors-shapes`)
-3. **Picture Matching** (`picture-matching`)
-4. **Counting Challenge** (`counting`)
-5. **Picture Jigsaw Puzzle** (`picture-puzzle`)
-6. **Supermarket Shopping** (`shopgame`)
-7. **Find the Correct Object** (`find-object`)
-8. **Word Builder** (`wordbuilder`)
-9. **2-Player Battle Quiz** (`duel`) — face-to-face split-screen multiplayer with spoken prompts
-10. **Math Magic Quiz** (`math-quiz`)
-11. **Memory Match Cards** (`memory-match`)
-12. **Missing Letter Puzzle** (`missing-letter`)
-13. **Find the Correct Letter** (`find-letter`)
-14. **Listen & Choose** (`listen-choose`)
-
-### 3. Creative, Coins & Rewards
-- **Stickers & 3D Scene Maker (`app/stickers.tsx`):** 24 stickers & custom scene backdrops unlockable with earned coins, plus animated trilingual story narration.
-- **Knowledge Garden (`app/garden.tsx`):** Grow plants and unlock garden seeds & decorations with coins.
-- **Avatar Studio (`app/avatar.tsx`):** 26 customizable avatar characters & accessories.
-- **Coloring & Drawing (`app/coloring.tsx`, `app/drawing.tsx`):** 8 coloring templates + freehand guided shape drawing pad.
-- **Rhymes & Moral Stories (`app/rhymes.tsx`, `app/stories.tsx`):** 17 nursery rhymes and 8 interactive moral stories with word-glow narration sync.
-- **Adventure Map, Missions, Daily Challenge, Habits, Certificates & Worksheets:** 50-level Adventure Map (`app/adventure.tsx`), Daily Habits (`app/calendar_habits.tsx`), Daily Missions & Challenges, plus web PNG/PDF export and mobile `Share.share` for earned **Certificates** (`app/certificate.tsx`) and **Practice Worksheets** (`app/worksheets.tsx`).
-
-### 4. Parent Corner & Child Safety
-- **Math-Challenge Parent Gate (`src/components/fun/ParentGate.tsx`):** Protects parent settings, time limits, sound settings, and account actions behind a multiplication check.
-- **Screen-Time & Bedtime Lock (`src/components/ScreenWellnessOverlay.tsx`):** Tracks daily active minutes and locks the screen smoothly when limits are reached.
-- **Safe Cloud Sync (`backend/progress/`, `backend/gamification/`):** Authenticated progress sync uses per-device coin counters and bounded earn buckets to keep offline/multi-device coin balances accurate.
-- **Zero Ads & Minimal Permissions:** No ad SDKs; dev overlay (`SYSTEM_ALERT_WINDOW`) and unused recording (`RECORD_AUDIO`) permissions are blocked in release configs.
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technology |
-|---|---|
-| **Mobile & Web App** | React Native `0.88.0`, Expo SDK `58`, Expo Router, TypeScript `6.0`, Hermes, New Architecture |
-| **Audio & Graphics** | `expo-audio`, `expo-speech`, `expo-image`, `react-native-svg`, custom PNG/WebP 3D renders |
-| **Backend API** | Python `3.11+`, Django `5.x`, Django REST Framework, Gunicorn, WhiteNoise |
-| **Database** | PostgreSQL (via `DATABASE_URL` / Neon in production) or SQLite (local fallback) |
-| **Testing & Lint** | Jest (`jest`), TypeScript (`tsc --noEmit`), ESLint (`eslint`) |
-
----
-
-- **Guest Mode Game Limit:** Guests can finish **5 games a day** (shared across all games); signed-in families have no limit, and lessons, stories, and rhymes are unrestricted. *(The **Magic Story** maker shows a "Coming Soon" banner.)*
-- **Child-Safe Privacy & Certificates:** Guest mode needs no account; parent accounts store only username, password, optional email, and children's nicknames/progress. Earned certificates use the child's nickname and can be downloaded/printed by signed-in families.
-
-## 📁 Project Structure
-
-> 📘 **For the complete, verified map of every screen, service, API endpoint and data flow, see [`docs/PROJECT_ARCHITECTURE_AND_GUIDE.md`](docs/PROJECT_ARCHITECTURE_AND_GUIDE.md).**
+1. Choose **Code → Download ZIP** on GitHub and extract the archive.
+2. Open the extracted folder. If it contains another folder with a similar name, open that folder too.
+3. Find **`package.json`, `app.json`, `app/` and `backend/` together**. This folder is the **project root**. Open it in VS Code and select **Terminal → New Terminal**.
 
 ```text
-kids-education-main/
-├── app/                         # Expo Router screens (40 screens)
-│   ├── _layout.tsx              # Root stack, theme background, global audio & wellness watcher
-│   ├── home.tsx                 # Main child dashboard
-│   ├── lessons/                 # Lesson explorer (index.tsx) & lesson player ([id].tsx)
-│   ├── games/                   # Game hub (index.tsx), game runner ([type].tsx), 2-player duel (duel.tsx)
-│   ├── stickers.tsx             # Sticker album, coin shop & 3D Scene Maker
-│   ├── garden.tsx               # Virtual knowledge garden & coin shop
-│   ├── adventure.tsx            # 50-level Adventure Map
-│   ├── certificate.tsx          # Milestone certificates (web PNG/print + mobile Share)
-│   ├── worksheets.tsx           # Printable / shareable practice sheets
-│   └── parents.tsx              # Parent analytics, profiles & controls
+kids-eduction-main/       ← project root for npm commands
+├── package.json
+├── package-lock.json
+├── app.json
+├── app/
 ├── src/
-│   ├── components/              # Reusable UI (clay buttons, KidModal, 3D visuals, StickerSceneMaker)
-│   ├── context/AppContext.tsx   # App state, coin spending, profile & progress storage
-│   ├── data/                    # Bundled lessons, games, categories, rhymes, stickers, challenges
-│   ├── services/                # audioService, rhymeAudioService, apiService, backendService, storageService
-│   └── utils/                   # tracingEngine, ageDetailHelper, stickerSceneStory, languageData
-├── backend/                     # Django REST backend
-│   ├── config/                  # Settings, URLs, WSGI
-│   ├── lessons/                 # Categories, lessons, TTS proxy, import_all_data command
-│   ├── gamification/            # Coins, device counters, wallet shop unlocks, adventure levels
-│   ├── progress/                # Progress sync & analytics endpoints
-│   ├── accounts/, child_profiles/, creative/, parent_controls/, personalization/, questions/, rewards/, rhymes/, stories/
-│   └── data_exports/kidszone_data.json
-├── plugins/                     # Expo config plugin (withSmallAndroidApk.js)
-├── scripts/                     # Data exporter (export_static_data.ts) & content helpers
-├── tests/                       # 64 Jest test suites (717 tests)
-├── app.json & app.config.js     # Expo app metadata & release HTTPS/media URL validation
-└── eas.json                     # EAS Build profiles (development, preview, production)
+└── backend/              ← run Django commands here
+    ├── manage.py
+    └── requirements.txt
 ```
 
----
+Your folder name may differ. If using a separate terminal, enter your extracted folder first. For example, on Windows use `cd "C:\Projects\kids-eduction-main"`.
 
-## 🚀 Quick Start (Local Development)
+### 3. Install the frontend libraries
 
-### Prerequisites
-- **Node.js** `v20+`
-- **Python** `3.10+`
-- **Git**
+**Terminal 1 · project root**
 
-### 1. Frontend (Expo / React Native)
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/rohan-81/kids-eduction.git
-cd kids-eduction
-
-# 2. Install dependencies
-npm install --legacy-peer-deps
-
-# 3. Optional: copy env template if connecting to a custom/live API
-cp .env.example .env
-
-# 4. Start Expo dev server
-npm run start
+```sh
+npm ci
 ```
 
-Inside the Expo terminal:
-- Press **`w`** to open in your web browser.
-- Press **`a`** to run on an Android emulator / connected device.
-- Scan the QR code with **Expo Go** on Android or iOS.
+This installs Expo, React Native, TypeScript and the other libraries listed in [package.json](package.json), using the versions in [package-lock.json](package-lock.json). It also copies the web speech runtime. Keep the included `.npmrc` file. No global Expo installation is needed.
 
-On the web, Hindi and Gujarati use a higher-quality matching browser voice when available.
-Otherwise the browser downloads Indic Tiny TTS model weights and synthesizes speech locally.
-The first model requires about 91 MB of downloads for the model and shared vocoder.
-If the model cannot load or read a prompt, the web app can still use its bundled eSpeak NG voice.
-If dependencies were installed with `--ignore-scripts`, run `npm run postinstall`
-to copy the speech runtime before starting or exporting the web app.
+> **Keep your test data local.** The root `.env.example` points to the live API. Leave the root without a `.env` file for this guide. Create only the backend file described below.
 
-The [Hindi model](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi) and
-[Gujarati model](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-gujarati) are by
-Sulabh Katiyar under CC BY 4.0. They use the [Vocos 24 kHz vocoder](https://huggingface.co/charactr/vocos-mel-24khz).
-The web assets also include the eSpeak NG GPL license and upstream build instructions.
+### 4. Create the local settings file
 
-### 2. Backend (Django REST + PostgreSQL / SQLite)
+In your editor, create **`backend/.env`** next to `manage.py`. Check that the filename is exactly `.env` with no `.txt` extension. Paste these three lines and save.
+
+```dotenv
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost,10.0.2.2
+DJANGO_EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+```
+
+Use these settings only on your development computer. Leaving `DATABASE_URL` unset selects `backend/db.sqlite3`. Debug mode lets Django use a local development key. Messages sent through Django's console email backend appear in Terminal 1. Keep real credentials and production data out of this setup.
+
+### 5. Install Python libraries and start the backend
+
+**Terminal 1 · start at the project root**. Choose one block for your operating system. The `.venv` folder keeps this project's Python libraries separate from other projects.
+
+**Windows PowerShell**
+
+```powershell
+cd backend
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py import_all_data
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
+```
+
+**macOS or Linux**
 
 ```bash
 cd backend
-
-# Create & activate virtual environment
-python -m venv venv
-# Windows PowerShell:
-.\venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source venv/bin/activate
-
-# Install Python packages
-pip install -r requirements.txt
-
-# Configure backend/.env (or omit DATABASE_URL to use local db.sqlite3)
-# Run migrations & load all 1,350 curriculum/game records
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python manage.py check
 python manage.py migrate
 python manage.py import_all_data
-
-# Start backend server on port 8000
-python manage.py runserver 0.0.0.0:8000
+python manage.py runserver 127.0.0.1:8000
 ```
 
-API will be available at `http://127.0.0.1:8000/api/`.
+[requirements.txt](backend/requirements.txt) installs Django, Django REST Framework, Pillow and the other Python dependencies. `migrate` creates the database tables. `import_all_data` loads lessons, questions and other educational content from the included data export.
 
----
+**Check your progress** before opening the app.
 
-## 🧪 Tests, Typecheck & Data Sync
+- Open [the local health check](http://127.0.0.1:8000/api/health/). Expect `{"status": "ok", "db": "ok"}`.
+- Open [lesson categories](http://127.0.0.1:8000/api/lessons/categories/). You should see category data.
+- Leave Terminal 1 running.
 
-```bash
-# TypeScript check
+### 6. Open the app
+
+**Terminal 2 · project root**. In VS Code, click **+** in the terminal panel. Check that the current folder contains `package.json`.
+
+```sh
+npm run web -- --localhost
+```
+
+Open the address Expo prints, usually [http://localhost:8081](http://localhost:8081). On the sign-in screen, choose **Play as Guest for Now**. Select a language, open a lesson and try the speaker button.
+
+### Start again tomorrow
+
+Press **Ctrl+C** in each terminal to stop. Keep `node_modules/`, `backend/.venv/` and `backend/db.sqlite3`. Next time, open two terminals at the project root and run the commands below.
+
+| Terminal | Windows PowerShell | macOS or Linux |
+| --- | --- | --- |
+| 1 · backend | `cd backend` then `.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000` | `cd backend` then `.venv/bin/python manage.py runserver 127.0.0.1:8000` |
+| 2 · frontend | `npm run web -- --localhost` | `npm run web -- --localhost` |
+
+Repeat `npm ci` when the lockfile changes. Reinstall Python requirements when `requirements.txt` changes. Run `migrate` after receiving new database migrations.
+
+## Find your way around the code
+
+| I want to change… | Start here |
+| --- | --- |
+| Screens and navigation | [app/](app/) |
+| Reusable UI and colours | [src/components/](src/components/) and [src/theme/](src/theme/) |
+| Lessons and activities | [src/data/](src/data/) |
+| Narration and voices | [audioService.ts](src/services/audioService.ts) and [public/speech/](public/speech/) |
+| How the app connects to Django | [apiConfig.ts](src/services/apiConfig.ts) |
+| API routes and database configuration | [urls.py](backend/config/urls.py) and [settings.py](backend/config/settings.py) |
+| Automated checks | [tests/](tests/) and [GitHub Actions](.github/workflows/ci.yml) |
+| Mobile builds | [eas.json](eas.json), [app.config.js](app.config.js) and [plugins/](plugins/) |
+
+After editing the TypeScript curriculum, run `npm run export:data` from the root. Then repeat the `import_all_data` command from step 5 inside `backend/` to refresh the local database.
+
+## Test your changes
+
+Run these checks from the **project root**. The Android prebuild generates launcher icons that the test suite checks. Use a fresh checkout or back up custom native edits first because prebuild can update native files.
+
+```sh
 npx tsc --noEmit
-
-# ESLint check
-npx eslint app src
-
-# Full Jest unit & audit test suite (64 suites, 717 tests)
-npm test -- --no-coverage --runInBand
-
-# Re-export static TS data to backend/data_exports/kidszone_data.json
-npm run export:data
+npm run lint
+npx expo prebuild --platform android --no-install
+npm test -- --runInBand
 ```
 
-In `backend/`:
+For Django tests, open **`backend/`**. Activate your environment with `.\.venv\Scripts\Activate.ps1` on Windows PowerShell or `source .venv/bin/activate` on macOS/Linux. If PowerShell blocks activation, replace `python` below with `.\.venv\Scripts\python.exe`.
 
-```bash
+```sh
 python manage.py check
-python manage.py import_all_data --refresh-export
+python manage.py makemigrations --check --dry-run
+python manage.py test
 ```
 
----
+## Optional mobile setup
 
-## 📡 Main Backend API Routes
+- **Android emulator** — Install Android Studio, the Android SDK and a compatible JDK. Start a virtual device, keep Django running and run `npm run android` from the root. If auto-detection selects the wrong host, set `EXPO_PUBLIC_API_URL=http://10.0.2.2:8000/api` in the root `.env` and restart Expo.
+- **iOS simulator** — On macOS with Xcode installed, run `npm run ios` from the root.
+- **Physical phone** — On a trusted private network, add your computer's LAN IP to `DJANGO_ALLOWED_HOSTS` in `backend/.env`. Replace `127.0.0.1` in the Django start command with that IP. Set `EXPO_PUBLIC_API_URL=http://YOUR_COMPUTER_IP:8000/api` in the root `.env` using the same IP. Restart Expo without `--localhost` using `npm start`. On the phone, `localhost` means the phone itself. Keep the debug server off the public internet.
 
-Configured in `backend/config/urls.py`:
+### Android builds
 
-| Prefix | Purpose |
-|---|---|
-| `/api/auth/` | Parent sign-up, login, account & token endpoints |
-| `/api/profiles/` | Child profiles CRUD and active age group |
-| `/api/lessons/` | Categories, lessons, and 3D character asset metadata |
-| `/api/questions/` | Interactive quiz questions & answer submission |
-| `/api/` | Cloud progress sync, lesson completions, game results |
-| `/api/gamification/` | Coin balance, transactions, Adventure levels, wallet shop unlocks |
-| `/api/rewards/`, `/api/stories/`, `/api/rhymes/`, `/api/creative/`, `/api/personalization/`, `/api/parent/` | Badges, stories, rhymes, coloring templates, avatar shop, parent controls |
-| `/api/tts/audio.mp3` | Backend TTS audio proxy for web playback |
+For preview and production builds, configure `EXPO_PUBLIC_API_URL` (HTTPS ending in `/api`), `EXPO_PUBLIC_MEDIA_URL` (HTTPS ending in `/media`) and `EXPO_PUBLIC_SUPPORT_EMAIL` in the build environment. Users can read these values. Never put private keys or passwords in `EXPO_PUBLIC_*` variables.
 
----
+| Goal | Command from the root |
+| --- | --- |
+| Local ARM64 test APK on Windows | `npm run apk:fast` |
+| EAS test APK for ARM64 phones | `eas build --platform android --profile preview-fast` |
+| EAS test APK for 32-bit and 64-bit ARM phones | `eas build --platform android --profile preview` |
+| Android App Bundle for store submission | `eas build --platform android --profile production` |
 
-## 📦 Building for Android & iOS
+The Windows shortcut needs the generated `android/` folder and writes `android/app/build/outputs/apk/release/app-release.apk`. Use it for testing. Both fast options skip code and resource shrinking. EAS commands require the EAS CLI, an Expo account and access to the configured project.
 
-Release builds (`preview` and `production` in `app.config.js`) require **HTTPS** `EXPO_PUBLIC_API_URL` and `EXPO_PUBLIC_MEDIA_URL` environment variables (or EAS Secrets).
+## Troubleshooting
 
-### Recommended: Expo EAS Build (Android + iOS)
+| Symptom | What to check |
+| --- | --- |
+| npm cannot find `package.json` | You may be in the outer ZIP folder or inside `backend/`. Open the folder containing both `package.json` and `app.json`. |
+| PowerShell blocks `npm.ps1` | Use `npm.cmd ci` and `npm.cmd run web -- --localhost`, or use Command Prompt. |
+| Python cannot find Django | Use the Python executable inside `backend/.venv/` and install `requirements.txt` with that same executable. |
+| `DJANGO_SECRET_KEY` error | Check that `backend/.env` is beside `manage.py` and contains `DJANGO_DEBUG=True` for local development. Restart Django. |
+| Empty lessons or missing tables | Repeat `migrate` and `import_all_data` from step 5. Check the lesson categories URL again. |
+| Port 8000 is busy | Check which service owns it. Local web development expects port 8000. Use an isolated environment if a live service already uses that port. |
+| Expo shows old content | Stop Expo and run `npx expo start --web --localhost --clear` from the project root. |
+| Gujarati or Hindi sounds different locally | The ZIP omits the hosted neural model weights. The browser can use a matching device voice or eSpeak NG. If installation scripts were skipped, run `npm run postinstall` at the root. |
 
-```bash
-npm install -g eas-cli
-eas login
+## License and audio credits
 
-# Set release backend/media URLs in EAS
-eas secret:create --name EXPO_PUBLIC_API_URL --value https://your-api-domain.com/api
-eas secret:create --name EXPO_PUBLIC_MEDIA_URL --value https://your-api-domain.com/media
+The application code is licensed under MIT. Third-party assets and speech components have separate terms. See [audio provenance](AUDIO_PROVENANCE.md).
 
-# Internal testing builds (Android APK + iOS internal build)
-eas build --platform all --profile preview
-
-# Store release builds (Android .aab + iOS .ipa)
-eas build --platform all --profile production
-```
-
-### Local Android Release APK (Testing)
-
-`plugins/withSmallAndroidApk.js` and `android/gradle.properties` build dual-ABI binaries (`armeabi-v7a` + `arm64-v8a`) so both 32-bit and 64-bit Android phones are supported:
-
-```powershell
-# PowerShell example from project root
-cd android
-$env:EXPO_PUBLIC_API_URL="https://your-api-domain.com/api"
-$env:EXPO_PUBLIC_MEDIA_URL="https://your-api-domain.com/media"
-.\gradlew.bat assembleRelease
-```
-
-Output APK: `android/app/build/outputs/apk/release/app-release.apk` *(signed with debug keystore when built locally via Gradle; use EAS `production` or a dedicated release keystore for Google Play Store).*
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**. Free and open-source for parents, educators, and children worldwide.
+The [Hindi](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-hindi) and [Gujarati](https://huggingface.co/sulabhkatiyar/indic-tiny-tts-gujarati) models by Sulabh Katiyar are credited under CC BY 4.0. They use the [Vocos 24 kHz vocoder](https://huggingface.co/charactr/vocos-mel-24khz). The bundled eSpeak NG runtime includes its [GPL license](public/speech/vendor/COPYING) and [build instructions](public/speech/vendor/README.md).

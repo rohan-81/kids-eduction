@@ -110,7 +110,7 @@ const COLORING_SVG_PATHS: Record<'apple' | 'mango' | 'lion' | 'elephant', string
 const FONT_STACK =
   '"Noto Sans Gujarati", "Noto Sans Devanagari", "Kohinoor Gujarati", "Kohinoor Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-/** Builds an A4 portrait print/PDF HTML document matching KidsZone worksheets in Gujarati, Hindi, and English. */
+/** Builds an A4 portrait print/PDF HTML document matching Clevo Kids worksheets in Gujarati, Hindi, and English. */
 export function buildWorksheetPdfHtml(input: WorksheetPdfInput): string {
   let bodyHtml = '';
 

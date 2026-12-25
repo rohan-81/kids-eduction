@@ -3,6 +3,7 @@ module.exports = ({ config }) => {
   const isReleaseProfile =
     profile === 'production' ||
     profile === 'preview' ||
+    profile === 'preview-fast' ||
     process.env.NODE_ENV === 'production';
 
   // Build-time validation: refuse to build a release that would point at a missing, insecure or

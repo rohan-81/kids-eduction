@@ -68,6 +68,7 @@ PUBLIC_READ = {
     'badges-list': {}, 'badges-detail': {'slug': 'x'},
     'stickers-list': {}, 'stickers-detail': {'slug': 'x'},
     'daily-board': {}, 'daily-winners': {},
+    'health-check': {},
 }
 
 # Public by design: they accept anonymous POSTs (credentials / answer checking).

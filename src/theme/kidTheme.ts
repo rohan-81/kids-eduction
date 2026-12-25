@@ -1,7 +1,7 @@
 import { Platform, ViewStyle } from 'react-native';
 
 /**
- * KidsZone "Fun Kingdom" design system.
+ * Clevo Kids "Fun Kingdom" design system.
  *
  * Every accent colour is a "tone": a candy fill, a deeper edge colour used for the
  * 3D bottom lip of buttons/cards, a readable text colour, a colour for text drawn ON
