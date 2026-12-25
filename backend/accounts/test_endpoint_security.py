@@ -26,7 +26,7 @@ from django.utils import timezone
 from parent_controls.models import ScreenTimeLog, ScreenTimeSetting, WrongAnswerLog
 from personalization.models import AvatarItem, ChildAvatar, GardenPlant
 from progress.models import (
-    DailyActivity, DailyCompetitionAward, DailyGameAttempt, DailyLeaderboardProfile, DailyLeagueMember,
+    DailyActivity, DailyCompetitionAward, DailyGameAttempt, DailyGameStart, DailyLeaderboardProfile, DailyLeagueMember,
     GameResult, LessonProgress,
 )
 from rewards.models import Reward
@@ -48,7 +48,7 @@ PRIVATE = {
     'game-results-root-list': {}, 'game-results-root-detail': PK,
     'game-results-nested-list': {}, 'game-results-nested-detail': PK,
     'daily-activity-list': {}, 'daily-activity-detail': PK,
-    'daily-attempt': {}, 'daily-consent': {}, 'daily-family': {}, 'daily-trophies': {},
+    'daily-attempt': {}, 'daily-start': {}, 'daily-consent': {}, 'daily-family': {}, 'daily-trophies': {},
     'screen-time-settings': CHILD, 'screen-time-log': CHILD,
     'wrong-answers-list': {}, 'wrong-answers-detail': PK,
 }
@@ -106,6 +106,7 @@ def _seed_daily_competition(child):
         child=child, day=day, game='count', age_group='6-8', hints=0, time_ms=2000,
         correct=True, stars=3, points=100,
     )
+    DailyGameStart.objects.create(child=child, day=day, game='count')
     DailyLeagueMember.objects.create(child=child, week=day, age_group='6-8')
     DailyCompetitionAward.objects.create(child=child, kind='trophy', key='test-trophy', day=day, game='count')
 

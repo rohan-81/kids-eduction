@@ -47,7 +47,7 @@ The app works without an account (**Guest mode**, everything stays on the device
 | `jest` + `ts-jest` | ~29.7.0 / ^29.4.14 | Unit and behaviour tests |
 | `eslint` + `@typescript-eslint/*` + `eslint-plugin-react-hooks` | ^9.39.5 / ^8.73.0 / ^7.1.1 | Linting |
 
-`app.json` names the app `KidsZone` (slug `kidszone`, scheme `kidszone`, portrait). It sets Android/iOS id `com.kidszone.learning` and loads the plugins `expo-router`, `expo-asset`, `expo-font`, `expo-status-bar` and `expo-image`.
+`app.json` names the app `KidsZone` (slug `kidszone`, scheme `kidszone`, portrait). It sets Android/iOS id `com.clevokids.app` and loads the plugins `expo-router`, `expo-asset`, `expo-font`, `expo-status-bar` and `expo-image`.
 
 ### Backend stack (`backend/requirements.txt`)
 

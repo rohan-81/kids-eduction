@@ -4,7 +4,8 @@ import random
 
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
@@ -38,6 +39,8 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--clear', action='store_true', help='Remove all synthetic demo daily players.')
         parser.add_argument('--refresh', action='store_true', help='Replace existing demo attempts with fresh scores.')
+        parser.add_argument('--allow-production', action='store_true',
+                            help='Required to add demo players when DEBUG is off (live server).')
 
     def _clear_demo_data(self):
         demo_users = User.objects.filter(username__startswith=DEMO_PREFIX)
@@ -56,6 +59,9 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if not options['clear'] and not settings.DEBUG and not options['allow_production']:
+            raise CommandError('Demo players would appear on the live boards. '
+                               'Run this on a test server, or pass --allow-production on purpose.')
         if options['clear']:
             deleted = self._clear_demo_data()
             self.stdout.write(self.style.SUCCESS(f'Removed demo daily data ({deleted} daily records).'))

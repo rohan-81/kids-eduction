@@ -1,3 +1,4 @@
+import { BRAND_LOGO_DATA_URI } from './brandLogoData';
 import { Platform } from 'react-native';
 import { loadFileSystemLegacy } from '../services/nativeModules';
 
@@ -228,6 +229,7 @@ export function buildWorksheetPdfHtml(input: WorksheetPdfInput): string {
       margin-bottom: 14px;
       gap: 12px;
     }
+    .brand-logo { height: 30px; display: block; margin-bottom: 4px; }
     .brand { font-size: 11px; font-weight: 700; color: #0284C7; text-transform: uppercase; letter-spacing: 0.4px; }
     h1 { font-size: 18px; margin: 4px 0 0 0; color: #0F172A; }
     .meta { font-size: 11px; color: #334155; text-align: right; line-height: 1.8; white-space: nowrap; }
@@ -316,6 +318,7 @@ export function buildWorksheetPdfHtml(input: WorksheetPdfInput): string {
   <div class="sheet">
     <div class="header">
       <div>
+        <img class="brand-logo" src="${BRAND_LOGO_DATA_URI}" alt="Clevo Kids" />
         <div class="brand">${escapeHtml(input.brandLine)}</div>
         <h1>${escapeHtml(input.title)}</h1>
       </div>
@@ -417,6 +420,7 @@ export function buildCertificatePdfHtml(input: CertificatePdfInput): string {
     .auth-line { border-top: 1.5px solid #94A3B8; margin: 4px 12px; }
     .auth-lbl { font-size: 11px; font-weight: 700; color: #64748B; }
     .serial { font-size: 10.5px; font-weight: 700; color: #92400E; margin-top: 4px; }
+    .cert-logo { height: 44px; display: block; margin: 0 auto 6px; }
     .seal-col { width: 120px; text-align: center; flex-shrink: 0; }
   </style>
 </head>
@@ -424,6 +428,7 @@ export function buildCertificatePdfHtml(input: CertificatePdfInput): string {
   <div class="outer-frame">
     <div class="inner-frame">
       <div>
+        <img class="cert-logo" src="${BRAND_LOGO_DATA_URI}" alt="Clevo Kids" />
         <div class="academy-title">${escapeHtml(input.academyTitle)}</div>
         <div class="academy-sub">${escapeHtml(input.academySubtitle)}</div>
         <div class="divider">&#x2756; &#x2726; &#x2756;</div>

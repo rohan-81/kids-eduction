@@ -1,8 +1,8 @@
 {
-  "appName": "KidsZone",
+  "appName": "Clevo Kids",
   "tagline": "Learn, Play & Grow",
   "onboarding": {
-    "title": "Welcome to KidsZone!",
+    "title": "Welcome to Clevo Kids!",
     "subtitle": "A safe, calm, and joyful space to learn languages, math, and fun skills through play.",
     "selectLanguage": "Select Learning Language",
     "selectAge": "Choose Age Group",
@@ -186,7 +186,7 @@
     "screenTime": "Screen Break Reminder",
     "screenTimeNotice": "Recommend a gentle 15-minute eye break after 20 minutes of play.",
     "privacyTitle": "Child Privacy Commitment",
-    "privacyNotice": "KidsZone does not collect children's personal info, photos, voice recordings, or location. All progress is saved safely on your device.",
+    "privacyNotice": "Clevo Kids does not collect children's personal info, photos, voice recordings, or location. All progress is saved safely on your device.",
     "dangerZone": "Reset Progress",
     "resetData": "Clear All Saved Progress",
     "resetConfirm": "Are you sure? This will reset all earned stars and lesson milestones."

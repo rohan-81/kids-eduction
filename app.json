@@ -12,11 +12,11 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#FAF9F6"
+      "backgroundColor": "#69D1FB"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.kidszone.learning",
+      "bundleIdentifier": "com.clevokids.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -25,9 +25,9 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome-icon.png",
-        "backgroundColor": "#43278E"
+        "backgroundColor": "#46ADF2"
       },
-      "package": "com.kidszone.learning",
+      "package": "com.clevokids.app",
       "versionCode": 1,
       "permissions": [
         "INTERNET",
@@ -49,7 +49,16 @@
       "expo-asset",
       "expo-font",
       "expo-status-bar",
-      "expo-image"
+      "expo-image",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-native.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#69D1FB"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

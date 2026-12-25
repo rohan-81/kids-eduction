@@ -1,5 +1,5 @@
 """
-Django settings for KidsZone Kids Learning Application Backend.
+Django settings for Clevo Kids Kids Learning Application Backend.
 Production-ready configuration with PostgreSQL, Token Auth, CORS, and Cloud Sync.
 """
 

@@ -66,6 +66,17 @@ class DailyLeaderboardProfile(models.Model):
         indexes = [models.Index(fields=['opted_in', 'country', 'state'], name='daily_profile_scope_idx')]
 
 
+class DailyGameStart(models.Model):
+    """When the server first saw a child open a daily game, so play time is not taken on trust."""
+    child = models.ForeignKey(ChildProfile, on_delete=models.CASCADE, related_name='daily_game_starts')
+    game = models.CharField(max_length=20)
+    day = models.DateField()
+    started_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['child', 'game', 'day'], name='unique_daily_game_start')]
+
+
 class DailyGameAttempt(models.Model):
     child = models.ForeignKey(ChildProfile, on_delete=models.CASCADE, related_name='daily_game_attempts')
     game = models.CharField(max_length=20)

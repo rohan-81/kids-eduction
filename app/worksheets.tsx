@@ -401,9 +401,9 @@ export default function WorksheetsScreen() {
         filePrefix: `ClevoKids_Worksheet_${selectedSheet}_${language}`,
         dialogTitle:
           language === 'gu'
-            ? 'કિડ્ઝઝોન વર્કશીટ PDF'
+            ? 'ક્લેવો કિડ્સ વર્કશીટ PDF'
             : language === 'hi'
-              ? 'किड्सज़ोन वर्कशीट PDF'
+              ? 'क्लेवो किड्स वर्कशीट PDF'
               : 'Clevo Kids Worksheet PDF',
         landscape: false,
       });

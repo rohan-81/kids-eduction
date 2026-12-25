@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -10,14 +10,26 @@ import {
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
+import * as NativeSplash from 'expo-splash-screen';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../src/context/AppContext';
 import { contentPackService } from '../src/services/contentPackService';
 import { checkInternetAvailable } from '../src/utils/networkCheck';
 
+const SPARKLES = [
+  { key: 's1', top: '9%', left: '12%', size: 22, flip: false },
+  { key: 's2', top: '14%', left: '80%', size: 26, flip: true },
+  { key: 's3', top: '42%', left: '8%', size: 18, flip: true },
+  { key: 's4', top: '36%', left: '86%', size: 20, flip: false },
+] as const;
+
 export default function SplashScreen() {
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  // Show the whole 9:16 picture, centred a little above the middle, on any screen shape.
+  const artWidth = Math.min(width, (height * 9) / 16);
+  const artHeight = (artWidth * 16) / 9;
+  const artTop = Math.max(0, (height - artHeight) * 0.3);
   const router = useRouter();
   const { isLoading, isAuthenticated, isGuest, language } = useApp();
 
@@ -26,6 +38,19 @@ export default function SplashScreen() {
   const floatAnim = useRef(new Animated.Value(0)).current;
   const starPulseAnim = useRef(new Animated.Value(1)).current;
   const progressBarAnim = useRef(new Animated.Value(0)).current;
+
+  const artOpacity = useRef(new Animated.Value(0)).current;
+  const [artReady, setArtReady] = useState(false);
+  const artReadyRef = useRef(false);
+  const artShownAtRef = useRef(0);
+  const markArtReady = () => {
+    if (artReadyRef.current) return;
+    artReadyRef.current = true;
+    artShownAtRef.current = Date.now();
+    setArtReady(true);
+    NativeSplash.hideAsync().catch(() => {});
+    Animated.timing(artOpacity, { toValue: 1, duration: 350, useNativeDriver: true }).start();
+  };
 
   const hasNavigated = useRef(false);
   const bootCheckRef = useRef<Promise<{ packInstalled: boolean; setupSkipped: boolean; online: boolean }> | null>(null);
@@ -84,6 +109,11 @@ export default function SplashScreen() {
   };
 
   const mountTimeRef = useRef(Date.now());
+  useEffect(() => {
+    const fallback = setTimeout(markArtReady, 2500);
+    return () => clearTimeout(fallback);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Visual entrance & idle floating loops (mount only)
   useEffect(() => {
@@ -159,8 +189,9 @@ export default function SplashScreen() {
 
   // Fast, responsive splash transition: minimum 1000ms brand reveal, then instant navigation once ready
   useEffect(() => {
-    const minSplashDuration = 1000;
-    const elapsed = Date.now() - mountTimeRef.current;
+    if (!artReady) return;
+    const minSplashDuration = 3000;
+    const elapsed = Date.now() - artShownAtRef.current;
     const remainingTime = Math.max(0, minSplashDuration - elapsed);
 
     const timer = setTimeout(() => {
@@ -171,39 +202,73 @@ export default function SplashScreen() {
 
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isLoading]);
+  }, [isLoading, artReady]);
 
   return (
-    <SafeAreaView style={styles.safeContainer} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safeContainer} edges={['bottom']}>
       <View pointerEvents="none" style={styles.background}>
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
           <Defs>
             <LinearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
-              <Stop offset="0%" stopColor="#6CCFF0" />
-              <Stop offset="55%" stopColor="#85E5FA" />
-              <Stop offset="82%" stopColor="#E3F6FF" />
-              <Stop offset="95%" stopColor="#FFFFFF" />
+              <Stop offset="0%" stopColor="#69D1FB" />
+              <Stop offset="60%" stopColor="#7FD0F5" />
+              <Stop offset="100%" stopColor="#9DD1EF" />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#sky)" />
         </Svg>
-        <Image
-          source={require('../assets/images/splash_boy_pencil.webp')}
-          style={styles.illustration}
-          contentFit="contain"
-          contentPosition="top center"
-        />
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-          <Defs>
-            <LinearGradient id="splashBottomScrim" x1="0%" y1="0%" x2="0%" y2="100%">
-              <Stop offset="65%" stopColor="#FFFFFF" stopOpacity="0" />
-              <Stop offset="83%" stopColor="#FFFFFF" stopOpacity="0.45" />
-              <Stop offset="99%" stopColor="#FFFFFF" stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#splashBottomScrim)" />
-        </Svg>
-        <View style={styles.fadeEdge} />
+        <Animated.View
+          style={[
+            styles.illustrationWrap,
+            {
+              width: artWidth,
+              height: artHeight,
+              top: artTop,
+              left: (width - artWidth) / 2,
+              opacity: artOpacity,
+              transform: [
+                { translateY: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: [-6, 0] }) },
+                { scale: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: [1.03, 1] }) },
+                { rotate: floatAnim.interpolate({ inputRange: [-10, 0], outputRange: ['-0.5deg', '0.3deg'] }) },
+              ],
+            },
+          ]}
+        >
+          <Image
+            source={require('../assets/images/splash_boy_pencil.webp')}
+            style={styles.illustration}
+            contentFit="contain"
+            priority="high"
+            onLoad={markArtReady}
+            onError={markArtReady}
+          />
+          <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
+            <Defs>
+              <LinearGradient id="artBottomBlend" x1="0%" y1="0%" x2="0%" y2="100%">
+                <Stop offset="80%" stopColor="#9DD1EF" stopOpacity="0" />
+                <Stop offset="100%" stopColor="#9DD1EF" stopOpacity="1" />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#artBottomBlend)" />
+          </Svg>
+        </Animated.View>
+        {SPARKLES.map((sp) => (
+          <Animated.Text
+            key={sp.key}
+            style={[
+              styles.sparkle,
+              {
+                top: sp.top,
+                left: sp.left,
+                fontSize: sp.size,
+                opacity: starPulseAnim.interpolate({ inputRange: [1, 1.15], outputRange: sp.flip ? [1, 0.25] : [0.25, 1] }),
+                transform: [{ scale: starPulseAnim }],
+              },
+            ]}
+          >
+            ✦
+          </Animated.Text>
+        ))}
       </View>
       <TouchableOpacity
         activeOpacity={1}
@@ -214,7 +279,7 @@ export default function SplashScreen() {
           style={[
             styles.contentContainer,
             {
-              opacity: fadeAnim,
+              opacity: Animated.multiply(fadeAnim, artOpacity),
               transform: [{ scale: scaleAnim }],
             },
           ]}
@@ -224,7 +289,12 @@ export default function SplashScreen() {
             transformOrigin: 'bottom',
             transform: [{ scale: Math.max(0.65, height / 680) }],
           }]}>
-            <Text style={styles.appName}>Clevo Kids</Text>
+            <Image
+              source={require('../assets/images/brand/clevo_wordmark.webp')}
+              style={[styles.wordmark, { width: Math.min(340, width * 0.84) }]}
+              contentFit="contain"
+              accessibilityLabel="Clevo Kids"
+            />
             <View style={styles.subtitleCol}>
               <Text style={styles.subtitle}>{language === 'gu' ? 'આજે શીખો' : language === 'hi' ? 'आज सीखें' : 'Learn Today'}</Text>
               <Text style={styles.subtitle}>{language === 'gu' ? 'આવતીકાલે નેતૃત્વ કરો' : language === 'hi' ? 'कल नेतृत्व करें' : 'Lead Tomorrow'}</Text>
@@ -265,7 +335,7 @@ export default function SplashScreen() {
 const styles = StyleSheet.create({
   safeContainer: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#69D1FB',
   },
   touchableArea: {
     flex: 1,
@@ -283,12 +353,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   background: {
-    // Match the fade to the visible 9:16 artwork, including on taller screens.
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    overflow: 'hidden',
+  },
+  illustrationWrap: {
     position: 'absolute',
-    top: 0,
-    width: '100%',
-    aspectRatio: 9 / 16,
-    maxHeight: '100%',
+  },
+  sparkle: {
+    position: 'absolute',
+    color: '#FFF6C2',
+    textShadowColor: 'rgba(245, 158, 11, 0.8)',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowRadius: 8,
+  },
+  wordmark: {
+    aspectRatio: 720 / 159,
+    marginBottom: 10,
   },
   fadeEdge: {
     position: 'absolute',
@@ -325,8 +405,19 @@ const styles = StyleSheet.create({
   textContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingBottom: Platform.OS === 'ios' ? 30 : 24,
-    width: '100%',
+    alignSelf: 'center',
+    maxWidth: '100%',
+    marginBottom: Platform.OS === 'ios' ? 26 : 18,
+    paddingTop: 14,
+    paddingBottom: 14,
+    paddingHorizontal: 20,
+    borderRadius: 28,
+    backgroundColor: 'rgba(255, 255, 255, 0.82)',
+    shadowColor: '#1E3A8A',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    elevation: 4,
   },
   appName: {
     fontSize: 42,

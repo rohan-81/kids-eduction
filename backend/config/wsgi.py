@@ -1,5 +1,5 @@
 """
-WSGI config for KidsZone backend.
+WSGI config for Clevo Kids backend.
 """
 
 import os

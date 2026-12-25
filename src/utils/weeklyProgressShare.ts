@@ -60,7 +60,7 @@ export function buildWeeklyProgressMessage(input: WeeklyProgressShareInput): str
 
   if (language === 'gu') {
     const lines = [
-      `🌟 કિડ્ઝઝોન સાપ્તાહિક પ્રગતિ અહેવાલ 🌟`,
+      `🌟 ક્લેવો કિડ્સ સાપ્તાહિક પ્રગતિ અહેવાલ 🌟`,
       `👧🧒 વિદ્યાર્થી: ${safeName} (${classLabel})`,
       `📚 પૂર્ણ કરેલા પાઠ: ${lessonsStr}${pctStr ? ` (${pctStr})` : ''}`,
       `⭐ તારા: ${starsStr}  |  🪙 સિક્કા: ${coinsStr}`,
@@ -73,7 +73,7 @@ export function buildWeeklyProgressMessage(input: WeeklyProgressShareInput): str
 
   if (language === 'hi') {
     const lines = [
-      `🌟 किड्सज़ोन साप्ताहिक प्रगति रिपोर्ट 🌟`,
+      `🌟 क्लेवो किड्स साप्ताहिक प्रगति रिपोर्ट 🌟`,
       `👧🧒 विद्यार्थी: ${safeName} (${classLabel})`,
       `📚 पूरे किए गए पाठ: ${lessonsStr}${pctStr ? ` (${pctStr})` : ''}`,
       `⭐ सितारे: ${starsStr}  |  🪙 सिक्के: ${coinsStr}`,
@@ -103,9 +103,9 @@ export async function shareWeeklyProgress(input: WeeklyProgressShareInput): Prom
   const message = buildWeeklyProgressMessage(input);
   const title =
     input.language === 'gu'
-      ? 'કિડ્ઝઝોન પ્રગતિ અહેવાલ'
+      ? 'ક્લેવો કિડ્સ પ્રગતિ અહેવાલ'
       : input.language === 'hi'
-        ? 'किड्सज़ोन प्रगति रिपोर्ट'
+        ? 'क्लेवो किड्स प्रगति रिपोर्ट'
         : 'Clevo Kids Report';
 
   if (Platform.OS === 'web') {

@@ -3,6 +3,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
+import { Image } from 'expo-image';
 import { spacing, radii } from '../theme/spacing';
 import { useProgress, useSettings } from '../context/AppContext';
 import { soundEffects } from '../services/soundEffects';
@@ -138,7 +139,12 @@ export const Header: React.FC<HeaderProps> = React.memo(({
           </TouchableOpacity>
         ) : (
           <View style={styles.brandContainer}>
-            <Text style={[styles.brandTitle, isNarrow && styles.brandTitleNarrow]}>Clevo Kids</Text>
+            <Image
+              source={require('../../assets/images/brand/clevo_wordmark.webp')}
+              style={[styles.brandLogo, isNarrow && styles.brandLogoNarrow]}
+              contentFit="contain"
+              accessibilityLabel="Clevo Kids"
+            />
           </View>
         )}
       </View>
@@ -227,6 +233,13 @@ const styles = StyleSheet.create({
   },
   brandTitleNarrow: {
     fontSize: 17,
+  },
+  brandLogo: {
+    height: 30,
+    aspectRatio: 720 / 159,
+  },
+  brandLogoNarrow: {
+    height: 24,
   },
   title: {
     fontSize: 17,

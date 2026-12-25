@@ -20,7 +20,7 @@ describe('Batch 5 — Support Email, Security Config, Content Pack & Android Rel
     const deployDoc = read('backend/DEPLOYMENT.md');
     expect(deployDoc).toContain('pg_dump -Fc');
     expect(deployDoc).toContain('pg_restore');
-    expect(deployDoc).toContain('com.kidszone.learning');
+    expect(deployDoc).toContain('com.clevokids.app');
     expect(read('.gitignore')).toContain('*.zip');
     expect(read('.gitignore')).toContain('*.jks');
 

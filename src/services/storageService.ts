@@ -558,7 +558,7 @@ export const storageService = {
     }, true);
   },
 
-  async claimLocalCoinReward(legacyKey: string, itemId: string, coins: number, stars: number = 0) {
+  async claimLocalCoinReward(legacyKey: string, itemId: string, coins: number, stars = 0) {
     return this.mutateProgress(async (current) => {
       const ledger = current.localRewardClaims || {};
       const claims = ledger[legacyKey] || [];
