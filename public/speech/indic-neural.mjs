@@ -261,7 +261,7 @@ export async function synthesizeIndicSpeech(text, lang, gender) {
   const segments = splitSentences(text);
   if (!segments.length) return null;
 
-  const pauseSamples = Math.round((config.synthesis.sentence_pause_s || 0.22) * config.sample_rate);
+  const pauseSamples = Math.round(Math.max(0.32, config.synthesis.sentence_pause_s || 0) * config.sample_rate);
   const pauseChunk = new Int16Array(pauseSamples);
   const chunks = [];
   for (let i = 0; i < segments.length; i++) {

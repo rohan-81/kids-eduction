@@ -7,7 +7,7 @@ let nextId = 0;
 let lastEngine: LocalSpeechEngine = null;
 const pending = new Map<number, (error?: Error, wav?: ArrayBuffer, engine?: LocalSpeechEngine) => void>();
 const SYNTHESIS_TIMEOUT_MS = 20000;
-const WORKER_SCRIPT_URL = '/speech/worker.js?v=indic-v2';
+const WORKER_SCRIPT_URL = '/speech/worker.js?v=indic-v3';
 
 function ensureWorker(): Worker {
   if (!worker) {
