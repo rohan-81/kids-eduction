@@ -46,6 +46,23 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(synthesis.mock.calls[0]?.[1]).toBe('gu');
     });
 
+    test.each([
+      ['gu', 'કમળ — કમળનું ફૂલ', 'કમળ, કમળનું ફૂલ'],
+      ['hi', 'कमल — कमल का फूल', 'कमल, कमल का फूल'],
+    ] as const)('uses an enhanced %s voice without requiring a vendor name', async (lang, text, expected) => {
+      Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
+      const voice = { lang: lang + '_IN', name: 'Enhanced' } as SpeechSynthesisVoice;
+      jest.spyOn(audioService, 'getAvailableWebVoices').mockReturnValue([
+        { lang: 'en-IN', name: 'Google English' } as SpeechSynthesisVoice,
+        { lang: lang + '-IN', name: 'Standard' } as SpeechSynthesisVoice,
+        voice,
+      ]);
+      const synthesis = jest.spyOn(audioService, 'speakWebSynthesis').mockImplementation(() => {});
+      await audioService.speak(text, lang);
+      expect(synthesis.mock.calls[0]?.[0]).toBe(expected);
+      expect(synthesis.mock.calls[0]?.[7]).toBe(voice);
+    });
+
     test('uses a matching browser neural voice when available', async () => {
       Object.defineProperty(globalThis, 'window', { configurable: true, value: {} });
       const voice = { lang: 'hi-IN', name: 'Microsoft Swara Online (Natural)' } as SpeechSynthesisVoice;

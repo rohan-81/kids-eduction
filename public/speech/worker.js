@@ -44,7 +44,10 @@ async function synthesize(text, lang, gender, pitch) {
     .then(module => new module.eSpeakNGWorker());
   const voice = await fallbackEngine;
   const variant = gender === 'male' ? '' : '+f2';
-  voice.set_voice(lang + variant);
+  // A failed selection can leave the previous language active in the shared engine.
+  if (voice.set_voice(lang + variant) !== 0 && voice.set_voice(lang) !== 0) {
+    throw new Error('Local voice unavailable for ' + lang);
+  }
   voice.set_pitch(Math.round(50 * pitch));
   const chunks = [];
   voice.synthesize(text, samples => {

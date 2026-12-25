@@ -196,7 +196,7 @@ let cachedWebVoices: SpeechSynthesisVoice[] = [];
 const voiceCache = new Map<string, SpeechSynthesisVoice>();
 const isPreferredIndicWebVoice = (voice: SpeechSynthesisVoice, lang: 'gu' | 'hi') =>
   voice.lang.toLowerCase().split(/[-_]/)[0] === lang &&
-  /google|neural|natural|online|dhwani|niranjan|swara|madhur/i.test(voice.name);
+  !/desktop|kalpana|espeak|compact/i.test(voice.name);
 let cachedNativeVoices: Speech.Voice[] = [];
 let isNativeVoicesLoaded = false;
 let nativeVoicesInFlightPromise: Promise<Speech.Voice[]> | null = null;
@@ -868,6 +868,10 @@ export function normalizeSpeechText(text: string, lang: AppLanguage): string {
   });
 
   // 3. Language-specific normalization
+  if (lang !== 'en') {
+    // Give lesson headings and dialogue a short pause without changing math minus signs.
+    clean = clean.replace(/\s*[;—]\s*|\s+–\s+/g, ', ');
+  }
   if (lang === 'gu') {
     // Strip Latin/English parenthetical annotations e.g. "સિંહ (Lion)" -> "સિંહ"
     clean = clean.replace(/\s*\([A-Za-z\s-]+\)/g, '');
@@ -1067,6 +1071,14 @@ export function selectBestVoice<T extends { name?: string; lang?: string; langua
     const vLang = (v.lang || v.language || '').toLowerCase().replace(/_/g, '-');
     if (vLang.split('-')[0] !== lang) return -50000;
     let score = vLang === `${lang}-in` ? 6300 : 6000;
+    if (lang !== 'en') {
+      const quality = 'quality' in v ? v.quality : undefined;
+      if (quality === 'Enhanced' || /enhanced|premium|natural|neural/.test(name)) {
+        score += 1800;
+      } else if (/compact|espeak/.test(name)) {
+        score -= 3000;
+      }
+    }
     if (lang === 'en') {
       if (
         vLang.startsWith('en-in') ||
