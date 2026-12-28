@@ -519,10 +519,10 @@ describe('Multilingual Audio & Pronunciation Service Tests', () => {
       expect(selectBestFemaleVoice(withoutIndian, 'en')?.name).toBe('Google US English');
     });
 
-    test('Uses slower child-friendly English cadence (0.86x at normal 1.0x setting)', () => {
-      expect(audioService.getEffectiveSpeechRate('en', 1.0)).toBe(0.86);
-      expect(audioService.getEffectiveSpeechRate('en', 0.8)).toBe(0.72);
-      expect(audioService.getEffectiveSpeechRate('en', 1.18)).toBe(1.01);
+    test('Uses 1.00x default English speech rate and respects slider bounds', () => {
+      expect(audioService.getEffectiveSpeechRate('en', 1.0)).toBe(1.0);
+      expect(audioService.getEffectiveSpeechRate('en', 0.8)).toBe(0.8);
+      expect(audioService.getEffectiveSpeechRate('en', 1.18)).toBe(1.18);
     });
 
     test('Keeps the requested language when the only matching Android voice is male', () => {

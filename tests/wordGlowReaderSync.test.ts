@@ -69,14 +69,14 @@ describe('Story Word Highlighting & Speech Synchronization Tests', () => {
     const guRate = audioService.getEffectiveSpeechRate('gu');
     const enRate = audioService.getEffectiveSpeechRate('en');
 
-    expect(hiRate).toBe(0.94);
-    expect(guRate).toBe(0.94);
+    expect(hiRate).toBe(1.18);
+    expect(guRate).toBe(1.18);
     expect(enRate).toBeGreaterThanOrEqual(1.0);
 
     for (const lang of ['gu', 'hi'] as const) {
-      expect(audioService.getEffectiveSpeechRate(lang, 0.8)).toBe(0.68);
-      expect(audioService.getEffectiveSpeechRate(lang, 1)).toBe(0.8);
-      expect(audioService.getEffectiveSpeechRate(lang, 1.5)).toBe(1);
+      expect(audioService.getEffectiveSpeechRate(lang, 0.8)).toBe(0.8);
+      expect(audioService.getEffectiveSpeechRate(lang, 1)).toBe(1.0);
+      expect(audioService.getEffectiveSpeechRate(lang, 1.5)).toBe(1.5);
     }
     await audioService.setVoiceRate(1);
   });
