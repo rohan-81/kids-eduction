@@ -10,6 +10,7 @@ import {
   Modal,
   ScrollView,
   Platform,
+  useWindowDimensions,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Svg, { Path, Circle, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
@@ -160,6 +161,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
   langBtnRef,
 }) => {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isWideHeader = width >= 620;
   const { isAuthenticated, currentUser, logoutUser, progress } = useApp();
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
@@ -201,14 +204,26 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
   return (
     <View style={styles.headerContainer}>
-      <Image
-        source={require('../../../assets/images/brand/clevo_wordmark.webp')}
-        style={styles.brandLogo}
-        resizeMode="contain"
-        accessibilityLabel="Clevo Kids"
-      />
-      {/* Top Header Row: Profile Icon, Child Greeting, Class Badge, Language Selection, and Notification Bell */}
+      {!isWideHeader && (
+        <Image
+          source={require('../../../assets/images/brand/clevo_wordmark.webp')}
+          style={styles.brandLogo}
+          resizeMode="contain"
+          accessibilityLabel="Clevo Kids"
+        />
+      )}
+      {/* Top Header Row: Profile Icon, Child Greeting, Class Badge, Centered Brand Logo (wide), Language Selection, and Notification Bell */}
       <View style={styles.topUtilitiesRow}>
+        {isWideHeader && (
+          <View pointerEvents="none" style={styles.brandLogoCenterWrap}>
+            <Image
+              source={require('../../../assets/images/brand/clevo_wordmark.webp')}
+              style={styles.brandLogoInline}
+              resizeMode="contain"
+              accessibilityLabel="Clevo Kids"
+            />
+          </View>
+        )}
         <View style={styles.userProfileRow}>
           <TouchableOpacity
             style={styles.topProfileBtn}
@@ -576,7 +591,21 @@ const styles = StyleSheet.create({
     aspectRatio: 720 / 159,
     marginBottom: 8,
   },
+  brandLogoCenterWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brandLogoInline: {
+    height: 36,
+    aspectRatio: 720 / 159,
+  },
   topUtilitiesRow: {
+    position: 'relative',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
