@@ -242,10 +242,19 @@ export default function RegisterScreen() {
       return;
     }
 
+    if (/^\d+$/.test(password)) {
+      setErrorMessage('This password is entirely numeric.');
+      soundEffects.playWrongSound();
+      return;
+    }
+
     if (!otpStep) {
       setPendingAction('sendOtp');
       try {
-        const otpRes = await authService.sendRegistrationOtp(cleanEmail);
+        const otpRes = await authService.sendRegistrationOtp(cleanEmail, {
+          username: cleanUser,
+          password,
+        });
         if (otpRes.success) {
           soundEffects.playBubblePop();
           setEmail(cleanEmail);
@@ -750,10 +759,36 @@ export default function RegisterScreen() {
                   <TouchableOpacity
                     disabled={isLoading}
                     onPress={async () => {
+                      const cleanUser = username.trim();
+                      if (!password || password.length < 8) {
+                        setErrorMessage(
+                          language === 'gu'
+                            ? 'પાસવર્ડ ઓછામાં ઓછા ૮ અક્ષરોનો હોવો જોઈએ.'
+                            : language === 'hi'
+                            ? 'पासवर्ड कम से कम ८ अक्षरों का होना चाहिए।'
+                            : 'Password must be at least 8 characters long.'
+                        );
+                        soundEffects.playWrongSound();
+                        return;
+                      }
+                      if (password !== confirmPassword) {
+                        setErrorMessage(
+                          language === 'gu'
+                            ? 'પાસવર્ડ અને કન્ફર્મ પાસવર્ડ મેળ ખાતા નથી.'
+                            : language === 'hi'
+                            ? 'पासवर्ड और पुष्टि पासवर्ड मेल नहीं खाते।'
+                            : 'Passwords do not match. Please re-enter.'
+                        );
+                        soundEffects.playWrongSound();
+                        return;
+                      }
                       setPendingAction('sendOtp');
                       setErrorMessage('');
                       try {
-                        const resend = await authService.sendRegistrationOtp(email.trim().toLowerCase());
+                        const resend = await authService.sendRegistrationOtp(email.trim().toLowerCase(), {
+                          username: cleanUser,
+                          password,
+                        });
                         if (resend.success) {
                           setOtpCode('');
                           setOtpInfoMsg(

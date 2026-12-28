@@ -73,15 +73,21 @@ class AuthService {
     await fetch(`${safeGetApiBaseUrl()}${REGISTRATION_OTP_PATH}`, { method: 'OPTIONS', signal });
   }
 
-  async sendRegistrationOtp(email: string): Promise<{ success: boolean; message?: string; error?: string }> {
+  async sendRegistrationOtp(
+    email: string,
+    extra?: { username?: string; password?: string }
+  ): Promise<{ success: boolean; message?: string; error?: string }> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 40000);
     unrefTimer(timeoutId);
     try {
+      const bodyPayload: Record<string, string> = { email: email.trim().toLowerCase() };
+      if (extra?.username) bodyPayload.username = extra.username.trim();
+      if (extra?.password) bodyPayload.password = extra.password;
       const res = await fetch(`${safeGetApiBaseUrl()}${REGISTRATION_OTP_PATH}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        body: JSON.stringify(bodyPayload),
         signal: controller.signal,
       });
       if (res.status === 502 || res.status === 503) {

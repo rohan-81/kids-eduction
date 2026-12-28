@@ -75,12 +75,18 @@ def load_answer_bank(path, modified):
     return json.loads(path.read_text(encoding='utf-8'))
 
 
-def daily_answers(day, age):
+def daily_user_offset(child_id):
+    return (int(child_id) * 17) % 2520
+
+
+def daily_answers(day, age, variant=0):
     path = Path(__file__).with_name('daily_answers.json')
     content = load_answer_bank(path, path.stat().st_mtime_ns)
     rows = content['bank'][age]
-    index = ((day - EPOCH).days - content['startDay']) % len(rows)
-    return rows[index]
+    base_index = ((day - EPOCH).days - content['startDay']) % len(rows)
+    golden = rows[base_index][0]
+    offset = int(variant) % len(rows)
+    return golden, rows[(base_index + offset) % len(rows)][1]
 
 
 def age_for_child(child):
@@ -320,7 +326,15 @@ class DailyAttemptView(APIView):
                 or type(time_ms) is not int or not 0 <= time_ms <= 86_400_000):
             raise ValidationError('Invalid game attempt.')
         age = age_for_child(child)
-        golden, answers = daily_answers(day, age)
+        variant_raw = data.get('variant', None)
+        if variant_raw is None:
+            # Backwards compatible with older APK builds that do not send per-user variant.
+            variant = 0
+        else:
+            if type(variant_raw) is not int or variant_raw != daily_user_offset(child.id):
+                raise ValidationError('Invalid question variant.')
+            variant = variant_raw
+        golden, answers = daily_answers(day, age, variant=variant)
         if game not in answers:
             raise ValidationError('This game is unavailable for this age group.')
         # A slow answer only loses the speed bonus; it is never marked wrong.
@@ -344,11 +358,21 @@ class DailyBoardView(APIView):
     def get(self, request):
         params = request.query_params
         child = owned_child(request, params.get('child'), optional=True)
-        age = age_for_child(child) if child else params.get('age', '2-4')
-        game = params.get('game')
+        requested_age = params.get('age')
         tab = params.get('tab', 'world')
         period = params.get('period', 'today')
-        if age not in AGES or tab not in ('world', 'country', 'state', 'league') or period not in ('today', 'yesterday', 'week', 'all_time'):
+        if tab == 'league':
+            age = age_for_child(child) if child else (requested_age if requested_age in AGES else '2-4')
+        elif requested_age == 'all':
+            age = 'all'
+        elif requested_age in AGES:
+            age = requested_age
+        elif child:
+            age = age_for_child(child)
+        else:
+            age = requested_age or '2-4'
+        game = params.get('game')
+        if age not in (*AGES, 'all') or tab not in ('world', 'country', 'state', 'league') or period not in ('today', 'yesterday', 'week', 'all_time'):
             raise ValidationError('Invalid leaderboard filters.')
         if game and game not in GAMES:
             raise ValidationError('Invalid game.')
@@ -368,7 +392,9 @@ class DailyBoardView(APIView):
             page_size = 50
         today = today_ist()
         start = week_start(today)
-        base_attempts = eligible_attempts(include_all_time=(period == 'all_time')).filter(age_group=age)
+        base_attempts = eligible_attempts(include_all_time=(period == 'all_time'))
+        if age != 'all':
+            base_attempts = base_attempts.filter(age_group=age)
         attempts = base_attempts
         profile = DailyLeaderboardProfile.objects.filter(child=child).first() if child else None
         membership = None
@@ -562,10 +588,10 @@ class DailyBoardView(APIView):
                 .annotate(players=Count('child_id', distinct=True))
                 .order_by('-players', 'child__daily_leaderboard__state')[:8]
             ]
-        active_now = (
-            eligible_attempts().filter(age_group=age, played_at__gte=timezone.now() - timedelta(minutes=30))
-            .values('child_id').distinct().count()
-        )
+        active_qs = eligible_attempts().filter(played_at__gte=timezone.now() - timedelta(minutes=30))
+        if age != 'all':
+            active_qs = active_qs.filter(age_group=age)
+        active_now = active_qs.values('child_id').distinct().count()
         played_today = DailyGameAttempt.objects.filter(child=child, day=today).count() if child else 0
         demotion_start_rank = (
             max(6, total_players - 4)

@@ -115,6 +115,13 @@ class SendRegistrationOtpView(APIView):
                 {'error': 'Failed to send verification OTP email. Please check email server settings.'},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
+        # Only invalidate older unused OTPs once the new OTP email has been delivered successfully.
+        try:
+            RegistrationEmailOTP.objects.filter(
+                email=email, is_used=False, is_locked=False
+            ).exclude(pk=challenge.pk).update(is_locked=True)
+        except (OperationalError, ProgrammingError):
+            logger.exception('Failed to lock superseded registration OTPs')
 
         return Response(
             {'message': 'A 6-digit verification OTP has been sent to your email.'},

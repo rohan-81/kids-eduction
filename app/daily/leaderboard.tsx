@@ -17,9 +17,18 @@ import { readDailyMeta, readDailyResults, type DailyMetaMap, type DailyResults }
 import { readDailyReminder, setDailyReminder, supportsDailyReminders } from '../../src/services/dailyReminders';
 import { mergeBoardWithLocal, mergeWinnersWithLocal } from '../../src/utils/dailyBoardLocal';
 import { availableDailyGames, dailyClock, type DailyGame } from '../../src/utils/dailyGames';
+import type { AgeGroup } from '../../src/types';
 
 type BoardView = 'podium' | 'world' | 'winners' | 'league';
+type BoardAgeFilter = 'all' | AgeGroup;
 const VIEWS: BoardView[] = ['podium', 'world', 'winners', 'league'];
+const AGE_FILTER_OPTIONS: BoardAgeFilter[] = ['all', '2-4', '4-6', '6-8'];
+
+const AGE_FILTER_LABELS: Record<string, Record<BoardAgeFilter, string>> = {
+  gu: { all: 'બધા ધોરણ', '2-4': '૨–૪', '4-6': '૪–૬', '6-8': '૬–૮' },
+  hi: { all: 'सभी कक्षा', '2-4': '२–४', '4-6': '४–६', '6-8': '६–૮' },
+  en: { all: 'All Classes', '2-4': '2–4', '4-6': '4–6', '6-8': '6–8' },
+};
 
 function parseView(value?: string): BoardView {
   return VIEWS.includes(value as BoardView) ? (value as BoardView) : 'podium';
@@ -40,6 +49,7 @@ export default function DailyLeaderboardScreen() {
   const [game] = useState<DailyGame | undefined>(() => games.find(item => item === linkedGame));
   const [worldTab, setWorldTab] = useState<BoardTab>('world');
   const [podiumPeriod, setPodiumPeriod] = useState<BoardPeriod>('week');
+  const [boardAge, setBoardAge] = useState<BoardAgeFilter>('all');
   const [winnersTab, setWinnersTab] = useState<'today' | 'yesterday' | 'trophies'>('today');
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedState, setSelectedState] = useState('');
@@ -87,19 +97,20 @@ export default function DailyLeaderboardScreen() {
         ? (winnersTab === 'yesterday' ? 'yesterday' : 'today')
         : 'today';
   const activeGame = view === 'world' ? game : undefined;
-  const key = [child, view, activeTab, activePeriod, activeGame, selectedCountry, selectedState, clock.day, revision].join(':');
+  const effectiveAge: BoardAgeFilter = view === 'league' ? ageGroup : boardAge;
+  const key = [child, view, activeTab, activePeriod, effectiveAge, activeGame, selectedCountry, selectedState, clock.day, revision].join(':');
   const boardCacheRef = useRef<Record<string, DailyBoard>>({});
   const cachedBoard = boardCacheRef.current[key];
   const shown = board?.key === key ? board : cachedBoard ? { key, board: cachedBoard } : undefined;
 
   useEffect(() => {
     setPage(1);
-  }, [child, view, activeTab, activePeriod, activeGame, selectedCountry, selectedState, ageGroup]);
+  }, [child, view, activeTab, activePeriod, effectiveAge, activeGame, selectedCountry, selectedState, ageGroup]);
 
   useFocusEffect(useCallback(() => {
     if (view === 'winners') return;
     let active = true;
-    const refresh = (targetPage = page) => getDailyBoard(ageGroup, activeTab, activePeriod, child, activeGame, {
+    const refresh = (targetPage = page) => getDailyBoard(effectiveAge, activeTab, activePeriod, child, activeGame, {
       page: targetPage,
       pageSize: 25,
       country: activeTab === 'country' ? selectedCountry || undefined : undefined,
@@ -132,7 +143,7 @@ export default function DailyLeaderboardScreen() {
     void refresh(page);
     const timer = page === 1 ? setInterval(() => void refresh(1), 30_000) : undefined;
     return () => { active = false; if (timer) clearInterval(timer); };
-  }, [view, ageGroup, activeTab, activePeriod, child, activeGame, selectedCountry, selectedState, key, page]));
+  }, [view, effectiveAge, activeTab, activePeriod, child, activeGame, selectedCountry, selectedState, key, page]));
 
   useFocusEffect(useCallback(() => {
     if (view !== 'winners') return;
@@ -238,6 +249,27 @@ export default function DailyLeaderboardScreen() {
             </Pressable>
           ))}
         </View>
+
+        {(view === 'podium' || view === 'world') && (
+          <View style={styles.ageFilterRow}>
+            {AGE_FILTER_OPTIONS.map(opt => {
+              const selected = boardAge === opt;
+              return (
+                <Pressable
+                  key={opt}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  style={[styles.agePill, selected && styles.agePillActive]}
+                  onPress={() => setBoardAge(opt)}
+                >
+                  <Text style={[styles.agePillText, selected && styles.agePillTextActive]} numberOfLines={1}>
+                    {AGE_FILTER_LABELS[language]?.[opt] ?? AGE_FILTER_LABELS.en[opt]}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
 
         {!shown && view !== 'winners' ? (
           <ActivityIndicator color="#64409A" style={styles.loader} />
@@ -373,6 +405,16 @@ const styles = StyleSheet.create({
   viewPillActive: { backgroundColor: '#5B3787' },
   viewPillText: { fontSize: 11, fontWeight: '800', color: '#4B306D' },
   viewPillTextActive: { color: '#FFFFFF' },
+  ageFilterRow: {
+    flexDirection: 'row', gap: 6, justifyContent: 'center',
+  },
+  agePill: {
+    flex: 1, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1, borderColor: '#E5D8F6', alignItems: 'center',
+  },
+  agePillActive: { backgroundColor: '#7C3AED', borderColor: '#7C3AED' },
+  agePillText: { fontSize: 11.5, fontWeight: '700', color: '#5B3787' },
+  agePillTextActive: { color: '#FFFFFF' },
   loader: { paddingVertical: 24 },
   retryCard: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#E5D8F6' },
   retryText: { textAlign: 'center', fontWeight: '800', color: '#4B306D' },

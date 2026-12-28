@@ -17,7 +17,7 @@ import { dailyAlias, dailyBoardCopy, dailyLeagueLevels, dailyUiCopy } from '../.
 import { audioService } from '../../src/services/audioService';
 import { soundEffects } from '../../src/services/soundEffects';
 import { readDailyMeta, readDailyResults, saveDailyResult, type DailyGameMeta } from '../../src/services/dailyGameStorage';
-import { availableDailyGames, COINS_PER_DAILY_STAR, DAILY_COIN_LEDGER, dailyClock, goldenGame, nextDailyGame, scoreDailyGame, type DailyGame } from '../../src/utils/dailyGames';
+import { availableDailyGames, COINS_PER_DAILY_STAR, DAILY_COIN_LEDGER, dailyClock, dailyUserOffset, goldenGame, nextDailyGame, scoreDailyGame, type DailyGame } from '../../src/utils/dailyGames';
 import { mergeBoardWithLocal } from '../../src/utils/dailyBoardLocal';
 import { getDailyBoard, markDailyStart, syncDailyResults, type DailyBoard } from '../../src/services/dailyGameApi';
 import { formatNumberDigits } from '../../src/utils/languageData';
@@ -99,7 +99,8 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
   const answerStartedAt = useRef<number | undefined>(undefined);
   const questionOpenedAt = useRef(Date.now());
   const timeoutHandled = useRef(false);
-  const question = dailyQuestion(game, day, language, ageGroup);
+  const questionVariant = dailyUserOffset(child ?? scope);
+  const question = dailyQuestion(game, day + questionVariant, language, ageGroup);
   const golden = goldenGame(day, ageGroup) === game;
   const tone = golden ? goldenGameTheme : dailyGameTheme[game];
   const count = question.count ?? 0;
@@ -220,14 +221,17 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
     }
     const timeMs = Math.min(86_400_000, Math.max(0, Date.now() - (answerStartedAt.current ?? questionOpenedAt.current)));
     const correct = answer === question.answer;
+    const wrongLabel = language === 'gu' ? 'ખોટો જવાબ' : language === 'hi' ? 'गलत जवाब' : 'Wrong answer';
     if (answer !== null && !correct && !retry.current) {
       retry.current = true;
       setHasRetried(true);
       selection.current = [];
       setSelected([]);
       setStoryReset(value => value + 1);
-      setFeedback(copy.retry);
-      playSpeech(copy.retry);
+      const retryMsg = `${wrongLabel}! ${copy.retry}`;
+      setFeedback(retryMsg);
+      soundEffects.playWrongSound();
+      playSpeech(retryMsg);
       return;
     }
     const speedBonus = ageGroup === '6-8' && timeMs < 20_000;
@@ -235,13 +239,17 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
     const speed = ageGroup === '6-8' ? Math.max(0, 20 - Math.floor((timeMs * 20) / 30_000)) : 20;
     const estimatedPoints = correct ? (60 + (2 - hints) * 10 + speed) * (golden ? 2 : 1) : (answer !== null ? 10 : 0);
     const answerLabel = question.options.find(option => option.id === question.answer)?.label;
-    const message = correct ? copy.correct : (answer === null && !answerLabel ? endCopy.zeroResult : [copy.answer, answerLabel].filter(Boolean).join(' · '));
+    const message = correct
+      ? copy.correct
+      : answer === null
+        ? (answerLabel ? [copy.answer, answerLabel].join(' · ') : endCopy.zeroResult)
+        : [wrongLabel, [copy.answer, answerLabel].filter(Boolean).join(' · ')].filter(Boolean).join('. ');
     saving.current = true;
     setPending(true);
     try {
       const metaEntry: DailyGameMeta = { stars: score, points: estimatedPoints, time_ms: timeMs, hints };
       const saved = await saveDailyResult(scope, day, game, score, child ? {
-        answer: dailyAnswerKey(game, answer), hints, retry: retry.current, time_ms: timeMs,
+        answer: dailyAnswerKey(game, answer), hints, retry: retry.current, time_ms: timeMs, variant: questionVariant,
       } : undefined, metaEntry);
       if (!mounted.current) return;
       if (saved) {
@@ -257,6 +265,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
           { todayDay: day, ageGroup, period: 'today', game, results: { [day]: nextDayResults }, meta: { [day]: nextDayMeta } },
         ).board);
         if (correct) soundEffects.playCorrectSound();
+        else if (answer !== null) soundEffects.playWrongSound();
         playSpeech(message);
         if (score) {
           void claimLocalCoinReward(DAILY_COIN_LEDGER, `${scope}:${day}:${game}`, score * COINS_PER_DAILY_STAR, score).catch(() => {});
@@ -420,9 +429,33 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                 <View style={styles.questionOrb}>
                   <Image source={golden ? ICON_3D_STAR : BULB_3D} style={styles.questionOrbImg} contentFit="contain" />
                 </View>
-                <Text accessibilityRole="header" style={[styles.questionText, wide && styles.questionTextWide]}>
-                  {question.storyTitle ?? question.prompt}
-                </Text>
+                {(() => {
+                  const rawPrompt = question.storyTitle ?? question.prompt;
+                  const dotIdx = !question.storyTitle ? rawPrompt.indexOf(' · ') : -1;
+                  if (dotIdx !== -1) {
+                    const heading = rawPrompt.slice(0, dotIdx).trim();
+                    const target = rawPrompt.slice(dotIdx + 3).trim();
+                    return (
+                      <View style={styles.questionSplitWrap}>
+                        <Text accessibilityRole="header" style={[styles.questionText, wide && styles.questionTextWide]}>
+                          {heading}
+                        </Text>
+                        {!!target && (
+                          <View style={styles.targetWordPill}>
+                            <Text style={[styles.targetWordText, wide && styles.targetWordTextWide]}>
+                              {target}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                    );
+                  }
+                  return (
+                    <Text accessibilityRole="header" style={[styles.questionText, wide && styles.questionTextWide]}>
+                      {rawPrompt}
+                    </Text>
+                  );
+                })()}
                 {question.storyTitle && <Text style={styles.questionInstruction}>{copy.storyPrompt}</Text>}
                 {question.scene && <Text style={styles.questionInstruction}>{question.scene}</Text>}
                 <Pressable
@@ -779,8 +812,15 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   questionOrbImg: { width: 26, height: 26 },
-  questionText: { fontSize: 20, fontWeight: '900', color: '#331E54', textAlign: 'center', lineHeight: 26 },
+  questionText: { fontSize: 20, fontWeight: '900', color: '#331E54', textAlign: 'center', lineHeight: 28 },
   questionTextWide: { fontSize: 28, lineHeight: 38 },
+  questionSplitWrap: { alignItems: 'center', gap: 6, width: '100%' },
+  targetWordPill: {
+    backgroundColor: '#EDE9FE', borderWidth: 1.5, borderColor: '#C4B5FD',
+    borderRadius: 14, paddingHorizontal: 14, paddingVertical: 5, maxWidth: '100%',
+  },
+  targetWordText: { fontSize: 20, fontWeight: '800', color: '#4C1D95', textAlign: 'center', lineHeight: 28 },
+  targetWordTextWide: { fontSize: 24, lineHeight: 34 },
   questionInstruction: { color: '#614887', fontSize: 13, fontWeight: '700', textAlign: 'center' },
   listenPill: {
     marginTop: 2, flexDirection: 'row', alignItems: 'center', gap: 6,

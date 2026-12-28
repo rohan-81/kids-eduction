@@ -8,14 +8,13 @@ const ROOT = path.resolve(__dirname, '..');
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 describe('Batch 2 — Rhymes Layout, Balloon Translations & Multilingual Daily Challenge', () => {
-  test('B01: Rhymes language tabs use shrink-safe wrap layout so ગુજરાતી never clips', () => {
+  test('B01: Rhymes language tabs sit side-by-side on mobile with shrink-safe text so ગુજરાતી never clips', () => {
     const rhymesSrc = read('app/rhymes.tsx');
-    expect(rhymesSrc).toContain("flexWrap: 'wrap'");
-    expect(rhymesSrc).toContain('flexGrow: 1');
-    expect(rhymesSrc).toContain('flexShrink: 0');
-    expect(rhymesSrc).not.toContain('paddingHorizontal: 4');
-    expect(rhymesSrc).not.toMatch(/langTabBtn:\s*\{[^}]*minWidth:\s*0/);
-    expect(rhymesSrc).toMatch(/langTabBtn:\s*\{[^}]*minWidth:\s*112/);
+    expect(rhymesSrc).toMatch(/langTabBar:\s*\{[^}]*flexDirection:\s*'row'/);
+    expect(rhymesSrc).toMatch(/langTabBar:\s*\{[^}]*flexWrap:\s*'nowrap'/);
+    expect(rhymesSrc).toMatch(/langTabBtn:\s*\{[^}]*flex:\s*1/);
+    expect(rhymesSrc).toContain('adjustsFontSizeToFit');
+    expect(rhymesSrc).toContain('minimumFontScale={0.78}');
     expect(rhymesSrc).toContain('accessibilityLabel={tab.label}');
     expect(rhymesSrc).not.toContain('title={tab.label}');
 

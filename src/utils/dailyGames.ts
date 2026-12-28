@@ -28,6 +28,25 @@ export function dailyClock(now = Date.now()) {
   };
 }
 
+export const DAILY_VARIANT_MOD = 2520;
+
+/**
+ * Deterministic per-user daily question offset (coprime with 2520 so every user gets distinct
+ * questions across count, picture, story, scale, riddle, map, and festival banks).
+ * Matches backend `daily_user_offset(child_id)` identically for signed-in children.
+ */
+export function dailyUserOffset(seed: number | string): number {
+  if (typeof seed === 'number' && Number.isFinite(seed) && seed > 0) {
+    return (Math.floor(seed) * 17) % DAILY_VARIANT_MOD;
+  }
+  const str = String(seed || 'guest');
+  let hash = 0;
+  for (let i = 0; i < str.length; i += 1) {
+    hash = ((hash * 31) + str.charCodeAt(i)) % DAILY_VARIANT_MOD;
+  }
+  return (hash * 17) % DAILY_VARIANT_MOD;
+}
+
 export function questionIndex(day: number, size: number) {
   return ((day - DAILY_START_DAY) % size + size) % size;
 }

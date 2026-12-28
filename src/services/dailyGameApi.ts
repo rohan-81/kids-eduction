@@ -103,7 +103,7 @@ async function request<T>(path: string, body?: object, headers = authService.get
 }
 
 export async function getDailyBoard(
-  age: AgeGroup,
+  age: AgeGroup | 'all',
   tab: BoardTab,
   period: BoardPeriod,
   child?: number,

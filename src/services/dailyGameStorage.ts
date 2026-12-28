@@ -16,6 +16,7 @@ export interface DailySubmission {
   hints: number;
   retry: boolean;
   time_ms: number;
+  variant?: number;
 }
 type StoredDaily = { version: 2; results: DailyResults; pending: DailySubmission[]; meta?: DailyMetaMap };
 

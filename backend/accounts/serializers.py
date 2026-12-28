@@ -29,12 +29,27 @@ class UserSerializer(serializers.ModelSerializer):
 
 class RegistrationOtpRequestSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
+    username = serializers.CharField(required=False, allow_blank=True, default='', max_length=150)
+    password = serializers.CharField(required=False, allow_blank=True, default='', write_only=True, style={'input_type': 'password'})
 
     def validate_email(self, value):
         cleaned = value.strip().lower()
         if User.objects.filter(email__iexact=cleaned).exists():
             raise serializers.ValidationError('An account with this email address already exists.')
         return cleaned
+
+    def validate(self, attrs):
+        password = attrs.get('password') or ''
+        if password:
+            candidate = User(
+                username=(attrs.get('username') or '').strip(),
+                email=(attrs.get('email') or '').strip().lower(),
+            )
+            try:
+                validate_password(password, user=candidate)
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError({'password': list(exc.messages)})
+        return attrs
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -156,6 +171,9 @@ class RegisterSerializer(serializers.ModelSerializer):
                     ).update(is_used=True)
                     if not updated:
                         raise serializers.ValidationError({'otp': ['Verification OTP is no longer valid. Please request a new OTP.']})
+                    RegistrationEmailOTP.objects.filter(
+                        email=email, is_used=False, is_locked=False
+                    ).update(is_locked=True)
 
                 # Create user
                 user = User.objects.create_user(

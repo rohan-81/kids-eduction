@@ -558,8 +558,11 @@ export default function RhymesScreen() {
                     {tab.emoji}
                   </Text>
                   <Text
-                    style={[styles.langTabText, { color: active ? kidTones[tab.tone].onFill : kidTones[tab.tone].text }]}
-                    maxFontSizeMultiplier={1.35}
+                    style={[styles.langTabText, isNarrowLangBar && styles.langTabTextNarrow, { color: active ? kidTones[tab.tone].onFill : kidTones[tab.tone].text }]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.78}
+                    maxFontSizeMultiplier={1.25}
                   >
                     {tab.label}
                   </Text>
@@ -907,25 +910,31 @@ const styles = StyleSheet.create({
   },
   langTabBar: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-  },
-  langTabBarNarrow: {
+    flexWrap: 'nowrap',
     gap: 8,
   },
+  langTabBarNarrow: {
+    gap: 6,
+  },
   langTabBtn: {
-    flexGrow: 1,
-    flexShrink: 0,
-    minWidth: 112,
+    flex: 1,
+    minWidth: 0,
   },
   langTabContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    justifyContent: 'center',
+    gap: 4,
+    paddingHorizontal: 2,
+    maxWidth: '100%',
   },
   langTabText: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: '600',
+    flexShrink: 1,
+  },
+  langTabTextNarrow: {
+    fontSize: 12.5,
   },
   langTabEmoji: {
     fontSize: 18,
