@@ -41,10 +41,10 @@ const MISSION_ART: Record<string, React.FC<{ size?: number }>> = {
 const CHEST_REWARD = { coins: 50, water: 5, stars: 3 };
 const MISSIONS_TO_UNLOCK = 2;
 const MISSION_COLORS = [
-  { fill: '#E6F6FF', edge: '#A9D8F1', ink: '#164D75' },
-  { fill: '#F2E9FF', edge: '#D9BFF4', ink: '#5D328A' },
-  { fill: '#E6F8EC', edge: '#AFE0C2', ink: '#235D46' },
-  { fill: '#FFF0D9', edge: '#F3CD94', ink: '#764610' },
+  { fill: '#DDF3FF', edge: '#5CC6FF', ink: '#0B4A75', btn: '#2D93D6', btnLip: '#1F6FA8' },
+  { fill: '#ECE5FF', edge: '#A88BFF', ink: '#3A2A85', btn: '#7457DA', btnLip: '#5539B8' },
+  { fill: '#E3F7DE', edge: '#7FD86C', ink: '#1F5A14', btn: '#46A835', btnLip: '#2F7F22' },
+  { fill: '#FFEBCB', edge: '#FFB547', ink: '#6B3300', btn: '#D98318', btnLip: '#A85F08' },
 ];
 
 interface MissionItem {
@@ -323,7 +323,7 @@ export default function MissionsScreen() {
 
             return (
               <View key={m.id} style={[styles.missionCard, wide && styles.missionCardWide,
-                { backgroundColor: tone.fill, borderColor: tone.edge }, isDone && styles.missionCardDone]}>
+                { backgroundColor: tone.fill, borderBottomColor: tone.edge }, isDone && styles.missionCardDone]}>
                 <View style={styles.missionLeftCol}>
                   <View style={styles.missionIcon}>{React.createElement(MISSION_ART[m.icon] ?? Art.StarArt, { size: 44 })}</View>
                   <View style={styles.missionTexts}>
@@ -351,7 +351,7 @@ export default function MissionsScreen() {
                   <TouchableOpacity
                     accessibilityRole="button"
                     accessibilityLabel={getMissionTitle(m)}
-                    style={[styles.goBtn, { backgroundColor: tone.ink }]}
+                    style={[styles.goBtn, { backgroundColor: tone.btn, borderBottomColor: tone.btnLip }]}
                     onPress={() => router.push(m.route)}
                     activeOpacity={0.8}
                   >
@@ -436,24 +436,31 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   chestTokenLabel: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 14,
+    fontWeight: '800',
     color: kidPalette.inkMuted,
   },
   chestHeroCard: {
-    backgroundColor: '#352055',
-    borderRadius: 30,
+    backgroundColor: '#7457DA',
+    borderRadius: 32,
     padding: 17,
     alignItems: 'center',
     gap: 12,
-    borderWidth: 1,
-    borderColor: '#684594',
+    borderWidth: 2,
+    borderColor: '#A88BFF',
+    borderBottomWidth: 9,
+    borderBottomColor: '#5539B8',
     marginBottom: 22,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 4, height: 14 },
+    shadowOpacity: 0.18,
+    shadowRadius: 18,
+    elevation: 6,
   },
   chestHeroWide: { flexDirection: 'row', minHeight: 244, padding: 24, gap: 34 },
   chestArt: { width: 144, height: 116, justifyContent: 'center', alignItems: 'center' },
   chestArtWide: { width: 229, height: 200 },
-  chestHalo: { position: 'absolute', width: '82%', aspectRatio: 1, borderRadius: 130, borderWidth: 1, borderColor: '#9472BB', backgroundColor: '#56347C' },
+  chestHalo: { position: 'absolute', width: '82%', aspectRatio: 1, borderRadius: 130, borderWidth: 3, borderColor: '#C3B0FF', backgroundColor: '#8F73F0' },
   gift: { width: '89%', height: '100%' },
   chestKey: { position: 'absolute', bottom: 0, right: 0, padding: 1, borderRadius: 30, backgroundColor: '#FFE7AA' },
   chestCopy: { alignItems: 'center', gap: 10, minWidth: 0, alignSelf: 'stretch' },
@@ -465,34 +472,42 @@ const styles = StyleSheet.create({
   },
   chestTitleWide: { fontSize: 34 },
   chestSubtitle: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '800',
     color: '#F2E6FF',
   },
   unlockProgress: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  unlockSegment: { width: 48, height: 8, borderRadius: 5, backgroundColor: '#6A498D' },
-  unlockSegmentFilled: { backgroundColor: '#F6CF65' },
-  unlockCount: { fontSize: 13, color: '#FFFFFF', fontWeight: '800' },
+  unlockSegment: { width: 48, height: 12, borderRadius: 6, backgroundColor: '#5539B8' },
+  unlockSegmentFilled: { backgroundColor: '#FFD84A' },
+  unlockCount: { fontSize: 15, color: '#FFFFFF', fontWeight: '800' },
   openChestBtn: {
-    backgroundColor: '#FFD778',
-    paddingHorizontal: 13,
+    backgroundColor: '#FFD84A',
+    paddingHorizontal: 16,
     paddingVertical: 7,
-    minHeight: 44,
-    borderRadius: 15,
+    minHeight: 48,
+    borderRadius: 22,
+    borderTopWidth: 2,
+    borderTopColor: '#FFE88A',
+    borderBottomWidth: 5,
+    borderBottomColor: '#D9A000',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
   },
   openChestBtnDisabled: {
-    backgroundColor: '#533572',
+    backgroundColor: '#5F45C8',
+    borderTopColor: '#8A70EE',
+    borderBottomColor: '#4A33A6',
   },
   openChestBtnCompleted: {
-    backgroundColor: '#B5EACB',
+    backgroundColor: '#A5E496',
+    borderTopColor: '#C9F0BF',
+    borderBottomColor: '#46A835',
   },
   openChestBtnText: {
-    color: '#451A03',
-    fontSize: 16,
-    fontWeight: '800',
+    color: '#6B3300',
+    fontSize: 17,
+    fontWeight: '900',
   },
   openChestBtnTextLocked: { color: '#FFF1D6' },
   progressHeader: {
@@ -504,15 +519,16 @@ const styles = StyleSheet.create({
   progressTitle: {
     fontSize: 22,
     fontWeight: '900',
-    color: '#352055',
+    color: '#2B2757',
   },
   progressCounter: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#255D46',
-    backgroundColor: '#DFF5E8',
-    borderRadius: 14,
-    paddingHorizontal: 10,
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#1F5A14',
+    backgroundColor: '#A5E496',
+    borderRadius: 18,
+    overflow: 'hidden',
+    paddingHorizontal: 12,
     paddingVertical: 5,
   },
   missionsList: {
@@ -523,16 +539,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderRadius: 23,
+    borderRadius: 26,
     padding: 12,
-    borderWidth: 1,
-    borderBottomWidth: 4,
-    minHeight: 83,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    minHeight: 86,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 4,
   },
   missionCardWide: { flexBasis: '47%', flexGrow: 1, minHeight: 105, padding: 15 },
   missionCardDone: {
-    backgroundColor: '#EAFAF1',
-    borderColor: '#A9DFBF',
+    backgroundColor: '#E3F7DE',
+    borderBottomColor: '#46A835',
   },
   missionLeftCol: {
     flexDirection: 'row',
@@ -543,30 +565,37 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   missionIcon: {
-    width: 53,
-    height: 53,
+    width: 56,
+    height: 56,
     flexShrink: 0,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 15,
-    backgroundColor: '#FFFFFFC9',
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: 'rgba(43,39,87,0.1)',
   },
   missionTexts: {
     flex: 1,
     minWidth: 0,
   },
   missionCardTitle: {
-    fontSize: 16,
+    fontSize: 17,
+    lineHeight: 24,
     fontWeight: '900',
   },
   missionRewardText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
     color: '#77430A',
     marginTop: 2,
   },
   doneBadge: {
-    backgroundColor: '#236C4B',
+    backgroundColor: '#7FD86C',
+    borderTopWidth: 2,
+    borderTopColor: '#A5E496',
+    borderBottomWidth: 4,
+    borderBottomColor: '#46A835',
     flexDirection: 'row', alignItems: 'center', gap: 4,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2,
@@ -574,20 +603,21 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   doneText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
+    color: '#1F5A14',
+    fontSize: 15,
+    fontWeight: '900',
   },
   goBtn: {
-    paddingHorizontal: 9,
-    minHeight: 43,
-    borderRadius: 13,
+    paddingHorizontal: 12,
+    minHeight: 46,
+    borderRadius: 20,
+    borderBottomWidth: 5,
     flexShrink: 0,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4,
   },
   goBtnText: {
     color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '900',
   },
 });

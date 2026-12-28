@@ -12,7 +12,6 @@ import {
   Text,
   StyleSheet,
   TextInput,
-  TouchableOpacity,
   KeyboardAvoidingView,
   ScrollView,
   Platform,
@@ -20,6 +19,7 @@ import {
   ActivityIndicator,
   Modal,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, Href } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -295,11 +295,11 @@ export default function LoginScreen() {
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Svg width="100%" height="100%">
           <Defs>
-            <LinearGradient id="loginBgGrad" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0%" stopColor={kidPalette.tintSky} stopOpacity="1" />
-              <Stop offset="40%" stopColor="#FFFFFF" stopOpacity="1" />
-              <Stop offset="75%" stopColor={kidPalette.tintSun} stopOpacity="1" />
-              <Stop offset="100%" stopColor={kidPalette.tintMint} stopOpacity="1" />
+            <LinearGradient id="loginBgGrad" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0%" stopColor="#CDEEFF" stopOpacity="1" />
+              <Stop offset="35%" stopColor="#E8F7FF" stopOpacity="1" />
+              <Stop offset="70%" stopColor="#FFF6EA" stopOpacity="1" />
+              <Stop offset="100%" stopColor="#FFF3E4" stopOpacity="1" />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#loginBgGrad)" />
@@ -334,7 +334,7 @@ export default function LoginScreen() {
                 <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
                   <Path
                     d="M19 12H5M12 19L5 12L12 5"
-                    stroke="#1E293B"
+                    stroke="#2B2757"
                     strokeWidth={2.5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -350,7 +350,7 @@ export default function LoginScreen() {
               accessibilityLabel={accessibilityText(language, "Change Language")}
               accessibilityRole="button"
             >
-              <GlobeIcon size={15} color="#475569" />
+              <GlobeIcon size={15} color="#5F5A8E" />
               <Text style={styles.langPillText}>
                 {language === 'gu' ? 'ગુજરાતી' : language === 'hi' ? 'हिन्दी' : 'English'}
               </Text>
@@ -425,7 +425,7 @@ export default function LoginScreen() {
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.usernameOrEmail')}</Text>
               <View style={[styles.inputContainer, isUserFieldError && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={isUserFieldError ? '#E11D48' : '#64748B'} /></View>
+                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={isUserFieldError ? '#E11D48' : '#5F5A8E'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -435,7 +435,7 @@ export default function LoginScreen() {
                       ? 'उपयोगकर्ता नाम या ईमेल'
                       : 'e.g. sarah_parent or sarah@email.com'
                   }
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor="#7C77A8"
                   value={username}
                   autoComplete="username"
                   textContentType="username"
@@ -454,7 +454,7 @@ export default function LoginScreen() {
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.password')}</Text>
               <View style={[styles.inputContainer, isPasswordFieldError && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={isPasswordFieldError ? '#E11D48' : '#64748B'} /></View>
+                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={isPasswordFieldError ? '#E11D48' : '#5F5A8E'} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -464,7 +464,7 @@ export default function LoginScreen() {
                       ? 'अपना पासवर्ड दर्ज करें'
                       : 'Enter your password'
                   }
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor="#7C77A8"
                   value={password}
                   autoComplete="current-password"
                   textContentType="password"
@@ -485,7 +485,7 @@ export default function LoginScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
                   accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <AuthEyeOpenIcon size={20} color={kidTones.sky.edge} /> : <AuthEyeClosedIcon size={20} color="#94A3B8" />}
+                  {showPassword ? <AuthEyeOpenIcon size={20} color={kidTones.sky.edge} /> : <AuthEyeClosedIcon size={20} color="#7C77A8" />}
                 </TouchableOpacity>
               </View>
               <TouchableOpacity
@@ -528,6 +528,7 @@ export default function LoginScreen() {
                   height={56}
                   borderRadius={28}
                   id="login-btn-grad"
+                  tone="mint"
                 />
               )}
             </View>
@@ -647,7 +648,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.modalInput}
                   placeholder={language === 'gu' ? 'ઈમેલ અથવા યુઝરનેમ' : language === 'hi' ? 'ईमेल या उपयोगकर्ता नाम' : 'Email or username'}
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor="#7C77A8"
                   value={resetIdentifier}
                   onChangeText={setResetIdentifier}
                   autoCapitalize="none"
@@ -725,7 +726,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.modalInput}
                   placeholder={language === 'gu' ? '૬-અંકનો OTP દાખલ કરો' : language === 'hi' ? '6-अंकों का OTP दर्ज करें' : 'Enter 6-digit OTP'}
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor="#7C77A8"
                   value={resetOtp}
                   onChangeText={(val) => {
                     setResetOtp(val.replace(/[^0-9]/g, '').slice(0, 6));
@@ -778,7 +779,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.modalInput}
                   placeholder={language === 'gu' ? 'નવો પાસવર્ડ (૬+ અક્ષરો)' : language === 'hi' ? 'नया पासवर्ड (6+ अक्षर)' : 'New password (min 6 chars)'}
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor="#7C77A8"
                   value={newResetPassword}
                   onChangeText={(val) => {
                     setNewResetPassword(val);
@@ -790,7 +791,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.modalInput}
                   placeholder={language === 'gu' ? 'નવો પાસવર્ડ ફરીથી દાખલ કરો' : language === 'hi' ? 'नया पासवर्ड फिर से दर्ज करें' : 'Confirm new password'}
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor="#7C77A8"
                   value={confirmResetPassword}
                   onChangeText={(val) => {
                     setConfirmResetPassword(val);
@@ -905,17 +906,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    shadowColor: '#1E293B',
+    borderColor: '#EFE7F8',
+    shadowColor: '#2B2757',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 6,
     elevation: 3,
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   backButtonText: {
     fontSize: 22,
     fontWeight: '500',
-    color: '#334155',
+    color: '#3D3870',
   },
   langPill: {
     minHeight: 44,
@@ -927,15 +930,17 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: 'rgba(255, 255, 255, 0.9)',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
-    shadowColor: '#1E293B',
+    borderColor: '#EFE7F8',
+    shadowColor: '#2B2757',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 4,
     elevation: 1,
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   langPillText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: kidTones.sky.text,
   },
@@ -953,21 +958,23 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: kidTones.sun.tintBorder,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     shadowColor: kidTones.sun.edge,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.18,
     shadowRadius: 12,
     elevation: 4,
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   badgeIcon: {
     fontSize: 34,
   },
   title: {
     fontSize: 28,
-    fontWeight: '700',
-    color: kidPalette.ink,
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
     letterSpacing: -0.5,
     marginBottom: 8,
@@ -975,7 +982,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 15,
     fontWeight: '500',
-    color: '#64748B',
+    color: '#5F5A8E',
     textAlign: 'center',
     lineHeight: 22,
     paddingHorizontal: 16,
@@ -985,51 +992,61 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     paddingVertical: 26,
     marginBottom: 20,
+    backgroundColor: '#FFF9F0',
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 8,
+    borderBottomColor: '#E8D3B4',
+    borderRadius: 30,
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FEF2F2',
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: '#FECACA',
     borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginBottom: 18,
     gap: 8,
+    borderBottomWidth: 4,
+    borderBottomColor: '#FE7777',
   },
   errorText: {
     flex: 1,
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#DC2626',
-    lineHeight: 18,
+    lineHeight: 21,
   },
   inputGroup: {
     marginBottom: 18,
   },
   inputLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 7,
     marginLeft: 2,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    borderWidth: 2.5,
+    borderColor: '#E6DCF2',
     paddingLeft: 14,
     paddingRight: 8,
-    height: 52,
+    height: 56,
     overflow: 'hidden',
+    borderBottomWidth: 5,
+    borderBottomColor: '#CFC0E8',
   },
   inputContainerError: {
-    borderColor: '#FB7185',
+    borderColor: '#FF7563',
     backgroundColor: '#FFF1F2',
+    borderBottomColor: '#CF4232',
   },
   fieldIconWrap: {
     marginRight: 10,
@@ -1045,8 +1062,8 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     fontSize: 15,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontWeight: '700',
+    color: '#2B2757',
     paddingVertical: 0,
     height: '100%',
     backgroundColor: 'transparent',
@@ -1071,14 +1088,16 @@ const styles = StyleSheet.create({
   googleButton: {
     height: 50,
     borderRadius: 25,
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     backgroundColor: '#FFFFFF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
     marginBottom: 18,
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   googleBadge: {
     fontSize: 17,
@@ -1088,7 +1107,7 @@ const styles = StyleSheet.create({
   googleButtonText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   loadingContainer: {
     height: 56,
@@ -1112,13 +1131,13 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   switchAuthPrompt: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#64748B',
+    color: '#5F5A8E',
   },
   switchAuthLink: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: kidTones.sky.text,
     textDecorationLine: 'underline',
   },
@@ -1144,7 +1163,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   alreadyLoggedInText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#166534',
     flex: 1,
@@ -1160,7 +1179,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   logoutBannerBtnText: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '500',
     color: '#FFFFFF',
   },
@@ -1170,8 +1189,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   forgotLinkText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#0284C7',
   },
   privacyFooterBtn: {
@@ -1180,8 +1199,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   privacyFooterText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#0369A1',
     textDecorationLine: 'underline',
   },
@@ -1199,28 +1218,32 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 22,
     gap: 12,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   modalTitle: {
     fontSize: 19,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
   },
   modalDesc: {
-    fontSize: 13.5,
+    fontSize: 15,
     lineHeight: 20,
-    color: '#475569',
+    color: '#5F5A8E',
     textAlign: 'center',
   },
   modalInput: {
     backgroundColor: '#F8FAFC',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    fontSize: 14,
-    color: '#1E293B',
+    fontSize: 15,
+    color: '#2B2757',
   },
   modalErrorBox: {
     backgroundColor: '#FEF2F2',
@@ -1230,9 +1253,9 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   modalErrorText: {
-    fontSize: 12.5,
+    fontSize: 15,
     color: '#DC2626',
-    fontWeight: '600',
+    fontWeight: '700',
     textAlign: 'center',
   },
   modalSuccessBox: {
@@ -1243,9 +1266,9 @@ const styles = StyleSheet.create({
     borderColor: '#BBF7D0',
   },
   modalSuccessText: {
-    fontSize: 12.5,
+    fontSize: 15,
     color: '#15803D',
-    fontWeight: '600',
+    fontWeight: '700',
     textAlign: 'center',
   },
   modalSwitchBtn: {
@@ -1253,8 +1276,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalSwitchText: {
-    fontSize: 12.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#0284C7',
     textDecorationLine: 'underline',
   },
@@ -1263,30 +1286,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalCloseText: {
-    fontSize: 13.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
   },
   modalAccountRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     gap: 10,
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   modalAccountLabel: {
     flex: 1,
-    fontSize: 13.5,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#3D3870',
   },
   modalEditLink: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#0284C7',
     textDecorationLine: 'underline',

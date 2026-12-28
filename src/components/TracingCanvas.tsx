@@ -694,7 +694,7 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
               <path
                 key={`guide_dash_${idx}`}
                 d={d}
-                stroke="#94A3B8"
+                stroke="#7C77A8"
                 strokeWidth={2.5}
                 strokeDasharray="6,8"
                 strokeLinecap="round"
@@ -759,7 +759,7 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
               <Path
                 key={`guide_dash_${idx}`}
                 d={d}
-                stroke="#94A3B8"
+                stroke="#7C77A8"
                 strokeWidth={2.5}
                 strokeDasharray="6,8"
                 strokeLinecap="round"
@@ -904,7 +904,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: radii.card,
     borderWidth: 2.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -955,7 +955,7 @@ const styles = StyleSheet.create({
   guideText: {
     fontFamily: '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif',
     fontSize: 260,
-    fontWeight: '700',
+    fontWeight: '900',
     color: '#CBD5E1',
     textAlign: 'center',
     userSelect: 'none',
@@ -982,8 +982,8 @@ const styles = StyleSheet.create({
     borderColor: '#86EFAC',
   },
   progressPillText: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
     color: '#B45309',
   },
   progressPillTextComplete: {
@@ -1012,7 +1012,7 @@ const styles = StyleSheet.create({
     borderColor: colors.white,
   },
   activeColorDot: {
-    borderColor: '#1E293B',
+    borderColor: '#2B2757',
     transform: [{ scale: 1.2 }],
   },
   actionBtnsRow: {
@@ -1029,8 +1029,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
   },
   clearText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
     color: '#B91C1C',
   },
   doneButton: {
@@ -1046,8 +1046,8 @@ const styles = StyleSheet.create({
     borderColor: '#059669',
   },
   doneText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
     color: '#4F46E5',
   },
   doneTextReady: {
@@ -1064,7 +1064,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   hintText: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
     color: '#B45309',
   },

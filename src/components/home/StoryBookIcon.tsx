@@ -15,10 +15,10 @@ export const StoryBookIcon: React.FC<StoryBookIconProps> = ({ size = 32 }) => {
   return (
     <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
       <Defs>
-        {/* Book Cover Gradient: Royal indigo/purple */}
+        {/* Book Cover Gradient: clay purple (A2 palette) */}
         <LinearGradient id="sbCover" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0%" stopColor="#6D28D9" />
-          <Stop offset="100%" stopColor="#4F46E5" />
+          <Stop offset="0%" stopColor="#A88BFF" />
+          <Stop offset="100%" stopColor="#7457DA" />
         </LinearGradient>
 
         {/* Page Gradient: Soft warm ivory to clean white */}

@@ -104,15 +104,16 @@ import { HorizontalScrollRow } from '../../src/components/common/HorizontalScrol
 import type { ImageAsset } from '../../src/utils/remoteAssets';
 
 
+// A2 Toy-box Clay tile palette: coloured clay face (bg), darker lip (border), white name plate.
 export const CARD_PASTEL_THEMES = [
-  { bg: '#F0F9FF', border: '#BAE6FD', text: '#0369A1', pillBg: '#E0F2FE', pillText: '#0284C7' }, // Sky
-  { bg: '#FFFBEB', border: '#FDE68A', text: '#B45309', pillBg: '#FEF3C7', pillText: '#D97706' }, // Amber
-  { bg: '#F0FDF4', border: '#BBF7D0', text: '#15803D', pillBg: '#DCFCE7', pillText: '#16A34A' }, // Mint
-  { bg: '#FAF5FF', border: '#E9D5FF', text: '#7E22CE', pillBg: '#F3E8FF', pillText: '#9333EA' }, // Lavender
-  { bg: '#FFF1F2', border: '#FECDD3', text: '#BE123C', pillBg: '#FFE4E6', pillText: '#E11D48' }, // Rose
-  { bg: '#EEF2FF', border: '#C7D2FE', text: '#4338CA', pillBg: '#E0E7FF', pillText: '#0284C7' }, // Indigo
-  { bg: '#FFF7ED', border: '#FED7AA', text: '#C2410C', pillBg: '#FFEDD5', pillText: '#EA580C' }, // Peach
-  { bg: '#F0FDFA', border: '#99F6E4', text: '#0F766E', pillBg: '#CCFBF1', pillText: '#0D9488' }, // Teal
+  { bg: '#5CC6FF', border: '#2D93D6', text: '#0B4A75', pillBg: 'rgba(255,255,255,0.9)', pillText: '#2D93D6', hi: '#8ED7FF' }, // Sky
+  { bg: '#FFB547', border: '#D98318', text: '#6B3300', pillBg: 'rgba(255,255,255,0.9)', pillText: '#C26E0A', hi: '#FFCE85' }, // Orange
+  { bg: '#7FD86C', border: '#46A835', text: '#1F5A14', pillBg: 'rgba(255,255,255,0.9)', pillText: '#3C9A2C', hi: '#A5E496' }, // Green
+  { bg: '#A88BFF', border: '#7457DA', text: '#3A2A85', pillBg: 'rgba(255,255,255,0.9)', pillText: '#6A4DD0', hi: '#C3B0FF' }, // Purple
+  { bg: '#FF8DB0', border: '#D95C86', text: '#7A1840', pillBg: 'rgba(255,255,255,0.9)', pillText: '#C94A76', hi: '#FFB1C9' }, // Pink
+  { bg: '#45D3BF', border: '#1C9F8C', text: '#0B4E45', pillBg: 'rgba(255,255,255,0.9)', pillText: '#178E7D', hi: '#7BE0D2' }, // Teal
+  { bg: '#FF7563', border: '#CF4232', text: '#7A1B10', pillBg: 'rgba(255,255,255,0.9)', pillText: '#C23C2D', hi: '#FF9F91' }, // Coral
+  { bg: '#FFCF45', border: '#D49F00', text: '#6B3B00', pillBg: 'rgba(255,255,255,0.9)', pillText: '#B07F00', hi: '#FFDE80' }, // Yellow
 ];
 
 const CATEGORY_THEMES: Record<
@@ -458,10 +459,12 @@ const LessonGridCard = React.memo<LessonGridCardProps>(({
         {
           width: gridItemWidth,
           backgroundColor: cardTheme.bg,
-          borderColor: cardTheme.border,
+          borderTopColor: cardTheme.hi,
+          borderLeftColor: cardTheme.hi,
+          borderBottomColor: cardTheme.border,
         },
         webStyle({
-          boxShadow: '0 4px 14px rgba(120, 72, 32, 0.05)',
+          boxShadow: `4px 12px 16px rgba(50,35,90,0.16)`,
           cursor: 'pointer',
         }),
       ]}
@@ -485,7 +488,7 @@ const LessonGridCard = React.memo<LessonGridCardProps>(({
 
       <View style={styles.cardCenterVisualWrap}>{renderVisual()}</View>
 
-      <View style={styles.cardBottomRow}>
+      <View style={[styles.cardBottomRow, styles.cardNamePlate]}>
         <View style={styles.cardTextCol}>
           {isGKCategory && gkTitleInfo ? (
             <>
@@ -520,7 +523,7 @@ const LessonGridCard = React.memo<LessonGridCardProps>(({
         </View>
 
         <TouchableOpacity
-          style={[styles.quickAudioBtn, { backgroundColor: cardTheme.pillBg, borderColor: cardTheme.border }, shadows.soft]}
+          style={[styles.quickAudioBtn, { backgroundColor: cardTheme.bg, borderBottomColor: cardTheme.border }]}
           onPress={(e) => onQuickPlay(e, item)}
           hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
           activeOpacity={0.7}
@@ -1613,7 +1616,7 @@ export default function CategoryLessonsScreen() {
             styles.heroBanner,
             isMobile && styles.heroBannerMobile,
             webStyle({
-              boxShadow: '0 4px 18px rgba(120, 72, 32, 0.05)',
+              boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.6), 0 7px 0 #E6DCF2, 4px 16px 18px rgba(50,35,90,0.16)',
             }),
           ]}
         >
@@ -1718,7 +1721,7 @@ export default function CategoryLessonsScreen() {
                         <Text
                           style={[
                             styles.mathOpText,
-                            isSelected ? styles.mathOpTextActive : { color: '#1E293B' },
+                            isSelected ? styles.mathOpTextActive : { color: '#2B2757' },
                           ]}
                         >
                           {opLabel}
@@ -1790,7 +1793,7 @@ export default function CategoryLessonsScreen() {
                         <Text
                           style={[
                             styles.mathOpText,
-                            isSelected ? styles.mathOpTextActive : { color: '#1E293B' },
+                            isSelected ? styles.mathOpTextActive : { color: '#2B2757' },
                           ]}
                         >
                           {tabLabel}
@@ -1988,6 +1991,15 @@ export default function CategoryLessonsScreen() {
 }
 
 const styles = StyleSheet.create({
+  cardNamePlate: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    marginTop: 4,
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(43,39,87,0.10)',
+  },
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -2010,10 +2022,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 18,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderRadius: 26,
     backgroundColor: '#FFFFFF',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 4, height: 10 },
+    shadowOpacity: 0.13,
+    shadowRadius: 14,
+    elevation: 5,
     marginBottom: spacing.md,
   },
   heroBannerMobile: {
@@ -2025,32 +2044,35 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   heroTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#1E293B',
-    lineHeight: 28,
-    letterSpacing: -0.3,
+    fontSize: 23,
+    fontWeight: '900',
+    color: '#2B2757',
+    lineHeight: 32,
   },
   heroSubtitle: {
-    fontSize: 13,
-    color: '#64748B',
-    fontWeight: '600',
+    fontSize: 15,
+    color: '#5F5A8E',
+    fontWeight: '700',
     marginTop: 2,
-    lineHeight: 18,
+    lineHeight: 21,
     marginBottom: spacing.sm,
   },
   progressSection: {
     width: '100%',
   },
   progressTrack: {
-    height: 8,
-    backgroundColor: '#E2E8F0',
+    height: 14,
+    backgroundColor: '#EEE8F7',
     borderRadius: radii.full,
+    borderTopWidth: 2,
+    borderTopColor: 'rgba(43,39,87,0.07)',
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
     borderRadius: radii.full,
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(0,0,0,0.14)',
   },
   progressInfoRow: {
     flexDirection: 'row',
@@ -2059,9 +2081,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   progressText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   heroRightBadge: {
     alignItems: 'center',
@@ -2070,23 +2092,27 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   emojiCircle: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 2,
+    borderBottomWidth: 5,
   },
   emojiText: {
     fontSize: 26,
   },
   percentPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
     borderRadius: radii.full,
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(0,0,0,0.18)',
   },
   percentText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '900',
     color: '#FFFFFF',
   },
   filterRow: {
@@ -2097,44 +2123,50 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   filterChip: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 7,
     backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    // design system: clay
-    minHeight: 52,
+    minHeight: 48,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
+    borderBottomColor: '#E6DCF2',
   },
   filterChipActive: {
-    backgroundColor: '#8B5CF6',
-    borderColor: '#8B5CF6',
+    backgroundColor: '#A88BFF',
+    borderTopColor: '#C3B0FF',
+    borderBottomColor: '#7457DA',
   },
   filterChipText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   filterChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '500',
+    fontWeight: '900',
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
   card3D: {
-    ...claySurface('plain', 2),
-    minHeight: 154,
-    padding: 14,
+    minHeight: 168,
+    padding: 10,
     justifyContent: 'space-between',
     overflow: 'hidden',
-    // Claymorphic 3D lip under each lesson card
-    borderBottomWidth: 5,
-    borderBottomColor: '#CBD5E1',
+    borderRadius: 24,
+    // Clay tile: lit top-left rim + thick darker bottom lip + one soft shadow
+    borderTopWidth: 2,
+    borderLeftWidth: 1.5,
+    borderBottomWidth: 7,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
+    elevation: 4,
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -2145,20 +2177,24 @@ const styles = StyleSheet.create({
   cardTagPill: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 10,
+    minHeight: 28,
+    borderRadius: 14,
   },
   cardTagText: {
-    fontSize: 12,
+    fontSize: 15,
+    fontWeight: '900',
   },
   checkBadge3D: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF6D6',
     paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: '#FDE68A',
+    paddingVertical: 4,
+    borderRadius: 14,
+    borderBottomWidth: 3,
+    borderBottomColor: '#D49F00',
   },
   checkIcon: {
-    fontSize: 12,
+    fontSize: 15,
   },
   cardCenterVisualWrap: {
     minHeight: 70,
@@ -2174,35 +2210,37 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   gkDetailPillText: {
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
   },
   cardImageContainer: {
-    width: 72,
-    height: 72,
-    borderRadius: 16,
+    width: 78,
+    height: 78,
+    borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: 'rgba(255,255,255,0.35)',
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 4,
     padding: 0,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 0, 0, 0.06)',
   },
   cardImage: {
     width: '100%',
     height: '100%',
   },
   symbolText3D: {
-    fontSize: 44,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 48,
+    fontWeight: '900',
+    color: '#FFFFFF',
     textAlign: 'center',
-    lineHeight: 56,
+    lineHeight: 64,
     paddingVertical: 4,
+    paddingHorizontal: 4,
     includeFontPadding: true,
+    textShadowColor: 'rgba(43, 39, 87, 0.35)',
+    textShadowOffset: { width: 2, height: 4 },
+    textShadowRadius: 0,
   },
   counterEmojiText: {
     fontSize: 14,
@@ -2226,31 +2264,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardPrimaryTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#1E293B',
-    lineHeight: 19,
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#2B2757',
+    lineHeight: 21,
     paddingVertical: 1,
     includeFontPadding: false,
   },
   cardSecondaryTitle: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
     marginTop: 1,
-    lineHeight: 14,
+    lineHeight: 21,
     includeFontPadding: false,
   },
   quickAudioBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     flexShrink: 0,
-    backgroundColor: '#F5EEFE',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#E9D6FC',
+    borderBottomWidth: 4,
   },
   mathOpsContainer: {
     marginBottom: 12,
@@ -2265,15 +2301,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 7,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     borderWidth: 1.5,
     gap: 6,
-    // design system: clay
-    minHeight: 52,
+    minHeight: 50,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
     borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
+    borderBottomColor: 'rgba(43, 39, 87, 0.20)',
   },
   mathOpButtonActive: {
     borderWidth: 1.5,
@@ -2282,8 +2317,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   mathOpText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '900',
   },
   mathOpTextActive: {
     color: '#FFFFFF',
@@ -2294,8 +2329,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   mathOpBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '800',
   },
   emptyContainer: {
     alignItems: 'center',
@@ -2304,23 +2339,25 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: radii.card,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     marginTop: 12,
   },
   emptyTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#475569',
+    fontSize: 17,
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 14,
   },
   resetFilterBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 18,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
     borderRadius: radii.full,
+    borderBottomWidth: 5,
+    borderBottomColor: 'rgba(0,0,0,0.18)',
   },
   resetFilterBtnText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '900',
     color: '#FFFFFF',
   },
 });

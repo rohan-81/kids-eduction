@@ -53,7 +53,7 @@ const FishIcon = ({ size = 22 }: { size?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path d="M19 12C19 8 13 5 8 5C5 5 2 7 2 12C2 17 5 19 8 19C13 19 19 16 19 12ZM19 12L23 15V9L19 12Z" fill="#38BDF8" stroke="#0284C7" strokeWidth={1.5} />
     <Circle cx="6" cy="10" r="1.5" fill="#FFFFFF" />
-    <Circle cx="6" cy="10" r="0.8" fill="#0F172A" />
+    <Circle cx="6" cy="10" r="0.8" fill="#2B2757" />
   </Svg>
 );
 
@@ -309,7 +309,7 @@ const PALETTE = [
   '#F97316', // Orange
   '#EC4899', // Bright Pink
   '#854D0E', // Earth Brown
-  '#475569', // Cool Slate
+  '#5F5A8E', // Cool Slate
   '#059669', // Deep Forest Green
 ];
 
@@ -643,7 +643,7 @@ export default function TapToFillColoringScreen() {
               d="M165,70 Q225,45 230,75 Q215,110 165,70 Z"
               fill={getFill('leaf')}
               {...getPartEvents('leaf')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -653,7 +653,7 @@ export default function TapToFillColoringScreen() {
               d="M160,95 C115,60 45,90 45,175 C45,250 115,295 160,295 C205,295 275,250 275,175 C275,90 205,60 160,95 Z"
               fill={getFill('body')}
               {...getPartEvents('body')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
@@ -665,7 +665,7 @@ export default function TapToFillColoringScreen() {
                 cy="185"
                 r="14"
                 fill={getFill('cheeks')}
-                stroke="#1E293B"
+                stroke="#2B2757"
                 strokeWidth={2.5}
               />
               <Circle
@@ -673,17 +673,17 @@ export default function TapToFillColoringScreen() {
                 cy="185"
                 r="14"
                 fill={getFill('cheeks')}
-                stroke="#1E293B"
+                stroke="#2B2757"
                 strokeWidth={2.5}
               />
             </G>
 
             {/* Cute Smiling Face Details */}
-            <Circle cx="128" cy="165" r="7" fill="#1E293B" />
+            <Circle cx="128" cy="165" r="7" fill="#2B2757" />
             <Circle cx="130" cy="163" r="2.5" fill="#FFFFFF" />
-            <Circle cx="192" cy="165" r="7" fill="#1E293B" />
+            <Circle cx="192" cy="165" r="7" fill="#2B2757" />
             <Circle cx="194" cy="163" r="2.5" fill="#FFFFFF" />
-            <Path d="M145,188 Q160,210 175,188" stroke="#1E293B" strokeWidth={5} fill="none" strokeLinecap="round" />
+            <Path d="M145,188 Q160,210 175,188" stroke="#2B2757" strokeWidth={5} fill="none" strokeLinecap="round" />
           </Svg>
         );
 
@@ -693,14 +693,14 @@ export default function TapToFillColoringScreen() {
           <Svg viewBox="0 0 320 320" width={canvasSize} height={canvasSize}>
             {/* Sun Rays Ring */}
             <G {...getPartEvents('raysRing')}>
-              <Polygon points="160,18 148,56 172,56" fill={getFill('raysRing')} stroke="#1E293B" strokeWidth={3} />
-              <Polygon points="262,58 230,80 248,96" fill={getFill('raysRing')} stroke="#1E293B" strokeWidth={3} />
-              <Polygon points="302,160 264,148 264,172" fill={getFill('raysRing')} stroke="#1E293B" strokeWidth={3} />
-              <Polygon points="262,262 248,226 230,242" fill={getFill('raysRing')} stroke="#1E293B" strokeWidth={3} />
-              <Polygon points="160,302 172,264 148,264" fill={getFill('raysRing')} stroke="#1E293B" strokeWidth={3} />
-              <Polygon points="58,262 90,242 74,226" fill={getFill('raysRing')} stroke="#1E293B" strokeWidth={3} />
-              <Polygon points="18,160 56,172 56,148" fill={getFill('raysRing')} stroke="#1E293B" strokeWidth={3} />
-              <Polygon points="58,58 74,96 90,80" fill={getFill('raysRing')} stroke="#1E293B" strokeWidth={3} />
+              <Polygon points="160,18 148,56 172,56" fill={getFill('raysRing')} stroke="#2B2757" strokeWidth={3} />
+              <Polygon points="262,58 230,80 248,96" fill={getFill('raysRing')} stroke="#2B2757" strokeWidth={3} />
+              <Polygon points="302,160 264,148 264,172" fill={getFill('raysRing')} stroke="#2B2757" strokeWidth={3} />
+              <Polygon points="262,262 248,226 230,242" fill={getFill('raysRing')} stroke="#2B2757" strokeWidth={3} />
+              <Polygon points="160,302 172,264 148,264" fill={getFill('raysRing')} stroke="#2B2757" strokeWidth={3} />
+              <Polygon points="58,262 90,242 74,226" fill={getFill('raysRing')} stroke="#2B2757" strokeWidth={3} />
+              <Polygon points="18,160 56,172 56,148" fill={getFill('raysRing')} stroke="#2B2757" strokeWidth={3} />
+              <Polygon points="58,58 74,96 90,80" fill={getFill('raysRing')} stroke="#2B2757" strokeWidth={3} />
             </G>
 
             {/* Big Center Sun Face */}
@@ -710,7 +710,7 @@ export default function TapToFillColoringScreen() {
               r="76"
               fill={getFill('face')}
               {...getPartEvents('face')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
             />
 
@@ -719,7 +719,7 @@ export default function TapToFillColoringScreen() {
               d="M25,230 C25,212 45,212 55,218 C62,200 84,200 94,215 C105,206 122,215 122,230 Z"
               fill={getFill('cloudLeft')}
               {...getPartEvents('cloudLeft')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -729,21 +729,21 @@ export default function TapToFillColoringScreen() {
               d="M205,235 C205,218 222,218 232,224 C238,206 260,206 270,220 C280,211 298,220 298,235 Z"
               fill={getFill('cloudRight')}
               {...getPartEvents('cloudRight')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
 
             {/* Cheeks */}
             <G {...getPartEvents('cheeks')}>
-              <Circle cx="120" cy="170" r="12" fill={getFill('cheeks')} stroke="#1E293B" strokeWidth={2} />
-              <Circle cx="200" cy="170" r="12" fill={getFill('cheeks')} stroke="#1E293B" strokeWidth={2} />
+              <Circle cx="120" cy="170" r="12" fill={getFill('cheeks')} stroke="#2B2757" strokeWidth={2} />
+              <Circle cx="200" cy="170" r="12" fill={getFill('cheeks')} stroke="#2B2757" strokeWidth={2} />
             </G>
 
             {/* Smiling Eyes & Smile */}
-            <Circle cx="132" cy="148" r="6" fill="#1E293B" />
-            <Circle cx="188" cy="148" r="6" fill="#1E293B" />
-            <Path d="M135,178 Q160,210 185,178" stroke="#1E293B" strokeWidth={5} fill="none" strokeLinecap="round" />
+            <Circle cx="132" cy="148" r="6" fill="#2B2757" />
+            <Circle cx="188" cy="148" r="6" fill="#2B2757" />
+            <Path d="M135,178 Q160,210 185,178" stroke="#2B2757" strokeWidth={5} fill="none" strokeLinecap="round" />
           </Svg>
         );
 
@@ -756,7 +756,7 @@ export default function TapToFillColoringScreen() {
               d="M160,35 C95,35 70,100 70,165 C70,230 140,248 152,254 L168,254 C180,248 250,230 250,165 C250,100 225,35 160,35 Z"
               fill={getFill('balloonBody')}
               {...getPartEvents('balloonBody')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
@@ -776,7 +776,7 @@ export default function TapToFillColoringScreen() {
               points="148,254 172,254 160,268"
               fill={getFill('knot')}
               {...getPartEvents('knot')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -785,16 +785,16 @@ export default function TapToFillColoringScreen() {
             <Path
               d="M160,268 Q145,282 165,295 Q180,305 160,315"
               fill="none"
-              stroke={getFill('string') === '#FFFFFF' ? '#1E293B' : getFill('string')}
+              stroke={getFill('string') === '#FFFFFF' ? '#2B2757' : getFill('string')}
               {...getPartEvents('string')}
               strokeWidth={5}
               strokeLinecap="round"
             />
 
             {/* Cute Happy Face */}
-            <Circle cx="135" cy="150" r="6" fill="#1E293B" />
-            <Circle cx="185" cy="150" r="6" fill="#1E293B" />
-            <Path d="M145,170 Q160,188 175,170" stroke="#1E293B" strokeWidth={4} fill="none" strokeLinecap="round" />
+            <Circle cx="135" cy="150" r="6" fill="#2B2757" />
+            <Circle cx="185" cy="150" r="6" fill="#2B2757" />
+            <Path d="M145,170 Q160,188 175,170" stroke="#2B2757" strokeWidth={4} fill="none" strokeLinecap="round" />
           </Svg>
         );
 
@@ -807,7 +807,7 @@ export default function TapToFillColoringScreen() {
               points="160,25 198,115 295,120 220,180 248,272 160,222 72,272 100,180 25,120 122,115"
               fill={getFill('starBody')}
               {...getPartEvents('starBody')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
@@ -817,7 +817,7 @@ export default function TapToFillColoringScreen() {
               d="M72,272 C55,272 50,300 75,302 C95,302 98,285 92,275 Z"
               fill={getFill('leftShoe')}
               {...getPartEvents('leftShoe')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -827,23 +827,23 @@ export default function TapToFillColoringScreen() {
               d="M248,272 C265,272 270,300 245,302 C225,302 222,285 228,275 Z"
               fill={getFill('rightShoe')}
               {...getPartEvents('rightShoe')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
 
             {/* Cheeks */}
             <G {...getPartEvents('cheeks')}>
-              <Circle cx="125" cy="165" r="10" fill={getFill('cheeks')} stroke="#1E293B" strokeWidth={2} />
-              <Circle cx="195" cy="165" r="10" fill={getFill('cheeks')} stroke="#1E293B" strokeWidth={2} />
+              <Circle cx="125" cy="165" r="10" fill={getFill('cheeks')} stroke="#2B2757" strokeWidth={2} />
+              <Circle cx="195" cy="165" r="10" fill={getFill('cheeks')} stroke="#2B2757" strokeWidth={2} />
             </G>
 
             {/* Big Cartoon Eyes & Big Smile */}
-            <Circle cx="136" cy="145" r="7" fill="#1E293B" />
+            <Circle cx="136" cy="145" r="7" fill="#2B2757" />
             <Circle cx="138" cy="143" r="2.5" fill="#FFFFFF" />
-            <Circle cx="184" cy="145" r="7" fill="#1E293B" />
+            <Circle cx="184" cy="145" r="7" fill="#2B2757" />
             <Circle cx="186" cy="143" r="2.5" fill="#FFFFFF" />
-            <Path d="M142,175 Q160,198 178,175" stroke="#1E293B" strokeWidth={5} fill="none" strokeLinecap="round" />
+            <Path d="M142,175 Q160,198 178,175" stroke="#2B2757" strokeWidth={5} fill="none" strokeLinecap="round" />
           </Svg>
         );
 
@@ -856,7 +856,7 @@ export default function TapToFillColoringScreen() {
               d="M40,280 Q160,265 280,280 L280,305 L40,305 Z"
               fill={getFill('grass')}
               {...getPartEvents('grass')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -866,7 +866,7 @@ export default function TapToFillColoringScreen() {
               d="M125,185 C120,240 105,280 120,285 C145,290 175,290 200,285 C215,280 200,240 195,185 Z"
               fill={getFill('stem')}
               {...getPartEvents('stem')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
@@ -876,22 +876,22 @@ export default function TapToFillColoringScreen() {
               d="M45,190 C45,100 100,50 160,50 C220,50 275,100 275,190 C275,202 260,205 240,198 C215,190 105,190 80,198 C60,205 45,202 45,190 Z"
               fill={getFill('cap')}
               {...getPartEvents('cap')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
 
             {/* Cap Spots */}
             <G {...getPartEvents('spots')}>
-              <Circle cx="160" cy="95" r="18" fill={getFill('spots')} stroke="#1E293B" strokeWidth={3} />
-              <Circle cx="105" cy="140" r="14" fill={getFill('spots')} stroke="#1E293B" strokeWidth={3} />
-              <Circle cx="215" cy="140" r="14" fill={getFill('spots')} stroke="#1E293B" strokeWidth={3} />
+              <Circle cx="160" cy="95" r="18" fill={getFill('spots')} stroke="#2B2757" strokeWidth={3} />
+              <Circle cx="105" cy="140" r="14" fill={getFill('spots')} stroke="#2B2757" strokeWidth={3} />
+              <Circle cx="215" cy="140" r="14" fill={getFill('spots')} stroke="#2B2757" strokeWidth={3} />
             </G>
 
             {/* Cute Smile on Stem */}
-            <Circle cx="145" cy="230" r="5" fill="#1E293B" />
-            <Circle cx="175" cy="230" r="5" fill="#1E293B" />
-            <Path d="M150,245 Q160,255 170,245" stroke="#1E293B" strokeWidth={3.5} fill="none" strokeLinecap="round" />
+            <Circle cx="145" cy="230" r="5" fill="#2B2757" />
+            <Circle cx="175" cy="230" r="5" fill="#2B2757" />
+            <Path d="M150,245 Q160,255 170,245" stroke="#2B2757" strokeWidth={3.5} fill="none" strokeLinecap="round" />
           </Svg>
         );
 
@@ -904,7 +904,7 @@ export default function TapToFillColoringScreen() {
               d="M15,285 Q160,268 305,285 L305,315 L15,315 Z"
               fill={getFill('grass')}
               {...getPartEvents('grass')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -913,7 +913,7 @@ export default function TapToFillColoringScreen() {
             <Path
               d="M58,205 Q35,225 40,248"
               fill="none"
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinecap="round"
             />
@@ -921,7 +921,7 @@ export default function TapToFillColoringScreen() {
               d="M32,242 C20,255 42,270 48,252 Z"
               fill={getFill('tailPuff')}
               {...getPartEvents('tailPuff')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={3}
               strokeLinejoin="round"
             />
@@ -931,7 +931,7 @@ export default function TapToFillColoringScreen() {
               d="M65,195 L65,278 C65,286 98,286 98,278 L98,205 Z"
               fill={getFill('backLeg')}
               {...getPartEvents('backLeg')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -941,7 +941,7 @@ export default function TapToFillColoringScreen() {
               d="M68,155 C65,115 110,105 160,112 C205,118 225,145 220,195 C215,242 170,256 125,256 C80,256 68,210 68,155 Z"
               fill={getFill('body')}
               {...getPartEvents('body')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
@@ -951,7 +951,7 @@ export default function TapToFillColoringScreen() {
               d="M95,170 C95,228 145,238 180,208 C160,162 115,158 95,170 Z"
               fill={getFill('belly')}
               {...getPartEvents('belly')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
             />
 
@@ -960,7 +960,7 @@ export default function TapToFillColoringScreen() {
               d="M105,200 L105,280 C105,288 140,288 140,280 L140,205 Z"
               fill={getFill('frontLeftLeg')}
               {...getPartEvents('frontLeftLeg')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -970,7 +970,7 @@ export default function TapToFillColoringScreen() {
               d="M165,200 L165,280 C165,288 200,288 200,280 L200,205 Z"
               fill={getFill('frontRightLeg')}
               {...getPartEvents('frontRightLeg')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -980,7 +980,7 @@ export default function TapToFillColoringScreen() {
               d="M106,270 Q123,260 139,270 L139,280 L106,280 Z M166,270 Q183,260 199,270 L199,280 L166,280 Z"
               fill={getFill('toenails')}
               {...getPartEvents('toenails')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={3}
               strokeLinejoin="round"
             />
@@ -992,7 +992,7 @@ export default function TapToFillColoringScreen() {
               r="48"
               fill={getFill('head')}
               {...getPartEvents('head')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
             />
 
@@ -1001,7 +1001,7 @@ export default function TapToFillColoringScreen() {
               d="M185,95 C125,55 95,120 120,168 C140,202 190,182 190,148 Z"
               fill={getFill('ear')}
               {...getPartEvents('ear')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -1011,7 +1011,7 @@ export default function TapToFillColoringScreen() {
               d="M170,108 C135,80 115,125 132,154 C144,174 175,162 175,142 Z"
               fill={getFill('innerEar')}
               {...getPartEvents('innerEar')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={3}
               strokeLinejoin="round"
             />
@@ -1021,16 +1021,16 @@ export default function TapToFillColoringScreen() {
               d="M236,128 C260,142 290,136 286,98 C282,70 248,74 252,90 C256,100 274,98 270,110 C262,122 242,118 226,112 Z"
               fill={getFill('trunk')}
               {...getPartEvents('trunk')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
 
             {/* Big Sparkling Cartoon Eye */}
-            <Circle cx="214" cy="104" r="8" fill="#1E293B" />
+            <Circle cx="214" cy="104" r="8" fill="#2B2757" />
             <Circle cx="216" cy="102" r="3" fill="#FFFFFF" />
             <Circle cx="212" cy="107" r="1.5" fill="#FFFFFF" />
-            <Path d="M208,94 Q215,90 222,94" stroke="#1E293B" strokeWidth={3} fill="none" strokeLinecap="round" />
+            <Path d="M208,94 Q215,90 222,94" stroke="#2B2757" strokeWidth={3} fill="none" strokeLinecap="round" />
 
             {/* Rosy Cheek */}
             <Circle cx="228" cy="118" r="7" fill="#FCA5A5" opacity={0.65} />
@@ -1046,7 +1046,7 @@ export default function TapToFillColoringScreen() {
               d="M25,50 C25,36 40,36 50,40 C55,26 75,26 84,38 C94,30 108,38 108,50 C108,60 25,60 25,50 Z"
               fill={getFill('cloud')}
               {...getPartEvents('cloud')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -1056,7 +1056,7 @@ export default function TapToFillColoringScreen() {
               d="M150,130 C120,35 30,45 35,135 C35,185 120,185 150,165 Z"
               fill={getFill('topLeftWing')}
               {...getPartEvents('topLeftWing')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -1066,7 +1066,7 @@ export default function TapToFillColoringScreen() {
               d="M170,130 C200,35 290,45 285,135 C285,185 200,185 170,165 Z"
               fill={getFill('topRightWing')}
               {...getPartEvents('topRightWing')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -1076,7 +1076,7 @@ export default function TapToFillColoringScreen() {
               d="M150,175 C100,185 55,225 75,270 C95,295 150,235 155,200 Z"
               fill={getFill('bottomLeftWing')}
               {...getPartEvents('bottomLeftWing')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -1086,16 +1086,16 @@ export default function TapToFillColoringScreen() {
               d="M170,175 C220,185 265,225 245,270 C225,295 170,235 165,200 Z"
               fill={getFill('bottomRightWing')}
               {...getPartEvents('bottomRightWing')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
 
             {/* 4 Wing Spots */}
-            <Circle cx="85" cy="125" r="18" fill={getFill('spot1')} {...getPartEvents('spot1')} stroke="#1E293B" strokeWidth={4} />
-            <Circle cx="235" cy="125" r="18" fill={getFill('spot2')} {...getPartEvents('spot2')} stroke="#1E293B" strokeWidth={4} />
-            <Circle cx="115" cy="245" r="14" fill={getFill('spot3')} {...getPartEvents('spot3')} stroke="#1E293B" strokeWidth={4} />
-            <Circle cx="205" cy="245" r="14" fill={getFill('spot4')} {...getPartEvents('spot4')} stroke="#1E293B" strokeWidth={4} />
+            <Circle cx="85" cy="125" r="18" fill={getFill('spot1')} {...getPartEvents('spot1')} stroke="#2B2757" strokeWidth={4} />
+            <Circle cx="235" cy="125" r="18" fill={getFill('spot2')} {...getPartEvents('spot2')} stroke="#2B2757" strokeWidth={4} />
+            <Circle cx="115" cy="245" r="14" fill={getFill('spot3')} {...getPartEvents('spot3')} stroke="#2B2757" strokeWidth={4} />
+            <Circle cx="205" cy="245" r="14" fill={getFill('spot4')} {...getPartEvents('spot4')} stroke="#2B2757" strokeWidth={4} />
 
             {/* Body */}
             <Rect
@@ -1106,7 +1106,7 @@ export default function TapToFillColoringScreen() {
               rx="10"
               fill={getFill('body')}
               {...getPartEvents('body')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
             />
 
@@ -1117,17 +1117,17 @@ export default function TapToFillColoringScreen() {
               r="16"
               fill={getFill('head')}
               {...getPartEvents('head')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
             />
 
             {/* Antennae & Eyes */}
-            <Path d="M155,80 Q130,45 120,55" stroke="#1E293B" strokeWidth={4} fill="none" strokeLinecap="round" />
-            <Circle cx="118" cy="55" r="5" fill="#1E293B" />
-            <Path d="M165,80 Q190,45 200,55" stroke="#1E293B" strokeWidth={4} fill="none" strokeLinecap="round" />
-            <Circle cx="202" cy="55" r="5" fill="#1E293B" />
-            <Circle cx="155" cy="94" r="2.5" fill="#1E293B" />
-            <Circle cx="165" cy="94" r="2.5" fill="#1E293B" />
+            <Path d="M155,80 Q130,45 120,55" stroke="#2B2757" strokeWidth={4} fill="none" strokeLinecap="round" />
+            <Circle cx="118" cy="55" r="5" fill="#2B2757" />
+            <Path d="M165,80 Q190,45 200,55" stroke="#2B2757" strokeWidth={4} fill="none" strokeLinecap="round" />
+            <Circle cx="202" cy="55" r="5" fill="#2B2757" />
+            <Circle cx="155" cy="94" r="2.5" fill="#2B2757" />
+            <Circle cx="165" cy="94" r="2.5" fill="#2B2757" />
           </Svg>
         );
 
@@ -1150,7 +1150,7 @@ export default function TapToFillColoringScreen() {
               d="M160,225 Q110,200 95,230 Q135,250 160,235 Z"
               fill={getFill('leaf1')}
               {...getPartEvents('leaf1')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -1158,7 +1158,7 @@ export default function TapToFillColoringScreen() {
               d="M160,240 Q210,215 225,245 Q185,265 160,250 Z"
               fill={getFill('leaf2')}
               {...getPartEvents('leaf2')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -1168,18 +1168,18 @@ export default function TapToFillColoringScreen() {
               points="115,265 205,265 190,305 130,305"
               fill={getFill('pot')}
               {...getPartEvents('pot')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
 
             {/* 6 Individual Petals */}
-            <Circle cx="160" cy="72" r="36" fill={getFill('petal1')} {...getPartEvents('petal1')} stroke="#1E293B" strokeWidth={5} />
-            <Circle cx="216" cy="100" r="36" fill={getFill('petal2')} {...getPartEvents('petal2')} stroke="#1E293B" strokeWidth={5} />
-            <Circle cx="216" cy="165" r="36" fill={getFill('petal3')} {...getPartEvents('petal3')} stroke="#1E293B" strokeWidth={5} />
-            <Circle cx="160" cy="195" r="36" fill={getFill('petal4')} {...getPartEvents('petal4')} stroke="#1E293B" strokeWidth={5} />
-            <Circle cx="104" cy="165" r="36" fill={getFill('petal5')} {...getPartEvents('petal5')} stroke="#1E293B" strokeWidth={5} />
-            <Circle cx="104" cy="100" r="36" fill={getFill('petal6')} {...getPartEvents('petal6')} stroke="#1E293B" strokeWidth={5} />
+            <Circle cx="160" cy="72" r="36" fill={getFill('petal1')} {...getPartEvents('petal1')} stroke="#2B2757" strokeWidth={5} />
+            <Circle cx="216" cy="100" r="36" fill={getFill('petal2')} {...getPartEvents('petal2')} stroke="#2B2757" strokeWidth={5} />
+            <Circle cx="216" cy="165" r="36" fill={getFill('petal3')} {...getPartEvents('petal3')} stroke="#2B2757" strokeWidth={5} />
+            <Circle cx="160" cy="195" r="36" fill={getFill('petal4')} {...getPartEvents('petal4')} stroke="#2B2757" strokeWidth={5} />
+            <Circle cx="104" cy="165" r="36" fill={getFill('petal5')} {...getPartEvents('petal5')} stroke="#2B2757" strokeWidth={5} />
+            <Circle cx="104" cy="100" r="36" fill={getFill('petal6')} {...getPartEvents('petal6')} stroke="#2B2757" strokeWidth={5} />
 
             {/* Center Disc with Face */}
             <Circle
@@ -1188,12 +1188,12 @@ export default function TapToFillColoringScreen() {
               r="40"
               fill={getFill('center')}
               {...getPartEvents('center')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
             />
-            <Circle cx="146" cy="126" r="5" fill="#1E293B" />
-            <Circle cx="174" cy="126" r="5" fill="#1E293B" />
-            <Path d="M148,142 Q160,156 172,142" stroke="#1E293B" strokeWidth={4} fill="none" strokeLinecap="round" />
+            <Circle cx="146" cy="126" r="5" fill="#2B2757" />
+            <Circle cx="174" cy="126" r="5" fill="#2B2757" />
+            <Path d="M148,142 Q160,156 172,142" stroke="#2B2757" strokeWidth={4} fill="none" strokeLinecap="round" />
           </Svg>
         );
 
@@ -1206,7 +1206,7 @@ export default function TapToFillColoringScreen() {
               d="M85,170 L110,115 C120,95 145,90 175,90 L220,90 C240,90 255,105 265,130 L285,170 Z"
               fill={getFill('roof')}
               {...getPartEvents('roof')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -1216,7 +1216,7 @@ export default function TapToFillColoringScreen() {
               d="M175,118 L225,118 L245,158 L175,158 Z"
               fill={getFill('frontWindow')}
               {...getPartEvents('frontWindow')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -1224,7 +1224,7 @@ export default function TapToFillColoringScreen() {
               d="M115,118 L160,118 L160,158 L90,158 Z"
               fill={getFill('backWindow')}
               {...getPartEvents('backWindow')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -1234,7 +1234,7 @@ export default function TapToFillColoringScreen() {
               d="M35,215 L35,185 C35,180 45,175 65,170 L285,170 C295,175 300,185 300,200 L300,225 C300,235 290,235 285,235 L255,235 C255,210 220,210 220,235 L120,235 C120,210 85,210 85,235 L45,235 C35,235 35,225 35,215 Z"
               fill={getFill('body')}
               {...getPartEvents('body')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
@@ -1248,7 +1248,7 @@ export default function TapToFillColoringScreen() {
               rx="4"
               fill={getFill('bumper')}
               {...getPartEvents('bumper')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={3}
             />
 
@@ -1261,15 +1261,15 @@ export default function TapToFillColoringScreen() {
               rx="4"
               fill={getFill('headlight')}
               {...getPartEvents('headlight')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={3}
             />
 
             {/* Wheels & Hubcaps */}
-            <Circle cx="238" cy="235" r="30" fill={getFill('frontWheel')} {...getPartEvents('frontWheel')} stroke="#1E293B" strokeWidth={5} />
-            <Circle cx="238" cy="235" r="14" fill={getFill('frontHubcap')} {...getPartEvents('frontHubcap')} stroke="#1E293B" strokeWidth={3} />
-            <Circle cx="102" cy="235" r="30" fill={getFill('backWheel')} {...getPartEvents('backWheel')} stroke="#1E293B" strokeWidth={5} />
-            <Circle cx="102" cy="235" r="14" fill={getFill('backHubcap')} {...getPartEvents('backHubcap')} stroke="#1E293B" strokeWidth={3} />
+            <Circle cx="238" cy="235" r="30" fill={getFill('frontWheel')} {...getPartEvents('frontWheel')} stroke="#2B2757" strokeWidth={5} />
+            <Circle cx="238" cy="235" r="14" fill={getFill('frontHubcap')} {...getPartEvents('frontHubcap')} stroke="#2B2757" strokeWidth={3} />
+            <Circle cx="102" cy="235" r="30" fill={getFill('backWheel')} {...getPartEvents('backWheel')} stroke="#2B2757" strokeWidth={5} />
+            <Circle cx="102" cy="235" r="14" fill={getFill('backHubcap')} {...getPartEvents('backHubcap')} stroke="#2B2757" strokeWidth={3} />
           </Svg>
         );
 
@@ -1278,15 +1278,15 @@ export default function TapToFillColoringScreen() {
         return (
           <Svg viewBox="0 0 320 320" width={canvasSize} height={canvasSize}>
             {/* Bubbles */}
-            <Circle cx="45" cy="85" r="14" fill={getFill('bubble1')} {...getPartEvents('bubble1')} stroke="#1E293B" strokeWidth={3} />
-            <Circle cx="68" cy="60" r="8" fill={getFill('bubble2')} {...getPartEvents('bubble2')} stroke="#1E293B" strokeWidth={3} />
+            <Circle cx="45" cy="85" r="14" fill={getFill('bubble1')} {...getPartEvents('bubble1')} stroke="#2B2757" strokeWidth={3} />
+            <Circle cx="68" cy="60" r="8" fill={getFill('bubble2')} {...getPartEvents('bubble2')} stroke="#2B2757" strokeWidth={3} />
 
             {/* Tail Fin */}
             <Path
               d="M225,160 L295,95 Q280,160 295,225 Z"
               fill={getFill('tail')}
               {...getPartEvents('tail')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -1296,7 +1296,7 @@ export default function TapToFillColoringScreen() {
               d="M135,95 Q170,55 200,95 Z"
               fill={getFill('topFin')}
               {...getPartEvents('topFin')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -1304,7 +1304,7 @@ export default function TapToFillColoringScreen() {
               d="M145,225 Q175,265 195,225 Z"
               fill={getFill('bottomFin')}
               {...getPartEvents('bottomFin')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -1314,7 +1314,7 @@ export default function TapToFillColoringScreen() {
               d="M70,160 C90,85 200,85 235,160 C200,235 90,235 70,160 Z"
               fill={getFill('body')}
               {...getPartEvents('body')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
@@ -1323,7 +1323,7 @@ export default function TapToFillColoringScreen() {
             <Path
               d="M145,115 Q168,160 145,205"
               fill="none"
-              stroke={getFill('stripe1') === '#FFFFFF' ? '#1E293B' : getFill('stripe1')}
+              stroke={getFill('stripe1') === '#FFFFFF' ? '#2B2757' : getFill('stripe1')}
               {...getPartEvents('stripe1')}
               strokeWidth={8}
               strokeLinecap="round"
@@ -1331,16 +1331,16 @@ export default function TapToFillColoringScreen() {
             <Path
               d="M180,125 Q200,160 180,195"
               fill="none"
-              stroke={getFill('stripe2') === '#FFFFFF' ? '#1E293B' : getFill('stripe2')}
+              stroke={getFill('stripe2') === '#FFFFFF' ? '#2B2757' : getFill('stripe2')}
               {...getPartEvents('stripe2')}
               strokeWidth={8}
               strokeLinecap="round"
             />
 
             {/* Eye & Smile */}
-            <Circle cx="115" cy="145" r="10" fill="#FFFFFF" stroke="#1E293B" strokeWidth={3} />
-            <Circle cx="112" cy="145" r="5" fill="#1E293B" />
-            <Path d="M75,165 Q85,175 95,168" stroke="#1E293B" strokeWidth={4} fill="none" strokeLinecap="round" />
+            <Circle cx="115" cy="145" r="10" fill="#FFFFFF" stroke="#2B2757" strokeWidth={3} />
+            <Circle cx="112" cy="145" r="5" fill="#2B2757" />
+            <Path d="M75,165 Q85,175 95,168" stroke="#2B2757" strokeWidth={4} fill="none" strokeLinecap="round" />
           </Svg>
         );
 
@@ -1355,7 +1355,7 @@ export default function TapToFillColoringScreen() {
               r="22"
               fill={getFill('planet')}
               {...getPartEvents('planet')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={3}
             />
 
@@ -1364,7 +1364,7 @@ export default function TapToFillColoringScreen() {
               d="M140,240 L160,295 L180,240 Z"
               fill={getFill('flameOuter')}
               {...getPartEvents('flameOuter')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -1372,7 +1372,7 @@ export default function TapToFillColoringScreen() {
               d="M150,240 L160,275 L170,240 Z"
               fill={getFill('flameInner')}
               {...getPartEvents('flameInner')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={2.5}
               strokeLinejoin="round"
             />
@@ -1382,7 +1382,7 @@ export default function TapToFillColoringScreen() {
               points="135,230 185,230 175,245 145,245"
               fill={getFill('nozzle')}
               {...getPartEvents('nozzle')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={4}
               strokeLinejoin="round"
             />
@@ -1392,7 +1392,7 @@ export default function TapToFillColoringScreen() {
               d="M120,180 L75,230 L120,225 Z"
               fill={getFill('leftWing')}
               {...getPartEvents('leftWing')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -1400,7 +1400,7 @@ export default function TapToFillColoringScreen() {
               d="M200,180 L245,230 L200,225 Z"
               fill={getFill('rightWing')}
               {...getPartEvents('rightWing')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
               strokeLinejoin="round"
             />
@@ -1410,7 +1410,7 @@ export default function TapToFillColoringScreen() {
               d="M120,100 C120,100 115,230 120,230 L200,230 C205,230 200,100 200,100 Z"
               fill={getFill('rocketBody')}
               {...getPartEvents('rocketBody')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
@@ -1420,7 +1420,7 @@ export default function TapToFillColoringScreen() {
               d="M120,100 Q160,35 200,100 Z"
               fill={getFill('noseCone')}
               {...getPartEvents('noseCone')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={6}
               strokeLinejoin="round"
             />
@@ -1432,7 +1432,7 @@ export default function TapToFillColoringScreen() {
               r="22"
               fill={getFill('window')}
               {...getPartEvents('window')}
-              stroke="#1E293B"
+              stroke="#2B2757"
               strokeWidth={5}
             />
             <Circle cx="160" cy="150" r="12" fill="none" stroke="#CBD5E1" strokeWidth={2} />
@@ -1565,7 +1565,7 @@ export default function TapToFillColoringScreen() {
         )}
 
         {/* 6. Tap-To-Fill SVG Canvas */}
-        <View style={[styles.canvasCard, isShortScreen && { aspectRatio: undefined, height: canvasSize + 12, padding: 3 }, shadows.card]}>
+        <View style={[styles.canvasCard, isShortScreen && { aspectRatio: undefined, height: canvasSize + 12, padding: 3 }]}>
           {renderSvgIllustration()}
         </View>
 
@@ -1599,7 +1599,7 @@ export default function TapToFillColoringScreen() {
               activeOpacity={0.8}
             >
               <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-                <Path d="M19 14L10 23L2 15L11 6M19 14L14 9L18 5C19.1 3.9 20.9 3.9 22 5C23.1 6.1 23.1 7.9 22 9L19 14ZM19 14L10 23H22" stroke={isEraser ? '#DC2626' : '#64748B'} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill={isEraser ? '#FEE2E2' : '#F8FAFC'} />
+                <Path d="M19 14L10 23L2 15L11 6M19 14L14 9L18 5C19.1 3.9 20.9 3.9 22 5C23.1 6.1 23.1 7.9 22 9L19 14ZM19 14L10 23H22" stroke={isEraser ? '#FFFFFF' : '#5F5A8E'} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" fill={isEraser ? '#FF9F91' : '#F8FAFC'} />
               </Svg>
               <Text style={[styles.actionSquareText, isEraser && styles.actionSquareTextActive]}>
                 {language === 'gu' ? 'રબર' : language === 'hi' ? 'रबर' : 'Eraser'}
@@ -1612,7 +1612,7 @@ export default function TapToFillColoringScreen() {
               activeOpacity={0.8}
             >
               <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-                <Path d="M4 9H15C18.314 9 21 11.686 21 15C21 18.314 18.314 21 15 21H8M4 9L9 4M4 9L9 14" stroke="#64748B" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+                <Path d="M4 9H15C18.314 9 21 11.686 21 15C21 18.314 18.314 21 15 21H8M4 9L9 4M4 9L9 14" stroke="#5F5A8E" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
               </Svg>
               <Text style={styles.actionSquareText}>
                 {language === 'gu' ? 'પાછળ' : language === 'hi' ? 'वापस' : 'Undo'}
@@ -1622,7 +1622,7 @@ export default function TapToFillColoringScreen() {
         </View>
 
         {/* 8. Big Vibrant Color Palette */}
-        <View style={[styles.paletteContainer, shadows.card]}>
+        <View style={styles.paletteContainer}>
           <View style={styles.paletteGrid}>
             {PALETTE.map((color) => {
               const isSelected = selectedColor === color && !isEraser;
@@ -1633,7 +1633,6 @@ export default function TapToFillColoringScreen() {
                     styles.colorBall,
                     { backgroundColor: color },
                     isSelected && styles.colorBallSelected,
-                    shadows.soft,
                   ]}
                   onPress={() => {
                     soundEffects.playBubblePop();
@@ -1653,7 +1652,6 @@ export default function TapToFillColoringScreen() {
             style={[
               styles.doneButton,
               isAllComplete ? styles.doneButtonReady : styles.doneButtonPending,
-              shadows.soft,
             ]}
             onPress={handleDoneClick}
             activeOpacity={0.85}
@@ -1762,22 +1760,25 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     flex: 1,
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#64748B',
-    lineHeight: 18,
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
+    lineHeight: 21,
   },
   clearHeaderBtn: {
-    backgroundColor: '#DC2626',
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: '#DC2626',
+    backgroundColor: '#FF7563',
+    paddingHorizontal: 14,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: 22,
+    borderTopWidth: 2,
+    borderTopColor: '#FF9F91',
+    borderBottomWidth: 5,
+    borderBottomColor: '#CF4232',
   },
   clearHeaderBtnText: {
-    fontSize: 12.5,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
     color: '#FFFFFF',
   },
 
@@ -1803,28 +1804,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    // design system: clay
-    minHeight: 52,
-    borderRadius: kidRadii.pill,
+    paddingHorizontal: 14,
+    minHeight: 48,
+    borderRadius: 24,
     justifyContent: 'center',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
+    borderBottomColor: '#E6DCF2',
   },
   templatePillActive: {
-    backgroundColor: '#8B5CF6',
-    borderColor: '#7C3AED',
+    backgroundColor: '#A88BFF',
+    borderTopColor: '#C3B0FF',
+    borderBottomColor: '#7457DA',
   },
   templatePillEmoji: {
     fontSize: 18,
   },
   templatePillText: {
-    fontSize: 12.5,
-    fontWeight: '500',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#2B2757',
   },
   templatePillTextActive: {
     color: '#FFFFFF',
@@ -1838,27 +1838,27 @@ const styles = StyleSheet.create({
   },
   progressStatusPill: {
     paddingHorizontal: 14,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRadius: radii.full,
-    borderWidth: 1.2,
+    borderBottomWidth: 4,
   },
   progressStatusPillPending: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#BFDBFE',
+    backgroundColor: '#DDF3FF',
+    borderBottomColor: '#8ED7FF',
   },
   progressStatusPillDone: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#6EE7B7',
+    backgroundColor: '#E6F8E0',
+    borderBottomColor: '#7FD86C',
   },
   progressStatusText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '900',
   },
   progressStatusTextPending: {
-    color: '#1E40AF',
+    color: '#0B4A75',
   },
   progressStatusTextDone: {
-    color: '#047857',
+    color: '#1F5A14',
   },
 
   /* Warning Banner */
@@ -1868,14 +1868,16 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#FCA5A5',
     marginBottom: 6,
     alignItems: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#FD5151',
   },
   warningBannerText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#B91C1C',
     textAlign: 'center',
   },
@@ -1886,13 +1888,20 @@ const styles = StyleSheet.create({
     aspectRatio: 1,
     maxHeight: 340,
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    borderWidth: 3,
-    borderColor: '#DDD6FE',
+    borderRadius: 30,
+    borderWidth: 5,
+    borderColor: '#FFF4D6',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.sm,
     padding: 10,
+    borderBottomWidth: 10,
+    borderBottomColor: '#FFCF45',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 4, height: 12 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    elevation: 6,
   },
 
   /* Tool Controls */
@@ -1910,9 +1919,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   activeColorLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
   },
   activeColorDot: {
     width: 24,
@@ -1927,8 +1936,8 @@ const styles = StyleSheet.create({
     borderColor: '#DC2626',
   },
   eraserActiveText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '700',
     color: '#DC2626',
   },
 
@@ -1939,43 +1948,49 @@ const styles = StyleSheet.create({
   actionSquareBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    // design system: clay
-    minHeight: 52,
-    borderRadius: kidRadii.pill,
+    paddingHorizontal: 14,
+    minHeight: 48,
+    borderRadius: 24,
     justifyContent: 'center',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
+    borderBottomColor: '#E6DCF2',
   },
   actionSquareBtnActive: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#EF4444',
+    backgroundColor: '#FF7563',
+    borderTopColor: '#FF9F91',
+    borderBottomColor: '#CF4232',
   },
   actionSquareEmoji: {
     fontSize: 15,
   },
   actionSquareText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#2B2757',
   },
   actionSquareTextActive: {
-    color: '#DC2626',
+    color: '#FFFFFF',
   },
 
   /* Palette */
   paletteContainer: {
     width: '100%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 28,
     padding: spacing.md,
-    borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 8,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
   },
   paletteGrid: {
     flexDirection: 'row',
@@ -1985,49 +2000,57 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   colorBall: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
     borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: 'rgba(43,39,87,0.28)',
   },
   colorBallSelected: {
-    borderColor: '#1E293B',
-    transform: [{ scale: 1.22 }],
+    borderColor: '#2B2757',
+    borderBottomColor: '#2B2757',
+    transform: [{ translateY: -3 }, { scale: 1.18 }],
   },
   colorBallCheck: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
     backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: 'rgba(43,39,87,0.35)',
   },
 
   doneButton: {
     width: '100%',
     paddingVertical: 12,
     alignItems: 'center',
-    borderWidth: 2,
-    // design system: clay
-    minHeight: 52,
-    borderRadius: kidRadii.pill,
+    minHeight: 56,
+    borderRadius: 28,
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
+    borderTopWidth: 2,
+    borderBottomWidth: 7,
   },
   doneButtonReady: {
-    backgroundColor: '#10B981',
-    borderColor: '#059669',
+    backgroundColor: '#7FD86C',
+    borderTopColor: '#A5E496',
+    borderBottomColor: '#46A835',
   },
   doneButtonPending: {
-    backgroundColor: '#0284C7',
-    borderColor: '#0284C7',
+    backgroundColor: '#FF7563',
+    borderTopColor: '#FF9F91',
+    borderBottomColor: '#CF4232',
   },
   doneButtonText: {
-    fontSize: 15.5,
-    fontWeight: '500',
+    fontSize: 17,
+    fontWeight: '900',
     color: '#FFFFFF',
+    textShadowColor: 'rgba(43,39,87,0.3)',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
   },
 
   /* Modal */
@@ -2044,7 +2067,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     padding: spacing.xl,
     alignItems: 'center',
-    borderColor: '#7C3AED',
+    borderColor: '#7457DA',
     // design system: clay
     borderRadius: kidRadii.card,
     borderWidth: 1.5,
@@ -2056,13 +2079,13 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
   },
   modalSub: {
-    fontSize: 14,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     fontWeight: '700',
     marginTop: 6,
     textAlign: 'center',
@@ -2072,9 +2095,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 6,
     borderRadius: 20,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#FACC15',
     marginVertical: 16,
+    borderBottomWidth: 6,
+    borderBottomColor: '#BD9700',
   },
   modalStarText: {
     fontSize: 16,
@@ -2092,7 +2117,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
     // design system: clay
     minHeight: 52,
     borderRadius: kidRadii.pill,
@@ -2101,13 +2126,13 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   modalRetryText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   modalHomeBtn: {
     flex: 1.2,
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#A88BFF',
     paddingVertical: 12,
     alignItems: 'center',
     // design system: clay
@@ -2118,8 +2143,8 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   modalHomeText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
     color: '#FFFFFF',
   },
 });

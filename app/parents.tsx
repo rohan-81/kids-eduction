@@ -21,7 +21,6 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   TextInput,
   Modal,
   Platform,
@@ -29,6 +28,7 @@ import {
   ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
@@ -769,7 +769,7 @@ export default function ParentsScreen() {
                 <View style={styles.authLoggedInRow}>
                   <Text style={styles.authWelcomeText}>
                     {language === 'gu' ? 'સ્વાગત છે, ' : language === 'hi' ? 'स्वागत है, ' : 'Welcome, '}
-                    <Text style={{ fontWeight: '600', color: '#1E293B' }}>
+                    <Text style={{ fontWeight: '600', color: '#2B2757' }}>
                       {currentUser?.first_name || currentUser?.username}
                     </Text>
                   </Text>
@@ -867,9 +867,9 @@ export default function ParentsScreen() {
                 <Svg width="100%" height="100%">
                   <Defs>
                     <LinearGradient id="heroCardGrad" x1="0" y1="0" x2="1" y2="1">
-                      <Stop offset="0%" stopColor="#8062F5" stopOpacity="1" />
-                      <Stop offset="50%" stopColor="#6D43EE" stopOpacity="1" />
-                      <Stop offset="100%" stopColor="#5B29E3" stopOpacity="1" />
+                      <Stop offset="0%" stopColor="#C3B0FF" stopOpacity="1" />
+                      <Stop offset="45%" stopColor="#A88BFF" stopOpacity="1" />
+                      <Stop offset="100%" stopColor="#9A7CF5" stopOpacity="1" />
                     </LinearGradient>
                   </Defs>
                   <Rect width="100%" height="100%" rx={28} ry={28} fill="url(#heroCardGrad)" />
@@ -1305,7 +1305,7 @@ export default function ParentsScreen() {
                         </Text>
                       </View>
                       <View style={[styles.gameScorePill, { backgroundColor: '#F1F5F9' }]}>
-                        <Text style={[styles.gameScoreText, { color: '#475569' }]}>
+                        <Text style={[styles.gameScoreText, { color: '#5F5A8E' }]}>
                           {formatNumberDigits(st.timesPlayed, language)} {language === 'gu' ? 'વખત' : language === 'hi' ? 'बार' : 'times'}
                         </Text>
                       </View>
@@ -1891,7 +1891,7 @@ export default function ParentsScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.reportCloseBtn, { marginTop: 10, backgroundColor: '#475569' }]}
+              style={[styles.reportCloseBtn, { marginTop: 10, backgroundColor: '#5F5A8E' }]}
               onPress={() => setIsReportCardOpen(false)}
               activeOpacity={0.8}
             >
@@ -1964,7 +1964,7 @@ const styles = StyleSheet.create({
     backgroundColor: kidTones.sky.tint,
     paddingHorizontal: 16,
     fontSize: 17,
-    fontWeight: '600',
+    fontWeight: '700',
     color: kidPalette.ink,
     ...webStyle({ outlineStyle: 'none' }),
   },
@@ -2023,12 +2023,12 @@ const styles = StyleSheet.create({
   gateCardFun: {
     width: '100%',
     maxWidth: 370,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
+    backgroundColor: '#FFF9F0',
+    borderRadius: 30,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
-    borderBottomWidth: 6,
-    borderBottomColor: kidTones.sky.tintBorder,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 8,
+    borderBottomColor: '#E8D3B4',
     padding: 20,
     paddingTop: 48,
     alignItems: 'center',
@@ -2062,22 +2062,24 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   gatePillBadgeText: {
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '500',
     color: kidTones.lavender.text,
   },
   gateCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFF9F0',
     borderRadius: 28,
     padding: 28,
     alignItems: 'center',
     maxWidth: 430,
     width: '100%',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     ...(webStyle({
       boxShadow: '0 20px 40px -10px rgba(120, 72, 32, 0.08), 0 1px 3px rgba(120, 72, 32, 0.05)',
     })),
+    borderBottomWidth: 8,
+    borderBottomColor: '#E8D3B4',
   },
   gateShieldCircle: {
     width: 80,
@@ -2089,62 +2091,68 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     borderWidth: 2,
     borderColor: '#C7D2FE',
+    borderBottomWidth: 6,
+    borderBottomColor: '#7490FE',
   },
   gateShieldEmoji: {
     fontSize: 40,
   },
   gateTitle: {
     fontSize: 20,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 2,
     textAlign: 'center',
     letterSpacing: -0.3,
   },
   gateSubtitle: {
-    fontSize: 13.5,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: spacing.lg,
   },
   mathEquationBox: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF4CF',
     paddingVertical: 14,
     paddingHorizontal: 32,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: '#FDE047',
+    borderColor: '#FFE28A',
     marginBottom: spacing.md,
     ...(webStyle({
       boxShadow: '0 4px 12px rgba(245, 158, 11, 0.15)',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#EDBE45',
   },
   mathText: {
     fontSize: 32,
-    fontWeight: '700',
+    fontWeight: '900',
     color: '#B45309',
     letterSpacing: 2,
   },
   gateDisplayBox: {
     width: '100%',
-    height: 52,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#CBD5E1',
+    height: 56,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    borderWidth: 2.5,
+    borderColor: '#E6DCF2',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.md,
+    borderBottomWidth: 5,
+    borderBottomColor: '#CFC0E8',
   },
   gateDisplayText: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
   },
   errorText: {
     color: '#EF4444',
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     marginBottom: spacing.sm,
     textAlign: 'center',
@@ -2159,33 +2167,37 @@ const styles = StyleSheet.create({
   },
   keypadBtn: {
     width: '30%',
-    height: 50,
-    borderRadius: 14,
+    height: 54,
+    borderRadius: 18,
     backgroundColor: '#F1F5F9',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#EFE7F8',
     ...(webStyle({
       boxShadow: '0 2px 4px rgba(120, 72, 32, 0.02)',
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#ABBDD5',
   },
   keypadBtnText: {
     fontSize: 19,
     fontWeight: '500',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   keypadOkBtn: {
-    backgroundColor: '#6366F1',
-    borderColor: '#4F46E5',
+    backgroundColor: '#7FD86C',
+    borderColor: '#A5E496',
     ...(webStyle({
       boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
     })),
+    borderBottomColor: '#46A835',
   },
   keypadClearBtn: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#FECACA',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#EFE7F8',
+    borderBottomColor: '#CFC0E8',
   },
   keypadActionText: {
     color: '#FFFFFF',
@@ -2197,8 +2209,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   gateCancelText: {
-    fontSize: 13.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#6366F1',
   },
 
@@ -2208,11 +2220,13 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 20,
     marginBottom: spacing.xl,
-    borderWidth: 1.5,
-    borderColor: '#EDE9FE',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     ...(webStyle({
       boxShadow: '0 10px 25px -5px rgba(99, 102, 241, 0.07), 0 8px 10px -6px rgba(99, 102, 241, 0.03)',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   authHeaderRow: {
     flexDirection: 'row',
@@ -2226,11 +2240,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5F3FF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#DDD6FE',
     ...(webStyle({
       boxShadow: '0 2px 8px rgba(124, 58, 237, 0.1)',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#9983FF',
   },
   authInfoCol: {
     flex: 1,
@@ -2239,26 +2255,28 @@ const styles = StyleSheet.create({
   authTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E1B4B',
+    color: '#2B2757',
     marginBottom: 2,
     letterSpacing: -0.2,
   },
   authSub: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#64748B',
-    lineHeight: 17,
+    color: '#5F5A8E',
+    lineHeight: 21,
   },
   authSyncPill: {
     backgroundColor: '#ECFDF5',
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 14,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#A7F3D0',
+    borderBottomWidth: 4,
+    borderBottomColor: '#5BECA9',
   },
   authSyncPillText: {
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '500',
     color: '#059669',
   },
@@ -2269,26 +2287,28 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#F3EDFA',
   },
   authWelcomeText: {
-    fontSize: 14,
-    color: '#475569',
-    fontWeight: '600',
+    fontSize: 15,
+    color: '#5F5A8E',
+    fontWeight: '700',
   },
   authLogoutBtn: {
     paddingVertical: 7,
     paddingHorizontal: 14,
     borderRadius: 14,
     backgroundColor: '#FEE2E2',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#FECACA',
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#FE7777',
   },
   authLogoutBtnText: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '500',
     color: '#DC2626',
   },
@@ -2298,57 +2318,65 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#F3EDFA',
   },
   authPrimaryBtn: {
     flex: 1,
-    backgroundColor: '#6366F1',
+    backgroundColor: '#7FD86C',
     paddingVertical: 12,
-    borderRadius: 16,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     ...(webStyle({
       boxShadow: '0 4px 14px rgba(99, 102, 241, 0.3)',
       cursor: 'pointer',
     })),
+    borderBottomWidth: 5,
+    borderBottomColor: '#46A835',
+    borderTopWidth: 2,
+    borderTopColor: '#A5E496',
   },
   authPrimaryBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '500',
-    fontSize: 13.5,
+    color: '#1F5A14',
+    fontWeight: '900',
+    fontSize: 15,
   },
   authSecondaryBtn: {
     flex: 1,
-    backgroundColor: '#F5F3FF',
-    borderWidth: 1.5,
-    borderColor: '#6366F1',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#E6DCF2',
     paddingVertical: 12,
-    borderRadius: 16,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 5,
+    borderBottomColor: '#CFC0E8',
   },
   authSecondaryBtnText: {
-    color: '#4F46E5',
-    fontWeight: '500',
-    fontSize: 13.5,
+    color: '#3A2A85',
+    fontWeight: '900',
+    fontSize: 15,
   },
 
   // 2. HERO CHILD OVERVIEW CARD (Modernized Kids Aesthetic)
   heroCard: {
-    backgroundColor: '#8062F5',
+    backgroundColor: '#A88BFF',
     borderRadius: 28,
     padding: 22,
     marginBottom: spacing.xl,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.25)',
+    borderWidth: 2,
+    borderColor: '#C3B0FF',
     position: 'relative',
     overflow: 'hidden',
     ...(webStyle({
       boxShadow: '0 18px 36px -8px rgba(128, 98, 245, 0.35), 0 8px 16px -4px rgba(128, 98, 245, 0.2)',
     })),
+    borderBottomWidth: 8,
+    borderBottomColor: '#7457DA',
   },
   heroTopRow: {
     flexDirection: 'row',
@@ -2366,6 +2394,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF3C7',
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 6,
+    borderBottomColor: '#FFDB4B',
   },
   profileAvatarImage: {
     width: 52,
@@ -2399,7 +2429,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.45)',
   },
   hdPillText: {
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '500',
     letterSpacing: 0.2,
   },
@@ -2418,11 +2448,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
     marginRight: spacing.md,
-    borderWidth: 3.5,
+    borderWidth: 2,
     borderColor: '#FFFFFF',
     ...(webStyle({
       boxShadow: '0 8px 24px rgba(120, 72, 32, 0.2)',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   heroAvatarEmoji: {
     fontSize: 46,
@@ -2454,9 +2486,12 @@ const styles = StyleSheet.create({
   },
   heroNickname: {
     fontSize: 26,
-    fontWeight: '700',
+    fontWeight: '900',
     color: '#FFFFFF',
     letterSpacing: -0.5,
+    textShadowColor: 'rgba(58, 42, 133, 0.5)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 1,
   },
   activePill: {
     backgroundColor: 'rgba(52, 211, 153, 0.25)',
@@ -2468,12 +2503,12 @@ const styles = StyleSheet.create({
   },
   activePillText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '500',
     letterSpacing: 0.2,
   },
   heroAgeSub: {
-    fontSize: 11.5,
+    fontSize: 15,
     color: '#FFFFFF',
     fontWeight: '500',
   },
@@ -2493,8 +2528,8 @@ const styles = StyleSheet.create({
   },
   streakBadgeText: {
     color: '#FFFFFF',
-    fontSize: 11.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
   },
   levelBadge: {
     backgroundColor: 'rgba(255, 255, 255, 0.18)',
@@ -2506,8 +2541,8 @@ const styles = StyleSheet.create({
   },
   levelBadgeText: {
     color: '#FFFFFF',
-    fontSize: 11.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
   },
   heroProgressBox: {
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
@@ -2524,14 +2559,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   heroProgressTitle: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '700',
     letterSpacing: 0.1,
   },
   heroProgressPercent: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '900',
     color: '#FDE047',
     letterSpacing: -0.2,
   },
@@ -2547,11 +2582,11 @@ const styles = StyleSheet.create({
     borderRadius: 5,
   },
   heroEncourageText: {
-    fontSize: 12,
+    fontSize: 15,
     color: '#EDE9FE',
     marginTop: 8,
-    fontWeight: '600',
-    lineHeight: 17,
+    fontWeight: '700',
+    lineHeight: 21,
   },
   heroActionsRow: {
     flexDirection: 'row',
@@ -2569,16 +2604,21 @@ const styles = StyleSheet.create({
       boxShadow: '0 4px 14px rgba(120, 72, 32, 0.12)',
       cursor: 'pointer',
     })),
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#D9CCEC',
   },
   heroActionBtnText: {
     color: '#8062F5',
     fontWeight: '500',
-    fontSize: 13.5,
+    fontSize: 15,
   },
   heroActionBtnSecondary: {
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(255, 255, 255, 0.24)',
     borderWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.45)',
+    borderBottomColor: 'rgba(58, 42, 133, 0.45)',
   },
   heroActionBtnContent: {
     flexDirection: 'row',
@@ -2594,7 +2634,7 @@ const styles = StyleSheet.create({
   heroActionBtnSecondaryText: {
     color: '#FFFFFF',
     fontWeight: '500',
-    fontSize: 13.5,
+    fontSize: 15,
   },
 
   // 3. SECTIONS COMMON
@@ -2603,11 +2643,13 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     padding: 22,
     marginBottom: spacing.xl,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     ...(webStyle({
       boxShadow: '0 10px 25px -5px rgba(120, 72, 32, 0.04), 0 8px 10px -6px rgba(120, 72, 32, 0.02)',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   sectionCardCompact: {
     padding: 14,
@@ -2623,31 +2665,33 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 19,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     letterSpacing: -0.2,
   },
   sectionSub: {
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     marginTop: 3,
-    lineHeight: 18,
+    lineHeight: 21,
   },
   addProfileBtn: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: '#C7D2FE',
+    borderWidth: 2,
+    borderColor: '#EFE7F8',
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#CFC0E8',
   },
   addProfileBtnText: {
-    fontSize: 12.5,
-    fontWeight: '500',
-    color: '#4F46E5',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#3A2A85',
   },
 
   // PROFILES ROW
@@ -2675,28 +2719,31 @@ const styles = StyleSheet.create({
   },
   profileDeleteText: {
     color: '#DC2626',
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
-    lineHeight: 16,
+    lineHeight: 18,
   },
   profileItem: {
     alignItems: 'center',
     padding: 14,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
-    backgroundColor: '#F8FAFC',
+    borderColor: '#EFE7F8',
+    backgroundColor: '#FFFFFF',
     minWidth: 108,
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   activeProfileItem: {
-    borderColor: '#6366F1',
-    backgroundColor: '#EEF2FF',
+    borderColor: '#8ED7FF',
+    backgroundColor: '#E8F7FF',
     ...(webStyle({
       boxShadow: '0 4px 14px rgba(99, 102, 241, 0.15)',
     })),
+    borderBottomColor: '#2D93D6',
   },
   profileAvatarBox: {
     width: 56,
@@ -2707,8 +2754,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 8,
     position: 'relative',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   profileAvatarText: {
     fontSize: 30,
@@ -2727,17 +2776,17 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   profileName: {
-    fontSize: 13.5,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
     maxWidth: 90,
   },
   activeProfileText: {
     color: '#4F46E5',
   },
   profileAgeGroup: {
-    fontSize: 11,
-    color: '#64748B',
+    fontSize: 13,
+    color: '#5F5A8E',
     marginTop: 3,
     fontWeight: '700',
   },
@@ -2755,10 +2804,11 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 24,
     alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 2,
     ...(webStyle({
       boxShadow: '0 8px 20px -4px rgba(120, 72, 32, 0.04)',
     })),
+    borderBottomWidth: 6,
   },
   statIconCircle: {
     width: 54,
@@ -2768,33 +2818,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: 'rgba(0, 0, 0, 0.06)',
     ...(webStyle({
       boxShadow: '0 4px 12px rgba(120, 72, 32, 0.06)',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   statEmoji: {
     fontSize: 28,
   },
   statNumber: {
     fontSize: 26,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     letterSpacing: -0.5,
     textAlign: 'center',
   },
   statLabel: {
-    fontSize: 13.5,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#334155',
+    color: '#3D3870',
     marginTop: 3,
   },
   statSubText: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     marginTop: 2,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 
   // SUBJECT MASTERY
@@ -2804,8 +2856,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 16,
     marginBottom: spacing.md,
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#C7D2FE',
+    borderBottomWidth: 4,
+    borderBottomColor: '#7490FE',
   },
   pillarHeaderTitle: {
     fontSize: 15,
@@ -2825,6 +2879,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#FAF9FF',
     borderColor: '#ECE7FF',
     borderRadius: 28,
+    borderBottomWidth: 6,
+    borderBottomColor: '#AB95FF',
   },
   pillarHeaderPill: {
     borderRadius: 18,
@@ -2839,14 +2895,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 26,
     padding: 16,
-    borderWidth: 1.5,
-    borderColor: '#F1EDFF',
+    borderWidth: 2,
+    borderColor: '#F3EDFA',
     marginBottom: 4,
     overflow: 'hidden',
     ...(webStyle({
       boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
       cursor: 'pointer',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   premiumSubjectCardCompact: {
     padding: 12,
@@ -2885,26 +2943,26 @@ const styles = StyleSheet.create({
   },
   cardItemTitle: {
     fontSize: 16.5,
-    fontWeight: '600',
-    color: '#1E1B4B',
+    fontWeight: '700',
+    color: '#2B2757',
     marginBottom: 2,
     letterSpacing: -0.2,
     flexShrink: 1,
   },
   cardItemTitleCompact: {
-    fontSize: 14.5,
+    fontSize: 15,
     lineHeight: 20,
   },
   cardItemSubtitle: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
     marginBottom: 8,
     flexShrink: 1,
   },
   cardItemSubtitleCompact: {
-    fontSize: 11.5,
-    lineHeight: 16,
+    fontSize: 15,
+    lineHeight: 21,
     marginBottom: 6,
   },
   cardProgressRow: {
@@ -2926,16 +2984,16 @@ const styles = StyleSheet.create({
   cardProgressFraction: {
     marginLeft: 8,
     flexShrink: 0,
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
   },
   circularActionButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
     flexShrink: 0,
-    backgroundColor: '#8062F5',
+    backgroundColor: '#A88BFF',
     alignItems: 'center',
     justifyContent: 'center',
     ...(Platform.OS === 'web' ? {
@@ -2948,6 +3006,8 @@ const styles = StyleSheet.create({
       shadowOpacity: 0.35,
       shadowRadius: 6,
     }),
+    borderBottomWidth: 4,
+    borderBottomColor: '#7457DA',
   },
   circularActionButtonCompact: {
     width: 38,
@@ -2964,12 +3024,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     padding: 16,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     ...(webStyle({
       boxShadow: '0 4px 12px rgba(120, 72, 32, 0.03)',
       cursor: 'pointer',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   subjectTopRow: {
     flexDirection: 'row',
@@ -2994,15 +3056,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   subjectTitleText: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   subjectScoreText: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     marginTop: 2,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   statusBadgePill: {
     paddingHorizontal: 14,
@@ -3023,7 +3085,7 @@ const styles = StyleSheet.create({
   },
   badgeMasteredText: {
     color: '#15803D',
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '700',
   },
   badgeLearning: {
@@ -3032,7 +3094,7 @@ const styles = StyleSheet.create({
   },
   badgeLearningText: {
     color: '#B45309',
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '700',
   },
   badgePending: {
@@ -3041,11 +3103,11 @@ const styles = StyleSheet.create({
   },
   badgePendingText: {
     color: '#4338CA',
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '700',
   },
   statusBadgeText: {
-    fontSize: 11.5,
+    fontSize: 15,
   },
   progressTrack: {
     height: 9,
@@ -3066,13 +3128,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     padding: 14,
     borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     flexWrap: 'wrap',
     gap: 10,
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   gameNameWrap: {
     flexDirection: 'row',
@@ -3083,9 +3147,9 @@ const styles = StyleSheet.create({
     fontSize: 22,
   },
   gameName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   gameScoresWrap: {
     flexDirection: 'row',
@@ -3096,27 +3160,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 12,
+    borderBottomWidth: 4,
+    borderBottomColor: '#FFDB4B',
   },
   gameScoreText: {
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '700',
     color: '#B45309',
   },
   noGameBox: {
     alignItems: 'center',
     padding: 28,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   noGameEmoji: {
     fontSize: 48,
     marginBottom: 10,
   },
   noGameText: {
-    fontSize: 13.5,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 16,
@@ -3124,21 +3192,23 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   playGamesBtn: {
-    backgroundColor: '#6366F1',
+    backgroundColor: '#FFD84A',
     paddingHorizontal: 22,
     paddingVertical: 12,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#4F46E5',
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#FFE88A',
     ...(webStyle({
       boxShadow: '0 4px 14px rgba(99, 102, 241, 0.3)',
       cursor: 'pointer',
     })),
+    borderBottomWidth: 5,
+    borderBottomColor: '#D9A000',
   },
   playGamesBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '500',
-    fontSize: 13.5,
+    color: '#6B3300',
+    fontWeight: '900',
+    fontSize: 15,
   },
 
   // SCREEN TIME SETTINGS
@@ -3147,11 +3217,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: '#BBF7D0',
+    borderBottomWidth: 4,
+    borderBottomColor: '#6EF19C',
   },
   healthShieldText: {
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '700',
     color: '#166534',
   },
@@ -3162,47 +3234,52 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   presetBtn: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#EFE7F8',
     ...(webStyle({
       boxShadow: '0 2px 6px rgba(120, 72, 32, 0.02)',
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   presetBtnActive: {
-    backgroundColor: '#4F46E5',
-    borderColor: '#4338CA',
+    backgroundColor: '#A88BFF',
+    borderColor: '#C3B0FF',
     ...(webStyle({
       boxShadow: '0 4px 14px rgba(79, 70, 229, 0.3)',
     })),
+    borderBottomColor: '#7457DA',
   },
   presetBtnText: {
-    fontSize: 13.5,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#475569',
+    color: '#5F5A8E',
   },
   presetBtnTextActive: {
     color: '#FFFFFF',
-    fontWeight: '500',
+    fontWeight: '900',
   },
   eyeCareBox: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     padding: 18,
     borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#F3EDFA',
     gap: 14,
     overflow: 'hidden',
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   eyeCareBoxCompact: {
     padding: 12,
@@ -3219,15 +3296,15 @@ const styles = StyleSheet.create({
     fontSize: 32,
   },
   eyeCareTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   eyeCareDesc: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     marginTop: 2,
-    lineHeight: 17,
+    lineHeight: 21,
   },
   toggleSwitch: {
     width: 52,
@@ -3237,6 +3314,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#CBD5E1',
     padding: 3,
     justifyContent: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#7C96B5',
   },
   toggleSwitchActive: {
     backgroundColor: '#10B981',
@@ -3256,7 +3335,7 @@ const styles = StyleSheet.create({
 
   // WORKSHEETS BANNER
   worksheetsBanner: {
-    backgroundColor: '#047857',
+    backgroundColor: '#45D3BF',
     borderRadius: 26,
     padding: 22,
     marginBottom: spacing.xl,
@@ -3266,12 +3345,14 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 16,
     overflow: 'hidden',
-    borderWidth: 1.5,
-    borderColor: '#059669',
+    borderWidth: 2,
+    borderColor: '#7BE0D2',
     ...(webStyle({
       boxShadow: '0 12px 28px -6px rgba(4, 120, 87, 0.35)',
       cursor: 'pointer',
     })),
+    borderBottomWidth: 7,
+    borderBottomColor: '#1C9F8C',
   },
   worksheetsBannerCompact: {
     padding: 14,
@@ -3301,15 +3382,15 @@ const styles = StyleSheet.create({
   },
   worksheetsBannerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '900',
     color: '#FFFFFF',
     letterSpacing: -0.2,
   },
   worksheetsBannerSub: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#D1FAE5',
     marginTop: 4,
-    lineHeight: 18,
+    lineHeight: 21,
   },
   worksheetsBannerArrow: {
     backgroundColor: '#FFFFFF',
@@ -3320,6 +3401,10 @@ const styles = StyleSheet.create({
     ...(webStyle({
       boxShadow: '0 4px 12px rgba(120, 72, 32, 0.1)',
     })),
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   worksheetsBannerArrowCompact: {
     paddingHorizontal: 14,
@@ -3327,8 +3412,8 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   worksheetsBannerArrowText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#065F46',
   },
 
@@ -3339,26 +3424,28 @@ const styles = StyleSheet.create({
   tipCard: {
     flexDirection: 'row',
     gap: 14,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     padding: 16,
     borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#F3EDFA',
     alignItems: 'center',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   tipIcon: {
     fontSize: 30,
   },
   tipCardTitle: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   tipCardBody: {
-    fontSize: 12.5,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     marginTop: 3,
-    lineHeight: 18,
+    lineHeight: 21,
   },
 
   // DANGER ZONE
@@ -3367,13 +3454,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#FFF1F2',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#FECDD3',
     borderRadius: 22,
     padding: 20,
     flexWrap: 'wrap',
     gap: 14,
     marginBottom: spacing.xxl,
+    borderBottomWidth: 6,
+    borderBottomColor: '#F0A0AA',
   },
   dangerZoneTitle: {
     fontSize: 15,
@@ -3381,24 +3470,26 @@ const styles = StyleSheet.create({
     color: '#991B1B',
   },
   dangerZoneSub: {
-    fontSize: 12.5,
+    fontSize: 15,
     color: '#B91C1C',
     marginTop: 2,
   },
   resetBtn: {
-    backgroundColor: '#EF4444',
+    backgroundColor: '#FF7563',
     paddingHorizontal: 20,
     paddingVertical: 11,
-    borderRadius: 14,
+    borderRadius: 18,
     ...(webStyle({
       boxShadow: '0 4px 12px rgba(239, 68, 68, 0.25)',
       cursor: 'pointer',
     })),
+    borderBottomWidth: 5,
+    borderBottomColor: '#CF4232',
   },
   resetBtnText: {
     color: '#FFFFFF',
     fontWeight: '500',
-    fontSize: 13,
+    fontSize: 15,
   },
 
   // MODALS
@@ -3415,11 +3506,13 @@ const styles = StyleSheet.create({
     padding: 24,
     width: '100%',
     maxWidth: 440,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     ...(webStyle({
       boxShadow: '0 20px 40px rgba(120, 72, 32, 0.2)',
     })),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   modalHeaderRow: {
     flexDirection: 'row',
@@ -3429,27 +3522,27 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 19,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
   },
   modalCloseBtn: {
     padding: 6,
   },
   inputLabel: {
-    fontSize: 13.5,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#3D3870',
     marginBottom: 6,
     marginTop: 12,
   },
   textInput: {
     height: 50,
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
     borderRadius: 14,
     paddingHorizontal: spacing.md,
-    fontSize: 14.5,
-    color: '#1E293B',
+    fontSize: 15,
+    color: '#2B2757',
     backgroundColor: '#F8FAFC',
   },
   ageButtonGroup: {
@@ -3460,13 +3553,15 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   ageBtnActive: {
     backgroundColor: '#EEF2FF',
@@ -3476,9 +3571,9 @@ const styles = StyleSheet.create({
     })),
   },
   ageBtnText: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#64748B',
+    color: '#5F5A8E',
   },
   ageBtnTextActive: {
     color: '#4F46E5',
@@ -3493,14 +3588,16 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 14,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   avatarBtnActive: {
     borderColor: '#6366F1',
@@ -3523,46 +3620,52 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     backgroundColor: '#F1F5F9',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#EFE7F8',
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#ABBDD5',
   },
   modalCancelText: {
-    fontSize: 13.5,
-    fontWeight: '600',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
   },
   modalSaveBtn: {
     flex: 1,
     paddingVertical: 13,
-    borderRadius: 16,
+    borderRadius: 20,
     alignItems: 'center',
-    backgroundColor: '#6366F1',
+    backgroundColor: '#7FD86C',
     ...(webStyle({
       boxShadow: '0 4px 14px rgba(99, 102, 241, 0.3)',
       cursor: 'pointer',
     })),
+    borderBottomWidth: 5,
+    borderBottomColor: '#46A835',
   },
   modalSaveText: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#1F5A14',
   },
 
   // REPORT CARD MODAL
   reportCardBox: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FFF9F0',
     borderRadius: 28,
     padding: 26,
     width: '100%',
     maxWidth: 480,
     borderWidth: 2,
-    borderColor: '#FDE047',
+    borderColor: '#FFFFFF',
     ...(webStyle({
       boxShadow: '0 25px 50px -12px rgba(120, 72, 32, 0.25)',
     })),
+    borderBottomWidth: 8,
+    borderBottomColor: '#E8D3B4',
   },
   reportRibbon: {
     backgroundColor: '#4338CA',
@@ -3570,11 +3673,13 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     marginBottom: spacing.lg,
+    borderBottomWidth: 4,
+    borderBottomColor: '#201A6D',
   },
   reportRibbonText: {
     color: '#FFFFFF',
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: 15,
     letterSpacing: 0.2,
   },
   reportStudentRow: {
@@ -3591,32 +3696,36 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2.5,
     borderColor: '#FDE047',
+    borderBottomWidth: 6,
+    borderBottomColor: '#F2CB00',
   },
   reportStudentName: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
   },
   reportStudentGrade: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#6366F1',
-    fontWeight: '600',
+    fontWeight: '700',
     marginTop: 2,
   },
   reportDateText: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     marginTop: 4,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   reportScoreGrid: {
     flexDirection: 'row',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
     padding: 14,
     marginBottom: spacing.lg,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   reportScoreCol: {
     flex: 1,
@@ -3625,13 +3734,13 @@ const styles = StyleSheet.create({
   reportScoreNum: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   reportScoreLabel: {
-    fontSize: 10.5,
-    color: '#64748B',
+    fontSize: 13,
+    color: '#5F5A8E',
     marginTop: 4,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   reportStampBox: {
     flexDirection: 'row',
@@ -3642,35 +3751,39 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FDE047',
     marginBottom: spacing.lg,
+    borderBottomWidth: 6,
+    borderBottomColor: '#F2CB00',
   },
   reportStampEmoji: {
     fontSize: 36,
   },
   reportStampTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: '#854D0E',
   },
   reportStampSub: {
-    fontSize: 11.5,
+    fontSize: 15,
     color: '#A16207',
     marginTop: 3,
-    lineHeight: 16,
-    fontWeight: '600',
+    lineHeight: 21,
+    fontWeight: '700',
   },
   reportCloseBtn: {
-    backgroundColor: '#0F172A',
+    backgroundColor: '#2B2757',
     paddingVertical: 13,
     borderRadius: 16,
     alignItems: 'center',
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#20325F',
   },
   reportCloseBtnText: {
     color: '#FFFFFF',
     fontWeight: '500',
-    fontSize: 13.5,
+    fontSize: 15,
   },
   heroAgeSubTouch: {
     alignSelf: 'flex-start',
@@ -3689,12 +3802,14 @@ const styles = StyleSheet.create({
   guestLimitationBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    backgroundColor: '#FFF4CF',
+    borderWidth: 2,
+    borderColor: '#FFE28A',
     borderRadius: 20,
     padding: 16,
     marginBottom: spacing.lg,
+    borderBottomWidth: 6,
+    borderBottomColor: '#EDBE45',
   },
   guestLimitIconWrap: {
     width: 48,
@@ -3704,6 +3819,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
+    borderBottomWidth: 6,
+    borderBottomColor: '#FFCE0D',
   },
   guestModePill: {
     alignSelf: 'flex-start',
@@ -3714,37 +3831,39 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   guestModePillText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '500',
     color: '#FFFFFF',
     textTransform: 'uppercase',
   },
   guestLimitTitle: {
-    fontSize: 13.5,
+    fontSize: 15,
     fontWeight: '700',
     color: '#78350F',
     marginBottom: 2,
   },
   guestLimitDesc: {
-    fontSize: 11.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#92400E',
-    lineHeight: 16,
+    lineHeight: 21,
   },
   guestLimitBtn: {
-    backgroundColor: '#8062F5',
+    backgroundColor: '#A88BFF',
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 12,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#7457DA',
   },
   guestLimitBtnText: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '900',
     color: '#FFFFFF',
   },
   guestModalHeader: {
@@ -3761,20 +3880,22 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 2,
     borderColor: '#BFDBFE',
+    borderBottomWidth: 6,
+    borderBottomColor: '#6CADFE',
   },
   guestModalTitle: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#1E1B4B',
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
     marginBottom: 6,
   },
   guestModalDesc: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#64748B',
+    color: '#5F5A8E',
     textAlign: 'center',
-    lineHeight: 19,
+    lineHeight: 21,
     paddingHorizontal: 8,
   },
   guestModalActions: {
@@ -3790,10 +3911,12 @@ const styles = StyleSheet.create({
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#3108D4',
   },
   guestModalPrimaryBtnText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
   },
   guestModalSecondaryBtn: {
@@ -3805,10 +3928,12 @@ const styles = StyleSheet.create({
     ...(webStyle({
       cursor: 'pointer',
     })),
+    borderBottomWidth: 4,
+    borderBottomColor: '#99B7D5',
   },
   guestModalSecondaryBtnText: {
-    color: '#475569',
-    fontSize: 13,
+    color: '#5F5A8E',
+    fontSize: 15,
     fontWeight: '500',
   },
   profileBusyOverlay: {
@@ -3826,16 +3951,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     borderWidth: 2,
-    borderColor: '#DBEAFE',
-    shadowColor: '#0F172A',
+    borderColor: '#FFFFFF',
+    shadowColor: '#2B2757',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.15,
     shadowRadius: 16,
     elevation: 8,
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   profileBusyText: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     color: '#1E3A8A',
     textAlign: 'center',
   },

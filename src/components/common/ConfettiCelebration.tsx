@@ -7,7 +7,7 @@ import {
   Platform,
   Easing,
 } from 'react-native';
-import Svg, { Path, Circle, Rect } from 'react-native-svg';
+import Svg, { Path, Circle, Rect, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { AppLanguage } from '../../types';
 import { soundEffects } from '../../services/soundEffects';
 import { audioService } from '../../services/audioService';
@@ -19,19 +19,14 @@ interface ConfettiCelebrationProps {
   speakPraise?: boolean;
 }
 
-const PARTICLE_COLORS = [
-  '#8062F5', // Lavender Purple
-  '#F59E0B', // Golden Amber
-  '#10B981', // Mint Green
-  '#EC4899', // Bright Pink
-  '#3B82F6', // Sky Blue
-  '#F97316', // Warm Coral
-  '#A855F7', // Royal Violet
-];
+/** Toy-box clay confetti colours (A2 reward). */
+const PARTICLE_COLORS = ['#FF5468', '#FFD84A', '#5CC6FF', '#7FD86C', '#A88BFF', '#FF8DB0', '#FFB547'];
 
 interface ParticleData {
   id: number;
   startX: number;
+  angle: number;
+  dist: number;
   color: string;
   shape: 'star' | 'circle' | 'rect' | 'diamond';
   size: number;
@@ -48,6 +43,7 @@ export const ConfettiCelebration: React.FC<ConfettiCelebrationProps> = ({
 }) => {
   const { width, height } = useWindowDimensions();
   const particlesRef = useRef<ParticleData[]>([]);
+  const flash = useRef(new Animated.Value(0)).current;
 
   if (particlesRef.current.length === 0) {
     const list: ParticleData[] = [];
@@ -57,6 +53,8 @@ export const ConfettiCelebration: React.FC<ConfettiCelebrationProps> = ({
       list.push({
         id: i,
         startX: (i / count) * 100 + ((i % 3) - 1) * 2,
+        angle: (i / count) * Math.PI * 2 + ((i * 37) % 10) * 0.05,
+        dist: 0.55 + ((i * 53) % 10) * 0.05,
         color: PARTICLE_COLORS[i % PARTICLE_COLORS.length],
         shape: shapes[i % shapes.length],
         size: 11 + (i % 6) * 2,
@@ -90,24 +88,61 @@ export const ConfettiCelebration: React.FC<ConfettiCelebrationProps> = ({
       });
     });
 
+    flash.setValue(0);
+    animations.push(
+      Animated.timing(flash, { toValue: 1, duration: 520, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' })
+    );
+
     Animated.parallel(animations).start(() => {
       if (onComplete) onComplete();
     });
-  }, [visible, language, onComplete, speakPraise]);
+  }, [visible, language, onComplete, speakPraise, flash]);
 
   if (!visible) return null;
 
+  const cx = width / 2;
+  const cy = height * 0.36;
+  const flashSize = Math.min(width, 520) * 0.9;
+
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 999, elevation: 999 }]} pointerEvents="none">
+      {/* White-gold flash at the burst centre (one SVG radial, no blur). */}
+      <Animated.View
+        style={[
+          styles.flash,
+          {
+            left: cx - flashSize / 2,
+            top: cy - flashSize / 2,
+            width: flashSize,
+            height: flashSize,
+            opacity: flash.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] }),
+            transform: [{ scale: flash.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.3] }) }],
+          },
+        ]}
+      >
+        <Svg width="100%" height="100%">
+          <Defs>
+            <RadialGradient id="confettiFlash" cx="50%" cy="50%" rx="50%" ry="50%">
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity="1" />
+              <Stop offset="0.3" stopColor="#FFF0AA" stopOpacity="0.9" />
+              <Stop offset="0.7" stopColor="#FFC850" stopOpacity="0" />
+            </RadialGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill="url(#confettiFlash)" />
+        </Svg>
+      </Animated.View>
       {particlesRef.current.map((p) => {
-        const xPos = (p.startX / 100) * width;
+        // Radial burst out of the centre, then gravity pulls the pieces down with a flutter.
+        const reach = Math.min(width, 520) * p.dist;
+        const bx = Math.cos(p.angle) * reach;
+        const by = Math.sin(p.angle) * reach * 0.9;
         const translateY = p.anim.interpolate({
-          inputRange: [0, 1],
-          outputRange: [-25, height + 40],
+          inputRange: [0, 0.3, 1],
+          outputRange: [0, by, by + height * 0.65],
         });
         const translateX = p.anim.interpolate({
-          inputRange: [0, 0.35, 0.7, 1],
-          outputRange: [0, p.swayDir * 22, -p.swayDir * 16, p.swayDir * 8],
+          inputRange: [0, 0.3, 0.65, 1],
+          outputRange: [0, bx, bx + p.swayDir * 18, bx - p.swayDir * 10],
         });
         const rotate = p.anim.interpolate({
           inputRange: [0, 1],
@@ -124,7 +159,8 @@ export const ConfettiCelebration: React.FC<ConfettiCelebrationProps> = ({
             style={[
               styles.particleWrap,
               {
-                left: xPos,
+                left: cx,
+                top: cy,
                 opacity,
                 transform: [
                   { translateY },
@@ -164,8 +200,10 @@ export const ConfettiCelebration: React.FC<ConfettiCelebrationProps> = ({
 const styles = StyleSheet.create({
   particleWrap: {
     position: 'absolute',
-    top: 0,
     zIndex: 9999,
+  },
+  flash: {
+    position: 'absolute',
   },
 });
 

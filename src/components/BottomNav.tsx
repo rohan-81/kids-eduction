@@ -6,7 +6,8 @@ import Svg, { Path, Rect, Circle, Defs, LinearGradient as SvgLinearGradient, Sto
 import { soundEffects } from '../services/soundEffects';
 import { audioService } from '../services/audioService';
 import { useSettings } from '../context/AppContext';
-import { kidTones, kidPalette, kidSizes, clayShadow, KidTone } from '../theme/kidTheme';
+import { kidSizes } from '../theme/kidTheme';
+import { clayInk, clayTones } from '../theme/clayTheme';
 import { webStyle } from '../utils/webStyle';
 
 export type BottomNavTab =
@@ -23,32 +24,25 @@ export type BottomNavTab =
 
 interface BottomNavProps {
   activeTab?: BottomNavTab;
+  /** Colour the fade shield under the bar to match the screen background. */
+  backdrop?: 'sunshine' | 'sky';
 }
 
-const MUTED = kidPalette.inkFaint;
+const MUTED = clayInk.faint;
+/** Detail strokes drawn on top of a white (active) icon. */
+const ACTIVE_DETAIL = clayTones.orange.d;
 const useNative = Platform.OS !== 'web';
-
-/** Each tab gets its own cheerful palette colour. */
-const TAB_TONES: Record<string, KidTone> = {
-  home: 'sky',
-  learn: 'mint',
-  games: 'sun',
-  stories: 'coral',
-  profile: 'lavender',
-};
 
 interface TabButtonProps {
   label: string;
-  tone: KidTone;
   active: boolean;
   compact: boolean;
   renderIcon: (active: boolean, color: string) => React.ReactNode;
   onPress: () => void;
 }
 
-/** One tactile tab: squashes on press, springs up into a raised clay bubble when active. */
-const TabButton = React.memo<TabButtonProps>(({ label, tone, active, compact, renderIcon, onPress }) => {
-  const spec = kidTones[tone];
+/** One tactile tab: squashes on press; the active tab sits on a raised orange clay pill. */
+const TabButton = React.memo<TabButtonProps>(({ label, active, compact, renderIcon, onPress }) => {
   const lift = useRef(new Animated.Value(active ? 1 : 0)).current;
   const squash = useRef(new Animated.Value(1)).current;
 
@@ -56,10 +50,11 @@ const TabButton = React.memo<TabButtonProps>(({ label, tone, active, compact, re
     Animated.spring(lift, { toValue: active ? 1 : 0, friction: 5, tension: 120, useNativeDriver: useNative }).start();
   }, [active, lift]);
 
-  const translateY = lift.interpolate({ inputRange: [0, 1], outputRange: [0, -6] });
+  const translateY = lift.interpolate({ inputRange: [0, 1], outputRange: [0, -3] });
   const bubbleScale = lift.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] });
-  const iconScale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] });
-  const bubbleSize = compact ? 40 : 46;
+  const iconScale = lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
+  const pillW = compact ? 46 : 56;
+  const pillH = compact ? 32 : 36;
 
   return (
     <Pressable
@@ -72,28 +67,27 @@ const TabButton = React.memo<TabButtonProps>(({ label, tone, active, compact, re
       accessibilityLabel={label}
     >
       <Animated.View style={{ alignItems: 'center', transform: [{ translateY }, { scale: squash }] }}>
-        <View style={{ width: bubbleSize, height: bubbleSize + 4, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: pillW, height: pillH + 4, alignItems: 'center', justifyContent: 'center' }}>
           <Animated.View
             pointerEvents="none"
             style={[
               styles.bubble,
               {
-                width: bubbleSize,
-                height: bubbleSize,
-                borderRadius: bubbleSize / 2,
-                backgroundColor: spec.tint,
-                borderColor: spec.tintBorder,
-                borderBottomColor: spec.fill,
+                width: pillW,
+                height: pillH,
+                borderRadius: pillH / 2,
                 opacity: lift,
                 transform: [{ scale: bubbleScale }],
               },
             ]}
           />
-          <Animated.View style={{ transform: [{ scale: iconScale }] }}>{renderIcon(active, spec.edge)}</Animated.View>
+          <Animated.View style={{ transform: [{ scale: iconScale }] }}>{renderIcon(active, '#FFFFFF')}</Animated.View>
         </View>
         <Text
-          style={[styles.tabLabel, compact && styles.tabLabelCompact, active && { color: spec.text, fontWeight: '500' }]}
+          style={[styles.tabLabel, compact && styles.tabLabelCompact, active && styles.tabLabelActive]}
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
         >
           {label}
         </Text>
@@ -102,7 +96,7 @@ const TabButton = React.memo<TabButtonProps>(({ label, tone, active, compact, re
   );
 });
 
-export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home' }) => {
+export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home', backdrop = 'sky' }) => {
   const router = useSafeRouter();
   const { language } = useSettings();
   const { width } = useWindowDimensions();
@@ -172,12 +166,12 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home' }) => 
           />
           <Path
             d="M7 12.5H11M9 10.5V14.5"
-            stroke={active ? '#FFFFFF' : MUTED}
+            stroke={active ? ACTIVE_DETAIL : MUTED}
             strokeWidth={2}
             strokeLinecap="round"
           />
-          <Circle cx="16" cy="11.5" r="1.3" fill={active ? '#FFFFFF' : MUTED} />
-          <Circle cx="18" cy="13.5" r="1.3" fill={active ? '#FFFFFF' : MUTED} />
+          <Circle cx="16" cy="11.5" r="1.3" fill={active ? ACTIVE_DETAIL : MUTED} />
+          <Circle cx="18" cy="13.5" r="1.3" fill={active ? ACTIVE_DETAIL : MUTED} />
         </Svg>
       ),
     },
@@ -195,10 +189,10 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home' }) => 
             strokeWidth={2.2}
             strokeLinejoin="round"
           />
-          <Path d="M12 6.5V20" stroke={active ? '#FFFFFF' : MUTED} strokeWidth={2} strokeLinecap="round" />
+          <Path d="M12 6.5V20" stroke={active ? ACTIVE_DETAIL : MUTED} strokeWidth={2} strokeLinecap="round" />
           {/* Gentle page lines to clearly look like an open book */}
-          <Path d="M6 9.5H9.5M6 13H9.5M6 16.5H9" stroke={active ? '#FFFFFF' : MUTED} strokeWidth={1.5} strokeLinecap="round" />
-          <Path d="M14.5 9.5H18M14.5 13H18M15 16.5H18" stroke={active ? '#FFFFFF' : MUTED} strokeWidth={1.5} strokeLinecap="round" />
+          <Path d="M6 9.5H9.5M6 13H9.5M6 16.5H9" stroke={active ? ACTIVE_DETAIL : MUTED} strokeWidth={1.5} strokeLinecap="round" />
+          <Path d="M14.5 9.5H18M14.5 13H18M15 16.5H18" stroke={active ? ACTIVE_DETAIL : MUTED} strokeWidth={1.5} strokeLinecap="round" />
         </Svg>
       ),
     },
@@ -246,13 +240,22 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home' }) => 
       >
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
           <Defs>
-            <SvgLinearGradient id={navGradId} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#FFFDF5" stopOpacity="0" />
-              <Stop offset="24%" stopColor="#FEF9C3" stopOpacity="0.72" />
-              <Stop offset="42%" stopColor="#FEF9C3" stopOpacity="0.98" />
-              <Stop offset="55%" stopColor="#FEF3C7" stopOpacity="1" />
-              <Stop offset="100%" stopColor="#FDE68A" stopOpacity="1" />
-            </SvgLinearGradient>
+            {backdrop === 'sky' ? (
+              <SvgLinearGradient id={navGradId} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0%" stopColor="#FFF6EA" stopOpacity="0" />
+                <Stop offset="30%" stopColor="#FFF4E7" stopOpacity="0.85" />
+                <Stop offset="55%" stopColor="#FFF3E4" stopOpacity="1" />
+                <Stop offset="100%" stopColor="#FFF3E4" stopOpacity="1" />
+              </SvgLinearGradient>
+            ) : (
+              <SvgLinearGradient id={navGradId} x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0%" stopColor="#FFFDF5" stopOpacity="0" />
+                <Stop offset="24%" stopColor="#FEF9C3" stopOpacity="0.72" />
+                <Stop offset="42%" stopColor="#FEF9C3" stopOpacity="0.98" />
+                <Stop offset="55%" stopColor="#FEF3C7" stopOpacity="1" />
+                <Stop offset="100%" stopColor="#FDE68A" stopOpacity="1" />
+              </SvgLinearGradient>
+            )}
           </Defs>
           <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${navGradId})`} />
         </Svg>
@@ -270,7 +273,6 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home' }) => 
             <TabButton
               key={item.id}
               label={item.label}
-              tone={TAB_TONES[item.id] || 'sky'}
               active={isActive}
               compact={isCompact}
               renderIcon={item.icon}
@@ -312,24 +314,26 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 8,
-    borderRadius: 30,
+    paddingHorizontal: 6,
+    borderRadius: 28,
     width: '100%',
     maxWidth: 560,
     height: kidSizes.tabBar,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.85)',
-    // Premium floating elevation with subtle kid-friendly soft ambient glow
-    shadowColor: '#475569',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
+    // Clay dock: thick lilac bottom lip + one soft shadow.
+    borderBottomWidth: 5,
+    borderBottomColor: '#DCCFEB',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 10 },
+    shadowOpacity: 0.16,
     shadowRadius: 16,
-    elevation: 10,
+    elevation: 8,
   },
   containerCompact: {
     height: 64,
     paddingHorizontal: 4,
-    borderRadius: 26,
+    borderRadius: 24,
   },
   tabBtn: {
     flex: 1,
@@ -340,16 +344,23 @@ const styles = StyleSheet.create({
   bubble: {
     position: 'absolute',
     top: 0,
-    borderWidth: 1.5,
-    borderBottomWidth: 4,
+    backgroundColor: clayTones.orange.c,
+    borderTopWidth: 1.5,
+    borderTopColor: clayTones.orange.hi,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.orange.d,
   },
   tabLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: MUTED,
+    fontSize: 13,
+    fontWeight: '700',
+    color: clayInk.muted,
     marginTop: 1,
   },
   tabLabelCompact: {
     fontSize: 12,
+  },
+  tabLabelActive: {
+    color: clayInk.ink,
+    fontWeight: '900',
   },
 });

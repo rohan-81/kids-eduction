@@ -378,7 +378,7 @@ export default function ChallengeCertificateScreen() {
           /* ========================================================= */
           <View style={styles.contentWrap}>
             {/* 1. Hero Challenge Dashboard Banner */}
-            <View style={[styles.heroBanner, claySurface('lavender', 2), shadows.soft]}>
+            <View style={styles.heroBanner}>
               <View style={styles.heroTopRow}>
                 <View style={styles.heroTitleGroup}>
                   <AppIcon name="fire" size={26} />
@@ -401,7 +401,7 @@ export default function ChallengeCertificateScreen() {
                 </View>
 
                 {/* Live Coins Reward Badge */}
-                <View style={[styles.rewardBadge, claySurface('sun', 1)]}>
+                <View style={styles.rewardBadge}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                     <GoldCoinIcon size={18} />
                     <Text style={styles.rewardBadgeText}>+30</Text>
@@ -439,10 +439,10 @@ export default function ChallengeCertificateScreen() {
             </View>
 
             {/* 3. Main Question Card */}
-            <View style={[styles.questionCard, claySurface('white', 2), shadows.card]}>
+            <View style={styles.questionCard}>
               <View style={styles.questionHeader}>
-                <View style={[styles.subjectPill, { backgroundColor: kidTones.lavender.tint, borderColor: kidTones.lavender.tintBorder }]}>
-                  <Text style={[styles.subjectPillText, { color: kidTones.lavender.text }]}>
+                <View style={styles.subjectPill}>
+                  <Text style={styles.subjectPillText}>
                     {language === 'gu' ? q.subjectGu : language === 'hi' ? q.subjectHi : q.subjectEn}
                   </Text>
                 </View>
@@ -571,7 +571,7 @@ export default function ChallengeCertificateScreen() {
           /* ========================================================= */
           <View style={styles.contentWrap}>
             {/* Top Celebration Banner */}
-            <View style={[styles.completionHeader, claySurface('sun', 2), shadows.soft]}>
+            <View style={styles.completionHeader}>
               <View style={{ marginBottom: 4 }}><Art.TrophyArt size={70} /></View>
               <Text style={styles.completionHeading}>
                 {!justCompletedSession
@@ -623,7 +623,7 @@ export default function ChallengeCertificateScreen() {
             </View>
 
             {/* Child Name Edit Row */}
-            <View style={[styles.nameEditCard, claySurface('white', 1), shadows.soft]}>
+            <View style={[claySurface('white', 1), styles.nameEditCard]}>
               <Text style={styles.nameEditLabel}>
                 {language === 'gu' ? 'પ્રમાણપત્ર પર નામ:' : language === 'hi' ? 'प्रमाणपत्र पर नाम:' : 'Certificate Name:'}
               </Text>
@@ -660,7 +660,7 @@ export default function ChallengeCertificateScreen() {
             </View>
 
             {/* Golden Luxury Certificate Card */}
-            <View style={[styles.certCard, shadows.card]}>
+            <View style={styles.certCard}>
               <View style={styles.certInnerBorder}>
                 <View style={{ marginBottom: 4 }}><Art.MedalArt size={62} /></View>
 
@@ -797,10 +797,20 @@ const styles = StyleSheet.create({
   // 1. Hero Challenge Banner
   heroBanner: {
     width: '100%',
-    borderRadius: kidRadii.card,
-    paddingVertical: 10,
+    borderRadius: 28,
+    paddingVertical: 12,
     paddingHorizontal: 14,
-    marginBottom: 8,
+    marginBottom: 10,
+    backgroundColor: '#A88BFF',
+    borderWidth: 2,
+    borderColor: '#C3B0FF',
+    borderBottomWidth: 8,
+    borderBottomColor: '#7457DA',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 10 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 5,
   },
   heroTopRow: {
     flexDirection: 'row',
@@ -818,26 +828,36 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   heroTitle: {
-    fontSize: 15.5,
-    fontWeight: '700',
-    color: '#4C1D95',
+    fontSize: 18,
+    lineHeight: 25,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    textShadowColor: '#7457DA',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 1,
   },
   heroSubtitle: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#6D28D9',
     marginTop: 1,
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '800',
+    color: '#F4F0FF',
   },
   rewardBadge: {
-    borderRadius: radii.full,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
     marginLeft: 8,
+    backgroundColor: '#FFD84A',
+    borderTopWidth: 2,
+    borderTopColor: '#FFE88A',
+    borderBottomWidth: 4,
+    borderBottomColor: '#D9A000',
   },
   rewardBadgeText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: kidTones.sun.text,
+    fontSize: 16,
+    fontWeight: '900',
+    color: '#6B3300',
   },
 
   // Stepper Progress Indicators
@@ -850,39 +870,53 @@ const styles = StyleSheet.create({
   progressStep: {
     flex: 1,
     height: 26,
-    borderRadius: radii.full,
-    backgroundColor: '#EDE9FE',
-    borderWidth: 2,
-    borderColor: '#DDD6FE',
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: radii.full,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#DCD2F7',
   },
   progressStepDone: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#86EFAC',
+    backgroundColor: '#7FD86C',
+    borderColor: '#A5E496',
+    borderBottomColor: '#46A835',
   },
   progressStepCurrent: {
-    backgroundColor: '#FEF08A',
-    borderColor: '#FACC15',
-    transform: [{ scale: 1.05 }],
+    backgroundColor: '#FFD84A',
+    borderColor: '#FFE88A',
+    borderBottomColor: '#D9A000',
+    transform: [{ scale: 1.08 }],
   },
   progressStepText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: '#7C3AED',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#7457DA',
   },
   progressStepTextDone: {
-    color: '#15803D',
+    color: '#1F5A14',
   },
   progressStepTextCurrent: {
-    color: '#854D0E',
+    color: '#6B3300',
   },
 
   // 2. Question Card
   questionCard: {
     width: '100%',
-    borderRadius: kidRadii.card,
-    padding: 12,
+    borderRadius: 28,
+    padding: 14,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 8,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 10 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 5,
   },
   questionHeader: {
     flexDirection: 'row',
@@ -891,25 +925,31 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   subjectPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radii.full,
     borderWidth: 1.5,
+    borderRadius: radii.full,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    backgroundColor: '#A88BFF',
+    borderBottomWidth: 3,
+    borderBottomColor: '#7457DA',
   },
   subjectPillText: {
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   scoreCounterPill: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FFF3C6',
     borderRadius: radii.full,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
+    borderBottomWidth: 3,
+    borderBottomColor: '#F5DCA8',
   },
   scoreCounterText: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#6B3B00',
   },
 
   qPromptRow: {
@@ -920,26 +960,30 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   qPromptText: {
-    fontSize: 17.5,
-    fontWeight: '700',
-    color: '#1E1B4B',
-    lineHeight: 24,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '900',
+    color: '#2B2757',
     flex: 1,
   },
   speakerBtn: {
     width: 40,
     height: 40,
-    borderRadius: radii.full,
-    backgroundColor: '#F3E8FF',
     borderWidth: 2,
-    borderColor: '#DDD6FE',
+    borderColor: '#E2D8F7',
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: radii.full,
+    backgroundColor: '#FF7563',
+    borderTopWidth: 2,
+    borderTopColor: '#FF9F91',
+    borderBottomWidth: 4,
+    borderBottomColor: '#CF4232',
   },
   qPromptEnSubtitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#5F5A8E',
     marginBottom: 8,
     marginTop: 1,
   },
@@ -953,62 +997,69 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderRadius: 16,
     paddingVertical: 8,
     paddingHorizontal: 12,
+    borderRadius: 24,
     borderWidth: 2,
-    borderBottomWidth: 4,
+    borderBottomWidth: 7,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 1, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
   },
   optClayDefault: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
-    borderBottomColor: '#CBD5E1',
+    borderColor: '#FFFFFF',
+    borderBottomColor: '#E6DCF2',
   },
   optClayCorrect: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#4ADE80',
-    borderBottomColor: '#16A34A',
+    backgroundColor: '#E3F7DE',
+    borderColor: '#7FD86C',
+    borderBottomColor: '#46A835',
   },
   optClayWrong: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#F87171',
-    borderBottomColor: '#DC2626',
+    backgroundColor: '#FFE0DA',
+    borderColor: '#FF7563',
+    borderBottomColor: '#CF4232',
   },
   optClayReveal: {
-    backgroundColor: '#F0FDF4',
-    borderColor: '#86EFAC',
-    borderBottomColor: '#22C55E',
+    backgroundColor: '#F1FBEE',
+    borderColor: '#A5E496',
+    borderBottomColor: '#7FD86C',
     borderStyle: 'dashed',
   },
   optLetterBubble: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 1.5,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderBottomWidth: 4,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+    marginRight: 10,
   },
   optLetterText: {
-    fontSize: 13.5,
-    fontWeight: '500',
+    fontSize: 16,
+    fontWeight: '900',
   },
   optLabelText: {
     flex: 1,
-    fontSize: 15.5,
-    fontWeight: '500',
+    fontSize: 17,
+    lineHeight: 24,
+    fontWeight: '900',
   },
   optTextDefault: {
-    color: '#1E293B',
+    color: '#2B2757',
   },
   optTextCorrect: {
-    color: '#14532D',
+    color: '#1F5A14',
   },
   optTextWrong: {
-    color: '#7F1D1D',
+    color: '#A0281A',
   },
   optTextReveal: {
-    color: '#166534',
+    color: '#1F5A14',
   },
   optStatusBox: {
     width: 30,
@@ -1024,49 +1075,64 @@ const styles = StyleSheet.create({
     marginTop: 8,
     paddingVertical: 7,
     paddingHorizontal: 14,
-    borderRadius: radii.full,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: radii.full,
     borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 5,
   },
   feedbackPillCorrect: {
-    backgroundColor: '#DCFCE7',
     borderColor: '#22C55E',
+    backgroundColor: '#A5E496',
+    borderBottomColor: '#46A835',
   },
   feedbackPillWrong: {
-    backgroundColor: '#FEF2F2',
     borderColor: '#EF4444',
+    backgroundColor: '#FFDE80',
+    borderBottomColor: '#D49F00',
   },
   feedbackPillText: {
-    fontSize: 14.5,
-    fontWeight: '500',
     textAlign: 'center',
+    fontSize: 16,
+    fontWeight: '900',
   },
   feedbackTextCorrect: {
-    color: '#15803D',
+    color: '#1F5A14',
   },
   feedbackTextWrong: {
-    color: '#B91C1C',
+    color: '#6B3B00',
   },
 
   // Certificate Screen
   completionHeader: {
     width: '100%',
-    borderRadius: kidRadii.card,
+    borderRadius: 30,
     padding: spacing.lg,
     alignItems: 'center',
     marginBottom: spacing.md,
+    backgroundColor: '#FFDE80',
+    borderWidth: 2,
+    borderColor: '#FFE88A',
+    borderBottomWidth: 9,
+    borderBottomColor: '#D9A000',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 10 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 5,
   },
   trophyIcon: {
     fontSize: 54,
     marginBottom: 4,
   },
   completionHeading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#78350F',
     textAlign: 'center',
     marginBottom: 10,
+    fontSize: 22,
+    lineHeight: 30,
+    fontWeight: '900',
+    color: '#6B3300',
   },
   completionBadgeRow: {
     flexDirection: 'row',
@@ -1075,50 +1141,59 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   completionBadgeItem: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: radii.full,
     paddingHorizontal: 16,
     paddingVertical: 6,
     alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: radii.full,
+    borderBottomWidth: 4,
+    borderBottomColor: '#F5DCA8',
   },
   completionBadgeVal: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#B45309',
+    fontSize: 17,
+    fontWeight: '900',
+    color: '#D98318',
   },
   completionBadgeLbl: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#92400E',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#6B3300',
   },
 
   nameEditCard: {
     width: '100%',
-    borderRadius: radii.card,
+    borderRadius: 26,
     padding: spacing.md,
     marginBottom: spacing.md,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   nameEditLabel: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 14,
+    fontWeight: '800',
+    color: '#5F5A8E',
     marginBottom: 4,
   },
   nameDisplayRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F8FAFC',
-    borderRadius: radii.md,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    backgroundColor: '#F4F0FF',
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#DCD2F7',
   },
   nameDisplayText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   nameEditIcon: {
     fontSize: 16,
@@ -1130,88 +1205,98 @@ const styles = StyleSheet.create({
   },
   nameTextInput: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
-    borderRadius: radii.md,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1E293B',
-    borderWidth: 1.5,
-    borderColor: '#38BDF8',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    fontSize: 17,
+    fontWeight: '800',
+    color: '#2B2757',
+    borderWidth: 2.5,
+    borderColor: '#5CC6FF',
   },
   nameDoneBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#10B981',
+    backgroundColor: '#46A835',
+    borderBottomWidth: 4,
+    borderBottomColor: '#2F7F22',
     alignItems: 'center',
     justifyContent: 'center',
   },
   nameDoneBtnText: {
     fontSize: 18,
     color: '#FFFFFF',
-    fontWeight: '500',
+    fontWeight: '800',
   },
 
   // Gold Luxury Certificate
   certCard: {
     width: '100%',
-    backgroundColor: '#FFFDF5',
-    borderRadius: 24,
-    borderWidth: 3.5,
-    borderColor: '#F59E0B',
     padding: 8,
     marginBottom: spacing.lg,
+    backgroundColor: '#FFFBEA',
+    borderRadius: 28,
+    borderWidth: 4,
+    borderColor: '#FFCF45',
+    borderBottomWidth: 10,
+    borderBottomColor: '#D49F00',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 10 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 5,
   },
   certInnerBorder: {
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: '#D97706',
-    borderRadius: 18,
     padding: spacing.lg,
     alignItems: 'center',
+    borderWidth: 2.5,
+    borderStyle: 'dashed',
+    borderColor: '#F5C236',
+    borderRadius: 20,
   },
   certRibbonSeal: {
     fontSize: 48,
     marginBottom: 4,
   },
   certAcademyName: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#B45309',
     letterSpacing: 0.5,
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#D98318',
   },
   certMainTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#78350F',
     marginVertical: 4,
     textAlign: 'center',
+    fontSize: 21,
+    lineHeight: 29,
+    fontWeight: '900',
+    color: '#6B3300',
   },
   certGoldLine: {
     width: 140,
     height: 2.5,
-    backgroundColor: '#F59E0B',
     marginVertical: 10,
+    backgroundColor: '#FFCF45',
     borderRadius: radii.full,
   },
   certPresentedTo: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#92400E',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#6B3B00',
   },
   certStudentName: {
-    fontSize: 26,
-    fontWeight: '700',
-    color: '#1E293B',
     marginVertical: 6,
     textAlign: 'center',
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#2B2757',
   },
   certDescription: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
     textAlign: 'center',
     lineHeight: 20,
     marginVertical: 6,
@@ -1228,24 +1313,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: '100%',
-    borderTopWidth: 1.5,
-    borderTopColor: '#FDE68A',
     paddingTop: 10,
     marginTop: 8,
+    borderTopWidth: 2,
+    borderTopColor: '#FFDE80',
   },
   certFooterCol: {
     alignItems: 'center',
   },
   certFooterVal: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#78350F',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#6B3300',
   },
   certFooterLbl: {
-    fontSize: 10.5,
-    fontWeight: '700',
-    color: '#B45309',
     marginTop: 2,
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#D98318',
   },
 
   certActionsRow: {

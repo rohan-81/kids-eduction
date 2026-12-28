@@ -19,6 +19,7 @@ import {
   getRhymeDisplaySubtitle,
 } from '../src/data/rhymesData';
 import { ClayButton } from '../src/components/clay';
+import { clayTones, clayInk } from '../src/theme/clayTheme';
 import { FloatingSparkles, SpeechBubble, Glyph, useKidDialog } from '../src/components/fun';
 import { formatNumberDigits } from '../src/utils/languageData';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
@@ -597,9 +598,10 @@ export default function RhymesScreen() {
                 style={[
                   styles.songTile,
                   {
-                    backgroundColor: isSelected ? spec.fill : kidPalette.surface,
-                    borderColor: isSelected ? spec.fill : kidPalette.softBorder,
-                    borderBottomColor: isSelected ? spec.edge : '#E5E7EB',
+                    backgroundColor: isSelected ? spec.fill : '#FFFFFF',
+                    borderTopColor: isSelected ? 'rgba(255,255,255,0.55)' : '#FFFFFF',
+                    borderBottomColor: isSelected ? spec.edge : '#E6DCF2',
+                    transform: [{ translateY: isSelected ? -3 : 0 }],
                   },
                   webStyle({ cursor: 'pointer' }),
                 ]}
@@ -624,11 +626,14 @@ export default function RhymesScreen() {
         </HorizontalScrollRow>
 
         <Pressable
-          style={[styles.playbackBanner, clayShadow(2), webStyle({ cursor: 'pointer' })]}
+          style={[styles.playbackBanner, webStyle({ cursor: 'pointer' })]}
           onPress={handleTogglePlaySong}
           accessibilityRole="button"
           accessibilityLabel={hasStudioAudio ? undefined : readAloudLabel}
         >
+          <View style={styles.playbackBannerIcon}>
+            <Glyph name={isPlaying ? 'pause' : 'volume'} size={20} color="#FFFFFF" strokeWidth={2.8} />
+          </View>
           <Text style={styles.playbackBannerTitle}>
             {hasStudioAudio
               ? tr({ gu: 'સ્ટુડિયો રેકોર્ડિંગ', hi: 'स्टूडियो रिकॉर्डिंग', en: 'Studio Recording' })
@@ -649,7 +654,6 @@ export default function RhymesScreen() {
           style={[
             styles.stageCard,
             { borderBottomColor: stageSpec.edge },
-            clayShadow(3),
             eyeComfort && { backgroundColor: BEDTIME_THEME.cardBg, borderColor: BEDTIME_THEME.cardBorder },
           ]}
         >
@@ -668,7 +672,7 @@ export default function RhymesScreen() {
             {/* Scalloped curtain */}
             <View pointerEvents="none" style={styles.curtain}>
               {Array.from({ length: 14 }).map((_, i) => (
-                <View key={i} style={[styles.curtainScallop, { backgroundColor: i % 2 === 0 ? kidTones.coral.fill : kidTones.coral.edge }]} />
+                <View key={i} style={[styles.curtainScallop, { backgroundColor: i % 2 === 0 ? clayTones.coral.c : clayTones.coral.d }]} />
               ))}
             </View>
             <FloatingSparkles emojis={['🎵', '🎶', '✨', '⭐']} count={8} seed={activeRhymeIndex + 7} size={20} opacity={0.9} />
@@ -750,20 +754,20 @@ export default function RhymesScreen() {
                 <View style={styles.controlsRow}>
                   {currentLineIndex > 0 ? (
                     <ClayButton
-                      tone="white"
+                      tone="purple"
                       size="lg"
                       sound={false}
                       onPress={handlePreviousLine}
                       accessibilityLabel={accessibilityText(language, "Previous line")}
                       style={[styles.sideCtrl, sideCtrlCompactStyle]}
                     >
-                      <Glyph name="back" size={24} color={kidPalette.ink} strokeWidth={3.4} />
+                      <Glyph name="back" size={24} color="#FFFFFF" strokeWidth={3.6} />
                     </ClayButton>
                   ) : (
                     <View style={[styles.sideCtrl, sideCtrlCompactStyle]} />
                   )}
                   <ClayButton
-                    tone={isPlaying ? 'coral' : 'mint'}
+                    tone={isPlaying ? 'orange' : 'coral'}
                     size="lg"
                     sound={false}
                     onPress={handleTogglePlaySong}
@@ -773,21 +777,21 @@ export default function RhymesScreen() {
                       <Glyph
                         name={isPlaying ? 'pause' : 'play'}
                         size={isCompactPlayBtn ? 24 : 22}
-                        color={kidTones[isPlaying ? 'coral' : 'mint'].onFill}
+                        color={isPlaying ? clayTones.orange.ink : '#FFFFFF'}
                         strokeWidth={3.2}
                       />
                     }
                     title={isCompactPlayBtn ? undefined : playPauseLabel}
                   />
                   <ClayButton
-                    tone="white"
+                    tone="green"
                     size="lg"
                     sound={false}
                     onPress={handleNextLine}
                     accessibilityLabel={accessibilityText(language, "Next line")}
                     style={[styles.sideCtrl, sideCtrlCompactStyle]}
                   >
-                    <Glyph name="next" size={24} color={kidPalette.ink} strokeWidth={3.4} />
+                    <Glyph name="next" size={24} color="#FFFFFF" strokeWidth={3.6} />
                   </ClayButton>
                 </View>
               );
@@ -799,7 +803,6 @@ export default function RhymesScreen() {
         <View
           style={[
             styles.lyricsCard,
-            clayShadow(1),
             eyeComfort && { backgroundColor: BEDTIME_THEME.cardBg, borderColor: BEDTIME_THEME.cardBorder },
           ]}
         >
@@ -816,6 +819,7 @@ export default function RhymesScreen() {
                   isCurrent && {
                     backgroundColor: eyeComfort ? BEDTIME_THEME.paperBg : stageSpec.tint,
                     borderColor: stageSpec.tintBorder,
+                    borderBottomColor: stageSpec.fill,
                   },
                   webStyle({ cursor: 'pointer' }),
                 ]}
@@ -827,7 +831,7 @@ export default function RhymesScreen() {
                 <View
                   style={[
                     styles.lineNum,
-                    { backgroundColor: isCurrent ? stageSpec.fill : (eyeComfort ? BEDTIME_THEME.pillBg : '#F1F5F9') },
+                    { backgroundColor: isCurrent ? stageSpec.fill : (eyeComfort ? BEDTIME_THEME.pillBg : '#F3EEFA'), borderBottomColor: isCurrent ? stageSpec.edge : (eyeComfort ? BEDTIME_THEME.pillBg : '#E3D8F1') },
                   ]}
                 >
                   <Text
@@ -878,6 +882,18 @@ export default function RhymesScreen() {
 }
 
 const styles = StyleSheet.create({
+  playbackBannerIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: clayTones.coral.c,
+    borderTopWidth: 1.5,
+    borderTopColor: clayTones.coral.hi,
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.coral.d,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -894,19 +910,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   playbackBanner: {
-    backgroundColor: '#FEF3C7',
-    borderRadius: kidRadii.card,
-    borderWidth: 2,
-    borderColor: '#FDE68A',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#FFF4D6',
+    borderRadius: 24,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 6,
-    borderBottomColor: '#F59E0B',
-    padding: 16,
-    gap: 8,
+    borderBottomColor: clayTones.yellow.c,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
   },
   playbackBannerTitle: {
+    flex: 1,
     fontSize: 17,
-    fontWeight: '700',
-    color: '#78350F',
+    lineHeight: 24,
+    fontWeight: '900',
+    color: '#7A4300',
   },
   langTabBar: {
     flexDirection: 'row',
@@ -929,12 +955,12 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   langTabText: {
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     flexShrink: 1,
   },
   langTabTextNarrow: {
-    fontSize: 12.5,
+    fontSize: 15,
   },
   langTabEmoji: {
     fontSize: 18,
@@ -949,18 +975,23 @@ const styles = StyleSheet.create({
   },
   songTile: {
     width: 136,
-    minHeight: 138,
-    borderRadius: kidRadii.card,
-    borderWidth: 2,
-    borderBottomWidth: 6,
-    padding: 8,
+    minHeight: 146,
+    borderRadius: 24,
+    borderTopWidth: 2,
+    borderBottomWidth: 7,
+    padding: 10,
     alignItems: 'center',
     gap: 6,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
   },
   songEmojiBubble: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -968,18 +999,23 @@ const styles = StyleSheet.create({
     fontSize: 32,
   },
   songTitle: {
-    fontSize: 12.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '900',
     textAlign: 'center',
-    lineHeight: 17,
+    lineHeight: 21,
   },
   stageCard: {
-    backgroundColor: kidPalette.surface,
+    backgroundColor: '#FFFFFF',
     borderRadius: 30,
-    borderWidth: 2,
-    borderColor: kidPalette.softBorder,
-    borderBottomWidth: 8,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 9,
     overflow: 'hidden',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 4, height: 12 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    elevation: 6,
   },
   stage: {
     height: 260,
@@ -996,10 +1032,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   curtainScallop: {
-    width: 44,
-    height: 36,
-    borderRadius: 22,
+    width: 46,
+    height: 40,
+    borderRadius: 23,
     marginHorizontal: -2,
+    borderBottomWidth: 4,
+    borderBottomColor: 'rgba(0,0,0,0.12)',
   },
   spotlight: {
     position: 'absolute',
@@ -1027,24 +1065,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   stageTitle: {
-    fontSize: 22,
-    lineHeight: 28,
-    fontWeight: '700',
+    fontSize: 24,
+    lineHeight: 32,
+    fontWeight: '900',
     color: '#FFFFFF',
     textAlign: 'center',
-    textShadowColor: 'rgba(0,0,0,0.25)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    textShadowColor: 'rgba(43,39,87,0.45)',
+    textShadowOffset: { width: 0, height: 3 },
+    textShadowRadius: 0,
   },
   stageTitleNarrow: {
     fontSize: 19,
     lineHeight: 24,
   },
   stageSubtitle: {
-    fontSize: 13.5,
-    lineHeight: 20,
-    fontWeight: '600',
-    color: 'rgba(255,255,255,0.92)',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    textShadowColor: 'rgba(43,39,87,0.35)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 0,
   },
   karaoke: {
     padding: 16,
@@ -1067,26 +1109,26 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   lineCounter: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: kidPalette.inkMuted,
+    fontSize: 15,
+    fontWeight: '900',
+    color: clayInk.sub,
   },
   fadedLine: {
     fontSize: 15,
     lineHeight: 20,
-    fontWeight: '600',
+    fontWeight: '700',
     color: kidPalette.inkFaint,
     textAlign: 'center',
   },
   karaokeLine: {
     fontSize: 26,
-    fontWeight: '700',
+    fontWeight: '900',
     textAlign: 'center',
-    lineHeight: 36,
+    lineHeight: 38,
   },
   karaokeSub: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     color: kidPalette.inkMuted,
     textAlign: 'center',
     marginTop: 6,
@@ -1100,10 +1142,10 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   lineDot: {
-    width: 9,
-    height: 9,
+    width: 10,
+    height: 10,
     borderRadius: 5,
-    backgroundColor: '#E5E7EB',
+    backgroundColor: '#E6DCF2',
   },
   controlsRow: {
     flexDirection: 'row',
@@ -1126,17 +1168,24 @@ const styles = StyleSheet.create({
     minWidth: 72,
   },
   lyricsCard: {
-    backgroundColor: kidPalette.surface,
-    borderRadius: kidRadii.card,
-    borderWidth: 2,
-    borderColor: kidPalette.softBorder,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 26,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#E6DCF2',
     padding: 14,
-    gap: 6,
+    gap: 8,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
   },
   lyricsHeading: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: kidPalette.ink,
+    fontSize: 19,
+    fontWeight: '900',
+    color: clayInk.ink,
     marginBottom: 4,
   },
   lineRow: {
@@ -1144,35 +1193,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     padding: 10,
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 2,
     borderColor: 'transparent',
-    minHeight: 52,
+    borderBottomWidth: 4,
+    minHeight: 56,
   },
   lineNum: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 3,
   },
   lineNumText: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '900',
   },
   lineContent: {
     flex: 1,
   },
   linePrimary: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: kidPalette.inkSoft,
-    lineHeight: 23,
+    fontSize: 17,
+    fontWeight: '800',
+    color: clayInk.ink,
+    lineHeight: 25,
   },
   lineSub: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: kidPalette.inkMuted,
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '700',
+    color: clayInk.sub,
     marginTop: 2,
   },
   lineNote: {
@@ -1182,21 +1234,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: kidTones.sun.fill,
-    borderRadius: kidRadii.pill,
+    backgroundColor: clayTones.yellow.c,
+    borderRadius: 26,
     paddingHorizontal: 18,
     paddingVertical: 12,
+    borderTopWidth: 2,
+    borderTopColor: clayTones.yellow.hi,
     borderBottomWidth: 6,
-    borderBottomColor: kidTones.sun.edge,
+    borderBottomColor: clayTones.yellow.d,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
   },
   rewardEmoji: {
     fontSize: 22,
   },
   rewardText: {
     flex: 1,
-    fontSize: 15.5,
-    fontWeight: '700',
-    color: kidTones.sun.onFill,
+    fontSize: 16,
+    lineHeight: 23,
+    fontWeight: '900',
+    color: clayTones.yellow.ink,
   },
   eyeComfortBar: {
     flexDirection: 'row',
@@ -1204,21 +1264,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   eyeComfortPill: {
-    backgroundColor: '#FFFBEB',
-    borderWidth: 2,
-    borderColor: '#FDE68A',
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: clayTones.yellow.c,
+    borderRadius: 22,
     paddingHorizontal: 14,
-    paddingVertical: 6,
+    minHeight: 42,
+    justifyContent: 'center',
   },
   eyeComfortPillActive: {
     backgroundColor: BEDTIME_THEME.barBg,
     borderColor: '#FBBF24',
   },
   eyeComfortPillText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#92400E',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#8A4B00',
   },
   eyeComfortPillTextActive: {
     color: '#FDE68A',

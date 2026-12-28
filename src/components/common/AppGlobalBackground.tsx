@@ -2,9 +2,12 @@ import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { webStyle } from '../../utils/webStyle';
+import { ClaySky } from '../clay/ClaySky';
 
 export interface AppGlobalBackgroundProps {
   id?: string;
+  /** Default 'clay' = Toy-box Clay sky (cream -> light sky, drifting clay clouds); 'sunshine' = the old sky-to-yellow gradient. */
+  variant?: 'sunshine' | 'clay';
 }
 
 const BG_COLORS = {
@@ -24,7 +27,9 @@ const BG_COLORS = {
  * Web: Uses fixed CSS linear-gradient for instant rendering on page refresh (no SVG ID caching issues)
  * Native: Uses SVG linear-gradient for crisp native vector rendering
  */
-export const AppGlobalBackground: React.FC<AppGlobalBackgroundProps> = React.memo(({ id = 'appGlobalBgGrad' }) => {
+export const AppGlobalBackground: React.FC<AppGlobalBackgroundProps> = React.memo(({ id = 'appGlobalBgGrad', variant = 'clay' }) => {
+  if (variant === 'clay') return <ClaySky id={id} />;
+
   if (Platform.OS === 'web') {
     return (
       <View

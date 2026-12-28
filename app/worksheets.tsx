@@ -33,7 +33,7 @@ function AppleOutline({ size = 96 }: { size?: number }) {
       <Path
         d="M60,30 Q62,14 70,10"
         fill="none"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={4}
         strokeLinecap="round"
       />
@@ -41,24 +41,24 @@ function AppleOutline({ size = 96 }: { size?: number }) {
       <Path
         d="M62,25 Q82,12 90,26 Q76,36 62,25 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={3}
         strokeLinejoin="round"
       />
-      <Path d="M65,25 Q76,23 84,25" fill="none" stroke="#0F172A" strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M65,25 Q76,23 84,25" fill="none" stroke="#2B2757" strokeWidth={1.8} strokeLinecap="round" />
       {/* Apple Body */}
       <Path
         d="M60,34 C44,24 18,32 18,62 C18,90 38,108 52,106 C57,105 60,103 60,103 C60,103 63,105 68,106 C82,108 102,90 102,62 C102,32 76,24 60,34 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={3.2}
         strokeLinejoin="round"
       />
       {/* Subtle Shine + Friendly Face */}
-      <Path d="M30,48 Q26,59 29,71" fill="none" stroke="#0F172A" strokeWidth={2.2} strokeLinecap="round" />
-      <Circle cx="46" cy="62" r="3.5" fill="#0F172A" />
-      <Circle cx="74" cy="62" r="3.5" fill="#0F172A" />
-      <Path d="M50,74 Q60,83 70,74" fill="none" stroke="#0F172A" strokeWidth={2.5} strokeLinecap="round" />
+      <Path d="M30,48 Q26,59 29,71" fill="none" stroke="#2B2757" strokeWidth={2.2} strokeLinecap="round" />
+      <Circle cx="46" cy="62" r="3.5" fill="#2B2757" />
+      <Circle cx="74" cy="62" r="3.5" fill="#2B2757" />
+      <Path d="M50,74 Q60,83 70,74" fill="none" stroke="#2B2757" strokeWidth={2.5} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -70,7 +70,7 @@ function MangoOutline({ size = 96 }: { size?: number }) {
       <Path
         d="M60,23 Q63,11 71,8"
         fill="none"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={4}
         strokeLinecap="round"
       />
@@ -78,24 +78,24 @@ function MangoOutline({ size = 96 }: { size?: number }) {
       <Path
         d="M62,20 Q84,10 92,24 Q77,33 62,20 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={3}
         strokeLinejoin="round"
       />
-      <Path d="M65,20 Q78,19 86,23" fill="none" stroke="#0F172A" strokeWidth={1.8} strokeLinecap="round" />
+      <Path d="M65,20 Q78,19 86,23" fill="none" stroke="#2B2757" strokeWidth={1.8} strokeLinecap="round" />
       {/* Iconic Curved Mango Silhouette */}
       <Path
         d="M60,22 C88,22 98,42 94,66 C90,88 70,102 48,108 C34,111 22,104 26,93 C30,83 34,76 31,62 C27,44 38,22 60,22 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={3.2}
         strokeLinejoin="round"
       />
       {/* Subtle Shine + Cute Face */}
-      <Path d="M81,42 Q85,56 81,70" fill="none" stroke="#0F172A" strokeWidth={2.2} strokeLinecap="round" />
-      <Circle cx="53" cy="56" r="3.5" fill="#0F172A" />
-      <Circle cx="73" cy="56" r="3.5" fill="#0F172A" />
-      <Path d="M56,67 Q63,74 70,67" fill="none" stroke="#0F172A" strokeWidth={2.5} strokeLinecap="round" />
+      <Path d="M81,42 Q85,56 81,70" fill="none" stroke="#2B2757" strokeWidth={2.2} strokeLinecap="round" />
+      <Circle cx="53" cy="56" r="3.5" fill="#2B2757" />
+      <Circle cx="73" cy="56" r="3.5" fill="#2B2757" />
+      <Path d="M56,67 Q63,74 70,67" fill="none" stroke="#2B2757" strokeWidth={2.5} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -107,23 +107,23 @@ function LionOutline({ size = 96 }: { size?: number }) {
       <Path
         d="M60,14 Q74,10 80,22 Q94,20 96,34 Q108,42 104,56 Q112,70 100,82 Q102,96 86,98 Q76,110 60,106 Q44,110 34,98 Q18,96 20,82 Q8,70 16,56 Q12,42 24,34 Q26,20 40,22 Q46,10 60,14 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={3.2}
         strokeLinejoin="round"
       />
       {/* Ears Behind Face */}
-      <Circle cx="36" cy="36" r="10" fill="#FFFFFF" stroke="#0F172A" strokeWidth={2.8} />
-      <Circle cx="36" cy="36" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth={1.8} />
-      <Circle cx="84" cy="36" r="10" fill="#FFFFFF" stroke="#0F172A" strokeWidth={2.8} />
-      <Circle cx="84" cy="36" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth={1.8} />
+      <Circle cx="36" cy="36" r="10" fill="#FFFFFF" stroke="#2B2757" strokeWidth={2.8} />
+      <Circle cx="36" cy="36" r="5" fill="#FFFFFF" stroke="#2B2757" strokeWidth={1.8} />
+      <Circle cx="84" cy="36" r="10" fill="#FFFFFF" stroke="#2B2757" strokeWidth={2.8} />
+      <Circle cx="84" cy="36" r="5" fill="#FFFFFF" stroke="#2B2757" strokeWidth={1.8} />
       {/* Lion Face */}
-      <Circle cx="60" cy="64" r="30" fill="#FFFFFF" stroke="#0F172A" strokeWidth={3} />
+      <Circle cx="60" cy="64" r="30" fill="#FFFFFF" stroke="#2B2757" strokeWidth={3} />
       {/* Eyes, Nose, Mouth & Whiskers */}
-      <Circle cx="49" cy="58" r="3.5" fill="#0F172A" />
-      <Circle cx="71" cy="58" r="3.5" fill="#0F172A" />
-      <Polygon points="54,66 66,66 60,73" fill="#0F172A" />
-      <Path d="M60,73 L60,78 M50,78 Q55,84 60,78 Q65,84 70,78" fill="none" stroke="#0F172A" strokeWidth={2.2} strokeLinecap="round" />
-      <Path d="M40,68 L28,65 M40,73 L28,74 M80,68 L92,65 M80,73 L92,74" stroke="#0F172A" strokeWidth={2} strokeLinecap="round" />
+      <Circle cx="49" cy="58" r="3.5" fill="#2B2757" />
+      <Circle cx="71" cy="58" r="3.5" fill="#2B2757" />
+      <Polygon points="54,66 66,66 60,73" fill="#2B2757" />
+      <Path d="M60,73 L60,78 M50,78 Q55,84 60,78 Q65,84 70,78" fill="none" stroke="#2B2757" strokeWidth={2.2} strokeLinecap="round" />
+      <Path d="M40,68 L28,65 M40,73 L28,74 M80,68 L92,65 M80,73 L92,74" stroke="#2B2757" strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -135,28 +135,28 @@ function ElephantOutline({ size = 96 }: { size?: number }) {
       <Path
         d="M42,30 C16,14 8,54 22,72 C32,82 44,74 44,58 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={3}
         strokeLinejoin="round"
       />
       <Path
         d="M38,36 C21,25 17,52 26,64 C32,70 39,65 39,55 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={2}
         strokeLinejoin="round"
       />
       <Path
         d="M78,30 C104,14 112,54 98,72 C88,82 76,74 76,58 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={3}
         strokeLinejoin="round"
       />
       <Path
         d="M82,36 C99,25 103,52 94,64 C88,70 81,65 81,55 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={2}
         strokeLinejoin="round"
       />
@@ -164,7 +164,7 @@ function ElephantOutline({ size = 96 }: { size?: number }) {
       <Path
         d="M36,64 C28,74 28,98 36,108 L84,108 C92,98 92,74 84,64 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={3}
         strokeLinejoin="round"
       />
@@ -172,29 +172,29 @@ function ElephantOutline({ size = 96 }: { size?: number }) {
       <Path
         d="M33,86 C31,97 34,110 46,110 C56,110 58,97 56,86 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={2.8}
         strokeLinejoin="round"
       />
       <Path
         d="M64,86 C62,97 64,110 74,110 C86,110 89,97 87,86 Z"
         fill="#FFFFFF"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={2.8}
         strokeLinejoin="round"
       />
-      <Circle cx="39" cy="106" r="1.8" fill="#0F172A" />
-      <Circle cx="45" cy="106" r="1.8" fill="#0F172A" />
-      <Circle cx="51" cy="106" r="1.8" fill="#0F172A" />
-      <Circle cx="69" cy="106" r="1.8" fill="#0F172A" />
-      <Circle cx="75" cy="106" r="1.8" fill="#0F172A" />
-      <Circle cx="81" cy="106" r="1.8" fill="#0F172A" />
+      <Circle cx="39" cy="106" r="1.8" fill="#2B2757" />
+      <Circle cx="45" cy="106" r="1.8" fill="#2B2757" />
+      <Circle cx="51" cy="106" r="1.8" fill="#2B2757" />
+      <Circle cx="69" cy="106" r="1.8" fill="#2B2757" />
+      <Circle cx="75" cy="106" r="1.8" fill="#2B2757" />
+      <Circle cx="81" cy="106" r="1.8" fill="#2B2757" />
       {/* Head */}
-      <Circle cx="60" cy="48" r="25" fill="#FFFFFF" stroke="#0F172A" strokeWidth={3.2} />
+      <Circle cx="60" cy="48" r="25" fill="#FFFFFF" stroke="#2B2757" strokeWidth={3.2} />
       {/* Eyes with Shine */}
-      <Circle cx="48" cy="43" r="3.8" fill="#0F172A" />
+      <Circle cx="48" cy="43" r="3.8" fill="#2B2757" />
       <Circle cx="49" cy="42" r="1.3" fill="#FFFFFF" />
-      <Circle cx="72" cy="43" r="3.8" fill="#0F172A" />
+      <Circle cx="72" cy="43" r="3.8" fill="#2B2757" />
       <Circle cx="73" cy="42" r="1.3" fill="#FFFFFF" />
       {/* Seamless Open-Top Curled Trunk */}
       <Path
@@ -205,13 +205,13 @@ function ElephantOutline({ size = 96 }: { size?: number }) {
       <Path
         d="M53,54 C52,70 50,86 62,88 C74,89 75,78 70,74 C67,72 65,77 62,77 C58,77 63,66 64,54"
         fill="none"
-        stroke="#0F172A"
+        stroke="#2B2757"
         strokeWidth={3}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <Path d="M55,63 Q59,65 62,63" fill="none" stroke="#0F172A" strokeWidth={2} strokeLinecap="round" />
-      <Path d="M54,71 Q58,73 61,71" fill="none" stroke="#0F172A" strokeWidth={2} strokeLinecap="round" />
+      <Path d="M55,63 Q59,65 62,63" fill="none" stroke="#2B2757" strokeWidth={2} strokeLinecap="round" />
+      <Path d="M54,71 Q58,73 61,71" fill="none" stroke="#2B2757" strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -886,11 +886,18 @@ const styles = StyleSheet.create({
   },
   classInfoBar: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 12,
+    borderRadius: 22,
+    padding: 14,
     marginBottom: 14,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.13,
+    shadowRadius: 10,
+    elevation: 4,
   },
   classChipRow: {
     flexDirection: 'row',
@@ -899,26 +906,26 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   classChipLabel: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#1E293B',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#2B2757',
   },
   difficultyBadge: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFCF45',
     paddingVertical: 3,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
     borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderBottomWidth: 3,
+    borderBottomColor: '#D49F00',
   },
   difficultyBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#B45309',
+    fontSize: 13,
+    fontWeight: '900',
+    color: '#6B3B00',
   },
   completionStatusText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#16A34A',
   },
   container: {
@@ -932,11 +939,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#EFF6FF',
-    borderRadius: 20,
+    backgroundColor: '#DDF3FF',
+    borderRadius: 26,
     padding: spacing.lg,
-    borderWidth: 1.5,
-    borderColor: '#BFDBFE',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#8ED7FF',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.13,
+    shadowRadius: 10,
+    elevation: 4,
     marginBottom: spacing.md,
     gap: spacing.md,
     flexWrap: 'wrap',
@@ -946,20 +960,28 @@ const styles = StyleSheet.create({
     minWidth: 260,
   },
   headerBannerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1E3A8A',
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '900',
+    color: '#0B4A75',
   },
   headerBannerSub: {
-    fontSize: 12,
-    color: '#3B82F6',
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '700',
+    color: '#2D6E9E',
     marginTop: 2,
   },
   printBtn: {
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#A88BFF',
     paddingHorizontal: spacing.lg,
-    paddingVertical: 12,
-    borderRadius: radii.full,
+    minHeight: 48,
+    justifyContent: 'center',
+    borderRadius: 24,
+    borderTopWidth: 2,
+    borderTopColor: '#C3B0FF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#7457DA',
   },
   bannerActionsRow: {
     flexDirection: 'row',
@@ -968,14 +990,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sharePdfBtn: {
-    backgroundColor: '#0284C7',
+    backgroundColor: '#5CC6FF',
     paddingHorizontal: spacing.lg,
-    paddingVertical: 12,
-    borderRadius: radii.full,
+    minHeight: 48,
+    justifyContent: 'center',
+    borderRadius: 24,
+    borderTopWidth: 2,
+    borderTopColor: '#8ED7FF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#2D93D6',
   },
   printBtnText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '900',
     color: '#FFFFFF',
   },
   sheetSelectorRow: {
@@ -986,24 +1013,28 @@ const styles = StyleSheet.create({
   },
   sheetTabBtn: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    paddingHorizontal: 16,
+    minHeight: 46,
+    justifyContent: 'center',
+    borderRadius: 23,
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
   },
   sheetTabBtnActive: {
-    backgroundColor: '#EDE9FE',
-    borderColor: '#8B5CF6',
+    backgroundColor: '#A88BFF',
+    borderTopColor: '#C3B0FF',
+    borderBottomColor: '#7457DA',
   },
   sheetTabText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   sheetTabTextActive: {
-    color: '#8B5CF6',
-    fontWeight: '500',
+    color: '#FFFFFF',
+    fontWeight: '900',
   },
 
   /* White A4 Paper Simulation */
@@ -1011,17 +1042,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: '#FFFFFF',
     padding: spacing.xl,
     minHeight: 650,
     overflow: 'hidden',
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   paperHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     borderBottomWidth: 2,
-    borderBottomColor: '#0F172A',
+    borderBottomColor: '#2B2757',
     paddingBottom: spacing.sm,
     marginBottom: spacing.lg,
     flexWrap: 'wrap',
@@ -1035,15 +1068,15 @@ const styles = StyleSheet.create({
     paddingRight: 6,
   },
   paperBrand: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#5F5A8E',
     textTransform: 'uppercase',
   },
   paperTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
     marginTop: 2,
     flexWrap: 'wrap',
   },
@@ -1051,9 +1084,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   infoLine: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#3D3870',
   },
 
   /* Kakko Grid */
@@ -1066,7 +1099,7 @@ const styles = StyleSheet.create({
   letterBox: {
     width: '47.5%',
     borderWidth: 1.5,
-    borderColor: '#94A3B8',
+    borderColor: '#7C77A8',
     borderRadius: 12,
     padding: 8,
     alignItems: 'center',
@@ -1074,21 +1107,21 @@ const styles = StyleSheet.create({
   },
   letterSolid: {
     fontSize: 28,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
   },
   traceLines: {
     flexDirection: 'row',
     gap: 14,
     borderTopWidth: 1,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: '#EFE7F8',
     paddingTop: 4,
     width: '100%',
     justifyContent: 'center',
   },
   letterDotted: {
     fontSize: 24,
-    color: '#94A3B8',
+    color: '#7C77A8',
     fontWeight: '300',
   },
 
@@ -1100,7 +1133,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#94A3B8',
+    borderColor: '#7C77A8',
     borderRadius: 12,
     padding: 6,
     gap: 12,
@@ -1115,8 +1148,8 @@ const styles = StyleSheet.create({
   },
   numSolidText: {
     fontSize: 20,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif' : undefined,
   },
   numTraceDots: {
@@ -1125,7 +1158,7 @@ const styles = StyleSheet.create({
   },
   numDottedText: {
     fontSize: 20,
-    color: '#94A3B8',
+    color: '#7C77A8',
     fontWeight: '400',
     fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif' : undefined,
   },
@@ -1141,9 +1174,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   moreText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
-    color: '#64748B',
+    color: '#5F5A8E',
   },
 
   /* Ghadiya Mode Toggle Bar */
@@ -1156,38 +1189,42 @@ const styles = StyleSheet.create({
   },
   ghadiyaModeBtn: {
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: radii.full,
-    backgroundColor: '#F1F5F9',
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    minHeight: 46,
+    justifyContent: 'center',
+    borderRadius: 23,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
   },
   ghadiyaModeBtnActive: {
-    backgroundColor: '#8B5CF6',
-    borderColor: '#7C3AED',
+    backgroundColor: '#A88BFF',
+    borderTopColor: '#C3B0FF',
+    borderBottomColor: '#7457DA',
   },
   ghadiyaModeBtnText: {
-    fontSize: 12.5,
-    fontWeight: '500',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   ghadiyaModeBtnTextActive: {
     color: '#FFFFFF',
-    fontWeight: '500',
+    fontWeight: '900',
   },
   worksheetInstructionBox: {
     backgroundColor: '#F8FAFC',
     borderWidth: 1.2,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
     borderRadius: 8,
     paddingVertical: 6,
     paddingHorizontal: 12,
     marginBottom: 12,
   },
   worksheetInstructionText: {
-    fontSize: 11.5,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#3D3870',
   },
 
   /* Ghadiya Table Grid */
@@ -1200,7 +1237,7 @@ const styles = StyleSheet.create({
   ghadiyaColBox: {
     width: '48%',
     borderWidth: 1.5,
-    borderColor: '#0F172A',
+    borderColor: '#2B2757',
     borderRadius: 8,
     paddingVertical: 8,
     paddingHorizontal: 4,
@@ -1209,11 +1246,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   ghadiyaColHeader: {
-    fontSize: 13.5,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
     borderBottomWidth: 1.5,
-    borderBottomColor: '#0F172A',
+    borderBottomColor: '#2B2757',
     paddingBottom: 4,
     marginBottom: 6,
     width: '100%',
@@ -1227,16 +1264,16 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   ghadiyaFormulaText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#2B2757',
     textAlign: 'right',
   },
   ghadiyaAnswerBox: {
     width: 28,
     height: 19,
     borderWidth: 1.2,
-    borderColor: '#0F172A',
+    borderColor: '#2B2757',
     borderRadius: 4,
     backgroundColor: '#FFFFFF',
     marginLeft: 5,
@@ -1245,17 +1282,17 @@ const styles = StyleSheet.create({
   },
   ghadiyaAnswerBoxBlank: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#0F172A',
+    borderColor: '#2B2757',
   },
   ghadiyaAnswerFilledText: {
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   ghadiyaLineText: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#334155',
+    color: '#3D3870',
     marginVertical: 1.5,
   },
 
@@ -1268,14 +1305,16 @@ const styles = StyleSheet.create({
   },
   coloringCard: {
     width: '100%',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#94A3B8',
+    borderColor: '#FFFFFF',
     borderRadius: 14,
     backgroundColor: '#FFFFFF',
     padding: 16,
     alignItems: 'center',
     gap: 6,
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   coloringBigEmoji: {
     fontSize: 54,
@@ -1290,11 +1329,11 @@ const styles = StyleSheet.create({
   coloringLabel: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   coloringDottedChar: {
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     fontWeight: '700',
   },
 
@@ -1304,20 +1343,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1.5,
-    borderTopColor: '#0F172A',
+    borderTopColor: '#2B2757',
     marginTop: spacing.xl,
     paddingTop: spacing.md,
     flexWrap: 'wrap',
     gap: spacing.sm,
   },
   footerStar: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#D97706',
   },
   footerSignature: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#3D3870',
   },
 });

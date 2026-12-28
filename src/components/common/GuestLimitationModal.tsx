@@ -13,6 +13,7 @@ import { soundEffects } from '../../services/soundEffects';
 import * as Art from '../art3d/Art3D';
 import { ClayBadgeToken } from '../SubjectBadgeIcons';
 import { webStyle } from '../../utils/webStyle';
+import { clayInk, clayModal, clayButtonFace, clayButtonText, clayTones } from '../../theme/clayTheme';
 
 /** Feature-lock icons (kept as emoji ids in data) rendered as 3D vector art. */
 const LOCK_ART: Record<string, React.FC<{ size?: number }>> = {
@@ -253,25 +254,16 @@ export function GuestLimitationModal({
 
 const styles = StyleSheet.create({
   modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
+    ...clayModal.overlay,
   },
   modalCard: {
+    ...clayModal.card,
     width: '100%',
     maxWidth: 440,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
     paddingTop: 36,
     paddingBottom: 24,
     paddingHorizontal: 24,
     alignItems: 'center',
-    ...(webStyle({
-      boxShadow: '0 20px 48px rgba(120, 72, 32, 0.22), 0 4px 12px rgba(120, 72, 32, 0.08)',
-    })),
-    elevation: 12,
   },
   emojiBubble: {
     width: 80,
@@ -300,18 +292,15 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   titleText: {
-    fontSize: 21,
-    fontWeight: '700',
-    color: '#1E1B4B',
+    ...clayModal.title,
+    fontSize: 23,
     textAlign: 'center',
     marginBottom: 10,
-    lineHeight: 28,
+    lineHeight: 31,
   },
   descText: {
-    fontSize: 14,
-    color: '#475569',
+    ...clayModal.body,
     textAlign: 'center',
-    lineHeight: 21,
     marginBottom: 16,
   },
   benefitBox: {
@@ -338,32 +327,28 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   primaryBtn: {
+    ...clayButtonFace('green'),
     width: '100%',
-    backgroundColor: '#6C5CE7',
-    paddingVertical: 14,
-    borderRadius: 16,
+    minHeight: 56,
+    paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
-    ...(webStyle({
-      boxShadow: '0 6px 18px rgba(108, 92, 231, 0.4)',
-      cursor: 'pointer',
-    })),
-    elevation: 4,
+    ...(webStyle({ cursor: 'pointer' })),
   },
   primaryBtnText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '500',
-    letterSpacing: 0.3,
+    ...clayButtonText('green'),
+    fontSize: 18,
   },
   secondaryBtn: {
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 8,
     paddingHorizontal: 16,
   },
   secondaryBtnText: {
-    color: '#64748B',
-    fontSize: 13.5,
-    fontWeight: '500',
+    color: clayInk.sub,
+    fontSize: 15,
+    fontWeight: '800',
   },
 });

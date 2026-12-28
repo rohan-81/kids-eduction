@@ -6,9 +6,9 @@ import {
   StyleSheet,
   Animated,
   Platform,
-  TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -210,6 +210,7 @@ export default function OnboardingScreen() {
             height={56}
             borderRadius={28}
             id="onboarding-next-btn"
+            tone="mint"
           />
 
           {/* Parent Sign In / Register Link */}
@@ -261,19 +262,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 255, 255, 0.75)',
-    borderWidth: 1,
-    borderColor: 'rgba(203, 213, 225, 0.6)',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 3,
+    borderBottomColor: '#E6DCF2',
   },
   langPillText: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '500',
     color: '#4338CA',
   },
   title: {
     fontSize: 29,
-    fontWeight: '700',
-    color: '#1E1B4B',
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
     letterSpacing: -0.5,
     lineHeight: 35,
@@ -283,9 +286,9 @@ const styles = StyleSheet.create({
     textShadowRadius: 4,
   },
   subtitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#3D3870',
     textAlign: 'center',
     letterSpacing: 0.1,
     textShadowColor: 'rgba(255, 255, 255, 0.95)',
@@ -350,8 +353,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   parentSignInText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#6D28D9',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#3A2A85',
   },
 });

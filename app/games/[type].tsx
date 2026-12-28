@@ -19,14 +19,16 @@ import { spacing, radii, shadows } from '../../src/theme/spacing';
 import { kidRadii, kidPalette, kidTones, clayShadow } from '../../src/theme/kidTheme';
 import { useApp } from '../../src/context/AppContext';
 import { Header } from '../../src/components/Header';
-import { PastelButton } from '../../src/components/PastelButton';
 import { AudioSpeakerButton } from '../../src/components/AudioSpeakerButton';
 import { GAME_QUESTIONS, PUZZLE_PICTURES } from '../../src/data/gamesData';
 import { GameType, GameQuestion, GameOption, AppLanguage } from '../../src/types';
 import { soundEffects } from '../../src/services/soundEffects';
 import { audioService } from '../../src/services/audioService';
 import { apiService } from '../../src/services/apiService';
-import { ClayButton } from '../../src/components/clay';
+import { ClayButton, ClayBlock, ClayStatPill, ClayChip, ClayRewardModal } from '../../src/components/clay';
+import { clayInk, clayTones, clayButtonFace, clayButtonText } from '../../src/theme/clayTheme';
+import { GlossyBalloon } from '../../src/components/games/GlossyBalloon';
+import { BALLOON_COLORS } from '../../src/components/games/gameColors';
 import { HeartMeter, StarMeter, CoinBurst, KidModal, Glyph } from '../../src/components/fun';
 import { GoldCoinIcon, GoldCoinStack } from '../../src/components/common/GoldCoinIcon';
 import { getRoundStars, getNextGameRoute } from '../../src/utils/gameRound';
@@ -47,10 +49,9 @@ import type { TimerHandle } from '../../src/utils/runtime';
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 const BALLOON_ADVANCE_MS = 1400;
 const BALLOON_AFTER_PRAISE_MS = 200;
-const BALLOON_POP_MS = 420;
+const BALLOON_POP_MS = 640;
 /** Burst bits fly out from the balloon centre at these angles (deg), up to this distance (px). */
 const BALLOON_BURST_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
-const BALLOON_BURST_RADIUS = 54;
 
 /** Every quiz mode: a wrong answer is announced, the right option is shown, then the game moves on. */
 const WRONG_ANSWER_TEXT: Record<AppLanguage, string> = {
@@ -64,6 +65,13 @@ const WRONG_SKIP_FALLBACK_MS = 2200;
 /** Zero-scroll balloon grid: 2 x 2 on phones, one row of 4 from this window width up. */
 const BALLOON_CELL_W = 108;
 const BALLOON_GAP = 12;
+/** Idle answer tiles: pastel clay faces with a coloured lip (sky, orange, green, purple). */
+const OPTION_TONES = [
+  { face: '#E4F5FF', lip: '#8ED7FF' },
+  { face: '#FFF0D9', lip: '#FFCE85' },
+  { face: '#E8F8E3', lip: '#A5E496' },
+  { face: '#EFEAFF', lip: '#C3B0FF' },
+];
 const BALLOON_WIDE_MIN = 640;
 
 const MEMORY_EMOJI_BANK = [
@@ -177,6 +185,7 @@ export default function GameRunnerScreen() {
     : isRoomyViewport
       ? Math.min(152, Math.max(126, Math.floor((Math.min(width, 520) - 48) / 2)))
       : BALLOON_CELL_W;
+  // Balloon art height is derived inside GlossyBalloon; kept for layout checks.
   const balloonBodyH = Math.round(balloonCellW * 1.12);
   const memoryGap = isTabletViewport ? 14 : 10;
   const memoryAvailW = Math.min(width - spacing.xl * 2, isTabletViewport ? 560 : 420);
@@ -1051,7 +1060,7 @@ export default function GameRunnerScreen() {
         <AppGlobalBackground id="gamePlayerBgGrad" />
         <Header title={getGameTitle()} showBack={true} backHref="/games" onBack={handleBack} />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
-          <Text style={{ fontSize: 20, fontWeight: '700', color: colors.textPrimary, textAlign: 'center' }}>
+          <Text style={{ fontSize: 20, fontWeight: '700', color: clayInk.ink, textAlign: 'center' }}>
             {language === 'gu'
               ? 'આ રમત માટે પ્રશ્નો મળ્યા નથી.'
               : language === 'hi'
@@ -1091,19 +1100,24 @@ export default function GameRunnerScreen() {
         {/* Spare height on tall screens: 1 part above the game, 3 parts below, so it sits a little high. */}
         <View style={styles.fillSpacerTop} pointerEvents="none" />
         {/* Game-show HUD: hearts, level star meter, coin bank */}
-        <View style={[styles.hud, (isBalloonPop || isQuizMode || gameType === 'picture-puzzle') && styles.balloonHud, clayShadow(2)]}>
+        <View style={[styles.hud, (isBalloonPop || isQuizMode || gameType === 'picture-puzzle') && styles.balloonHud]}>
           <View style={styles.hudTopRow}>
-            {usesLives ? <HeartMeter lives={lives} max={maxLives} /> : <Art.GamepadArt size={29} />}
-            <View style={styles.hudCoins}>
-              <GoldCoinIcon size={18} />
-              <Text style={styles.hudCoinsText}>{formatNumberDigits(coinsEarned, language)}</Text>
-            </View>
-            <View style={styles.hudScore}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                <Art.StarArt size={20} />
-                <Text style={styles.hudScoreText}>{formatNumberDigits(score, language)}</Text>
-              </View>
-            </View>
+            <ClayBlock tone="white" radius={18} lip={4} faceStyle={styles.hudLivesFace}>
+              {usesLives ? <HeartMeter lives={lives} max={maxLives} size={20} /> : <Art.GamepadArt size={29} />}
+            </ClayBlock>
+            <ClayStatPill
+              tone="white"
+              icon={<GoldCoinIcon size={22} />}
+              value={formatNumberDigits(coinsEarned, language)}
+              style={styles.hudCoins}
+            />
+            <ClayStatPill
+              tone="button"
+              icon={<Art.StarArt size={24} />}
+              value={formatNumberDigits(score, language)}
+              color={clayTones.button.ink}
+              style={styles.hudScore}
+            />
           </View>
           {gameType === 'picture-puzzle' ? (
             <StarMeter
@@ -1152,13 +1166,13 @@ export default function GameRunnerScreen() {
                     card.isFlipped || card.isMatched
                       ? styles.memoryCardFlipped
                       : styles.memoryCardBack,
-                    shadows.soft,
+                    card.isMatched && styles.memoryCardMatched,
                   ]}
                 >
                   {card.isFlipped || card.isMatched ? (
                     <VisualArt value={card.val} size={Math.round(memoryCardW * 0.56)} textStyle={styles.memoryCardText} />
                   ) : (
-                    <Glyph name="help" size={Math.round(memoryCardW * 0.38)} color={kidTones.sky.text} strokeWidth={2.6} />
+                    <Glyph name="help" size={Math.round(memoryCardW * 0.4)} color="#FFFFFF" strokeWidth={3} />
                   )}
                 </TouchableOpacity>
               ))}
@@ -1178,17 +1192,13 @@ export default function GameRunnerScreen() {
                       ? t('games.pieces6') || '6 Pieces'
                       : t('games.pieces9') || '9 Pieces';
                 return (
-                  <TouchableOpacity
+                  <ClayChip
                     key={mode}
+                    label={label}
+                    selected={isSelected}
+                    tone="orange"
                     onPress={() => guestGate.guard(() => handleChangePieceMode(mode))}
-                    hitSlop={{ top: 12, bottom: 12, left: 2, right: 2 }}
-                    style={[styles.puzzleModePill, isSelected && styles.puzzleModePillActive]}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={[styles.puzzleModePillText, isSelected && styles.puzzleModePillTextActive]}>
-                      {label}
-                    </Text>
-                  </TouchableOpacity>
+                  />
                 );
               })}
             </View>
@@ -1208,7 +1218,7 @@ export default function GameRunnerScreen() {
                     : PUZZLE_PICTURES[puzzleIndex].titleEn}
               </Text>
               <TouchableOpacity
-                style={styles.puzzlePeekBtn}
+                style={[styles.puzzlePeekBtn, clayButtonFace(showPuzzlePeek ? 'white' : 'sky', 18)]}
                 hitSlop={{ top: 11, bottom: 11, left: 6, right: 6 }}
                 onPress={() => {
                   soundEffects.playBubblePop();
@@ -1216,7 +1226,7 @@ export default function GameRunnerScreen() {
                 }}
                 activeOpacity={0.8}
               >
-                <Text style={styles.puzzlePeekBtnText} numberOfLines={1}>
+                <Text style={[styles.puzzlePeekBtnText, clayButtonText(showPuzzlePeek ? 'white' : 'sky')]} numberOfLines={1}>
                   {showPuzzlePeek
                     ? language === 'gu'
                       ? 'છુપાવો'
@@ -1234,7 +1244,7 @@ export default function GameRunnerScreen() {
 
             {/* Reference Preview Card (Peek) */}
             {showPuzzlePeek && (
-              <View style={[styles.puzzlePeekCard, shadows.soft]}>
+              <View style={styles.puzzlePeekCard}>
                 <Image
                   source={resolveOfflineMediaSource(PUZZLE_PICTURES[puzzleIndex].imageSource)}
                   style={styles.puzzlePeekImage}
@@ -1277,7 +1287,6 @@ export default function GameRunnerScreen() {
                     styles.puzzleBoard,
                     { width: totalW, height: totalH },
                     isPuzzleSolved && styles.puzzleBoardSolved,
-                    shadows.card,
                   ]}
                 >
                   {isPuzzleSolved ? (
@@ -1334,7 +1343,7 @@ export default function GameRunnerScreen() {
 
             {/* Celebration Success Banner when Solved */}
             {isPuzzleSolved && (
-              <View style={[styles.puzzleSuccessCard, shadows.card]}>
+              <View style={styles.puzzleSuccessCard}>
                 <View style={[styles.puzzleSuccessStars, { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 4 }]}>
                   <Art.StarArt size={22} />
                   <Art.StarArt size={27} />
@@ -1355,34 +1364,29 @@ export default function GameRunnerScreen() {
 
             {/* Restart and Next Puzzle Actions */}
             <View style={styles.puzzleActionRow}>
-              <TouchableOpacity
-                style={[styles.puzzleActionBtn, { backgroundColor: colors.skyBlue }]}
+              <ClayButton
+                tone="sky"
+                size="md"
+                icon={<Glyph name="replay" size={18} color={clayTones.sky.ink} strokeWidth={2.8} />}
+                title={t('games.restartPuzzle')}
                 onPress={handleRestartPuzzle}
-                activeOpacity={0.8}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Glyph name="replay" size={16} color="#1E293B" strokeWidth={2.8} />
-                  <Text style={styles.puzzleActionBtnText}>{t('games.restartPuzzle')}</Text>
-                </View>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.puzzleActionBtn, { backgroundColor: colors.mint }]}
+                style={styles.puzzleActionBtn}
+              />
+              <ClayButton
+                tone="green"
+                size="md"
+                icon={<Glyph name="next" size={18} color={clayTones.green.ink} strokeWidth={2.8} />}
+                title={t('games.nextPuzzle')}
                 onPress={() => guestGate.guard(handleNextPuzzle)}
-                activeOpacity={0.8}
-              >
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                  <Text style={styles.puzzleActionBtnText}>{t('games.nextPuzzle')}</Text>
-                  <Glyph name="next" size={16} color="#1E293B" strokeWidth={2.8} />
-                </View>
-              </TouchableOpacity>
+                style={styles.puzzleActionBtn}
+              />
             </View>
           </View>
         ) : gameType === 'find-object' ? (
           /* 3. FIND THE CORRECT OBJECT INTERFACE (Zero-scroll mobile layout) */
           <View style={styles.findObjectContainer}>
             {/* Prompt Card (uses top HUD StarMeter for progress instead of duplicating a second bar) */}
-            <View style={[styles.findObjectPromptCard, shadows.card]}>
+            <View style={styles.findObjectPromptCard}>
               <Text style={styles.findObjectPromptText} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
                 {getLocalizedPrompt(currentQ)}
               </Text>
@@ -1410,21 +1414,26 @@ export default function GameRunnerScreen() {
                 const isSelected = selectedOptionId === option.id;
                 const isCorrect = String(option.id) === String(currentQ.correctOptionId);
 
-                const cardColors = [colors.mint, colors.skyBlue, colors.peach, colors.yellow];
-                let cardBg = option.color || cardColors[idx % cardColors.length];
-                let borderColor = 'transparent';
+                const cardTones = [clayTones.green, clayTones.sky, clayTones.orange, clayTones.yellow];
+                const baseTone = cardTones[idx % cardTones.length];
+                let cardBg = option.color || baseTone.hi;
+                let borderColor = '#FFFFFF';
+                let lipColor = baseTone.d;
 
                 if (isAnswered) {
                   if (isCorrect) {
-                    cardBg = colors.mint;
-                    borderColor = colors.accent;
+                    cardBg = clayTones.green.hi;
+                    borderColor = clayTones.green.c;
+                    lipColor = clayTones.green.d;
                   } else if (isSelected && !isCorrect) {
-                    cardBg = colors.peach;
-                    borderColor = colors.error;
+                    cardBg = '#FFD9D3';
+                    borderColor = clayTones.coral.c;
+                    lipColor = clayTones.coral.d;
                   }
                 } else if (isSelected && !feedback?.isCorrect) {
-                  cardBg = colors.yellow;
-                  borderColor = colors.warning;
+                  cardBg = clayTones.yellow.hi;
+                  borderColor = clayTones.yellow.c;
+                  lipColor = clayTones.yellow.d;
                 }
 
                 return (
@@ -1435,8 +1444,7 @@ export default function GameRunnerScreen() {
                     activeOpacity={0.8}
                     style={[
                       styles.findObjectCard,
-                      { backgroundColor: cardBg, borderColor },
-                      shadows.soft,
+                      { backgroundColor: cardBg, borderColor, borderBottomColor: lipColor },
                     ]}
                   >
                     {option.visual ? (
@@ -1458,22 +1466,21 @@ export default function GameRunnerScreen() {
                 style={[
                   styles.feedbackBanner,
                   styles.quizFeedbackBanner,
-                  {
-                    backgroundColor: feedback.isCorrect ? colors.mint : colors.yellow,
-                  },
+                  feedback.isCorrect ? styles.feedbackGood : styles.feedbackTry,
                 ]}
               >
                 <Text style={styles.feedbackText}>{feedback.text}</Text>
                 {feedback.isCorrect ? (
-                  <PastelButton
+                  <ClayButton
+                    tone="green"
+                    size="md"
                     title={
                       currentIndex < questions.length - 1
                         ? t('lesson.next')
                         : t('lesson.finish')
                     }
-                    icon={<Glyph name={currentIndex < questions.length - 1 ? 'next' : 'check'} size={20} color={kidTones.sky.onFill} strokeWidth={3} />}
+                    icon={<Glyph name={currentIndex < questions.length - 1 ? 'next' : 'check'} size={20} color={clayTones.green.ink} strokeWidth={3} />}
                     onPress={handleNextQuestion}
-                    variant="primary"
                     style={{ ...styles.nextFeedbackBtn, ...styles.quizNextFeedbackBtn }}
                     textStyle={styles.nextFeedbackBtnText}
                   />
@@ -1490,7 +1497,6 @@ export default function GameRunnerScreen() {
                 styles.promptCard,
                 isQuizMode && !isBalloonPop && styles.quizPromptCard,
                 gameType === 'balloon-pop' && styles.balloonPromptCard,
-                shadows.soft,
               ]}
             >
               {gameType === 'balloon-pop' && (
@@ -1504,13 +1510,13 @@ export default function GameRunnerScreen() {
                 // Zero-scroll layout: the prompt already names the balloon, so the generic 🎈 box
                 // and the labelled 50px speaker are replaced by one compact row.
                 <View style={styles.balloonPromptRow}>
+                  <AudioSpeakerButton
+                    onPress={() => speak(getLocalizedAudioText(currentQ), language)}
+                    size={44}
+                  />
                   <Text style={[styles.promptText, styles.balloonPromptText]} numberOfLines={3}>
                     {getLocalizedPrompt(currentQ)}
                   </Text>
-                  <AudioSpeakerButton
-                    onPress={() => speak(getLocalizedAudioText(currentQ), language)}
-                    size={36}
-                  />
                 </View>
               ) : (
                 <>
@@ -1768,148 +1774,69 @@ export default function GameRunnerScreen() {
 
                 if (gameType === 'balloon-pop') {
                   const isPopped = isAnswered && isSelected;
-                  // After the single pop, the right balloon is shown (green rim + star), others dim.
+                  // After the single pop, the right balloon is shown (green glow + star), others dim.
                   const showRightBalloon = isAnswered && isCorrect && !isSelected;
-                  const balloonOpacity = isAnswered && !isSelected && !isCorrect ? 0.45 : 1;
-                  const balloonBorder = showRightBalloon ? '#22C55E' : '#FFFFFF';
                   const cleanLabel = option.label.replace(/^🎈\s*/, '').trim();
-                  const burstStyle = isPopped
-                    ? {
-                        opacity: popAnim.interpolate({ inputRange: [0, 0.35, 1], outputRange: [1, 0.9, 0] }),
-                        transform: [{ scale: popAnim.interpolate({ inputRange: [0, 0.35, 1], outputRange: [1, 1.28, 1.5] }) }],
-                      }
-                    : null;
+                  const glossyColor = option.color || BALLOON_COLORS[optIdx % BALLOON_COLORS.length];
 
                   return (
                     <TouchableOpacity
                       key={option.id}
                       onPress={() => handleBalloonPop(option)}
                       disabled={isAnswered}
-                      activeOpacity={0.82}
+                      activeOpacity={0.88}
                       accessibilityRole="button"
                       accessibilityLabel={cleanLabel}
-                      style={[styles.balloonWrapper, { width: balloonCellW, opacity: balloonOpacity }]}
+                      style={[styles.balloonWrapper, { width: balloonCellW }]}
                     >
-                      <Animated.View style={[styles.balloonInflated, burstStyle]}>
-                        {/* 3D Inflatable Balloon Body */}
-                        <View
-                          style={[
-                            styles.balloonBody,
-                            {
-                              width: Math.max(104, Math.round(balloonCellW * 0.94)),
-                              height: Math.max(118, balloonBodyH),
-                              borderTopLeftRadius: Math.round(balloonCellW * 0.45),
-                              borderTopRightRadius: Math.round(balloonCellW * 0.45),
-                              borderBottomLeftRadius: Math.round(balloonCellW * 0.38),
-                              borderBottomRightRadius: Math.round(balloonCellW * 0.38),
-                              backgroundColor: balloonColor,
-                              borderColor: balloonBorder,
-                            },
-                            shadows.soft,
-                          ]}
-                        >
-                          {/* 3D Gloss Shine Reflection */}
-                          <View style={styles.balloonGlossShine} />
-
-                          {/* Centered Balloon Text */}
-                          <Text
-                            style={[
-                              styles.balloonText,
-                              cleanLabel.length > 5 ? styles.balloonTextSmall : null,
-                            ]}
-                            numberOfLines={2}
-                            adjustsFontSizeToFit
-                          >
-                            {cleanLabel}
-                          </Text>
-
-                          {showRightBalloon ? (
-                            <View style={styles.balloonBadge}>
-                              <Art.StarArt size={22} />
-                            </View>
-                          ) : null}
-                        </View>
-
-                        {/* Tied Knot */}
-                        <View
-                          style={[
-                            styles.balloonKnot,
-                            { borderBottomColor: balloonColor },
-                          ]}
-                        />
-
-                        {/* Dangling String */}
-                        <View style={styles.balloonString} />
-                      </Animated.View>
-
-                      {/* Pop burst: bits fly out, then the result badge springs in */}
-                      {isPopped ? (
-                        <View pointerEvents="none" style={styles.balloonBurst}>
-                          {BALLOON_BURST_ANGLES.map((deg, i) => {
-                            const rad = (deg * Math.PI) / 180;
-                            return (
-                              <Animated.View
-                                key={deg}
-                                style={[
-                                  styles.balloonShard,
-                                  {
-                                    backgroundColor: i % 2 === 0 ? balloonColor : '#FFFFFF',
-                                    borderColor: balloonColor,
-                                    opacity: popAnim.interpolate({ inputRange: [0, 0.1, 0.7, 1], outputRange: [0, 1, 1, 0] }),
-                                    transform: [
-                                      { translateX: popAnim.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(rad) * BALLOON_BURST_RADIUS] }) },
-                                      { translateY: popAnim.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(rad) * BALLOON_BURST_RADIUS] }) },
-                                      { scale: popAnim.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.4, 1.15, 0.6] }) },
-                                    ],
-                                  },
-                                ]}
-                              />
-                            );
-                          })}
-                          <Animated.View
-                            style={[
-                              styles.balloonResultBadge,
-                              {
-                                borderColor: isCorrect ? '#22C55E' : '#DC2626',
-                                opacity: popAnim.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, 0, 1] }),
-                                transform: [{ scale: popAnim.interpolate({ inputRange: [0, 0.5, 0.8, 1], outputRange: [0.3, 0.3, 1.15, 1] }) }],
-                              },
-                            ]}
-                          >
+                      <GlossyBalloon
+                        color={glossyColor}
+                        label={cleanLabel}
+                        width={balloonCellW}
+                        index={optIdx}
+                        popped={isPopped && isCorrect}
+                        wrong={isPopped && !isCorrect}
+                        reveal={showRightBalloon}
+                        dimmed={isAnswered && !isSelected && !isCorrect}
+                        progress={popAnim}
+                        badge={
+                          <View style={[styles.balloonResultBadge, { borderColor: isCorrect ? clayTones.green.d : clayTones.coral.d }]}>
                             {isCorrect ? (
                               <Art.StarArt size={30} />
                             ) : (
-                              <Glyph name="close" size={22} color="#DC2626" strokeWidth={3.4} />
+                              <Glyph name="close" size={22} color={clayTones.coral.d} strokeWidth={3.4} />
                             )}
-                          </Animated.View>
-                        </View>
-                      ) : null}
+                          </View>
+                        }
+                      />
                     </TouchableOpacity>
                   );
                 }
 
                 // Tactile 3D Cards for all other games
-                let cardBg: string = colors.card;
-                let cardBorder: string = '#E2E8F0';
-                let cardBottomBorder: string = '#CBD5E1';
+                const idleTone = OPTION_TONES[optIdx % OPTION_TONES.length];
+                let cardBg: string = idleTone.face;
+                let cardBorder: string = '#FFFFFF';
+                let cardBottomBorder: string = idleTone.lip;
 
                 if (isAnswered) {
                   if (isSelected && isCorrect) {
-                    cardBg = '#DCFCE7';
-                    cardBorder = '#22C55E';
-                    cardBottomBorder = '#16A34A';
+                    cardBg = clayTones.green.hi;
+                    cardBorder = clayTones.green.c;
+                    cardBottomBorder = clayTones.green.d;
                   } else if (isSelected && !isCorrect) {
-                    cardBg = '#FEE2E2';
-                    cardBorder = '#EF4444';
-                    cardBottomBorder = '#DC2626';
+                    cardBg = '#FFD9D3';
+                    cardBorder = clayTones.coral.c;
+                    cardBottomBorder = clayTones.coral.d;
                   } else if (isCorrect) {
-                    cardBg = '#F0FDF4';
-                    cardBorder = '#86EFAC';
-                    cardBottomBorder = '#4ADE80';
+                    cardBg = '#E9F9E4';
+                    cardBorder = clayTones.green.hi;
+                    cardBottomBorder = clayTones.green.c;
                   }
                 } else if (isSelected) {
-                  cardBorder = colors.accent;
-                  cardBottomBorder = colors.accent;
+                  cardBg = '#EAF7FF';
+                  cardBorder = clayTones.sky.c;
+                  cardBottomBorder = clayTones.sky.d;
                 }
 
                 const highlighted = isAnswered ? isSelected || isCorrect : isSelected;
@@ -1952,7 +1879,6 @@ export default function GameRunnerScreen() {
                         borderBottomColor: cardBottomBorder,
                       },
                       highlighted && styles.optionHighlighted,
-                      shadows.soft,
                       answerMotion,
                     ]}
                   >
@@ -2010,7 +1936,7 @@ export default function GameRunnerScreen() {
                                 },
                               ]}
                             >
-                              <Glyph name={i % 2 ? 'sparkle' : 'star'} size={16} color={i % 2 ? '#F59E0B' : '#10B981'} strokeWidth={2.4} />
+                              <Glyph name={i % 2 ? 'sparkle' : 'star'} size={18} color={i % 2 ? '#FFC21A' : clayTones.green.d} strokeWidth={2.4} />
                             </Animated.View>
                           );
                         })}
@@ -2028,9 +1954,7 @@ export default function GameRunnerScreen() {
                   styles.feedbackBanner,
                   isQuizMode && styles.quizFeedbackBanner,
                   isBalloonPop && styles.balloonFeedbackBanner,
-                  {
-                    backgroundColor: feedback.isCorrect ? colors.mint : colors.yellow,
-                  },
+                  feedback.isCorrect ? styles.feedbackGood : styles.feedbackTry,
                 ]}
               >
                 <Text style={styles.feedbackText}>{feedback.text}</Text>
@@ -2040,15 +1964,16 @@ export default function GameRunnerScreen() {
 
                 {/* Balloon Pop always advances by itself; hide Next when out of hearts so round finishes cleanly. */}
                 {!isBalloonPop && !(usesLives && lives <= 0) ? (
-                  <PastelButton
+                  <ClayButton
+                    tone="green"
+                    size="md"
                     title={
                       currentIndex < questions.length - 1
                         ? t('lesson.next')
                         : t('lesson.finish')
                     }
-                    icon={<Glyph name={currentIndex < questions.length - 1 ? 'next' : 'check'} size={20} color={kidTones.sky.onFill} strokeWidth={3} />}
+                    icon={<Glyph name={currentIndex < questions.length - 1 ? 'next' : 'check'} size={20} color={clayTones.green.ink} strokeWidth={3} />}
                     onPress={handleNextQuestion}
-                    variant="primary"
                     style={
                       isQuizMode
                         ? { ...styles.nextFeedbackBtn, ...styles.quizNextFeedbackBtn }
@@ -2093,7 +2018,7 @@ export default function GameRunnerScreen() {
                   t('games.gameOver').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim()
             }
           >
-            <View style={[styles.victoryScoreCard, clayShadow(1)]}>
+            <View style={styles.victoryScoreCard}>
               {/* The only star rating in the popup (the old meter under it drew a second row). */}
               <View style={styles.victoryStars} accessibilityLabel={`${stars} of 3 stars`}>
                 {[0, 1, 2].map((i) => (
@@ -2133,19 +2058,19 @@ export default function GameRunnerScreen() {
             {/* Stacked full-width actions: two side-by-side buttons were squeezed on phones. */}
             <View style={styles.victoryActions}>
               <ClayButton
-                tone="mint"
+                tone="green"
                 size="lg"
-                icon={<Glyph name="replay" size={20} color={kidTones.mint.onFill} />}
+                icon={<Glyph name="replay" size={20} color={clayTones.green.ink} />}
                 title={t('games.playAgain')}
-                textStyle={{ color: kidTones.mint.onFill }}
+                textStyle={{ color: clayTones.green.ink }}
                 onPress={() => guestGate.guard(initGame)}
                 style={styles.victoryBtn}
               />
               {nextGameRoute ? (
                 <ClayButton
-                  tone="lavender"
+                  tone="purple"
                   size="lg"
-                  icon={<Glyph name="next" size={20} />}
+                  icon={<Glyph name="next" size={20} color="#FFFFFF" />}
                   title={language === 'gu' ? 'આગલી રમત' : language === 'hi' ? 'अगला खेल' : 'Next Game'}
                   onPress={() => router.replace(nextGameRoute)}
                   style={styles.victoryBtn}
@@ -2156,7 +2081,7 @@ export default function GameRunnerScreen() {
                 size="md"
                 icon={<Art.GamepadArt size={23} />}
                 title={t('games.title')}
-                textStyle={{ color: kidPalette.inkSoft }}
+                textStyle={{ color: clayInk.ink }}
                 onPress={() => router.replace('/games')}
                 style={styles.victoryBtn}
               />
@@ -2175,54 +2100,26 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   hud: {
-    backgroundColor: kidPalette.surface,
-    borderRadius: kidRadii.card,
-    borderWidth: 2,
-    borderColor: kidPalette.softBorder,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E5E7EB',
-    padding: 12,
     gap: 10,
     marginBottom: spacing.lg,
   },
   hudTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
     gap: 8,
   },
-  hudMode: {
-    fontSize: 22,
+  hudLivesFace: {
+    minHeight: 46,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   hudCoins: {
     marginLeft: 'auto',
-    backgroundColor: kidTones.sun.fill,
-    borderRadius: 18,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderBottomWidth: 3,
-    borderBottomColor: kidTones.sun.edge,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  hudCoinsText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: kidTones.sun.onFill,
+    minWidth: 74,
   },
   hudScore: {
-    backgroundColor: kidTones.lavender.fill,
-    borderRadius: 18,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderBottomWidth: 3,
-    borderBottomColor: kidTones.lavender.edge,
-  },
-  hudScoreText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    minWidth: 82,
   },
   correctFlash: {
     position: 'absolute',
@@ -2230,37 +2127,43 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: kidTones.mint.fill,
+    backgroundColor: '#FFE27A',
   },
   victoryScoreCard: {
     width: '100%',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: kidBackdrops.cream,
-    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
     borderWidth: 2,
-    borderColor: kidPalette.softBorder,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#F2DFC2',
     paddingVertical: 16,
     paddingHorizontal: 18,
   },
   victoryScoreValue: {
-    fontSize: 34,
-    lineHeight: 44,
-    fontWeight: '700',
-    color: kidPalette.ink,
+    fontSize: 36,
+    lineHeight: 46,
+    fontWeight: '900',
+    color: clayInk.ink,
     textAlign: 'center',
   },
   victoryProgressTrack: {
     width: '100%',
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#FDE7C2',
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: '#EEF6FF',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     overflow: 'hidden',
   },
   victoryProgressFill: {
     height: '100%',
-    borderRadius: 6,
-    backgroundColor: kidTones.sun.fill,
+    borderRadius: 8,
+    backgroundColor: clayTones.green.c,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.green.d,
   },
   victoryActions: {
     width: '100%',
@@ -2316,17 +2219,19 @@ const styles = StyleSheet.create({
   },
   victorySub: {
     fontSize: 16,
-    fontWeight: '700',
-    color: kidPalette.inkMuted,
+    fontWeight: '800',
+    color: clayInk.sub,
     textAlign: 'center',
   },
   victoryCoins: {
-    backgroundColor: kidTones.sun.fill,
+    backgroundColor: clayTones.button.c,
     borderRadius: 24,
     paddingHorizontal: 20,
     paddingVertical: 10,
+    borderTopWidth: 2,
+    borderTopColor: clayTones.button.hi,
     borderBottomWidth: 5,
-    borderBottomColor: kidTones.sun.edge,
+    borderBottomColor: clayTones.button.d,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -2334,14 +2239,15 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   victoryCoinsText: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: kidTones.sun.onFill,
+    fontSize: 24,
+    fontWeight: '900',
+    color: clayTones.button.ink,
   },
   victoryHint: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: kidTones.coral.text,
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '800',
+    color: clayTones.coral.d,
     textAlign: 'center',
   },
   container: {
@@ -2419,13 +2325,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   quizPromptText: {
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 20,
+    lineHeight: 28,
     marginBottom: 6,
   },
   quizPromptTextCompact: {
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 17,
+    lineHeight: 24,
     marginBottom: 4,
   },
   fillBlankWrap: {
@@ -2434,10 +2340,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 18,
+    backgroundColor: '#F6F1FF',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#E2D8F7',
+    borderRadius: 20,
     paddingHorizontal: 16,
     paddingVertical: 8,
     marginTop: 2,
@@ -2452,23 +2360,23 @@ const styles = StyleSheet.create({
   },
   fillBlankChar: {
     fontSize: 28,
-    fontWeight: '700',
-    color: '#0F172A',
-    lineHeight: 36,
+    fontWeight: '900',
+    color: clayInk.ink,
+    lineHeight: 38,
   },
   fillBlankCharCompact: {
     fontSize: 23,
     lineHeight: 30,
   },
   fillBlankSlot: {
-    minWidth: 42,
-    height: 40,
+    minWidth: 44,
+    height: 44,
     paddingHorizontal: 8,
-    borderRadius: 12,
-    backgroundColor: '#FAF5FF',
-    borderWidth: 2,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2.5,
     borderStyle: 'dashed',
-    borderColor: '#9333EA',
+    borderColor: clayTones.purple.c,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2478,19 +2386,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   fillBlankSlotCorrect: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#16A34A',
+    backgroundColor: '#E9F9E4',
+    borderColor: clayTones.green.d,
     borderStyle: 'solid',
   },
   fillBlankSlotWrong: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#DC2626',
+    backgroundColor: '#FFE4DF',
+    borderColor: clayTones.coral.d,
     borderStyle: 'solid',
   },
   fillBlankSlotText: {
     fontSize: 24,
-    fontWeight: '700',
-    color: '#7E22CE',
+    fontWeight: '900',
+    color: clayTones.purple.d,
   },
   quizImageBox: {
     width: 96,
@@ -2514,10 +2422,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   quizOptionCard: {
-    minHeight: 74,
+    minHeight: 76,
     paddingVertical: 14,
     paddingHorizontal: 14,
-    borderBottomWidth: 5,
+    borderBottomWidth: 7,
   },
   quizOptionCardRoomy: {
     minHeight: 108,
@@ -2530,9 +2438,11 @@ const styles = StyleSheet.create({
   },
   quizOptionLabel: {
     fontSize: 23,
+    lineHeight: 32,
   },
   quizOptionLabelCompact: {
     fontSize: 20,
+    lineHeight: 28,
   },
   quizFeedbackBanner: {
     marginTop: 10,
@@ -2548,56 +2458,63 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   balloonPromptCard: {
-    backgroundColor: '#F0F9FF',
-    borderColor: '#BAE6FD',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
     borderWidth: 2,
-    borderRadius: 22,
+    borderBottomWidth: 6,
+    borderBottomColor: '#DCEBFA',
+    borderRadius: 30,
     paddingVertical: 10,
     paddingHorizontal: 12,
-    marginBottom: 10,
+    marginBottom: 14,
   },
   balloonSkyBanner: {
-    backgroundColor: '#E0F2FE',
-    paddingHorizontal: 12,
-    paddingVertical: 2,
+    backgroundColor: clayTones.sky.c,
+    paddingHorizontal: 14,
+    paddingVertical: 3,
     borderRadius: 14,
-    marginBottom: 6,
-    borderWidth: 1,
-    borderColor: '#7DD3FC',
+    marginBottom: 8,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.sky.d,
   },
   balloonSkyBannerText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#0369A1',
-    letterSpacing: 0.4,
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    textShadowColor: clayTones.sky.d,
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 1,
   },
   balloonPromptRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
+    justifyContent: 'flex-start',
+    gap: 12,
     alignSelf: 'stretch',
   },
   balloonPromptText: {
-    fontSize: 19,
-    lineHeight: 25,
-    color: '#0C4A6E',
+    fontSize: 21,
+    lineHeight: 30,
+    fontWeight: '900',
+    color: clayInk.ink,
     marginBottom: 0,
     flexShrink: 1,
+    textAlign: 'left',
   },
   balloonGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: BALLOON_GAP,
+    rowGap: 4,
     justifyContent: 'center',
     alignItems: 'flex-start',
     alignSelf: 'center',
     width: '100%',
   },
   balloonGridRoomy: {
-    rowGap: 18,
-    columnGap: 16,
-    paddingVertical: 8,
+    rowGap: 10,
+    columnGap: 18,
+    paddingVertical: 4,
   },
   balloonWrapper: {
     // The whole balloon (body + knot + string, ~104 x 140) is the touch target.
@@ -2625,15 +2542,16 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   balloonResultBadge: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     borderWidth: 3,
+    borderBottomWidth: 5,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#32235A',
+    shadowOffset: { width: 1, height: 5 },
     shadowOpacity: 0.18,
     shadowRadius: 6,
     elevation: 6,
@@ -2734,31 +2652,40 @@ const styles = StyleSheet.create({
   },
   promptCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 28,
     padding: spacing.xl,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xl,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: clayTones.white.d,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    elevation: 5,
   },
   promptText: {
     fontSize: 21,
-    fontWeight: '700',
-    color: '#1E293B',
+    lineHeight: 30,
+    fontWeight: '900',
+    color: clayInk.ink,
     textAlign: 'center',
     marginBottom: spacing.md,
-    letterSpacing: -0.3,
   },
   gameImageBox: {
     width: 140,
     height: 140,
-    borderRadius: 18,
+    borderRadius: 24,
     overflow: 'hidden',
     backgroundColor: '#fff',
     marginVertical: spacing.md,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#F2DFC2',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 0,
@@ -2773,7 +2700,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 24,
-    backgroundColor: '#F5EEFE',
+    backgroundColor: '#F1ECFF',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#DCD2F7',
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: spacing.md,
@@ -2803,62 +2734,57 @@ const styles = StyleSheet.create({
     width: 68,
     height: 76,
     borderRadius: 20,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1.5,
-    borderBottomWidth: 4,
-    borderColor: '#BFDBFE',
+    backgroundColor: '#EAF7FF',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: clayTones.sky.c,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 3 },
+    shadowColor: '#32235A',
+    shadowOffset: { width: 1, height: 5 },
     shadowOpacity: 0.1,
     shadowRadius: 6,
     elevation: 3,
   },
   sequenceTileText: {
     fontSize: 34,
-    fontWeight: '500',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: clayInk.ink,
     textAlign: 'center',
   },
   sequenceSlotCard: {
     width: 68,
     height: 76,
     borderRadius: 20,
-    backgroundColor: '#FAF5FF',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#C084FC',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 3,
+    borderColor: clayTones.purple.c,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#7C3AED',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
   },
   sequenceSlotText: {
     fontSize: 34,
-    fontWeight: '700',
-    color: '#7C3AED',
+    fontWeight: '900',
+    color: clayTones.purple.d,
     textAlign: 'center',
   },
   sequenceSlotCorrect: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#22C55E',
+    backgroundColor: '#E9F9E4',
+    borderColor: clayTones.green.d,
     borderStyle: 'solid',
   },
   sequenceSlotTextCorrect: {
-    color: '#15803D',
+    color: clayTones.green.ink,
   },
   sequenceSlotWrong: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#EF4444',
+    backgroundColor: '#FFE4DF',
+    borderColor: clayTones.coral.d,
     borderStyle: 'solid',
   },
   sequenceSlotTextWrong: {
-    color: '#B91C1C',
+    color: clayTones.coral.d,
   },
   counterRow: {
     flexDirection: 'row',
@@ -2883,17 +2809,21 @@ const styles = StyleSheet.create({
   optionCard: {
     width: '47%',
     minHeight: 84,
-    borderRadius: (typeof kidRadii !== 'undefined' && kidRadii?.card) ? kidRadii.card : 24,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.md,
-    borderWidth: 1.5,
-    // Chunky claymorphic 3D lip
-    borderBottomWidth: 6,
-    borderColor: (typeof kidPalette !== 'undefined' && kidPalette?.border) ? kidPalette.border : '#E2E8F0',
-    borderBottomColor: '#CBD5E1',
-    backgroundColor: (typeof kidPalette !== 'undefined' && kidPalette?.surface) ? kidPalette.surface : '#FFFFFF',
-    ...(typeof clayShadow === 'function' ? clayShadow(1) : {}),
+    borderWidth: 2,
+    // Chunky clay lip (one shadow layer only)
+    borderBottomWidth: 7,
+    borderColor: '#FFFFFF',
+    borderBottomColor: clayTones.white.d,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 4,
   },
   optionContentRow: {
     flexDirection: 'row',
@@ -2927,7 +2857,7 @@ const styles = StyleSheet.create({
   },
   optionHighlighted: {
     borderWidth: 3,
-    borderBottomWidth: 6,
+    borderBottomWidth: 7,
   },
   optionSelected: {
     borderColor: kidTones.sky.fill,
@@ -2940,16 +2870,18 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     fontSize: 24,
-    fontWeight: '500',
-    color: '#1E293B',
+    lineHeight: 34,
+    fontWeight: '900',
+    color: clayInk.ink,
     textAlign: 'center',
   },
   feedbackBanner: {
     marginTop: spacing.xl,
     padding: spacing.lg,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 24,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
     alignItems: 'center',
     width: '100%',
   },
@@ -2963,14 +2895,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   feedbackText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    fontSize: 19,
+    lineHeight: 27,
+    fontWeight: '900',
+    color: clayInk.ink,
     textAlign: 'center',
   },
   hintText: {
-    fontSize: 13,
-    color: colors.textSecondary,
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '700',
+    color: clayInk.sub,
     marginTop: spacing.xs,
     textAlign: 'center',
   },
@@ -2992,18 +2927,38 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   memoryCard: {
-    borderRadius: radii.md,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: colors.border,
+    borderBottomWidth: 6,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 1, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 4,
   },
   memoryCardBack: {
-    backgroundColor: colors.skyBlue,
+    backgroundColor: clayTones.purple.c,
+    borderColor: clayTones.purple.hi,
+    borderBottomColor: clayTones.purple.d,
   },
   memoryCardFlipped: {
-    backgroundColor: colors.card,
-    borderColor: colors.accent,
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
+    borderBottomColor: clayTones.sky.c,
+  },
+  memoryCardMatched: {
+    backgroundColor: '#E9F9E4',
+    borderBottomColor: clayTones.green.d,
+  },
+  feedbackGood: {
+    backgroundColor: clayTones.green.hi,
+    borderBottomColor: clayTones.green.d,
+  },
+  feedbackTry: {
+    backgroundColor: clayTones.yellow.hi,
+    borderBottomColor: clayTones.yellow.d,
   },
   memoryCardText: {
     fontSize: 28,
@@ -3057,8 +3012,8 @@ const styles = StyleSheet.create({
   },
   puzzleModeSelector: {
     flexDirection: 'row',
-    gap: 6,
-    marginBottom: 8,
+    gap: 8,
+    marginBottom: 10,
     justifyContent: 'center',
     flexWrap: 'wrap',
   },
@@ -3092,73 +3047,81 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   puzzleTitleText: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '900',
+    color: clayInk.ink,
     flex: 1,
     flexShrink: 1,
     marginRight: 6,
   },
   puzzlePeekBtn: {
     paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: radii.md,
-    backgroundColor: colors.skyBlue,
+    paddingHorizontal: 14,
+    minHeight: 40,
     flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
   puzzlePeekBtnText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#1E3A8A',
+    fontSize: 15,
   },
   puzzlePeekCard: {
     alignItems: 'center',
-    backgroundColor: colors.card,
+    backgroundColor: '#FFFFFF',
     padding: spacing.md,
-    borderRadius: radii.card,
+    borderRadius: 24,
     marginBottom: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: clayTones.white.d,
   },
   puzzlePeekImage: {
     width: 130,
     height: 130,
-    borderRadius: radii.md,
+    borderRadius: 18,
     marginBottom: spacing.xs,
   },
   puzzlePeekHint: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    fontWeight: '600',
+    fontSize: 15,
+    lineHeight: 21,
+    color: clayInk.sub,
+    fontWeight: '800',
+    textAlign: 'center',
   },
   puzzleBoard: {
-    backgroundColor: '#EDE9FE',
-    borderRadius: radii.card,
+    backgroundColor: '#EFE9FF',
+    borderRadius: 22,
     overflow: 'hidden',
     position: 'relative',
     marginVertical: 6,
-    borderWidth: 3,
-    borderColor: '#DDD6FE',
+    borderWidth: 5,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 10,
+    borderBottomColor: clayTones.purple.hi,
     alignSelf: 'center',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 12 },
+    shadowOpacity: 0.16,
+    shadowRadius: 14,
+    elevation: 6,
   },
   puzzleBoardSolved: {
-    borderColor: '#10B981',
-    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    borderBottomColor: clayTones.green.d,
   },
   puzzlePiece: {
     position: 'absolute',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
     overflow: 'hidden',
-    backgroundColor: '#DDD6FE',
+    backgroundColor: '#E2D8F7',
   },
   puzzlePieceSelected: {
-    borderWidth: 3,
-    borderColor: '#F59E0B',
+    borderWidth: 4,
+    borderColor: clayTones.yellow.c,
     zIndex: 10,
     elevation: 8,
   },
@@ -3179,11 +3142,13 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   puzzleSuccessCard: {
-    backgroundColor: '#ECFDF5',
-    borderWidth: 1.5,
-    borderColor: '#A7F3D0',
-    borderRadius: radii.card,
-    paddingVertical: 10,
+    backgroundColor: '#E9F9E4',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: clayTones.green.c,
+    borderRadius: 24,
+    paddingVertical: 12,
     paddingHorizontal: 14,
     alignItems: 'center',
     marginVertical: 8,
@@ -3193,14 +3158,17 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   puzzleSuccessTitle: {
-    fontSize: 17.5,
-    fontWeight: '600',
-    color: '#065F46',
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '900',
+    color: clayTones.green.ink,
     textAlign: 'center',
   },
   puzzleSuccessSub: {
-    fontSize: 13,
-    color: '#047857',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '700',
+    color: clayTones.green.ink,
     textAlign: 'center',
     marginTop: 2,
   },
@@ -3208,15 +3176,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.sm,
     width: '100%',
-    marginTop: 6,
+    marginTop: 8,
   },
   puzzleActionBtn: {
     flex: 1,
-    paddingVertical: 10,
-    minHeight: 52,
-    borderRadius: radii.card,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   puzzleActionBtnText: {
     fontSize: 16,
@@ -3231,20 +3194,28 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   findObjectPromptCard: {
-    backgroundColor: colors.card,
-    borderRadius: radii.card,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 28,
     paddingVertical: 12,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
-    borderWidth: 1.5,
-    borderColor: colors.border,
+    marginBottom: 12,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: clayTones.white.d,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    elevation: 5,
   },
   findObjectPromptText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    fontSize: 20,
+    lineHeight: 28,
+    fontWeight: '900',
+    color: clayInk.ink,
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -3255,14 +3226,16 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   findObjectVisualCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#F8FAFC',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: '#F1ECFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#DCD2F7',
   },
   findObjectVisualEmoji: {
     fontSize: 32,
@@ -3275,23 +3248,29 @@ const styles = StyleSheet.create({
   },
   findObjectCard: {
     width: '48.2%',
-    minHeight: 88,
-    borderRadius: radii.card,
+    minHeight: 96,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 10,
     paddingHorizontal: 8,
     borderWidth: 2,
-    borderColor: colors.border,
+    borderBottomWidth: 7,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 4,
   },
   findObjectCardEmoji: {
     fontSize: 34,
     marginBottom: 4,
   },
   findObjectCardLabel: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: colors.textPrimary,
+    fontSize: 17,
+    lineHeight: 24,
+    fontWeight: '900',
+    color: clayInk.ink,
     textAlign: 'center',
     marginTop: 4,
   },

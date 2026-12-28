@@ -6,8 +6,8 @@ import {
   StyleSheet,
   Animated,
   Platform,
-  TouchableOpacity,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -347,11 +347,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: '#BAE6FD',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   langPillText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: '#0369A1',
   },
@@ -375,8 +377,8 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 26,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 12,
     textAlign: 'center',
   },
@@ -392,19 +394,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF3C7',
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 6,
+    borderBottomColor: '#FFDB4B',
   },
   warnTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '900',
     color: '#B45309',
     textAlign: 'center',
   },
   desc: {
     fontSize: 15,
     lineHeight: 22,
-    color: '#475569',
+    color: '#5F5A8E',
     textAlign: 'center',
-    fontWeight: '600',
+    fontWeight: '700',
   },
   progressTrack: {
     width: '100%',
@@ -423,19 +427,19 @@ const styles = StyleSheet.create({
   },
   percentText: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '900',
     color: '#0284C7',
   },
   bytesText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#0369A1',
   },
   hintText: {
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     textAlign: 'center',
-    lineHeight: 19,
+    lineHeight: 21,
   },
   retryBtn: {
     width: '100%',
@@ -447,8 +451,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   skipBtnText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#0369A1',
     textDecorationLine: 'underline',
     textAlign: 'center',

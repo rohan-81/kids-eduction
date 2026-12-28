@@ -1,6 +1,7 @@
 import { accessibilityText } from '../src/localization/accessibility';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, TouchableOpacity, Platform, Animated, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Animated, useWindowDimensions } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { Image } from 'expo-image';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -134,7 +135,7 @@ const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unl
           {!unlocked && (
             <View pointerEvents="none" style={styles.lockOverlay}>
               <View style={styles.lockOverlayBadge}>
-                <Glyph name="lock" size={Math.max(18, Math.round(width * 0.17))} color="#64748B" strokeWidth={2.6} />
+                <Glyph name="lock" size={Math.max(18, Math.round(width * 0.17))} color="#5F5A8E" strokeWidth={2.6} />
               </View>
             </View>
           )}
@@ -771,8 +772,8 @@ const styles = StyleSheet.create({
   },
   modePillInactive: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
-    borderBottomColor: '#CBD5E1',
+    borderColor: '#EFE7F8',
+    borderBottomColor: '#E3D8F1',
   },
   modePillActiveAlbum: {
     backgroundColor: kidTones.lavender.fill,
@@ -803,7 +804,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   modeCountText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '500',
     color: '#B45309',
   },
@@ -830,25 +831,25 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '900',
     color: kidPalette.ink,
   },
   heroCount: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '900',
     color: kidTones.lavender.text,
     marginTop: 2,
   },
   heroCountSub: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: kidPalette.inkMuted,
   },
   heroTip: {
     flexShrink: 1,
     minWidth: 0,
-    lineHeight: 17,
-    fontSize: 12.5,
+    lineHeight: 21,
+    fontSize: 15,
     fontWeight: '700',
     color: kidPalette.inkMuted,
     marginTop: 4,
@@ -897,7 +898,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: 18,
     lineHeight: 26,
-    fontWeight: '700',
+    fontWeight: '900',
     color: kidPalette.ink,
   },
   showcaseStateBadge: {
@@ -908,7 +909,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   showcaseStatus: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: kidPalette.inkMuted,
     marginTop: 2,
@@ -946,9 +947,9 @@ const styles = StyleSheet.create({
   tabInactive: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     borderBottomWidth: 3,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#E3D8F1',
   },
   tabIcon: {
     fontSize: 18,
@@ -1002,7 +1003,7 @@ const styles = StyleSheet.create({
     backgroundColor: kidTones.mint.edge,
   },
   cornerLocked: {
-    backgroundColor: '#94A3B8',
+    backgroundColor: '#7C77A8',
   },
   lockOverlay: {
     position: 'absolute',
@@ -1019,7 +1020,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: 'rgba(255,255,255,0.88)',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
   },
   newBadge: {
     position: 'absolute',
@@ -1031,7 +1032,7 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   newBadgeText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '500',
     color: '#FFFFFF',
   },
@@ -1051,7 +1052,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   coinPriceBadgeText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '500',
     color: '#B45309',
   },
@@ -1067,14 +1068,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     backgroundColor: '#FEF3C7',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#FCD34D',
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 2,
+    borderBottomWidth: 4,
+    borderBottomColor: '#F7BD00',
   },
   heroCoinText: {
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '800',
     color: '#92400E',
   },
@@ -1090,7 +1093,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   showcaseBuyText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
     color: kidTones.sun.onFill,
   },
@@ -1120,8 +1123,8 @@ const styles = StyleSheet.create({
     opacity: 0.62,
   },
   cardName: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 15,
+    lineHeight: 21,
     fontWeight: '700',
     color: kidPalette.inkSoft,
     textAlign: 'center',

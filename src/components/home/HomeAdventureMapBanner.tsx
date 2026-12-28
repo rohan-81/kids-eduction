@@ -4,10 +4,10 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../stickers/ClaySquash';
 import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { soundEffects } from '../../services/soundEffects';
@@ -71,9 +71,9 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="advOverlayGrad" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0%" stopColor="#1E1B4B" stopOpacity="0.88" />
-              <Stop offset="45%" stopColor="#312E81" stopOpacity="0.75" />
-              <Stop offset="100%" stopColor="#EA580C" stopOpacity="0.82" />
+              <Stop offset="0%" stopColor="#5B3FC4" stopOpacity="0.9" />
+              <Stop offset="50%" stopColor="#7457DA" stopOpacity="0.66" />
+              <Stop offset="100%" stopColor="#A88BFF" stopOpacity="0.2" />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#advOverlayGrad)" />
@@ -91,7 +91,7 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
             </Text>
           </View>
           <View style={[styles.levelPill, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
-            <Glyph name="star" size={12} color="#CA8A04" strokeWidth={1.5} />
+            <Glyph name="star" size={13} color="#D98318" strokeWidth={1.5} />
             <Text style={styles.levelPillText}>
               {language === 'gu' ? `લેવલ ${formatNumberDigits(currentLevel, language)}` : language === 'hi' ? `लेवल ${formatNumberDigits(currentLevel, language)}` : `Level ${currentLevel}`}
             </Text>
@@ -111,13 +111,13 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
         </Text>
 
         {/* Action Button */}
-        <View style={[styles.actionBtn, { flexDirection: 'row', alignItems: 'center', gap: 5 }, isNavigating && { opacity: 0.9, backgroundColor: '#FEF3C7' }]}>
+        <View style={[styles.actionBtn, { flexDirection: 'row', alignItems: 'center', gap: 5 }, isNavigating && { opacity: 0.9, backgroundColor: '#FFE88A' }]}>
           <Text style={styles.actionBtnText}>
             {isNavigating
               ? (language === 'gu' ? 'શરૂ થઈ રહ્યું છે...' : language === 'hi' ? 'शुरू हो रहा है...' : 'Opening...')
               : (language === 'gu' ? 'સાહસ શરૂ કરો' : language === 'hi' ? 'साहस शुरू करें' : 'Play Adventure')}
           </Text>
-          <Glyph name={isNavigating ? 'star' : 'next'} size={14} color="#EA580C" strokeWidth={3} />
+          <Glyph name={isNavigating ? 'star' : 'next'} size={14} color="#6B3300" strokeWidth={3} />
         </View>
       </View>
     </Bouncy3DButton>
@@ -127,14 +127,16 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
 const styles = StyleSheet.create({
   bannerCard: {
     width: '100%',
-    height: 165,
-    borderRadius: 24,
+    height: 172,
+    borderRadius: 26,
     overflow: 'hidden',
     position: 'relative',
     marginBottom: 14,
-    backgroundColor: '#312E81',
-    borderWidth: 1.5,
-    borderColor: '#FDBA74',
+    backgroundColor: '#7457DA',
+    borderWidth: 2,
+    borderColor: '#C3B0FF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#5B3FC4',
   },
   bannerImage: {
     width: '100%',
@@ -153,60 +155,69 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   badgePill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(255, 255, 255, 0.24)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 14,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: 'rgba(255, 255, 255, 0.4)',
   },
   badgePillText: {
     color: '#FFFFFF',
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '800',
   },
   levelPill: {
-    backgroundColor: '#FEF08A',
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 14,
+    borderBottomWidth: 3,
+    borderBottomColor: '#E6DCF2',
   },
   levelPillText: {
-    color: '#854D0E',
-    fontSize: 11,
-    fontWeight: '500',
+    color: '#2B2757',
+    fontSize: 14,
+    fontWeight: '900',
   },
   bannerTitle: {
     color: '#FFFFFF',
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 23,
+    fontWeight: '900',
     letterSpacing: -0.3,
-    textShadowColor: 'rgba(0, 0, 0, 0.35)',
+    textShadowColor: 'rgba(58, 42, 133, 0.6)',
     textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    textShadowRadius: 2,
   },
   bannerSubtitle: {
-    color: '#FED7AA',
-    fontSize: 12,
-    fontWeight: '600',
-    lineHeight: 16,
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+    lineHeight: 21,
+    textShadowColor: 'rgba(58, 42, 133, 0.5)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
   actionBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 14,
+    backgroundColor: '#FFD84A',
+    paddingVertical: 9,
+    paddingHorizontal: 18,
+    borderRadius: 18,
     shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 3,
     elevation: 2,
+    borderWidth: 2,
+    borderColor: '#FFE88A',
+    borderBottomWidth: 5,
+    borderBottomColor: '#D9A000',
   },
   actionBtnText: {
-    color: '#EA580C',
-    fontSize: 12.5,
-    fontWeight: '500',
+    color: '#6B3300',
+    fontSize: 16,
+    fontWeight: '900',
     letterSpacing: 0.2,
   },
 });

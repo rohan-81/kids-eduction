@@ -4,12 +4,12 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   TextInput,
   Image,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
@@ -756,7 +756,7 @@ export default function AvatarScreen() {
               value={tempFirstName}
               onChangeText={setTempFirstName}
               placeholder={language === 'gu' ? 'દા.ત. આરવ / Aarav' : language === 'hi' ? 'उदा. आरव / Aarav' : 'e.g. Aarav'}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#7C77A8"
               maxLength={24}
             />
           </View>
@@ -771,7 +771,7 @@ export default function AvatarScreen() {
               value={tempLastName}
               onChangeText={setTempLastName}
               placeholder={language === 'gu' ? 'દા.ત. પટેલ / Patel' : language === 'hi' ? 'उदा. पटेल / Patel' : 'e.g. Patel'}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#7C77A8"
               maxLength={24}
             />
           </View>
@@ -948,7 +948,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   profileBadgePillText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '500',
     color: '#1E40AF',
   },
@@ -961,33 +961,35 @@ const styles = StyleSheet.create({
     borderColor: '#FDE047',
   },
   editProfileBtnText: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '500',
     color: '#92400E',
   },
   childNameTitle: {
     fontSize: 24,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 2,
   },
   childNameSub: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#64748B',
+    color: '#5F5A8E',
     marginBottom: 8,
   },
   dobPillRow: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F0FDF4',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#BBF7D0',
     borderRadius: 16,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginBottom: 12,
     gap: 8,
+    borderBottomWidth: 4,
+    borderBottomColor: '#6EF19C',
   },
   dobPillIcon: {
     fontSize: 18,
@@ -996,7 +998,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dobPillTitle: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '500',
     color: '#166534',
   },
@@ -1005,12 +1007,12 @@ const styles = StyleSheet.create({
     color: '#15803D',
   },
   dobPillPlaceholder: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '500',
     color: '#16A34A',
   },
   dobEditHint: {
-    fontSize: 14,
+    fontSize: 15,
   },
 
   colorPickerRow: {
@@ -1019,12 +1021,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 10,
     borderTopWidth: 1.5,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#F3EDFA',
   },
   colorPickerLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#3D3870',
   },
   colorDotsContainer: {
     flexDirection: 'row',
@@ -1041,13 +1043,13 @@ const styles = StyleSheet.create({
     ...shadows.soft,
   },
   colorDotSelected: {
-    borderColor: '#1E293B',
+    borderColor: '#2B2757',
     borderWidth: 2.5,
     transform: [{ scale: 1.15 }],
   },
   colorCheckMark: {
     color: '#FFFFFF',
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
   },
 
@@ -1085,7 +1087,7 @@ const styles = StyleSheet.create({
     borderColor: '#DDD6FE',
   },
   stageHeaderPillText: {
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '500',
     color: '#6D28D9',
     letterSpacing: 0.3,
@@ -1111,11 +1113,11 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   speechBubbleText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#0369A1',
     textAlign: 'center',
-    lineHeight: 19,
+    lineHeight: 21,
   },
   speechBubbleSoundBadge: {
     width: 22,
@@ -1205,6 +1207,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 6,
+    borderBottomColor: '#65C0FD',
   },
   charEmoji: {
     fontSize: 70,
@@ -1274,7 +1278,7 @@ const styles = StyleSheet.create({
   stageTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
     marginTop: 2,
     letterSpacing: 0.2,
   },
@@ -1291,8 +1295,8 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   stageHint: {
-    fontSize: 11.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#0369A1',
   },
 
@@ -1341,9 +1345,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   statLabel: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#5F5A8E',
     marginTop: 1,
   },
 
@@ -1354,7 +1358,7 @@ const styles = StyleSheet.create({
   sectionHeading: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   tabsRow: {
     flexDirection: 'row',
@@ -1367,7 +1371,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     // design system: clay
     minHeight: 52,
     borderRadius: kidRadii.pill,
@@ -1376,17 +1380,17 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   tabBtnActive: {
-    backgroundColor: '#0284C7',
-    borderColor: '#0284C7',
-    borderBottomColor: '#312E81',
+    backgroundColor: '#5CC6FF',
+    borderColor: '#8ED7FF',
+    borderBottomColor: '#2D93D6',
   },
   tabBtnText: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#64748B',
+    color: '#5F5A8E',
   },
   tabBtnTextActive: {
-    color: '#FFFFFF',
+    color: '#0B4A75',
   },
   itemsGrid: {
     flexDirection: 'row',
@@ -1403,8 +1407,8 @@ const styles = StyleSheet.create({
     padding: 12,
     alignItems: 'center',
     borderBottomWidth: 5,
-    borderColor: '#E2E8F0',
-    borderBottomColor: '#CBD5E1',
+    borderColor: '#EFE7F8',
+    borderBottomColor: '#E3D8F1',
     // design system: clay
     borderRadius: kidRadii.card,
     borderWidth: 1.5,
@@ -1420,9 +1424,9 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   itemName: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
     marginBottom: 8,
     textAlign: 'center',
   },
@@ -1431,18 +1435,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 5,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: '#86EFAC',
     width: '100%',
     alignItems: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#39E979',
   },
   equippedText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
     color: '#166534',
   },
   equipBtn: {
-    backgroundColor: '#0369A1',
+    backgroundColor: '#7FD86C',
     paddingVertical: 6,
     width: '100%',
     alignItems: 'center',
@@ -1451,12 +1457,14 @@ const styles = StyleSheet.create({
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
     borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
+    borderBottomColor: '#46A835',
+    borderTopWidth: 2,
+    borderTopColor: '#A5E496',
   },
   equipBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '500',
-    fontSize: 12,
+    color: '#1F5A14',
+    fontWeight: '900',
+    fontSize: 15,
   },
   buyBtn: {
     backgroundColor: '#EAB308',
@@ -1473,7 +1481,7 @@ const styles = StyleSheet.create({
   buyBtnText: {
     color: '#FFFFFF',
     fontWeight: '500',
-    fontSize: 11,
+    fontSize: 13,
   },
 
   /* 5. QUICK ACTIONS */
@@ -1499,14 +1507,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   actionCardTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   actionCardSub: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#5F5A8E',
     marginTop: 1,
   },
   actionCardArrow: {
@@ -1531,7 +1539,7 @@ const styles = StyleSheet.create({
     maxWidth: 450,
     width: '100%',
     padding: spacing.lg,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     // design system: clay
     borderRadius: kidRadii.card,
     borderWidth: 1.5,
@@ -1556,16 +1564,16 @@ const styles = StyleSheet.create({
   },
   modalHeading: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
   },
   modalHeaderTitleCol: {
     flex: 1,
   },
   modalSubheading: {
-    fontSize: 11.5,
-    color: '#64748B',
-    fontWeight: '600',
+    fontSize: 15,
+    color: '#5F5A8E',
+    fontWeight: '700',
     marginTop: 1,
   },
   modalScroll: {
@@ -1575,9 +1583,9 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   modalInputLabel: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#475569',
+    color: '#5F5A8E',
     marginBottom: 6,
   },
   // Soft pastel input (radius 18, 2px border)
@@ -1589,8 +1597,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     minHeight: 54,
     fontSize: 16.5,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontWeight: '700',
+    color: '#2B2757',
     ...webStyle({ outlineStyle: 'none' }),
   },
   funBtnRow: {
@@ -1605,15 +1613,15 @@ const styles = StyleSheet.create({
     flexBasis: 130,
   },
   dobHelperText: {
-    fontSize: 11,
-    color: '#64748B',
-    fontWeight: '600',
+    fontSize: 13,
+    color: '#5F5A8E',
+    fontWeight: '700',
     marginTop: 4,
   },
   chipsTitle: {
-    fontSize: 11.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
     marginBottom: 8,
   },
   chipsRow: {
@@ -1631,7 +1639,7 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   nameChipText: {
-    fontSize: 11.5,
+    fontSize: 15,
     fontWeight: '500',
     color: '#1D4ED8',
   },
@@ -1645,7 +1653,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
     // design system: clay
     minHeight: 52,
     borderRadius: kidRadii.pill,
@@ -1654,13 +1662,13 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   modalCancelBtnText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#475569',
+    color: '#5F5A8E',
   },
   modalSaveBtn: {
     flex: 1.5,
-    backgroundColor: '#0284C7',
+    backgroundColor: '#7FD86C',
     paddingVertical: 12,
     alignItems: 'center',
     // design system: clay
@@ -1668,22 +1676,24 @@ const styles = StyleSheet.create({
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
     borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
+    borderBottomColor: '#46A835',
   },
   modalSaveBtnText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: '#FFFFFF',
   },
   dobPickerButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#C7D2FE',
+    borderColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: 12,
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   dobPickerButtonIcon: {
     fontSize: 22,
@@ -1692,14 +1702,14 @@ const styles = StyleSheet.create({
   dobPickerButtonText: {
     fontSize: 15,
     fontWeight: '500',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   dobPickerButtonPlaceholder: {
     color: '#6366F1',
     fontWeight: '500',
   },
   dobPickerAgeBadge: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '500',
     color: '#8B5CF6',
     marginTop: 2,
@@ -1711,7 +1721,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   dobPickerActionText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '500',
     color: '#FFFFFF',
   },
