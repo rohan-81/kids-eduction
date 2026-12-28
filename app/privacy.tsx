@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, useWindowDimensions, TouchableOpacity, Linking } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useWindowDimensions, Linking } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSettings } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
@@ -209,24 +210,28 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     padding: 20,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     gap: 14,
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#E8F7FF',
     borderRadius: 14,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#8ED7FF',
   },
   badgeText: {
     flex: 1,
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '700',
     color: '#1D4ED8',
   },
@@ -234,25 +239,25 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingTop: 6,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#F3EDFA',
   },
   sectionTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   sectionBody: {
-    fontSize: 13.5,
+    fontSize: 15,
     lineHeight: 20,
-    color: '#475569',
+    color: '#5F5A8E',
     fontWeight: '500',
   },
   footerText: {
     marginTop: 6,
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
     textAlign: 'center',
-    fontWeight: '600',
+    fontWeight: '700',
   },
   linksRow: {
     flexDirection: 'row',
@@ -261,23 +266,26 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   linkBtn: {
-    backgroundColor: '#F0F9FF',
-    borderWidth: 1,
-    borderColor: '#BAE6FD',
-    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#E6DCF2',
+    borderRadius: 18,
     paddingHorizontal: 12,
     paddingVertical: 10,
     minHeight: 44,
     justifyContent: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#CFC0E8',
   },
   deleteLinkBtn: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECACA',
+    backgroundColor: '#FFF1EF',
+    borderColor: '#FFD2CB',
+    borderBottomColor: '#F5A59A',
   },
   linkBtnText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: '#0369A1',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#2F7FC8',
   },
 });
 

@@ -11,6 +11,16 @@ import { audioService } from '../services/audioService';
 import { AppIcon } from './AppIcon';
 import { formatNumberDigits } from '../utils/languageData';
 import type { AppRoute } from '../utils/navigationHelper';
+import { clayInk, clayTones } from '../theme/clayTheme';
+
+/** One soft clay shadow (no elevation stacks). */
+const clayShadow = {
+  shadowColor: '#32235A',
+  shadowOffset: { width: 2, height: 5 },
+  shadowOpacity: 0.12,
+  shadowRadius: 8,
+  elevation: 3,
+};
 
 interface HeaderProps {
   title?: string;
@@ -128,9 +138,9 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             <View pointerEvents="none">
               <Svg width={isNarrow ? 18 : 22} height={isNarrow ? 18 : 22} viewBox="0 0 24 24" fill="none">
                 <Path
-                  d="M19 12H5M12 19L5 12L12 5"
-                  stroke="#475569"
-                  strokeWidth={2.4}
+                  d="M15 4L7 12L15 20"
+                  stroke={clayInk.ink}
+                  strokeWidth={3.4}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -242,47 +252,52 @@ const styles = StyleSheet.create({
     height: 24,
   },
   title: {
-    fontSize: 17,
-    lineHeight: 21,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 20,
+    lineHeight: 26,
+    fontWeight: '900',
+    color: clayInk.ink,
     letterSpacing: -0.2,
     textAlign: 'center',
     width: '100%',
     overflow: 'hidden',
   },
   titleNarrow: {
-    fontSize: 15,
-    lineHeight: 19,
+    fontSize: 16,
+    lineHeight: 21,
   },
   // Chunky tactile circle (back / sound) with a 3D lip
+  // White clay circle (back / sound): top-left rim light, thick lilac lip, one soft shadow
   circleBtn: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderBottomWidth: 4,
-    borderBottomColor: '#CBD5E1',
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: clayTones.white.d,
     alignItems: 'center',
     justifyContent: 'center',
+    ...clayShadow,
   },
   circleBtnNarrow: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
   },
   starBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    backgroundColor: clayTones.button.c,
+    paddingHorizontal: 12,
+    minHeight: 40,
     borderRadius: 20,
-    gap: 4,
-    borderWidth: 1,
-    borderColor: '#FDE68A',
+    gap: 5,
+    borderTopWidth: 1.5,
+    borderTopColor: clayTones.button.hi,
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.button.d,
+    ...clayShadow,
   },
   starBadgeNarrow: {
     paddingHorizontal: 7,
@@ -294,19 +309,20 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   starCount: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#B45309',
+    fontSize: 16,
+    fontWeight: '900',
+    color: clayTones.button.ink,
   },
   starCountNarrow: {
-    fontSize: 12,
+    fontSize: 14,
   },
   soundBtnActive: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#CBD5E1',
+    borderColor: '#FFFFFF',
   },
   soundBtnMuted: {
-    backgroundColor: '#FEF2F2',
-    borderColor: '#FECDD3',
+    backgroundColor: '#FFE4E1',
+    borderColor: '#FFE4E1',
+    borderBottomColor: '#F2B8B0',
   },
 });

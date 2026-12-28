@@ -198,7 +198,7 @@ const ChoiceCard: React.FC<{
           styles.card,
           isWide ? styles.cardWide : styles.cardTile,
           selected
-            ? { backgroundColor: spec.tint, borderColor: spec.fill, borderWidth: 3, borderBottomWidth: 6, borderBottomColor: spec.edge }
+            ? { backgroundColor: spec.tint, borderLeftWidth: 2.5, borderRightWidth: 2.5, borderLeftColor: spec.fill, borderRightColor: spec.fill, borderTopColor: spec.fill, borderBottomWidth: 8, borderBottomColor: spec.edge }
             : null,
           webStyle({ cursor: 'pointer' }),
         ]}
@@ -570,7 +570,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                     accessibilityLabel={accessibilityText(language, "Enter Custom Hero Name")}
                   >
                     <View style={[styles.customIconBadge, isCustomActive && styles.customIconBadgeActive]}>
-                      <PencilIcon size={18} color={isCustomActive ? '#B45309' : '#64748B'} />
+                      <PencilIcon size={18} color={isCustomActive ? '#B45309' : '#5F5A8E'} />
                     </View>
                     <Text style={[styles.customHeaderTitle, isCustomActive && styles.customHeaderTitleActive]}>
                       {tr(language, {
@@ -605,7 +605,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                         gu: 'બાળકનું નામ લખો (દા.ત. આરવ, દિયા)...',
                         hi: 'बच्चे का नाम लिखें (जैसे आरव, दिया)...',
                       })}
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor="#7C77A8"
                       maxLength={24}
                       autoCapitalize="words"
                       autoCorrect={false}
@@ -618,7 +618,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                         accessibilityRole="button"
                         accessibilityLabel={accessibilityText(language, "Clear custom name")}
                       >
-                        <Glyph name="close" size={14} color="#64748B" strokeWidth={3} />
+                        <Glyph name="close" size={14} color="#5F5A8E" strokeWidth={3} />
                       </Pressable>
                     ) : null}
                   </View>
@@ -778,7 +778,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
               sound={false}
               onPress={goBack}
               style={styles.backBtn}
-              icon={<Glyph name="back" size={22} color="#334155" strokeWidth={3.4} />}
+              icon={<Glyph name="back" size={22} color="#3D3870" strokeWidth={3.4} />}
               title={step === 1 ? tr(language, { en: 'Close', gu: 'બંધ', hi: 'बंद' }) : tr(language, { en: 'Back', gu: 'પાછળ', hi: 'पीछे' })}
               textStyle={styles.backText}
             />
@@ -815,7 +815,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: '#FDFBF7',
+    backgroundColor: '#FFF3E4',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 12,
@@ -827,12 +827,14 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 30,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#FFFFFF',
     overflow: 'hidden',
     ...Platform.select({
       web: webStyle({ boxShadow: '0 24px 60px rgba(120,72,32,0.16), 0 6px 16px rgba(15,23,42,0.06)' }),
       default: { shadowColor: '#784820', shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.16, shadowRadius: 24, elevation: 14 },
     }),
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   header: {
     paddingHorizontal: 18,
@@ -852,7 +854,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     flex: 1,
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: '900',
     color: '#FFFFFF',
     lineHeight: 30,
   },
@@ -876,12 +878,12 @@ const styles = StyleSheet.create({
   },
   trackerLine: {
     width: 40,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.3)',
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: 'rgba(255,255,255,0.35)',
   },
   trackerLineOn: {
-    backgroundColor: '#FDE68A',
+    backgroundColor: '#FFCF45',
   },
   trackerStar: {
     width: 38,
@@ -908,14 +910,14 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   heroBubble: {
-    width: 170,
-    height: 170,
-    borderRadius: 85,
-    backgroundColor: '#FEF3C7',
+    width: 176,
+    height: 176,
+    borderRadius: 88,
+    backgroundColor: '#FFF4D6',
     borderWidth: 3,
-    borderColor: '#FDE68A',
-    borderBottomWidth: 8,
-    borderBottomColor: '#F59E0B',
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 9,
+    borderBottomColor: '#FFCF45',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -926,8 +928,8 @@ const styles = StyleSheet.create({
   },
   heroName: {
     fontSize: 30,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
   },
   heroGrid: {
@@ -942,16 +944,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     borderBottomWidth: 5,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#E3D8F1',
     padding: 16,
     gap: 12,
     marginTop: 4,
     ...Platform.select({
       web: webStyle({ boxShadow: '0 4px 12px rgba(15,23,42,0.06)', cursor: 'pointer' }),
       default: {
-        shadowColor: '#0F172A',
+        shadowColor: '#2B2757',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.06,
         shadowRadius: 12,
@@ -960,11 +962,11 @@ const styles = StyleSheet.create({
     }),
   },
   customCardActive: {
-    backgroundColor: '#FFFDF5',
-    borderColor: '#F59E0B',
+    backgroundColor: '#FFF4D6',
+    borderColor: '#FFCF45',
     borderWidth: 2.5,
-    borderBottomWidth: 6,
-    borderBottomColor: '#D97706',
+    borderBottomWidth: 7,
+    borderBottomColor: '#D49F00',
   },
   customHeaderRow: {
     flexDirection: 'row',
@@ -972,43 +974,50 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   customIconBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#F3EEFA',
+    borderBottomWidth: 3,
+    borderBottomColor: '#E3D8F1',
     alignItems: 'center',
     justifyContent: 'center',
   },
   customIconBadgeActive: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFCF45',
+    borderBottomColor: '#D49F00',
   },
   customHeaderTitle: {
     flex: 1,
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#334155',
+    fontSize: 17,
+    fontWeight: '900',
+    color: '#2B2757',
   },
   customHeaderTitleActive: {
     color: '#78350F',
   },
   customActiveCheck: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: '#10B981',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#7FD86C',
+    borderBottomWidth: 3,
+    borderBottomColor: '#46A835',
     alignItems: 'center',
     justifyContent: 'center',
   },
   customInputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: Platform.OS === 'ios' ? 10 : 6,
     gap: 8,
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   customInputRowActive: {
     backgroundColor: '#FFFFFF',
@@ -1022,8 +1031,8 @@ const styles = StyleSheet.create({
   customTextInput: {
     flex: 1,
     fontSize: 16,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontWeight: '700',
+    color: '#2B2757',
     padding: 0,
     minHeight: 38,
     ...Platform.select({
@@ -1031,10 +1040,12 @@ const styles = StyleSheet.create({
     }),
   },
   clearBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#E2E8F0',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#F3EEFA',
+    borderBottomWidth: 3,
+    borderBottomColor: '#E3D8F1',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1044,14 +1055,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#F3EDFA',
     flexWrap: 'wrap',
     gap: 8,
   },
   avatarPickerLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
   },
   avatarChoices: {
     flexDirection: 'row',
@@ -1065,24 +1076,27 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 16,
     backgroundColor: '#F1F5F9',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#EFE7F8',
+    borderBottomWidth: 4,
+    borderBottomColor: '#ABBDD5',
   },
   avatarChoicePillActive: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
+    backgroundColor: '#FFCF45',
+    borderColor: '#FFDE80',
+    borderBottomColor: '#D49F00',
   },
   avatarChoiceThumb: {
     width: 22,
     height: 22,
   },
   avatarChoiceText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   avatarChoiceTextActive: {
-    color: '#92400E',
+    color: '#6B3B00',
   },
   grid: {
     flexDirection: 'row',
@@ -1107,8 +1121,8 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontSize: 19,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
   },
   toolRow: {
     width: '100%',
@@ -1117,17 +1131,18 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#E2E8F0',
-    borderBottomWidth: 5,
-    borderBottomColor: '#CBD5E1',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#E6DCF2',
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    ...Platform.select({
-      web: webStyle({ boxShadow: '0 4px 12px rgba(15,23,42,0.06)' }),
-      default: { shadowColor: '#0F172A', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.06, shadowRadius: 12, elevation: 2 },
-    }),
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.13,
+    shadowRadius: 10,
+    elevation: 4,
   },
   cardTile: {
     minHeight: 150,
@@ -1145,16 +1160,16 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   cardLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 16,
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
-    lineHeight: 20,
+    lineHeight: 22,
   },
   cardLabelWide: {
     flex: 1,
-    fontSize: 18,
-    lineHeight: 24,
+    fontSize: 19,
+    lineHeight: 26,
     textAlign: 'left',
   },
   glowRing: {
@@ -1170,12 +1185,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     right: 8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#10B981',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: '#7FD86C',
+    borderTopWidth: 2,
+    borderTopColor: '#A5E496',
+    borderBottomWidth: 4,
+    borderBottomColor: '#46A835',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1183,17 +1200,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     paddingHorizontal: 16,
-    paddingTop: 10,
+    paddingTop: 12,
     paddingBottom: 14,
     borderTopWidth: 2,
-    borderTopColor: '#F1EDE4',
+    borderTopColor: '#F3EDFA',
     backgroundColor: '#FFFFFF',
   },
   backBtn: {
     flex: 1,
   },
   backText: {
-    color: '#334155',
+    color: '#3D3870',
   },
   nextBtn: {
     flex: 1.6,
@@ -1217,17 +1234,21 @@ const styles = StyleSheet.create({
     top: 7,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#E11D48',
+    backgroundColor: '#CF4232',
   },
   launchFace: {
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#F43F5E',
+    backgroundColor: '#FF7563',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
     gap: 10,
+    borderTopWidth: 2,
+    borderTopColor: '#FF9F91',
+    borderBottomWidth: 3,
+    borderBottomColor: '#F5665A',
   },
   launchIcon: {
     width: 40,
@@ -1235,9 +1256,11 @@ const styles = StyleSheet.create({
   },
   launchText: {
     flexShrink: 1,
-    fontSize: 20,
-    fontWeight: '500',
+    fontSize: 21,
+    fontWeight: '900',
     color: '#FFFFFF',
-    letterSpacing: 0.4,
+    textShadowColor: '#CF4232',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 1,
   },
 });

@@ -6,11 +6,11 @@ import {
   StyleSheet,
   TouchableOpacity,
   Pressable,
-  Image,
   Modal,
   ScrollView,
   Platform,
   useWindowDimensions,
+  Image,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import Svg, { Path, Circle, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
@@ -27,6 +27,16 @@ import * as Art from '../art3d/Art3D';
 import { Glyph, GlobeIcon } from '../fun';
 import { useApp } from '../../context/AppContext';
 import type { AppRoute } from '../../utils/navigationHelper';
+import { clayInk, clayTones } from '../../theme/clayTheme';
+
+/** One soft shadow for the header's clay buttons (no elevation stacks). */
+const clayHeaderShadow = {
+  shadowColor: '#32235A',
+  shadowOffset: { width: 2, height: 5 },
+  shadowOpacity: 0.12,
+  shadowRadius: 8,
+  elevation: 3,
+};
 
 /** Extends compact header controls to a >= 52px touch area without widening the row. */
 const HIT_SLOP = { top: 8, bottom: 8, left: 6, right: 6 };
@@ -254,7 +264,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           </TouchableOpacity>
 
           <View style={styles.userNameBlock}>
-            <Text style={styles.userGreetingText} numberOfLines={1}>
+            <Text style={styles.userGreetingText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {language === 'gu'
                 ? `નમસ્તે, ${childName || 'દોસ્ત'}! 👋`
                 : language === 'hi'
@@ -287,7 +297,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               accessibilityLabel={accessibilityText(language, "Language")}
               accessibilityRole="button"
             >
-              <GlobeIcon size={13} color="#334155" />
+              <GlobeIcon size={16} color={clayInk.ink} />
               <Text style={styles.langPillText}>
                 {language === 'gu' ? 'ગુજ' : language === 'hi' ? 'हिं' : 'EN'}
               </Text>
@@ -305,7 +315,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             accessibilityLabel={accessibilityText(language, "Notifications")}
             accessibilityRole="button"
           >
-            <AppIcon name="bell" size={20} />
+            <AppIcon name="bell" size={24} />
             {unreadCount > 0 && (
               <View style={styles.bellRedDot}>
                 <Text style={styles.bellBadgeText}>{formatNumberDigits(unreadCount, language)}</Text>
@@ -583,11 +593,12 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 const styles = StyleSheet.create({
   headerContainer: {
     width: '100%',
-    marginBottom: 8,
+    marginTop: 6,
+    marginBottom: 12,
   },
   brandLogo: {
     alignSelf: 'center',
-    height: 28,
+    height: 40,
     aspectRatio: 720 / 159,
     marginBottom: 8,
   },
@@ -609,12 +620,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
     marginBottom: 0,
   },
   userProfileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
     flexShrink: 1,
   },
   userNameBlock: {
@@ -622,43 +634,42 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   userGreetingText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontSize: 22,
+    lineHeight: 30,
+    fontWeight: '900',
+    color: clayInk.ink,
     letterSpacing: -0.2,
   },
   classBadgePill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    minHeight: 48,
+    minHeight: 34,
     justifyContent: 'center',
     marginTop: 2,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.white.d,
+    ...clayHeaderShadow,
   },
   classBadgeText: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: '#2563EB',
+    fontSize: 15,
+    fontWeight: '800',
+    color: clayInk.sub,
   },
   topProfileBtn: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    borderWidth: 2,
-    borderColor: '#60A5FA',
-    backgroundColor: '#EFF6FF',
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: clayTones.white.d,
+    backgroundColor: '#E8F7FF',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.18,
-    shadowRadius: 4,
-    elevation: 3,
+    ...clayHeaderShadow,
   },
   topProfileAvatar: {
     width: '100%',
@@ -698,29 +709,31 @@ const styles = StyleSheet.create({
   langPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 5,
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
-    minHeight: 40,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    minHeight: 46,
+    borderRadius: 23,
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.white.d,
+    ...clayHeaderShadow,
   },
   langPillText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#1E293B',
+    fontSize: 15,
+    fontWeight: '800',
+    color: clayInk.ink,
   },
   bellBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#F1EDFF',
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.white.d,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+    ...clayHeaderShadow,
   },
   searchCircleBtn: {
     width: 36,

@@ -19,7 +19,8 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/theme/colors';
 import { spacing, radii, shadows } from '../../src/theme/spacing';
-import { kidRadii, clayShadow } from '../../src/theme/kidTheme';
+import { kidRadii } from '../../src/theme/kidTheme';
+import { clayInk, clayTones, clayButtonText, type ClayToneName } from '../../src/theme/clayTheme';
 import { CornerRibbon } from '../../src/components/fun';
 import { useApp } from '../../src/context/AppContext';
 import { Header } from '../../src/components/Header';
@@ -410,38 +411,36 @@ const GameCardPress: React.FC<{
 
 /** Tiny filled SVG star for inline score labels (no emoji). */
 const StarGlyph: React.FC = () => (
-  <Svg width={12} height={12} viewBox="0 0 24 24">
-    <Path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#F59E0B" />
+  <Svg width={15} height={15} viewBox="0 0 24 24">
+    <Path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#FFB800" />
   </Svg>
 );
 
 /** Small SVG play triangle (no emoji / font glyph). */
 const PlayGlyph: React.FC = () => (
-  <Svg width={14} height={14} viewBox="0 0 24 24">
-    <Path d="M7 4.5v15l13-7.5z" fill="#FFFFFF" />
+  <Svg width={16} height={16} viewBox="0 0 24 24">
+    <Path d="M7 4.5v15l13-7.5z" fill={clayTones.button.ink} />
   </Svg>
 );
 
-/** Darken a #RRGGBB colour for the 3D lip. */
-const darken = (hex: string, k = 0.22) => {
-  const n = parseInt(hex.slice(1), 16);
-  const ch = (v: number) => Math.max(0, Math.round(v * (1 - k)));
-  return `rgb(${ch((n >> 16) & 255)}, ${ch((n >> 8) & 255)}, ${ch(n & 255)})`;
+/** Each game card gets one clay tone (stable per game) so the hub reads like a box of toys. */
+const CARD_TONES: ClayToneName[] = ['orange', 'sky', 'green', 'purple', 'pink', 'teal', 'yellow', 'coral'];
+const toneFor = (gameId: string): ClayToneName => {
+  const idx = Math.max(0, GAMES_LIST.findIndex((g) => g.id === gameId));
+  return CARD_TONES[idx % CARD_TONES.length];
 };
-
-/** Darkens a #RRGGBB fill (as #RRGGBB) until white text on it reaches WCAG AA (4.5:1). */
-const readableFill = (hex: string): string => {
-  const n = parseInt(hex.slice(1), 16);
-  let rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  const lum = (c: number[]) =>
-    c
-      .map((v) => v / 255)
-      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-      .reduce((acc, v, i) => acc + v * [0.2126, 0.7152, 0.0722][i], 0);
-  for (let i = 0; i < 12 && 1.05 / (lum(rgb) + 0.05) < 4.5; i++) {
-    rgb = rgb.map((v) => Math.round(v * 0.93));
-  }
-  return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+/** Pastel face tint for a clay tone (mix of its highlight with white). */
+const PASTEL: Record<ClayToneName, string> = {
+  orange: '#FFEBCB',
+  pink: '#FFE1EA',
+  sky: '#DDF3FF',
+  green: '#E3F7DE',
+  purple: '#ECE5FF',
+  teal: '#D8F6F1',
+  yellow: '#FFF3C6',
+  coral: '#FFE0DA',
+  button: '#FFF3C6',
+  white: '#FFFFFF',
 };
 
 export default function GamesHubScreen() {
@@ -568,7 +567,7 @@ export default function GamesHubScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* 3D Gamified Hero Banner */}
-        <View style={[styles.heroBanner, shadows.card]}>
+        <View style={styles.heroBanner}>
           <View style={styles.heroTextCol}>
             <View style={styles.heroBadgeRow}>
               <View style={styles.heroEmojiPill}>
@@ -608,7 +607,7 @@ export default function GamesHubScreen() {
 
         {/* Mistake Practice Card: Encouraging, compact & rewarding */}
         {wrongAnswers.length > 0 && (
-          <View style={[styles.mistakeCard, shadows.soft]}>
+          <View style={styles.mistakeCard}>
             <View style={styles.mistakeHeader}>
               <View style={styles.mistakeIconCircle}>
                 <Art.StarArt size={26} />
@@ -726,6 +725,8 @@ export default function GamesHubScreen() {
             const badge =
               language === 'gu' ? game.badgeGu : language === 'hi' ? game.badgeHi : game.badgeEn;
             const stats = game.type ? progress.gameStats[game.type] : undefined;
+            const toneName = toneFor(game.id);
+            const tone = clayTones[toneName];
 
             return (
               <GameCardPress
@@ -736,11 +737,9 @@ export default function GamesHubScreen() {
                   card: [
                     styles.gameCard,
                     {
-                      backgroundColor: game.bgColor,
-                      borderColor: game.borderColor,
-                      borderBottomColor: game.accentColor,
+                      backgroundColor: PASTEL[toneName],
+                      borderBottomColor: tone.d,
                     },
-                    clayShadow(2),
                   ],
                 }}
                 onPress={async () => {
@@ -768,20 +767,20 @@ export default function GamesHubScreen() {
                 ) : null}
                 {/* Top Row: 3D Icon Squircle + Category Pill */}
                 <View style={styles.cardTopRow}>
-                  <View style={[styles.artStage, { borderColor: game.borderColor }, shadows.soft]}>
+                  <View style={[styles.artStage, { borderBottomColor: tone.hi }]}>
                     {renderGame3DIcon(game.id, language)}
                   </View>
 
                   <View
                     style={[
                       styles.countBadge,
-                      { backgroundColor: '#FFFFFF', borderColor: game.borderColor },
+                      { backgroundColor: tone.c, borderBottomColor: tone.d },
                       // leave room for the high-score corner ribbon
                       stats && stats.highScore > 0 ? { marginRight: 44 } : null,
                     ]}
                   >
                     <Text
-                      style={[styles.countBadgeText, { color: game.accentColor }]}
+                      style={[styles.countBadgeText, clayButtonText(toneName)]}
                       numberOfLines={1}
                       ellipsizeMode="tail"
                     >
@@ -801,22 +800,22 @@ export default function GamesHubScreen() {
                 {/* Footer: Score / Level Badge + Vibrant 3D Play Button */}
                 <View style={styles.cardFooter}>
                   {stats && stats.highScore > 0 ? (
-                    <View style={[styles.scorePill, { backgroundColor: '#FFFFFF', borderColor: game.borderColor, flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
+                    <View style={[styles.scorePill, { flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
                       <StarGlyph />
-                      <Text style={[styles.highScoreText, { color: game.accentColor }]}>
+                      <Text style={[styles.highScoreText, { color: tone.d }]}>
                         {formatNumberDigits(stats.highScore, language)}{' '}
                         {language === 'gu' ? 'પોઇન્ટ્સ' : language === 'hi' ? 'पॉइंट्स' : 'pts'}
                       </Text>
                     </View>
                   ) : (
-                    <View style={[styles.scorePill, { backgroundColor: '#FFFFFF', borderColor: game.borderColor }]}>
-                      <Text style={[styles.newGameText, { color: game.accentColor }]}>
+                    <View style={styles.scorePill}>
+                      <Text style={[styles.newGameText, { color: tone.d }]}>
                         {language === 'gu' ? 'નવી રમત' : language === 'hi' ? 'नया खेल' : 'New Game'}
                       </Text>
                     </View>
                   )}
 
-                  <View style={[styles.playOuter, { backgroundColor: darken(readableFill(game.accentColor)) }]}>
+                  <View style={[styles.playOuter, { backgroundColor: clayTones.button.d }]}>
 
                     <Animated.View
 
@@ -824,7 +823,7 @@ export default function GamesHubScreen() {
 
                         styles.playBtn,
 
-                        { backgroundColor: readableFill(game.accentColor) },
+                        { backgroundColor: clayTones.button.c, borderTopColor: clayTones.button.hi },
 
                         { transform: [{ translateY: press.interpolate({ inputRange: [0, 1], outputRange: [0, 4] }) }] },
 
@@ -889,12 +888,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: 22,
+    borderRadius: 28,
     padding: 18,
     marginBottom: 18,
-    borderWidth: 1.5,
-    borderColor: '#C7D2FE',
-    backgroundColor: '#EEF2FF',
+    backgroundColor: clayTones.purple.c,
+    borderWidth: 2,
+    borderColor: clayTones.purple.hi,
+    borderBottomWidth: 8,
+    borderBottomColor: clayTones.purple.d,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 4, height: 12 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    elevation: 6,
   },
   heroTextCol: {
     flex: 1,
@@ -909,65 +915,74 @@ const styles = StyleSheet.create({
   },
   heroEmojiPill: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#C7D2FE',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 14,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.white.d,
   },
   heroEmojiPillText: {
-    fontSize: 11.5,
-    fontWeight: '500',
-    color: '#0284C7',
+    fontSize: 15,
+    fontWeight: '900',
+    color: clayTones.purple.d,
   },
   heroCountPill: {
-    backgroundColor: '#0284C7',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
+    backgroundColor: clayTones.button.c,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 14,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.button.d,
   },
   heroCountText: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '900',
+    color: clayTones.button.ink,
   },
   heroTitle: {
-    fontSize: 19,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 22,
+    lineHeight: 30,
+    fontWeight: '900',
+    color: '#FFFFFF',
     marginBottom: 4,
+    textShadowColor: clayTones.purple.d,
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 1,
   },
   heroSub: {
-    fontSize: 12.5,
-    color: '#4338CA',
-    lineHeight: 18,
+    fontSize: 15,
+    color: '#F4F0FF',
+    lineHeight: 21,
+    fontWeight: '700',
   },
   heroGraphicCol: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   heroTrophyCircle: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#C7D2FE',
-    shadowColor: '#0284C7',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 3,
+    borderBottomWidth: 6,
+    borderBottomColor: clayTones.purple.hi,
   },
   mistakeCard: {
-    backgroundColor: '#F0FDF4',
-    borderRadius: 20,
+    backgroundColor: '#E9F9E4',
+    borderRadius: 26,
     padding: 16,
     marginBottom: 18,
-    borderWidth: 1.5,
-    borderColor: '#BBF7D0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: clayTones.green.c,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    elevation: 4,
   },
   mistakeHeader: {
     flexDirection: 'row',
@@ -975,73 +990,81 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   mistakeIconCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
-    borderWidth: 1.5,
-    borderColor: '#86EFAC',
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.green.hi,
   },
   mistakeTitleCol: {
     flex: 1,
   },
   mistakeTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#166534',
+    fontSize: 18,
+    lineHeight: 25,
+    fontWeight: '900',
+    color: clayTones.green.ink,
+    flexShrink: 1,
   },
   mistakeCountBadge: {
-    backgroundColor: '#16A34A',
-    paddingHorizontal: 8,
+    backgroundColor: clayTones.coral.c,
+    paddingHorizontal: 9,
     paddingVertical: 1,
-    borderRadius: 10,
+    borderRadius: 12,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.coral.d,
   },
   mistakeCountBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '900',
     color: '#FFFFFF',
   },
   mistakeSubtitle: {
-    fontSize: 12,
-    color: '#15803D',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '600',
+    color: clayInk.sub,
     marginTop: 2,
   },
   wrongList: {
-    gap: 8,
+    gap: 10,
   },
   wrongItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingVertical: 9,
+    borderRadius: 20,
+    paddingVertical: 10,
     paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: '#DCFCE7',
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.white.d,
   },
   wrongPrompt: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '800',
+    color: clayInk.ink,
   },
   wrongAnswerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     marginTop: 2,
   },
   wrongAnswerLabel: {
-    fontSize: 11.5,
-    color: '#64748B',
-    fontWeight: '500',
+    fontSize: 15,
+    color: clayInk.sub,
+    fontWeight: '600',
   },
   wrongAnswerValue: {
-    fontSize: 12,
-    color: '#16A34A',
-    fontWeight: '700',
+    fontSize: 15,
+    color: clayTones.green.d,
+    fontWeight: '900',
   },
   wrongActionsRow: {
     flexDirection: 'row',
@@ -1050,61 +1073,71 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   practiceMistakeBtn: {
-    backgroundColor: '#EFF6FF',
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#93C5FD',
+    backgroundColor: clayTones.sky.c,
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderTopWidth: 2,
+    borderTopColor: clayTones.sky.hi,
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.sky.d,
   },
   practiceMistakeText: {
-    fontSize: 11.5,
-    fontWeight: '500',
-    color: '#1D4ED8',
+    fontSize: 15,
+    fontWeight: '900',
+    color: clayTones.sky.ink,
   },
   clearMistakeBtn: {
-    backgroundColor: '#DCFCE7',
-    paddingVertical: 6,
+    backgroundColor: clayTones.green.c,
+    paddingVertical: 7,
     paddingHorizontal: 12,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#86EFAC',
+    borderRadius: 16,
+    borderTopWidth: 2,
+    borderTopColor: clayTones.green.hi,
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.green.d,
   },
   clearMistakeText: {
-    fontSize: 11.5,
-    fontWeight: '500',
-    color: '#15803D',
+    fontSize: 15,
+    fontWeight: '900',
+    color: clayTones.green.ink,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 14,
+    gap: 16,
     justifyContent: 'flex-start',
     alignItems: 'stretch',
   },
   gameCard: {
-    borderRadius: kidRadii.card,
+    borderRadius: 28,
     padding: 16,
     borderWidth: 2,
-    // Claymorphic 3D lip in the game's accent colour
-    borderBottomWidth: 5,
+    borderColor: '#FFFFFF',
+    // Clay lip in the card's tone + one soft drop shadow
+    borderBottomWidth: 8,
     justifyContent: 'space-between',
-    minHeight: 185,
+    minHeight: 196,
     overflow: 'hidden',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 12 },
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
+    elevation: 5,
   },
   artStage: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    borderWidth: 2,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     backgroundColor: '#FFFFFF',
+    borderBottomWidth: 5,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   playOuter: {
     borderRadius: kidRadii.pill,
-    paddingBottom: 4,
+    paddingBottom: 5,
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -1116,76 +1149,74 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 18,
-    borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
   },
   countBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: radii.full,
-    borderWidth: 1,
+    borderBottomWidth: 3,
     maxWidth: '65%',
     flexShrink: 1,
   },
   countBadgeText: {
-    fontSize: 11.5,
-    fontWeight: '700',
+    fontSize: 15,
   },
   cardTitle: {
-    fontSize: 17.5,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 21,
+    fontWeight: '900',
+    color: clayInk.ink,
     marginBottom: 4,
-    lineHeight: 22,
+    lineHeight: 29,
   },
   cardSubtitle: {
-    fontSize: 12.5,
-    color: '#475569',
-    lineHeight: 18,
+    fontSize: 15,
+    color: clayInk.sub,
+    lineHeight: 21,
     marginBottom: 14,
     flex: 1,
-    fontWeight: '400',
+    fontWeight: '600',
   },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 4,
+    gap: 8,
   },
   scorePill: {
-    paddingVertical: 5,
-    paddingHorizontal: 10,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
     borderRadius: radii.full,
-    borderWidth: 1,
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.white.d,
+    flexShrink: 1,
   },
   highScoreText: {
-    fontSize: 11.5,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '900',
   },
   newGameText: {
-    fontSize: 11.5,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '900',
   },
   playBtn: {
-    minHeight: 52,
-    paddingHorizontal: 18,
+    minHeight: 50,
+    paddingHorizontal: 20,
     borderRadius: kidRadii.pill,
+    borderTopWidth: 2,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    // the darker lip is the playOuter wrapper peeking out 4px underneath
+    // the darker lip is the playOuter wrapper peeking out underneath
   },
   playBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '900',
+    color: clayTones.button.ink,
   },
   guestNoticeCard: {
     flexDirection: 'row',

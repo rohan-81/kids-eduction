@@ -1,13 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, useWindowDimensions } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../src/theme/colors';
-import { spacing, radii, shadows } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
-import { soundEffects } from '../src/services/soundEffects';
+import { ClayBlock, ClayEntrance } from '../src/components/clay';
+import { clayInk, clayTones } from '../src/theme/clayTheme';
 import { HOME_CARD_ART, SUBJECT_CARD_ART, REWARD_ART } from '../src/utils/imageHelper';
 import { ClayBadgeToken, TokenTone, type BadgeArt } from '../src/components/SubjectBadgeIcons';
 import * as Art from '../src/components/art3d/Art3D';
@@ -228,7 +227,7 @@ export default function MenuScreen() {
         </Text>
 
         <View style={styles.menuList}>
-          {MENU_ITEMS.map((item) => {
+          {MENU_ITEMS.map((item, index) => {
             const title =
               language === 'gu'
                 ? item.titleGu
@@ -244,30 +243,33 @@ export default function MenuScreen() {
                 : item.descEn;
 
             return (
-              <TouchableOpacity
-                key={item.id}
-                style={[styles.menuRow, shadows.soft]}
-                onPress={() => {
-                  soundEffects.playBubblePop();
-                  router.push(item.route);
-                }}
-                activeOpacity={0.8}
-              >
-                <View style={styles.iconCircle}>
-                  <ClayBadgeToken art={MENU_ART[item.id].art} tone={MENU_ART[item.id].tone} size={46} />
-                </View>
+              <ClayEntrance key={item.id} index={Math.min(index, 8)}>
+                <ClayBlock
+                  tone="white"
+                  radius={22}
+                  lip={5}
+                  gradient={false}
+                  onPress={() => {
+                    router.push(item.route);
+                  }}
+                  faceStyle={styles.menuRow}
+                >
+                  <View style={styles.iconCircle}>
+                    <ClayBadgeToken art={MENU_ART[item.id].art} tone={MENU_ART[item.id].tone} size={50} />
+                  </View>
 
-                <View style={styles.textCol}>
-                  <Text style={styles.itemTitle}>{title}</Text>
-                  <Text style={styles.itemDesc} numberOfLines={2}>
-                    {desc}
-                  </Text>
-                </View>
+                  <View style={styles.textCol}>
+                    <Text style={styles.itemTitle}>{title}</Text>
+                    <Text style={styles.itemDesc} numberOfLines={2}>
+                      {desc}
+                    </Text>
+                  </View>
 
-                <View style={styles.chevronWrap}>
-                  <Glyph name="next" size={15} color="#64748B" strokeWidth={3} />
-                </View>
-              </TouchableOpacity>
+                  <View style={styles.chevronWrap}>
+                    <Glyph name="next" size={15} color={clayTones.sky.ink} strokeWidth={3} />
+                  </View>
+                </ClayBlock>
+              </ClayEntrance>
             );
           })}
         </View>
@@ -298,29 +300,28 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   sectionHeader: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#64748B',
-    textTransform: 'uppercase',
-    marginBottom: 12,
+    fontSize: 22,
+    fontWeight: '900',
+    color: clayInk.ink,
+    marginBottom: 14,
     paddingHorizontal: 4,
   },
   menuList: {
-    gap: 10,
+    gap: 6,
   },
   menuRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
     paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    paddingHorizontal: 14,
   },
   iconCircle: {
-    width: 46,
-    height: 46,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#F6F0FF',
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.white.d,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
@@ -331,22 +332,25 @@ const styles = StyleSheet.create({
     paddingRight: 10,
   },
   itemTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1E293B',
-    marginBottom: 2,
+    fontSize: 17,
+    fontWeight: '900',
+    color: clayInk.ink,
+    marginBottom: 3,
   },
   itemDesc: {
-    fontSize: 12.5,
-    lineHeight: 18,
-    color: '#64748B',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '600',
+    color: clayInk.sub,
   },
   chevronWrap: {
     flexShrink: 0,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: clayTones.sky.hi,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.sky.d,
     alignItems: 'center',
     justifyContent: 'center',
   },

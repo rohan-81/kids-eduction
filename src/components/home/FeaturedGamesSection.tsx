@@ -3,10 +3,10 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../stickers/ClaySquash';
 import { useSafeRouter, type AppRoute } from '../../utils/navigationHelper';
 import Svg, { Path } from 'react-native-svg';
 import { spacing, radii } from '../../theme/spacing';
@@ -294,7 +294,6 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
                   width: cardWidth,
                   flexShrink: 0,
                   backgroundColor: game.cardBg,
-                  borderColor: game.cardBorder,
                 },
                 webStyle({
                   boxShadow: '0 4px 16px rgba(120, 72, 32, 0.04)',
@@ -334,16 +333,9 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
               </Text>
 
               <View
-                style={[
-                  styles.gamePlayBtn,
-                  {
-                    backgroundColor: game.badgeBg,
-                    borderColor: game.cardBorder,
-                    borderWidth: 1.5,
-                  },
-                ]}
+                style={styles.gamePlayBtn}
               >
-                <Text style={[styles.gamePlayBtnText, { color: game.badgeColor }]}>
+                <Text style={styles.gamePlayBtnText}>
                   ▶ {language === 'gu' ? 'રમો' : language === 'hi' ? 'खेलें' : 'Play Now'}
                 </Text>
               </View>
@@ -383,15 +375,15 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   sectionTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontSize: 20,
+    fontWeight: '900',
+    color: '#2B2757',
     letterSpacing: -0.2,
   },
   sectionSubtitle: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#64748B',
+    color: '#5F5A8E',
   },
   seeAllBtn: {
     flexDirection: 'row',
@@ -401,14 +393,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 18,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: '#FFFFFF',
     flexShrink: 0,
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
   seeAllText: {
-    fontSize: 12,
-    lineHeight: 18,
-    fontWeight: '500',
-    color: '#4338CA',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '900',
+    color: '#2F7FC8',
   },
   gamesScroll: {
     gap: 12,
@@ -416,10 +412,13 @@ const styles = StyleSheet.create({
   },
   gameCard: {
     width: 215,
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 16,
-    borderWidth: 1.5,
+    borderWidth: 2,
     justifyContent: 'space-between',
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   gameCardHeader: {
     flexDirection: 'row',
@@ -431,40 +430,43 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 14,
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(0,0,0,0.08)',
   },
   gameBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '900',
   },
   gameTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 17,
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 3,
     letterSpacing: -0.2,
   },
   gameSub: {
-    fontSize: 12,
-    color: '#64748B',
-    lineHeight: 16,
+    fontSize: 15,
+    color: '#5F5A8E',
+    lineHeight: 21,
     marginBottom: 14,
     fontWeight: '500',
   },
   gamePlayBtn: {
-    borderRadius: 16,
+    borderRadius: 18,
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#784820',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
+    backgroundColor: '#FFD84A',
+    borderTopWidth: 2,
+    borderTopColor: '#FFE88A',
+    borderBottomWidth: 5,
+    borderBottomColor: '#D9A000',
   },
   gamePlayBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
-    fontWeight: '500',
+    color: '#6B3300',
+    fontSize: 16,
+    fontWeight: '900',
     letterSpacing: 0.3,
   },
 });

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
@@ -119,7 +120,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   introText: {
-    fontSize: 14,
+    fontSize: 15,
     color: colors.textSecondary,
     marginBottom: spacing.xl,
     lineHeight: 20,
@@ -132,47 +133,52 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: spacing.xl,
-    borderRadius: radii.card,
+    borderRadius: 26,
     borderWidth: 2,
-    borderColor: 'transparent',
+    borderColor: '#FFFFFF',
     minHeight: 96,
+    borderBottomWidth: 7,
+    borderBottomColor: 'rgba(43, 39, 87, 0.12)',
   },
   selectedBorder: {
-    borderColor: colors.accent,
+    borderColor: '#7FD86C',
+    borderWidth: 3,
+    borderBottomColor: '#46A835',
   },
   textCol: {
     flex: 1,
   },
   nativeTitle: {
     fontSize: 22,
-    fontWeight: '600',
+    fontWeight: '900',
     color: colors.textPrimary,
   },
   englishTitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: colors.textSecondary,
     marginTop: 2,
   },
   sampleScript: {
-    fontSize: 13,
+    fontSize: 15,
     color: colors.accent,
-    fontWeight: '600',
+    fontWeight: '700',
     marginTop: spacing.xs,
   },
   radioCircle: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    borderWidth: 2,
-    borderColor: colors.border,
+    borderWidth: 2.5,
+    borderColor: '#D9CCEC',
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: spacing.md,
+    borderBottomWidth: 4,
   },
   radioCheck: {
     color: colors.white,
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });

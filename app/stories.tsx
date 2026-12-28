@@ -137,7 +137,7 @@ const BookCover = React.memo<{
       accessibilityLabel={`${getStoryTitle(story, lang)}, ${mins} min`}
       style={[{ width, display: 'flex', flexDirection: 'column' }, webStyle({ cursor: 'pointer' })]}
     >
-      <Animated.View style={[styles.book, { borderBottomColor: spec.edge }, clayShadow(3), { transform: [{ scale }, { translateY }] }]}>
+      <Animated.View style={[styles.book, { borderBottomColor: spec.edge }, { transform: [{ scale }, { translateY }] }]}>
         {/* Spine */}
         <View style={[styles.bookSpine, { backgroundColor: spec.edge }]} />
         {/* Illustrated cover art: real artwork when available, otherwise a drawn storybook scene */}
@@ -199,12 +199,12 @@ const BookCover = React.memo<{
           <Animated.View
             style={[
               styles.readPill,
-              { backgroundColor: spec.fill, borderBottomColor: spec.edge, transform: [{ translateY: pillSink }] },
+              { transform: [{ translateY: pillSink }] },
             ]}
           >
             <View style={styles.readPillContent}>
-              <VolumeIcon size={16} color={spec.onFill} strokeWidth={2.6} />
-              <Text style={[styles.readPillText, { color: spec.onFill }]}>
+              <VolumeIcon size={20} color="#FFFFFF" strokeWidth={2.8} />
+              <Text style={styles.readPillText}>
                 {tr(lang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
               </Text>
             </View>
@@ -1097,7 +1097,6 @@ export default function StoryModeScreen() {
                     <View
                       style={[
                         styles.bookOpen,
-                        clayShadow(3),
                         eyeComfort && {
                           backgroundColor: BEDTIME_THEME.cardBg,
                           borderColor: BEDTIME_THEME.cardBorder,
@@ -1109,7 +1108,7 @@ export default function StoryModeScreen() {
                       <View pointerEvents="none" style={styles.bookFold} />
 
                       {/* Illustrated picture-book stage (fixed 240px, radius 24, cover) */}
-                      <View style={[styles.stage, clayShadow(2)]}>
+                      <View style={styles.stage}>
                         <StoryIllustration
                           image={resolveStoryScene(selectedStory, currentPage, STORY_IMAGE_MAP)}
                           composition={getSceneComposition(currentScene, selectedStory)}
@@ -1140,7 +1139,6 @@ export default function StoryModeScreen() {
                         style={[
                           styles.speakerBtn,
                           isNarrating ? styles.speakerBtnActive : styles.speakerBtnIdle,
-                          shadows.soft,
                           webStyle({ cursor: 'pointer' }),
                         ]}
                         onPress={() => handleToggleReadScene(currentScene)}
@@ -1153,7 +1151,7 @@ export default function StoryModeScreen() {
                             {isNarrating ? (
                               <View style={styles.stopSquare} />
                             ) : (
-                              <VolumeIcon size={20} color="#0369A1" strokeWidth={2.6} />
+                              <VolumeIcon size={24} color="#FFFFFF" strokeWidth={2.8} />
                             )}
                           </View>
                           <Text
@@ -1332,11 +1330,11 @@ const styles = StyleSheet.create({
   },
   shelfHeroTitle: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '900',
     color: kidTones.lavender.text,
   },
   shelfHeroSub: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: kidPalette.inkMuted,
     marginTop: 2,
@@ -1348,13 +1346,18 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
   },
   book: {
-    backgroundColor: kidPalette.surface,
-    borderRadius: kidRadii.card,
-    borderWidth: 2,
-    borderColor: kidPalette.softBorder,
-    borderBottomWidth: 7,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 28,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 8,
     overflow: 'hidden',
     flex: 1,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
   },
   bookSpine: {
     position: 'absolute',
@@ -1386,30 +1389,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    paddingHorizontal: 10,
+    borderRadius: 16,
+    borderWidth: 0,
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(43,39,87,0.12)',
+    paddingHorizontal: 11,
     paddingVertical: 4,
   },
   badgeNeutral: {
-    backgroundColor: kidBackdrops.cream,
-    borderColor: '#FFE29A',
+    backgroundColor: '#FFF4D6',
+    borderBottomColor: '#FFCF45',
   },
   badgeText: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '700',
   },
   badgeTextNeutral: {
-    fontSize: 12.5,
-    fontWeight: '700',
-    color: '#B45309',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#8A4B00',
   },
   bookTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: kidPalette.ink,
-    lineHeight: 26,
-    minHeight: 52,
+    fontSize: 21,
+    fontWeight: '900',
+    color: '#2B2757',
+    lineHeight: 29,
+    minHeight: 58,
   },
   bookFooter: {
     flexDirection: 'row',
@@ -1428,16 +1433,20 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   pagesText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: kidPalette.inkMuted,
   },
   readPill: {
-    minHeight: 52,
-    borderRadius: kidRadii.pill,
+    minHeight: 54,
+    borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 4,
+    backgroundColor: '#FF7563',
+    borderTopWidth: 2,
+    borderTopColor: '#FF9F91',
+    borderBottomWidth: 6,
+    borderBottomColor: '#CF4232',
     paddingHorizontal: 18,
   },
   readPillContent: {
@@ -1447,8 +1456,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   readPillText: {
-    fontSize: 16,
-    fontWeight: '500',
+    fontSize: 17,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    textShadowColor: '#CF4232',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
   },
 
   // ---------- Reader ----------
@@ -1473,18 +1486,23 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
   },
   pagePillText: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
   },
   bookOpen: {
-    backgroundColor: kidBackdrops.cream,
-    borderRadius: 30,
-    borderWidth: 2,
-    borderColor: kidPalette.softBorder,
-    borderBottomWidth: 8,
-    borderBottomColor: '#F2D7A6',
+    backgroundColor: '#FFF9F0',
+    borderRadius: 32,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 9,
+    borderBottomColor: '#EBCB98',
     padding: 14,
-    gap: 12,
+    gap: 14,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 4, height: 12 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    elevation: 6,
   },
   bookFold: {
     position: 'absolute',
@@ -1500,77 +1518,99 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
   speakerBtn: {
-    paddingHorizontal: spacing.lg + 4,
+    alignSelf: 'center',
+    minWidth: 240,
+    maxWidth: '100%',
+    minHeight: 62,
+    paddingHorizontal: spacing.lg + 6,
     paddingVertical: spacing.sm + 4,
-    borderRadius: radii.full,
+    borderRadius: 31,
     marginBottom: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
+    borderTopWidth: 2,
+    borderBottomWidth: 7,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
   },
   speakerBtnIdle: {
-    backgroundColor: '#EDE9FE',
-    borderWidth: 2,
-    borderColor: '#C4B5FD',
-    borderBottomWidth: 4,
-    borderBottomColor: '#7C3AED',
+    backgroundColor: '#FF7563',
+    borderTopColor: '#FF9F91',
+    borderBottomColor: '#CF4232',
   },
   speakerBtnActive: {
-    backgroundColor: '#FFE4E6',
-    borderWidth: 2,
-    borderColor: '#FECDD3',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E11D48',
+    backgroundColor: '#A88BFF',
+    borderTopColor: '#C3B0FF',
+    borderBottomColor: '#7457DA',
   },
   speakerBtnInner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs + 2,
+    gap: spacing.sm,
   },
   speakerIcon: {
-    width: 22,
-    height: 22,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.22)',
   },
   stopSquare: {
-    width: 14,
-    height: 14,
-    borderRadius: 3,
-    backgroundColor: '#E11D48',
+    width: 16,
+    height: 16,
+    borderRadius: 4,
+    backgroundColor: '#FFFFFF',
   },
   speakerBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
+    fontSize: 19,
+    lineHeight: 26,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    textShadowColor: 'rgba(43,39,87,0.3)',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
   },
   speakerBtnTextIdle: {
-    color: '#6D28D9',
+    color: '#FFFFFF',
   },
   speakerBtnTextActive: {
-    color: '#DC2626',
+    color: '#FFFFFF',
   },
   narratingIndicator: {
     marginTop: 4,
     alignItems: 'center',
   },
   narratingIndicatorText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#DC2626',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#FFFFFF',
   },
   choiceBox: {
     width: '100%',
-    backgroundColor: '#FEF9E7',
-    borderWidth: 1.5,
-    borderColor: '#F9E79F',
-    borderRadius: radii.card,
+    backgroundColor: '#FFF4D6',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#FFCF45',
+    borderRadius: 26,
     padding: spacing.lg,
     marginBottom: spacing.lg,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
   },
   choicePrompt: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#7D6608',
+    fontSize: 18,
+    lineHeight: 26,
+    fontWeight: '900',
+    color: '#6B3B00',
     marginBottom: spacing.md,
     textAlign: 'center',
   },
@@ -1606,7 +1646,7 @@ const styles = StyleSheet.create({
     top: 98,
     width: 60,
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
     color: kidTones.sky.text,
   },
@@ -1634,7 +1674,7 @@ const styles = StyleSheet.create({
   },
   feedbackText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
     color: kidPalette.ink,
     lineHeight: 24,
   },
@@ -1667,7 +1707,7 @@ const styles = StyleSheet.create({
   },
   finishTitle: {
     fontSize: 28,
-    fontWeight: '700',
+    fontWeight: '900',
     color: kidPalette.ink,
     textAlign: 'center',
   },
@@ -1694,7 +1734,7 @@ const styles = StyleSheet.create({
   },
   coinPileText: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '900',
     color: kidTones.sun.onFill,
   },
   scroll: {
@@ -1707,6 +1747,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     alignItems: 'center',
     marginVertical: 8,
+    borderBottomWidth: 6,
+    borderBottomColor: '#F0A71D',
   },
   scrollRoll: {
     position: 'absolute',
@@ -1726,13 +1768,15 @@ const styles = StyleSheet.create({
   },
   scrollRibbon: {
     alignSelf: 'center',
-    backgroundColor: '#F43F5E',
-    borderRadius: 10,
-    paddingHorizontal: 18,
-    paddingVertical: 6,
+    backgroundColor: '#FF7563',
+    borderRadius: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 7,
     marginBottom: 12,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E11D48',
+    borderTopWidth: 2,
+    borderTopColor: '#FF9F91',
+    borderBottomWidth: 5,
+    borderBottomColor: '#CF4232',
   },
   ribbonTail: {
     position: 'absolute',
@@ -1751,13 +1795,13 @@ const styles = StyleSheet.create({
     transform: [{ skewY: '-18deg' }],
   },
   scrollRibbonText: {
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '900',
     color: '#FFFFFF',
   },
   scrollText: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '900',
     color: '#78350F',
     textAlign: 'center',
     lineHeight: 27,
@@ -1784,13 +1828,13 @@ const styles = StyleSheet.create({
     gap: 18,
   },
   shelfHeading: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: kidPalette.ink,
+    fontSize: 22,
+    fontWeight: '900',
+    color: '#2B2757',
   },
   /* AI Magic Story Banner */
   magicBannerCard: {
-    backgroundColor: '#7C3AED',
+    backgroundColor: '#A88BFF',
     borderRadius: radii.card,
     padding: spacing.md + 4,
     marginBottom: spacing.lg,
@@ -1798,7 +1842,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#A78BFA',
     borderBottomWidth: 6,
-    borderBottomColor: '#6D28D9',
+    borderBottomColor: '#7457DA',
   },
   magicBannerTopStrip: {
     flexDirection: 'row',
@@ -1819,7 +1863,7 @@ const styles = StyleSheet.create({
   },
   magicAiTagText: {
     color: '#6D28D9',
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
@@ -1853,7 +1897,7 @@ const styles = StyleSheet.create({
   },
   magicRewardTagText: {
     color: '#854D0E',
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
   },
   magicBannerMainRow: {
@@ -1890,21 +1934,21 @@ const styles = StyleSheet.create({
   magicBannerTitle: {
     color: '#FFFFFF',
     fontSize: 19,
-    fontWeight: '700',
+    fontWeight: '900',
     marginBottom: 4,
   },
   magicBannerSub: {
     color: '#EDE9FE',
-    fontSize: 13,
-    fontWeight: '600',
-    lineHeight: 18,
+    fontSize: 15,
+    fontWeight: '700',
+    lineHeight: 21,
   },
   magicBannerCtaBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#8B5CF6',
+    backgroundColor: '#A88BFF',
     borderRadius: kidRadii.pill,
     paddingVertical: 12,
     paddingHorizontal: 20,
@@ -1912,13 +1956,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#C4B5FD',
     borderBottomWidth: 4,
-    borderBottomColor: '#6D28D9',
+    borderBottomColor: '#7457DA',
     alignSelf: 'stretch',
   },
   magicBannerCtaText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '500',
+    fontWeight: '800',
     letterSpacing: 0.3,
   },
 
@@ -1940,7 +1984,7 @@ const styles = StyleSheet.create({
   },
   savedMagicHeading: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '900',
     color: kidPalette.ink,
   },
   savedCountPill: {
@@ -1951,8 +1995,8 @@ const styles = StyleSheet.create({
   },
   savedCountPillText: {
     color: '#0369A1',
-    fontSize: 12,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
     fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", "Shruti", sans-serif' : undefined,
   },
   savedClearBtn: {
@@ -1960,13 +2004,15 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 12,
     backgroundColor: '#F1F5F9',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#EFE7F8',
+    borderBottomWidth: 4,
+    borderBottomColor: '#ABBDD5',
   },
   savedClearBtnText: {
-    fontSize: 11.5,
-    fontWeight: '500',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   savedScrollRow: {
     flexDirection: 'row',
@@ -2019,14 +2065,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 8,
     left: 12,
-    fontSize: 14,
+    fontSize: 15,
     opacity: 0.65,
   },
   savedSparkleBottomRight: {
     position: 'absolute',
     bottom: 8,
     right: 12,
-    fontSize: 13,
+    fontSize: 15,
     opacity: 0.6,
   },
   savedMagicPill: {
@@ -2049,8 +2095,8 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   savedMagicPillText: {
-    fontSize: 10.5,
-    fontWeight: '500',
+    fontSize: 13,
+    fontWeight: '800',
     color: '#6D28D9',
   },
   savedCompanionCameo: {
@@ -2102,8 +2148,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   savedBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '700',
   },
   savedPagesBadge: {
     flexDirection: 'row',
@@ -2111,8 +2157,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   savedPagesText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '700',
     color: kidPalette.inkMuted,
   },
   savedTitle: {
@@ -2133,8 +2179,8 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   savedReadPillText: {
-    fontSize: 13.5,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
   },
   feedbackRow: {
     flexDirection: 'row',
@@ -2150,12 +2196,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: '#FDE68A',
     alignSelf: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#FED636',
   },
   feedbackCoinText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#B45309',
   },
@@ -2163,9 +2211,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     borderBottomWidth: 4,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#E3D8F1',
     paddingVertical: 10,
     paddingHorizontal: 8,
     alignItems: 'center',
@@ -2174,11 +2222,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   magicChipLabel: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#1E293B',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#2B2757',
     textAlign: 'center',
-    lineHeight: 17,
+    lineHeight: 21,
   },
   savedCoverArt: {
     width: 64,
@@ -2197,13 +2245,15 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 7,
+    borderBottomWidth: 6,
+    borderBottomColor: '#FED636',
   },
   eyeComfortPillActive: {
     backgroundColor: BEDTIME_THEME.barBg,
     borderColor: '#FBBF24',
   },
   eyeComfortPillText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#92400E',
   },
@@ -2211,14 +2261,16 @@ const styles = StyleSheet.create({
     color: '#FDE68A',
   },
   readerNightBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FEF3C7',
-    borderWidth: 2,
-    borderColor: '#FDE68A',
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#FFCF45',
   },
   readerNightBtnActive: {
     backgroundColor: BEDTIME_THEME.pillBg,

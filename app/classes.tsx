@@ -11,7 +11,8 @@ import {
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient as SvgGradient, Stop, Rect, Path } from 'react-native-svg';
-import { PurpleGradientButton } from '../src/components/PurpleGradientButton';
+import { ClayButton } from '../src/components/clay';
+import { clayTones, clayInk } from '../src/theme/clayTheme';
 import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
 import { AgeGroup } from '../src/types';
@@ -257,8 +258,8 @@ export default function ChooseClassScreen() {
               <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
                 <Path
                   d="M19 12H5M12 19L5 12L12 5"
-                  stroke="#1E1B4B"
-                  strokeWidth={2.4}
+                  stroke={clayInk.ink}
+                  strokeWidth={2.8}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
@@ -273,7 +274,7 @@ export default function ChooseClassScreen() {
             accessibilityLabel={accessibilityText(language, "Change Language")}
             accessibilityRole="button"
           >
-            <GlobeIcon size={15} color="#6D28D9" />
+            <GlobeIcon size={18} color={clayTones.purple.d} />
             <Text style={styles.langPillText}>{tLangLabel}</Text>
           </TouchableOpacity>
         </View>
@@ -345,7 +346,7 @@ export default function ChooseClassScreen() {
                   ]}
                 >
                   {isSelected ? (
-                    <Svg width={13} height={13} viewBox="0 0 24 24" fill="none">
+                    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
                       <Path
                         d="M20 6L9 17L4 12"
                         stroke="#FFFFFF"
@@ -366,12 +367,13 @@ export default function ChooseClassScreen() {
 
         {/* Bottom Full-width Rounded Purple Gradient Continue Button */}
         <View style={styles.bottomContainer}>
-          <PurpleGradientButton
+          <ClayButton
             title={tContinueBtn}
             onPress={handleContinue}
-            height={56}
-            borderRadius={28}
-            id="choose-class-continue-btn"
+            tone="green"
+            size="lg"
+            testID="choose-class-continue-btn"
+            icon={<Svg width={22} height={22} viewBox="0 0 24 24" fill="none"><Path d="M5 12h14M13 5l7 7-7 7" stroke={clayTones.green.ink} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" /></Svg>}
           />
         </View>
       </Animated.View>
@@ -401,40 +403,44 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   backButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    shadowColor: '#1E1B4B',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    elevation: 4,
   },
   langPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
+    paddingHorizontal: 16,
+    minHeight: 44,
+    borderRadius: 22,
     backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    shadowColor: '#1E1B4B',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 3,
   },
   langPillText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#6D28D9',
+    fontSize: 15,
+    fontWeight: '900',
+    color: clayTones.purple.d,
   },
   headerSection: {
     alignItems: 'center',
@@ -442,20 +448,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   headerHeading: {
-    fontSize: 26,
-    fontWeight: '600',
-    color: '#1E1B4B',
-    letterSpacing: -0.4,
+    fontSize: 28,
+    fontWeight: '900',
+    color: clayInk.ink,
     textAlign: 'center',
+    lineHeight: 38,
     marginBottom: 6,
   },
   headerSubtitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#64748B',
+    fontSize: 16,
+    fontWeight: '700',
+    color: clayInk.sub,
     textAlign: 'center',
-    letterSpacing: 0.1,
-    lineHeight: 20,
+    lineHeight: 23,
   },
   sectionHeaderRow: {
     marginBottom: 10,
@@ -463,45 +468,45 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   sectionLabel: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#334155',
-    letterSpacing: -0.2,
+    fontSize: 18,
+    fontWeight: '900',
+    color: clayInk.ink,
   },
   cardsContainer: {
-    gap: 12,
+    gap: 14,
   },
   card: {
-    minHeight: 74,
-    borderRadius: 20,
+    minHeight: 84,
+    borderRadius: 24,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderWidth: 1.5,
-  },
-  cardUnselected: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  cardSelected: {
-    backgroundColor: '#FBF8FF',
-    borderColor: '#8B5CF6',
-    borderWidth: 2,
-    shadowColor: '#8B5CF6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.14,
+    borderTopWidth: 2,
+    borderBottomWidth: 7,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.13,
     shadowRadius: 10,
     elevation: 4,
   },
+  cardUnselected: {
+    backgroundColor: '#FFFFFF',
+    borderTopColor: '#FFFFFF',
+    borderBottomColor: '#E6DCF2',
+  },
+  cardSelected: {
+    backgroundColor: '#F3EEFF',
+    borderTopColor: '#FFFFFF',
+    borderBottomColor: clayTones.purple.d,
+    borderLeftWidth: 2,
+    borderRightWidth: 2,
+    borderLeftColor: clayTones.purple.c,
+    borderRightColor: clayTones.purple.c,
+  },
   cardIconWrapper: {
-    width: 48,
-    height: 48,
+    width: 56,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
@@ -511,38 +516,43 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardTitle: {
-    fontSize: 16,
-    letterSpacing: 0.1,
+    fontSize: 18,
+    lineHeight: 25,
     marginBottom: 2,
   },
   cardTitleSelected: {
-    color: '#6D28D9',
-    fontWeight: '600',
+    color: clayTones.purple.ink,
+    fontWeight: '900',
   },
   cardTitleUnselected: {
-    color: '#1E293B',
-    fontWeight: '700',
+    color: clayInk.ink,
+    fontWeight: '900',
   },
   cardSubText: {
-    fontSize: 12,
-    color: '#64748B',
-    fontWeight: '500',
+    fontSize: 15,
+    lineHeight: 21,
+    color: clayInk.sub,
+    fontWeight: '700',
   },
   checkCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,
   },
   checkCircleSelected: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: clayTones.green.c,
+    borderTopWidth: 1.5,
+    borderTopColor: clayTones.green.hi,
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.green.d,
   },
   checkCircleUnselected: {
-    borderWidth: 1.8,
-    borderColor: '#CBD5E1',
-    backgroundColor: 'transparent',
+    borderWidth: 2.5,
+    borderColor: '#DCD3EE',
+    backgroundColor: '#FBF8FF',
   },
   flexSpacer: {
     flex: 1,

@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   Switch,
   useWindowDimensions,
   Platform,
@@ -12,6 +11,7 @@ import {
   TextInput,
   ActivityIndicator,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { screenWellnessService, ScreenTimeLimitId } from '../src/services/screenWellnessService';
 import { authService } from '../src/services/authService';
 import { backendService } from '../src/services/backendService';
@@ -486,11 +486,11 @@ export default function SettingsScreen() {
               value={soundEnabled}
               onValueChange={toggleSound}
               trackColor={{ false: '#E2E8F0', true: '#DDD6FE' }}
-              thumbColor={soundEnabled ? '#7C3AED' : '#94A3B8'}
+              thumbColor={soundEnabled ? '#7C3AED' : '#7C77A8'}
             />
           </View>
 
-          <View style={[styles.settingRow, { borderTopWidth: 1, borderTopColor: '#F1F5F9' }]}>
+          <View style={[styles.settingRow, { borderTopWidth: 1, borderTopColor: '#F3EDFA' }]}>
             <View style={styles.settingTextCol}>
               <Text style={styles.settingLabel}>
                 {language === 'gu' ? 'આઇ કેર મોડ (આંખોની સુરક્ષા)' : language === 'hi' ? 'आई केयर मोड (आंखों की सुरक्षा)' : 'Eye Care & Soft Screen'}
@@ -503,12 +503,12 @@ export default function SettingsScreen() {
               value={eyeCare}
               onValueChange={handleEyeCareToggle}
               trackColor={{ false: '#E2E8F0', true: '#DDD6FE' }}
-              thumbColor={eyeCare ? '#7C3AED' : '#94A3B8'}
+              thumbColor={eyeCare ? '#7C3AED' : '#7C77A8'}
             />
           </View>
 
           {/* Speech Speed Selection */}
-          <View style={{ marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#F1F5F9' }}>
+          <View style={{ marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#F3EDFA' }}>
             <View style={{ marginBottom: 16 }}>
               <Text style={styles.settingLabel}>
                 {language === 'gu' ? 'બોલવાની ઝડપ' : language === 'hi' ? 'बोलने की गति' : 'Speech Speed'}
@@ -767,7 +767,7 @@ export default function SettingsScreen() {
             <TextInput
               style={styles.deletePasswordInput}
               placeholder={usesDeletionCode ? (language === 'gu' ? '૬ અંકનો કોડ' : language === 'hi' ? '६ अंकों का कोड' : '6-digit code') : language === 'gu' ? 'પેરેન્ટ પાસવર્ડ' : language === 'hi' ? 'पैरेंट पासवर्ड' : 'Parent password'}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#7C77A8"
               value={deletePassword}
               onChangeText={(val) => {
                 setDeletePassword(val);
@@ -861,7 +861,7 @@ export default function SettingsScreen() {
             <TextInput
               style={styles.deletePasswordInput}
               placeholder={language === 'gu' ? 'હાલનો પાસવર્ડ' : language === 'hi' ? 'वर्तमान पासवर्ड' : 'Current password'}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#7C77A8"
               value={curPw}
               onChangeText={(val) => {
                 setCurPw(val);
@@ -874,7 +874,7 @@ export default function SettingsScreen() {
             <TextInput
               style={styles.deletePasswordInput}
               placeholder={language === 'gu' ? 'નવો પાસવર્ડ (૬+ અક્ષરો)' : language === 'hi' ? 'नया पासवर्ड (6+ अक्षर)' : 'New password (min 6 chars)'}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#7C77A8"
               value={newPw}
               onChangeText={(val) => {
                 setNewPw(val);
@@ -887,7 +887,7 @@ export default function SettingsScreen() {
             <TextInput
               style={styles.deletePasswordInput}
               placeholder={language === 'gu' ? 'નવો પાસવર્ડ ફરીથી લખો' : language === 'hi' ? 'नया पासवर्ड फिर से लिखें' : 'Confirm new password'}
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#7C77A8"
               value={confirmPw}
               onChangeText={(val) => {
                 setConfirmPw(val);
@@ -974,23 +974,25 @@ const styles = StyleSheet.create({
   },
   sectionCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    borderRadius: 26,
     padding: 20,
     marginBottom: 16,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#E6DCF2',
   },
   sectionTitle: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#1E1B4B',
+    fontSize: 20,
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 4,
     letterSpacing: -0.3,
   },
   sectionDesc: {
-    fontSize: 13,
-    color: '#64748B',
-    lineHeight: 18,
+    fontSize: 15,
+    color: '#5F5A8E',
+    lineHeight: 21,
     marginBottom: 16,
     fontWeight: '500',
   },
@@ -1000,45 +1002,53 @@ const styles = StyleSheet.create({
   },
   signInBtn: {
     flex: 1,
-    backgroundColor: '#7C3AED',
-    paddingVertical: 12,
-    borderRadius: 14,
+    backgroundColor: '#7FD86C',
+    paddingVertical: 13,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 5,
+    borderBottomColor: '#46A835',
+    borderTopWidth: 2,
+    borderTopColor: '#A5E496',
   },
   signInBtnText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '500',
+    color: '#1F5A14',
+    fontSize: 16,
+    fontWeight: '900',
   },
   createAccountBtn: {
     flex: 1,
-    backgroundColor: '#F5F3FF',
-    borderWidth: 1.5,
-    borderColor: '#7C3AED',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#E6DCF2',
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 5,
+    borderBottomColor: '#CFC0E8',
   },
   createAccountBtnText: {
-    color: '#7C3AED',
-    fontSize: 14,
-    fontWeight: '500',
+    color: '#3A2A85',
+    fontSize: 16,
+    fontWeight: '900',
   },
   logoutBtn: {
-    backgroundColor: '#FEE2E2',
-    borderWidth: 1.5,
-    borderColor: '#FECACA',
+    backgroundColor: '#FF7563',
+    borderWidth: 2,
+    borderColor: '#FF9F91',
     paddingVertical: 12,
-    borderRadius: 14,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 5,
+    borderBottomColor: '#CF4232',
   },
   logoutBtnText: {
-    color: '#B91C1C',
-    fontSize: 14,
-    fontWeight: '500',
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '900',
   },
   langGrid: {
     flexDirection: 'row',
@@ -1046,44 +1056,47 @@ const styles = StyleSheet.create({
   },
   langBtn: {
     flex: 1,
-    borderRadius: 18,
+    borderRadius: 22,
     paddingVertical: 14,
     paddingHorizontal: 8,
     alignItems: 'center',
     borderWidth: 2,
+    borderBottomWidth: 5,
   },
   langBtnSelected: {
-    backgroundColor: '#F5EEFE',
-    borderColor: '#7C3AED',
+    backgroundColor: '#5CC6FF',
+    borderColor: '#8ED7FF',
+    borderBottomColor: '#2D93D6',
   },
   langBtnUnselected: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
+    borderBottomColor: '#E6DCF2',
   },
   langFlag: {
     fontSize: 22,
     marginBottom: 4,
   },
   langNative: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 17,
+    fontWeight: '900',
     marginBottom: 2,
   },
   langEng: {
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '700',
   },
   langTextSelected: {
-    color: '#7C3AED',
+    color: '#0B4A75',
   },
   langTextUnselected: {
-    color: '#1E1B4B',
+    color: '#2B2757',
   },
   langSubSelected: {
-    color: '#7C3AED',
+    color: '#0B4A75',
   },
   langSubUnselected: {
-    color: '#64748B',
+    color: '#5F5A8E',
   },
   settingRow: {
     flexDirection: 'row',
@@ -1096,15 +1109,15 @@ const styles = StyleSheet.create({
     paddingRight: 14,
   },
   settingLabel: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#1E1B4B',
+    fontSize: 16,
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 2,
   },
   settingSub: {
-    fontSize: 12.5,
-    color: '#64748B',
-    lineHeight: 16,
+    fontSize: 15,
+    color: '#5F5A8E',
+    lineHeight: 21,
   },
   limitsRow: {
     flexDirection: 'row',
@@ -1114,39 +1127,44 @@ const styles = StyleSheet.create({
   limitBtn: {
     paddingVertical: 9,
     paddingHorizontal: 16,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderBottomWidth: 4,
   },
   limitBtnActive: {
-    backgroundColor: '#7C3AED',
-    borderColor: '#7C3AED',
+    backgroundColor: '#A88BFF',
+    borderColor: '#C3B0FF',
+    borderBottomColor: '#7457DA',
   },
   limitBtnInactive: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
+    borderBottomColor: '#E6DCF2',
   },
   limitText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '900',
   },
   limitTextActive: {
     color: '#FFFFFF',
   },
   limitTextInactive: {
-    color: '#475569',
+    color: '#5F5A8E',
   },
   resetBtn: {
     backgroundColor: '#FEF2F2',
-    borderRadius: 16,
+    borderRadius: 20,
     paddingVertical: 12,
     alignItems: 'center',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#FECACA',
+    borderBottomWidth: 4,
+    borderBottomColor: '#FE7777',
   },
   resetBtnText: {
     color: '#B91C1C',
-    fontSize: 13.5,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '900',
   },
   sessionHeaderRow: {
     flexDirection: 'row',
@@ -1161,16 +1179,19 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 20,
     gap: 6,
+    borderBottomWidth: 3,
   },
   sessionBadgeActive: {
     backgroundColor: '#DCFCE7',
     borderWidth: 1,
     borderColor: '#86EFAC',
+    borderBottomColor: '#46A835',
   },
   sessionBadgeGuest: {
     backgroundColor: '#FEF3C7',
     borderWidth: 1,
     borderColor: '#FDE68A',
+    borderBottomColor: '#E8B130',
   },
   sessionDot: {
     width: 8,
@@ -1184,8 +1205,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#D97706',
   },
   sessionBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '900',
   },
   sessionBadgeTextActive: {
     color: '#15803D',
@@ -1194,58 +1215,64 @@ const styles = StyleSheet.create({
     color: '#B45309',
   },
   sessionMetaBox: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
+    backgroundColor: '#F7F3FF',
+    borderRadius: 16,
     padding: 10,
     marginTop: 8,
     marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#EFE7F8',
     gap: 4,
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   sessionMetaText: {
-    fontSize: 12.5,
-    color: '#334155',
+    fontSize: 15,
+    color: '#3D3870',
   },
   sessionMetaSub: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#5F5A8E',
   },
   sessionMetaBoxGuest: {
-    backgroundColor: '#FEF3C7',
-    borderRadius: 12,
+    backgroundColor: '#FFF4CF',
+    borderRadius: 18,
     padding: 12,
     marginTop: 8,
     marginBottom: 12,
-    borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    borderWidth: 2,
+    borderColor: '#FFE28A',
     gap: 4,
+    borderBottomWidth: 4,
+    borderBottomColor: '#EDBE45',
   },
   sessionMetaTextGuest: {
-    fontSize: 12.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#92400E',
     marginBottom: 2,
   },
   sessionMetaSubGuest: {
-    fontSize: 11.5,
+    fontSize: 15,
     color: '#78350F',
-    lineHeight: 16,
+    lineHeight: 21,
     fontWeight: '500',
   },
   testVoiceBtn: {
-    backgroundColor: '#F3E8FF',
-    borderWidth: 1.5,
-    borderColor: '#DDD6FE',
-    borderRadius: 14,
+    backgroundColor: '#A88BFF',
+    borderWidth: 2,
+    borderColor: '#C3B0FF',
+    borderRadius: 20,
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 5,
+    borderBottomColor: '#7457DA',
   },
   testVoiceBtnText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#7C3AED',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#FFFFFF',
   },
   speedRow: {
     flexDirection: 'row',
@@ -1253,54 +1280,61 @@ const styles = StyleSheet.create({
   },
   speedBtn: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     paddingVertical: 9,
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#EFE7F8',
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   speedBtnSelected: {
-    backgroundColor: '#FAF5FF',
-    borderColor: '#9333EA',
+    backgroundColor: '#5CC6FF',
+    borderColor: '#8ED7FF',
+    borderBottomColor: '#2D93D6',
   },
   speedBtnText: {
-    fontSize: 11.5,
-    fontWeight: '500',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   speedBtnTextSelected: {
-    color: '#7E22CE',
-    fontWeight: '500',
+    color: '#0B4A75',
+    fontWeight: '900',
   },
   deleteAccountBtn: {
     marginTop: 10,
     backgroundColor: '#FEF2F2',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#FECACA',
-    borderRadius: 14,
+    borderRadius: 20,
     paddingVertical: 13,
     alignItems: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#FE7777',
   },
   deleteAccountBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '900',
     color: '#DC2626',
   },
   privacyLinkBtn: {
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1.5,
-    borderColor: '#BFDBFE',
-    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#EFE7F8',
+    borderRadius: 20,
     paddingVertical: 12,
     alignItems: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#CFC0E8',
   },
   privacyLinkBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1D4ED8',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#2F7FC8',
   },
   deleteModalBackdrop: {
     flex: 1,
@@ -1316,17 +1350,21 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 22,
     gap: 12,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   deleteModalTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '900',
     color: '#991B1B',
     textAlign: 'center',
   },
   deleteModalDesc: {
-    fontSize: 13.5,
+    fontSize: 15,
     lineHeight: 20,
-    color: '#475569',
+    color: '#5F5A8E',
     textAlign: 'center',
   },
   deleteErrorBox: {
@@ -1337,20 +1375,20 @@ const styles = StyleSheet.create({
     borderColor: '#FECACA',
   },
   deleteErrorText: {
-    fontSize: 12.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#DC2626',
     textAlign: 'center',
   },
   deletePasswordInput: {
     backgroundColor: '#F8FAFC',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    fontSize: 14,
-    color: '#1E293B',
+    fontSize: 15,
+    color: '#2B2757',
   },
   deleteModalActions: {
     flexDirection: 'row',
@@ -1363,11 +1401,13 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     paddingVertical: 12,
     alignItems: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#99B7D5',
   },
   deleteCancelBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
   },
   deleteConfirmBtn: {
     flex: 1,
@@ -1376,42 +1416,48 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#771010',
   },
   deleteConfirmBtnText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: '#FFFFFF',
   },
   changePwBtn: {
     backgroundColor: '#EFF6FF',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#BFDBFE',
     borderRadius: 14,
     paddingVertical: 12,
     alignItems: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#6CADFE',
   },
   changePwBtnText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: '#1D4ED8',
   },
   logoutAllBtn: {
     backgroundColor: '#FFF7ED',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#FED7AA',
     borderRadius: 14,
     paddingVertical: 11,
     alignItems: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#FFB157',
   },
   logoutAllBtnText: {
-    fontSize: 13.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#C2410C',
   },
   changePwModalTitle: {
     fontSize: 18,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
   },
   changePwConfirmBtn: {
@@ -1421,5 +1467,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#00547F',
   },
 });

@@ -162,8 +162,8 @@ const SceneBackdropSvg: React.FC<{ sceneId: string; uid: string }> = ({ sceneId,
           <Circle cx="272" cy="96" r="3" fill="#A5F3FC" />
           <Path d="M0,194 Q110,168 220,192 T400,186 L400,250 L0,250 Z" fill={theme.hillBack} />
           <Path d="M0,210 Q150,186 280,210 T400,206 L400,250 L0,250 Z" fill={theme.hillFront} />
-          <Ellipse cx="110" cy="226" rx="18" ry="6" fill="#1E1B4B" opacity={0.45} />
-          <Ellipse cx="290" cy="228" rx="22" ry="7" fill="#1E1B4B" opacity={0.45} />
+          <Ellipse cx="110" cy="226" rx="18" ry="6" fill="#2B2757" opacity={0.45} />
+          <Ellipse cx="290" cy="228" rx="22" ry="7" fill="#2B2757" opacity={0.45} />
         </>
       )}
 
@@ -201,9 +201,9 @@ const SceneBackdropSvg: React.FC<{ sceneId: string; uid: string }> = ({ sceneId,
       {sceneId === 'mountain' && (
         <>
           <Circle cx="326" cy="48" r="22" fill="#FEF08A" opacity={0.9} />
-          <Polygon points="40,200 135,76 230,200" fill="#94A3B8" />
+          <Polygon points="40,200 135,76 230,200" fill="#7C77A8" />
           <Polygon points="135,76 112,106 135,96 158,106" fill="#FFFFFF" />
-          <Polygon points="175,205 276,68 378,205" fill="#64748B" />
+          <Polygon points="175,205 276,68 378,205" fill="#5F5A8E" />
           <Polygon points="276,68 250,104 276,94 302,104" fill="#FFFFFF" />
           <Circle cx="92" cy="48" r="4" fill="#FFFFFF" opacity={0.85} />
           <Circle cx="195" cy="36" r="3" fill="#FFFFFF" opacity={0.85} />
@@ -794,14 +794,14 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         ctx.fill();
       } else if (activeScene.id === 'mountain') {
         // Snowy alpine peaks
-        ctx.fillStyle = '#94A3B8';
+        ctx.fillStyle = '#7C77A8';
         ctx.beginPath();
         ctx.moveTo(90, height * 0.78);
         ctx.lineTo(310, 175);
         ctx.lineTo(540, height * 0.78);
         ctx.closePath();
         ctx.fill();
-        ctx.fillStyle = '#64748B';
+        ctx.fillStyle = '#5F5A8E';
         ctx.beginPath();
         ctx.moveTo(420, height * 0.8);
         ctx.lineTo(660, 150);
@@ -908,7 +908,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
       const pillW = Math.min(width - 64, Math.max(260, Math.ceil(ctx.measureText(titleLabel).width) + 48));
       ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.fillRect(28, 26, pillW, 56);
-      ctx.fillStyle = '#1E293B';
+      ctx.fillStyle = '#2B2757';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(titleLabel, 48, 54, pillW - 36);
@@ -1243,7 +1243,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel={tr(language, { gu: 'સાફ કરો', hi: 'साफ़ करें', en: 'Clear scene' })}
               >
-                <TrashIcon size={18} color="#64748B" />
+                <TrashIcon size={18} color="#5F5A8E" />
               </TouchableOpacity>
             )}
           </View>
@@ -1665,7 +1665,7 @@ const styles = StyleSheet.create({
     borderColor: '#7DD3FC',
   },
   studioBadgeText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '800',
     color: '#0369A1',
     letterSpacing: 0.4,
@@ -1682,7 +1682,7 @@ const styles = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   sceneCountChipText: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '500',
     color: '#B45309',
   },
@@ -1692,8 +1692,8 @@ const styles = StyleSheet.create({
     color: kidPalette.ink,
   },
   studioSub: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 15,
+    lineHeight: 21,
     color: kidPalette.inkMuted,
     marginTop: 2,
   },
@@ -1727,7 +1727,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 14,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
   },
   scenesScroll: {
     width: '100%',
@@ -1758,12 +1758,12 @@ const styles = StyleSheet.create({
   },
   scenePillInactive: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     borderBottomWidth: 3,
-    borderBottomColor: '#CBD5E1',
+    borderBottomColor: '#E3D8F1',
   },
   scenePillText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
     color: kidPalette.inkSoft,
   },
@@ -1771,13 +1771,13 @@ const styles = StyleSheet.create({
     minWidth: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#0F172A',
+    backgroundColor: '#2B2757',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 5,
   },
   sceneMiniCountText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '500',
     color: '#FFFFFF',
   },
@@ -1785,10 +1785,13 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 264,
     borderRadius: 24,
-    borderWidth: 3,
+    borderWidth: 2,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   stageTopChip: {
     position: 'absolute',
@@ -1800,7 +1803,7 @@ const styles = StyleSheet.create({
     zIndex: 5,
   },
   stageTopChipText: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '500',
   },
   emptyStageHint: {
@@ -1811,9 +1814,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   emptyStageText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
     backgroundColor: 'rgba(255,255,255,0.86)',
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -1851,7 +1854,7 @@ const styles = StyleSheet.create({
   },
   captionText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: kidPalette.ink,
     lineHeight: 20,
@@ -1869,12 +1872,12 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   inspectorName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
     color: kidPalette.ink,
   },
   inspectorHint: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
     color: kidPalette.inkMuted,
   },
@@ -1889,7 +1892,7 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1925,7 +1928,7 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   btnLightLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
     color: '#FFFFFF',
   },
@@ -1935,9 +1938,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
   },
   trayHeader: {
     marginTop: 2,
@@ -1965,10 +1970,10 @@ const styles = StyleSheet.create({
   },
   trayCatChipInactive: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
   },
   trayCatText: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '500',
     color: kidPalette.inkSoft,
   },
@@ -2000,8 +2005,8 @@ const styles = StyleSheet.create({
   },
   trayCardLocked: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#E2E8F0',
-    borderBottomColor: '#CBD5E1',
+    borderColor: '#EFE7F8',
+    borderBottomColor: '#E3D8F1',
   },
   trayCardLockDot: {
     position: 'absolute',
@@ -2043,8 +2048,8 @@ const styles = StyleSheet.create({
   trayLabel: {
     marginTop: 4,
     width: '100%',
-    fontSize: 11.5,
-    lineHeight: 15,
+    fontSize: 15,
+    lineHeight: 21,
     fontWeight: '700',
     color: kidPalette.ink,
     textAlign: 'center',
@@ -2055,14 +2060,16 @@ const styles = StyleSheet.create({
   trayAddPill: {
     marginTop: 4,
     backgroundColor: '#ECFDF5',
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: '#6EE7B7',
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 2,
+    borderBottomWidth: 4,
+    borderBottomColor: '#23DF95',
   },
   trayAddPillText: {
-    fontSize: 10.5,
+    fontSize: 13,
     fontWeight: '700',
     color: '#047857',
   },
@@ -2090,9 +2097,9 @@ const styles = StyleSheet.create({
     borderRadius: kidRadii.pill,
   },
   keepsakeWatermarkText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '800',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   keepsakeFeedback: {
     flexDirection: 'row',
@@ -2104,9 +2111,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 12,
     marginBottom: 10,
+    borderBottomWidth: 4,
+    borderBottomColor: '#5FF1A6',
   },
   keepsakeFeedbackText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#047857',
   },
@@ -2122,11 +2131,13 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: '#F59E0B',
+    borderBottomWidth: 4,
+    borderBottomColor: '#AB6C02',
   },
   scenePriceChipText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '500',
     color: '#B45309',
   },
@@ -2136,14 +2147,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 3,
     backgroundColor: '#FEF3C7',
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: '#F59E0B',
     borderRadius: 999,
     paddingHorizontal: 7,
     paddingVertical: 2,
+    borderBottomWidth: 4,
+    borderBottomColor: '#AB6C02',
   },
   trayCoinText: {
-    fontSize: 10.5,
+    fontSize: 13,
     fontWeight: '700',
     color: '#92400E',
   },
@@ -2161,9 +2174,9 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   unlockHintText: {
-    fontSize: 14,
+    fontSize: 15,
     lineHeight: 20,
-    fontWeight: '600',
+    fontWeight: '700',
     color: kidPalette.inkSoft,
     textAlign: 'center',
     marginBottom: 14,

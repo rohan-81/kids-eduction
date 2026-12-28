@@ -9,6 +9,7 @@ import {
   Image,
   Platform,
   Animated,
+  Easing,
   useWindowDimensions,
 } from 'react-native';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
@@ -36,7 +37,9 @@ import { filterLessonSiblings, getMathOperationKey } from '../../src/utils/lesso
 import { recordDailyMissionEvent } from '../../src/utils/dailyMissionTracker';
 import { getTodayDateKey } from '../../src/services/storageService';
 import { getScopedStorageKey } from '../../src/utils/dailyLocks';
-import { ClayButton, ImageFrame } from '../../src/components/clay';
+import { ClayButton, ImageFrame, ClayProgressBar, ClaySparkle } from '../../src/components/clay';
+import { clayTones, clayInk, clayWebShadow } from '../../src/theme/clayTheme';
+import { useReduceMotion } from '../../src/hooks/useReduceMotion';
 import { KidModal, Glyph, TargetIcon } from '../../src/components/fun';
 import { ConfettiCelebration } from '../../src/components/common/ConfettiCelebration';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
@@ -155,6 +158,63 @@ const CoinCounter: React.FC<{ amount: number; active: boolean; language: string 
       <GoldCoinIcon size={24} />
       <Text style={styles.celebrateCoinsText}>+{digits}</Text>
     </Animated.View>
+  );
+};
+
+/**
+ * Big 3D clay letter + its picture. The letter pops in whenever it changes and the
+ * picture bobs gently (idle loop stops with Reduce Motion).
+ */
+const ClayLetterHero: React.FC<{
+  symbol: string;
+  fontSize: number;
+  lineHeight: number;
+  art?: React.ReactNode;
+  artSize: number;
+}> = ({ symbol, fontSize, lineHeight, art, artSize }) => {
+  const reduceMotion = useReduceMotion();
+  const pop = useRef(new Animated.Value(0)).current;
+  const bob = useRef(new Animated.Value(0)).current;
+  const native = Platform.OS !== 'web';
+
+  useEffect(() => {
+    pop.setValue(reduceMotion ? 1 : 0);
+    if (!reduceMotion) {
+      Animated.spring(pop, { toValue: 1, friction: 5, tension: 120, useNativeDriver: native }).start();
+    }
+  }, [symbol, pop, reduceMotion, native]);
+
+  useEffect(() => {
+    if (reduceMotion || !art) {
+      bob.setValue(0);
+      return undefined;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(bob, { toValue: 1, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+        Animated.timing(bob, { toValue: 0, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [bob, reduceMotion, art, native]);
+
+  const scale = pop.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0.55, 1.08, 1] });
+  const rotate = pop.interpolate({ inputRange: [0, 1], outputRange: ['-8deg', '0deg'] });
+  const bobY = bob.interpolate({ inputRange: [0, 1], outputRange: [0, -7] });
+
+  return (
+    <View style={styles.heroRow}>
+      <Animated.View style={{ opacity: pop, transform: [{ scale }, { rotate }] }}>
+        <Text style={[styles.hugeSymbol, styles.clayLetter, { fontSize, lineHeight }]}>{symbol}</Text>
+      </Animated.View>
+      {art ? (
+        <Animated.View style={[styles.heroArt, { width: artSize + 16, height: artSize + 16, transform: [{ translateY: bobY }] }]}>
+          <View pointerEvents="none" style={[styles.heroArtGlow, { width: artSize + 16, height: artSize + 16, borderRadius: (artSize + 16) / 2 }]} />
+          {art}
+        </Animated.View>
+      ) : null}
+    </View>
   );
 };
 
@@ -780,19 +840,23 @@ export default function LessonDetailScreen() {
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
       >
-        {/* Progress indicator */}
-        <View style={styles.progressBarBg}>
-          <View
-            style={[
-              styles.progressBarFill,
-              {
-                width: `${scopedLessons.length > 0 && currentIndex >= 0
-                    ? ((currentIndex + 1) / scopedLessons.length) * 100
-                    : 100
-                  }%`,
-              },
-            ]}
+        {/* Progress indicator: clay bar + "1 / 36" counter */}
+        <View style={styles.progressRow}>
+          <ClayProgressBar
+            tone="sky"
+            height={14}
+            progress={
+              scopedLessons.length > 0 && currentIndex >= 0
+                ? (currentIndex + 1) / scopedLessons.length
+                : 1
+            }
+            style={styles.progressBarBg}
           />
+          {scopedLessons.length > 0 && currentIndex >= 0 ? (
+            <Text style={styles.progressCount}>
+              {formatNumberDigits(currentIndex + 1, language)} / {formatNumberDigits(scopedLessons.length, language)}
+            </Text>
+          ) : null}
         </View>
 
         {/* Main Card with Big Symbol & Illustration (Unified Screenshot 1 Style) */}
@@ -802,48 +866,51 @@ export default function LessonDetailScreen() {
             isNarrow && styles.cardNarrow,
             { transform: [{ translateX: cardSlideX }] },
             webStyle({
-              boxShadow: '0 6px 20px rgba(120, 72, 32, 0.05)',
+              boxShadow: clayWebShadow(8, '#E6DCF2'),
             }),
           ]}
         >
+          <View pointerEvents="none" style={styles.cardSparkleTop}>
+            <ClaySparkle size={22} color={clayTones.yellow.c} />
+          </View>
+          <View pointerEvents="none" style={styles.cardSparkleBottom}>
+            <ClaySparkle size={14} color={clayTones.sky.c} />
+          </View>
           {/* Real Photo Image or Large Readable Symbol */}
           <TouchableOpacity style={styles.imageTouchable} onPress={handleSpeak} activeOpacity={0.85}>
             {(() => {
               // For Alphabet / Varnamala / Phonics lessons: show BIG letter + 3D example visual when available.
               if (isLetterCategory) {
                 const letterImgSrc = getLessonImageSource(currentLesson);
+                const artSize = isNarrow ? 96 : 124;
+                // ~1.36x keeps tall matras (કી, कि) and descenders (કુ, कृ) inside the line box.
+                const letterSize = isNarrow ? Math.max(84, Math.round(width * 0.3)) : 128;
                 return (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, flexWrap: 'wrap' }}>
-                    <Text
-                      style={[
-                        styles.hugeSymbol,
-                        isNarrow && {
-                          fontSize: Math.max(76, Math.round(width * 0.28)),
-                          // ~1.36x keeps tall matras (કી, कि) and descenders (કુ, कृ) inside the line box.
-                          lineHeight: Math.max(104, Math.round(width * 0.38)),
-                        },
-                      ]}
-                    >
-                      {displayedSymbol}
-                    </Text>
-                    {letterImgSrc ? (
-                      <Remote3DImage
-                        source={letterImgSrc}
-                        style={{ width: isNarrow ? 76 : 92, height: isNarrow ? 76 : 92, borderRadius: 16 }}
-                        fallback={
-                          LETTER_EMOJI_FALLBACK[currentLesson.id] ? (
-                            <Text style={{ fontSize: isNarrow ? 56 : 68, lineHeight: isNarrow ? 74 : 90 }}>
-                              {LETTER_EMOJI_FALLBACK[currentLesson.id]}
-                            </Text>
-                          ) : null
-                        }
-                      />
-                    ) : null}
-                  </View>
+                  <ClayLetterHero
+                    symbol={displayedSymbol}
+                    fontSize={letterSize}
+                    lineHeight={Math.round(letterSize * 1.36)}
+                    artSize={artSize}
+                    art={
+                      letterImgSrc ? (
+                        <Remote3DImage
+                          source={letterImgSrc}
+                          style={{ width: artSize, height: artSize, borderRadius: 20 }}
+                          fallback={
+                            LETTER_EMOJI_FALLBACK[currentLesson.id] ? (
+                              <Text style={{ fontSize: isNarrow ? 64 : 80, lineHeight: isNarrow ? 84 : 104 }}>
+                                {LETTER_EMOJI_FALLBACK[currentLesson.id]}
+                              </Text>
+                            ) : null
+                          }
+                        />
+                      ) : undefined
+                    }
+                  />
                 );
               }
 
-              const visual3D = renderLesson3DVisual(currentLesson, 110, language);
+              const visual3D = renderLesson3DVisual(currentLesson, isNarrow ? 130 : 160, language);
               if (visual3D) {
                 return (
                   <View style={styles.mathDetailVisualBox}>
@@ -859,7 +926,7 @@ export default function LessonDetailScreen() {
               if (isGKCategory) {
                 return (
                   <View style={styles.gkDetailVisualBox}>
-                    {renderGKCardVisual(currentLesson, 110)}
+                    {renderGKCardVisual(currentLesson, isNarrow ? 120 : 140)}
                   </View>
                 );
               }
@@ -904,7 +971,7 @@ export default function LessonDetailScreen() {
 
           {/* Example Word & Meaning Bubble */}
           {primaryWord ? (
-            <View style={[styles.wordBox, isNarrow && styles.wordBoxNarrow, shadows.soft]}>
+            <View style={[styles.wordBox, isNarrow && styles.wordBoxNarrow]}>
               <Text style={[styles.exampleWord, isNarrow && styles.exampleWordNarrow]}>{primaryWord}</Text>
               {secondaryTranslation ? (
                 <Text style={styles.exampleMeaning}>{secondaryTranslation}</Text>
@@ -1007,7 +1074,7 @@ export default function LessonDetailScreen() {
 
           {/* Class 3-5: In-Depth Educational Fun Fact Card (hidden for interactive missing-number puzzles) */}
           {knowledge && currentLesson.categoryId !== 'math-missing' && (!storyPrompt || revealedStoryId === currentLesson.id) ? (
-            <View style={[styles.funFactCard, isNarrow && styles.funFactCardNarrow, shadows.soft]}>
+            <View style={[styles.funFactCard, isNarrow && styles.funFactCardNarrow]}>
               <View style={styles.funFactHeaderRow}>
                 <Text style={styles.funFactTitle}>
                   {language === 'gu'
@@ -1040,46 +1107,75 @@ export default function LessonDetailScreen() {
                 testID="lesson-knowledge-audio"
                 style={styles.knowledgeAudioButton}
               >
-                <AppIcon name="speaker" size={18} />
-                <Text style={styles.funFactBadgeText}>{listenToKnowledgeLabel}</Text>
+                <Glyph name="volume" size={18} color="#FFFFFF" strokeWidth={2.6} />
+                <Text style={styles.knowledgeAudioText}>{listenToKnowledgeLabel}</Text>
               </TouchableOpacity>
             </View>
           ) : null}
 
-          {/* Unified Action Controls Section: Audio, Phonics, Finger Tracing & Bottom Nav */}
-          <LessonActionSection
-            language={language}
-            onSpeak={handleSpeak}
-            onPlayRealVoice={animalSoundInfo ? handlePlayRealAnimalVoice : undefined}
-            hasRealVoice={Boolean(animalSoundInfo)}
-            realVoiceInfo={animalSoundInfo ? { emoji: animalSoundInfo.emoji, soundKey: animalSoundInfo.soundKey } : null}
-            characterImage={getLessonImageSource(currentLesson) ?? undefined}
-            phonicsPrompt={phonicsPrompt}
-            onPlayPhonics={handlePlayPhonicsSound}
-            canTrace={canShowTracing}
-            isTracingOpen={showTracing}
-            onToggleTracing={() => {
-              const next = !showTracing;
-              scrollToTracingPendingRef.current = next;
-              setShowTracing(next);
-              if (next && tracingSectionYRef.current !== null) {
-                scrollToTracingPendingRef.current = false;
-                scrollToTracingPad(tracingSectionYRef.current);
-              }
-            }}
-            isNumberLesson={isNumberCategory}
-            speechFeedback={speechFeedback}
-            hasPrevious={Boolean(prevLesson)}
-            hasNext={Boolean(nextLesson)}
-            onPrevious={() => {
-              if (prevLesson) {
-                navigateToLesson(prevLesson.id, 'prev');
-              }
-            }}
-            onComplete={() => handleFinish()}
-            onNext={handleNext}
-          />
         </Animated.View>
+
+        {/* Unified Action Controls Section: Audio, Phonics, Finger Tracing & Bottom Nav */}
+        <LessonActionSection
+          language={language}
+          onSpeak={handleSpeak}
+          onPlayRealVoice={animalSoundInfo ? handlePlayRealAnimalVoice : undefined}
+          hasRealVoice={Boolean(animalSoundInfo)}
+          realVoiceInfo={animalSoundInfo ? { emoji: animalSoundInfo.emoji, soundKey: animalSoundInfo.soundKey } : null}
+          characterImage={getLessonImageSource(currentLesson) ?? undefined}
+          phonicsPrompt={phonicsPrompt}
+          onPlayPhonics={handlePlayPhonicsSound}
+          canTrace={canShowTracing}
+          isTracingOpen={showTracing}
+          onToggleTracing={() => {
+            const next = !showTracing;
+            scrollToTracingPendingRef.current = next;
+            setShowTracing(next);
+            if (next && tracingSectionYRef.current !== null) {
+              scrollToTracingPendingRef.current = false;
+              scrollToTracingPad(tracingSectionYRef.current);
+            }
+          }}
+          isNumberLesson={isNumberCategory}
+          speechFeedback={speechFeedback}
+          hasPrevious={Boolean(prevLesson)}
+          hasNext={Boolean(nextLesson)}
+          onPrevious={() => {
+            if (prevLesson) {
+              navigateToLesson(prevLesson.id, 'prev');
+            }
+          }}
+          onComplete={() => handleFinish()}
+          onNext={handleNext}
+        />
+
+        {/* Letter chips: quick jump to nearby letters in this set */}
+        {isLetterCategory && currentIndex >= 0 && scopedLessons.length > 1 ? (
+          <View style={styles.letterChipRow}>
+            {scopedLessons
+              .slice(Math.max(0, Math.min(currentIndex - 2, scopedLessons.length - 5)), Math.max(0, Math.min(currentIndex - 2, scopedLessons.length - 5)) + 5)
+              .map((l) => {
+                const active = l.id === currentLesson.id;
+                const idx = scopedLessons.indexOf(l);
+                return (
+                  <TouchableOpacity
+                    key={l.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={l.title}
+                    accessibilityState={{ selected: active }}
+                    activeOpacity={0.85}
+                    disabled={active}
+                    onPress={() => navigateToLesson(l.id, idx < currentIndex ? 'prev' : 'next')}
+                    style={[styles.letterChip, active && styles.letterChipActive]}
+                  >
+                    <Text style={[styles.letterChipText, active && styles.letterChipTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                      {l.symbol}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+          </View>
+        ) : null}
 
         {/* Finger Tracing Canvas (Opened on demand beneath main card) */}
         {canShowTracing && showTracing && (
@@ -1202,6 +1298,101 @@ export default function LessonDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  progressRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginBottom: 12,
+    paddingHorizontal: 4,
+  },
+  progressCount: {
+    fontSize: 17,
+    fontWeight: '900',
+    color: clayInk.sub,
+    minWidth: 54,
+    textAlign: 'right',
+  },
+  heroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    flexWrap: 'wrap',
+    width: '100%',
+    minHeight: 220,
+  },
+  clayLetter: {
+    color: clayTones.coral.c,
+    textShadowColor: clayTones.coral.d,
+    textShadowOffset: { width: 3, height: 6 },
+    textShadowRadius: 0,
+  },
+  heroArt: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroArtGlow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    backgroundColor: 'rgba(255, 207, 69, 0.10)',
+  },
+  cardSparkleTop: {
+    position: 'absolute',
+    top: 18,
+    right: 20,
+  },
+  cardSparkleBottom: {
+    position: 'absolute',
+    top: '46%',
+    left: '52%',
+  },
+  knowledgeAudioText: {
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#FFFFFF',
+  },
+  letterChipRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: 10,
+    marginTop: 14,
+    width: '100%',
+  },
+  letterChip: {
+    width: 56,
+    height: 60,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#DCEFE3',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  letterChipActive: {
+    backgroundColor: clayTones.coral.c,
+    borderTopColor: clayTones.coral.hi,
+    borderBottomColor: clayTones.coral.d,
+  },
+  letterChipText: {
+    fontSize: 26,
+    lineHeight: 36,
+    fontWeight: '900',
+    color: '#6C8F7C',
+    paddingHorizontal: 4,
+  },
+  letterChipTextActive: {
+    color: '#FFFFFF',
+  },
   celebrateStars: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -1235,8 +1426,8 @@ const styles = StyleSheet.create({
   },
   celebrateStarEmpty: {
     backgroundColor: '#F1F5F9',
-    borderColor: '#E2E8F0',
-    borderBottomColor: '#CBD5E1',
+    borderColor: '#EFE7F8',
+    borderBottomColor: '#E3D8F1',
   },
   celebrateStarGlyph: {
     fontSize: 36,
@@ -1255,6 +1446,8 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderWidth: 2,
     borderColor: '#B5EAF7',
+    borderBottomWidth: 6,
+    borderBottomColor: '#68D7F2',
   },
   celebratePctText: {
     fontSize: 17,
@@ -1274,7 +1467,7 @@ const styles = StyleSheet.create({
   },
   celebrateCoinsText: {
     fontSize: 20,
-    fontWeight: '700',
+    fontWeight: '900',
     color: '#4A2500',
   },
   celebrateActions: {
@@ -1295,9 +1488,9 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   missingChoicePrompt: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#334155',
+    fontSize: 17,
+    fontWeight: '900',
+    color: clayInk.ink,
     marginBottom: 10,
     textAlign: 'center',
   },
@@ -1308,44 +1501,49 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   missingChoiceBtn: {
-    minWidth: 64,
-    height: 54,
+    minWidth: 66,
+    height: 60,
     paddingHorizontal: 18,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#CBD5E1',
-    borderBottomWidth: 4,
-    borderBottomColor: '#94A3B8',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E0D6F0',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 3,
     alignItems: 'center',
     justifyContent: 'center',
   },
   missingChoiceBtnCorrect: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#16A34A',
-    borderBottomColor: '#15803D',
+    backgroundColor: clayTones.green.c,
+    borderTopColor: clayTones.green.hi,
+    borderBottomColor: clayTones.green.d,
   },
   missingChoiceBtnWrong: {
-    backgroundColor: '#FFE4E6',
-    borderColor: '#F43F5E',
-    borderBottomColor: '#E11D48',
+    backgroundColor: clayTones.coral.c,
+    borderTopColor: clayTones.coral.hi,
+    borderBottomColor: clayTones.coral.d,
   },
   missingChoiceText: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 24,
+    fontWeight: '900',
+    color: clayInk.ink,
   },
   missingChoiceTextCorrect: {
-    color: '#15803D',
+    color: '#FFFFFF',
   },
   missingChoiceTextWrong: {
-    color: '#BE123C',
+    color: '#FFFFFF',
   },
   lookupContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EFF6FF',
+    backgroundColor: 'transparent',
     padding: 24,
   },
   lookupEmoji: {
@@ -1354,8 +1552,8 @@ const styles = StyleSheet.create({
   },
   lookupText: {
     fontSize: 20,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontWeight: '800',
+    color: clayInk.ink,
     textAlign: 'center',
   },
   lookupButton: {
@@ -1380,36 +1578,31 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
   },
   progressBarBg: {
-    width: '100%',
-    height: 7,
-    backgroundColor: '#E2E8F0',
-    borderRadius: radii.full,
-    marginBottom: 8,
-    overflow: 'hidden',
+    flex: 1,
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#0284C7',
-    borderRadius: radii.full,
   },
   card: {
     width: '100%',
-    borderRadius: 24,
+    borderRadius: 30,
     padding: spacing.xl,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
     backgroundColor: '#FFFFFF',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 8,
+    borderBottomColor: '#E6DCF2',
     minHeight: 300,
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.05,
-    shadowRadius: 14,
-    elevation: 4,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 4, height: 12 },
+    shadowOpacity: 0.14,
+    shadowRadius: 18,
+    elevation: 6,
   },
   cardNarrow: {
-    borderRadius: 20,
+    borderRadius: 24,
     paddingHorizontal: 14,
     paddingVertical: 16,
     minHeight: 0,
@@ -1420,14 +1613,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   gkDetailVisualBox: {
-    minHeight: 140,
+    minHeight: 180,
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: spacing.md,
   },
   mathDetailVisualBox: {
     width: '100%',
-    minHeight: 120,
+    minHeight: 180,
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: spacing.md,
@@ -1438,19 +1631,21 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     borderRadius: 20,
     overflow: 'hidden',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     marginVertical: 6,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 0,
-    shadowColor: '#1E293B',
+    shadowColor: '#2B2757',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.08,
     shadowRadius: 10,
     elevation: 3,
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   realPhotoImage: {
     width: '100%',
@@ -1459,45 +1654,49 @@ const styles = StyleSheet.create({
   },
   hugeSymbol: {
     fontSize: 106,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: clayInk.ink,
     marginVertical: 4,
     textAlign: 'center',
     lineHeight: 138,
     paddingVertical: 4,
+    paddingHorizontal: 6,
     includeFontPadding: true,
   },
   wordBox: {
-    ...claySurface('sky', 1),
     alignItems: 'center',
-    paddingHorizontal: spacing.xl,
-    paddingVertical: 10,
-    marginBottom: 10,
-    width: '90%',
+    paddingHorizontal: spacing.lg,
+    paddingTop: 14,
+    paddingBottom: 6,
+    marginTop: 6,
+    marginBottom: 6,
+    width: '100%',
+    borderTopWidth: 2,
+    borderTopColor: '#ECE6F6',
+    borderStyle: 'dashed',
   },
   wordBoxNarrow: {
-    width: '100%',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: 8,
+    paddingTop: 10,
   },
   exampleWord: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 36,
+    fontWeight: '900',
+    color: clayInk.ink,
     textAlign: 'center',
-    lineHeight: 46,
+    lineHeight: 52,
     paddingVertical: 4,
     includeFontPadding: true,
   },
   exampleWordNarrow: {
-    fontSize: 24,
-    lineHeight: 34,
+    fontSize: 28,
+    lineHeight: 40,
   },
   exampleMeaning: {
     fontSize: 18,
-    fontWeight: '600',
-    color: '#64748B',
-    marginTop: 4,
+    fontWeight: '800',
+    color: '#4E7A62',
+    marginTop: 2,
     textAlign: 'center',
     lineHeight: 28,
     paddingVertical: 2,
@@ -1505,25 +1704,27 @@ const styles = StyleSheet.create({
   },
   sentenceBox: {
     marginTop: 10,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#F3FAFF',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderRadius: 18,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#CFE9FA',
     width: '100%',
   },
   sentenceLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#2563EB',
+    fontSize: 15,
+    fontWeight: '900',
+    color: clayTones.sky.ink,
     marginBottom: 2,
   },
   sentenceText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#1E293B',
-    lineHeight: 22,
+    fontSize: 16,
+    fontWeight: '700',
+    color: clayInk.ink,
+    lineHeight: 24,
   },
   phonicsTipPill: {
     marginTop: 8,
@@ -1535,21 +1736,26 @@ const styles = StyleSheet.create({
     borderColor: '#BFDBFE',
   },
   phonicsTipText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#1D4ED8',
   },
   funFactCard: {
-    width: '90%',
-    ...claySurface('sun', 1),
+    width: '100%',
+    backgroundColor: '#FFF4D6',
+    borderRadius: 22,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: clayTones.yellow.c,
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 12,
+    marginTop: 6,
     marginBottom: 8,
   },
   funFactCardNarrow: {
-    width: '100%',
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   funFactHeaderRow: {
     flexDirection: 'row',
@@ -1560,36 +1766,45 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   funFactTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#B45309',
+    fontSize: 17,
+    lineHeight: 24,
+    fontWeight: '900',
+    color: '#8A4B00',
     flexShrink: 1,
   },
   funFactBadge: {
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: '#FCD34D',
+    backgroundColor: clayTones.yellow.c,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.yellow.d,
   },
   funFactBadgeText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#92400E',
+    fontSize: 15,
+    fontWeight: '900',
+    color: clayTones.yellow.ink,
   },
   knowledgeAudioButton: {
     alignSelf: 'flex-start',
     alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.xs,
+    gap: spacing.xs + 2,
     minHeight: 44,
+    marginTop: 8,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    backgroundColor: clayTones.coral.c,
+    borderTopWidth: 2,
+    borderTopColor: clayTones.coral.hi,
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.coral.d,
   },
   funFactBody: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#78350F',
-    lineHeight: 20,
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#6B3B00',
+    lineHeight: 24,
   },
   tracingSection: {
     width: '100%',
@@ -1630,8 +1845,8 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   audioClaySub: {
-    fontSize: 11.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: 'rgba(255,255,255,0.9)',
   },
   detailFrame: {
@@ -1653,7 +1868,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   audioActionLabel: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#4B5563',
     textAlign: 'center',
@@ -1670,19 +1885,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FEF3C7',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#F59E0B',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 20,
     gap: 6,
+    borderBottomWidth: 6,
+    borderBottomColor: '#AB6C02',
   },
   animalSoundEmoji: {
     fontSize: 20,
   },
   animalSoundText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#B45309',
   },
   onomatopoeiaBadge: {
@@ -1694,7 +1911,7 @@ const styles = StyleSheet.create({
     borderColor: '#EAB308',
   },
   onomatopoeiaText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
     color: '#854D0E',
   },
@@ -1702,12 +1919,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#F3E8FF',
-    borderWidth: 1.5,
+    borderWidth: 2,
     borderColor: '#A855F7',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 20,
     gap: 6,
+    borderBottomWidth: 6,
+    borderBottomColor: '#8005F4',
   },
   phonicsSoundEmoji: {
     fontSize: 18,
@@ -1721,13 +1940,13 @@ const styles = StyleSheet.create({
     borderColor: '#C084FC',
   },
   phonicsPhonemeText: {
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
     color: '#7E22CE',
   },
   phonicsSoundText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#6B21A8',
   },
   modalOverlay: {
@@ -1745,7 +1964,9 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     width: '100%',
     borderWidth: 2,
-    borderColor: '#EEF2FF',
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   modalStarsRow: {
     flexDirection: 'row',
@@ -1770,7 +1991,7 @@ const styles = StyleSheet.create({
   modalStarBubbleEmpty: {
     backgroundColor: '#F1F5F9',
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
   },
   modalStarGlyph: {
     fontSize: 34,
@@ -1788,38 +2009,40 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: radii.full,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     marginBottom: spacing.md,
   },
   modalScorePct: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#3D3870',
   },
   modalCoinBadge: {
     backgroundColor: '#FEF9C3',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: '#FDE047',
+    borderBottomWidth: 4,
+    borderBottomColor: '#F2CB00',
   },
   modalCoinBadgeText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#854D0E',
   },
   modalTitle: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
     marginBottom: spacing.xs,
   },
   modalDesc: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
     textAlign: 'center',
     marginBottom: spacing.lg,
     paddingHorizontal: spacing.xs,
@@ -1833,18 +2056,20 @@ const styles = StyleSheet.create({
   },
   modalRetryBtn: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: '#FFFFFF',
     paddingVertical: 14,
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   modalRetryBtnText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#475569',
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   modalNextBtn: {
     flex: 1.25,
@@ -1855,10 +2080,12 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 6,
+    borderBottomColor: '#017E57',
   },
   modalNextBtnText: {
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '800',
     color: '#FFFFFF',
   },
 });

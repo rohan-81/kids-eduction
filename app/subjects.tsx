@@ -106,7 +106,7 @@ const SpringTopicCard = React.memo<{
 }>(({ wrapperStyle, style, onPress, accessibilityLabel, children }) => {
   const press = useRef(new Animated.Value(0)).current;
   const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, 3] });
-  const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.975] });
+  const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] });
   return (
     <Pressable
       style={wrapperStyle}
@@ -921,7 +921,7 @@ export default function SubjectsScreen() {
               <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
                 <Path
                   d="M19 12H5M12 19L5 12L12 5"
-                  stroke="#475569"
+                  stroke="#5F5A8E"
                   strokeWidth={2.4}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -949,14 +949,14 @@ export default function SubjectsScreen() {
             <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
               <Path
                 d="M18 8C18 6.4 17.3 4.8 16.2 3.7C15.1 2.6 13.6 2 12 2C10.4 2 8.8 2.6 7.7 3.7C6.6 4.8 6 6.4 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z"
-                stroke="#475569"
+                stroke="#5F5A8E"
                 strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <Path
                 d="M13.7 21C13.5 21.3 13.3 21.6 13 21.7C12.7 21.9 12.3 22 12 22C11.6 22 11.3 21.9 11 21.7C10.7 21.6 10.4 21.3 10.3 21"
-                stroke="#475569"
+                stroke="#5F5A8E"
                 strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -1029,11 +1029,10 @@ export default function SubjectsScreen() {
                 style={[
                   styles.topicCard,
                   {
-                    backgroundColor: toneSpec.tint,
-                    borderColor: toneSpec.tintBorder,
-                    borderBottomColor: toneSpec.fill,
+                    backgroundColor: '#FFFFFF',
+                    borderLeftColor: toneSpec.fill,
+                    borderBottomColor: toneSpec.edge,
                   },
-                  clayShadow(2),
                   webStyle({ cursor: 'pointer' }),
                 ]}
                 onPress={() => {
@@ -1118,32 +1117,46 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
   backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#F1F5F9',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    elevation: 4,
   },
   screenTitle: {
     flex: 1,
     marginHorizontal: 12,
     textAlign: 'center',
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 23,
+    fontWeight: '900',
+    color: '#2B2757',
   },
   bellButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#F1F5F9',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    elevation: 4,
   },
   subjectPillsRow: {
     paddingVertical: 6,
@@ -1152,27 +1165,29 @@ const styles = StyleSheet.create({
   },
   subjPill: {
     paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: '#F1F5F9',
+    minHeight: 46,
+    borderRadius: 23,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
   },
   subjPillActive: {
-    backgroundColor: '#8B5CF6',
-    shadowColor: '#8B5CF6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    elevation: 4,
+    backgroundColor: '#A88BFF',
+    borderTopColor: '#C3B0FF',
+    borderBottomColor: '#7457DA',
   },
   subjPillText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   subjPillTextActive: {
     color: '#FFFFFF',
+    fontWeight: '900',
   },
   titleSection: {
     marginBottom: 20,
@@ -1184,14 +1199,19 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   subjectArtBubble: {
-    width: 88,
-    height: 88,
-    borderRadius: 26,
+    width: 92,
+    height: 92,
+    borderRadius: 28,
     backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#E2E8F0',
-    borderBottomWidth: 5,
-    borderBottomColor: '#CBD5E1',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1200,17 +1220,17 @@ const styles = StyleSheet.create({
     height: 76,
   },
   subjectHeading: {
-    fontSize: 34,
-    fontWeight: '700',
-    color: '#1E293B',
-    letterSpacing: -0.5,
-    marginBottom: 4,
+    fontSize: 32,
+    fontWeight: '900',
+    color: '#2B2757',
+    lineHeight: 42,
+    marginBottom: 2,
   },
   subjectSub: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#64748B',
-    lineHeight: 22,
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#5F5A8E',
+    lineHeight: 23,
   },
   topicsList: {
     gap: 14,
@@ -1227,16 +1247,22 @@ const styles = StyleSheet.create({
   topicCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: kidPalette.surface,
+    backgroundColor: '#FFFFFF',
     borderRadius: 24,
     padding: 14,
     gap: 10,
-    borderWidth: 2,
-    borderColor: kidPalette.border,
-    // Claymorphic 3D lip (colour set per card tone)
-    borderBottomWidth: 5,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderLeftWidth: 5,
+    // Clay lip (colour set per card tone) + one soft drop shadow
+    borderBottomWidth: 7,
     marginBottom: 4,
     overflow: 'hidden',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.13,
+    shadowRadius: 10,
+    elevation: 4,
   },
   topicBadgeWrapper: {
     // the badge itself is the embossed 3D circular clay token
@@ -1254,19 +1280,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   topicName: {
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontSize: 17,
+    lineHeight: 24,
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 2,
-    letterSpacing: -0.2,
     flexShrink: 1,
   },
   topicSubtitle: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#64748B',
-    marginBottom: 4,
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '700',
+    color: '#5F5A8E',
+    marginBottom: 6,
     flexShrink: 1,
   },
   topicProgressRow: {
@@ -1275,20 +1301,20 @@ const styles = StyleSheet.create({
   },
   topicProgressTrack: {
     flex: 1,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#EBE8F7',
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: '#EEE8F7',
     overflow: 'hidden',
   },
   topicProgressFill: {
-    height: 6,
-    borderRadius: 3,
+    height: 10,
+    borderRadius: 5,
   },
   topicProgressFraction: {
     marginLeft: 10,
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   circularActionButton: {
     width: 44,

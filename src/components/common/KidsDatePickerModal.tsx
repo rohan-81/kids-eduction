@@ -16,6 +16,7 @@ import { formatNumberDigits } from '../../utils/languageData';
 import { AppLanguage } from '../../types';
 import { GiftArt } from '../art3d/Art3D';
 import { Glyph } from '../fun/KidIcons';
+import { clayInk, clayModal, clayButtonFace, clayButtonText, clayTones } from '../../theme/clayTheme';
 
 interface KidsDatePickerModalProps {
   visible: boolean;
@@ -315,20 +316,14 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
 
 const styles = StyleSheet.create({
   modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    ...clayModal.overlay,
     padding: 16,
   },
   modalCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
+    ...clayModal.card,
     width: '100%',
     maxWidth: 420,
     padding: 20,
-    borderWidth: 2,
-    borderColor: '#E2E8F0',
   },
   headerRow: {
     flexDirection: 'row',
@@ -348,28 +343,29 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#1E293B',
+    ...clayModal.title,
+    fontSize: 20,
   },
   headerSubtitle: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 14,
+    fontWeight: '700',
+    color: clayInk.sub,
     marginTop: 2,
   },
   closeBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.white.d,
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeBtnText: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#64748B',
+    fontSize: 17,
+    fontWeight: '900',
+    color: clayInk.ink,
   },
   previewPill: {
     flexDirection: 'row',
@@ -410,25 +406,29 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   quickAgeChip: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    minHeight: 38,
+    justifyContent: 'center',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.white.d,
   },
   quickAgeChipActive: {
-    backgroundColor: '#8B5CF6',
-    borderColor: '#7C3AED',
+    backgroundColor: clayTones.purple.c,
+    borderColor: clayTones.purple.hi,
+    borderBottomColor: clayTones.purple.d,
   },
   quickAgeChipText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#475569',
+    fontSize: 14,
+    fontWeight: '800',
+    color: clayInk.ink,
   },
   quickAgeChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '500',
+    fontWeight: '900',
   },
   columnsContainer: {
     flexDirection: 'row',
@@ -469,48 +469,46 @@ const styles = StyleSheet.create({
     marginVertical: 2,
   },
   colItemBtnSelected: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: clayTones.purple.c,
+    borderBottomWidth: 3,
+    borderBottomColor: clayTones.purple.d,
   },
   colItemText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: clayInk.ink,
   },
   colItemTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '500',
+    fontWeight: '900',
   },
   footerBtnRow: {
     flexDirection: 'row',
     gap: 12,
   },
   cancelBtn: {
+    ...clayButtonFace('white', 20),
     flex: 1,
-    paddingVertical: 13,
-    borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    minHeight: 52,
+    paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cancelBtnText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#475569',
+    ...clayButtonText('white'),
+    fontSize: 16,
   },
   confirmBtn: {
+    ...clayButtonFace('green', 20),
     flex: 1.5,
-    paddingVertical: 13,
-    borderRadius: 16,
-    backgroundColor: '#047857',
+    minHeight: 52,
+    paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 3,
-    borderBottomColor: '#059669',
   },
   confirmBtnText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#FFFFFF',
+    ...clayButtonText('green'),
+    fontSize: 16,
   },
 });
 

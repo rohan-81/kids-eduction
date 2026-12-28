@@ -1,16 +1,7 @@
 import React, { useState, useEffect, useRef, type ComponentRef } from 'react';
-import {
-  StyleSheet,
-  ScrollView,
-  Platform,
-  View,
-  Text,
-  TouchableOpacity,
-  type DimensionValue
-} from 'react-native';
+import { StyleSheet, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import Svg, { Path, Circle, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { spacing } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
 import { BottomNav } from '../src/components/BottomNav';
@@ -28,12 +19,11 @@ import { audioService } from '../src/services/audioService';
 import { FeaturedGamesSection } from '../src/components/home/FeaturedGamesSection';
 import { HomeQuickFourButtons } from '../src/components/home/HomeQuickFourButtons';
 import { HomeSubjectCardsGrid } from '../src/components/home/HomeSubjectCardsGrid';
-import { FeatureCards } from '../src/components/home/FeatureCards';
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
-import { HomeHeroDashboard } from '../src/components/home/HomeHeroDashboard';
-import { kidPalette } from '../src/theme/kidTheme';
+import { HomeHeroDashboard, HomeResumeCard } from '../src/components/home/HomeHeroDashboard';
+import { HomeLearnBoard } from '../src/components/home/HomeLearnBoard';
+import { ClayEntrance } from '../src/components/clay/ClayEntrance';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-import { PaletteArt } from '../src/components/art3d/Art3D';
 import { useResponsiveLayout } from '../src/utils/responsive';
 
 let hasConfirmedStandardInSession = false;
@@ -41,27 +31,6 @@ let hasConfirmedStandardInSession = false;
 export default function HomeScreen() {
   const router = useRouter();
   const { width, isMobile, isCompact, contentMaxWidth } = useResponsiveLayout();
-
-  const containerPadding = isCompact ? 20 : isMobile ? 28 : 48;
-  const availableContentWidth = Math.min(width, contentMaxWidth) - containerPadding;
-
-  const bigKidCardWidth: DimensionValue =
-    Platform.OS === 'web'
-      ? isMobile
-        ? 'calc(50% - 5px)'
-        : 'calc(25% - 7.5px)'
-      : isMobile
-        ? Math.floor((availableContentWidth - 10) / 2) - 1
-        : Math.floor((availableContentWidth - 30) / 4) - 1;
-
-  const featureBtnWidth: DimensionValue =
-    Platform.OS === 'web'
-      ? isMobile
-        ? 'calc(50% - 4px)'
-        : 'calc(25% - 6px)'
-      : isMobile
-        ? Math.floor((availableContentWidth - 8) / 2) - 1
-        : Math.floor((availableContentWidth - 24) / 4) - 1;
 
   const {
     language,
@@ -154,8 +123,8 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* Signature Sky-to-Sunshine Gradient Background (Image 1 Standard) */}
-      <AppGlobalBackground id="homeBgGrad" />
+      {/* Toy-box Clay sky: cream -> light sky with drifting clay clouds */}
+      <AppGlobalBackground id="homeBgGrad" variant="clay" />
 
       <ScrollView
         contentContainerStyle={[
@@ -166,68 +135,58 @@ export default function HomeScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* 1. Profile Header with Avatar, Greeting & Day Streak Card (Reference 1) */}
-        <HomeHeader
-          language={language}
-          ageGroup={ageGroup}
-          streakDays={progress.streakDays || 0}
-          childName={childName}
-          isCompact={isCompact}
-          onCycleLanguage={cycleLanguage}
-          showClassModal={showClassModal}
-          setShowClassModal={setShowClassModal}
-          onSelectStandard={handleSelectStandard}
-          langBtnRef={langBtnRef}
-        />
+        {/* 1. Avatar, greeting, class, language and notifications */}
+        <ClayEntrance index={0}>
+          <HomeHeader
+            language={language}
+            ageGroup={ageGroup}
+            streakDays={progress.streakDays || 0}
+            childName={childName}
+            isCompact={isCompact}
+            onCycleLanguage={cycleLanguage}
+            showClassModal={showClassModal}
+            setShowClassModal={setShowClassModal}
+            onSelectStandard={handleSelectStandard}
+            langBtnRef={langBtnRef}
+          />
+        </ClayEntrance>
 
-        {/* 1b. Hero dashboard: live streak flame, coin bank, one-tap resume, daily challenge */}
-        <HomeHeroDashboard language={language} progress={progress} />
+        {/* 2. Three equal clay counters: stars, coins, streak */}
+        <ClayEntrance index={1}>
+          <HomeHeroDashboard language={language} progress={progress} />
+        </ClayEntrance>
 
-        <DailyHomeCard />
+        {/* 3. Big coral "Today's game" card */}
+        <ClayEntrance index={2}>
+          <DailyHomeCard />
+        </ClayEntrance>
 
-        {/* 3. Top Upar Adventure Map (Master User Request) */}
-        <HomeAdventureMapBanner language={language} />
+        {/* 4. One-tap resume */}
+        <ClayEntrance index={3}>
+          <HomeResumeCard language={language} progress={progress} />
+        </ClayEntrance>
 
-        {/* 3b. Interactive 3D Sticker Scene Maker Studio (available across all standards) */}
-        <HomeStickerSceneBanner language={language} ageGroup={ageGroup} />
+        {/* 5. Subjects board: alphabets, numbers, stories, rhymes, colouring, games */}
+        <HomeLearnBoard language={language} entranceIndex={4} />
 
-        {/* 3. Pachhi Majedar Games (Screenshots & Master Prompt) */}
-        <FeaturedGamesSection language={language} />
-
-        {/* 4. Ena Pachhi Worksheet, Pramanpatra, Sadguno, Sahas 4 Buttons */}
-        <HomeQuickFourButtons language={language} />
-
-        {/* 5. P6i Maths, Science, English, etc. Subject Cards */}
+        {/* 6. More subjects: Math, Science, English, GK, Logic, Animals */}
         <HomeSubjectCardsGrid language={language} />
 
-        {/* 4. Creative Studio & Learning Activities (All existing features preserved) */}
-        <View style={styles.moreActivitiesSection}>
-          <View style={styles.sectionHeaderRow}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}>
-              <PaletteArt size={26} />
-              <Text style={[styles.sectionTitle, { flexShrink: 1 }]}>
-                {language === 'gu'
-                  ? 'ક્રિએટિવ સ્ટુડિયો અને પ્રવૃત્તિઓ'
-                  : language === 'hi'
-                    ? 'रचनात्मक स्टूडियो और गतिविधियां'
-                    : 'Creative Studio & Activities'}
-              </Text>
-            </View>
-          </View>
+        {/* 7. Adventure map, sticker scene studio, games, quick buttons */}
+        <HomeAdventureMapBanner language={language} />
 
-          <FeatureCards
-            language={language}
-            bigKidCardWidth={bigKidCardWidth}
-            featureBtnWidth={featureBtnWidth}
-          />
-        </View>
+        <HomeStickerSceneBanner language={language} ageGroup={ageGroup} />
+
+        <FeaturedGamesSection language={language} />
+
+        <HomeQuickFourButtons language={language} />
 
         {/* Interactive Mascot Guide */}
         <MascotGuide />
       </ScrollView>
 
       {/* Modern Floating Bottom Navigation Bar (Reference 1) */}
-      <BottomNav activeTab="home" />
+      <BottomNav activeTab="home" backdrop="sky" />
 
       {/* Guest Mode Child Setup Modal */}
       <GuestNameModal
@@ -275,22 +234,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingTop: 6,
     paddingBottom: 140,
-  },
-  moreActivitiesSection: {
-    width: '100%',
-    marginTop: 18,
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-    paddingHorizontal: 4,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: kidPalette.ink,
-    letterSpacing: -0.2,
   },
 });

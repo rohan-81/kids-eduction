@@ -3,10 +3,10 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../stickers/ClaySquash';
 import { useSafeRouter, type AppRoute } from '../../utils/navigationHelper';
 import { soundEffects } from '../../services/soundEffects';
 import { AppLanguage } from '../../types';
@@ -131,16 +131,18 @@ const styles = StyleSheet.create({
   cardBtn: {
     width: '48%',
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    paddingVertical: 10,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    paddingVertical: 12,
     paddingHorizontal: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     overflow: 'hidden',
     position: 'relative',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   cardBtnCompact: {
     paddingVertical: 8,
@@ -175,10 +177,10 @@ const styles = StyleSheet.create({
     rowGap: 2,
   },
   titleText: {
-    fontSize: 12.5,
-    lineHeight: 18,
-    fontWeight: '500',
-    color: '#1E293B',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '900',
+    color: '#2B2757',
     letterSpacing: -0.2,
   },
   badgePill: {
@@ -188,13 +190,13 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   badgeText: {
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: 13,
+    fontWeight: '700',
     letterSpacing: 0.2,
   },
   subText: {
-    fontSize: 11,
-    lineHeight: 16,
+    fontSize: 13,
+    lineHeight: 18,
     fontWeight: '500',
     color: '#2563EB',
     flexShrink: 1,

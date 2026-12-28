@@ -4,9 +4,9 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
@@ -129,35 +129,37 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   heroCard: {
-    backgroundColor: '#EFF6FF',
-    borderRadius: 22,
+    backgroundColor: '#E8F7FF',
+    borderRadius: 26,
     padding: 20,
     alignItems: 'center',
     marginBottom: 20,
-    borderWidth: 1.5,
-    borderColor: '#BFDBFE',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#8ED7FF',
   },
   heroArt: {
     marginBottom: 8,
   },
   heroTitle: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: '900',
     color: '#1D4ED8',
     marginBottom: 4,
     textAlign: 'center',
   },
   heroSub: {
-    fontSize: 13,
-    color: '#475569',
+    fontSize: 15,
+    color: '#5F5A8E',
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 21,
   },
   sectionHeader: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#64748B',
-    textTransform: 'uppercase',
+    fontSize: 20,
+    fontWeight: '900',
+    color: '#2B2757',
+    textTransform: 'none',
     marginBottom: 12,
   },
   faqList: {
@@ -165,10 +167,12 @@ const styles = StyleSheet.create({
   },
   faqCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 22,
     padding: 16,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   faqHeaderRow: {
     flexDirection: 'row',
@@ -180,14 +184,14 @@ const styles = StyleSheet.create({
   },
   faqQuestion: {
     fontSize: 15,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontWeight: '700',
+    color: '#2B2757',
     flex: 1,
   },
   faqAnswer: {
-    fontSize: 13,
-    color: '#475569',
-    lineHeight: 19,
+    fontSize: 15,
+    color: '#5F5A8E',
+    lineHeight: 21,
     paddingLeft: 44,
   },
 });

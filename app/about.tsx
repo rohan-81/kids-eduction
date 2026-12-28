@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, useWindowDimensions, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { Image } from 'expo-image';
 import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -123,8 +124,10 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 24,
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   brandLogo: {
     width: 220,
@@ -139,26 +142,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 14,
+    borderBottomWidth: 6,
+    borderBottomColor: '#FFDB4B',
   },
   appName: {
     fontSize: 26,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     marginBottom: 4,
   },
   versionTag: {
-    fontSize: 12.5,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#2563EB',
-    backgroundColor: '#EFF6FF',
+    color: '#0B4A75',
+    backgroundColor: '#8ED7FF',
     paddingVertical: 4,
     paddingHorizontal: 12,
     borderRadius: radii.full,
     marginBottom: 16,
+    overflow: 'hidden',
   },
   aboutText: {
-    fontSize: 14,
-    color: '#475569',
+    fontSize: 15,
+    color: '#5F5A8E',
     lineHeight: 22,
     textAlign: 'center',
     marginBottom: 20,
@@ -167,7 +173,7 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#F3EDFA',
     paddingTop: 18,
   },
   featureItem: {
@@ -176,23 +182,25 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   featureText: {
-    fontSize: 13.5,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#3D3870',
   },
   privacyBtn: {
     marginTop: 20,
     width: '100%',
     paddingVertical: 12,
-    borderRadius: 14,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 1.5,
-    borderColor: '#BFDBFE',
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: '#E6DCF2',
     alignItems: 'center',
+    borderBottomWidth: 5,
+    borderBottomColor: '#CFC0E8',
   },
   privacyBtnText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#1D4ED8',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#2F7FC8',
   },
 });

@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useApp } from '../src/context/AppContext';
@@ -73,8 +74,10 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 28,
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   emoji: {
     fontSize: 56,
@@ -96,18 +99,22 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   button: {
-    minHeight: 48,
+    minHeight: 54,
     paddingHorizontal: 28,
     paddingVertical: 12,
-    borderRadius: 16,
-    backgroundColor: '#0284C7',
+    borderRadius: 22,
+    backgroundColor: '#7FD86C',
     justifyContent: 'center',
     alignItems: 'center',
+    borderBottomWidth: 5,
+    borderBottomColor: '#46A835',
+    borderTopWidth: 2,
+    borderTopColor: '#A5E496',
   },
   buttonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
+    color: '#1F5A14',
+    fontSize: 17,
+    fontWeight: '900',
   },
 });
 

@@ -53,7 +53,7 @@ const SIMPLE_COLORS = [
   '#F59E0B', // Amber Yellow
   '#8B5CF6', // Purple
   '#F97316', // Orange
-  '#1E293B', // Slate Dark
+  '#2B2757', // Slate Dark
 ];
 
 interface StrokePath {
@@ -1704,7 +1704,7 @@ export default function CreativeDrawingScreen() {
         guideOutlineJsx = (
           <Path
             d="M 160,35 L 198,118 L 288,122 L 218,178 L 242,265 L 160,215 L 78,265 L 102,178 L 32,122 L 122,118 Z"
-            stroke="#64748B"
+            stroke="#5F5A8E"
             strokeWidth={4.5}
             strokeDasharray="9, 9"
             fill="none"
@@ -1721,23 +1721,23 @@ export default function CreativeDrawingScreen() {
               cx={160}
               cy={160}
               r={58}
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="9, 9"
               fill="none"
             />
             <Path
               d="M 160,82 L 160,30 M 160,238 L 160,290 M 82,160 L 30,160 M 238,160 L 290,160 M 105,105 L 68,68 M 215,105 L 252,68 M 105,215 L 68,252 M 215,215 L 252,252"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="9, 9"
               strokeLinecap="round"
             />
-            <Circle cx={142} cy={150} r={5} fill="#64748B" />
-            <Circle cx={178} cy={150} r={5} fill="#64748B" />
+            <Circle cx={142} cy={150} r={5} fill="#5F5A8E" />
+            <Circle cx={178} cy={150} r={5} fill="#5F5A8E" />
             <Path
               d="M 144,175 Q 160,190 176,175"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={3.5}
               fill="none"
               strokeLinecap="round"
@@ -1751,7 +1751,7 @@ export default function CreativeDrawingScreen() {
           <>
             <Path
               d="M 160,95 C 130,65 72,75 72,140 C 72,210 130,270 160,285 C 190,270 248,210 248,140 C 248,75 190,65 160,95 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="9, 9"
               fill="none"
@@ -1760,7 +1760,7 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 160,95 Q 165,55 185,42"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="7, 7"
               fill="none"
@@ -1768,7 +1768,7 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 165,72 Q 220,50 225,82 Q 195,105 165,72 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
@@ -1784,7 +1784,7 @@ export default function CreativeDrawingScreen() {
           <>
             <Path
               d="M 160,35 C 225,35 245,95 245,150 C 245,210 195,232 165,238 L 160,244 L 155,238 C 125,232 75,210 75,150 C 75,95 95,35 160,35 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="9, 9"
               fill="none"
@@ -1793,14 +1793,14 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 152,244 L 168,244 L 160,256 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={3.5}
               strokeDasharray="6, 6"
               fill="none"
             />
             <Path
               d="M 160,256 Q 142,280 162,300 Q 175,315 158,335"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4}
               strokeDasharray="8, 8"
               fill="none"
@@ -1817,20 +1817,20 @@ export default function CreativeDrawingScreen() {
               cx={160}
               cy={140}
               r={28}
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
             />
-            <Circle cx={160} cy={82} r={26} stroke="#64748B" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
-            <Circle cx={210} cy={110} r={26} stroke="#64748B" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
-            <Circle cx={210} cy={170} r={26} stroke="#64748B" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
-            <Circle cx={160} cy={198} r={26} stroke="#64748B" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
-            <Circle cx={110} cy={170} r={26} stroke="#64748B" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
-            <Circle cx={110} cy={110} r={26} stroke="#64748B" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
+            <Circle cx={160} cy={82} r={26} stroke="#5F5A8E" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
+            <Circle cx={210} cy={110} r={26} stroke="#5F5A8E" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
+            <Circle cx={210} cy={170} r={26} stroke="#5F5A8E" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
+            <Circle cx={160} cy={198} r={26} stroke="#5F5A8E" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
+            <Circle cx={110} cy={170} r={26} stroke="#5F5A8E" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
+            <Circle cx={110} cy={110} r={26} stroke="#5F5A8E" strokeWidth={4} strokeDasharray="8, 8" fill="none" />
             <Path
               d="M 160,224 Q 166,265 160,305"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
@@ -1838,7 +1838,7 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 162,260 Q 200,248 206,270 Q 188,280 162,268 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4}
               strokeDasharray="7, 7"
               fill="none"
@@ -1853,7 +1853,7 @@ export default function CreativeDrawingScreen() {
           <>
             <Path
               d="M 85,150 L 120,90 L 200,90 L 235,150 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
@@ -1862,15 +1862,15 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 45,150 L 275,150 Q 285,150 285,170 L 285,200 Q 285,210 275,210 L 245,210 C 245,182 195,182 195,210 L 125,210 C 125,182 75,182 75,210 L 45,210 Q 35,210 35,200 L 35,170 Q 35,150 45,150 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <Circle cx={100} cy={210} r={24} stroke="#64748B" strokeWidth={4.5} strokeDasharray="8, 8" fill="none" />
-            <Circle cx={220} cy={210} r={24} stroke="#64748B" strokeWidth={4.5} strokeDasharray="8, 8" fill="none" />
+            <Circle cx={100} cy={210} r={24} stroke="#5F5A8E" strokeWidth={4.5} strokeDasharray="8, 8" fill="none" />
+            <Circle cx={220} cy={210} r={24} stroke="#5F5A8E" strokeWidth={4.5} strokeDasharray="8, 8" fill="none" />
           </>
         );
         break;
@@ -1880,7 +1880,7 @@ export default function CreativeDrawingScreen() {
           <>
             <Path
               d="M 50,145 L 160,55 L 270,145 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
@@ -1889,7 +1889,7 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 72,145 L 72,275 L 248,275 L 248,145"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
@@ -1898,7 +1898,7 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 135,275 L 135,200 L 185,200 L 185,275"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4}
               strokeDasharray="7, 7"
               fill="none"
@@ -1911,7 +1911,7 @@ export default function CreativeDrawingScreen() {
               width={32}
               height={32}
               rx={4}
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4}
               strokeDasharray="6, 6"
               fill="none"
@@ -1928,15 +1928,15 @@ export default function CreativeDrawingScreen() {
               cy={165}
               rx={10}
               ry={52}
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
             />
-            <Circle cx={160} cy={100} r={14} stroke="#64748B" strokeWidth={4} strokeDasharray="7, 7" fill="none" />
+            <Circle cx={160} cy={100} r={14} stroke="#5F5A8E" strokeWidth={4} strokeDasharray="7, 7" fill="none" />
             <Path
               d="M 152,130 C 85,80 45,140 152,180"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
@@ -1944,7 +1944,7 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 168,130 C 235,80 275,140 168,180"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
@@ -1952,7 +1952,7 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 152,180 C 95,210 110,250 155,210"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4}
               strokeDasharray="7, 7"
               fill="none"
@@ -1960,7 +1960,7 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 168,180 C 225,210 210,250 165,210"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4}
               strokeDasharray="7, 7"
               fill="none"
@@ -1975,7 +1975,7 @@ export default function CreativeDrawingScreen() {
           <>
             <Path
               d="M 230,160 C 180,85 75,105 45,160 C 75,215 180,235 230,160 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="9, 9"
               fill="none"
@@ -1984,14 +1984,14 @@ export default function CreativeDrawingScreen() {
             />
             <Path
               d="M 225,160 L 275,115 L 260,160 L 275,205 Z"
-              stroke="#64748B"
+              stroke="#5F5A8E"
               strokeWidth={4.5}
               strokeDasharray="8, 8"
               fill="none"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <Circle cx={85} cy={148} r={6} stroke="#64748B" strokeWidth={3.5} strokeDasharray="4, 4" fill="none" />
+            <Circle cx={85} cy={148} r={6} stroke="#5F5A8E" strokeWidth={3.5} strokeDasharray="4, 4" fill="none" />
           </>
         );
         break;
@@ -2085,7 +2085,7 @@ export default function CreativeDrawingScreen() {
               cx={dot.x}
               cy={dot.y}
               r={4.5}
-              fill="#64748B"
+              fill="#5F5A8E"
               stroke="#F8FAFC"
               strokeWidth={1}
               opacity={0.55}
@@ -2233,7 +2233,7 @@ export default function CreativeDrawingScreen() {
                   setIsEraser(!isEraser);
                 }}
               >
-                <EraserIcon size={14} color="#1E293B" />
+                <EraserIcon size={14} color="#2B2757" />
                 <Text style={styles.toolBtnText}>
                   {activeLang === 'gu' ? 'રબર' : activeLang === 'hi' ? 'रबर' : 'Eraser'}
                 </Text>
@@ -2247,7 +2247,7 @@ export default function CreativeDrawingScreen() {
                 disabled={strokes.length === 0}
               >
                 <View style={[styles.toolInner, strokes.length === 0 && { opacity: 0.4 }]}>
-                  <UndoIcon size={14} color="#1E293B" />
+                  <UndoIcon size={14} color="#2B2757" />
                   <Text style={styles.toolBtnText}>
                     {activeLang === 'gu' ? 'પાછા' : activeLang === 'hi' ? 'वापस' : 'Undo'}
                   </Text>
@@ -2256,7 +2256,7 @@ export default function CreativeDrawingScreen() {
 
               {/* Clear */}
               <TouchableOpacity hitSlop={TOOL_HIT_SLOP} style={styles.toolBtn} onPress={handleClear}>
-                <TrashIcon size={14} color="#1E293B" />
+                <TrashIcon size={14} color="#2B2757" />
                 <Text style={styles.toolBtnText}>
                   {activeLang === 'gu' ? 'સાફ' : activeLang === 'hi' ? 'साफ' : 'Clear'}
                 </Text>
@@ -2277,7 +2277,7 @@ export default function CreativeDrawingScreen() {
         {selectedShape !== 'blank' && (
           <View style={styles.canvasGuidePromptRow}>
             <View style={[styles.canvasGuidePrompt, styles.rowCenter]}>
-              <PencilIcon size={13} color="#334155" />
+              <PencilIcon size={13} color="#3D3870" />
               <Text style={styles.canvasGuidePromptText}>
                 {activeLang === 'gu'
                   ? 'લીલા ટપકાથી શરૂ કરી ટપકાં (dots) જોડો!'
@@ -2489,7 +2489,7 @@ export default function CreativeDrawingScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FDFBF7',
+    backgroundColor: '#FFF6EA',
   },
   container: {
     flex: 1,
@@ -2503,9 +2503,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: spacing.sm,
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     gap: 8,
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -2514,22 +2516,22 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   controlSectionLabel: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#2B2757',
   },
   startHintBadge: {
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
+    backgroundColor: '#7FD86C',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 12,
+    borderBottomWidth: 3,
+    borderBottomColor: '#46A835',
   },
   startHintText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#059669',
+    fontSize: 13,
+    fontWeight: '900',
+    color: '#1F5A14',
   },
 
   /* Horizontal Shape Selector */
@@ -2542,18 +2544,20 @@ const styles = StyleSheet.create({
   shapePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: 14,
-    backgroundColor: '#F1F5F9',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    gap: 5,
+    paddingHorizontal: 12,
+    minHeight: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
+    gap: 4,
   },
   shapePillActive: {
-    backgroundColor: '#EFF6FF',
-    borderColor: '#3B82F6',
-    borderBottomWidth: 3,
+    backgroundColor: '#5CC6FF',
+    borderTopColor: '#8ED7FF',
+    borderBottomColor: '#2D93D6',
   },
   shapePillEmoji: {
     width: 24,
@@ -2561,13 +2565,13 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   shapePillText: {
-    fontSize: 12.5,
-    fontWeight: '500',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
   shapePillTextActive: {
-    color: '#1D4ED8',
-    fontWeight: '500',
+    color: '#FFFFFF',
+    fontWeight: '900',
   },
 
   /* Tools & Colors Row */
@@ -2577,7 +2581,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#F3EDFA',
     flexWrap: 'wrap',
     gap: 8,
   },
@@ -2587,19 +2591,16 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   colorCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    borderWidth: 2,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 2.5,
     borderColor: '#FFFFFF',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
-    elevation: 2,
+    borderBottomWidth: 4,
+    borderBottomColor: 'rgba(43,39,87,0.25)',
   },
   colorCircleSelected: {
-    borderColor: '#0F172A',
+    borderColor: '#2B2757',
     transform: [{ scale: 1.25 }],
     borderWidth: 2.5,
   },
@@ -2618,31 +2619,35 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minWidth: 0,
     gap: 4,
-    minHeight: 44,
+    minHeight: 46,
     paddingHorizontal: 8,
     paddingVertical: 6,
-    borderRadius: 14,
-    backgroundColor: '#F1F5F9',
-    borderWidth: 1.2,
-    borderColor: '#CBD5E1',
+    borderRadius: 18,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
   },
   toolBtnActive: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
+    backgroundColor: '#FFCF45',
+    borderTopColor: '#FFDE80',
+    borderBottomColor: '#D49F00',
   },
   toolBtnText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#1E293B',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#2B2757',
   },
   doneBtn: {
-    backgroundColor: '#047857',
-    borderColor: '#065F46',
+    backgroundColor: '#7FD86C',
+    borderTopColor: '#A5E496',
+    borderBottomColor: '#46A835',
   },
   doneBtnText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#1F5A14',
   },
 
   /* 2. CANVAS CARD */
@@ -2650,10 +2655,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
-    borderWidth: 2.5,
-    borderColor: '#CBD5E1',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     overflow: 'hidden',
     position: 'relative',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   canvasGuidePromptRow: {
     width: '100%',
@@ -2668,12 +2675,12 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#CBD5E1',
+    borderColor: '#E3D8F1',
   },
   canvasGuidePromptText: {
-    fontSize: 11.5,
-    fontWeight: '600',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
   },
   liveProgressBadge: {
     flexDirection: 'row',
@@ -2683,14 +2690,14 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#EFE7F8',
     gap: 8,
   },
   liveProgressBarTrack: {
-    width: 65,
-    height: 8,
-    backgroundColor: '#E2E8F0',
-    borderRadius: 4,
+    width: 70,
+    height: 10,
+    backgroundColor: '#EEE8F7',
+    borderRadius: 5,
     overflow: 'hidden',
   },
   liveProgressBarFill: {
@@ -2698,9 +2705,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   liveProgressText: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#334155',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#3D3870',
   },
 
   /* 3. 3-STAR RATING CELEBRATION MODAL OVERLAY */
@@ -2724,13 +2731,15 @@ const styles = StyleSheet.create({
     paddingVertical: 24,
     paddingHorizontal: 20,
     alignItems: 'center',
-    borderWidth: 3.5,
-    borderColor: '#FCD34D',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     shadowColor: '#784820',
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 16,
     elevation: 12,
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   ratingEmojiBanner: {
     marginBottom: 8,
@@ -2753,15 +2762,15 @@ const styles = StyleSheet.create({
   },
   ratingTitle: {
     fontSize: 19,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontWeight: '900',
+    color: '#2B2757',
     textAlign: 'center',
     marginBottom: 4,
   },
   ratingSubtitle: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#475569',
+    color: '#5F5A8E',
     textAlign: 'center',
     marginBottom: 16,
   },
@@ -2783,18 +2792,17 @@ const styles = StyleSheet.create({
     borderWidth: 3,
   },
   starBadgeFilled: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
+    backgroundColor: '#FFCF45',
+    borderColor: '#FFDE80',
+    borderBottomWidth: 6,
+    borderBottomColor: '#D49F00',
     transform: [{ scale: 1.08 }],
-    shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    elevation: 4,
   },
   starBadgeEmpty: {
-    backgroundColor: '#F1F5F9',
-    borderColor: '#CBD5E1',
+    backgroundColor: '#F3EEFA',
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E3D8F1',
   },
   starEmojiEmpty: {
     opacity: 0.25,
@@ -2807,8 +2815,8 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   ratingScorePill: {
-    fontSize: 12.5,
-    fontWeight: '600',
+    fontSize: 15,
+    fontWeight: '700',
     color: '#059669',
     backgroundColor: '#ECFDF5',
     paddingHorizontal: 12,
@@ -2818,7 +2826,7 @@ const styles = StyleSheet.create({
     borderColor: '#A7F3D0',
   },
   ratingRewardText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#D97706',
   },
@@ -2831,42 +2839,42 @@ const styles = StyleSheet.create({
   },
   modalBtn: {
     width: '100%',
+    minHeight: 52,
     paddingVertical: 12,
-    borderRadius: 16,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalPrimaryBtn: {
-    backgroundColor: '#10B981',
-    borderWidth: 2,
-    borderColor: '#059669',
-    shadowColor: '#059669',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 3,
+    backgroundColor: '#7FD86C',
+    borderTopWidth: 2,
+    borderTopColor: '#A5E496',
+    borderBottomWidth: 6,
+    borderBottomColor: '#46A835',
   },
   modalPrimaryBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '900',
+    color: '#1F5A14',
   },
   modalSecondaryBtn: {
-    backgroundColor: '#EFF6FF',
-    borderWidth: 2,
-    borderColor: '#3B82F6',
+    backgroundColor: '#5CC6FF',
+    borderTopWidth: 2,
+    borderTopColor: '#8ED7FF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#2D93D6',
   },
   modalSecondaryBtnText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#1D4ED8',
+    fontSize: 17,
+    fontWeight: '900',
+    color: '#0B4A75',
   },
   modalTextBtn: {
     paddingVertical: 6,
   },
   modalTextBtnLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#64748B',
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#5F5A8E',
   },
 });

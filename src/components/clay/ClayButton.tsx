@@ -11,14 +11,16 @@ import {
   TextStyle,
   ActivityIndicator,
 } from 'react-native';
-import { kidTones, kidRadii, kidSizes, CLAY_DEPTH, KidTone } from '../../theme/kidTheme';
+import { kidRadii, kidSizes, CLAY_DEPTH, KidTone } from '../../theme/kidTheme';
+import { clayTones, clayDropShadow, type ClayTone, type ClayToneName } from '../../theme/clayTheme';
 import { soundEffects } from '../../services/soundEffects';
 import { webStyle } from '../../utils/webStyle';
 
 export interface ClayButtonProps {
   title?: string;
   onPress: () => void;
-  tone?: KidTone;
+  /** Design-system tone (sky, sun, mint, lavender, coral, white) or any clay tone (orange, green, purple, pink, teal, yellow, button...). */
+  tone?: KidTone | ClayToneName;
   size?: 'sm' | 'md' | 'lg';
   icon?: React.ReactNode;
   /** Render custom content instead of icon + title. */
@@ -36,8 +38,23 @@ export interface ClayButtonProps {
 }
 
 const HEIGHTS = { sm: kidSizes.buttonSm, md: kidSizes.buttonMd, lg: kidSizes.buttonLg };
-const FONT = { sm: 14, md: 16, lg: 18 };
+const FONT = { sm: 15, md: 17, lg: 19 };
 const useNative = Platform.OS !== 'web';
+
+/** Older tone names -> Toy-box clay colours. */
+const KID_TO_CLAY: Record<string, ClayToneName> = { sun: 'orange', mint: 'green', lavender: 'purple' };
+/** Tones light enough to need dark ink; the rest get white text with a lip-coloured drop. */
+const DARK_INK = new Set<ClayToneName>(['white', 'orange', 'yellow', 'button', 'sky', 'green']);
+const DISABLED_TONE: ClayTone = { c: '#E7E3F0', hi: '#F1EEF7', lo: '#E1DCEC', d: '#CFC8DE', ink: '#8D87AE' };
+
+/** Resolves a tone name to its clay colours and text colour. */
+export function resolveClayButtonTone(tone: KidTone | ClayToneName, disabled = false) {
+  if (disabled) return { spec: DISABLED_TONE, text: DISABLED_TONE.ink, shadowText: false };
+  const name = (KID_TO_CLAY[tone] ?? tone) as ClayToneName;
+  const spec = clayTones[name] ?? clayTones.sky;
+  const dark = DARK_INK.has(name);
+  return { spec, text: dark ? spec.ink : '#FFFFFF', shadowText: !dark };
+}
 
 /**
  * Chunky tactile 3D pill button: a darker "lip" sits under the face; pressing pushes
@@ -62,9 +79,8 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
 }) => {
   const press = useRef(new Animated.Value(0)).current;
   const lastPressRef = useRef(0);
-  const spec = disabled ? { fill: '#E2E8F0', edge: '#CBD5E1', onFill: '#94A3B8' } : kidTones[tone];
+  const { spec, text: textColor, shadowText } = resolveClayButtonTone(tone, disabled);
   const height = HEIGHTS[size];
-  const isWhite = tone === 'white';
 
   const animateTo = (toValue: number) => {
     if (toValue === 1) {
@@ -75,7 +91,8 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
   };
 
   const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, CLAY_DEPTH - 1] });
-  const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.98] });
+  const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] });
+  const shadowOpacity = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.3] });
 
   const handlePress = () => {
     if (disabled || loading) return;
@@ -104,18 +121,28 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
         style,
       ]}
     >
+      {/* One soft drop shadow + the darker clay lip under the face. */}
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.shadow, { top: CLAY_DEPTH + 4, borderRadius: kidRadii.pill, opacity: disabled ? 0 : shadowOpacity }]}
+      />
       <View
-        style={[styles.lip, { top: CLAY_DEPTH, backgroundColor: spec.edge, borderRadius: kidRadii.pill }]}
+        style={[styles.lip, { top: CLAY_DEPTH, backgroundColor: spec.d, borderRadius: kidRadii.pill }]}
       />
       <Animated.View
         style={[
           styles.face,
           {
             height,
-            backgroundColor: spec.fill,
+            backgroundColor: spec.c,
             borderRadius: kidRadii.pill,
-            borderWidth: isWhite ? 1.5 : 0,
-            borderColor: isWhite ? '#E2E8F0' : 'transparent',
+            // Rim light from the top-left, soft shade at the bottom edge.
+            borderTopWidth: 2,
+            borderLeftWidth: 1.5,
+            borderBottomWidth: 2,
+            borderTopColor: spec.hi,
+            borderLeftColor: spec.hi,
+            borderBottomColor: spec.lo,
             transform: [{ translateY }, { scale }],
           },
           faceStyle,
@@ -123,7 +150,7 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
       >
         <View style={[styles.contentRow, size === 'sm' && styles.contentRowSm]} pointerEvents="none">
           {loading ? (
-            <ActivityIndicator color={spec.onFill} />
+            <ActivityIndicator color={textColor} />
           ) : children ? (
             children
           ) : (
@@ -131,7 +158,12 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
               {icon ? <View style={title ? [styles.iconWithText, size === 'sm' && styles.iconWithTextSm] : undefined}>{icon}</View> : null}
               {title ? (
                 <Text
-                  style={[styles.text, { color: spec.onFill, fontSize: FONT[size], lineHeight: Math.round(FONT[size] * 1.45) }, textStyle]}
+                  style={[
+                    styles.text,
+                    { color: textColor, fontSize: FONT[size], lineHeight: Math.round(FONT[size] * 1.45) },
+                    shadowText && { textShadowColor: spec.d, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
+                    textStyle,
+                  ]}
                   numberOfLines={numberOfLines}
                   adjustsFontSizeToFit={numberOfLines === 1}
                   minimumFontScale={0.78}
@@ -152,6 +184,13 @@ const styles = StyleSheet.create({
   button: {
     alignItems: 'stretch',
     justifyContent: 'center',
+  },
+  shadow: {
+    position: 'absolute',
+    left: 3,
+    right: 0,
+    bottom: -4,
+    backgroundColor: clayDropShadow,
   },
   lip: {
     position: 'absolute',
@@ -194,7 +233,7 @@ const styles = StyleSheet.create({
     marginRight: 4,
   },
   text: {
-    fontWeight: '500',
+    fontWeight: '900',
     textAlign: 'center',
     letterSpacing: 0.2,
     // Lets a long Gujarati / Hindi label shrink inside the row instead of pushing past the pill.

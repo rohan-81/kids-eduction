@@ -47,16 +47,17 @@ const TABLE_THEMES: Record<
     emoji: string;
   }
 > = {
-  1: { bg: '#EFF6FF', cardBg: '#F8FAFC', border: '#BFDBFE', accent: '#2563EB', text: '#1E40AF', badgeBg: '#DBEAFE', emoji: '🔢' },
-  2: { bg: '#ECFDF5', cardBg: '#F8FAFC', border: '#A7F3D0', accent: '#059669', text: '#065F46', badgeBg: '#D1FAE5', emoji: '✌️' },
-  3: { bg: '#FEFCE8', cardBg: '#F8FAFC', border: '#FEF08A', accent: '#D97706', text: '#92400E', badgeBg: '#FEF3C7', emoji: '🌟' },
-  4: { bg: '#FAF5FF', cardBg: '#F8FAFC', border: '#E9D5FF', accent: '#7C3AED', text: '#5B21B6', badgeBg: '#F3E8FF', emoji: '🍀' },
-  5: { bg: '#FFF7ED', cardBg: '#F8FAFC', border: '#FED7AA', accent: '#EA580C', text: '#9A3412', badgeBg: '#FFEDD5', emoji: '🎈' },
-  6: { bg: '#EEF2FF', cardBg: '#F8FAFC', border: '#C7D2FE', accent: '#4F46E5', text: '#3730A3', badgeBg: '#E0E7FF', emoji: '🌈' },
-  7: { bg: '#F0FDF4', cardBg: '#F8FAFC', border: '#BBF7D0', accent: '#16A34A', text: '#166534', badgeBg: '#DCFCE7', emoji: '🚀' },
-  8: { bg: '#FFF1F2', cardBg: '#F8FAFC', border: '#FECDD3', accent: '#E11D48', text: '#9F1239', badgeBg: '#FFE4E6', emoji: '🏆' },
-  9: { bg: '#FDF4FF', cardBg: '#F8FAFC', border: '#F5D0FE', accent: '#9333EA', text: '#6B21A8', badgeBg: '#FAE8FF', emoji: '🎨' },
-  10: { bg: '#FFFBEB', cardBg: '#F8FAFC', border: '#FDE68A', accent: '#B45309', text: '#78350F', badgeBg: '#FEF3C7', emoji: '🔟' },
+  // A2 clay tones: bg = soft tint, border = lip, accent = clay fill (white text), text = deep ink
+  1: { bg: '#DDF3FF', cardBg: '#FFFFFF', border: '#8ED7FF', accent: '#2D93D6', text: '#0B4A75', badgeBg: '#C9ECFF', emoji: '🔢' },
+  2: { bg: '#E6F8E0', cardBg: '#FFFFFF', border: '#A5E496', accent: '#46A835', text: '#1F5A14', badgeBg: '#D2F2C9', emoji: '✌️' },
+  3: { bg: '#FFF4D6', cardBg: '#FFFFFF', border: '#FFDE80', accent: '#D49F00', text: '#6B3B00', badgeBg: '#FFEBB0', emoji: '🌟' },
+  4: { bg: '#EEE8FF', cardBg: '#FFFFFF', border: '#C3B0FF', accent: '#7457DA', text: '#3A2A85', badgeBg: '#E0D6FF', emoji: '🍀' },
+  5: { bg: '#FFEFD9', cardBg: '#FFFFFF', border: '#FFCE85', accent: '#D98318', text: '#6B3300', badgeBg: '#FFE0B3', emoji: '🎈' },
+  6: { bg: '#DDF7F3', cardBg: '#FFFFFF', border: '#7BE0D2', accent: '#1C9F8C', text: '#0B4E45', badgeBg: '#C4F0E9', emoji: '🌈' },
+  7: { bg: '#E6F8E0', cardBg: '#FFFFFF', border: '#A5E496', accent: '#46A835', text: '#1F5A14', badgeBg: '#D2F2C9', emoji: '🚀' },
+  8: { bg: '#FFE6E2', cardBg: '#FFFFFF', border: '#FF9F91', accent: '#CF4232', text: '#7A1B10', badgeBg: '#FFD3CC', emoji: '🏆' },
+  9: { bg: '#FFE4EE', cardBg: '#FFFFFF', border: '#FFB1C9', accent: '#D95C86', text: '#7A1840', badgeBg: '#FFD0E0', emoji: '🎨' },
+  10: { bg: '#FFF4D6', cardBg: '#FFFFFF', border: '#FFDE80', accent: '#D49F00', text: '#6B3B00', badgeBg: '#FFEBB0', emoji: '🔟' },
 };
 
 export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
@@ -288,8 +289,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
         key={`table-card-${tNum}`}
         style={[
           styles.tableCard,
-          { borderColor: theme.border, backgroundColor: '#FFFFFF' },
-          shadows.card,
+          { borderBottomColor: theme.border, backgroundColor: '#FFFFFF' },
         ]}
       >
         {/* 3D Cheerful Table Card Header */}
@@ -317,10 +317,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
           <TouchableOpacity
             style={[
               styles.autoPlayBtn,
-              autoPlayActive
-                ? styles.autoPlayBtnActive
-                : { backgroundColor: theme.accent },
-              shadows.soft,
+              autoPlayActive ? styles.autoPlayBtnActive : styles.autoPlayBtnIdle,
             ]}
             onPress={() => {
               if (autoPlayActive) {
@@ -356,7 +353,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
               </Text>
             </View>
             <View style={styles.colSound}>
-              <Glyph name="volume" size={14} color="#64748B" strokeWidth={2.8} />
+              <Glyph name="volume" size={14} color="#5F5A8E" strokeWidth={2.8} />
             </View>
           </View>
 
@@ -374,7 +371,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                   key={rowItem.id}
                   style={[
                     styles.tactileRowCard,
-                    isActive && [styles.rowActiveGlow, { borderColor: theme.accent, backgroundColor: '#FEF9C3' }],
+                    isActive && [styles.rowActiveGlow, { borderLeftColor: theme.accent, borderBottomColor: theme.border, backgroundColor: '#FFF4D6' }],
                   ]}
                   onPress={() => playSingleRow(rowItem, tNum, rIndex)}
                   activeOpacity={0.75}
@@ -403,13 +400,13 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                   {/* 2. Playful Equation Blocks [ 2 ] ✖️ [ 1 ] 🟰 [ 2 ] */}
                   <View style={styles.colEquation}>
                     <View style={styles.equationBlocksRow}>
-                      <View style={[styles.equationNumBox, { backgroundColor: theme.badgeBg }]}>
+                      <View style={[styles.equationNumBox, { backgroundColor: theme.badgeBg, borderBottomColor: theme.border }]}>
                         <Text style={[styles.equationNumText, { color: theme.text }]}>
                           {formatNumberDigits(tNum, language)}
                         </Text>
                       </View>
                       <Text style={styles.equationOperator}>×</Text>
-                      <View style={[styles.equationNumBox, { backgroundColor: '#F1F5F9' }]}>
+                      <View style={[styles.equationNumBox, { backgroundColor: '#F3EEFA', borderBottomColor: '#E3D8F1' }]}>
                         <Text style={styles.equationNumText}>
                           {formatNumberDigits(rNum, language)}
                         </Text>
@@ -458,11 +455,11 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                         styles.speakerMiniBtn,
                         isActive
                           ? { backgroundColor: theme.accent }
-                          : { backgroundColor: '#EFF6FF' },
+                          : { backgroundColor: '#FFE6E2' },
                         shadows.soft,
                       ]}
                     >
-                      <Glyph name="volume" size={14} color={isActive ? '#FFFFFF' : '#3B82F6'} strokeWidth={2.8} />
+                      <Glyph name="volume" size={14} color={isActive ? '#FFFFFF' : '#CF4232'} strokeWidth={2.8} />
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -539,10 +536,10 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                 key={`tab-${tNum}`}
                 style={[
                   styles.tabPill,
-                  { borderColor: theme.border, backgroundColor: theme.bg },
+                  { borderBottomColor: theme.border, backgroundColor: theme.bg },
                   isSelected && [
                     styles.tabPillSelected,
-                    { backgroundColor: theme.accent, borderColor: theme.accent },
+                    { backgroundColor: theme.accent, borderBottomColor: 'rgba(43,39,87,0.35)' },
                   ],
                 ]}
                 onPress={() => {
@@ -570,10 +567,10 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
           <TouchableOpacity
             style={[
               styles.tabPill,
-              { backgroundColor: '#F3E8FF', borderColor: '#D8B4FE' },
+              { backgroundColor: '#EEE8FF', borderBottomColor: '#C3B0FF' },
               activeTable === 'all' && [
                 styles.tabPillSelected,
-                { backgroundColor: '#7C3AED', borderColor: '#7C3AED' },
+                { backgroundColor: '#A88BFF', borderBottomColor: '#7457DA' },
               ],
             ]}
             onPress={() => {
@@ -623,6 +620,11 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
 };
 
 const styles = StyleSheet.create({
+  autoPlayBtnIdle: {
+    backgroundColor: '#7FD86C',
+    borderTopColor: '#A5E496',
+    borderBottomColor: '#46A835',
+  },
   wrapper: {
     width: '100%',
   },
@@ -631,7 +633,7 @@ const styles = StyleSheet.create({
   },
   tabsHeading: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: spacing.xs,
     paddingHorizontal: 2,
@@ -646,37 +648,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 3,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
+    minHeight: 46,
+    borderRadius: 23,
+    borderTopWidth: 1.5,
+    borderTopColor: 'rgba(255,255,255,0.7)',
+    borderBottomWidth: 5,
     marginRight: 4,
-    ...shadows.soft,
   },
   tabPillSelected: {
-    ...shadows.card,
-    transform: [{ scale: 1.02 }],
+    transform: [{ translateY: -2 }],
   },
   tabPillEmoji: {
     fontSize: 14,
     marginRight: 4,
   },
   tabPillText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 15,
+    fontWeight: '800',
   },
   tabPillTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '900',
   },
   tipCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1.5,
-    borderColor: '#FDE68A',
-    borderRadius: radii.card,
+    backgroundColor: '#FFF4D6',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#FFCF45',
+    borderRadius: 20,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 3,
+    paddingVertical: spacing.sm,
     marginBottom: spacing.md,
   },
   tipIcon: {
@@ -684,20 +688,27 @@ const styles = StyleSheet.create({
   },
   tipText: {
     flex: 1,
-    fontSize: 12,
+    fontSize: 15,
     fontWeight: '700',
     color: '#92400E',
-    lineHeight: 16,
+    lineHeight: 21,
   },
   tablesContainer: {
     gap: spacing.lg,
     paddingBottom: 70,
   },
   tableCard: {
-    borderRadius: radii.card + 4,
-    borderWidth: 2,
+    borderRadius: 28,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 8,
     overflow: 'hidden',
     marginBottom: spacing.lg,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.14,
+    shadowRadius: 10,
+    elevation: 4,
   },
   tableCardHeader: {
     flexDirection: 'row',
@@ -706,7 +717,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm + 4,
     paddingVertical: spacing.sm,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: '#EFE7F8',
     gap: 6,
   },
   headerLeftCol: {
@@ -716,19 +727,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tableNumBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    ...shadows.soft,
+    borderTopWidth: 2,
+    borderTopColor: 'rgba(255,255,255,0.6)',
+    borderBottomWidth: 4,
+    borderBottomColor: 'rgba(43,39,87,0.3)',
   },
   tableNumBadgeText: {
     color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '700',
+    fontSize: 18,
+    fontWeight: '900',
   },
   tableTitleRow: {
     flexDirection: 'row',
@@ -736,8 +748,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   tableTitle: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '900',
   },
   tableSubBadge: {
     paddingHorizontal: 4,
@@ -745,31 +757,37 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   tableSubBadgeText: {
-    fontSize: 11,
+    fontSize: 13,
   },
   tableSubtitle: {
-    fontSize: 11,
+    fontSize: 13,
     color: colors.textSecondary,
-    fontWeight: '600',
+    fontWeight: '700',
     marginTop: 1,
   },
   autoPlayBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    minHeight: 52,
-    paddingHorizontal: spacing.sm + 4,
-    paddingVertical: spacing.xs + 2,
-    borderRadius: radii.full,
+    gap: 6,
+    minHeight: 50,
+    paddingHorizontal: spacing.md,
+    borderRadius: 25,
+    borderTopWidth: 2,
+    borderBottomWidth: 6,
   },
   autoPlayBtnActive: {
-    backgroundColor: '#DC2626',
+    backgroundColor: '#FF7563',
+    borderTopColor: '#FF9F91',
+    borderBottomColor: '#CF4232',
   },
   autoPlayBtnText: {
     color: '#FFFFFF',
-    fontSize: 12,
-    lineHeight: 18,
-    fontWeight: '500',
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '900',
+    textShadowColor: 'rgba(43,39,87,0.3)',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
   },
   tableContainer: {
     width: '100%',
@@ -778,16 +796,16 @@ const styles = StyleSheet.create({
   tableHeadRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    paddingVertical: 6,
+    backgroundColor: '#F6F2FC',
+    paddingVertical: 7,
     paddingHorizontal: 4,
-    borderRadius: radii.sm,
-    marginBottom: 4,
+    borderRadius: 14,
+    marginBottom: 6,
   },
   colHeadText: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#5F5A8E',
     textTransform: 'uppercase',
   },
   colIndexHeader: {},
@@ -820,30 +838,32 @@ const styles = StyleSheet.create({
   tactileRowCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 7,
+    paddingVertical: 8,
     paddingHorizontal: 2,
     backgroundColor: '#FFFFFF',
-    borderRadius: radii.sm + 4,
-    borderWidth: 1.5,
-    borderColor: '#F1F5F9',
-    ...shadows.soft,
+    borderRadius: 16,
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#ECE4F7',
   },
   rowActiveGlow: {
     borderLeftWidth: 5,
-    ...shadows.card,
     transform: [{ scale: 1.01 }],
   },
   indexCircle: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 2,
+    borderBottomColor: 'rgba(43,39,87,0.15)',
   },
   indexCircleText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
-    color: '#475569',
+    color: '#5F5A8E',
   },
   equationBlocksRow: {
     flexDirection: 'row',
@@ -852,65 +872,70 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   equationNumBox: {
-    minWidth: 22,
-    height: 24,
-    borderRadius: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 2,
-  },
-  equationNumText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  equationOperator: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#94A3B8',
-    marginHorizontal: 1,
-  },
-  equationResultBox: {
-    minWidth: 25,
-    height: 24,
-    borderRadius: 5,
+    minWidth: 24,
+    height: 28,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
+    borderBottomWidth: 3,
+  },
+  equationNumText: {
+    fontSize: 15,
+    fontWeight: '900',
+    color: '#2B2757',
+  },
+  equationOperator: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#7C77A8',
+    marginHorizontal: 1,
+  },
+  equationResultBox: {
+    minWidth: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+    borderTopWidth: 1.5,
+    borderTopColor: 'rgba(255,255,255,0.45)',
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(43,39,87,0.3)',
   },
   equationResultText: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '900',
     color: '#FFFFFF',
   },
   reciteBubble: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F6F2FC',
     borderRadius: radii.full,
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 4,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
   },
   reciteBubbleQuote: {
     marginRight: 3,
   },
   reciteText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
-    color: '#334155',
+    color: '#3D3870',
     flexShrink: 1,
   },
   starBadge: {
     marginLeft: 3,
   },
   speakerMiniBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(43,39,87,0.15)',
   },
   tableFooterBar: {
     flexDirection: 'row',
@@ -919,7 +944,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs + 3,
     paddingHorizontal: spacing.sm,
     borderTopWidth: 1.5,
-    borderTopColor: '#E2E8F0',
+    borderTopColor: '#EFE7F8',
     gap: spacing.xs,
   },
   tableFooterEmoji: {
@@ -927,8 +952,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tableFooterText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#475569',
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#5F5A8E',
   },
 });

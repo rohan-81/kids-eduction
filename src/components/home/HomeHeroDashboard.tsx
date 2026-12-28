@@ -6,13 +6,15 @@ import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { AppLanguage, UserProgress } from '../../types';
 import { getResumeLesson } from '../../utils/resumeLesson';
 import { getLessonDisplayLabels } from '../../data/lessons';
-import { ClayButton } from '../clay/ClayButton';
-import { kidTones, kidPalette, claySurface, kidRadii } from '../../theme/kidTheme';
+import { Image } from 'expo-image';
+import { ClayBlock } from '../clay/ClayBlock';
+import { ClayStatPill } from '../clay/ClayStatPill';
+import { clayInk, clayLip, clayRadii, clayTones } from '../../theme/clayTheme';
 import { Glyph } from '../fun';
 import { formatNumberDigits } from '../../utils/languageData';
 import { GoldCoinIcon } from '../common/GoldCoinIcon';
 import { AppIcon } from '../AppIcon';
-import { StarArt, TrophyArt } from '../art3d/Art3D';
+import { ICON_3D_STAR } from '../../utils/imageHelper';
 
 const useNative = Platform.OS !== 'web';
 
@@ -70,13 +72,11 @@ const CATEGORY_NAMES: Record<string, { en: string; gu: string; hi: string }> = {
 };
 
 export const HomeHeroDashboard: React.FC<Props> = React.memo(({ language, progress }) => {
-  const router = useSafeRouter();
   const isActive = useScreenActive();
   const reduceMotion = useReduceMotion();
   const streak = Math.max(0, progress.streakDays || 0);
   const coins = progress.coins || 0;
   const stars = progress.stars || 0;
-  const resume = useMemo(() => getResumeLesson(progress.completedLessons || []), [progress.completedLessons]);
 
   // Flickering flame: gentle looping scale + wobble while a streak is alive and screen is visible.
   const flame = useRef(new Animated.Value(0)).current;
@@ -99,6 +99,52 @@ export const HomeHeroDashboard: React.FC<Props> = React.memo(({ language, progre
 
   const coinScale = useBounceOnChange(coins);
   const starScale = useBounceOnChange(stars);
+
+  const streakText =
+    streak === 0
+      ? tr(language, { gu: 'શરૂ કરો!', hi: 'शुरू करें!', en: 'Start!' })
+      : `${formatNumberDigits(streak, language)} ${tr(language, { gu: 'દિવસ', hi: 'दिन', en: streak === 1 ? 'day' : 'days' })}`;
+
+  return (
+    <View style={styles.statsRow}>
+      <ClayStatPill
+        style={styles.stat}
+        accessibilityLabel={`${stars} ${tr(language, { gu: 'તારા', hi: 'तारे', en: 'stars' })}`}
+        icon={
+          <Animated.View style={{ transform: [{ scale: starScale }] }}>
+            <Image source={ICON_3D_STAR} style={styles.starImg} contentFit="contain" />
+          </Animated.View>
+        }
+        value={formatNumberDigits(stars, language)}
+      />
+      <ClayStatPill
+        style={styles.stat}
+        accessibilityLabel={`${coins} ${tr(language, { gu: 'સિક્કા', hi: 'सिक्के', en: 'coins' })}`}
+        icon={
+          <Animated.View style={{ transform: [{ scale: coinScale }] }}>
+            <GoldCoinIcon size={26} />
+          </Animated.View>
+        }
+        value={formatNumberDigits(coins, language)}
+      />
+      <ClayStatPill
+        style={styles.stat}
+        accessibilityLabel={streakText}
+        icon={
+          <Animated.View style={[streak === 0 && styles.dim, { transform: [{ scale: flameScale }, { rotate: flameRotate }] }]}>
+            <AppIcon name="fire" size={26} />
+          </Animated.View>
+        }
+        value={streakText}
+      />
+    </View>
+  );
+});
+
+/** One-tap resume of the last lesson (white clay strip with a sky clay button). */
+export const HomeResumeCard: React.FC<Props> = React.memo(({ language, progress }) => {
+  const router = useSafeRouter();
+  const resume = useMemo(() => getResumeLesson(progress.completedLessons || []), [progress.completedLessons]);
 
   const resumeTitle = useMemo(() => {
     if (!resume) return '';
@@ -131,137 +177,131 @@ export const HomeHeroDashboard: React.FC<Props> = React.memo(({ language, progre
     return language === 'gu' ? cat.gu : language === 'hi' ? cat.hi : cat.en;
   }, [resume, language]);
 
+  const ctaTitle = resume ? tr(language, { gu: 'આગળ', hi: 'आगे', en: 'Resume' }) : tr(language, { gu: 'શરૂ', hi: 'शुरू', en: 'Start' });
+
   return (
-    <View style={styles.wrap}>
-      {/* Stat bubbles: streak, coins, stars */}
-      <View style={styles.statsRow}>
-        <View style={[styles.stat, claySurface('coral', 1)]}>
-          <Animated.View
-            style={[styles.statEmoji, streak === 0 && styles.dim, { transform: [{ scale: flameScale }, { rotate: flameRotate }] }]}
-          >
-            <AppIcon name="fire" size={32} />
-          </Animated.View>
-          <Text style={[styles.statValue, { color: kidTones.coral.text }]}>{formatNumberDigits(streak, language)}</Text>
-          <Text style={styles.statLabel} numberOfLines={1}>
-            {streak === 0
-              ? tr(language, { gu: 'શરૂ કરો!', hi: 'शुरू करें!', en: 'Start!' })
-              : tr(language, { gu: 'દિવસ', hi: 'दिन', en: streak === 1 ? 'day' : 'days' })}
-          </Text>
-        </View>
-
-        <View style={[styles.stat, claySurface('sun', 1)]} accessibilityLabel={`${coins} coins`}>
-          <Animated.View style={[{ transform: [{ scale: coinScale }] }, { marginBottom: 3 }]}>
-            <GoldCoinIcon size={32} />
-          </Animated.View>
-          <Text style={[styles.statValue, { color: kidTones.sun.text }]}>{formatNumberDigits(coins, language)}</Text>
-          <Text style={styles.statLabel} numberOfLines={1}>
-            {tr(language, { gu: 'સિક્કા', hi: 'सिक्के', en: 'coins' })}
-          </Text>
-        </View>
-
-        <View style={[styles.stat, claySurface('lavender', 1)]} accessibilityLabel={`${stars} stars`}>
-          <Animated.View style={[styles.statEmoji, { transform: [{ scale: starScale }] }]}>
-            <StarArt size={34} />
-          </Animated.View>
-          <Text style={[styles.statValue, { color: kidTones.lavender.text }]}>{formatNumberDigits(stars, language)}</Text>
-          <Text style={styles.statLabel} numberOfLines={1}>
-            {tr(language, { gu: 'તારા', hi: 'तारे', en: 'stars' })}
-          </Text>
-        </View>
-      </View>
-
-      {/* One-tap resume */}
-      <View style={[styles.resumeCard, claySurface('sky', 2)]}>
-        <View style={styles.resumeTextCol}>
-          {/* Without a resume title this line stands alone, so let it wrap instead of cutting off the Gujarati text. */}
-          <Text style={styles.resumeKicker} numberOfLines={resume ? 1 : 2}>
-            {resume
-              ? tr(language, { gu: 'તમારું સાહસ ચાલુ રાખો', hi: 'अपना सफ़र जारी रखें', en: 'Continue your adventure' })
-              : tr(language, { gu: 'ચાલો શીખવાનું શરૂ કરીએ!', hi: 'चलो सीखना शुरू करें!', en: "Let's start learning!" })}
-          </Text>
-          {resume ? (
-            <Text style={styles.resumeTitle} numberOfLines={1} ellipsizeMode="tail">
-              {resume.symbol && !resumeTitle.includes(resume.symbol) ? `${resume.symbol}  ` : ''}
-              {categoryLabel ? `${categoryLabel}: ` : ''}{resumeTitle}
+    <ClayBlock
+      tone="white"
+      radius={clayRadii.card}
+      lip={clayLip.md}
+      onPress={() => router.push((resume ? `/lessons/${resume.id}` : '/subjects'))}
+      accessibilityLabel={ctaTitle}
+      style={styles.resumeOuter}
+      faceStyle={styles.resumeFace}
+    >
+      {(press) => (
+        <>
+          <View style={styles.resumeTextCol}>
+            {/* Without a resume title this line stands alone, so let it wrap instead of cutting off the Gujarati text. */}
+            <Text style={styles.resumeKicker} numberOfLines={resume ? 1 : 2}>
+              {resume
+                ? tr(language, { gu: 'તમારું સાહસ ચાલુ રાખો', hi: 'अपना सफ़र जारी रखें', en: 'Continue your adventure' })
+                : tr(language, { gu: 'ચાલો શીખવાનું શરૂ કરીએ!', hi: 'चलो सीखना शुरू करें!', en: "Let's start learning!" })}
             </Text>
-          ) : null}
-        </View>
-        <ClayButton
-          tone="sky"
-          size="md"
-          icon={<Glyph name="play" size={18} color={kidTones.sky.onFill} />}
-          title={resume ? tr(language, { gu: 'આગળ', hi: 'आगे', en: 'Resume' }) : tr(language, { gu: 'શરૂ', hi: 'शुरू', en: 'Start' })}
-          onPress={() => router.push((resume ? `/lessons/${resume.id}` : '/subjects'))}
-          style={styles.resumeBtn}
-        />
-      </View>
-    </View>
+            {resume ? (
+              <Text style={styles.resumeTitle} numberOfLines={1} ellipsizeMode="tail">
+                {resume.symbol && !resumeTitle.includes(resume.symbol) ? `${resume.symbol}  ` : ''}
+                {categoryLabel ? `${categoryLabel}: ` : ''}{resumeTitle}
+              </Text>
+            ) : null}
+          </View>
+          {/* Sky clay button: sinks onto its own lip together with the card press. */}
+          <View style={styles.ctaOuter}>
+            <View style={styles.ctaLip} />
+            <Animated.View
+              style={[
+                styles.ctaFace,
+                { transform: [{ translateY: press.interpolate({ inputRange: [0, 1], outputRange: [0, 3] }) }] },
+              ]}
+            >
+              <Glyph name="play" size={16} color="#FFFFFF" />
+              <Text style={styles.ctaText} numberOfLines={1}>{ctaTitle}</Text>
+            </Animated.View>
+          </View>
+        </>
+      )}
+    </ClayBlock>
   );
 });
 
 const styles = StyleSheet.create({
-  wrap: {
-    width: '100%',
-    gap: 14,
-    marginTop: 6,
-    marginBottom: 8,
-  },
   statsRow: {
+    width: '100%',
     flexDirection: 'row',
     gap: 10,
+    marginTop: 4,
+    marginBottom: 6,
   },
   stat: {
     flex: 1,
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 6,
-    borderRadius: kidRadii.card,
+    minWidth: 0,
   },
-  statEmoji: {
-    height: 34,
-    marginBottom: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
+  starImg: {
+    width: 30,
+    height: 30,
   },
   dim: {
     opacity: 0.35,
   },
-  statValue: {
-    fontSize: 22,
-    fontWeight: '700',
-    marginTop: 2,
+  resumeOuter: {
+    width: '100%',
+    marginTop: 4,
+    marginBottom: 6,
   },
-  statLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: kidPalette.inkMuted,
-  },
-  resumeCard: {
+  resumeFace: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 14,
+    paddingVertical: 12,
+    paddingLeft: 16,
+    paddingRight: 12,
     gap: 12,
-    overflow: 'hidden',
+    minHeight: 72,
   },
   resumeTextCol: {
     flex: 1,
     minWidth: 0,
-    overflow: 'hidden',
   },
   resumeKicker: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: kidTones.sky.text,
-  },
-  resumeTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: kidPalette.ink,
+    color: clayTones.sky.d,
+  },
+  resumeTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: clayInk.ink,
     marginTop: 2,
     flexShrink: 1,
   },
-  resumeBtn: {
-    minWidth: 100,
+  ctaOuter: {
     flexShrink: 0,
+    minWidth: 96,
+    height: 50,
+  },
+  ctaLip: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 4,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: clayTones.sky.d,
+  },
+  ctaFace: {
+    height: 46,
+    borderRadius: 23,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: clayTones.sky.c,
+    borderTopWidth: 2,
+    borderTopColor: 'rgba(255,255,255,0.45)',
+  },
+  ctaText: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#FFFFFF',
   },
 });
