@@ -1806,11 +1806,10 @@ export const audioService = {
   getEffectiveSpeechRate(lang: AppLanguage = 'en', baseRate?: number): number {
     const rateToUse = typeof baseRate === 'number' && !isNaN(baseRate) ? baseRate : currentVoiceRate;
     if (lang === 'gu' || lang === 'hi') {
-      // Keep all three speed options distinct, including on devices with an older saved rate.
-      return Math.min(1, Math.max(0.68, Math.round(80 * rateToUse) / 100));
+      // Normal default speed is 1.00x; Settings slider adjusts cleanly between 0.80x and 1.50x.
+      return Math.min(1.5, Math.max(0.8, Math.round(rateToUse * 100) / 100));
     }
-    // Calibrated slower, clearer English cadence so Indian children (ages 2-8) catch every word
-    return Math.min(1.35, Math.max(0.72, Math.round(0.86 * rateToUse * 100) / 100));
+    return Math.min(1.5, Math.max(0.8, Math.round(rateToUse * 100) / 100));
   },
 
   getVoiceGender(): VoiceGender {
