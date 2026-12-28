@@ -24,6 +24,8 @@ import { dailyGameTheme, goldenGameTheme } from '../src/theme/dailyGameTheme';
 import { ICON_3D_STAR, REWARD_ART } from '../src/utils/imageHelper';
 import { DailyVisual3D } from '../src/components/daily/DailyVisual3D';
 import { SunArt } from '../src/components/art3d/Art3D';
+import { useScreenActive } from '../src/hooks/useScreenActive';
+import { useReduceMotion } from '../src/hooks/useReduceMotion';
 
 const DISPLAY_ORDER: DailyGame[] = ['scale', 'count', 'picture', 'riddle', 'story', 'map', 'festival'];
 const LION_MASCOT = require('../assets/images/3d_style/avatar_3d_lion.webp');
@@ -96,6 +98,8 @@ export default function DailyScreen() {
   const recoveredClaims = useRef(new Set<string>());
   const prevDayRef = useRef(clock.day);
   const mascotFloat = useRef(new Animated.Value(0)).current;
+  const isScreenActive = useScreenActive();
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     if (prevDayRef.current !== clock.day) {
@@ -105,6 +109,10 @@ export default function DailyScreen() {
   }, [clock.day]);
 
   useEffect(() => {
+    if (!isScreenActive || reduceMotion) {
+      mascotFloat.setValue(0);
+      return;
+    }
     const useNative = Platform.OS !== 'web';
     const anim = Animated.loop(
       Animated.sequence([
@@ -114,7 +122,7 @@ export default function DailyScreen() {
     );
     anim.start();
     return () => anim.stop();
-  }, [mascotFloat]);
+  }, [mascotFloat, isScreenActive, reduceMotion]);
 
   useFocusEffect(useCallback(() => {
     const syncDay = () => {

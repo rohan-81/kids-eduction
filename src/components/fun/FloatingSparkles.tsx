@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, View, type DimensionValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useScreenActive } from '../../hooks/useScreenActive';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
 
 const STAR = 'M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z';
 const SPARK = 'M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z';
@@ -84,6 +85,8 @@ const FloatingSparklesBase: React.FC<FloatingSparklesProps> = ({
   opacity = 0.7,
 }) => {
   const isActive = useScreenActive();
+  const reduceMotion = useReduceMotion();
+  const animate = isActive && !reduceMotion;
   const items = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
@@ -99,7 +102,7 @@ const FloatingSparklesBase: React.FC<FloatingSparklesProps> = ({
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {items.map((it, i) => (
-        <Sparkle key={i} {...it} opacity={opacity} active={isActive} />
+        <Sparkle key={i} {...it} opacity={opacity} active={animate} />
       ))}
     </View>
   );

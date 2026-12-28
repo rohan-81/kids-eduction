@@ -2,7 +2,6 @@ import { safeGetApiBaseUrl } from './apiConfig';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import { getMediaBaseUrl, setLocalPackBaseUri, getLocalPackBaseUri } from '../utils/remoteAssets';
-import { apiService } from './apiService';
 import { errorMessage } from '../utils/runtime';
 import { loadFileSystemLegacy, loadFileSystemNext } from './nativeModules';
 
@@ -567,6 +566,7 @@ export const contentPackService = {
 
       // Bundled catalogs can be used immediately. Refresh server catalogs after setup is ready.
       reportInstalledBytes(93, 'syncing');
+      const { apiService } = await import('./apiService');
       const syncTasks = [
         () => apiService.fetchCategories(),
         () => apiService.fetchLessons(),

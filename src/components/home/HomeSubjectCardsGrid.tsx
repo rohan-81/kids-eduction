@@ -11,6 +11,7 @@ import { useApp } from '../../context/AppContext';
 import { useDailyLock } from '../../utils/dailyLocks';
 import { getRemainingTimeToMidnight } from '../../services/storageService';
 import { formatMathExpression } from '../../utils/languageData';
+import { useScreenActive } from '../../hooks/useScreenActive';
 
 interface HomeSubjectCardsGridProps {
   language: AppLanguage;
@@ -81,19 +82,33 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
   );
 };
 
+const ChallengeCountdownSub = React.memo(({ language }: { language: AppLanguage }) => {
+  const isActive = useScreenActive();
+  const [countdown, setCountdown] = React.useState<string>(() => getRemainingTimeToMidnight());
+
+  React.useEffect(() => {
+    if (!isActive) return;
+    setCountdown(getRemainingTimeToMidnight());
+    const timer = setInterval(() => setCountdown(getRemainingTimeToMidnight()), 1000);
+    return () => clearInterval(timer);
+  }, [isActive]);
+
+  return (
+    <Text style={styles.challengeSub} numberOfLines={2}>
+      {tr(language, {
+        gu: `આજનો ક્વિઝ પૂર્ણ! નવો ક્વિઝ: ${formatMathExpression(countdown, language)}`,
+        hi: `आज की क्विज़ पूरी! नई क्विज़: ${formatMathExpression(countdown, language)}`,
+        en: `Completed today! Next quiz in: ${countdown}`,
+      })}
+    </Text>
+  );
+});
+
 export function DailyChallengeCard({ language }: HomeSubjectCardsGridProps) {
   const router = useSafeRouter();
   const { progress, currentUser, activeProfileId } = useApp();
   const scopeToken = `${currentUser?.id ?? 'guest'}:${activeProfileId}`;
   const { isClaimedToday: isChallengeDoneToday } = useDailyLock('challenge', progress.lastChallengeDate, scopeToken);
-  const [countdown, setCountdown] = React.useState<string>(() => getRemainingTimeToMidnight());
-
-  React.useEffect(() => {
-    if (!isChallengeDoneToday) return;
-    setCountdown(getRemainingTimeToMidnight());
-    const timer = setInterval(() => setCountdown(getRemainingTimeToMidnight()), 1000);
-    return () => clearInterval(timer);
-  }, [isChallengeDoneToday]);
 
   return (
     <ClayPressCard
@@ -128,19 +143,17 @@ export function DailyChallengeCard({ language }: HomeSubjectCardsGridProps) {
                 ? tr(language, { gu: 'આજનો પડકાર ✓', hi: 'आज की चुनौती ✓', en: "Today's Challenge ✓" })
                 : tr(language, { gu: 'આજનો પડકાર', hi: 'आज की चुनौती', en: "Today's Challenge" })}
             </Text>
-            <Text style={styles.challengeSub} numberOfLines={2}>
-              {isChallengeDoneToday
-                ? tr(language, {
-                    gu: `આજનો ક્વિઝ પૂર્ણ! નવો ક્વિઝ: ${formatMathExpression(countdown, language)}`,
-                    hi: `आज की क्विज़ पूरी! नई क्विज़: ${formatMathExpression(countdown, language)}`,
-                    en: `Completed today! Next quiz in: ${countdown}`,
-                  })
-                : tr(language, {
-                    gu: '૫ પ્રશ્નો પૂર્ણ કરો અને સ્ટાર મેળવો!',
-                    hi: '५ सवाल पूरे करें और सितारा पाएं!',
-                    en: 'Complete 5 questions and earn a star!',
-                  })}
-            </Text>
+            {isChallengeDoneToday ? (
+              <ChallengeCountdownSub language={language} />
+            ) : (
+              <Text style={styles.challengeSub} numberOfLines={2}>
+                {tr(language, {
+                  gu: '૫ પ્રશ્નો પૂર્ણ કરો અને સ્ટાર મેળવો!',
+                  hi: '५ सवाल पूरे करें और सितारा पाएं!',
+                  en: 'Complete 5 questions and earn a star!',
+                })}
+              </Text>
+            )}
           </View>
           {/* 3D round arrow button: sinks onto its own lip with the card press */}
           <View style={styles.arrowOuter}>

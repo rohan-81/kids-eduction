@@ -38,6 +38,8 @@ import { EmojiArt } from '../src/components/art3d/ContentArt';
 import { Glyph } from '../src/components/fun/KidIcons';
 import { ClayButton } from '../src/components/clay/ClayButton';
 import { kidTones } from '../src/theme/kidTheme';
+import { useScreenActive } from '../src/hooks/useScreenActive';
+import { useReduceMotion } from '../src/hooks/useReduceMotion';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset, resolveOfflineMediaSource } from '../src/utils/remoteAssets';
 
@@ -277,7 +279,13 @@ const useNativeAnim = Platform.OS !== 'web';
 
 const FloatingActiveBeacon: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const bob = useRef(new Animated.Value(0)).current;
+  const isActive = useScreenActive();
+  const reduceMotion = useReduceMotion();
   useEffect(() => {
+    if (!isActive || reduceMotion) {
+      bob.setValue(0);
+      return;
+    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(bob, { toValue: -6, duration: 950, easing: Easing.inOut(Easing.sin), useNativeDriver: useNativeAnim }),
@@ -286,7 +294,7 @@ const FloatingActiveBeacon: React.FC<{ children: React.ReactNode }> = ({ childre
     );
     loop.start();
     return () => loop.stop();
-  }, [bob]);
+  }, [bob, isActive, reduceMotion]);
   return <Animated.View style={{ alignItems: 'center', transform: [{ translateY: bob }] }}>{children}</Animated.View>;
 };
 

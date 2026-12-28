@@ -29,6 +29,8 @@ import { getRhyme3DVisual } from '../src/utils/rhymeRenders';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { webStyle } from '../src/utils/webStyle';
 import { useEyeComfortMode, BEDTIME_THEME } from '../src/utils/eyeComfortMode';
+import { useScreenActive } from '../src/hooks/useScreenActive';
+import { useReduceMotion } from '../src/hooks/useReduceMotion';
 
 export type { RhymeItem, RhymeCategoryLang, RhymeLine } from '../src/data/rhymesData';
 
@@ -40,12 +42,14 @@ const LANG_TABS: { id: RhymeCategoryLang; emoji: string; label: string; tone: Ki
   { id: 'hi', emoji: '🌸', label: 'हिंदी', tone: 'coral' },
 ];
 
-/** Bouncing equaliser bars: the "rhythm indicator". Still when paused. */
+/** Bouncing equaliser bars: the "rhythm indicator". Still when paused, hidden, or Reduce Motion is on. */
 const RhythmBars: React.FC<{ playing: boolean; color: string }> = ({ playing, color }) => {
   const bars = useRef([0, 1, 2, 3, 4].map(() => new Animated.Value(0.3))).current;
+  const isActive = useScreenActive();
+  const reduceMotion = useReduceMotion();
   useEffect(() => {
-    if (!playing) {
-      bars.forEach((b) => Animated.timing(b, { toValue: 0.3, duration: 200, useNativeDriver: useNative }).start());
+    if (!playing || !isActive || reduceMotion) {
+      bars.forEach((b) => Animated.timing(b, { toValue: playing ? 0.6 : 0.3, duration: 200, useNativeDriver: useNative }).start());
       return;
     }
     const loops = bars.map((b, i) =>
@@ -58,7 +62,7 @@ const RhythmBars: React.FC<{ playing: boolean; color: string }> = ({ playing, co
     );
     loops.forEach((l) => l.start());
     return () => loops.forEach((l) => l.stop());
-  }, [playing, bars]);
+  }, [playing, bars, isActive, reduceMotion]);
   return (
     <View style={styles.rhythmRow} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {bars.map((b, i) => (
@@ -71,7 +75,13 @@ const RhythmBars: React.FC<{ playing: boolean; color: string }> = ({ playing, co
 /** The rhyme's star emoji: dances while playing, gently breathes when paused. */
 const StageStar: React.FC<{ rhymeId?: string; emoji: string; playing: boolean }> = ({ rhymeId, emoji, playing }) => {
   const t = useRef(new Animated.Value(0)).current;
+  const isActive = useScreenActive();
+  const reduceMotion = useReduceMotion();
   useEffect(() => {
+    if (!isActive || reduceMotion) {
+      t.setValue(0);
+      return;
+    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(t, { toValue: 1, duration: playing ? 380 : 1600, easing: Easing.inOut(Easing.sin), useNativeDriver: useNative }),
@@ -80,7 +90,7 @@ const StageStar: React.FC<{ rhymeId?: string; emoji: string; playing: boolean }>
     );
     loop.start();
     return () => loop.stop();
-  }, [playing, t]);
+  }, [playing, t, isActive, reduceMotion]);
   const translateY = t.interpolate({ inputRange: [0, 1], outputRange: [0, playing ? -18 : -6] });
   const rotate = t.interpolate({ inputRange: [0, 1], outputRange: playing ? ['-10deg', '10deg'] : ['0deg', '0deg'] });
   const scale = t.interpolate({ inputRange: [0, 1], outputRange: [1, playing ? 1.12 : 1.04] });

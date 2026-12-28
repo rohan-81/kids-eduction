@@ -17,6 +17,30 @@ import { DailyMysteryModal } from './DailyMysteryModal';
 import { Glyph } from '../fun';
 import { StarArt } from '../art3d/Art3D';
 import { webStyle } from '../../utils/webStyle';
+import { useScreenActive } from '../../hooks/useScreenActive';
+
+const MysteryCountdownSub = React.memo(({ language }: { language: AppLanguage }) => {
+  const isActive = useScreenActive();
+  const [countdown, setCountdown] = useState<string>(() => getRemainingTimeToMidnight());
+
+  useEffect(() => {
+    if (!isActive) return;
+    setCountdown(getRemainingTimeToMidnight());
+    const timer = setInterval(() => setCountdown(getRemainingTimeToMidnight()), 1000);
+    return () => clearInterval(timer);
+  }, [isActive]);
+
+  const formattedCountdown = formatMathExpression(countdown, language);
+  return (
+    <Text style={styles.subtitleText} numberOfLines={3}>
+      {language === 'gu'
+        ? `આજનું ઇનામ મેળવી લીધું છે! નવું બોક્સ: ${formattedCountdown}`
+        : language === 'hi'
+        ? `आज का इनाम प्राप्त हो चुका है! नया बॉक्स: ${formattedCountdown}`
+        : `Reward collected! Next mystery box in: ${countdown}`}
+    </Text>
+  );
+});
 
 // Persisted via dailyLocks (`@kidszone_mystery_last_claimed` + scoped user/profile lock + backend daily_claims)
 interface DailyMysteryBoxProps {
@@ -30,16 +54,6 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
 
   const scopeToken = `${currentUser?.id ?? 'guest'}:${activeProfileId}`;
   const { isClaimedToday, isHydrated } = useDailyLock('mystery', progress.lastMysteryClaimDate, scopeToken);
-
-  const [countdown, setCountdown] = useState<string>(() => getRemainingTimeToMidnight());
-
-  useEffect(() => {
-    if (!isClaimedToday) return;
-    const timer = setInterval(() => {
-      setCountdown(getRemainingTimeToMidnight());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [isClaimedToday]);
 
   const handleClaim = async (stars: number, coins: number, stickerId?: string): Promise<boolean> => {
     if (claimBusyRef.current) return false;
@@ -65,14 +79,8 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
       ? 'दैनिक जादुई बॉक्स'
       : 'Daily Mystery Box';
 
-  const formattedCountdown = formatMathExpression(countdown, language);
-  const subtitle = isClaimedToday
-    ? language === 'gu'
-      ? `આજનું ઇનામ મેળવી લીધું છે! નવું બોક્સ: ${formattedCountdown}`
-      : language === 'hi'
-      ? `आज का इनाम प्राप्त हो चुका है! नया बॉक्स: ${formattedCountdown}`
-      : `Reward collected! Next mystery box in: ${countdown}`
-    : language === 'gu'
+  const unclaimedSubtitle =
+    language === 'gu'
     ? 'આજનો સરપ્રાઈઝ બોક્સ ખોલો અને +૧૫ તારા જીતો!'
     : language === 'hi'
     ? 'आज का सरप्राइज़ बॉक्स खोलें और +१५ सितारे जीतें!'
@@ -156,9 +164,13 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
               </View>
             )}
           </View>
-          <Text style={styles.subtitleText} numberOfLines={3}>
-            {subtitle}
-          </Text>
+          {isClaimedToday ? (
+            <MysteryCountdownSub language={language} />
+          ) : (
+            <Text style={styles.subtitleText} numberOfLines={3}>
+              {unclaimedSubtitle}
+            </Text>
+          )}
         </View>
 
         {/* Right Action Button */}

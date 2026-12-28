@@ -11,7 +11,7 @@ import * as NativeSplash from 'expo-splash-screen';
 NativeSplash.preventAutoHideAsync().catch(() => {});
 setTimeout(() => {
   NativeSplash.hideAsync().catch(() => {});
-}, 4000);
+}, 2500);
 import { Image as ExpoImage } from 'expo-image';
 import { AppProvider, useSettings } from '../src/context/AppContext';
 import { kidPalette, kidSizes } from '../src/theme/kidTheme';
@@ -57,6 +57,7 @@ import { soundEffects } from '../src/services/soundEffects';
 import { ScreenWellnessOverlay } from '../src/components/ScreenWellnessOverlay';
 import { warmUpBackend } from '../src/services/backendWarmup';
 import { contentPackService } from '../src/services/contentPackService';
+import { useReduceMotion } from '../src/hooks/useReduceMotion';
 
 function GlobalAudioRouteWatcher() {
   const pathname = usePathname();
@@ -278,12 +279,13 @@ const crashStyles = StyleSheet.create({
 });
 
 export default function RootLayout() {
+  const reduceMotion = useReduceMotion();
   // Initialize crash reporting, offline media pack, native TTS voices, and backend warm-up
   useEffect(() => {
     crashReportingService.init();
     audioService.loadNativeVoices().catch(() => {});
+    warmUpBackend();
     contentPackService.init().then((installed) => {
-      warmUpBackend();
       if (!installed) {
         void import('../src/services/assetPrefetchService')
           .then((mod) => mod.schedulePrefetchCharacterAssets())
@@ -420,7 +422,8 @@ export default function RootLayout() {
                 headerShown: false,
                 freezeOnBlur: true,
                 contentStyle: { backgroundColor: '#FFFDF5' },
-                animation: 'slide_from_right',
+                animation: reduceMotion ? 'none' : 'slide_from_right',
+                animationDuration: 180,
               }}
             >
           <Stack.Screen name="index" />
@@ -435,7 +438,11 @@ export default function RootLayout() {
           <Stack.Screen
             name="lessons/[id]"
             options={({ route }) => ({
-              animation: (route?.params as Record<string, unknown> | undefined)?.dir === 'prev' ? 'slide_from_left' : 'slide_from_right',
+              animation: reduceMotion
+                ? 'none'
+                : (route?.params as Record<string, unknown> | undefined)?.dir === 'prev'
+                  ? 'slide_from_left'
+                  : 'slide_from_right',
             })}
           />
           <Stack.Screen name="games/index" />

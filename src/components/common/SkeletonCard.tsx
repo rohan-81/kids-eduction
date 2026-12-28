@@ -1,12 +1,21 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Animated, Platform, StyleSheet, ViewStyle } from 'react-native';
+import { useScreenActive } from '../../hooks/useScreenActive';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
 
 const useNativeDriver = Platform.OS !== 'web';
 
-function useSkeletonPulse() {
-  const pulse = useRef(new Animated.Value(0.45)).current;
+function useSkeletonPulse(enabled: boolean = true) {
+  const pulse = useRef(new Animated.Value(0.6)).current;
+  const isActive = useScreenActive();
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
+    if (!enabled || !isActive || reduceMotion) {
+      pulse.setValue(0.65);
+      return;
+    }
+    pulse.setValue(0.45);
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, {
@@ -23,7 +32,7 @@ function useSkeletonPulse() {
     );
     loop.start();
     return () => loop.stop();
-  }, [pulse]);
+  }, [pulse, enabled, isActive, reduceMotion]);
 
   return pulse;
 }
@@ -33,6 +42,7 @@ interface SkeletonCardProps {
   width?: number | `${number}%`;
   borderRadius?: number;
   style?: ViewStyle;
+  sharedPulse?: Animated.Value;
 }
 
 /**
@@ -43,8 +53,10 @@ export const SkeletonCard: React.FC<SkeletonCardProps> = ({
   width = '100%',
   borderRadius = 22,
   style,
+  sharedPulse,
 }) => {
-  const pulse = useSkeletonPulse();
+  const ownPulse = useSkeletonPulse(!sharedPulse);
+  const pulse = sharedPulse ?? ownPulse;
 
   return (
     <Animated.View
@@ -77,6 +89,7 @@ export const SkeletonGrid: React.FC<SkeletonGridProps> = ({
   columns = 2,
   cardHeight = 140,
 }) => {
+  const sharedPulse = useSkeletonPulse();
   const items = Array.from({ length: count }, (_, idx) => idx);
   return (
     <View style={columns === 2 ? styles.gridTwo : styles.gridOne}>
@@ -85,6 +98,7 @@ export const SkeletonGrid: React.FC<SkeletonGridProps> = ({
           key={idx}
           height={cardHeight}
           width={columns === 2 ? '48%' : '100%'}
+          sharedPulse={sharedPulse}
         />
       ))}
     </View>

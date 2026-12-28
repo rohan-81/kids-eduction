@@ -21,7 +21,6 @@ import {
   type CloudSyncPayload,
   type CloudSyncResponse,
 } from '../types/api';
-import { apiService } from './apiService';
 import { authService } from './authService';
 import { storageService } from './storageService';
 import { normalizeAvatarEmoji, emojiToAvatarSlug } from '../utils/avatarHelper';
@@ -708,6 +707,7 @@ class BackendService {
     ageGroup?: AgeGroup,
     category?: string
   ): Promise<LessonItem[]> {
+    const { apiService } = await import('./apiService');
     return apiService.fetchLessons(language, ageGroup, category);
   }
 
@@ -845,6 +845,7 @@ class BackendService {
 
       const nowLocal = new Date();
       const localDateStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`;
+      const { apiService } = await import('./apiService');
 
       // Send earlier chunks first when >400 lessons exist; attach wallet/metadata on final chunk so serverState reflects all lessons.
       for (let i = 0; i < lessonChunks.length - 1; i++) {

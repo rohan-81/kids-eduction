@@ -38,6 +38,8 @@ import { resolveOfflineMediaSource } from '../src/utils/remoteAssets';
 import { formatNumberDigits, getTextLanguage } from '../src/utils/languageData';
 import { kidTones, kidPalette, kidBackdrops, kidRadii, clayShadow, toneAt, KidTone } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { useScreenActive } from '../src/hooks/useScreenActive';
+import { useReduceMotion } from '../src/hooks/useReduceMotion';
 import { SkeletonGrid } from '../src/components/common/SkeletonCard';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { AppLanguage } from '../src/types';
@@ -501,9 +503,11 @@ export default function StoryModeScreen() {
     Animated.spring(pillAnim, { toValue: 1, friction: 4, tension: 160, useNativeDriver: useNative }).start();
   }, [currentPage, isStoryFinished, pillAnim]);
 
+  const isStoryScreenActive = useScreenActive();
+  const storyReduceMotion = useReduceMotion();
   // Speaker pulses (with a glowing halo) while the story is being narrated.
   useEffect(() => {
-    if (!isNarrating) {
+    if (!isNarrating || !isStoryScreenActive || storyReduceMotion) {
       pulseAnim.setValue(0);
       return;
     }
@@ -515,7 +519,7 @@ export default function StoryModeScreen() {
     );
     loop.start();
     return () => loop.stop();
-  }, [isNarrating, pulseAnim]);
+  }, [isNarrating, pulseAnim, isStoryScreenActive, storyReduceMotion]);
 
   useEffect(() => {
     let isMounted = true;

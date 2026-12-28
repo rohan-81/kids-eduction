@@ -5,6 +5,7 @@ import {
   Text,
   StyleSheet,
   Animated,
+  Platform,
   TouchableOpacity,
 } from 'react-native';
 import { Image } from 'expo-image';
@@ -55,7 +56,7 @@ export default function SetupScreen() {
     Animated.timing(progressAnim, {
       toValue: progress.percent,
       duration: 100,
-      useNativeDriver: false,
+      useNativeDriver: Platform.OS !== 'web',
     }).start();
   }, [progress.percent, progressAnim]);
 
@@ -160,9 +161,10 @@ export default function SetupScreen() {
       : 'Downloading learning pack (~30 MB, one-time setup)...';
   };
 
-  const barWidth = progressAnim.interpolate({
+  const barScaleX = progressAnim.interpolate({
     inputRange: [0, 100],
-    outputRange: ['0%', '100%'],
+    outputRange: [0, 1],
+    extrapolate: 'clamp',
   });
 
   return (
@@ -211,7 +213,7 @@ export default function SetupScreen() {
             <View style={styles.stateBox}>
               <Text style={styles.desc}>{getStageLabel()}</Text>
               <View style={styles.progressTrack}>
-                <Animated.View style={[styles.progressFill, { width: barWidth }]} />
+                <Animated.View style={[styles.progressFill, { transform: [{ scaleX: barScaleX }] }]} />
               </View>
               <Text style={styles.percentText}>{progress.percent}%</Text>
               <Text style={styles.bytesText} testID="setup-download-mb">
@@ -413,9 +415,11 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   progressFill: {
+    width: '100%',
     height: '100%',
     backgroundColor: '#0EA5E9',
     borderRadius: 10,
+    transformOrigin: 'left',
   },
   percentText: {
     fontSize: 20,

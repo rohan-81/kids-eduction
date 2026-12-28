@@ -16,6 +16,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../src/context/AppContext';
 import { contentPackService } from '../src/services/contentPackService';
 import { checkInternetAvailable } from '../src/utils/networkCheck';
+import { useReduceMotion } from '../src/hooks/useReduceMotion';
+
+const useNativeSplashAnim = Platform.OS !== 'web';
 
 const SPARKLES = [
   { key: 's1', top: '9%', left: '12%', size: 22, flip: false },
@@ -32,6 +35,7 @@ export default function SplashScreen() {
   const artTop = Math.max(0, (height - artHeight) * 0.3);
   const router = useRouter();
   const { isLoading, isAuthenticated, isGuest, language } = useApp();
+  const reduceMotion = useReduceMotion();
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.95)).current;
@@ -53,17 +57,25 @@ export default function SplashScreen() {
   };
 
   const hasNavigated = useRef(false);
-  const bootCheckRef = useRef<Promise<{ packInstalled: boolean; setupSkipped: boolean; online: boolean }> | null>(null);
+  const bootCheckRef = useRef<Promise<{ packInstalled: boolean; setupSkipped: boolean }> | null>(null);
+  const onlineCheckRef = useRef<Promise<boolean> | null>(null);
 
   useEffect(() => {
     if (!bootCheckRef.current) {
       bootCheckRef.current = Promise.all([
-        contentPackService.init().catch(() => false),
-        contentPackService.isSetupSkipped().catch(() => false),
-        checkInternetAvailable(2800).catch(() => false),
-      ]).then(([packInstalled, setupSkipped, online]) => ({ packInstalled, setupSkipped, online }));
+        Platform.OS === 'web' ? Promise.resolve(true) : contentPackService.init().catch(() => false),
+        Platform.OS === 'web' ? Promise.resolve(true) : contentPackService.isSetupSkipped().catch(() => false),
+      ]).then(([packInstalled, setupSkipped]) => ({ packInstalled, setupSkipped }));
     }
   }, []);
+
+  // Only probe internet connectivity when auth has resolved to signed-out/non-guest,
+  // so logged-in and guest launches never block on a startup network check.
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated && !isGuest && !onlineCheckRef.current) {
+      onlineCheckRef.current = checkInternetAvailable(1800).catch(() => false);
+    }
+  }, [isLoading, isAuthenticated, isGuest]);
 
   const latestAuthRef = useRef({ isAuthenticated, isGuest });
   latestAuthRef.current = { isAuthenticated, isGuest };
@@ -79,69 +91,80 @@ export default function SplashScreen() {
     if (isLoading || hasNavigated.current) return;
     hasNavigated.current = true;
 
-    const boot = await (bootCheckRef.current || Promise.resolve({ packInstalled: true, setupSkipped: true, online: true }));
+    const boot = await (bootCheckRef.current || Promise.resolve({ packInstalled: true, setupSkipped: true }));
     if (!isMountedRef.current) return;
 
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: 400,
-        useNativeDriver: true,
+    const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;
+    const needsOnlineProbe = !(authed || guest) && (Platform.OS === 'web' || boot.packInstalled || boot.setupSkipped);
+    const onlinePromise = needsOnlineProbe
+      ? (onlineCheckRef.current || (onlineCheckRef.current = checkInternetAvailable(1800).catch(() => false)))
+      : Promise.resolve(true);
+
+    const [online] = await Promise.all([
+      onlinePromise,
+      new Promise<void>((resolve) => {
+        Animated.parallel([
+          Animated.timing(fadeAnim, {
+            toValue: 0,
+            duration: 180,
+            useNativeDriver: true,
+          }),
+          Animated.timing(scaleAnim, {
+            toValue: 1,
+            duration: 180,
+            useNativeDriver: true,
+          }),
+        ]).start(() => resolve());
       }),
-      Animated.timing(scaleAnim, {
-        toValue: 1,
-        duration: 400,
-        useNativeDriver: true,
-      }),
-    ]).start(() => {
-      if (!isMountedRef.current) return;
-      const { isAuthenticated: authed, isGuest: guest } = latestAuthRef.current;
-      if (Platform.OS !== 'web' && !boot.packInstalled && !boot.setupSkipped) {
-        router.replace('/setup');
-      } else if (authed || guest) {
-        router.replace('/home');
-      } else if (boot.online) {
-        router.replace('/login');
-      } else {
-        router.replace('/offline-warning');
-      }
-    });
+    ]);
+    if (!isMountedRef.current) return;
+    if (Platform.OS !== 'web' && !boot.packInstalled && !boot.setupSkipped) {
+      router.replace('/setup');
+    } else if (authed || guest) {
+      router.replace('/home');
+    } else if (online) {
+      router.replace('/login');
+    } else {
+      router.replace('/offline-warning');
+    }
   };
 
   const mountTimeRef = useRef(Date.now());
   useEffect(() => {
-    const fallback = setTimeout(markArtReady, 2500);
+    const fallback = setTimeout(markArtReady, 1200);
     return () => clearTimeout(fallback);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Visual entrance & idle floating loops (mount only)
+  // Visual entrance & idle floating loops (mount only; skips decorative loops when Reduce Motion is ON)
   useEffect(() => {
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
+        duration: reduceMotion ? 120 : 380,
+        useNativeDriver: useNativeSplashAnim,
       }),
       Animated.spring(scaleAnim, {
         toValue: 1,
         friction: 6,
         tension: 40,
-        useNativeDriver: true,
+        useNativeDriver: useNativeSplashAnim,
       }),
     ]).start();
+
+    if (reduceMotion) return;
 
     const floatLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(floatAnim, {
           toValue: -10,
           duration: 1800,
-          useNativeDriver: true,
+          useNativeDriver: useNativeSplashAnim,
         }),
         Animated.timing(floatAnim, {
           toValue: 0,
           duration: 1800,
-          useNativeDriver: true,
+          useNativeDriver: useNativeSplashAnim,
         }),
       ])
     );
@@ -152,12 +175,12 @@ export default function SplashScreen() {
         Animated.timing(starPulseAnim, {
           toValue: 1.15,
           duration: 1200,
-          useNativeDriver: true,
+          useNativeDriver: useNativeSplashAnim,
         }),
         Animated.timing(starPulseAnim, {
           toValue: 1,
           duration: 1200,
-          useNativeDriver: true,
+          useNativeDriver: useNativeSplashAnim,
         }),
       ])
     );
@@ -168,12 +191,12 @@ export default function SplashScreen() {
         Animated.timing(progressBarAnim, {
           toValue: 1,
           duration: 950,
-          useNativeDriver: true,
+          useNativeDriver: useNativeSplashAnim,
         }),
         Animated.timing(progressBarAnim, {
           toValue: 0,
           duration: 950,
-          useNativeDriver: true,
+          useNativeDriver: useNativeSplashAnim,
         }),
       ])
     );
@@ -185,12 +208,12 @@ export default function SplashScreen() {
       progressLoop.stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [reduceMotion]);
 
-  // Fast, responsive splash transition: minimum 1000ms brand reveal, then instant navigation once ready
+  // Fast, responsive splash transition: crisp 700ms brand reveal, then instant navigation once ready
   useEffect(() => {
     if (!artReady) return;
-    const minSplashDuration = 3000;
+    const minSplashDuration = 700;
     const elapsed = Date.now() - artShownAtRef.current;
     const remainingTime = Math.max(0, minSplashDuration - elapsed);
 

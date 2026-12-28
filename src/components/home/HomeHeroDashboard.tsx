@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, Platform, Easing } from 'react-native';
 import { useSafeRouter } from '../../utils/navigationHelper';
 import { useScreenActive } from '../../hooks/useScreenActive';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { AppLanguage, UserProgress } from '../../types';
 import { getResumeLesson } from '../../utils/resumeLesson';
 import { getLessonDisplayLabels } from '../../data/lessons';
@@ -71,6 +72,7 @@ const CATEGORY_NAMES: Record<string, { en: string; gu: string; hi: string }> = {
 export const HomeHeroDashboard: React.FC<Props> = React.memo(({ language, progress }) => {
   const router = useSafeRouter();
   const isActive = useScreenActive();
+  const reduceMotion = useReduceMotion();
   const streak = Math.max(0, progress.streakDays || 0);
   const coins = progress.coins || 0;
   const stars = progress.stars || 0;
@@ -79,7 +81,10 @@ export const HomeHeroDashboard: React.FC<Props> = React.memo(({ language, progre
   // Flickering flame: gentle looping scale + wobble while a streak is alive and screen is visible.
   const flame = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    if (streak === 0 || !isActive) return;
+    if (streak === 0 || !isActive || reduceMotion) {
+      flame.setValue(0);
+      return;
+    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(flame, { toValue: 1, duration: 650, easing: Easing.inOut(Easing.quad), useNativeDriver: useNative }),
@@ -88,7 +93,7 @@ export const HomeHeroDashboard: React.FC<Props> = React.memo(({ language, progre
     );
     loop.start();
     return () => loop.stop();
-  }, [streak, flame, isActive]);
+  }, [streak, flame, isActive, reduceMotion]);
   const flameScale = flame.interpolate({ inputRange: [0, 1], outputRange: [1, 1.14] });
   const flameRotate = flame.interpolate({ inputRange: [0, 1], outputRange: ['-5deg', '5deg'] });
 
