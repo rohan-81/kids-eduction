@@ -27,12 +27,12 @@ const WEBP_3D_MAP: Record<string, number> = {
   '🍓': require('../../../assets/images/daily/lesson-strawberry.webp'),
   '🍉': require('../../../assets/images/daily/lesson-watermelon.webp'),
   '🍊': require('../../../assets/images/daily/lesson-orange.webp'),
-  '🍋': require('../../../assets/images/daily/lemon.webp'),
-  '🥥': require('../../../assets/images/daily/coconut.webp'),
-  '🪁': require('../../../assets/images/daily/kite.webp'),
+  '🍋': require('../../../assets/images/cloud/daily_lemon.webp'),
+  '🥥': require('../../../assets/images/cloud/daily_coconut.webp'),
+  '🪁': require('../../../assets/images/cloud/daily_kite.webp'),
   '🐘': require('../../../assets/images/3d_style/avatar_3d_elephant.webp'),
   '🦚': require('../../../assets/images/daily/peacock.webp'),
-  '📚': require('../../../assets/images/3d_style/new_icon_book.webp'),
+  '📚': require('../../../assets/images/cloud/new_icon_book.webp'),
   '🎁': require('../../../assets/images/rewards/gift.webp'),
 };
 

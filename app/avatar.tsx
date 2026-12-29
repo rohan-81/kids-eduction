@@ -1,7 +1,8 @@
 import React, { useState, useRef, useCallback } from 'react';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
+import { CloudBlock } from '../src/components/home/CloudBlock';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TextInput,
@@ -9,13 +10,15 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
-import { kidRadii, kidPalette, kidTones, clayShadow } from '../src/theme/kidTheme';
+import { kidRadii, kidPalette, clayShadow } from '../src/theme/kidTheme';
+import { cloudTones as kidTones } from '../src/theme/cloudTheme';
 import { KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
 import { useApp } from '../src/context/AppContext';
@@ -38,6 +41,7 @@ import { GoldCoinIcon, CoinLabel } from '../src/components/common/GoldCoinIcon';
 import * as Art from '../src/components/art3d/Art3D';
 import { Glyph } from '../src/components/fun/KidIcons';
 import { webStyle } from '../src/utils/webStyle';
+import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
 
 interface AvatarOption {
   id: string;
@@ -86,7 +90,7 @@ const ACCESSORIES: AvatarOption[] = [
 
 const THEME_COLORS = [
   { id: 'blue', color: '#38BDF8', label: 'Sky' },
-  { id: 'purple', color: '#A855F7', label: 'Magic' },
+  { id: 'purple', color: '#A88BFF', label: 'Magic' },
   { id: 'green', color: '#22C55E', label: 'Meadow' },
   { id: 'yellow', color: '#EAB308', label: 'Sunny' },
   { id: 'pink', color: '#EC4899', label: 'Candy' },
@@ -125,7 +129,7 @@ export default function AvatarScreen() {
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
   const itemCardWidth: `${number}%` =
-    width >= 900 ? '23.8%' : width >= 640 ? '31.8%' : width < 310 ? '100%' : '48.2%';
+    width >= 900 ? '23.8%' : width >= 640 ? '31.8%' : width < 310 ? '48%' : '31%';
 
   const { progress, updateProgress, spendCoins, speak, language, ageGroup, setAgeGroup, activeProfileId } = useApp();
 
@@ -316,103 +320,11 @@ export default function AvatarScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        {/* 1. EDITABLE KID IDENTITY CARD WITH 3D BORDER */}
-        <View style={[styles.profileCard, { borderColor: favColor, borderBottomColor: favColor }, shadows.card]}>
-          <View style={styles.profileCardHeader}>
-            <View style={styles.profileBadgePill}>
-              <Text style={styles.profileBadgePillText}>{standardBadgeLabel}</Text>
-            </View>
-
-            <TouchableOpacity
-              style={[styles.editProfileBtn, shadows.soft]}
-              onPress={handleOpenEditModal}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.editProfileBtnText}>
-                {language === 'gu' ? 'પ્રોફાઇલ એડિટ કરો' : language === 'hi' ? 'प्रोफ़ाइल एडिट करें' : 'Edit Profile'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <Text style={styles.childNameTitle} numberOfLines={1}>{fullName}</Text>
-          <Text style={styles.childNameSub}>
-            {language === 'gu' ? 'સુપર સ્ટાર શીખનાર' : language === 'hi' ? 'सुपर स्टार विद्यार्थी' : 'Super Star Learning Explorer'}
-          </Text>
-
-          {/* Date of Birth (DOB) & Age Badge - Tapping opens visual Date Picker directly */}
-          <TouchableOpacity
-            style={[styles.dobPillRow, shadows.soft]}
-            onPress={() => {
-              soundEffects.playBubblePop();
-              setIsDatePickerOpen(true);
-            }}
-            activeOpacity={0.85}
-          >
-            <Art.GiftArt size={23} />
-            <View style={styles.dobPillTextCol}>
-              {dob ? (
-                <Text style={styles.dobPillTitle}>
-                  {language === 'gu' ? 'જન્મ તારીખ: ' : language === 'hi' ? 'जन्म तिथि: ' : 'Birthday: '}
-                  <Text style={styles.dobPillHighlight}>{formatNumberDigits(dob, language)}</Text>
-                  {childAge !== null ? (
-                    language === 'gu'
-                      ? ` • ${formatNumberDigits(childAge, language)} વર્ષ`
-                      : language === 'hi'
-                        ? ` • ${formatNumberDigits(childAge, language)} वर्ष`
-                        : ` • ${childAge} Yrs Old`
-                  ) : ''}
-                </Text>
-              ) : (
-                <Text style={styles.dobPillPlaceholder}>
-                  {language === 'gu' ? 'જન્મ તારીખ પસંદ કરો' : language === 'hi' ? 'जन्म तिथि चुनें' : 'Select Date of Birth'}
-                </Text>
-              )}
-            </View>
-            <Art.CalendarArt size={18} />
-          </TouchableOpacity>
-
-          {/* Favorite Theme Color Dots */}
-          <View style={styles.colorPickerRow}>
-            <Text style={styles.colorPickerLabel}>
-              {language === 'gu' ? 'મનગમતો રંગ:' : language === 'hi' ? 'पसंदीदा रंग:' : 'Favorite Theme:'}
-            </Text>
-            <View style={styles.colorDotsContainer}>
-              {THEME_COLORS.map((c) => {
-                const isSelected = favColor === c.color;
-                return (
-                  <TouchableOpacity hitSlop={{ top: 11, bottom: 11, left: 5, right: 5 }}
-                    key={c.id}
-                    style={[
-                      styles.colorDot,
-                      { backgroundColor: c.color },
-                      isSelected && styles.colorDotSelected,
-                    ]}
-                    onPress={() => handleSelectColor(c.color)}
-                    activeOpacity={0.8}
-                  >
-                    {isSelected && <Glyph name="check" size={14} color={'#FFFFFF'} strokeWidth={3} />}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        </View>
-
         {/* 2. 3D CARTOON AVATAR HERO STAGE */}
-        <View style={[styles.avatarStage, shadows.card]}>
-          {/* Top Bar: Centered Studio Badge */}
-          <View style={styles.stageHeaderRow}>
-            <View style={styles.stageHeaderPill}>
-              <Glyph name="sparkle" size={13} color="#7C3AED" strokeWidth={2.8} />
-              <Text style={styles.stageHeaderPillText}>
-                {language === 'gu' ? 'સાથીદાર સ્ટુડિયો' : language === 'hi' ? 'साथीदार स्टूडियो' : 'Buddy Studio'}
-              </Text>
-            </View>
-          </View>
-
+        <ClayPanel radius={30} lip={8} style={styles.stageOuter} faceStyle={styles.avatarStage} >
           {/* Interactive Speech Bubble with down-pointing tail */}
           <TouchableOpacity
-            style={[styles.speechBubble, shadows.soft]}
+            style={[styles.speechBubble, cloudShadow.small]}
             onPress={() => speak(greetingSpeech)}
             activeOpacity={0.85}
             accessibilityRole="button"
@@ -421,7 +333,7 @@ export default function AvatarScreen() {
             <View style={styles.speechBubbleContent}>
               <Text style={styles.speechBubbleText}>{greetingSpeech}</Text>
               <View style={styles.speechBubbleSoundBadge}>
-                <Glyph name="volume" size={13} color="#0284C7" strokeWidth={2.8} />
+                <Glyph name="volume" size={13} color={cloudColors.indigo} strokeWidth={2.8} />
               </View>
             </View>
             <View style={styles.speechBubbleTail} />
@@ -442,13 +354,13 @@ export default function AvatarScreen() {
             <View style={styles.pedestalHalo}>
               {/* Crisp Vector Sparkle Accents */}
               <View style={styles.haloSparkleTL} pointerEvents="none">
-                <Glyph name="sparkle" size={16} color="#F59E0B" strokeWidth={2.5} />
+                <Glyph name="sparkle" size={16} color={cloudColors.gold} strokeWidth={2.5} />
               </View>
               <View style={styles.haloSparkleTR} pointerEvents="none">
                 <Art.StarArt size={18} />
               </View>
               <View style={styles.haloSparkleBL} pointerEvents="none">
-                <Glyph name="sparkle" size={14} color="#38BDF8" strokeWidth={2.5} />
+                <Glyph name="sparkle" size={14} color={cloudColors.indigo} strokeWidth={2.5} />
               </View>
 
               {/* 3D Golden Podium Ring */}
@@ -512,68 +424,7 @@ export default function AvatarScreen() {
             </View>
           </TouchableOpacity>
 
-          <Text style={styles.stageTitle}>
-            {language === 'gu' ? 'તમારો ક્યૂટ સાથીદાર' : language === 'hi' ? 'आपका प्यारा साथीदार' : 'Your Cute Learning Companion'}
-          </Text>
-
-          <View style={styles.stageHintPill}>
-            <Glyph name="volume" size={12} color="#0284C7" strokeWidth={2.6} />
-            <Text style={styles.stageHint}>
-              {language === 'gu' ? 'અવાજ સાંભળવા સાથી પર ટચ કરો!' : language === 'hi' ? 'आवाज़ सुनने के लिए साथी पर टैप करें!' : 'Tap buddy to hear friendly greeting!'}
-            </Text>
-          </View>
-        </View>
-
-        {/* 3. 4 BIG 3D METRIC ACHIEVEMENTS BLOCKS */}
-        <View style={styles.statsGrid}>
-          <View style={[styles.statBox, styles.statBoxStars]}>
-            <View style={styles.statIconWrap}>
-              <Art.StarArt size={30} />
-            </View>
-            <Text style={[styles.statNumber, { color: '#B45309' }]}>
-              {formatNumberDigits(progress.stars || 0, language)}
-            </Text>
-            <Text style={styles.statLabel}>
-              {language === 'gu' ? 'કુલ તારા' : language === 'hi' ? 'कुल सितारे' : 'Stars'}
-            </Text>
-          </View>
-
-          <View style={[styles.statBox, styles.statBoxCoins]}>
-            <View style={styles.statIconWrap}>
-              <GoldCoinIcon size={30} />
-            </View>
-            <Text style={[styles.statNumber, { color: '#B45309' }]}>
-              {formatNumberDigits(progress.coins || 0, language)}
-            </Text>
-            <Text style={styles.statLabel}>
-              {language === 'gu' ? 'સોનાના સિક્કા' : language === 'hi' ? 'सोने के सिक्के' : 'Coins'}
-            </Text>
-          </View>
-
-          <View style={[styles.statBox, styles.statBoxLevel]}>
-            <View style={styles.statIconWrap}>
-              <Art.TreasureMapArt size={30} />
-            </View>
-            <Text style={[styles.statNumber, { color: '#047857' }]}>
-              {formatNumberDigits(progress.adventureLevel || 1, language)}
-            </Text>
-            <Text style={styles.statLabel}>
-              {language === 'gu' ? 'લેવલ પાર' : language === 'hi' ? 'स्तर पार' : 'Level'}
-            </Text>
-          </View>
-
-          <View style={[styles.statBox, styles.statBoxLessons]}>
-            <View style={styles.statIconWrap}>
-              <Art.BookArt size={30} />
-            </View>
-            <Text style={[styles.statNumber, { color: '#9D174D' }]}>
-              {formatNumberDigits(progress.completedLessons?.length || 0, language)}
-            </Text>
-            <Text style={styles.statLabel}>
-              {language === 'gu' ? 'પાઠ પૂરા' : language === 'hi' ? 'पाठ पूर्ण' : 'Lessons'}
-            </Text>
-          </View>
-        </View>
+        </ClayPanel>
 
         {/* 4. DRESS-UP CLOSET TABS */}
         <View style={styles.sectionHeaderRow}>
@@ -641,7 +492,7 @@ export default function AvatarScreen() {
                   styles.itemCard,
                   { width: itemCardWidth },
                   isEquipped && styles.itemCardEquipped,
-                  shadows.soft,
+                  cloudShadow.small,
                 ]}
               >
                 {item.type === 'character' ? (
@@ -712,7 +563,7 @@ export default function AvatarScreen() {
         {/* 5. QUICK REWARD ACTIONS */}
         <View style={styles.quickActionsContainer}>
           <TouchableOpacity
-            style={[styles.actionCardBtn, { backgroundColor: '#FEF9C3', borderColor: '#FACC15', borderBottomColor: '#CA8A04' }]}
+            style={[styles.actionCardBtn, { backgroundColor: cloudColors.sun, borderColor: '#FFFFFF' }]}
             onPress={() => {
               soundEffects.playLevelUp();
               router.push('/certificate');
@@ -729,10 +580,143 @@ export default function AvatarScreen() {
               </Text>
             </View>
             <View style={styles.actionCardArrow}>
-              <Glyph name="next" size={18} color="#A16207" strokeWidth={2.8} />
+              <Glyph name="next" size={18} color={cloudColors.navy} strokeWidth={2.8} />
             </View>
           </TouchableOpacity>
         </View>
+        {/* 1. EDITABLE KID IDENTITY CARD WITH 3D BORDER */}
+        <ClayPanel tone={clayCream} radius={28} lip={7} style={styles.profileOuter} faceStyle={styles.profileCard}>
+          <View style={styles.profileCardHeader}>
+            <View style={styles.profileBadgePill}>
+              <Text style={styles.profileBadgePillText}>{standardBadgeLabel}</Text>
+            </View>
+
+            <TouchableOpacity
+              style={[styles.editProfileBtn, cloudShadow.small]}
+              onPress={handleOpenEditModal}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.editProfileBtnText}>
+                {language === 'gu' ? 'પ્રોફાઇલ એડિટ કરો' : language === 'hi' ? 'प्रोफ़ाइल एडिट करें' : 'Edit Profile'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <Text style={styles.childNameTitle} numberOfLines={1}>{fullName}</Text>
+          <Text style={styles.childNameSub}>
+            {language === 'gu' ? 'સુપર સ્ટાર શીખનાર' : language === 'hi' ? 'सुपर स्टार विद्यार्थी' : 'Super Star Learning Explorer'}
+          </Text>
+
+          {/* Date of Birth (DOB) & Age Badge - Tapping opens visual Date Picker directly */}
+          <TouchableOpacity
+            style={[styles.dobPillRow, cloudShadow.small]}
+            onPress={() => {
+              soundEffects.playBubblePop();
+              setIsDatePickerOpen(true);
+            }}
+            activeOpacity={0.85}
+          >
+            <Art.GiftArt size={23} />
+            <View style={styles.dobPillTextCol}>
+              {dob ? (
+                <Text style={styles.dobPillTitle}>
+                  {language === 'gu' ? 'જન્મ તારીખ: ' : language === 'hi' ? 'जन्म तिथि: ' : 'Birthday: '}
+                  <Text style={styles.dobPillHighlight}>{formatNumberDigits(dob, language)}</Text>
+                  {childAge !== null ? (
+                    language === 'gu'
+                      ? ` • ${formatNumberDigits(childAge, language)} વર્ષ`
+                      : language === 'hi'
+                        ? ` • ${formatNumberDigits(childAge, language)} वर्ष`
+                        : ` • ${childAge} Yrs Old`
+                  ) : ''}
+                </Text>
+              ) : (
+                <Text style={styles.dobPillPlaceholder}>
+                  {language === 'gu' ? 'જન્મ તારીખ પસંદ કરો' : language === 'hi' ? 'जन्म तिथि चुनें' : 'Select Date of Birth'}
+                </Text>
+              )}
+            </View>
+            <Art.CalendarArt size={18} />
+          </TouchableOpacity>
+
+          {/* Favorite Theme Color Dots */}
+          <View style={styles.colorPickerRow}>
+            <Text style={styles.colorPickerLabel}>
+              {language === 'gu' ? 'મનગમતો રંગ:' : language === 'hi' ? 'पसंदीदा रंग:' : 'Favorite Theme:'}
+            </Text>
+            <View style={styles.colorDotsContainer}>
+              {THEME_COLORS.map((c) => {
+                const isSelected = favColor === c.color;
+                return (
+                  <TouchableOpacity hitSlop={{ top: 11, bottom: 11, left: 5, right: 5 }}
+                    key={c.id}
+                    style={[
+                      styles.colorDot,
+                      { backgroundColor: c.color },
+                      isSelected && styles.colorDotSelected,
+                    ]}
+                    onPress={() => handleSelectColor(c.color)}
+                    activeOpacity={0.8}
+                  >
+                    {isSelected && <Glyph name="check" size={14} color={'#FFFFFF'} strokeWidth={3} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </ClayPanel>
+
+        {/* 3. 4 BIG 3D METRIC ACHIEVEMENTS BLOCKS */}
+        <View style={styles.statsGrid}>
+          <CloudBlock tone="yellow" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+            <View style={styles.statIconWrap}>
+              <Art.StarArt size={30} />
+            </View>
+            <Text style={styles.statNumber}>
+              {formatNumberDigits(progress.stars || 0, language)}
+            </Text>
+            <Text style={styles.statLabel}>
+              {language === 'gu' ? 'કુલ તારા' : language === 'hi' ? 'कुल सितारे' : 'Stars'}
+            </Text>
+          </CloudBlock>
+
+          <CloudBlock tone="orange" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+            <View style={styles.statIconWrap}>
+              <GoldCoinIcon size={30} />
+            </View>
+            <Text style={styles.statNumber}>
+              {formatNumberDigits(progress.coins || 0, language)}
+            </Text>
+            <Text style={styles.statLabel}>
+              {language === 'gu' ? 'સોનાના સિક્કા' : language === 'hi' ? 'सोने के सिक्के' : 'Coins'}
+            </Text>
+          </CloudBlock>
+
+          <CloudBlock tone="green" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+            <View style={styles.statIconWrap}>
+              <Art.TreasureMapArt size={30} />
+            </View>
+            <Text style={styles.statNumber}>
+              {formatNumberDigits(progress.adventureLevel || 1, language)}
+            </Text>
+            <Text style={styles.statLabel}>
+              {language === 'gu' ? 'લેવલ પાર' : language === 'hi' ? 'स्तर पार' : 'Level'}
+            </Text>
+          </CloudBlock>
+
+          <CloudBlock tone="pink" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+            <View style={styles.statIconWrap}>
+              <Art.BookArt size={30} />
+            </View>
+            <Text style={[styles.statNumber, { color: cloudColors.navy }]}>
+              {formatNumberDigits(progress.completedLessons?.length || 0, language)}
+            </Text>
+            <Text style={styles.statLabel}>
+              {language === 'gu' ? 'પાઠ પૂરા' : language === 'hi' ? 'पाठ पूर्ण' : 'Lessons'}
+            </Text>
+          </CloudBlock>
+        </View>
+
       </ScrollView>
 
       {/* EDIT PROFILE (NAME & DOB) MODAL */}
@@ -922,75 +906,20 @@ const styles = StyleSheet.create({
   },
 
   /* 1. EDITABLE PROFILE CARD */
-  profileCard: {
-    backgroundColor: '#FFFFFF',
-    padding: 16,
-    marginBottom: spacing.md,
-    borderBottomWidth: 5,
-    // design system: clay
-    borderRadius: kidRadii.card,
-    borderWidth: 1.5,
-    ...clayShadow(2),
-    borderColor: kidPalette.border,
-  },
+  profileCard: { padding: 16 },
   profileCardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
   },
-  profileBadgePill: {
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: '#BFDBFE',
-  },
-  profileBadgePillText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: '#1E40AF',
-  },
-  editProfileBtn: {
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: '#FDE047',
-  },
-  editProfileBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#92400E',
-  },
-  childNameTitle: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 2,
-  },
-  childNameSub: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
-    marginBottom: 8,
-  },
-  dobPillRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F0FDF4',
-    borderWidth: 2,
-    borderColor: '#BBF7D0',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    marginBottom: 12,
-    gap: 8,
-    borderBottomWidth: 4,
-    borderBottomColor: '#6EF19C',
-  },
+  profileBadgePill: { backgroundColor: 'rgba(124,121,230,0.16)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 },
+  profileBadgePillText: { fontSize: 14, ...cloudFont('bold'), color: cloudColors.indigoBottom },
+  editProfileBtn: { backgroundColor: cloudColors.navy, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, },
+  editProfileBtnText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },
+  childNameTitle: { fontSize: 22, lineHeight: 32, ...cloudFont('extrabold'), color: cloudColors.navy },
+  childNameSub: { fontSize: 13.5, lineHeight: 20, ...cloudFont('medium'), color: cloudColors.grey, marginBottom: 8 },
+  dobPillRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 6, gap: 8 },
   dobPillIcon: {
     fontSize: 18,
   },
@@ -999,17 +928,17 @@ const styles = StyleSheet.create({
   },
   dobPillTitle: {
     fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('medium'),
     color: '#166534',
   },
   dobPillHighlight: {
-    fontWeight: '500',
-    color: '#15803D',
+    ...cloudFont('medium'),
+    color: '#2A8A5F',
   },
   dobPillPlaceholder: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#16A34A',
+    ...cloudFont('medium'),
+    color: cloudColors.success,
   },
   dobEditHint: {
     fontSize: 15,
@@ -1020,13 +949,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: 10,
-    borderTopWidth: 1.5,
-    borderTopColor: '#F3EDFA',
   },
   colorPickerLabel: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#3D3870',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
   colorDotsContainer: {
     flexDirection: 'row',
@@ -1040,34 +967,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    ...shadows.soft,
+    ...cloudShadow.small,
   },
   colorDotSelected: {
-    borderColor: '#2B2757',
+    borderColor: cloudColors.navy,
     borderWidth: 2.5,
     transform: [{ scale: 1.15 }],
   },
   colorCheckMark: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    ...cloudFont('bold'),
   },
 
   /* 2. AVATAR STAGE */
-  avatarStage: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    padding: 18,
-    paddingBottom: 20,
-    alignItems: 'center',
-    marginBottom: spacing.md,
-    borderWidth: 2.5,
-    borderBottomWidth: 6,
-    borderColor: '#FDE68A',
-    borderBottomColor: '#F59E0B',
-    position: 'relative',
-    overflow: 'hidden',
-  },
+  avatarStage: { padding: 14, alignItems: 'center', position: 'relative', overflow: 'hidden' },
   stageHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -1079,7 +993,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#F5F3FF',
+    backgroundColor: cloudColors.lav,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: radii.full,
@@ -1088,25 +1002,11 @@ const styles = StyleSheet.create({
   },
   stageHeaderPillText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#6D28D9',
+    ...cloudFont('medium'),
+    color: cloudColors.indigoBottom,
     letterSpacing: 0.3,
   },
-  speechBubble: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 22,
-    borderWidth: 2,
-    borderColor: '#38BDF8',
-    borderBottomWidth: 4,
-    borderBottomColor: '#0284C7',
-    marginBottom: 16,
-    maxWidth: '96%',
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  speechBubble: { backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, marginBottom: 8, maxWidth: '96%', position: 'relative', alignItems: 'center' },
   speechBubbleContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1114,8 +1014,8 @@ const styles = StyleSheet.create({
   },
   speechBubbleText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
+    ...cloudFont('bold'),
+    color: cloudColors.indigoBottom,
     textAlign: 'center',
     lineHeight: 21,
   },
@@ -1123,7 +1023,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: cloudColors.blue,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1136,26 +1036,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRightWidth: 2,
     borderBottomWidth: 2,
-    borderColor: '#0284C7',
+    borderColor: cloudColors.indigo,
     transform: [{ rotate: '45deg' }],
   },
-  avatarFigure: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 18,
-    marginBottom: 10,
-  },
-  pedestalHalo: {
-    width: 158,
-    height: 158,
-    borderRadius: 79,
-    backgroundColor: 'rgba(254, 243, 199, 0.55)',
-    borderWidth: 2.5,
-    borderColor: 'rgba(251, 191, 36, 0.75)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
+  avatarFigure: { alignItems: 'center', justifyContent: 'center', marginTop: 14 },
+  pedestalHalo: { width: 168, height: 168, borderRadius: 84, backgroundColor: 'rgba(124,121,230,0.16)', borderWidth: 0, alignItems: 'center', justifyContent: 'center', position: 'relative' },
   haloSparkleTL: {
     position: 'absolute',
     top: 8,
@@ -1181,34 +1066,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BAE6FD',
   },
-  avatarCirclePedestal: {
-    width: 136,
-    height: 136,
-    borderRadius: 68,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 4,
-    borderColor: '#FBBF24',
-    borderBottomWidth: 7,
-    borderBottomColor: '#D97706',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-    shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 5,
-  },
+  avatarCirclePedestal: { width: 136, height: 136, borderRadius: 68, backgroundColor: '#FFFFFF', borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', position: 'relative', ...cloudShadow.small },
   pedestalSkyBackdrop: {
     width: 124,
     height: 124,
     borderRadius: 62,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: cloudColors.blue,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 6,
-    borderBottomColor: '#65C0FD',
   },
   charEmoji: {
     fontSize: 70,
@@ -1219,12 +1085,7 @@ const styles = StyleSheet.create({
     height: 124,
     borderRadius: 62,
   },
-  closet3DThumb: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    marginBottom: 4,
-  },
+  closet3DThumb: { width: 68, height: 68 },
   hatContainer: {
     position: 'absolute',
     top: -22,
@@ -1233,11 +1094,9 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: cloudColors.sun,
     borderWidth: 2.5,
     borderColor: '#FBBF24',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D97706',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1254,7 +1113,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -2,
     right: -4,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: cloudColors.sun,
     width: 44,
     height: 44,
     borderRadius: 22,
@@ -1262,8 +1121,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2.5,
     borderColor: '#F59E0B',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D97706',
     overflow: 'hidden',
     zIndex: 15,
   },
@@ -1275,214 +1132,75 @@ const styles = StyleSheet.create({
     fontSize: 22,
     textAlign: 'center',
   },
-  stageTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#2B2757',
-    marginTop: 2,
-    letterSpacing: 0.2,
-  },
-  stageHintPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#F0F9FF',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: '#BAE6FD',
-    marginTop: 6,
-  },
+  stageTitle: { fontSize: 20, ...cloudFont('extrabold'), color: cloudColors.navy, marginTop: 4 },
+  stageHintPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.85)', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, marginTop: 6 },
   stageHint: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
+    ...cloudFont('bold'),
+    color: cloudColors.indigoBottom,
   },
 
   /* 3. METRIC STATS BLOCKS */
-  statsGrid: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: spacing.md,
-  },
-  statBox: {
-    flex: 1,
-    borderRadius: 20,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderBottomWidth: 5,
-  },
+  statsGrid: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+  statBox: { paddingVertical: 10, paddingHorizontal: 3, alignItems: 'center' },
   statBoxStars: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: cloudColors.sun,
     borderColor: '#FCD34D',
-    borderBottomColor: '#D97706',
   },
   statBoxCoins: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderColor: '#FBBF24',
-    borderBottomColor: '#B45309',
   },
   statBoxLevel: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: cloudColors.mint,
     borderColor: '#6EE7B7',
-    borderBottomColor: '#059669',
   },
   statBoxLessons: {
     backgroundColor: '#FDF2F8',
     borderColor: '#F472B6',
-    borderBottomColor: '#BE185D',
   },
-  statIconWrap: {
-    marginBottom: 3,
-    height: 32,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statNumber: {
-    fontSize: 17,
-    fontWeight: '700',
-  },
-  statLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#5F5A8E',
-    marginTop: 1,
-  },
+  statIconWrap: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  statNumber: { fontSize: 20, lineHeight: 28, ...cloudFont('extrabold'), color: cloudColors.navy },
+  statLabel: { fontSize: 12, lineHeight: 17, ...cloudFont('semibold'), color: cloudColors.navy, textAlign: 'center' },
 
   /* 4. DRESS-UP TABS & GRID */
   sectionHeaderRow: {
     marginBottom: 8,
   },
-  sectionHeading: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-  },
+  sectionHeading: { fontSize: 17, lineHeight: 25, ...cloudFont('extrabold'), color: cloudColors.navy },
   tabsRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 4,
+    padding: 5,
+    borderRadius: 32,
+    backgroundColor: cloudColors.glass,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     marginBottom: spacing.md,
   },
-  tabBtn: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 10,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#EFE7F8',
-    // design system: clay
-    minHeight: 52,
-    borderRadius: kidRadii.pill,
-    justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
-  },
-  tabBtnActive: {
-    backgroundColor: '#5CC6FF',
-    borderColor: '#8ED7FF',
-    borderBottomColor: '#2D93D6',
-  },
-  tabBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
-  },
-  tabBtnTextActive: {
-    color: '#0B4A75',
-  },
+  tabBtn: { flex: 1, backgroundColor: 'transparent', alignItems: 'center', minHeight: 42, borderRadius: 21, justifyContent: 'center' },
+  tabBtnActive: { backgroundColor: cloudColors.navy, ...cloudShadow.navy },
+  tabBtnText: { fontSize: 14.5, lineHeight: 21, ...cloudFont('bold'), color: cloudColors.grey },
+  tabBtnTextActive: { color: '#FFFFFF' },
   itemsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
     marginBottom: spacing.lg,
   },
-  itemCard: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: '45%',
-    minWidth: 120,
-    backgroundColor: '#FFFFFF',
-    padding: 12,
-    alignItems: 'center',
-    borderBottomWidth: 5,
-    borderColor: '#EFE7F8',
-    borderBottomColor: '#E3D8F1',
-    // design system: clay
-    borderRadius: kidRadii.card,
-    borderWidth: 1.5,
-    ...clayShadow(2),
-  },
-  itemCardEquipped: {
-    borderColor: '#22C55E',
-    borderBottomColor: '#16A34A',
-    backgroundColor: '#F0FDF4',
-  },
+  itemCard: { backgroundColor: cloudColors.glassStrong, padding: 8, alignItems: 'center', borderRadius: 24, borderWidth: 2, borderColor: '#FFFFFF', gap: 4, ...cloudShadow.small },
+  itemCardEquipped: { borderColor: cloudColors.peach, borderWidth: 2.5, backgroundColor: '#FFFFFF' },
   itemEmoji: {
     fontSize: 40,
     marginVertical: 4,
   },
-  itemName: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  equippedBadge: {
-    backgroundColor: '#DCFCE7',
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#86EFAC',
-    width: '100%',
-    alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#39E979',
-  },
-  equippedText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#166534',
-  },
-  equipBtn: {
-    backgroundColor: '#7FD86C',
-    paddingVertical: 6,
-    width: '100%',
-    alignItems: 'center',
-    // design system: clay
-    minHeight: 52,
-    borderRadius: kidRadii.pill,
-    justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A835',
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-  },
-  equipBtnText: {
-    color: '#1F5A14',
-    fontWeight: '900',
-    fontSize: 15,
-  },
-  buyBtn: {
-    backgroundColor: '#EAB308',
-    paddingVertical: 6,
-    width: '100%',
-    alignItems: 'center',
-    // design system: clay
-    minHeight: 52,
-    borderRadius: kidRadii.pill,
-    justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
-  },
-  buyBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '500',
-    fontSize: 13,
-  },
+  itemName: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: cloudColors.navy, textAlign: 'center' },
+  equippedBadge: { backgroundColor: cloudColors.navy, minHeight: 34, justifyContent: 'center', borderRadius: 17, width: '100%', alignItems: 'center' },
+  equippedText: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: '#FFFFFF' },
+  equipBtn: { backgroundColor: cloudColors.mint, width: '100%', alignItems: 'center', minHeight: 34, borderRadius: 17, justifyContent: 'center' },
+  equipBtnText: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: cloudColors.navy },
+  buyBtn: { backgroundColor: cloudColors.peach, width: '100%', alignItems: 'center', minHeight: 34, borderRadius: 17, justifyContent: 'center' },
+  buyBtnText: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: cloudColors.navy },
 
   /* 5. QUICK ACTIONS */
   quickActionsContainer: {
@@ -1492,12 +1210,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
-    borderBottomWidth: 5,
     gap: 12,
     // design system: clay
     borderRadius: kidRadii.card,
     borderWidth: 1.5,
-    ...clayShadow(2),
+    ...cloudShadow.small,
     borderColor: kidPalette.border,
   },
   actionCardIcon: {
@@ -1508,20 +1225,20 @@ const styles = StyleSheet.create({
   },
   actionCardTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
   actionCardSub: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    fontSize: 15,
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginTop: 1,
   },
   actionCardArrow: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1539,11 +1256,11 @@ const styles = StyleSheet.create({
     maxWidth: 450,
     width: '100%',
     padding: spacing.lg,
-    borderColor: '#EFE7F8',
+    borderColor: cloudColors.lav,
     // design system: clay
     borderRadius: kidRadii.card,
     borderWidth: 1.5,
-    ...clayShadow(2),
+    ...cloudShadow.small,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1555,7 +1272,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1564,16 +1281,16 @@ const styles = StyleSheet.create({
   },
   modalHeading: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
   },
   modalHeaderTitleCol: {
     flex: 1,
   },
   modalSubheading: {
     fontSize: 15,
-    color: '#5F5A8E',
-    fontWeight: '700',
+    color: cloudColors.grey,
+    ...cloudFont('bold'),
     marginTop: 1,
   },
   modalScroll: {
@@ -1584,8 +1301,8 @@ const styles = StyleSheet.create({
   },
   modalInputLabel: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginBottom: 6,
   },
   // Soft pastel input (radius 18, 2px border)
@@ -1597,8 +1314,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     minHeight: 54,
     fontSize: 16.5,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
     ...webStyle({ outlineStyle: 'none' }),
   },
   funBtnRow: {
@@ -1613,15 +1330,15 @@ const styles = StyleSheet.create({
     flexBasis: 130,
   },
   dobHelperText: {
-    fontSize: 13,
-    color: '#5F5A8E',
-    fontWeight: '700',
+    fontSize: 15,
+    color: cloudColors.grey,
+    ...cloudFont('bold'),
     marginTop: 4,
   },
   chipsTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginBottom: 8,
   },
   chipsRow: {
@@ -1631,17 +1348,17 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   nameChip: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: cloudColors.blue,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: '#BFDBFE',
+    borderColor: '#C2E9FF',
   },
   nameChipText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#1D4ED8',
+    ...cloudFont('medium'),
+    color: cloudColors.indigoBottom,
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -1649,7 +1366,7 @@ const styles = StyleSheet.create({
   },
   modalCancelBtn: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: cloudColors.lav,
     paddingVertical: 12,
     alignItems: 'center',
     borderWidth: 1.5,
@@ -1658,29 +1375,25 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   modalCancelBtnText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
+    ...cloudFont('medium'),
+    color: cloudColors.grey,
   },
   modalSaveBtn: {
     flex: 1.5,
-    backgroundColor: '#7FD86C',
+    backgroundColor: cloudColors.success,
     paddingVertical: 12,
     alignItems: 'center',
     // design system: clay
     minHeight: 52,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A835',
   },
   modalSaveBtnText: {
     fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('medium'),
     color: '#FFFFFF',
   },
   dobPickerButton: {
@@ -1692,8 +1405,6 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
   },
   dobPickerButtonIcon: {
     fontSize: 22,
@@ -1701,28 +1412,31 @@ const styles = StyleSheet.create({
   },
   dobPickerButtonText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#2B2757',
+    ...cloudFont('medium'),
+    color: cloudColors.navy,
   },
   dobPickerButtonPlaceholder: {
-    color: '#6366F1',
-    fontWeight: '500',
+    color: cloudColors.indigoBottom,
+    ...cloudFont('medium'),
   },
   dobPickerAgeBadge: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#8B5CF6',
+    ...cloudFont('medium'),
+    color: cloudColors.indigo,
     marginTop: 2,
   },
   dobPickerActionPill: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: cloudColors.indigo,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 10,
   },
   dobPickerActionText: {
-    fontSize: 13,
-    fontWeight: '500',
+    fontSize: 15,
+    ...cloudFont('medium'),
     color: '#FFFFFF',
   },
+  profileOuter: { marginBottom: 14 },
+  stageOuter: { marginBottom: 14 },
+  statOuter: { flex: 1, minWidth: 0 },
 });

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { kidTones, kidPalette, KidTone, CLAY_DEPTH } from '../../theme/kidTheme';
+import type { ClayToneName } from '../../theme/clayTheme';
+import { cloudColors, cloudFont, cloudFontFor, cloudShadow } from '../../theme/cloudTheme';
 import { soundEffects } from '../../services/soundEffects';
 import {
   createGateChallenge,
@@ -22,38 +23,40 @@ const useNative = Platform.OS !== 'web';
 type Tri = { gu: string; hi: string; en: string };
 const tr = (lang: AppLanguage, s: Tri) => (lang === 'gu' ? s.gu : lang === 'hi' ? s.hi : s.en);
 
-/** One tactile 3D keypad key. */
-const Key: React.FC<{ label?: string; glyph?: 'backspace' | 'check'; tone: KidTone; onPress: () => void; a11y: string }> = ({
+/** One keypad key: white glass with navy digits; the check key is navy, delete is a quiet ghost key. */
+const Key: React.FC<{ label?: string; glyph?: 'backspace' | 'check'; tone: ClayToneName; onPress: () => void; a11y: string }> = ({
   label,
   glyph,
   tone,
   onPress,
   a11y,
 }) => {
-  const spec = kidTones[tone];
   const press = useRef(new Animated.Value(0)).current;
-  const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, CLAY_DEPTH - 2] });
-  const isWhite = tone === 'white';
+  const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] });
+  // `tone` is kept for API compatibility; the look follows the key's role.
+  void tone;
+  const kind = glyph === 'check' ? 'navy' : glyph === 'backspace' ? 'ghost' : 'glass';
+  const ink = kind === 'navy' ? '#FFFFFF' : kind === 'ghost' ? cloudColors.grey : cloudColors.navy;
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={() => Animated.timing(press, { toValue: 1, duration: 60, useNativeDriver: useNative }).start()}
-      onPressOut={() => Animated.spring(press, { toValue: 0, friction: 4, tension: 180, useNativeDriver: useNative }).start()}
+      onPressIn={() => Animated.timing(press, { toValue: 1, duration: 90, useNativeDriver: useNative }).start()}
+      onPressOut={() => Animated.spring(press, { toValue: 0, damping: 14, stiffness: 260, useNativeDriver: useNative }).start()}
       accessibilityRole="button"
       accessibilityLabel={a11y}
       style={[styles.keyWrap, webStyle({ cursor: 'pointer', userSelect: 'none' })]}
     >
-      <View style={[styles.keyLip, { backgroundColor: spec.edge }]} />
       <Animated.View
         style={[
           styles.keyFace,
-          { backgroundColor: spec.fill, borderWidth: isWhite ? 2 : 0, borderColor: '#E2E8F0', transform: [{ translateY }] },
+          kind === 'navy' ? styles.keyNavy : kind === 'ghost' ? styles.keyGhost : styles.keyGlass,
+          { transform: [{ scale }] },
         ]}
       >
         {glyph ? (
-          <Glyph name={glyph} size={24} color={isWhite ? kidPalette.inkSoft : spec.onFill} />
+          <Glyph name={glyph} size={24} color={ink} strokeWidth={2.6} />
         ) : (
-          <Text style={[styles.keyText, { color: isWhite ? kidPalette.ink : spec.onFill }]}>{label}</Text>
+          <Text style={[styles.keyText, cloudFontFor(label, 'bold'), { color: ink }]}>{label}</Text>
         )}
       </Animated.View>
     </Pressable>
@@ -138,7 +141,7 @@ export const ParentGate: React.FC<ParentGateProps> = ({ language, onSuccess, onC
 
   return (
     <View style={styles.gate}>
-      <Text style={styles.reason}>
+      <Text style={[styles.reason, cloudFont('medium', language)]}>
         {reason ||
           tr(language, {
             gu: 'બાળકો આકસ્મિક ફેરફાર ન કરે તે માટે આ સવાલનો જવાબ આપો:',
@@ -149,7 +152,7 @@ export const ParentGate: React.FC<ParentGateProps> = ({ language, onSuccess, onC
 
       <Animated.View style={[styles.questionCard, { transform: [{ translateX }] }]}>
         <Text
-          style={styles.questionText}
+          style={[styles.questionText, cloudFont('extrabold', language)]}
           accessibilityLabel={`${challenge.a} ${challenge.op === '+' ? 'plus' : 'times'} ${challenge.b}`}
         >
           {formatNumberDigits(challenge.a, language)} {challenge.op === '+' ? '+' : '×'} {formatNumberDigits(challenge.b, language)} = ?
@@ -157,7 +160,7 @@ export const ParentGate: React.FC<ParentGateProps> = ({ language, onSuccess, onC
       </Animated.View>
 
       <View style={[styles.display, error && styles.displayError]}>
-        <Text style={[styles.displayText, !answer && styles.displayPlaceholder]}>
+        <Text style={[styles.displayText, cloudFont(answer ? 'extrabold' : 'semibold', language), !answer && styles.displayPlaceholder]}>
           {answer ? formatNumberDigits(parseInt(answer, 10), language) : tr(language, { gu: 'જવાબ', hi: 'उत्तर', en: 'Answer' })}
         </Text>
       </View>
@@ -177,11 +180,11 @@ export const ParentGate: React.FC<ParentGateProps> = ({ language, onSuccess, onC
 
       <View style={[styles.keypad, isLocked && styles.keypadLocked]} pointerEvents={isLocked ? 'none' : 'auto'}>
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k, i) => (
-          <Key key={k} label={formatNumberDigits(parseInt(k, 10), language)} tone={(['sky', 'sun', 'mint', 'lavender', 'coral'] as KidTone[])[i % 5]} onPress={() => press(k)} a11y={k} />
+          <Key key={k} label={formatNumberDigits(parseInt(k, 10), language)} tone={(['sky', 'yellow', 'green', 'purple', 'coral'] as ClayToneName[])[i % 5]} onPress={() => press(k)} a11y={k} />
         ))}
         <Key glyph="backspace" tone="white" onPress={() => press('del')} a11y="Delete" />
         <Key label={formatNumberDigits(0, language)} tone="sky" onPress={() => press('0')} a11y="0" />
-        <Key glyph="check" tone="mint" onPress={() => press('ok')} a11y="Submit" />
+        <Key glyph="check" tone="green" onPress={() => press('ok')} a11y="Submit" />
       </View>
 
       {onCancel ? (
@@ -190,9 +193,8 @@ export const ParentGate: React.FC<ParentGateProps> = ({ language, onSuccess, onC
           size="sm"
           onPress={onCancel}
           style={styles.cancel}
-          icon={<Glyph name="back" size={18} color={kidPalette.inkSoft} />}
+          icon={<Glyph name="back" size={18} color={cloudColors.navy} />}
           title={cancelLabel || tr(language, { gu: 'રદ કરો', hi: 'रद्द करें', en: 'Cancel' })}
-          textStyle={{ color: kidPalette.inkSoft }}
         />
       ) : null}
     </View>
@@ -216,104 +218,90 @@ const styles = StyleSheet.create({
   gate: {
     width: '100%',
     alignItems: 'center',
-    gap: 8,
+    gap: 12,
   },
-  reason: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    color: kidPalette.inkMuted,
-    textAlign: 'center',
-    lineHeight: 19,
-  },
-  questionCard: {
-    width: '100%',
-    maxWidth: 252,
-    backgroundColor: kidTones.lavender.tint,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: kidTones.lavender.tintBorder,
-    borderBottomWidth: 5,
-    borderBottomColor: kidTones.lavender.fill,
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
+  reason: { fontSize: 13.5, color: cloudColors.grey, textAlign: 'center', lineHeight: 20, paddingHorizontal: 4 },
+  // Big white glass question card
+  questionCard: { width: '100%', backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 24, borderWidth: 1.5, borderColor: '#FFFFFF', paddingVertical: 8, alignItems: 'center', ...cloudShadow.small },
   questionText: {
-    fontSize: 28,
-    fontWeight: '600',
-    fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", "Shruti", sans-serif' : undefined,
-    color: kidTones.lavender.text,
+    fontSize: 34,
+    color: cloudColors.navy,
     letterSpacing: 1,
   },
+  // Answer field: white, indigo focus ring
   display: {
-    width: '56%',
-    maxWidth: 190,
-    minHeight: 42,
-    borderRadius: 14,
+    width: '60%',
+    maxWidth: 196,
+    minHeight: 58,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
     borderWidth: 2,
-    borderColor: kidTones.sky.tintBorder,
-    backgroundColor: kidTones.sky.tint,
+    borderColor: cloudColors.indigo,
     alignItems: 'center',
     justifyContent: 'center',
+    boxShadow: '0px 0px 0px 4px rgba(124,121,230,0.18)',
   },
   displayError: {
-    borderColor: kidTones.coral.fill,
-    backgroundColor: kidTones.coral.tint,
+    backgroundColor: cloudColors.errorTint,
+    borderColor: cloudColors.heart,
+    boxShadow: '0px 0px 0px 4px rgba(255,107,129,0.18)',
   },
   displayText: {
-    fontSize: 22,
-    fontWeight: '600',
-    fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", "Shruti", sans-serif' : undefined,
-    color: kidPalette.ink,
+    fontSize: 26,
+    color: cloudColors.navy,
     letterSpacing: 2,
   },
   displayPlaceholder: {
-    fontSize: 15,
-    color: kidPalette.inkFaint,
+    fontSize: 16,
+    color: cloudColors.hint,
     letterSpacing: 0,
   },
   errorText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: kidTones.coral.text,
+    fontSize: 15,
+    color: '#D9435E',
+    textAlign: 'center',
   },
   keypad: {
     width: '100%',
-    maxWidth: 244,
+    maxWidth: 300,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: 7,
+    rowGap: 10,
   },
   keypadLocked: {
     opacity: 0.4,
   },
   keyWrap: {
     width: '31%',
-    height: 44 + (CLAY_DEPTH - 2),
-  },
-  keyLip: {
-    position: 'absolute',
-    top: CLAY_DEPTH - 2,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 14,
+    height: 56,
   },
   keyFace: {
-    height: 44,
-    borderRadius: 14,
+    flex: 1,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  keyGlass: {
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.chip,
+  },
+  keyNavy: {
+    backgroundColor: cloudColors.navy,
+    ...cloudShadow.navy,
+  },
+  keyGhost: {
+    backgroundColor: 'transparent',
+  },
   keyText: {
-    fontSize: 20,
-    fontWeight: '500',
-    fontFamily: Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", "Shruti", sans-serif' : undefined,
+    fontSize: 24,
   },
   cancel: {
     alignSelf: 'center',
     width: '100%',
-    maxWidth: 244,
+    maxWidth: 300,
     marginTop: 6,
   },
 });

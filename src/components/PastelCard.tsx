@@ -1,7 +1,6 @@
 import React from 'react';
 import { ViewStyle } from 'react-native';
 import { ClayCard } from './clay/ClayCard';
-import { kidPalette } from '../theme/kidTheme';
 
 interface PastelCardProps {
   children: React.ReactNode;
@@ -12,15 +11,15 @@ interface PastelCardProps {
   testID?: string;
 }
 
-/** Legacy card API, rendered as a clay bubble card. New code should use ClayCard directly. */
+/** Legacy card API, rendered as a Cloud Glass card. A custom backgroundColor still overrides the glass. */
 export const PastelCard: React.FC<PastelCardProps> = ({
   children,
   style,
-  backgroundColor = kidPalette.surface,
+  backgroundColor,
   onPress,
   testID,
 }) => (
-  <ClayCard onPress={onPress} sound={false} style={[{ backgroundColor }, style]} testID={testID}>
+  <ClayCard onPress={onPress} sound={false} style={[backgroundColor ? { backgroundColor } : null, style]} testID={testID}>
     {children}
   </ClayCard>
 );

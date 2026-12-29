@@ -1,23 +1,33 @@
 import React, { useRef, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-} from 'react-native';
-import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
-import { Image } from 'expo-image';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
-import { ClayButton } from '../src/components/clay/ClayButton';
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
-import { GlobeIcon, WarningIcon } from '../src/components/fun';
-import { kidPalette, kidTones, claySurface } from '../src/theme/kidTheme';
+import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import {
+  CloudEntrance,
+  CloudFloat,
+  CloudIcon,
+  CloudPressable,
+  CloudText,
+  GhostButton,
+  GlassCard,
+  PeachButton,
+  type CloudIconName,
+} from '../src/components/cloud';
+import { cloudColors, cloudShadow, cloudSpace } from '../src/theme/cloudTheme';
 import { soundEffects } from '../src/services/soundEffects';
 import { checkInternetAvailable } from '../src/utils/networkCheck';
 import { AgeGroup } from '../src/types';
+
+/** Line icon + tile colours for the four offline notes (same order as `points`). */
+const POINT_ICONS: { icon: CloudIconName; bg: string; fg: string }[] = [
+  { icon: 'sparkle', bg: '#DAF3E8', fg: '#2FA571' },
+  { icon: 'games', bg: '#FFF0C7', fg: '#D99A00' },
+  { icon: 'refresh', bg: '#FFE1E7', fg: cloudColors.heart },
+  { icon: 'user', bg: '#ECE9FE', fg: cloudColors.indigo },
+];
 
 export default function OfflineWarningScreen() {
   const router = useRouter();
@@ -92,7 +102,7 @@ export default function OfflineWarningScreen() {
           },
           {
             icon: '👨‍👩‍👧',
-            bg: '#EDE9FE',
+            bg: '#EEE6FA',
             title: 'Parent Login અને નવા અપડેટ્સ નહીં મળે',
             desc: 'એકાઉન્ટ લોગિન અને નવા પાઠ/કવિતાઓ મેળવવા માટે ઇન્ટરનેટ ચાલુ કરવું પડશે.',
           },
@@ -119,7 +129,7 @@ export default function OfflineWarningScreen() {
           },
           {
             icon: '👨‍👩‍👧',
-            bg: '#EDE9FE',
+            bg: '#EEE6FA',
             title: 'Parent Login और नए अपडेट नहीं मिलेंगे',
             desc: 'अकाउंट लॉगिन और नए पाठ पाने के लिए इंटरनेट चालू करना होगा।',
           },
@@ -145,7 +155,7 @@ export default function OfflineWarningScreen() {
           },
           {
             icon: '👨‍👩‍👧',
-            bg: '#EDE9FE',
+            bg: '#EEE6FA',
             title: 'Parent Login & Updates Unavailable',
             desc: 'Connect to the internet anytime to sign in to your parent account or get new lessons.',
           },
@@ -153,94 +163,98 @@ export default function OfflineWarningScreen() {
 
   return (
     <SafeAreaView style={styles.safeContainer} edges={['top', 'bottom']}>
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="offlineBgGrad" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0%" stopColor={kidPalette.tintSun} stopOpacity="1" />
-              <Stop offset="45%" stopColor="#FFFDF7" stopOpacity="1" />
-              <Stop offset="100%" stopColor={kidPalette.tintSky} stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#offlineBgGrad)" />
-        </Svg>
-      </View>
+      <AppGlobalBackground id="offlineBgGrad" />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.topBar}>
           <View style={styles.offlineBadge}>
-            <WarningIcon size={16} color="#B45309" />
-            <Text style={styles.offlineBadgeText}>
+            <CloudIcon name="wifiOff" size={18} color={cloudColors.goldInk} />
+            <CloudText variant="buttonSm" color={cloudColors.goldInk}>
               {language === 'gu'
                 ? 'ઇન્ટરનેટ બંધ છે'
                 : language === 'hi'
                 ? 'इंटरनेट बंद है'
                 : 'No Internet'}
-            </Text>
+            </CloudText>
           </View>
 
-          <TouchableOpacity
-          style={styles.langPill}
-          onPress={cycleLanguage}
-          activeOpacity={0.8}
-          hitSlop={{ top: 11, bottom: 11, left: 6, right: 6 }}
-        >
-            <GlobeIcon size={16} color={kidTones.sky.edge} />
-            <Text style={styles.langPillText}>
+          <CloudPressable
+            style={styles.langPill}
+            onPress={cycleLanguage}
+            accessibilityRole="button"
+            hitSlop={{ top: 4, bottom: 4, left: 6, right: 6 }}
+          >
+            <CloudIcon name="globe" size={18} color={cloudColors.indigo} />
+            <CloudText variant="buttonSm">
               {language === 'gu' ? 'ગુજરાતી' : language === 'hi' ? 'हिन्दी' : 'English'}
-            </Text>
-          </TouchableOpacity>
+            </CloudText>
+          </CloudPressable>
         </View>
 
-        <View style={[styles.card, claySurface('plain', 2)]}>
-          <Image source={require('../assets/icon.webp')} style={styles.logo} contentFit="contain" />
+        <CloudEntrance style={styles.hero}>
+          <CloudFloat style={styles.cloudWrap}>
+            <View style={styles.cloudHalo} />
+            <View style={styles.cloudBump} />
+            <View style={styles.cloudBody}>
+              <CloudIcon name="wifiOff" size={46} color={cloudColors.indigo} />
+            </View>
+          </CloudFloat>
 
-          <Text style={styles.title}>
+          <CloudText variant="h1" align="center" accessibilityRole="header">
             {language === 'gu'
               ? 'Offline Mode ચેતવણી'
               : language === 'hi'
               ? 'Offline Mode चेतावनी'
               : 'Offline Mode Notice'}
-          </Text>
+          </CloudText>
 
-          <Text style={styles.subtitle}>
+          <CloudText variant="body" align="center">
             {language === 'gu'
               ? 'તમે ઇન્ટરનેટ વગર આગળ વધી રહ્યા છો. Offline Mode માં નીચે મુજબની મર્યાદાઓ રહેશે:'
               : language === 'hi'
               ? 'आप बिना इंटरनेट के आगे बढ़ रहे हैं। Offline Mode में नीचे दी गई सीमाएँ रहेंगी:'
               : 'You are continuing without internet. Here is what to know about Offline Mode:'}
-          </Text>
+          </CloudText>
+        </CloudEntrance>
 
-          <View style={styles.pointsList}>
-            {points.map((pt, idx) => (
-              <View key={idx} style={styles.pointRow}>
-                <View style={[styles.pointIconWrap, { backgroundColor: pt.bg }]}>
-                  <Text style={styles.pointIcon}>{pt.icon}</Text>
+        <GlassCard padding={8} style={styles.pointsCard}>
+          {points.map((pt, idx) => {
+            const look = POINT_ICONS[idx % POINT_ICONS.length];
+            return (
+              <View key={idx} style={[styles.pointRow, idx < points.length - 1 && styles.pointDivider]}>
+                <View style={[styles.pointIconWrap, { backgroundColor: look.bg }]}>
+                  <CloudIcon name={look.icon} size={20} color={look.fg} />
                 </View>
                 <View style={styles.pointTextCol}>
-                  <Text style={styles.pointTitle}>{pt.title}</Text>
-                  <Text style={styles.pointDesc}>{pt.desc}</Text>
+                  <CloudText variant="bodyStrong" size={16} weight="bold">
+                    {pt.title}
+                  </CloudText>
+                  <CloudText variant="body">{pt.desc}</CloudText>
                 </View>
               </View>
-            ))}
-          </View>
+            );
+          })}
+        </GlassCard>
 
-          {stillOfflineMsg && (
-            <Text style={styles.stillOfflineText}>
+        {stillOfflineMsg && (
+          <View style={styles.stillOffline} accessibilityRole="alert">
+            <CloudIcon name="alert" size={20} color={cloudColors.heart} />
+            <CloudText variant="bodyStrong" color="#C8364F" style={styles.pointTextCol}>
               {language === 'gu'
                 ? 'હજુ પણ ઇન્ટરનેટ મળતું નથી — કૃપા કરીને Wi-Fi/Data ચેક કરો.'
                 : language === 'hi'
                 ? 'अभी भी इंटरनेट नहीं मिला — कृपया Wi-Fi/Data जाँचें।'
                 : 'Still offline — please check your Wi-Fi or mobile data.'}
-            </Text>
-          )}
+            </CloudText>
+          </View>
+        )}
 
-          <ClayButton
-            tone="sun"
-            size="md"
-            style={styles.primaryBtn}
+        <View style={styles.actions}>
+          <PeachButton
+            fullWidth
+            icon="play"
             onPress={handleEnterOfflineMode}
-            title={
+            label={
               language === 'gu'
                 ? 'Offline Mode માં શરૂ કરો'
                 : language === 'hi'
@@ -249,13 +263,13 @@ export default function OfflineWarningScreen() {
             }
           />
 
-          <ClayButton
-            tone="white"
-            size="sm"
-            style={styles.secondaryBtn}
+          <GhostButton
+            fullWidth
+            icon="refresh"
             onPress={handleRetryInternet}
             disabled={checkingNet}
-            title={
+            loading={checkingNet}
+            label={
               checkingNet
                 ? language === 'gu'
                   ? 'તપાસી રહ્યા છીએ...'
@@ -285,141 +299,90 @@ export default function OfflineWarningScreen() {
 const styles = StyleSheet.create({
   safeContainer: {
     flex: 1,
-    backgroundColor: kidPalette.tintSun,
+    backgroundColor: cloudColors.bgMid,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 20,
+    paddingHorizontal: cloudSpace.screen,
     paddingTop: 12,
-    paddingBottom: 32,
+    paddingBottom: 28,
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
+    gap: 16,
   },
   topBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
   },
   offlineBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: '#FCD34D',
-    borderBottomWidth: 4,
-    borderBottomColor: '#F7BD00',
-  },
-  offlineBadgeText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#B45309',
+    gap: 8,
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: cloudColors.sun,
   },
   langPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 2,
+    gap: 8,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    backgroundColor: cloudColors.glassChip,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
+    ...cloudShadow.chip,
   },
-  langPillText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#0369A1',
+  hero: { alignItems: 'center', gap: 8, paddingTop: 6 },
+  cloudWrap: { width: 170, height: 130, alignItems: 'center', justifyContent: 'flex-end', marginBottom: 6 },
+  cloudHalo: {
+    position: 'absolute',
+    width: 170,
+    height: 130,
+    borderRadius: 85,
+    backgroundColor: 'rgba(255,255,255,0.55)',
   },
-  card: {
-    width: '100%',
-    borderRadius: 28,
-    padding: 20,
-    alignItems: 'center',
+  cloudBump: {
+    position: 'absolute',
+    top: 14,
+    left: 46,
+    width: 82,
+    height: 82,
+    borderRadius: 41,
+    backgroundColor: '#F4F2FF',
   },
-  logo: {
-    width: 78,
+  cloudBody: {
+    width: 150,
     height: 78,
-    borderRadius: 20,
-    marginBottom: 10,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#2B2757',
-    textAlign: 'center',
-    marginBottom: 6,
-  },
-  subtitle: {
-    fontSize: 15,
-    lineHeight: 20,
-    color: '#5F5A8E',
-    textAlign: 'center',
-    fontWeight: '700',
-    marginBottom: 16,
-  },
-  pointsList: {
-    width: '100%',
-    gap: 10,
-    marginBottom: 16,
-  },
-  pointRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 14,
-    borderWidth: 2,
-    borderColor: '#F3EDFA',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
-  pointIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
+    marginBottom: 14,
+    borderRadius: 39,
+    backgroundColor: '#F4F2FF',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    ...cloudShadow.card,
   },
-  pointIcon: {
-    fontSize: 18,
-  },
+  pointsCard: { paddingHorizontal: 14 },
+  pointRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 14, paddingVertical: 12 },
+  pointDivider: { borderBottomWidth: 1.5, borderBottomColor: cloudColors.divider },
+  pointIconWrap: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   pointTextCol: {
     flex: 1,
+    gap: 2,
   },
-  pointTitle: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 2,
+  stillOffline: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: cloudColors.errorTint,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
-  pointDesc: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: '#5F5A8E',
-    fontWeight: '500',
-  },
-  stillOfflineText: {
-    fontSize: 15,
-    color: '#DC2626',
-    fontWeight: '700',
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  primaryBtn: {
-    width: '100%',
-    marginBottom: 10,
-  },
-  secondaryBtn: {
-    width: '100%',
-  },
+  actions: { gap: 12, marginTop: 'auto' },
 });
-

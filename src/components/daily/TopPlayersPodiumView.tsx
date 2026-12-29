@@ -1,6 +1,5 @@
 import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
-import Svg, { Circle, Path, Polygon, Rect } from 'react-native-svg';
 import { StarArt } from '../art3d/Art3D';
 import { REWARD_ART } from '../../utils/imageHelper';
 import { countryDisplay, dailyAlias, dailyBoardCopy, dailyUiCopy } from '../../data/dailyBoardCopy';
@@ -9,9 +8,11 @@ import type { DailyResults } from '../../services/dailyGameStorage';
 import type { AgeGroup, AppLanguage } from '../../types';
 import type { LocalAwareWinner } from '../../utils/dailyBoardLocal';
 import { formatNumberDigits } from '../../utils/languageData';
+import { cloudColors, cloudFont, cloudShadow } from '../../theme/cloudTheme';
+import { useCloudStyles } from '../games/useCloudStyles';
 
 const CROWN_3D = require('../../../assets/images/magic/ui_crown.webp');
-const BULB_3D = require('../../../assets/images/3d_style/new_icon_bulb.webp');
+const BULB_3D = require('../../../assets/images/cloud/new_icon_bulb.webp');
 
 interface Props {
   language: AppLanguage;
@@ -33,6 +34,7 @@ interface Props {
 export function TopPlayersPodiumView({
   language, period, onSelectPeriod, board, myAliasKey, myDisplayName, isLocalPreview, knownConsent, onRequestConsent, onLoadMore, loadingMore,
 }: Props) {
+  const styles = useCloudStyles(baseStyles);
   const { width } = useWindowDimensions();
   const compact = width < 380;
   const copy = dailyBoardCopy[language];
@@ -102,23 +104,8 @@ export function TopPlayersPodiumView({
         ))}
       </View>
 
-      {/* Purple Top 3 Podium Card */}
+      {/* Top 3 podium */}
       <View style={styles.podiumCard}>
-        <View style={StyleSheet.absoluteFill} pointerEvents="none">
-          <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 400 210">
-            <Path d="M0,125 Q130,85 260,140 T400,110 L400,210 L0,210 Z" fill="#2E1065" opacity="0.6" />
-            <Polygon points="200,72 130,0 165,0" fill="#FFFFFF" opacity="0.09" />
-            <Polygon points="200,72 184,0 216,0" fill="#FDE047" opacity="0.18" />
-            <Polygon points="200,72 235,0 270,0" fill="#FFFFFF" opacity="0.09" />
-            <Circle cx="200" cy="48" r="88" fill="#8B5CF6" opacity="0.28" />
-            <Circle cx="52" cy="36" r="18" fill="#FDE047" opacity="0.18" />
-            <Circle cx="348" cy="48" r="22" fill="#38BDF8" opacity="0.18" />
-            <Rect x="72" y="24" width="8" height="4" rx="2" fill="#F472B6" opacity="0.85" />
-            <Rect x="318" y="34" width="8" height="4" rx="2" fill="#34D399" opacity="0.85" />
-            <Rect x="128" y="42" width="7" height="4" rx="2" fill="#FDE047" opacity="0.85" />
-            <Rect x="272" y="22" width="7" height="4" rx="2" fill="#60A5FA" opacity="0.85" />
-          </Svg>
-        </View>
         {renderPillar(second, 2)}
         {renderPillar(first, 1)}
         {renderPillar(third, 3)}
@@ -273,122 +260,119 @@ export function TopPlayersPodiumView({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { gap: 12 },
-  toggleRow: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 99, padding: 4, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2', },
-  togglePill: { flex: 1, paddingVertical: 9, borderRadius: 99, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: 'transparent' },
-  toggleActive: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', },
-  toggleText: { fontSize: 15, fontWeight: '800', color: '#2B2757' },
+  toggleRow: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 26, padding: 4 },
+  togglePill: { flex: 1, minHeight: 44, justifyContent: 'center', borderRadius: 22, alignItems: 'center' },
+  toggleActive: { backgroundColor: cloudColors.navy },
+  toggleText: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.grey },
   toggleTextActive: { color: '#FFFFFF' },
-  podiumCard: {
-    backgroundColor: '#7457DA', borderRadius: 28, paddingTop: 18, paddingHorizontal: 10, paddingBottom: 0,
-    flexDirection: 'row', alignItems: 'flex-end', gap: 8, overflow: 'hidden', position: 'relative', borderWidth: 3, borderColor: '#A88BFF', borderBottomWidth: 0 },
+  podiumCard: { paddingTop: 8, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'flex-end', gap: 8, position: 'relative' },
   pillarCol: { flex: 1, alignItems: 'center', gap: 4 },
   centerPillar: { transform: [{ translateY: 0 }] },
   podiumAvatarWrap: { alignItems: 'center', position: 'relative' },
   crownHatImg: { width: 28, height: 28, marginBottom: -8, zIndex: 2 },
-  podiumAvatarCircle: {
-    width: 50, height: 50, borderRadius: 25, backgroundColor: '#FFFFFF',
-    alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFFFFF', padding: 4,
-  },
-  podiumAvatarGold: { width: 62, height: 62, borderRadius: 31, borderWidth: 3, borderColor: '#FFD84A'},
-  podiumAvatarMine: { borderColor: '#FF7563', borderWidth: 3 },
+  podiumAvatarCircle: { width: 54, height: 54, borderRadius: 27, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFFFFF', padding: 4, ...cloudShadow.small },
+  podiumAvatarGold: { width: 68, height: 68, borderRadius: 34, borderWidth: 3, borderColor: '#FFFFFF' },
+  podiumAvatarMine: { borderColor: cloudColors.indigo, borderWidth: 3 },
   podiumAvatarImg: { width: '100%', height: '100%', borderRadius: 26 },
   podiumNameRow: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', justifyContent: 'center' },
-  podiumName: { color: '#FFFFFF', fontSize: 14, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
-  podiumStars: { color: '#FDE047', fontSize: 14, fontWeight: '900' },
-  pillarBox: { width: '100%', borderTopLeftRadius: 18, borderTopRightRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  pillar1: { height: 74 },
-  pillar2: { height: 54 },
-  pillar3: { height: 44 },
-  goldBox: { backgroundColor: '#FFD84A', borderTopWidth: 3, borderTopColor: '#FFE88A' },
-  silverBox: { backgroundColor: '#C9D6E8', borderTopWidth: 3, borderTopColor: '#E6EDF7' },
-  bronzeBox: { backgroundColor: '#FFB547', borderTopWidth: 3, borderTopColor: '#FFCE85' },
-  pillarNum: { color: '#FFFFFF', fontSize: 26, fontWeight: '900', textShadowColor: 'rgba(43,39,87,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
-  mySummaryCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFE0DA',
-    borderRadius: 24, borderWidth: 2, borderColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 6, borderBottomColor: '#FF9F91' },
-  myRankNum: { fontSize: 16, fontWeight: '900', color: '#CF4232', minWidth: 30 },
-  myAvatarImg: { width: 32, height: 32, borderRadius: 20 },
+  podiumName: { color: cloudColors.navy, fontSize: 15, ...cloudFont('bold'), textAlign: 'center', flexShrink: 1 },
+  podiumStars: { color: cloudColors.navy, fontSize: 15, ...cloudFont('extrabold') },
+  pillarBox: { width: '100%', borderTopLeftRadius: 22, borderTopRightRadius: 22, borderBottomLeftRadius: 22, borderBottomRightRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  pillar1: { height: 78 },
+  pillar2: { height: 58 },
+  pillar3: { height: 48 },
+  goldBox: { backgroundColor: '#FFE9A8' },
+  silverBox: { backgroundColor: '#DCEBFF' },
+  bronzeBox: { backgroundColor: '#FFE1D0' },
+  pillarNum: { color: cloudColors.navy, fontSize: 24, ...cloudFont('extrabold') },
+  mySummaryCard: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: cloudColors.navy, borderRadius: 24, paddingHorizontal: 14, minHeight: 64, paddingVertical: 10, ...cloudShadow.navy },
+  myRankNum: { fontSize: 16, ...cloudFont('extrabold'), color: cloudColors.peach, minWidth: 30 },
+  myAvatarImg: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF' },
   myInfoCol: { flex: 1, minWidth: 0, gap: 1 },
-  myNameText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
-  myGapSub: { fontSize: 14, fontWeight: '800', color: '#6D28D9' },
-  myLocalSub: { fontSize: 12, fontWeight: '700', color: '#CF4232' },
-  joinBoardMiniBtn: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7},
-  joinBoardMiniText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
-  joinPromptCard: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10,
-    backgroundColor: '#FFFFFF', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10,
-    borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2',
-  },
-  joinPromptText: { flex: 1, fontSize: 15, fontWeight: '800', color: '#2B2757' },
+  myNameText: { fontSize: 15, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  myGapSub: { fontSize: 14, ...cloudFont('medium'), color: 'rgba(255,255,255,0.75)' },
+  myLocalSub: { fontSize: 13, ...cloudFont('medium'), color: 'rgba(255,255,255,0.75)' },
+  joinBoardMiniBtn: { backgroundColor: cloudColors.peach, borderRadius: 22, paddingHorizontal: 14, minHeight: 44, justifyContent: 'center' },
+  joinBoardMiniText: { color: cloudColors.navy, fontSize: 15, ...cloudFont('extrabold') },
+  joinPromptCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10 },
+  joinPromptText: { flex: 1, fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
   deltaBadge: { borderRadius: 99, paddingHorizontal: 7, paddingVertical: 3 },
   deltaBadgeMini: { borderRadius: 99, paddingHorizontal: 5, paddingVertical: 1 },
-  deltaUp: { backgroundColor: '#E3F7DE' },
-  deltaDown: { backgroundColor: '#FEE2E2' },
-  deltaText: { fontSize: 14, fontWeight: '900', color: '#2B2757' },
-  deltaTextMini: { fontSize: 12, fontWeight: '900', color: '#2B2757' },
-  topListCard: {
-    backgroundColor: '#FFFFFF', borderRadius: 20, padding: 10, gap: 6,
-    borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2',
-  },
-  topRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7, paddingHorizontal: 9,
-    borderRadius: 18, backgroundColor: '#F1ECFF',
-  },
-  topRowMine: { backgroundColor: '#FFE0DA', borderWidth: 2, borderColor: '#FF9F91'},
-  topRankBadge: {
-    width: 24, height: 24, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFE9FA',
-  },
-  topRankText: { fontSize: 14, fontWeight: '900', color: '#2B2757' },
-  whiteText: { color: '#FFFFFF' },
+  deltaUp: { backgroundColor: '#DAF3E8' },
+  deltaDown: { backgroundColor: cloudColors.rose },
+  deltaText: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
+  deltaTextMini: { fontSize: 12, ...cloudFont('extrabold'), color: '#1F2340' },
+  topListCard: { gap: 8 },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 60, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
+  topRowMine: { backgroundColor: cloudColors.lav, borderColor: cloudColors.indigo },
+  topRankBadge: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'transparent' },
+  topRankText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.grey },
+  whiteText: { color: cloudColors.navy },
   topRowInfo: { flex: 1, minWidth: 0, gap: 1 },
-  rowGapSub: { fontSize: 12, fontWeight: '700', color: '#5F5A8E' },
-  topRowPoints: { fontSize: 15, fontWeight: '900', color: '#2B2757', fontVariant: ['tabular-nums'] },
-  topRowPointsMine: { color: '#CF4232' },
-  loadMoreBtn: {
-    alignSelf: 'center', marginTop: 4, backgroundColor: '#F1ECFF', borderRadius: 99,
-    paddingHorizontal: 16, paddingVertical: 7, borderWidth: 1, borderColor: '#D8B4FE',
-  },
-  loadMoreText: { fontSize: 14, fontWeight: '900', color: '#7457DA' },
-  myPointsPill: { backgroundColor: '#FF7563', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, borderBottomWidth: 3, borderBottomColor: '#CF4232' },
-  myPointsText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
-  youTag: { backgroundColor: '#FF7563', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
-  youTagMini: { backgroundColor: '#FF7563', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 1 },
-  youTagText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  rowGapSub: { fontSize: 13, ...cloudFont('medium'), color: cloudColors.grey },
+  topRowPoints: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340', fontVariant: ['tabular-nums'] },
+  topRowPointsMine: { color: cloudColors.indigo },
+  loadMoreBtn: { alignSelf: 'center', marginTop: 4, backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 22, paddingHorizontal: 18, minHeight: 44, justifyContent: 'center' },
+  loadMoreText: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.navy },
+  myPointsPill: { backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 4 },
+  myPointsText: { color: '#FFFFFF', fontSize: 15, ...cloudFont('extrabold') },
+  youTag: { backgroundColor: cloudColors.peach, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 2 },
+  youTagMini: { backgroundColor: cloudColors.peach, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1 },
+  youTagText: { color: cloudColors.navy, fontSize: 13, ...cloudFont('extrabold') },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 },
-  sectionTitle: { fontSize: 17, fontWeight: '900', color: '#2B2757' },
-  sectionCount: { fontSize: 14, fontWeight: '800', color: '#5F5A8E' },
+  sectionTitle: { fontSize: 17, ...cloudFont('extrabold'), color: cloudColors.navy },
+  sectionCount: { fontSize: 14, ...cloudFont('medium'), color: cloudColors.grey },
   winnersList: { gap: 8 },
   winnerRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
-    borderRadius: 22, padding: 10, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#E6DCF2',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 10,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
-  winnerRowGolden: { backgroundColor: '#FFF3C6', borderColor: '#D98318', borderWidth: 1.5 },
-  winnerRowMine: { borderColor: '#FF7563', borderWidth: 1.5, backgroundColor: '#FFE0DA' },
+  winnerRowGolden: { backgroundColor: '#FFF0C7', borderColor: '#B86E00', borderWidth: 1.5 },
+  winnerRowMine: { borderColor: '#7C79E6', borderWidth: 1.5, backgroundColor: '#E6E2FD' },
   gameIcon: { width: 38, height: 38 },
   winnerInfo: { flex: 1, gap: 2, minWidth: 0 },
   winnerTitleLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  gameName: { fontSize: 15, fontWeight: '900' },
-  goldChip: { backgroundColor: '#F5A623', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 1 },
-  goldChipText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  gameName: { fontSize: 15, ...cloudFont('extrabold') },
+  goldChip: { backgroundColor: '#FFC23D', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 1 },
+  goldChipText: { color: '#FFFFFF', fontSize: 12, ...cloudFont('extrabold') },
   winnerRowMini: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  miniWinnerImg: { width: 20, height: 20, borderRadius: 14 },
-  winnerName: { fontSize: 15, fontWeight: '800', color: '#2B2757', flexShrink: 1 },
-  winnerSub: { fontSize: 14, fontWeight: '700', color: '#5F5A8E' },
-  myInlineScore: { fontSize: 14, fontWeight: '900', color: '#CF4232' },
+  miniWinnerImg: { width: 38, height: 38, borderRadius: 19, backgroundColor: cloudColors.lav },
+  winnerName: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340', flexShrink: 1 },
+  winnerSub: { fontSize: 14, ...cloudFont('bold'), color: '#6B6F8E' },
+  myInlineScore: { fontSize: 14, ...cloudFont('extrabold'), color: '#6E6AE0' },
   playTooBtn: { borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7 },
-  playTooText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
-  emptyText: { textAlign: 'center', color: '#5F5A8E', fontWeight: '700', padding: 14, backgroundColor: '#FFFFFF', borderRadius: 20 },
-  rulesCard: { backgroundColor: '#E4F5FF', borderRadius: 22, borderWidth: 2, borderColor: '#FFFFFF', padding: 12, gap: 8, borderBottomWidth: 5, borderBottomColor: '#8ED7FF' },
-  rulesTitle: { fontSize: 15, fontWeight: '900', color: '#0B4A75'},
+  playTooText: { color: '#FFFFFF', fontSize: 14, ...cloudFont('extrabold') },
+  emptyText: {
+    textAlign: 'center',
+    color: '#6B6F8E',
+    ...cloudFont('bold'),
+    padding: 14,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+  },
+  rulesCard: { backgroundColor: '#DCEBFF', borderRadius: 22, borderWidth: 2, borderColor: '#FFFFFF', padding: 12, gap: 8 },
+  rulesTitle: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
   rulesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   ruleCell: {
-    flexBasis: '48%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#FFFFFF', borderRadius: 16, padding: 8,
+    flexBasis: '48%',
+    flexGrow: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 8,
   },
   ruleCellCompact: { flexBasis: '100%' },
   rule3dImg: { width: 20, height: 20 },
-  ruleText: { flex: 1, fontSize: 14, fontWeight: '800', color: '#2B2757' },
-  privacy: { textAlign: 'center', fontSize: 14, fontWeight: '700', color: '#5F5A8E' },
+  ruleText: { flex: 1, fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
+  privacy: { textAlign: 'center', fontSize: 14, ...cloudFont('bold'), color: '#6B6F8E' },
 });

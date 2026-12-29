@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { kidTones, KidTone } from '../../theme/kidTheme';
+import type { KidTone } from '../../theme/kidTheme';
+import { clayOnFill, clayTones, kidToClayTone } from '../../theme/clayTheme';
 
 interface CornerRibbonProps {
   label: string;
@@ -8,15 +9,24 @@ interface CornerRibbonProps {
 }
 
 /**
- * Playful diagonal ribbon for the top-right corner of a card.
+ * Playful diagonal clay ribbon for the top-right corner of a card (rim light + darker lip).
  * The parent must have `overflow: 'hidden'` and `position: 'relative'` (the default).
  */
 export const CornerRibbon: React.FC<CornerRibbonProps> = ({ label, tone = 'coral' }) => {
-  const spec = kidTones[tone];
+  const name = kidToClayTone[tone];
+  const t = clayTones[name];
+  const ink = clayOnFill(name);
   return (
     <View pointerEvents="none" style={styles.wrap}>
-      <View style={[styles.ribbon, { backgroundColor: spec.fill, borderBottomColor: spec.edge }]}>
-        <Text style={[styles.text, { color: spec.onFill }]} numberOfLines={1}>
+      <View style={[styles.ribbon, { backgroundColor: t.c, borderTopColor: t.hi, borderBottomColor: t.d }]}>
+        <Text
+          style={[
+            styles.text,
+            { color: ink },
+            ink === '#FFFFFF' && { textShadowColor: t.d, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1 },
+          ]}
+          numberOfLines={1}
+        >
           {label}
         </Text>
       </View>
@@ -29,23 +39,24 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     right: 0,
-    width: 96,
-    height: 96,
+    width: 104,
+    height: 104,
     overflow: 'hidden',
   },
   ribbon: {
     position: 'absolute',
-    top: 18,
-    right: -34,
-    width: 140,
+    top: 20,
+    right: -36,
+    width: 150,
     paddingVertical: 4,
     alignItems: 'center',
     transform: [{ rotate: '45deg' }],
-    borderBottomWidth: 3,
+    borderTopWidth: 1.5,
+    borderBottomWidth: 4,
   },
   text: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.4,
+    fontSize: 12,
+    fontWeight: '900',
+    letterSpacing: 0.3,
   },
 });

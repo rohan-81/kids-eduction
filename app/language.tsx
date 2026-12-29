@@ -1,15 +1,15 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../src/theme/colors';
-import { spacing, radii, shadows } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
 import { AppLanguage } from '../src/types';
 import { Header } from '../src/components/Header';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-import { Glyph } from '../src/components/fun/KidIcons';
+import { CloudIcon, CloudText, GradientFill } from '../src/components/cloud';
+import { cloudColors, cloudFont, cloudShadow, cloudSpace, cloudTints } from '../src/theme/cloudTheme';
 
 export default function LanguageScreen() {
   const router = useRouter();
@@ -27,21 +27,21 @@ export default function LanguageScreen() {
       native: 'ગુજરાતી',
       english: 'Gujarati',
       scriptSample: 'અ, આ, ઇ, ક, ખ, ગ',
-      bgColor: colors.mint,
+      bgColor: cloudColors.peachTint,
     },
     {
       code: 'en',
       native: 'English',
       english: 'English (US/UK)',
       scriptSample: 'A, B, C, D, E, F',
-      bgColor: colors.skyBlue,
+      bgColor: cloudColors.blue,
     },
     {
       code: 'hi',
       native: 'हिन्दी',
       english: 'Hindi',
       scriptSample: 'अ, आ, इ, क, ख, ग',
-      bgColor: colors.peach,
+      bgColor: cloudColors.mint,
     },
   ];
 
@@ -62,13 +62,13 @@ export default function LanguageScreen() {
       <Header title={t('parent.language')} showBack={true} showStars={false} backHref="/home" />
 
       <View style={styles.container}>
-        <Text style={styles.introText}>
+        <CloudText variant="body" style={styles.introText}>
           {language === 'gu'
             ? 'તમારી મનપસંદ શીખવાની ભાષા પસંદ કરો. તમામ પાઠ, શબ્દો અને અવાજો તરત જ અપડેટ થશે.'
             : language === 'hi'
             ? 'अपनी पसंदीदा सीखने की भाषा चुनें। सभी पाठ, शब्द और आवाज़ें तुरंत अपडेट हो जाएंगी।'
             : 'Select your preferred learning language. All lessons, words, and voices will update instantly.'}
-        </Text>
+        </CloudText>
 
         <View style={styles.list}>
           {options.map((item) => {
@@ -78,26 +78,20 @@ export default function LanguageScreen() {
                 key={item.code}
                 onPress={() => handleSelect(item.code)}
                 activeOpacity={0.8}
-                style={[
-                  styles.card,
-                  { backgroundColor: item.bgColor },
-                  isSelected && styles.selectedBorder,
-                  shadows.card,
-                ]}
+                style={[styles.card, isSelected && styles.selectedBorder]}
               >
+                <View style={styles.letterBubble}>
+                  <GradientFill colors={cloudTints[LANG_TINT[item.code]]} angle={160} radius={22} />
+                  <Text style={[styles.letterText, item.code === 'gu' ? cloudFont('extrabold', 'gu') : item.code === 'hi' ? { fontFamily: undefined, ...cloudFont('extrabold', 'hi') } : null]}>{item.scriptSample.charAt(0)}</Text>
+                </View>
                 <View style={styles.textCol}>
-                  <Text style={styles.nativeTitle}>{item.native}</Text>
-                  <Text style={styles.englishTitle}>{item.english}</Text>
-                  <Text style={styles.sampleScript}>{item.scriptSample}</Text>
+                  <CloudText variant="h2" size={22}>{item.native}</CloudText>
+                  <CloudText variant="small" lang="en">{item.english}</CloudText>
+                  <CloudText variant="body" size={15} style={styles.sampleScript}>{item.scriptSample}</CloudText>
                 </View>
 
-                <View
-                  style={[
-                    styles.radioCircle,
-                    isSelected && { backgroundColor: colors.accent, borderColor: colors.accent },
-                  ]}
-                >
-                  {isSelected && <Glyph name="check" size={17} color={'#FFFFFF'} strokeWidth={3} />}
+                <View style={[styles.radioCircle, isSelected && styles.radioOn]}>
+                  {isSelected && <CloudIcon name="check" size={18} color={cloudColors.white} />}
                 </View>
               </TouchableOpacity>
             );
@@ -108,77 +102,34 @@ export default function LanguageScreen() {
   );
 }
 
+/** Each language gets its own pastel letter tile. */
+const LANG_TINT = { gu: 'peach', en: 'blue', hi: 'mint' } as const;
+
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
   },
   container: {
-    padding: spacing.xl,
+    paddingHorizontal: cloudSpace.screen,
+    paddingTop: 8,
     maxWidth: 600,
     width: '100%',
     alignSelf: 'center',
   },
-  introText: {
-    fontSize: 15,
-    color: colors.textSecondary,
-    marginBottom: spacing.xl,
-    lineHeight: 20,
-  },
+  introText: { marginBottom: 20 },
   list: {
-    gap: spacing.lg,
+    gap: cloudSpace.card,
   },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.xl,
-    borderRadius: 26,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    minHeight: 96,
-    borderBottomWidth: 7,
-    borderBottomColor: 'rgba(43, 39, 87, 0.12)',
-  },
-  selectedBorder: {
-    borderColor: '#7FD86C',
-    borderWidth: 3,
-    borderBottomColor: '#46A835',
-  },
+  card: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderRadius: 28, borderWidth: 2, borderColor: '#FFFFFF', backgroundColor: cloudColors.glassStrong, minHeight: 104, ...cloudShadow.card },
+  selectedBorder: { borderColor: cloudColors.indigo, backgroundColor: '#FFFFFF' },
   textCol: {
     flex: 1,
+    gap: 1,
   },
-  nativeTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: colors.textPrimary,
-  },
-  englishTitle: {
-    fontSize: 15,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  sampleScript: {
-    fontSize: 15,
-    color: colors.accent,
-    fontWeight: '700',
-    marginTop: spacing.xs,
-  },
-  radioCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 2.5,
-    borderColor: '#D9CCEC',
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: spacing.md,
-    borderBottomWidth: 4,
-  },
-  radioCheck: {
-    color: colors.white,
-    fontSize: 16,
-    fontWeight: '700',
-  },
+  sampleScript: { marginTop: 2 },
+  radioCircle: { width: 34, height: 34, borderRadius: 17, borderWidth: 2, borderColor: cloudColors.toggleOff, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginLeft: 12 },
+  radioOn: { backgroundColor: cloudColors.indigo, borderColor: cloudColors.indigo },
+  letterBubble: { width: 68, height: 68, borderRadius: 22, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', marginRight: 14 },
+  letterText: { ...cloudFont('extrabold'), fontSize: 32, color: cloudColors.navy },
 });

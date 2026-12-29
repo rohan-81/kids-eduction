@@ -9,11 +9,11 @@ const SPARK = 'M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z'
 const NOTE = 'M9 18.5A3 3 0 1 1 9 12.5V4L19 2V15.5A3 3 0 1 1 17 12.7V6.2L11 7.4V18.5Z';
 /** Shape + colour for each decorative token (legacy emoji keys stay accepted). */
 const SHAPES: Record<string, { d: string; color: string; edge: string }> = {
-  '⭐': { d: STAR, color: '#FBBF24', edge: '#D97706' },
-  '🌟': { d: STAR, color: '#FDE047', edge: '#EAB308' },
-  '✨': { d: SPARK, color: '#FCD34D', edge: '#F59E0B' },
-  '🎵': { d: NOTE, color: '#A78BFA', edge: '#7C3AED' },
-  '🎶': { d: NOTE, color: '#F472B6', edge: '#DB2777' },
+  '⭐': { d: STAR, color: '#FFCF45', edge: '#D49F00' },
+  '🌟': { d: STAR, color: '#FFDE80', edge: '#F5C236' },
+  '✨': { d: SPARK, color: '#FFE48A', edge: '#FFB547' },
+  '🎵': { d: NOTE, color: '#A88BFF', edge: '#7457DA' },
+  '🎶': { d: NOTE, color: '#FF8DB0', edge: '#D95C86' },
 };
 
 const useNative = Platform.OS !== 'web';

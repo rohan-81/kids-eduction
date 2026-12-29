@@ -1,13 +1,33 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Easing, Platform, useWindowDimensions, type ImageSourcePropType } from 'react-native';
+import { View, StyleSheet, TouchableOpacity, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import { AppLanguage } from '../types';
-import { ClayIconButton } from './clay';
 import { Glyph } from './fun';
-import { clayTones, clayInk, clayDropShadow } from '../theme/clayTheme';
-import { useReduceMotion } from '../hooks/useReduceMotion';
+import { cloudColors, cloudGradients, cloudShadow } from '../theme/cloudTheme';
+import { GradientFill } from './cloud/primitives';
 import { STORY_CHARACTER_IMAGES, ANIMAL_CHARACTER_IMAGES } from '../utils/imageHelper';
-import { PawArt, MegaphoneArt } from './art3d/Art3D';
+import { PawArt } from './art3d/Art3D';
 import { Remote3DImage } from './common/Remote3DImage';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from './cloud/CloudText';
+import { cloudFont, type CloudWeight } from '../theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 export interface PhonicsPromptInfo {
   phoneme: string;
@@ -53,8 +73,6 @@ export const LessonActionSection: React.FC<LessonActionSectionProps> = ({
   hasRealVoice = false,
   realVoiceInfo,
   characterImage,
-  phonicsPrompt,
-  onPlayPhonics,
   canTrace = false,
   isTracingOpen = false,
   onToggleTracing,
@@ -113,14 +131,6 @@ export const LessonActionSection: React.FC<LessonActionSectionProps> = ({
       ? 'असली आवाज़'
       : 'Real Voice';
 
-  // Localized phonics label
-  const phonicsLabel =
-    language === 'gu'
-      ? 'ફોનિક્સ અવાજ'
-      : language === 'hi'
-      ? 'फोनिक्स ध्वनि'
-      : 'Phonics Sound';
-
   // Localized tracing button label
   const traceButtonLabel = isTracingOpen
     ? language === 'gu'
@@ -163,189 +173,144 @@ export const LessonActionSection: React.FC<LessonActionSectionProps> = ({
     ? 'समाप्त'
     : 'Done';
 
-  // Clay "breathing" halo behind the big listen button (stops when Reduce Motion is on).
-  const reduceMotion = useReduceMotion();
-  const halo = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (reduceMotion) {
-      halo.setValue(0);
-      return undefined;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(halo, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
-        Animated.timing(halo, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [halo, reduceMotion]);
-  const haloScale = halo.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] });
-  const haloOpacity = halo.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] });
-
-  const speakSize = isNarrow ? 86 : 100;
-  const navSize = isNarrow ? 56 : 64;
-  const realSize = isNarrow ? 60 : 68;
+  // With the extra real-voice button the dock gets a little tighter so the Listen label fits.
+  const navSize = isNarrow || hasRealVoice ? 56 : 64;
+  const realSize = isNarrow || hasRealVoice ? 56 : 64;
 
   return (
     <View style={styles.actionContainer}>
-      {/* 1. HELPER PILLS: phonics sound + finger tracing ("lakho") */}
-      {(phonicsPrompt && onPlayPhonics) || (canTrace && onToggleTracing) ? (
+      {/* 1. HELPER PILL: finger tracing ("lakho") */}
+      {canTrace && onToggleTracing ? (
         <View style={styles.pillRow}>
-          {phonicsPrompt && onPlayPhonics ? (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={`${phonicsLabel} ${phonicsPrompt.phoneme.replace(/\//g, '')}`}
-              onPress={onPlayPhonics}
-              activeOpacity={0.8}
-              style={styles.phonicsBtn}
-            >
-              <Glyph name="volume" size={18} color="#FFFFFF" strokeWidth={2.6} />
-              <Text style={styles.phonicsText} numberOfLines={2}>{phonicsLabel}</Text>
-              <View style={styles.phonemeBadge}>
-                <Text style={styles.phonemeText}>{phonicsPrompt.phoneme}</Text>
+          <TouchableOpacity
+            onPress={onToggleTracing}
+            style={[styles.traceBtn, isTracingOpen && styles.traceBtnOpen]}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={traceButtonLabel}
+          >
+            {!isTracingOpen ? (
+              <View style={styles.traceIconDot}>
+                <Glyph name="pencil" size={16} color="#FFFFFF" strokeWidth={2.4} />
               </View>
-            </TouchableOpacity>
-          ) : null}
-
-          {canTrace && onToggleTracing ? (
-            <TouchableOpacity
-              onPress={onToggleTracing}
-              style={[styles.traceBtn, isTracingOpen && styles.traceBtnOpen]}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityLabel={traceButtonLabel}
-            >
-              {!isTracingOpen ? <Glyph name="pencil" size={18} color={clayInk.ink} strokeWidth={2.6} /> : null}
-              <Text style={styles.traceBtnText} numberOfLines={2}>{traceButtonLabel}</Text>
-            </TouchableOpacity>
-          ) : null}
+            ) : null}
+            <CText style={styles.traceBtnText} numberOfLines={2}>{traceButtonLabel}</CText>
+          </TouchableOpacity>
         </View>
       ) : null}
 
       {/* 2. SPEECH FEEDBACK BUBBLE */}
       {speechFeedback && speechFeedback.status !== 'idle' && speechFeedback.msg ? (
         <View style={styles.speechBubble}>
-          <Text style={styles.speechBubbleText}>{speechFeedback.msg}</Text>
+          <View style={styles.speechCheck}>
+            <Glyph name="check" size={14} color="#FFFFFF" strokeWidth={3} />
+          </View>
+          <CText style={styles.speechBubbleText}>{speechFeedback.msg}</CText>
         </View>
       ) : null}
 
-      {/* 3. CONTROL DOCK: purple Prev, big coral Listen (+ optional real voice), green Next */}
-      <View style={[styles.navRow, isNarrow && styles.navRowNarrow]}>
+      {/* 3. CONTROL DOCK: white round Prev, peach Listen pill (+ optional real voice), navy round Next */}
+      <View style={[styles.navRow, (isNarrow || hasRealVoice) && styles.navRowNarrow]}>
         <View style={styles.navCol}>
           {hasPrevious && onPrevious ? (
-            <>
-              <ClayIconButton
-                tone="purple"
-                size={navSize}
-                sound={false}
-                onPress={onPrevious}
-                accessibilityLabel={prevA11y}
-                icon={<Glyph name="back" size={isNarrow ? 24 : 28} color="#FFFFFF" strokeWidth={3.6} />}
-              />
-              <Text style={styles.navLabel} numberOfLines={1}>{prevA11y}</Text>
-            </>
+            <TouchableOpacity
+              onPress={onPrevious}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel={prevA11y}
+              style={[styles.roundNav, styles.roundNavWhite, { width: navSize, height: navSize, borderRadius: navSize / 2 }]}
+            >
+              <Glyph name="back" size={isNarrow ? 22 : 24} color={cloudColors.navy} strokeWidth={2.8} />
+            </TouchableOpacity>
           ) : (
             <View style={[styles.navArrowPlaceholder, { width: navSize, height: navSize }]} />
           )}
         </View>
 
-        <View style={[styles.audioRow, isNarrow && styles.audioRowNarrow]}>
+        <View style={[styles.audioRow, (isNarrow || hasRealVoice) && styles.audioRowNarrow]}>
           {/* Listen / Pronounce Button */}
-          <View style={styles.audioItemCol}>
-            <View style={{ width: speakSize + 22, height: speakSize + 22, alignItems: 'center', justifyContent: 'center' }}>
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  styles.speakHalo,
-                  { width: speakSize + 22, height: speakSize + 22, borderRadius: (speakSize + 22) / 2, opacity: haloOpacity, transform: [{ scale: haloScale }] },
-                ]}
-              />
-              <View pointerEvents="none" style={[styles.circleShadow, { width: speakSize, height: speakSize, borderRadius: speakSize / 2, top: 11 + 9 }]} />
-              <View pointerEvents="none" style={[styles.circleLip, { width: speakSize, height: speakSize, borderRadius: speakSize / 2, top: 11 + 6, backgroundColor: clayTones.coral.d }]} />
-              <TouchableOpacity
-                onPress={handleSpeakPress}
-                activeOpacity={0.9}
-                accessibilityRole="button"
-                accessibilityLabel={speakBtnLabel}
-                style={[
-                  styles.circleBtn,
-                  styles.speakCircle,
-                  { width: speakSize, height: speakSize, borderRadius: speakSize / 2 },
-                  isPressingSpeak && styles.speakCirclePressed,
-                ]}
-              >
-                <View pointerEvents="none" style={styles.speakInner}>
-                  <Glyph name="volume" size={isNarrow ? 30 : 36} color="#FFFFFF" strokeWidth={2.8} />
-                  <Text style={[styles.speakLabel, isNarrow && styles.speakLabelNarrow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
-                    {speakBtnLabel}
-                  </Text>
-                </View>
-              </TouchableOpacity>
+          <TouchableOpacity
+            onPress={handleSpeakPress}
+            activeOpacity={0.9}
+            accessibilityRole="button"
+            accessibilityLabel={speakBtnLabel}
+            style={[
+              styles.circleBtn,
+              styles.speakCircle,
+              { height: navSize, borderRadius: navSize / 2 },
+              isPressingSpeak && styles.speakCirclePressed,
+            ]}
+          >
+            <GradientFill colors={cloudGradients.peach} angle={180} radius={navSize / 2} />
+            <View pointerEvents="none" style={styles.speakInner}>
+              {!hasRealVoice ? <Glyph name="volume" size={isNarrow ? 20 : 22} color={cloudColors.navy} strokeWidth={2.6} /> : null}
+              <CText style={[styles.speakLabel, isNarrow && styles.speakLabelNarrow]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+                {speakBtnLabel}
+              </CText>
             </View>
-          </View>
+          </TouchableOpacity>
 
           {/* Real Voice Button (Available for animals/birds across all languages) */}
           {hasRealVoice && (
-            <View style={styles.audioItemCol}>
-              <View style={{ width: realSize, height: realSize + 6 }}>
-                <View pointerEvents="none" style={[styles.circleLip, { width: realSize, height: realSize, borderRadius: realSize / 2, top: 6, backgroundColor: clayTones.orange.d }]} />
-                <TouchableOpacity
-                  onPress={handleRealPress}
-                  activeOpacity={0.9}
-                  accessibilityRole="button"
-                  accessibilityLabel={realVoiceLabel}
-                  style={[
-                    styles.circleBtn,
-                    styles.realCircle,
-                    { width: realSize, height: realSize, borderRadius: realSize / 2 },
-                    isPressingReal && styles.realCirclePressed,
-                  ]}
-                >
-                  {(() => {
-                    const charImg =
-                      characterImage ||
-                      (realVoiceInfo?.soundKey && ANIMAL_CHARACTER_IMAGES[realVoiceInfo.soundKey]) ||
-                      (realVoiceInfo?.emoji && STORY_CHARACTER_IMAGES[realVoiceInfo.emoji]) ||
-                      null;
-                    return charImg ? (
-                      <Remote3DImage
-                        source={charImg}
-                        style={{ width: realSize - 18, height: realSize - 18, borderRadius: (realSize - 18) / 2 }}
-                        contentFit="contain"
-                        fallback={
-                          realVoiceInfo?.emoji ? (
-                            <Text style={{ fontSize: 30 }}>{realVoiceInfo.emoji}</Text>
-                          ) : (
-                            <PawArt size={40} />
-                          )
-                        }
-                      />
-                    ) : (
-                      <PawArt size={40} />
-                    );
-                  })()}
-                </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleRealPress}
+              activeOpacity={0.9}
+              accessibilityRole="button"
+              accessibilityLabel={realVoiceLabel}
+              style={[
+                styles.circleBtn,
+                styles.realCircle,
+                { width: realSize, height: realSize, borderRadius: realSize / 2 },
+                isPressingReal && styles.realCirclePressed,
+              ]}
+            >
+              {(() => {
+                const charImg =
+                  characterImage ||
+                  (realVoiceInfo?.soundKey && ANIMAL_CHARACTER_IMAGES[realVoiceInfo.soundKey]) ||
+                  (realVoiceInfo?.emoji && STORY_CHARACTER_IMAGES[realVoiceInfo.emoji]) ||
+                  null;
+                return charImg ? (
+                  <Remote3DImage
+                    source={charImg}
+                    style={{ width: realSize - 16, height: realSize - 16, borderRadius: (realSize - 16) / 2 }}
+                    contentFit="contain"
+                    fallback={
+                      realVoiceInfo?.emoji ? (
+                        <CText style={{ fontSize: 28 }}>{realVoiceInfo.emoji}</CText>
+                      ) : (
+                        <PawArt size={36} />
+                      )
+                    }
+                  />
+                ) : (
+                  <PawArt size={36} />
+                );
+              })()}
+              <View pointerEvents="none" style={styles.realBadge}>
+                <Glyph name="volume" size={11} color="#FFFFFF" strokeWidth={2.8} />
               </View>
-              <Text style={styles.circleLabel} numberOfLines={2}>
-                {realVoiceLabel}
-              </Text>
-            </View>
+            </TouchableOpacity>
           )}
         </View>
 
         <View style={styles.navCol}>
-          <ClayIconButton
-            tone="green"
-            size={navSize}
-            sound={false}
+          <TouchableOpacity
             onPress={hasNext && onNext ? onNext : onComplete}
+            activeOpacity={0.85}
+            accessibilityRole="button"
             accessibilityLabel={nextA11y}
-            icon={<Glyph name="next" size={isNarrow ? 24 : 28} color="#FFFFFF" strokeWidth={3.6} />}
-          />
-          <Text style={styles.navLabel} numberOfLines={1}>{nextA11y}</Text>
+            style={[styles.roundNav, styles.roundNavNavy, { width: navSize, height: navSize, borderRadius: navSize / 2 }]}
+          >
+            <Glyph name="next" size={isNarrow ? 22 : 24} color="#FFFFFF" strokeWidth={2.8} />
+          </TouchableOpacity>
         </View>
       </View>
+      {hasRealVoice ? (
+        <CText style={styles.circleLabel} numberOfLines={1}>
+          {realVoiceLabel}
+        </CText>
+      ) : null}
     </View>
   );
 };
@@ -354,7 +319,7 @@ const styles = StyleSheet.create({
   actionContainer: {
     width: '100%',
     alignItems: 'center',
-    marginTop: 6,
+    marginTop: 10,
   },
   pillRow: {
     flexDirection: 'row',
@@ -363,178 +328,144 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     width: '100%',
-    marginBottom: 6,
+    marginBottom: 10,
   },
   audioRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    flexShrink: 1,
+    minWidth: 0,
   },
   audioRowNarrow: {
     gap: 6,
   },
-  audioItemCol: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  circleShadow: {
-    position: 'absolute',
-    left: 13,
-    backgroundColor: clayDropShadow,
-  },
-  circleLip: {
-    position: 'absolute',
-    left: 11,
-  },
   circleBtn: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 2.5,
-    borderLeftWidth: 1.5,
-    borderBottomWidth: 2,
-  },
-  speakHalo: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    borderWidth: 5,
-    borderColor: 'rgba(255, 117, 99, 0.28)',
-    backgroundColor: 'rgba(255, 117, 99, 0.08)',
   },
   speakCircle: {
-    position: 'absolute',
-    top: 11,
-    left: 11,
-    backgroundColor: clayTones.coral.c,
-    borderTopColor: clayTones.coral.hi,
-    borderLeftColor: clayTones.coral.hi,
-    borderBottomColor: clayTones.coral.lo,
+    flex: 1,
+    maxWidth: 240,
+    overflow: 'hidden',
+    backgroundColor: cloudColors.peach,
+    ...cloudShadow.peach,
   },
   speakCirclePressed: {
-    transform: [{ translateY: 4 }, { scale: 0.96 }],
+    transform: [{ scale: 0.96 }],
   },
   speakInner: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-  },
-  speakLabel: {
-    marginTop: 2,
-    fontSize: 16,
-    lineHeight: 22,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    textShadowColor: clayTones.coral.d,
-    textShadowOffset: { width: 0, height: 1.5 },
-    textShadowRadius: 1,
-  },
-  speakLabelNarrow: {
-    fontSize: 15,
-    lineHeight: 20,
-  },
-  realCircle: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    backgroundColor: clayTones.orange.c,
-    borderTopColor: clayTones.orange.hi,
-    borderLeftColor: clayTones.orange.hi,
-    borderBottomColor: clayTones.orange.lo,
-  },
-  realCirclePressed: {
-    transform: [{ translateY: 4 }, { scale: 0.96 }],
-  },
-  circleLabel: {
-    marginTop: 6,
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '800',
-    color: clayInk.sub,
-    textAlign: 'center',
-    maxWidth: 90,
-  },
-  phonicsBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 46,
-    backgroundColor: clayTones.purple.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.purple.hi,
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.purple.d,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 23,
-    gap: 8,
-    maxWidth: '100%',
+    justifyContent: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
   },
-  phonemeBadge: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 9,
-    paddingVertical: 2,
-    borderRadius: 10,
-  },
-  phonemeText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: clayTones.purple.ink,
-  },
-  phonicsText: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '900',
-    color: '#FFFFFF',
+  speakLabel: {
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '800',
+    color: cloudColors.navy,
+    textAlign: 'center',
     flexShrink: 1,
   },
-  speechBubble: {
-    marginTop: 6,
-    marginBottom: 4,
-    backgroundColor: '#EAFBE4',
+  speakLabelNarrow: {
+    fontSize: 16,
+    lineHeight: 22,
+  },
+  realCircle: {
+    backgroundColor: cloudColors.peachTint,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
+  },
+  realCirclePressed: {
+    transform: [{ scale: 0.96 }],
+  },
+  realBadge: {
+    position: 'absolute',
+    right: -2,
+    bottom: -2,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: cloudColors.navy,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.green.c,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 18,
-    maxWidth: '95%',
     alignItems: 'center',
+    justifyContent: 'center',
+  },
+  circleLabel: {
+    marginTop: 8,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '600',
+    color: cloudColors.grey,
+    textAlign: 'center',
+  },
+  speechBubble: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 4,
+    marginBottom: 10,
+    backgroundColor: cloudColors.mint,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    maxWidth: '95%',
+  },
+  speechCheck: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: cloudColors.success,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   speechBubbleText: {
     fontSize: 15,
     lineHeight: 21,
-    fontWeight: '800',
-    color: clayTones.green.ink,
-    textAlign: 'center',
+    fontWeight: '700',
+    color: '#1E7A50',
+    flexShrink: 1,
   },
   traceBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    minHeight: 46,
-    backgroundColor: '#FBEFD9',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#EBCB98',
-    paddingHorizontal: 18,
-    paddingVertical: 8,
-    borderRadius: 23,
+    gap: 10,
+    minHeight: 48,
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    paddingLeft: 8,
+    paddingRight: 18,
+    paddingVertical: 6,
+    borderRadius: 24,
     maxWidth: '100%',
+    ...cloudShadow.chip,
   },
   traceBtnOpen: {
-    backgroundColor: '#FFFFFF',
-    borderBottomColor: '#E6DCF2',
+    paddingLeft: 18,
+    backgroundColor: cloudColors.lav,
+  },
+  traceIconDot: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: cloudColors.indigo,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   traceBtnText: {
     fontSize: 15,
     lineHeight: 21,
-    fontWeight: '900',
-    color: clayInk.ink,
+    fontWeight: '700',
+    color: cloudColors.navy,
     textAlign: 'center',
     flexShrink: 1,
   },
@@ -543,25 +474,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
-    marginTop: 6,
-    gap: 6,
+    gap: 12,
   },
   navRowNarrow: {
-    gap: 4,
-    marginTop: 4,
+    gap: 8,
   },
   navCol: {
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 72,
   },
-  navLabel: {
-    marginTop: 4,
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '900',
-    color: clayInk.sub,
-    textAlign: 'center',
+  roundNav: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roundNavWhite: {
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
+  },
+  roundNavNavy: {
+    backgroundColor: cloudColors.navy,
+    ...cloudShadow.round,
   },
   navArrowPlaceholder: {
     opacity: 0,

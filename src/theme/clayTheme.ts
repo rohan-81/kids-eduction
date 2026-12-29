@@ -124,3 +124,32 @@ export function clayButtonText(tone: ClayToneName = 'green'): TextStyle {
     ? { color: t.ink, fontWeight: '900' }
     : { color: '#FFFFFF', fontWeight: '900', textShadowColor: t.d, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 };
 }
+
+/** Soft pastel fill per tone for text-heavy clay surfaces (bubbles, info boxes); pair with a tone lip. */
+export const clayTints: Record<ClayToneName, string> = {
+  orange: '#FFF0DA',
+  pink: '#FFE8F0',
+  sky: '#E4F5FF',
+  green: '#EAF9E4',
+  purple: '#F0EAFF',
+  teal: '#DFF8F3',
+  yellow: '#FFF5D1',
+  coral: '#FFE9E5',
+  button: '#FFF5D1',
+  white: '#FFFFFF',
+};
+
+/** Legacy kidTheme tone keys -> A2 clay tone, so older props (tone="sun") render in clay colours. */
+export const kidToClayTone: Record<'sky' | 'sun' | 'coral' | 'mint' | 'lavender' | 'white', ClayToneName> = {
+  sky: 'sky',
+  sun: 'yellow',
+  coral: 'coral',
+  mint: 'green',
+  lavender: 'purple',
+  white: 'white',
+};
+
+/** Readable ink for text drawn ON a tone's fill (dark ink on light fills, white on deep ones). */
+export function clayOnFill(tone: ClayToneName): string {
+  return tone === 'coral' || tone === 'purple' || tone === 'pink' ? '#FFFFFF' : clayTones[tone].ink;
+}

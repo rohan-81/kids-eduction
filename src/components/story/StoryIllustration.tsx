@@ -1,6 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, ImageStyle, Platform, StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Image, type ImageProps } from 'expo-image';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from '../cloud/CloudText';
+import { cloudFont, type CloudWeight } from '../../theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 type ImageSourcePropType = ImageProps['source'];
 import Svg, { Defs, LinearGradient, RadialGradient, Stop, Rect, Circle, Ellipse, Path, G } from 'react-native-svg';
@@ -235,7 +256,7 @@ const Actor: React.FC<{ glyph: string; source?: ImageSourcePropType; size: numbe
           <Remote3DImage
             source={source}
             style={{ width: box, height: box }}
-            fallback={<Text style={{ fontSize: size, lineHeight: size * 1.18 }}>{glyph}</Text>}
+            fallback={<CText style={{ fontSize: size, lineHeight: size * 1.18 }}>{glyph}</CText>}
           />
         </Animated.View>
       ) : (
@@ -272,10 +293,10 @@ const PropBadge: React.FC<{ glyph: string; size: number; index: number; animated
           source={art}
           style={{ width: size * 0.78, height: size * 0.78 }}
           contentFit="contain"
-          fallback={<Text style={{ fontSize: Math.round(size * 0.52) }}>{glyph}</Text>}
+          fallback={<CText style={{ fontSize: Math.round(size * 0.52) }}>{glyph}</CText>}
         />
       ) : (
-        <Text style={{ fontSize: Math.round(size * 0.52) }}>{glyph}</Text>
+        <CText style={{ fontSize: Math.round(size * 0.52) }}>{glyph}</CText>
       )}
     </Animated.View>
   );
@@ -355,9 +376,9 @@ const styles = StyleSheet.create({
     width: '100%',
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#E0F2FE',
+    backgroundColor: '#DCEBFF',
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#FFFFFF',
   },
   stageRow: {
     position: 'absolute',
@@ -387,8 +408,7 @@ const styles = StyleSheet.create({
   prop: {
     backgroundColor: 'rgba(255, 255, 255, 0.92)',
     borderWidth: 2,
-    borderColor: '#E2E8F0',
-    borderBottomWidth: 4,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },

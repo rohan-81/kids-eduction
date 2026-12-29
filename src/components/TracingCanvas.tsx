@@ -17,6 +17,27 @@ import { colors } from '../theme/colors';
 import { radii, spacing, shadows } from '../theme/spacing';
 import { soundEffects } from '../services/soundEffects';
 import { toGujDigits, toHiDigits } from '../utils/languageData';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from './cloud/CloudText';
+import { cloudFont, cloudColors, cloudShadow, type CloudWeight } from '../theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 interface Point {
   x: number;
@@ -650,7 +671,7 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
         {/* Fallback Font Text in Background only if no vector stroke paths exist */}
         {guideSvgPaths.length === 0 && (
           <View pointerEvents="none" style={styles.guideTextWrapper}>
-            <Text
+            <CloudBaseText
               pointerEvents="none"
               style={[
                 styles.guideText,
@@ -661,7 +682,7 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
               ]}
             >
               {symbol}
-            </Text>
+            </CloudBaseText>
           </View>
         )}
 
@@ -813,7 +834,7 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
           pointerEvents="none"
           style={[styles.progressPill, canFinish && styles.progressPillComplete]}
         >
-          <Text
+          <CText
             style={[styles.progressPillText, canFinish && styles.progressPillTextComplete]}
           >
             {isComplete && displayPct >= 95
@@ -823,7 +844,7 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
               : language === 'hi'
               ? `${toHiDigits(displayPct)}% ट्रेस किया ${displayStars > 0 ? (displayStars === 3 ? '⭐⭐⭐' : displayStars === 2 ? '⭐⭐' : '⭐') : ''}`
               : `${displayPct}% Traced ${displayStars > 0 ? (displayStars === 3 ? '⭐⭐⭐' : displayStars === 2 ? '⭐⭐' : '⭐') : ''}`}
-          </Text>
+          </CText>
         </View>
 
         {/* Dedicated Touch Overlay with touchAction none */}
@@ -842,7 +863,7 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
       {/* Encouragement Hint if finished before 60% */}
       {hint && (
         <View style={styles.hintBubble}>
-          <Text style={styles.hintText}>{hint}</Text>
+          <CText style={styles.hintText}>{hint}</CText>
         </View>
       )}
 
@@ -861,15 +882,18 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
                 { backgroundColor: c },
                 activeColor === c && styles.activeColorDot,
               ]}
-            />
+            >
+              {/* Glossy clay highlight */}
+              <View pointerEvents="none" style={styles.colorDotShine} />
+            </TouchableOpacity>
           ))}
         </View>
 
         <View style={styles.actionBtnsRow}>
           <TouchableOpacity onPress={clearCanvas} style={styles.clearButton} activeOpacity={0.8}>
-            <Text style={styles.clearText}>
+            <CText style={styles.clearText}>
               {language === 'gu' ? '🔄 ફરીથી' : language === 'hi' ? '🔄 फिर से' : '🔄 Retry'}
-            </Text>
+            </CText>
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -877,13 +901,13 @@ export const TracingCanvas: React.FC<TracingCanvasProps> = ({
             style={[styles.doneButton, canFinish && styles.doneButtonReady]}
             activeOpacity={0.8}
           >
-            <Text style={[styles.doneText, canFinish && styles.doneTextReady]}>
+            <CText style={[styles.doneText, canFinish && styles.doneTextReady]}>
               {canFinish
                 ? `✓ ${language === 'gu' ? 'પૂર્ણ' : language === 'hi' ? 'पूर्ण' : 'Done'} ${
                     stars === 3 ? '⭐⭐⭐' : stars === 2 ? '⭐⭐' : '⭐'
                   }`
                 : `✓ ${language === 'gu' ? 'ચેક' : language === 'hi' ? 'चेक' : 'Check'}`}
-            </Text>
+            </CText>
           </TouchableOpacity>
         </View>
       </View>
@@ -902,9 +926,10 @@ const styles = StyleSheet.create({
     height: 350,
     minHeight: 340,
     backgroundColor: '#FFFFFF',
-    borderRadius: radii.card,
+    borderRadius: 30,
     borderWidth: 2.5,
-    borderColor: '#EFE7F8',
+    borderColor: '#FFFFFF',
+    ...cloudShadow.card,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -915,8 +940,8 @@ const styles = StyleSheet.create({
     minHeight: 240,
   },
   canvasComplete: {
-    borderColor: '#10B981',
-    backgroundColor: '#F0FDF4',
+    borderColor: cloudColors.success,
+    backgroundColor: '#F2FBF6',
   },
   guideLinesLayer: {
     ...StyleSheet.absoluteFill,
@@ -927,8 +952,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1.5,
-    backgroundColor: 'rgba(239, 68, 68, 0.25)',
-    borderStyle: 'dashed',
+    backgroundColor: 'rgba(124,121,230,0.22)',
   },
   guideLineMiddle: {
     position: 'absolute',
@@ -936,8 +960,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1.5,
-    backgroundColor: 'rgba(59, 130, 246, 0.25)',
-    borderStyle: 'dashed',
+    backgroundColor: 'rgba(124,121,230,0.3)',
   },
   guideLineBottom: {
     position: 'absolute',
@@ -945,7 +968,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 1.5,
-    backgroundColor: 'rgba(16, 185, 129, 0.25)',
+    backgroundColor: 'rgba(124,121,230,0.22)',
   },
   guideTextWrapper: {
     ...StyleSheet.absoluteFill,
@@ -956,7 +979,7 @@ const styles = StyleSheet.create({
     fontFamily: '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", sans-serif',
     fontSize: 260,
     fontWeight: '900',
-    color: '#CBD5E1',
+    color: '#9A9CB8',
     textAlign: 'center',
     userSelect: 'none',
   },
@@ -968,26 +991,23 @@ const styles = StyleSheet.create({
   },
   progressPill: {
     position: 'absolute',
-    top: 10,
+    top: 12,
     right: 12,
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1,
-    borderColor: '#FCD34D',
-    paddingHorizontal: 10,
+    backgroundColor: cloudColors.lav,
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 16,
   },
   progressPillComplete: {
-    backgroundColor: '#DCFCE7',
-    borderColor: '#86EFAC',
+    backgroundColor: cloudColors.mint,
   },
   progressPillText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#B45309',
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
   progressPillTextComplete: {
-    color: '#15803D',
+    color: '#1E7A50',
   },
   controlsRow: {
     flexDirection: 'row',
@@ -1005,67 +1025,79 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   colorDot: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 2.5,
-    borderColor: colors.white,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
+  },
+  colorDotShine: {
+    position: 'absolute',
+    top: 4,
+    left: 5,
+    width: 10,
+    height: 7,
+    borderRadius: 5,
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    transform: [{ rotate: '-25deg' }],
   },
   activeColorDot: {
-    borderColor: '#2B2757',
-    transform: [{ scale: 1.2 }],
+    borderColor: cloudColors.navy,
+    transform: [{ scale: 1.12 }],
   },
   actionBtnsRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 10,
     alignItems: 'center',
   },
   clearButton: {
-    backgroundColor: '#FEE2E2',
-    borderWidth: 1,
-    borderColor: '#FCA5A5',
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     paddingHorizontal: spacing.md,
-    paddingVertical: 7,
-    borderRadius: radii.sm,
+    minHeight: 48,
+    justifyContent: 'center',
+    borderRadius: 24,
+    ...cloudShadow.small,
   },
   clearText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#B91C1C',
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
   doneButton: {
-    backgroundColor: '#EEF2FF',
-    borderWidth: 1.5,
-    borderColor: '#C7D2FE',
-    paddingHorizontal: spacing.md,
-    paddingVertical: 7,
-    borderRadius: radii.sm,
+    backgroundColor: cloudColors.peach,
+    paddingHorizontal: spacing.lg,
+    minHeight: 48,
+    justifyContent: 'center',
+    borderRadius: 24,
+    ...cloudShadow.peach,
   },
   doneButtonReady: {
-    backgroundColor: '#10B981',
-    borderColor: '#059669',
+    backgroundColor: cloudColors.peach,
   },
   doneText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#4F46E5',
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
   doneTextReady: {
-    color: '#FFFFFF',
+    color: cloudColors.navy,
   },
   hintBubble: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1,
-    borderColor: '#F59E0B',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: radii.full,
-    marginTop: 6,
+    backgroundColor: cloudColors.sun,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 18,
+    marginTop: 10,
     alignSelf: 'center',
   },
   hintText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#B45309',
+    fontWeight: '600',
+    color: cloudColors.navy,
   },
 });

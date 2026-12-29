@@ -36,7 +36,7 @@ import { STORY_IMAGE_MAP, MAGIC_UI_ART } from '../src/utils/imageHelper';
 import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
 import { resolveOfflineMediaSource } from '../src/utils/remoteAssets';
 import { formatNumberDigits, getTextLanguage } from '../src/utils/languageData';
-import { kidTones, kidPalette, kidBackdrops, kidRadii, clayShadow, toneAt, KidTone } from '../src/theme/kidTheme';
+import { kidPalette as kidPaletteBase, kidBackdrops, kidRadii, toneAt, KidTone, type ToneSpec } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { useScreenActive } from '../src/hooks/useScreenActive';
 import { useReduceMotion } from '../src/hooks/useReduceMotion';
@@ -51,6 +51,51 @@ import { getScopedStorageKey, loadScopedStringSet } from '../src/utils/dailyLock
 import { webStyle } from '../src/utils/webStyle';
 import { useEyeComfortMode, BEDTIME_THEME } from '../src/utils/eyeComfortMode';
 import type { ImageAsset } from '../src/utils/remoteAssets';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from '../src/components/cloud/CloudText';
+import { GradientFill } from '../src/components/cloud/primitives';
+import { HighlightHeadline } from '../src/components/cloud';
+import { cloudFont, cloudColors, cloudShadow, cloudTints, cloudGradients, type CloudWeight } from '../src/theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
+
+/** Cloud Glass versions of the kid tone specs (same shape, calmer P3 palette: indigo, peach, rose, mint, navy). */
+const kidTones: Record<KidTone, ToneSpec> = {
+  sky: { fill: '#7C79E6', edge: '#6E6AE0', text: '#4F4BC4', onFill: '#FFFFFF', tint: '#F1EFFF', tintBorder: '#E2DEFD' },
+  sun: { fill: '#F9A877', edge: '#F79A63', text: '#B4561C', onFill: '#1F2340', tint: '#FFF3EA', tintBorder: '#FFDFCB' },
+  coral: { fill: '#FF6B81', edge: '#E5506A', text: '#C2324B', onFill: '#FFFFFF', tint: '#FFF1F4', tintBorder: '#FFDCE4' },
+  mint: { fill: '#4CC38A', edge: '#3FB57E', text: '#1E7A50', onFill: '#FFFFFF', tint: '#EEFBF5', tintBorder: '#D3F1E3' },
+  lavender: { fill: '#1F2340', edge: '#1F2340', text: '#4F4BC4', onFill: '#FFFFFF', tint: '#F1EFFF', tintBorder: '#E2DEFD' },
+  white: { fill: '#FFFFFF', edge: '#FFFFFF', text: '#1F2340', onFill: '#1F2340', tint: '#FFFFFF', tintBorder: '#FFFFFF' },
+};
+
+/** Cloud Glass ink and borders on top of the shared kid palette. */
+const kidPalette = {
+  ...kidPaletteBase,
+  ink: '#1F2340',
+  inkSoft: '#1F2340',
+  inkMuted: '#6B6F8E',
+  inkFaint: '#9A9CB8',
+  border: '#FFFFFF',
+  softBorder: '#FFFFFF',
+};
+
 
 const useNative = Platform.OS !== 'web';
 
@@ -116,17 +161,19 @@ const BookCover = React.memo<{
   lang: AppLanguage;
   isRead: boolean;
   width: DimensionValue;
+  /** Wide story-of-the-day banner (08_stories) instead of a shelf card. */
+  hero?: boolean;
   onOpen: () => void;
-}>(({ story, index, lang, isRead, width, onOpen }) => {
-  const tone: KidTone = toneAt(index);
-  const spec = kidTones[tone];
+}>(({ story, index, lang, isRead, width, hero = false, onOpen }) => {
   const cat = getStoryCategoryMeta(story.category, lang);
   const mins = getStoryReadingMinutes(story, lang);
   const level = getStoryDifficulty(story, lang);
   const press = useRef(new Animated.Value(0)).current;
   const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] });
   const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, 4] });
-  const pillSink = press.interpolate({ inputRange: [0, 1], outputRange: [0, 2] });
+  const { height: windowH } = useWindowDimensions();
+  const heroH = Math.round(Math.min(230, Math.max(170, windowH * 0.24)));
+  const meta = `${formatNumberDigits(mins, lang)} ${tr(lang, { gu: 'મિનિટ', hi: 'मिनट', en: 'min' })} · ${formatNumberDigits(story.scenes.length, lang)} ${tr(lang, { gu: 'પાનાં', hi: 'पृष्ठ', en: 'pages' })}`;
 
   return (
     <Pressable
@@ -137,79 +184,57 @@ const BookCover = React.memo<{
       accessibilityLabel={`${getStoryTitle(story, lang)}, ${mins} min`}
       style={[{ width, display: 'flex', flexDirection: 'column' }, webStyle({ cursor: 'pointer' })]}
     >
-      <Animated.View style={[styles.book, { borderBottomColor: spec.edge }, { transform: [{ scale }, { translateY }] }]}>
-        {/* Spine */}
-        <View style={[styles.bookSpine, { backgroundColor: spec.edge }]} />
+      <Animated.View style={[styles.book, hero && styles.bookHero, { transform: [{ scale }, { translateY }] }]}>
         {/* Illustrated cover art: real artwork when available, otherwise a drawn storybook scene */}
         <StoryIllustration
           image={resolveStoryCover(story, STORY_IMAGE_MAP)}
           composition={composeCover(story)}
           artId={`cover-${story.id}`}
-          height={185}
-          radius={0}
-          actorSize={88}
+          height={hero ? heroH : 128}
+          radius={hero ? 27 : 18}
+          actorSize={hero ? 96 : 66}
           hero={story.coverEmoji}
-          style={styles.bookHeader}
           accessibilityLabel={getStoryTitle(story, lang)}
         />
-        {isRead && <CornerRibbon label={tr(lang, { gu: 'વાંચી', hi: 'पढ़ी', en: 'Read' })} tone="mint" />}
+        {isRead && !hero && <CornerRibbon label={tr(lang, { gu: 'વાંચી', hi: 'पढ़ी', en: 'Read' })} tone="mint" />}
 
-        <View style={styles.bookBody}>
-          <View style={styles.badgeRow}>
-            <View style={[styles.badge, { backgroundColor: kidTones[cat.tone].tint, borderColor: kidTones[cat.tone].tintBorder }]}>
-              <Text style={[styles.badgeText, { color: kidTones[cat.tone].text }]}>
-                {cat.label}
-              </Text>
+        {hero ? (
+          <>
+            <GradientFill colors={['rgba(25,28,58,0)', 'rgba(25,28,58,0.82)']} angle={180} radius={27} />
+            <View style={styles.heroTag}>
+              <CText style={styles.heroTagText}>{cat.label}</CText>
             </View>
-            <View style={[styles.badge, styles.badgeNeutral]}>
-              <Glyph name="clock" size={13} color="#B45309" strokeWidth={2.8} />
-              <Text style={styles.badgeTextNeutral}>
-                {formatNumberDigits(mins, lang)} {tr(lang, { gu: 'મિનિટ', hi: 'मिनट', en: 'min' })}
-              </Text>
+            <View style={styles.heroCopy}>
+              <View style={styles.heroCopyText}>
+                <CText style={styles.heroTitle} numberOfLines={2}>{getStoryTitle(story, lang)}</CText>
+                <CText style={styles.heroMeta} numberOfLines={1}>{meta}</CText>
+              </View>
+              <View style={styles.readPill}>
+                <VolumeIcon size={18} color={cloudColors.navy} strokeWidth={2.6} />
+                <CText style={styles.readPillText} numberOfLines={1}>
+                  {tr(lang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
+                </CText>
+              </View>
+            </View>
+          </>
+        ) : (
+          <View style={styles.bookBody}>
+            <CText style={styles.bookTitle} numberOfLines={2}>{getStoryTitle(story, lang)}</CText>
+            <View style={styles.bookFooter}>
+              <View style={styles.bookFooterText}>
+                <CText style={styles.pagesText} numberOfLines={1}>{meta}</CText>
+                <View style={styles.difficultyStarsRow} accessibilityLabel={`Difficulty ${level} of 3`}>
+                  {[1, 2, 3].map((starIdx) => (
+                    <Glyph key={starIdx} name="star" size={13} color={starIdx <= level ? '#F5B400' : '#D9D6F2'} strokeWidth={2.4} />
+                  ))}
+                </View>
+              </View>
+              <View style={styles.playDot}>
+                <Glyph name="play" size={14} color={cloudColors.navy} strokeWidth={2.6} />
+              </View>
             </View>
           </View>
-
-          <Text style={styles.bookTitle} numberOfLines={2}>
-            {getStoryTitle(story, lang)}
-          </Text>
-
-          <View style={styles.bookFooter}>
-            <View style={styles.difficultyStarsRow} accessibilityLabel={`Difficulty ${level} of 3`}>
-              {[1, 2, 3].map((starIdx) => (
-                <Svg key={starIdx} width={16} height={16} viewBox="0 0 24 24" fill="none">
-                  <Path
-                    d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
-                    fill={starIdx <= level ? '#F59E0B' : '#E2E8F0'}
-                    stroke={starIdx <= level ? '#D97706' : '#CBD5E1'}
-                    strokeWidth={1}
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-              ))}
-            </View>
-            <View style={styles.pagesBadge}>
-              <Glyph name="page" size={13} color={kidPalette.inkMuted} strokeWidth={2.6} />
-              <Text style={styles.pagesText}>
-                {formatNumberDigits(story.scenes.length, lang)} {tr(lang, { gu: 'પાનાં', hi: 'पृष्ठ', en: 'pages' })}
-              </Text>
-            </View>
-          </View>
-
-          {/* Visual 3D button only: the whole card is the pressable. It sinks onto its lip while pressed. */}
-          <Animated.View
-            style={[
-              styles.readPill,
-              { transform: [{ translateY: pillSink }] },
-            ]}
-          >
-            <View style={styles.readPillContent}>
-              <VolumeIcon size={20} color="#FFFFFF" strokeWidth={2.8} />
-              <Text style={styles.readPillText}>
-                {tr(lang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
-              </Text>
-            </View>
-          </Animated.View>
-        </View>
+        )}
       </Animated.View>
     </Pressable>
   );
@@ -275,7 +300,7 @@ const SavedStoryCover = React.memo<{
             borderColor: spec.tintBorder,
             borderBottomColor: spec.edge,
           },
-          clayShadow(2),
+          cloudShadow.small,
           { transform: [{ scale }, { translateY }] },
         ]}
       >
@@ -284,8 +309,8 @@ const SavedStoryCover = React.memo<{
           <GradientStage id={`mgrad-${story.id}`} from={stageBg} to="#FFFFFF" radius={0} />
 
           {/* Magical sparkle stars */}
-          <Text style={styles.savedSparkleTopLeft}>✨</Text>
-          <Text style={styles.savedSparkleBottomRight}>✨</Text>
+          <CText style={styles.savedSparkleTopLeft}>✨</CText>
+          <CText style={styles.savedSparkleBottomRight}>✨</CText>
 
           {/* Luminous circular halo for 3D Quest art */}
           <View style={styles.savedStageHalo}>
@@ -294,19 +319,19 @@ const SavedStoryCover = React.memo<{
                 source={coverArt}
                 style={styles.savedStageArt}
                 contentFit="contain"
-                fallback={<Text style={styles.savedStageEmoji}>{story.coverEmoji}</Text>}
+                fallback={<CText style={styles.savedStageEmoji}>{story.coverEmoji}</CText>}
               />
             ) : (
-              <Text style={styles.savedStageEmoji}>{story.coverEmoji}</Text>
+              <CText style={styles.savedStageEmoji}>{story.coverEmoji}</CText>
             )}
           </View>
 
           {/* Clean modern floating pill badge for Magic */}
           <View style={styles.savedMagicPill}>
-            <Glyph name="sparkle" size={10} color="#7C3AED" strokeWidth={2.8} />
-            <Text style={styles.savedMagicPillText}>
+            <Glyph name="sparkle" size={10} color="#7C79E6" strokeWidth={2.8} />
+            <CText style={styles.savedMagicPillText}>
               {tr(lang, { gu: 'જાદુઈ', hi: 'जादुई', en: 'AI Magic' })}
-            </Text>
+            </CText>
           </View>
 
           {/* Companion friend circular cameo */}
@@ -315,7 +340,7 @@ const SavedStoryCover = React.memo<{
               <Remote3DImage
                 source={companion.image}
                 style={styles.savedCompanionCameoImg}
-                fallback={<Text style={{ fontSize: 20 }}>{companion.emoji}</Text>}
+                fallback={<CText style={{ fontSize: 20 }}>{companion.emoji}</CText>}
               />
             </View>
           )}
@@ -325,22 +350,22 @@ const SavedStoryCover = React.memo<{
           <View style={styles.savedBadgeRow}>
             <View style={[styles.savedBadge, { backgroundColor: spec.tint, borderColor: spec.tintBorder }]}>
               <Glyph name="sparkle" size={10} color={spec.text} strokeWidth={2.8} />
-              <Text style={[styles.savedBadgeText, { color: spec.text }]}>
+              <CText style={[styles.savedBadgeText, { color: spec.text }]}>
                 {themeBadge || tr(lang, { gu: 'મારી વાર્તા', hi: 'मेरी कहानी', en: 'My Story' })}
-              </Text>
+              </CText>
             </View>
             <View style={styles.savedPagesBadge}>
               <Glyph name="page" size={11} color={kidPalette.inkMuted} strokeWidth={2.6} />
-              <Text style={styles.savedPagesText}>
+              <CText style={styles.savedPagesText}>
                 {formatNumberDigits(story.scenes.length, lang)} {tr(lang, { gu: 'પાનાં', hi: 'पृष्ठ', en: 'pages' })}
-              </Text>
+              </CText>
             </View>
           </View>
 
           <View style={styles.savedStoryTitleBox}>
-            <Text style={styles.savedTitle} numberOfLines={2}>
+            <CText style={styles.savedTitle} numberOfLines={2}>
               {title}
-            </Text>
+            </CText>
           </View>
 
           <View
@@ -353,9 +378,9 @@ const SavedStoryCover = React.memo<{
             ]}
           >
             <VolumeIcon size={15} color={spec.onFill} strokeWidth={2.6} />
-            <Text style={[styles.savedReadPillText, { color: spec.onFill }]}>
+            <CText style={[styles.savedReadPillText, { color: spec.onFill }]}>
               {tr(lang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
-            </Text>
+            </CText>
           </View>
         </View>
       </Animated.View>
@@ -366,7 +391,7 @@ const SavedStoryCover = React.memo<{
 /**
  * Selectable 3D chip for the Magic Story Maker: [3D PNG] + bold name.
  * Selected -> 2.5px tone border, tint background, tone lip, springs to 1.05.
- * Idle     -> white card, #E2E8F0 border, neutral lip.
+ * Idle     -> white card, #FFFFFF border, neutral lip.
  */
 const MagicChip: React.FC<{
   image: ImageAsset;
@@ -392,7 +417,7 @@ const MagicChip: React.FC<{
         style={[
           styles.magicChip,
           selected
-            ? { backgroundColor: spec.tint, borderColor: spec.fill, borderBottomColor: spec.edge, borderWidth: 2.5, borderBottomWidth: 5 }
+            ? { backgroundColor: spec.tint, borderColor: spec.fill, borderBottomColor: spec.edge, borderWidth: 2.5 }
             : null,
           webStyle({ cursor: 'pointer' }),
         ]}
@@ -402,9 +427,9 @@ const MagicChip: React.FC<{
           style={{ width: imageSize, height: imageSize }}
           fallback={<Glyph name="sparkle" size={Math.round(imageSize * 0.6)} color="#A78BFA" />}
         />
-        <Text style={styles.magicChipLabel} numberOfLines={2}>
+        <CText style={styles.magicChipLabel} numberOfLines={2}>
           {label}
-        </Text>
+        </CText>
       </Pressable>
     </Animated.View>
   );
@@ -800,8 +825,8 @@ export default function StoryModeScreen() {
   const completed = new Set(progress.completedLessons || []);
 
   // Catalogue grid: 1 column on phones, 2 on tablets, 3 on wide desktop.
-  const shelfCols = screenW >= 1000 ? 3 : screenW >= 640 ? 2 : 1;
-  const coverWidth: DimensionValue = shelfCols === 1 ? '100%' : shelfCols === 2 ? '48%' : '31.8%';
+  const shelfCols = screenW >= 1000 ? 3 : 2;
+  const coverWidth: DimensionValue = shelfCols === 2 ? '48%' : '31.8%';
 
   const pillScale = pillAnim.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1] });
   const speakerScale = pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
@@ -831,11 +856,11 @@ export default function StoryModeScreen() {
       {!selectedStory ? (
         <FlatList
           key={`story-shelf-${shelfCols}`}
-          data={isLoadingStories && stories.length === 0 ? [] : stories}
+          data={isLoadingStories && stories.length === 0 ? [] : stories.slice(1)}
           keyExtractor={(item) => item.id}
           numColumns={shelfCols}
-          columnWrapperStyle={shelfCols > 1 ? { gap: 18 } : undefined}
-          contentContainerStyle={[styles.container, { maxWidth: 1040, paddingBottom: 130, gap: 18 }]}
+          columnWrapperStyle={shelfCols > 1 ? { justifyContent: 'space-between' } : undefined}
+          contentContainerStyle={[styles.container, { maxWidth: 1040, paddingHorizontal: 22, paddingTop: 4, paddingBottom: 130, gap: 14 }]}
           showsVerticalScrollIndicator={false}
           initialNumToRender={4}
           maxToRenderPerBatch={4}
@@ -845,6 +870,11 @@ export default function StoryModeScreen() {
             <View style={styles.shelfContainer}>
               {/* Bedtime Eye-Comfort Mode Toggle */}
               <View style={styles.eyeComfortBar}>
+                <HighlightHeadline
+                  before={tr(activeLang, { gu: 'આજે કઈ ', hi: 'आज कौन सी ', en: 'Which ' })}
+                  highlight={tr(activeLang, { gu: 'વાર્તા?', hi: 'कहानी?', en: 'story?' })}
+                  style={styles.headline}
+                />
                 <TouchableOpacity
                   style={[
                     styles.eyeComfortPill,
@@ -861,19 +891,7 @@ export default function StoryModeScreen() {
                     en: 'Bedtime Eye-Comfort Mode',
                   })}
                 >
-                  <Text style={[styles.eyeComfortPillText, eyeComfort && styles.eyeComfortPillTextActive]}>
-                    {eyeComfort
-                      ? tr(activeLang, {
-                          gu: '🌙 નાઇટ આરામ મોડ: ચાલુ',
-                          hi: '🌙 नाइट आई-कम्फर्ट: चालू',
-                          en: '🌙 Bedtime Mode: ON',
-                        })
-                      : tr(activeLang, {
-                          gu: '☀️ નાઇટ આરામ મોડ',
-                          hi: '☀️ नाइट आई-कम्फर्ट',
-                          en: '☀️ Bedtime Eye-Comfort',
-                        })}
-                  </Text>
+                  {eyeComfort ? <Art.MoonArt size={28} /> : <Art.SunArt size={28} />}
                 </TouchableOpacity>
               </View>
 
@@ -882,16 +900,16 @@ export default function StoryModeScreen() {
                 <View style={styles.savedMagicSection}>
                   <View style={styles.savedMagicHeaderRow}>
                     <View style={styles.savedMagicHeaderLeft}>
-                      <Glyph name="star" size={18} color="#F59E0B" />
-                      <Text style={styles.savedMagicHeading}>
+                      <Glyph name="star" size={18} color="#FFC23D" />
+                      <CText style={styles.savedMagicHeading}>
                         {activeLang === 'gu'
                           ? 'મારી જાદુઈ વાર્તાઓ'
                           : activeLang === 'hi'
                             ? 'मेरी जादुई कहानियां'
                             : 'My Created Magic Stories'}
-                      </Text>
+                      </CText>
                       <View style={styles.savedCountPill}>
-                        <Text style={styles.savedCountPillText}>{formatNumberDigits(savedMagicStories.length, activeLang)}</Text>
+                        <CText style={styles.savedCountPillText}>{formatNumberDigits(savedMagicStories.length, activeLang)}</CText>
                       </View>
                     </View>
                     {savedMagicStories.length > 0 && (
@@ -902,9 +920,9 @@ export default function StoryModeScreen() {
                         accessibilityRole="button"
                         accessibilityLabel={accessibilityText(language, "Clear magic stories")}
                       >
-                        <Text style={styles.savedClearBtnText}>
+                        <CText style={styles.savedClearBtnText}>
                           {activeLang === 'gu' ? 'સાફ કરો' : activeLang === 'hi' ? 'साफ़ करें' : 'Clear All'}
-                        </Text>
+                        </CText>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -922,14 +940,26 @@ export default function StoryModeScreen() {
                 </View>
               )}
 
+              {stories.length > 0 && !(isLoadingStories && stories.length === 0) ? (
+                <BookCover
+                  hero
+                  story={stories[0]}
+                  index={0}
+                  lang={activeLang}
+                  isRead={completed.has(stories[0].id) || completed.has('story-' + stories[0].id)}
+                  width="100%"
+                  onOpen={() => startStory(stories[0])}
+                />
+              ) : null}
+
               {/* 3. Standard Library Stories */}
-              <Text style={[styles.shelfHeading, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
+              <CText style={[styles.shelfHeading, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
                 {activeLang === 'en'
                   ? 'Classic Story Library:'
                   : activeLang === 'hi'
                     ? 'प्रसिद्ध कहानियां:'
                     : 'પ્રસિદ્ધ વાર્તાઓ:'}
-              </Text>
+              </CText>
             </View>
           }
           ListEmptyComponent={
@@ -940,7 +970,7 @@ export default function StoryModeScreen() {
           renderItem={({ item: s, index: i }) => (
             <BookCover
               story={s}
-              index={i}
+              index={i + 1}
               lang={activeLang}
               isRead={completed.has(s.id) || completed.has('story-' + s.id)}
               width={coverWidth}
@@ -960,7 +990,7 @@ export default function StoryModeScreen() {
             <View
               style={[
                 styles.readerBar,
-                clayShadow(2),
+                cloudShadow.small,
                 eyeComfort && { backgroundColor: BEDTIME_THEME.barBg, borderColor: BEDTIME_THEME.barBorder },
               ]}
             >
@@ -980,7 +1010,7 @@ export default function StoryModeScreen() {
                   en: 'Toggle Bedtime Eye-Comfort Mode',
                 })}
               >
-                <Text style={styles.readerNightIcon}>{eyeComfort ? '🌙' : '☀️'}</Text>
+                <CText style={styles.readerNightIcon}>{eyeComfort ? '🌙' : '☀️'}</CText>
               </TouchableOpacity>
               <Animated.View
                 style={[
@@ -994,9 +1024,9 @@ export default function StoryModeScreen() {
                 {isStoryFinished ? (
                   <Art.TrophyArt size={26} />
                 ) : (
-                  <Text style={[styles.pagePillText, { color: readerSpec.onFill }]}>
+                  <CText style={[styles.pagePillText, { color: readerSpec.onFill }]}>
                     {`${tr(activeLang, { gu: 'પાનું', hi: 'पृष्ठ', en: 'Page' })} ${formatNumberDigits(currentPage, activeLang)} / ${formatNumberDigits(selectedStory.scenes.length, activeLang)}`}
-                  </Text>
+                  </CText>
                 )}
               </Animated.View>
             </View>
@@ -1005,26 +1035,26 @@ export default function StoryModeScreen() {
               {isStoryFinished ? (
                 /* ---------- Golden parchment moral scroll ---------- */
                 <View style={styles.finishWrap}>
-                  <View style={[styles.trophyBubble, clayShadow(3)]}>
+                  <View style={[styles.trophyBubble, cloudShadow.small]}>
                     <Art.TrophyArt size={84} />
                   </View>
-                  <Text style={[styles.finishTitle, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
+                  <CText style={[styles.finishTitle, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
                     {tr(activeLang, { gu: 'વાર્તા પૂર્ણ!', hi: 'कहानी पूरी हो गई!', en: 'Story Complete!' })}
-                  </Text>
-                  <Text style={[styles.finishSub, eyeComfort && { color: BEDTIME_THEME.textMuted }]}>
+                  </CText>
+                  <CText style={[styles.finishSub, eyeComfort && { color: BEDTIME_THEME.textMuted }]}>
                     {tr(activeLang, {
                       gu: `શાબાશ! તમે "${getStoryTitle(selectedStory, activeLang)}" વાંચી લીધી!`,
                       hi: `शाबाश! आपने "${getStoryTitle(selectedStory, activeLang)}" पढ़ ली!`,
                       en: `Great reading! You finished "${getStoryTitle(selectedStory, activeLang)}"`,
                     })}
-                  </Text>
+                  </CText>
 
                   {storyCoinsEarned && (
                     <View style={styles.coinPile}>
                       <GoldCoinStack size={36} />
-                      <Text style={styles.coinPileText}>
+                      <CText style={styles.coinPileText}>
                         +{formatNumberDigits(20, activeLang)} {tr(activeLang, { gu: 'સિક્કા', hi: 'सिक्के', en: 'coins' })}
-                      </Text>
+                      </CText>
                     </View>
                   )}
 
@@ -1032,7 +1062,7 @@ export default function StoryModeScreen() {
                   <View
                     style={[
                       styles.scroll,
-                      clayShadow(2),
+                      cloudShadow.small,
                       eyeComfort && { backgroundColor: BEDTIME_THEME.paperBg, borderColor: BEDTIME_THEME.cardBorder },
                     ]}
                   >
@@ -1043,14 +1073,14 @@ export default function StoryModeScreen() {
                       <View style={[styles.ribbonTail, styles.ribbonTailRight]} />
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                         <Art.StarArt size={22} />
-                        <Text style={styles.scrollRibbonText}>
+                        <CText style={styles.scrollRibbonText}>
                           {tr(activeLang, { gu: 'વાર્તાનો બોધ', hi: 'कहानी की सीख', en: 'Moral of the Story' })}
-                        </Text>
+                        </CText>
                       </View>
                     </View>
-                    <Text style={[styles.scrollText, eyeComfort && { color: BEDTIME_THEME.textBody }]}>
+                    <CText style={[styles.scrollText, eyeComfort && { color: BEDTIME_THEME.textBody }]}>
                       {getStoryMoral(selectedStory, activeLang)}
-                    </Text>
+                    </CText>
                     <View style={styles.scrollStars}>
                       <Art.StarArt size={28} />
                       <Art.StarArt size={34} />
@@ -1104,9 +1134,6 @@ export default function StoryModeScreen() {
                         },
                       ]}
                     >
-                      {/* Page fold down the middle of the open book */}
-                      <View pointerEvents="none" style={styles.bookFold} />
-
                       {/* Illustrated picture-book stage (fixed 240px, radius 24, cover) */}
                       <View style={styles.stage}>
                         <StoryIllustration
@@ -1154,7 +1181,7 @@ export default function StoryModeScreen() {
                               <VolumeIcon size={24} color="#FFFFFF" strokeWidth={2.8} />
                             )}
                           </View>
-                          <Text
+                          <CText
                             style={[
                               styles.speakerBtnText,
                               isNarrating ? styles.speakerBtnTextActive : styles.speakerBtnTextIdle,
@@ -1167,17 +1194,17 @@ export default function StoryModeScreen() {
                                   ? 'पढ़ना रोकें'
                                   : 'વાર્તા અટકાવો'
                               : tr(activeLang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
-                          </Text>
+                          </CText>
                         </View>
                         {isNarrating && (
                           <View style={styles.narratingIndicator}>
-                            <Text style={styles.narratingIndicatorText}>
+                            <CText style={styles.narratingIndicatorText}>
                               {activeLang === 'en'
                                 ? 'Speaking with Karaoke Word Glow...'
                                 : activeLang === 'hi'
                                   ? 'शब्द-दर-शब्द वाचन शुरू है...'
                                   : 'શબ્દે-શબ્દ વાર્તા વંચાઈ રહી છે...'}
-                            </Text>
+                            </CText>
                           </View>
                         )}
                       </TouchableOpacity>
@@ -1209,9 +1236,9 @@ export default function StoryModeScreen() {
                             ]}
                           >
                             <Art.QuestionBubbleArt size={30} />
-                            <Text style={[styles.choicePrompt, { marginBottom: 0, flexShrink: 1 }, eyeComfort && { color: BEDTIME_THEME.textBody }]}>
+                            <CText style={[styles.choicePrompt, { marginBottom: 0, flexShrink: 1 }, eyeComfort && { color: BEDTIME_THEME.textBody }]}>
                               {getChoiceQuestion(currentScene.choice, activeLang)}
-                            </Text>
+                            </CText>
                           </TouchableOpacity>
                           <View style={styles.optionsList}>
                             {currentScene.choice.options.map((opt: StoryChoiceOption, oIdx: number) => (
@@ -1226,20 +1253,20 @@ export default function StoryModeScreen() {
                                 <View style={styles.choicePointer}>
                                   <Glyph name="next" size={20} color="#FFFFFF" strokeWidth={3.4} />
                                 </View>
-                                <Text style={styles.choiceText} numberOfLines={2}>
+                                <CText style={styles.choiceText} numberOfLines={2}>
                                   {getChoiceOptionText(opt, activeLang)}
-                                </Text>
+                                </CText>
                               </ClayButton>
                             ))}
                             {choiceFeedback && (
                               <SpeechBubble tone={choiceFeedback.good ? 'mint' : 'sun'} pointer="top" pointerAt={0.5}>
                                 <View style={styles.feedbackRow}>
                                   {choiceFeedback.good ? <Art.StarArt size={26} /> : <Art.ChatBubbleArt size={26} />}
-                                  <Text style={styles.feedbackText}>{choiceFeedback.text}</Text>
+                                  <CText style={styles.feedbackText}>{choiceFeedback.text}</CText>
                                   {choiceFeedback.good && (
                                     <View style={styles.feedbackCoinBadge}>
                                       <GoldCoinIcon size={16} />
-                                      <Text style={styles.feedbackCoinText}>+{formatNumberDigits(10, activeLang)}</Text>
+                                      <CText style={styles.feedbackCoinText}>+{formatNumberDigits(10, activeLang)}</CText>
                                     </View>
                                   )}
                                 </View>
@@ -1300,6 +1327,16 @@ export default function StoryModeScreen() {
 }
 
 const styles = StyleSheet.create({
+  headline: { flex: 1 },
+  bookHero: { padding: 0, borderWidth: 3, borderRadius: 30 },
+  heroTag: { position: 'absolute', left: 14, top: 14, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.92)' },
+  heroTagText: { fontSize: 13, lineHeight: 19, fontWeight: '700', color: cloudColors.navy },
+  heroCopy: { position: 'absolute', left: 16, right: 14, bottom: 14, flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+  heroCopyText: { flex: 1, minWidth: 0 },
+  heroTitle: { fontSize: 23, lineHeight: 33, fontWeight: '800', color: '#FFFFFF' },
+  heroMeta: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: 'rgba(255,255,255,0.9)' },
+  bookFooterText: { flex: 1, minWidth: 0, gap: 2 },
+  playDot: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: cloudColors.peach, ...cloudShadow.peach },
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -1323,7 +1360,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: kidPalette.softBorder,
     overflow: 'hidden',
-    ...clayShadow(2),
+    ...cloudShadow.small,
   },
   shelfHeroEmoji: {
     fontSize: 54,
@@ -1345,40 +1382,20 @@ const styles = StyleSheet.create({
     gap: 18,
     alignItems: 'stretch',
   },
-  book: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 8,
-    overflow: 'hidden',
-    flex: 1,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 4,
-  },
+  book: { backgroundColor: cloudColors.glassStrong, borderRadius: 26, borderWidth: 1.5, borderColor: '#FFFFFF', padding: 7, flex: 1, ...cloudShadow.card },
   bookSpine: {
     position: 'absolute',
     left: 0,
     top: 0,
     bottom: 0,
-    width: 10,
+    width: 0,
     zIndex: 2,
-    opacity: 0.9,
   },
   bookHeader: {
     borderWidth: 0,
     borderBottomWidth: 2,
   },
-  bookBody: {
-    padding: 16,
-    paddingLeft: 22,
-    gap: 10,
-    flex: 1,
-    justifyContent: 'space-between',
-  },
+  bookBody: { paddingHorizontal: 6, paddingTop: 8, paddingBottom: 5, gap: 6, flex: 1, justifyContent: 'space-between' },
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1391,14 +1408,13 @@ const styles = StyleSheet.create({
     gap: 5,
     borderRadius: 16,
     borderWidth: 0,
-    borderBottomWidth: 3,
     borderBottomColor: 'rgba(43,39,87,0.12)',
     paddingHorizontal: 11,
     paddingVertical: 4,
   },
   badgeNeutral: {
-    backgroundColor: '#FFF4D6',
-    borderBottomColor: '#FFCF45',
+    backgroundColor: '#FFF0C7',
+    borderBottomColor: '#FFC23D',
   },
   badgeText: {
     fontSize: 15,
@@ -1407,21 +1423,10 @@ const styles = StyleSheet.create({
   badgeTextNeutral: {
     fontSize: 15,
     fontWeight: '900',
-    color: '#8A4B00',
+    color: '#B86E00',
   },
-  bookTitle: {
-    fontSize: 21,
-    fontWeight: '900',
-    color: '#2B2757',
-    lineHeight: 29,
-    minHeight: 58,
-  },
-  bookFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 2,
-  },
+  bookTitle: { fontSize: 16, lineHeight: 23, fontWeight: '800', color: cloudColors.navy },
+  bookFooter: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   difficultyStarsRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1433,22 +1438,11 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   pagesText: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '700',
     color: kidPalette.inkMuted,
   },
-  readPill: {
-    minHeight: 54,
-    borderRadius: 27,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FF7563',
-    borderTopWidth: 2,
-    borderTopColor: '#FF9F91',
-    borderBottomWidth: 6,
-    borderBottomColor: '#CF4232',
-    paddingHorizontal: 18,
-  },
+  readPill: { flexDirection: 'row', gap: 6, minHeight: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cloudColors.peach, paddingHorizontal: 16, ...cloudShadow.peach },
   readPillContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1456,12 +1450,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   readPillText: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    textShadowColor: '#CF4232',
-    textShadowOffset: { width: 0, height: 1.5 },
-    textShadowRadius: 1,
+    fontSize: 15,
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
 
   // ---------- Reader ----------
@@ -1474,44 +1465,32 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingLeft: 8,
     paddingRight: 10,
-    backgroundColor: kidPalette.surface,
-    borderRadius: kidRadii.card,
-    borderWidth: 2,
-    borderColor: kidPalette.softBorder,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 26,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    borderBottomColor: 'rgba(255,255,255,0.95)',
   },
   pagePill: {
-    borderRadius: kidRadii.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderBottomWidth: 4,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   pagePillText: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '900',
   },
   bookOpen: {
-    backgroundColor: '#FFF9F0',
+    backgroundColor: cloudColors.glassStrong,
     borderRadius: 32,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 9,
-    borderBottomColor: '#EBCB98',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     padding: 14,
     gap: 14,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 4, height: 12 },
-    shadowOpacity: 0.16,
-    shadowRadius: 16,
-    elevation: 6,
-  },
-  bookFold: {
-    position: 'absolute',
-    top: 10,
-    bottom: 10,
-    left: '50%',
-    width: 2,
-    marginLeft: -1,
-    backgroundColor: 'rgba(0,0,0,0.03)',
+    ...cloudShadow.card,
   },
   stage: {
     height: 240,
@@ -1521,30 +1500,22 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     minWidth: 240,
     maxWidth: '100%',
-    minHeight: 62,
-    paddingHorizontal: spacing.lg + 6,
-    paddingVertical: spacing.sm + 4,
-    borderRadius: 31,
+    minHeight: 60,
+    paddingLeft: 10,
+    paddingRight: spacing.lg + 6,
+    paddingVertical: 10,
+    borderRadius: 30,
     marginBottom: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 2,
-    borderBottomWidth: 7,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 4,
   },
   speakerBtnIdle: {
-    backgroundColor: '#FF7563',
-    borderTopColor: '#FF9F91',
-    borderBottomColor: '#CF4232',
+    backgroundColor: cloudColors.peach,
+    ...cloudShadow.peach,
   },
   speakerBtnActive: {
-    backgroundColor: '#A88BFF',
-    borderTopColor: '#C3B0FF',
-    borderBottomColor: '#7457DA',
+    backgroundColor: cloudColors.navy,
+    ...cloudShadow.navy,
   },
   speakerBtnInner: {
     flexDirection: 'row',
@@ -1553,12 +1524,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   speakerIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.22)',
+    backgroundColor: cloudColors.navy,
   },
   stopSquare: {
     width: 16,
@@ -1567,16 +1538,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   speakerBtnText: {
-    fontSize: 19,
-    lineHeight: 26,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    textShadowColor: 'rgba(43,39,87,0.3)',
-    textShadowOffset: { width: 0, height: 1.5 },
-    textShadowRadius: 1,
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
   speakerBtnTextIdle: {
-    color: '#FFFFFF',
+    color: cloudColors.navy,
   },
   speakerBtnTextActive: {
     color: '#FFFFFF',
@@ -1586,31 +1554,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   narratingIndicatorText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '600',
+    color: 'rgba(255,255,255,0.85)',
   },
   choiceBox: {
     width: '100%',
-    backgroundColor: '#FFF4D6',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#FFCF45',
+    backgroundColor: '#FFF0C7',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     borderRadius: 26,
     padding: spacing.lg,
     marginBottom: spacing.lg,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 4,
+    ...cloudShadow.card,
   },
   choicePrompt: {
     fontSize: 18,
     lineHeight: 26,
     fontWeight: '900',
-    color: '#6B3B00',
+    color: '#B86E00',
     marginBottom: spacing.md,
     textAlign: 'center',
   },
@@ -1700,8 +1662,6 @@ const styles = StyleSheet.create({
     backgroundColor: kidTones.sun.tint,
     borderWidth: 3,
     borderColor: kidTones.sun.fill,
-    borderBottomWidth: 8,
-    borderBottomColor: kidTones.sun.edge,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1726,8 +1686,6 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     paddingHorizontal: 18,
     paddingVertical: 8,
-    borderBottomWidth: 5,
-    borderBottomColor: kidTones.sun.edge,
   },
   coinPileEmoji: {
     fontSize: 22,
@@ -1739,16 +1697,14 @@ const styles = StyleSheet.create({
   },
   scroll: {
     width: '100%',
-    backgroundColor: '#FFF4D6',
-    borderRadius: 18,
+    backgroundColor: '#FFF6DE',
+    borderRadius: 26,
     borderWidth: 2,
-    borderColor: '#F2C46D',
+    borderColor: '#FFFFFF',
     paddingVertical: 28,
     paddingHorizontal: 22,
     alignItems: 'center',
     marginVertical: 8,
-    borderBottomWidth: 6,
-    borderBottomColor: '#F0A71D',
   },
   scrollRoll: {
     position: 'absolute',
@@ -1756,9 +1712,9 @@ const styles = StyleSheet.create({
     right: -6,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#F2C46D',
-    borderBottomWidth: 3,
-    borderBottomColor: '#D99A2B',
+    backgroundColor: '#FFC23D',
+    borderTopWidth: 2,
+    borderTopColor: '#FFC23D',
   },
   scrollRollTop: {
     top: -8,
@@ -1768,22 +1724,20 @@ const styles = StyleSheet.create({
   },
   scrollRibbon: {
     alignSelf: 'center',
-    backgroundColor: '#FF7563',
+    backgroundColor: '#FF6B81',
     borderRadius: 14,
     paddingHorizontal: 20,
     paddingVertical: 7,
     marginBottom: 12,
     borderTopWidth: 2,
-    borderTopColor: '#FF9F91',
-    borderBottomWidth: 5,
-    borderBottomColor: '#CF4232',
+    borderTopColor: '#FF6B81',
   },
   ribbonTail: {
     position: 'absolute',
     top: 8,
     width: 18,
     height: 22,
-    backgroundColor: '#E11D48',
+    backgroundColor: '#FF6B81',
     zIndex: -1,
   },
   ribbonTailLeft: {
@@ -1802,7 +1756,7 @@ const styles = StyleSheet.create({
   scrollText: {
     fontSize: 18,
     fontWeight: '900',
-    color: '#78350F',
+    color: '#B86E00',
     textAlign: 'center',
     lineHeight: 27,
   },
@@ -1827,22 +1781,16 @@ const styles = StyleSheet.create({
   shelfContainer: {
     gap: 18,
   },
-  shelfHeading: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
+  shelfHeading: { fontSize: 19, lineHeight: 28, fontWeight: '800', color: cloudColors.navy },
   /* AI Magic Story Banner */
   magicBannerCard: {
-    backgroundColor: '#A88BFF',
+    backgroundColor: '#7C79E6',
     borderRadius: radii.card,
     padding: spacing.md + 4,
     marginBottom: spacing.lg,
     overflow: 'hidden',
     borderWidth: 2,
     borderColor: '#A78BFA',
-    borderBottomWidth: 6,
-    borderBottomColor: '#7457DA',
   },
   magicBannerTopStrip: {
     flexDirection: 'row',
@@ -1856,14 +1804,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#E6E2FD',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: radii.full,
   },
   magicAiTagText: {
     color: '#6D28D9',
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
@@ -1871,15 +1819,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEF08A',
+    backgroundColor: '#FFF0C7',
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: radii.full,
     borderWidth: 1.5,
-    borderColor: '#FDE047',
+    borderColor: '#FFC23D',
   },
   comingSoonBadgeText: {
-    color: '#854D0E',
+    color: '#B86E00',
     fontSize: 10.5,
     fontWeight: '700',
     letterSpacing: 0.4,
@@ -1888,15 +1836,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FEF08A',
+    backgroundColor: '#FFF0C7',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radii.full,
     borderWidth: 1,
-    borderColor: '#FDE047',
+    borderColor: '#FFC23D',
   },
   magicRewardTagText: {
-    color: '#854D0E',
+    color: '#B86E00',
     fontSize: 15,
     fontWeight: '700',
   },
@@ -1938,7 +1886,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   magicBannerSub: {
-    color: '#EDE9FE',
+    color: '#E6E2FD',
     fontSize: 15,
     fontWeight: '700',
     lineHeight: 21,
@@ -1948,15 +1896,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#A88BFF',
+    backgroundColor: '#7C79E6',
     borderRadius: kidRadii.pill,
     paddingVertical: 12,
     paddingHorizontal: 20,
     marginTop: spacing.md,
     borderWidth: 1.5,
     borderColor: '#C4B5FD',
-    borderBottomWidth: 4,
-    borderBottomColor: '#7457DA',
     alignSelf: 'stretch',
   },
   magicBannerCtaText: {
@@ -1988,7 +1934,7 @@ const styles = StyleSheet.create({
     color: kidPalette.ink,
   },
   savedCountPill: {
-    backgroundColor: '#E0F2FE',
+    backgroundColor: '#DCEBFF',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: radii.full,
@@ -2003,16 +1949,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F4F2FF',
     borderWidth: 2,
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 4,
-    borderBottomColor: '#ABBDD5',
+    borderColor: '#FFFFFF',
   },
   savedClearBtnText: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#5F5A8E',
+    color: '#6B6F8E',
   },
   savedScrollRow: {
     flexDirection: 'row',
@@ -2028,7 +1972,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 22,
     borderWidth: 2,
-    borderBottomWidth: 6,
     overflow: 'hidden',
   },
   savedStage: {
@@ -2048,11 +1991,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.95)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    ...cloudShadow.card,
   },
   savedStageArt: {
     width: 76,
@@ -2088,14 +2027,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: '#DDD6FE',
-    shadowColor: '#6D28D9',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    elevation: 1,
+    ...cloudShadow.card,
   },
   savedMagicPillText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '800',
     color: '#6D28D9',
   },
@@ -2110,11 +2045,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    elevation: 2,
+    ...cloudShadow.card,
   },
   savedCompanionCameoImg: {
     width: 26,
@@ -2148,7 +2079,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   savedBadgeText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
   },
   savedPagesBadge: {
@@ -2157,7 +2088,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   savedPagesText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: kidPalette.inkMuted,
   },
@@ -2172,7 +2103,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    borderBottomWidth: 4,
     borderRadius: 16,
     paddingVertical: 9,
     paddingHorizontal: 12,
@@ -2192,28 +2122,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF0C7',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 12,
     borderWidth: 2,
     borderColor: '#FDE68A',
     alignSelf: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#FED636',
   },
   feedbackCoinText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#B45309',
+    color: '#B86E00',
   },
   magicChip: {
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E3D8F1',
+    borderColor: '#FFFFFF',
     paddingVertical: 10,
     paddingHorizontal: 8,
     alignItems: 'center',
@@ -2224,7 +2150,7 @@ const styles = StyleSheet.create({
   magicChipLabel: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#2B2757',
+    color: '#1F2340',
     textAlign: 'center',
     lineHeight: 21,
   },
@@ -2233,21 +2159,8 @@ const styles = StyleSheet.create({
     height: 64,
     marginBottom: 6,
   },
-  eyeComfortBar: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-  },
-  eyeComfortPill: {
-    backgroundColor: '#FFFBEB',
-    borderWidth: 2,
-    borderColor: '#FDE68A',
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderBottomWidth: 6,
-    borderBottomColor: '#FED636',
-  },
+  eyeComfortBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  eyeComfortPill: { width: 48, height: 48, borderRadius: 24, backgroundColor: cloudColors.glassStrong, borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...cloudShadow.chip },
   eyeComfortPillActive: {
     backgroundColor: BEDTIME_THEME.barBg,
     borderColor: '#FBBF24',
@@ -2255,7 +2168,7 @@ const styles = StyleSheet.create({
   eyeComfortPillText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#92400E',
+    color: cloudColors.navy,
   },
   eyeComfortPillTextActive: {
     color: '#FDE68A',
@@ -2267,10 +2180,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 1.5,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#FFCF45',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   readerNightBtnActive: {
     backgroundColor: BEDTIME_THEME.pillBg,

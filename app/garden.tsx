@@ -27,6 +27,8 @@ import { AppGlobalBackground } from '../src/components/common/AppGlobalBackgroun
 import { formatNumberDigits } from '../src/utils/languageData';
 import type { TimerHandle } from '../src/utils/runtime';
 import Svg, { Path, Circle, Rect, Ellipse, Defs, LinearGradient, Stop } from 'react-native-svg';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
+import { useCloudStyles } from '../src/components/games/useCloudStyles';
 import {
   GARDEN_SUPPLY_OFFERS,
   GARDEN_DECORATION_ITEMS,
@@ -112,6 +114,7 @@ function ShopItemArt({ itemId, size = 40 }: { itemId: string; size?: number }) {
 }
 
 export default function VirtualGardenScreen() {
+  const styles = useCloudStyles(baseStyles);
   const { progress, updateProgress, spendCoins, addCoins, speak, language } = useApp();
   const activeLang = language || 'en';
 
@@ -526,53 +529,8 @@ export default function VirtualGardenScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        {/* Garden Inventory Status */}
-        <View style={[styles.statusBar, shadows.soft]}>
-          <View style={styles.statusCol}>
-            <Art.DropArt size={30} />
-            <Text style={styles.statusVal}>
-              {activeLang === 'en'
-                ? `${formatNumberDigits(waterCount, activeLang)} Drops`
-                : activeLang === 'hi'
-                ? `${formatNumberDigits(waterCount, activeLang)} बूंदें`
-                : `${formatNumberDigits(waterCount, activeLang)} ટીપાં`}
-            </Text>
-            <Text style={styles.statusLabel}>{activeLang === 'en' ? 'Water' : activeLang === 'hi' ? 'पानी' : 'પાણી'}</Text>
-          </View>
-          <View style={styles.statusDivider} />
-          <View style={styles.statusCol}>
-            <Art.SproutArt size={30} />
-            <Text style={styles.statusVal}>
-              {activeLang === 'en'
-                ? `${formatNumberDigits(seedCount, activeLang)} Seeds`
-                : activeLang === 'hi'
-                ? `${formatNumberDigits(seedCount, activeLang)} बीज`
-                : `${formatNumberDigits(seedCount, activeLang)} બીજ`}
-            </Text>
-            <Text style={styles.statusLabel}>{activeLang === 'en' ? 'Seeds' : activeLang === 'hi' ? 'बीज' : 'બીજ'}</Text>
-          </View>
-          <View style={styles.statusDivider} />
-          <View style={styles.statusCol}>
-            <GoldCoinIcon size={28} />
-            <Text style={styles.statusVal}>{formatNumberDigits(coins, activeLang)}</Text>
-            <Text style={styles.statusLabel}>{activeLang === 'en' ? 'Coins' : activeLang === 'hi' ? 'सिक्के' : 'સિક્કા'}</Text>
-          </View>
-        </View>
-
-        {/* Tip banner */}
-        <View style={[styles.tipCard, styles.rowCenter]}>
-          <ClayBadgeToken art={SUBJECT_CARD_ART.logic} tone="gold" size={34} />
-          <Text style={[styles.tipText, { flex: 1 }]}>
-            {activeLang === 'en'
-              ? 'Tip: The more lessons and games you complete, the more water and seeds you earn for your garden!'
-              : activeLang === 'hi'
-              ? 'सलाह: आप जितने अधिक पाठ और खेल पूरे करेंगे, आपके बगीचे के लिए उतना ही अधिक पानी और बीज मिलेंगे!'
-              : 'ટીપ: તમે જેટલા વધુ પાઠ અને રમતો રમશો, તેટલું વધારે પાણી અને બીજ બગીચા માટે મળશે!'}
-          </Text>
-        </View>
-
         {/* Live Decorated Garden Lawn */}
-        <View style={[styles.lawnCard, shadows.soft]}>
+        <View style={styles.lawnCard}>
           <View style={styles.lawnHeader}>
             <Text style={styles.lawnTitle}>
               {activeLang === 'en'
@@ -588,18 +546,18 @@ export default function VirtualGardenScreen() {
             </View>
           </View>
           <View style={styles.lawnSceneBox}>
-            <Svg width="100%" height={124} viewBox="0 0 360 124" preserveAspectRatio="none">
+            <Svg width="100%" height={180} viewBox="0 0 360 124" preserveAspectRatio="xMidYMid slice">
               <Defs>
                 <LinearGradient id="lawnSkyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor="#BAE6FD" />
-                  <Stop offset="1" stopColor="#ECFDF5" />
+                  <Stop offset="0" stopColor="#CFE2FF" />
+                  <Stop offset="1" stopColor="#F3FBFF" />
                 </LinearGradient>
                 <LinearGradient id="lawnHillGrad" x1="0" y1="0" x2="0" y2="1">
                   <Stop offset="0" stopColor="#86EFAC" />
                   <Stop offset="1" stopColor="#22C55E" />
                 </LinearGradient>
               </Defs>
-              <Rect x="0" y="0" width="360" height="124" rx="16" fill="url(#lawnSkyGrad)" />
+              <Rect x="0" y="0" width="360" height="124" fill="url(#lawnSkyGrad)" />
               <Circle cx="308" cy="28" r="18" fill="#FACC15" opacity={0.92} />
               <Ellipse cx="96" cy="30" rx="28" ry="10" fill="#FFFFFF" opacity={0.85} />
               <Ellipse cx="212" cy="24" rx="22" ry="8" fill="#FFFFFF" opacity={0.75} />
@@ -648,6 +606,39 @@ export default function VirtualGardenScreen() {
           </View>
         </View>
 
+        {/* Garden Inventory Status */}
+        <View style={styles.statusBar}>
+          <View style={styles.statusCol}>
+            <Art.DropArt size={30} />
+            <Text style={styles.statusVal}>
+              {activeLang === 'en'
+                ? `${formatNumberDigits(waterCount, activeLang)} Drops`
+                : activeLang === 'hi'
+                ? `${formatNumberDigits(waterCount, activeLang)} बूंदें`
+                : `${formatNumberDigits(waterCount, activeLang)} ટીપાં`}
+            </Text>
+            <Text style={styles.statusLabel}>{activeLang === 'en' ? 'Water' : activeLang === 'hi' ? 'पानी' : 'પાણી'}</Text>
+          </View>
+          <View style={styles.statusDivider} />
+          <View style={styles.statusCol}>
+            <Art.SproutArt size={30} />
+            <Text style={styles.statusVal}>
+              {activeLang === 'en'
+                ? `${formatNumberDigits(seedCount, activeLang)} Seeds`
+                : activeLang === 'hi'
+                ? `${formatNumberDigits(seedCount, activeLang)} बीज`
+                : `${formatNumberDigits(seedCount, activeLang)} બીજ`}
+            </Text>
+            <Text style={styles.statusLabel}>{activeLang === 'en' ? 'Seeds' : activeLang === 'hi' ? 'बीज' : 'બીજ'}</Text>
+          </View>
+          <View style={styles.statusDivider} />
+          <View style={styles.statusCol}>
+            <GoldCoinIcon size={28} />
+            <Text style={styles.statusVal}>{formatNumberDigits(coins, activeLang)}</Text>
+            <Text style={styles.statusLabel}>{activeLang === 'en' ? 'Coins' : activeLang === 'hi' ? 'सिक्के' : 'સિક્કા'}</Text>
+          </View>
+        </View>
+
         {/* Plants Plots Grid */}
         <Text style={styles.sectionTitle}>
           {activeLang === 'en' ? 'Garden Pots:' : activeLang === 'hi' ? 'बगीचे के गमले:' : 'બગીચાના કૂંડાઓ:'}
@@ -658,7 +649,7 @@ export default function VirtualGardenScreen() {
             const isFull = plant.stage >= plant.maxStage;
 
             return (
-              <View key={plant.id} style={[styles.plantCard, shadows.card]}>
+              <View key={plant.id} style={styles.plantCard}>
                 <View style={styles.potVisual}>
                   <View style={styles.plantEmoji}>{React.createElement(display.icon, { size: display.artSize })}</View>
                   <View style={styles.potGraphic}>
@@ -683,7 +674,7 @@ export default function VirtualGardenScreen() {
                   activeOpacity={0.8}
                 >
                   <View style={styles.rowCenter}>
-                    <Glyph name={isFull ? 'sparkle' : 'drop'} size={14} color="#FFFFFF" strokeWidth={2} />
+                    <Glyph name={isFull ? 'sparkle' : 'drop'} size={15} color={cloudColors.navy} strokeWidth={2.2} />
                     <Text style={styles.waterBtnText}>
                       {isFull
                         ? (activeLang === 'en' ? 'Fully Grown!' : activeLang === 'hi' ? 'पूरी तरह बड़ा हो गया!' : 'સંપૂર્ણ મોટો થયો!')
@@ -697,7 +688,7 @@ export default function VirtualGardenScreen() {
         </View>
 
         {/* Seed Planting Shop */}
-        <View style={[styles.seedSection, shadows.soft]}>
+        <View style={styles.seedSection}>
           <View style={styles.rowCenter}>
             <Art.SproutArt size={28} />
             <Text style={[styles.seedSectionTitle, { flexShrink: 1 }]}>
@@ -727,7 +718,7 @@ export default function VirtualGardenScreen() {
                 </Text>
                 <View style={styles.rowCenter}>
                   <Text style={styles.seedCost}>-{formatNumberDigits(1, activeLang)}</Text>
-                  <Glyph name="sprout" size={12} color="#15803D" strokeWidth={2} />
+                  <Glyph name="sprout" size={14} color={cloudColors.success} strokeWidth={2} />
                 </View>
               </TouchableOpacity>
             ))}
@@ -735,7 +726,7 @@ export default function VirtualGardenScreen() {
         </View>
 
         {/* Magic Garden Coin Shop */}
-        <View style={[styles.shopSection, shadows.soft]}>
+        <View style={styles.shopSection}>
           <View style={styles.shopHeaderRow}>
             <View style={{ flex: 1 }}>
               <Text style={styles.shopTitle}>
@@ -850,12 +841,24 @@ export default function VirtualGardenScreen() {
             })}
           </View>
         </View>
+        {/* Tip banner */}
+        <View style={[styles.tipCard, styles.rowCenter]}>
+          <ClayBadgeToken art={SUBJECT_CARD_ART.logic} tone="gold" size={34} />
+          <Text style={[styles.tipText, { flex: 1 }]}>
+            {activeLang === 'en'
+              ? 'Tip: The more lessons and games you complete, the more water and seeds you earn for your garden!'
+              : activeLang === 'hi'
+              ? 'सलाह: आप जितने अधिक पाठ और खेल पूरे करेंगे, आपके बगीचे के लिए उतना ही अधिक पानी और बीज मिलेंगे!'
+              : 'ટીપ: તમે જેટલા વધુ પાઠ અને રમતો રમશો, તેટલું વધારે પાણી અને બીજ બગીચા માટે મળશે!'}
+          </Text>
+        </View>
+
       </ScrollView>
 
       {/* Harvest celebration modal */}
       <Modal visible={!!harvestModal} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.harvestBox, shadows.card]}>
+          <View style={styles.harvestBox}>
             <View style={[styles.harvestEmoji, styles.rowCenter]}>
               <Art.FlowerArt size={48} />
               <Art.ButterflyArt size={48} />
@@ -884,200 +887,33 @@ export default function VirtualGardenScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  container: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxxl * 2,
-  },
-  statusBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    marginBottom: spacing.md,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
-    borderRadius: 26,
-  },
-  statusCol: {
-    alignItems: 'center',
-  },
-  statusVal: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  statusLabel: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#5F5A8E',
-  },
-  statusDivider: {
-    width: 1,
-    height: 36,
-    backgroundColor: '#EFE9FA',
-  },
-  tipCard: {
-    padding: spacing.md,
-    marginBottom: spacing.xl,
-    backgroundColor: '#FFF3C6',
-    borderRadius: 22,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#F5DCA8',
-  },
-  tipText: {
-    lineHeight: 18,
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#6B3B00',
-  },
-  sectionTitle: {
-    marginBottom: spacing.md,
-    fontSize: 21,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  plantsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-    marginBottom: spacing.xl,
-  },
-  plantCard: {
-    width: '47%',
-    padding: spacing.md,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#A5E496',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
-    backgroundColor: '#F1FBEE',
-    borderRadius: 28,
-  },
-  potVisual: {
-    alignItems: 'center',
-    marginVertical: spacing.xs,
-  },
-  plantEmoji: {
-    height: 64,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    marginBottom: -8,
-  },
-  potGraphic: {
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  potRim: {
-    width: 44,
-    height: 8,
-    borderColor: '#B45309',
-    backgroundColor: '#FF9A5C',
-    borderRadius: 6,
-    borderWidth: 0,
-    borderBottomWidth: 3,
-    borderBottomColor: '#D9682B',
-  },
-  potBody: {
-    width: 36,
-    height: 22,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-    marginTop: -1,
-    borderColor: '#92400E',
-    backgroundColor: '#F07A3A',
-    borderWidth: 0,
-    borderBottomWidth: 4,
-    borderBottomColor: '#B9531F',
-  },
-  plantName: {
-    marginTop: 4,
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  plantStageTag: {
-    marginTop: 2,
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#46A835',
-  },
-  plantDesc: {
-    textAlign: 'center',
-    marginVertical: spacing.xs,
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#5F5A8E',
-  },
-  waterBtn: {
-    backgroundColor: '#2D93D6',
-    borderTopWidth: 2,
-    borderTopColor: '#5CC6FF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#1F6FA8',
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radii.full,
-    width: '100%',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  waterBtnDisabled: {
-    backgroundColor: '#CFC9E6',
-    borderTopColor: '#E6E1F5',
-    borderBottomColor: '#ADA6D6',
-  },
-  waterBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '900',
-  },
-  seedSection: {
-    padding: spacing.lg,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
-    borderRadius: 28,
-  },
-  seedSectionTitle: {
-    fontSize: 19,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  seedSectionDesc: {
-    marginVertical: 4,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
-  },
+const baseStyles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: 'transparent' },
+  container: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 140 },
+  statusBar: { flexDirection: 'row', gap: 10, marginBottom: 20 },
+  statusCol: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
+  statusVal: { marginTop: 4, fontSize: 16, ...cloudFont('extrabold'), color: cloudColors.navy },
+  statusLabel: { fontSize: 14, ...cloudFont('medium'), color: cloudColors.grey },
+  statusDivider: { width: 0 },
+  tipCard: { padding: 14, marginTop: 20, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  tipText: { lineHeight: 21, fontSize: 15, ...cloudFont('medium'), color: cloudColors.navy },
+  sectionTitle: { marginBottom: 10, marginLeft: 4, fontSize: 18, ...cloudFont('extrabold'), color: cloudColors.navy },
+  plantsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginBottom: 22 },
+  plantCard: { width: '48%', paddingVertical: 14, paddingHorizontal: 10, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 28, ...cloudShadow.small },
+  potVisual: { alignItems: 'center', marginVertical: spacing.xs },
+  plantEmoji: { height: 64, alignItems: 'center', justifyContent: 'flex-end', marginBottom: -8 },
+  potGraphic: { alignItems: 'center', marginTop: 4 },
+  potRim: { width: 50, height: 9, backgroundColor: '#F49A62', borderRadius: 5 },
+  potBody: { width: 40, height: 26, borderBottomLeftRadius: 12, borderBottomRightRadius: 12, marginTop: -1, backgroundColor: '#E8834B' },
+  plantName: { marginTop: 6, fontSize: 17, ...cloudFont('extrabold'), color: cloudColors.navy, textAlign: 'center' },
+  plantStageTag: { marginTop: 4, fontSize: 14, ...cloudFont('bold'), color: cloudColors.success, backgroundColor: cloudColors.mint, borderRadius: 12, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 2 },
+  plantDesc: { textAlign: 'center', marginVertical: 6, fontSize: 14, lineHeight: 19, ...cloudFont('medium'), color: cloudColors.grey },
+  waterBtn: { backgroundColor: cloudColors.peach, minHeight: 48, justifyContent: 'center', paddingHorizontal: 8, borderRadius: 24, width: '100%', alignItems: 'center', marginTop: 4, ...cloudShadow.peach },
+  waterBtnDisabled: { backgroundColor: cloudColors.lav, boxShadow: 'none' },
+  waterBtnText: { color: cloudColors.navy, fontSize: 15, ...cloudFont('extrabold') },
+  seedSection: { padding: 18, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 30, ...cloudShadow.card },
+  seedSectionTitle: { fontSize: 18, ...cloudFont('extrabold'), color: cloudColors.navy },
+  seedSectionDesc: { marginVertical: 4, fontSize: 15, lineHeight: 21, ...cloudFont('medium'), color: cloudColors.grey },
   seedChoicesRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -1085,355 +921,52 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.md,
   },
-  seedChoiceBtn: {
-    width: '30%',
-    padding: spacing.sm,
-    alignItems: 'center',
-    backgroundColor: '#FFF0D9',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#FFCE85',
-    borderRadius: 22,
-  },
-  seedChoiceIcon: {
-    alignItems: 'center',
-  },
-  seedChoiceName: {
-    marginTop: 2,
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  seedCost: {
-    marginTop: 2,
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#2F7F22',
-  },
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.xl,
-    backgroundColor: 'rgba(40, 30, 90, 0.62)',
-  },
-  harvestBox: {
-    padding: spacing.xl,
-    alignItems: 'center',
-    maxWidth: 360,
-    width: '100%',
-    backgroundColor: '#FFF9F0',
-    borderRadius: 30,
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 9,
-    borderBottomColor: '#E8D3B4',
-  },
-  harvestEmoji: {
-    marginBottom: spacing.md,
-  },
-  rowCenter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  harvestTitle: {
-    textAlign: 'center',
-    marginBottom: spacing.xs,
-    fontSize: 23,
-    fontWeight: '900',
-    color: '#46A835',
-  },
-  harvestDesc: {
-    textAlign: 'center',
-    marginBottom: spacing.lg,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-  },
-  harvestCloseBtn: {
-    backgroundColor: '#46A835',
-    borderTopWidth: 2,
-    borderTopColor: '#7FD86C',
-    borderBottomWidth: 6,
-    borderBottomColor: '#2F7F22',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radii.full,
-  },
-  harvestCloseText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '900',
-  },
-  lawnCard: {
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#7FD86C',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
-    backgroundColor: '#E3F7DE',
-    borderRadius: 28,
-  },
-  lawnHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: spacing.sm,
-  },
-  lawnTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#1F5A14',
-  },
-  lawnCountBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radii.full,
-    backgroundColor: '#7FD86C',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-    borderBottomWidth: 4,
-    borderBottomColor: '#46A835',
-  },
-  lawnCountText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#1F5A14',
-  },
-  lawnSceneBox: {
-    position: 'relative',
-    overflow: 'hidden',
-    height: 124,
-    borderRadius: 22,
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-  },
-  lawnItemsOverlay: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 8,
-    height: 60,
-  },
-  lawnDecorSlot: {
-    position: 'absolute',
-    bottom: 2,
-  },
-  lawnDecorLeft: {
-    left: 24,
-    bottom: 6,
-  },
-  lawnDecorCenter: {
-    left: '50%',
-    marginLeft: -24,
-    bottom: 4,
-  },
-  lawnDecorRight: {
-    right: 26,
-    bottom: 22,
-  },
-  lawnEmptyHint: {
-    position: 'absolute',
-    left: 16,
-    right: 16,
-    bottom: 10,
-    alignItems: 'center',
-  },
-  lawnEmptyText: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    overflow: 'hidden',
-    textAlign: 'center',
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#1F5A14',
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderRadius: radii.full,
-  },
-  shopSection: {
-    marginTop: spacing.lg,
-    padding: spacing.md,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#FFCE85',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
-    backgroundColor: '#FFF8EC',
-    borderRadius: 28,
-  },
-  shopHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  shopTitle: {
-    fontSize: 19,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
-  shopSubtitle: {
-    marginTop: 2,
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#5F5A8E',
-  },
-  shopCoinPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    borderColor: '#F59E0B',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    backgroundColor: '#FFD84A',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#FFE88A',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D9A000',
-    borderRadius: radii.full,
-  },
-  shopCoinText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
-  shopFeedbackBanner: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    marginBottom: spacing.sm,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-  },
-  shopFeedbackSuccess: {
-    backgroundColor: '#E3F7DE',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#7FD86C',
-  },
-  shopFeedbackWarn: {
-    backgroundColor: '#FFF3C6',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#FFCF45',
-  },
-  shopFeedbackText: {
-    textAlign: 'center',
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#1F5A14',
-  },
-  shopFeedbackTextWarn: {
-    color: '#6B3B00',
-  },
-  shopGroupLabel: {
-    marginBottom: spacing.sm,
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  shopGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    justifyContent: 'space-between',
-  },
-  shopItemCard: {
-    width: '48%',
-    padding: spacing.sm,
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#FFCE85',
-  },
-  shopItemCardOwned: {
-    backgroundColor: '#F1FBEE',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#7FD86C',
-  },
-  shopArtCircle: {
-    width: 56,
-    height: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-    borderColor: '#FDE68A',
-    borderRadius: 28,
-    backgroundColor: '#FFF3C6',
-    borderWidth: 0,
-    borderBottomWidth: 3,
-    borderBottomColor: '#F5DCA8',
-  },
-  shopArtCircleOwned: {
-    borderColor: '#A5E496',
-    backgroundColor: '#E3F7DE',
-    borderBottomColor: '#A5E496',
-  },
-  shopItemTitle: {
-    textAlign: 'center',
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  shopItemDesc: {
-    textAlign: 'center',
-    marginTop: 2,
-    marginBottom: spacing.xs,
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#5F5A8E',
-  },
-  shopBuyBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderColor: '#F59E0B',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: '#FFD84A',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#FFE88A',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D9A000',
-    borderRadius: radii.full,
-  },
-  shopBuyBadgeText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
-  shopOwnedBadge: {
-    borderColor: '#4ADE80',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    backgroundColor: '#7FD86C',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-    borderBottomWidth: 4,
-    borderBottomColor: '#46A835',
-    borderRadius: radii.full,
-  },
-  shopOwnedText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#1F5A14',
-  },
+  seedChoiceBtn: { width: '31%', minHeight: 110, paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: cloudColors.mint, borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 22 },
+  seedChoiceIcon: { alignItems: 'center' },
+  seedChoiceName: { marginTop: 4, fontSize: 15, textAlign: 'center', ...cloudFont('bold'), color: cloudColors.navy },
+  seedCost: { marginTop: 2, fontSize: 14, ...cloudFont('extrabold'), color: cloudColors.success },
+  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: 'rgba(31,35,64,0.45)' },
+  harvestBox: { padding: 24, alignItems: 'center', maxWidth: 360, width: '100%', backgroundColor: '#F7F5FF', borderRadius: 38, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.popup },
+  harvestEmoji: { marginBottom: spacing.md },
+  rowCenter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  harvestTitle: { textAlign: 'center', marginBottom: 4, fontSize: 24, ...cloudFont('extrabold'), color: cloudColors.navy },
+  harvestDesc: { textAlign: 'center', marginBottom: 20, fontSize: 15, lineHeight: 22, ...cloudFont('medium'), color: cloudColors.grey },
+  harvestCloseBtn: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', minHeight: 56, backgroundColor: cloudColors.peach, borderRadius: 28, ...cloudShadow.peach },
+  harvestCloseText: { color: cloudColors.navy, fontSize: 16, ...cloudFont('extrabold') },
+  lawnCard: { padding: 5, marginBottom: 16, backgroundColor: '#FFFFFF', borderRadius: 32, ...cloudShadow.card },
+  lawnHeader: { position: 'absolute', left: 16, right: 16, bottom: 16, zIndex: 3, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  lawnTitle: { flexShrink: 1, fontSize: 14, ...cloudFont('bold'), color: cloudColors.navy, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 16, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5 },
+  lawnCountBadge: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 16, backgroundColor: cloudColors.navy },
+  lawnCountText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },
+  lawnSceneBox: { position: 'relative', overflow: 'hidden', height: 180, borderRadius: 27 },
+  lawnItemsOverlay: { position: 'absolute', left: 0, right: 0, bottom: 8, height: 60 },
+  lawnDecorSlot: { position: 'absolute', bottom: 2 },
+  lawnDecorLeft: { left: 24, bottom: 6 },
+  lawnDecorCenter: { left: '50%', marginLeft: -24, bottom: 4 },
+  lawnDecorRight: { right: 26, bottom: 22 },
+  lawnEmptyHint: { position: 'absolute', left: 16, right: 16, top: 52, alignItems: 'center' },
+  lawnEmptyText: { paddingHorizontal: 12, paddingVertical: 4, overflow: 'hidden', textAlign: 'center', fontSize: 14, lineHeight: 20, ...cloudFont('bold'), color: cloudColors.navy, backgroundColor: 'rgba(255,255,255,0.8)', borderRadius: 14 },
+  shopSection: { marginTop: 16, padding: 16, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 30, ...cloudShadow.card },
+  shopHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
+  shopTitle: { fontSize: 18, ...cloudFont('extrabold'), color: cloudColors.navy },
+  shopSubtitle: { marginTop: 2, fontSize: 14, lineHeight: 20, ...cloudFont('medium'), color: cloudColors.grey },
+  shopCoinPill: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: cloudColors.sun, borderRadius: 18 },
+  shopCoinText: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
+  shopFeedbackBanner: { paddingHorizontal: 14, paddingVertical: 10, marginBottom: 10, borderRadius: 20 },
+  shopFeedbackSuccess: { backgroundColor: cloudColors.mint },
+  shopFeedbackWarn: { backgroundColor: cloudColors.sun },
+  shopFeedbackText: { textAlign: 'center', fontSize: 15, ...cloudFont('extrabold'), color: '#23935F' },
+  shopFeedbackTextWarn: { color: '#1F2340' },
+  shopGroupLabel: { marginBottom: 8, fontSize: 15, ...cloudFont('bold'), color: cloudColors.grey },
+  shopGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 10, justifyContent: 'space-between' },
+  shopItemCard: { width: '48%', paddingVertical: 12, paddingHorizontal: 8, alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 24, ...cloudShadow.small },
+  shopItemCardOwned: { backgroundColor: '#F2FBF7' },
+  shopArtCircle: { width: 60, height: 60, alignItems: 'center', justifyContent: 'center', marginBottom: 6, borderRadius: 30, backgroundColor: cloudColors.peachTint },
+  shopArtCircleOwned: { backgroundColor: cloudColors.mint },
+  shopItemTitle: { textAlign: 'center', fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
+  shopItemDesc: { textAlign: 'center', marginTop: 2, marginBottom: 8, fontSize: 14, lineHeight: 19, ...cloudFont('medium'), color: cloudColors.grey },
+  shopBuyBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, minHeight: 36, backgroundColor: cloudColors.sun, borderRadius: 18 },
+  shopBuyBadgeText: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
+  shopOwnedBadge: { paddingHorizontal: 14, minHeight: 36, justifyContent: 'center', backgroundColor: cloudColors.mint, borderRadius: 18 },
+  shopOwnedText: { fontSize: 14, ...cloudFont('extrabold'), color: '#23935F' },
 });

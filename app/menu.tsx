@@ -1,20 +1,30 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Image, type ImageProps } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
-import { ClayBlock, ClayEntrance } from '../src/components/clay';
-import { clayInk, clayTones } from '../src/theme/clayTheme';
 import { HOME_CARD_ART, SUBJECT_CARD_ART, REWARD_ART } from '../src/utils/imageHelper';
-import { ClayBadgeToken, TokenTone, type BadgeArt } from '../src/components/SubjectBadgeIcons';
+import type { TokenTone, BadgeArt } from '../src/components/SubjectBadgeIcons';
 import * as Art from '../src/components/art3d/Art3D';
-import { Glyph } from '../src/components/fun';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { CloudEntrance, CloudText, GlassCard, ListGroup, ListRow, type CloudIconName } from '../src/components/cloud';
+import { cloudSpace, type CloudTint } from '../src/theme/cloudTheme';
 import type { AppRoute } from '../src/utils/navigationHelper';
 
-/** 3D clay token art for every menu row: crisp vector art or real 3D renders (no emojis). */
+/** Card tint per token tone. */
+const TILE_TINT: Record<TokenTone, Exclude<CloudTint, 'glass'>> = {
+  peach: 'peach',
+  sky: 'blue',
+  mint: 'mint',
+  gold: 'sun',
+  pink: 'rose',
+  lavender: 'lav',
+};
+
+/** 3D art for the feature tiles (crisp vector art or real 3D renders, no emojis). */
 const MENU_ART: Record<string, { art: BadgeArt; tone: TokenTone }> = {
   games: { art: Art.GamepadArt, tone: 'peach' },
   classes: { art: Art.BackpackArt, tone: 'sky' },
@@ -30,6 +40,29 @@ const MENU_ART: Record<string, { art: BadgeArt; tone: TokenTone }> = {
   settings: { art: Art.GearsArt, tone: 'sky' },
   help: { art: SUBJECT_CARD_ART.logic, tone: 'mint' },
   about: { art: Art.ShieldArt, tone: 'mint' },
+};
+
+/** Utility rows shown as a settings-style list under the tile grid. */
+const LIST_ROWS: Record<string, { icon: CloudIconName; tint: Exclude<CloudTint, 'glass'> }> = {
+  progress: { icon: 'learn', tint: 'lav' },
+  rewards: { icon: 'gift', tint: 'sun' },
+  settings: { icon: 'sliders', tint: 'lav' },
+  help: { icon: 'help', tint: 'sun' },
+  about: { icon: 'shield', tint: 'blue' },
+};
+
+/** Long single words (e.g. "Worksheets") step down so they never break mid-word in a 3-column tile. */
+const labelSize = (label: string) => {
+  const longest = Math.max(...label.split(/\s+/).map((w) => w.length));
+  return longest >= 12 ? 13 : longest >= 10 ? 14 : 15;
+};
+
+const MenuArt: React.FC<{ art: BadgeArt; size: number }> = ({ art, size }) => {
+  if (typeof art === 'function') {
+    const Vector = art as React.FC<{ size?: number }>;
+    return <Vector size={size} />;
+  }
+  return <Image source={art as ImageProps['source']} contentFit="contain" style={{ width: size, height: size }} />;
 };
 
 interface MenuItem {
@@ -208,6 +241,12 @@ export default function MenuScreen() {
   const { language } = useApp();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
+  const pick = (item: MenuItem) => ({
+    title: language === 'gu' ? item.titleGu : language === 'hi' ? item.titleHi : item.titleEn,
+    desc: language === 'gu' ? item.descGu : language === 'hi' ? item.descHi : item.descEn,
+  });
+  const tiles = MENU_ITEMS.filter((item) => !LIST_ROWS[item.id]);
+  const rows = MENU_ITEMS.filter((item) => LIST_ROWS[item.id]);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -222,59 +261,56 @@ export default function MenuScreen() {
         contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.sectionHeader}>
+        <CloudText variant="label" style={styles.sectionLabel} accessibilityRole="header">
           {language === 'gu' ? 'મુખ્ય સુવિધાઓ' : language === 'hi' ? 'मुख्य सुविधाएं' : 'All Sections & Learning Tools'}
-        </Text>
+        </CloudText>
 
-        <View style={styles.menuList}>
-          {MENU_ITEMS.map((item, index) => {
-            const title =
-              language === 'gu'
-                ? item.titleGu
-                : language === 'hi'
-                ? item.titleHi
-                : item.titleEn;
-
-            const desc =
-              language === 'gu'
-                ? item.descGu
-                : language === 'hi'
-                ? item.descHi
-                : item.descEn;
-
+        <View style={styles.grid}>
+          {tiles.map((item, index) => {
+            const { title, desc } = pick(item);
+            const meta = MENU_ART[item.id];
             return (
-              <ClayEntrance key={item.id} index={Math.min(index, 8)}>
-                <ClayBlock
-                  tone="white"
-                  radius={22}
-                  lip={5}
-                  gradient={false}
+              <CloudEntrance key={item.id} index={Math.min(index, 8)} style={[styles.tileWrap, !isMobile && styles.tileWrapWide]}>
+                <GlassCard
+                  tint={TILE_TINT[meta.tone]}
+                  radius={24}
+                  padding={6}
+                  shadow="small"
+                  accessibilityLabel={title}
+                  accessibilityHint={desc}
                   onPress={() => {
                     router.push(item.route);
                   }}
-                  faceStyle={styles.menuRow}
+                  style={styles.tile}
                 >
-                  <View style={styles.iconCircle}>
-                    <ClayBadgeToken art={MENU_ART[item.id].art} tone={MENU_ART[item.id].tone} size={50} />
+                  <View style={styles.tileArt}>
+                    <MenuArt art={meta.art} size={58} />
                   </View>
-
-                  <View style={styles.textCol}>
-                    <Text style={styles.itemTitle}>{title}</Text>
-                    <Text style={styles.itemDesc} numberOfLines={2}>
-                      {desc}
-                    </Text>
-                  </View>
-
-                  <View style={styles.chevronWrap}>
-                    <Glyph name="next" size={15} color={clayTones.sky.ink} strokeWidth={3} />
-                  </View>
-                </ClayBlock>
-              </ClayEntrance>
+                  <CloudText variant="bodyStrong" weight="bold" size={labelSize(title)} align="center" numberOfLines={2} style={styles.tileLabel}>
+                    {title}
+                  </CloudText>
+                </GlassCard>
+              </CloudEntrance>
             );
           })}
         </View>
 
-        <View style={{ height: 90 }} />
+        <ListGroup style={styles.list}>
+          {rows.map((item) => {
+            const { title } = pick(item);
+            return (
+              <ListRow
+                key={item.id}
+                icon={LIST_ROWS[item.id].icon}
+                iconTint={LIST_ROWS[item.id].tint}
+                title={title}
+                onPress={() => {
+                  router.push(item.route);
+                }}
+              />
+            );
+          })}
+        </ListGroup>
       </ScrollView>
 
       <BottomNav activeTab="home" />
@@ -288,70 +324,32 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
-    maxWidth: 800,
+    paddingHorizontal: cloudSpace.screen,
+    paddingTop: 8,
+    paddingBottom: 130,
+    maxWidth: 720,
     alignSelf: 'center',
     width: '100%',
   },
   containerMobile: {
     paddingHorizontal: 16,
-    paddingTop: 12,
   },
-  sectionHeader: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: clayInk.ink,
-    marginBottom: 14,
-    paddingHorizontal: 4,
+  sectionLabel: { marginBottom: 10, marginLeft: 6 },
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
   },
-  menuList: {
+  tileWrap: { flexBasis: '30%', flexGrow: 1, maxWidth: '32%' },
+  tileWrapWide: { flexBasis: '22%', maxWidth: '24%' },
+  tile: {
+    minHeight: 120,
+    paddingHorizontal: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
   },
-  menuRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-  },
-  iconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#F6F0FF',
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.white.d,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
-  },
-  textCol: {
-    flex: 1,
-    minWidth: 0,
-    paddingRight: 10,
-  },
-  itemTitle: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: clayInk.ink,
-    marginBottom: 3,
-  },
-  itemDesc: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '600',
-    color: clayInk.sub,
-  },
-  chevronWrap: {
-    flexShrink: 0,
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: clayTones.sky.hi,
-    borderBottomWidth: 3,
-    borderBottomColor: clayTones.sky.d,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  tileLabel: { letterSpacing: -0.4 },
+  tileArt: { width: 62, height: 62, alignItems: 'center', justifyContent: 'center' },
+  list: { marginTop: cloudSpace.section },
 });

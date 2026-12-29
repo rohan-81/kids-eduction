@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   Platform,
   useWindowDimensions,
 } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -513,7 +514,7 @@ export default function CertificateScreen() {
             {/* Milestone Certificates Selector (Earned + Locked Progress) */}
             <View style={styles.inputGroup}>
               <View style={styles.labelRow}>
-                <ClayBadgeToken art={Art.TrophyArt} tone="gold" size={24} />
+                <ClayBadgeToken art={Art.TrophyArt} tone="gold" size={34} />
                 <Text style={styles.controlLabel}>
                   {language === 'gu'
                     ? 'તમારા એકાઉન્ટના પ્રમાણપત્રો (અભ્યાસ મુજબ અનલોક થાય છે):'
@@ -554,7 +555,7 @@ export default function CertificateScreen() {
                     >
                       <View style={styles.milestoneCardTop}>
                         <View style={!unlocked && { opacity: 0.55 }}>
-                          <ClayBadgeToken art={visual.art} tone={visual.tone} size={28} />
+                          <ClayBadgeToken art={visual.art} tone={visual.tone} size={40} />
                         </View>
                         <View
                           style={[
@@ -967,109 +968,36 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   noPrintArea: {},
-  scrollContent: {
-    paddingVertical: 20,
-    alignItems: 'center',
-  },
-  container: {
-    width: '100%',
-    maxWidth: 960,
-    paddingHorizontal: 12,
-  },
+  scrollContent: { paddingTop: 6, paddingBottom: 24, alignItems: 'center' },
+  container: { width: '100%', maxWidth: 960, paddingHorizontal: 22 },
 
   /* CONTROLS CARD */
-  controlsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 3,
-    gap: 14,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
-  verifiedProfileBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 10,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
-  verifiedProfileLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
-    minWidth: 200,
-  },
+  controlsCard: { marginBottom: 20 },
+  verifiedProfileBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: cloudColors.glassStrong, borderRadius: 24, borderWidth: 1.5, borderColor: '#FFFFFF', padding: 12, ...cloudShadow.small },
+  verifiedProfileLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },
   verifiedAvatarCircle: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: cloudColors.blue,
     borderWidth: 1.5,
     borderColor: '#BAE6FD',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedProfileTextCol: {
-    flex: 1,
-    gap: 2,
-  },
+  verifiedProfileTextCol: { flex: 1, minWidth: 0 },
   verifiedBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
-  verifiedBadgeLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#047857',
-  },
-  verifiedStudentNameText: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  earnedSummaryPill: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 2,
-    borderColor: '#FDE68A',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderBottomWidth: 4,
-    borderBottomColor: '#FED636',
-  },
-  earnedSummaryText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#B45309',
-  },
+  verifiedBadgeLabel: { flexShrink: 1, fontSize: 12, lineHeight: 17, ...cloudFont('medium'), color: '#2A8A5F' },
+  verifiedStudentNameText: { fontSize: 16.5, lineHeight: 24, ...cloudFont('extrabold'), color: cloudColors.navy },
+  earnedSummaryPill: { backgroundColor: cloudColors.navy, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  earnedSummaryText: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: '#FFFFFF' },
 
-  inputGroup: {
-    gap: 10,
-  },
-  controlLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-    flex: 1,
-  },
+  inputGroup: { gap: 10, marginTop: 14, marginBottom: 12 },
+  controlLabel: { fontSize: 14, lineHeight: 21, ...cloudFont('bold'), color: cloudColors.navy, flex: 1 },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1080,39 +1008,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 10,
   },
-  milestoneCard: {
-    flexGrow: 1,
-    flexBasis: 220,
-    minWidth: 155,
-    borderRadius: 20,
-    borderWidth: 2,
-    padding: 12,
-    gap: 8,
-    borderBottomWidth: 5,
-  },
-  milestoneCardUnlocked: {
-    backgroundColor: '#FFFBEA',
-    borderColor: '#FFE28A',
-    borderBottomColor: '#EDBE45',
-  },
-  milestoneCardLocked: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#F3EDFA',
-    opacity: 1,
-    borderBottomColor: '#E6DCF2',
-  },
-  milestoneCardActive: {
-    backgroundColor: '#E8F7FF',
-    borderColor: '#8ED7FF',
-    borderWidth: 2.5,
-    borderBottomColor: '#2D93D6',
-  },
-  milestoneCardLockedActive: {
-    backgroundColor: '#FFF4CF',
-    borderColor: '#FFD84A',
-    borderWidth: 2.5,
-    borderBottomColor: '#D9A000',
-  },
+  milestoneCard: { flexGrow: 1, flexBasis: '45%', minWidth: 0, borderRadius: 24, borderWidth: 1.5, padding: 12, gap: 6 },
+  milestoneCardUnlocked: { backgroundColor: cloudColors.sun, borderColor: '#FFF9E2', },
+  milestoneCardLocked: { backgroundColor: cloudColors.glassStrong, borderColor: '#FFFFFF' },
+  milestoneCardActive: { backgroundColor: '#8ED7FF', borderColor: '#C2E9FF', borderWidth: 3, },
+  milestoneCardLockedActive: { backgroundColor: cloudColors.sun, borderColor: '#FFFFFF' },
   milestoneCardTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1129,35 +1029,26 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   statusTagUnlocked: {
-    backgroundColor: '#D1FAE5',
+    backgroundColor: cloudColors.mint,
     borderColor: '#A7F3D0',
   },
   statusTagLocked: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: cloudColors.lav,
     borderColor: '#E3D8F1',
   },
   statusTagText: {
     fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('medium'),
   },
   statusTagTextUnlocked: {
-    color: '#047857',
+    color: '#2A8A5F',
   },
   statusTagTextLocked: {
-    color: '#5F5A8E',
+    color: cloudColors.grey,
   },
-  milestoneTitle: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '500',
-    color: '#2B2757',
-  },
-  milestoneTitleLocked: {
-    color: '#5F5A8E',
-  },
-  milestoneTitleActive: {
-    color: '#1D4ED8',
-  },
+  milestoneTitle: { fontSize: 14, lineHeight: 20, ...cloudFont('bold'), color: cloudColors.navy },
+  milestoneTitleLocked: { color: cloudColors.grey, ...cloudFont('extrabold') },
+  milestoneTitleActive: { color: cloudColors.navy },
 
   actionButtonsRow: {
     flexDirection: 'row',
@@ -1175,43 +1066,35 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: 8,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
   },
   downloadActionBtn: {
-    backgroundColor: '#0369A1',
-    shadowColor: '#0369A1',
+    backgroundColor: cloudColors.indigoBottom,
   },
   printActionBtn: {
-    backgroundColor: '#047857',
-    shadowColor: '#047857',
+    backgroundColor: '#2A8A5F',
   },
   actionBtnText: {
     color: '#FFFFFF',
-    fontWeight: '500',
+    ...cloudFont('medium'),
     fontSize: 15,
   },
   lockedHintBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderWidth: 2,
     borderColor: '#FDE68A',
     borderRadius: 14,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderBottomWidth: 4,
-    borderBottomColor: '#FED636',
   },
   lockedHintBannerText: {
     flex: 1,
     fontSize: 15,
     lineHeight: 21,
-    fontWeight: '700',
-    color: '#92400E',
+    ...cloudFont('bold'),
+    color: cloudColors.goldInk,
   },
 
   /* LOCKED MILESTONE PREVIEW CARD */
@@ -1225,13 +1108,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     alignItems: 'center',
     gap: 12,
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 16,
-    elevation: 4,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
   },
   lockedMedalCircle: {
     position: 'relative',
@@ -1243,8 +1119,6 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
   },
   lockedOverlayPin: {
     position: 'absolute',
@@ -1253,7 +1127,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#5F5A8E',
+    backgroundColor: cloudColors.grey,
     borderWidth: 2,
     borderColor: '#FFFFFF',
     alignItems: 'center',
@@ -1261,15 +1135,15 @@ const styles = StyleSheet.create({
   },
   lockedCanvasTitle: {
     fontSize: 20,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
   },
   lockedCanvasDesc: {
     fontSize: 15,
     lineHeight: 22,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     textAlign: 'center',
     maxWidth: 420,
   },
@@ -1282,22 +1156,18 @@ const styles = StyleSheet.create({
   lockedProgressBarBg: {
     height: 12,
     borderRadius: 999,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: cloudColors.track,
     overflow: 'hidden',
-    borderBottomWidth: 4,
-    borderBottomColor: '#90A7C7',
   },
   lockedProgressBarFill: {
     height: '100%',
     borderRadius: 999,
     backgroundColor: '#F59E0B',
-    borderBottomWidth: 6,
-    borderBottomColor: '#835302',
   },
   lockedProgressText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#B45309',
+    ...cloudFont('bold'),
+    color: cloudColors.goldInk,
     textAlign: 'center',
   },
   startLearningBtn: {
@@ -1306,19 +1176,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: '#7FD86C',
+    backgroundColor: cloudColors.success,
     paddingHorizontal: 24,
     minHeight: 52,
     borderRadius: 999,
-    borderBottomWidth: 6,
-    borderBottomColor: '#46A835',
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
   },
   startLearningBtnText: {
-    color: '#1F5A14',
+    color: cloudColors.navy,
     fontSize: 15,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
   },
 
   /* ============================================================== */
@@ -1328,11 +1194,6 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#FFFDF9',
     borderRadius: 8,
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    elevation: 8,
     overflow: 'hidden',
   },
   printableArea: {},
@@ -1350,7 +1211,7 @@ const styles = StyleSheet.create({
   },
   innerOrnateBorder: {
     borderWidth: 2.5,
-    borderColor: '#B45309',
+    borderColor: cloudColors.goldInk,
     borderRadius: 4,
     paddingTop: 24,
     paddingBottom: 44,
@@ -1380,10 +1241,10 @@ const styles = StyleSheet.create({
     height: 22,
     borderColor: '#D97706',
   },
-  bracketTL: { top: 6, left: 6, borderTopWidth: 2, borderLeftWidth: 2 },
-  bracketTR: { top: 6, right: 6, borderTopWidth: 2, borderRightWidth: 2 },
-  bracketBL: { bottom: 6, left: 6, borderBottomWidth: 2, borderLeftWidth: 2 },
-  bracketBR: { bottom: 6, right: 6, borderBottomWidth: 2, borderRightWidth: 2 },
+  bracketTL: { top: 6, left: 6, borderLeftWidth: 2 },
+  bracketTR: { top: 6, right: 6, borderRightWidth: 2 },
+  bracketBL: { bottom: 6, left: 6, borderBottomWidth: 2, borderLeftWidth: 2, borderBottomColor: cloudColors.divider },
+  bracketBR: { bottom: 6, right: 6, borderBottomWidth: 2, borderRightWidth: 2, borderBottomColor: cloudColors.divider },
 
   certLogo: {
     height: 34,
@@ -1398,30 +1259,24 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderWidth: 2,
     borderColor: '#D97706',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
-    shadowColor: '#B45309',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    borderBottomWidth: 6,
-    borderBottomColor: '#8C4B00',
   },
   academyMainTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
     letterSpacing: 2,
     textTransform: 'uppercase',
   },
   academySubtitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    fontSize: 15,
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     letterSpacing: 0.5,
     marginTop: 2,
     textAlign: 'center',
@@ -1436,12 +1291,12 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#D9CCEC',
   },
   dividerDiamond: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#D97706',
-    fontWeight: '700',
+    ...cloudFont('bold'),
   },
 
   headingBlock: {
@@ -1449,16 +1304,16 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   classicHonorific: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#7C77A8',
+    fontSize: 15,
+    ...cloudFont('bold'),
+    color: cloudColors.hint,
     letterSpacing: 2.5,
     textTransform: 'uppercase',
     marginBottom: 2,
   },
   certificateBigHeading: {
     fontSize: 26,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
     color: '#78350F',
     textAlign: 'center',
     letterSpacing: 1.5,
@@ -1471,8 +1326,8 @@ const styles = StyleSheet.create({
 
   conferralText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     fontStyle: 'italic',
     textAlign: 'center',
     marginTop: 4,
@@ -1485,8 +1340,8 @@ const styles = StyleSheet.create({
   },
   studentFullName: {
     fontSize: 30,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
     letterSpacing: 0.5,
   },
@@ -1503,16 +1358,16 @@ const styles = StyleSheet.create({
   flourishUnderline: {
     flex: 1,
     height: 1.5,
-    backgroundColor: '#B45309',
+    backgroundColor: cloudColors.goldInk,
   },
   flourishStar: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#D97706',
   },
 
   citationBody: {
     fontSize: 15,
-    color: '#5F5A8E',
+    color: cloudColors.grey,
     textAlign: 'center',
     lineHeight: 21,
     maxWidth: 620,
@@ -1523,7 +1378,7 @@ const styles = StyleSheet.create({
   achievementDiplomaCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFBEB',
+    backgroundColor: cloudColors.sun,
     borderRadius: 14,
     borderWidth: 2,
     borderColor: '#FDE68A',
@@ -1532,8 +1387,6 @@ const styles = StyleSheet.create({
     marginVertical: 6,
     gap: 8,
     maxWidth: 640,
-    borderBottomWidth: 4,
-    borderBottomColor: '#FED636',
   },
   laurelBranch: {
     alignItems: 'center',
@@ -1545,20 +1398,20 @@ const styles = StyleSheet.create({
   },
   achievementSubjectText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#92400E',
+    ...cloudFont('bold'),
+    color: cloudColors.goldInk,
     textAlign: 'center',
   },
   achievementBadgeSub: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#B45309',
+    fontSize: 15,
+    ...cloudFont('bold'),
+    color: cloudColors.goldInk,
     marginTop: 1,
   },
 
   evaluationNote: {
-    fontSize: 13,
-    color: '#5F5A8E',
+    fontSize: 15,
+    color: cloudColors.grey,
     textAlign: 'center',
     fontStyle: 'italic',
     marginBottom: 16,
@@ -1573,8 +1426,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginTop: 8,
     paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#F3EDFA',
   },
   authenticationSectionNarrow: {
     flexDirection: 'column',
@@ -1600,28 +1451,28 @@ const styles = StyleSheet.create({
   },
   authDateValue: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
     marginBottom: 4,
   },
   authUnderline: {
     width: '100%',
     maxWidth: 140,
     height: 1.5,
-    backgroundColor: '#7C77A8',
+    backgroundColor: cloudColors.hint,
     marginBottom: 3,
   },
   authLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    fontSize: 15,
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   serialNumber: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#7C77A8',
+    fontSize: 15,
+    ...cloudFont('bold'),
+    color: cloudColors.hint,
     marginTop: 4,
   },
 
@@ -1647,7 +1498,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#991B1B',
     borderWidth: 1,
     borderColor: '#D97706',
-    borderTopWidth: 0,
   },
   ribbonLeft: {
     transform: [{ rotate: '-14deg' }],
@@ -1664,46 +1514,37 @@ const styles = StyleSheet.create({
     borderColor: '#78350F',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#78350F',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 6,
-    elevation: 6,
     zIndex: 5,
-    borderBottomWidth: 6,
-    borderBottomColor: '#73310B',
   },
   rosetteInnerCircle: {
     width: 66,
     height: 66,
     borderRadius: 33,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderWidth: 2,
-    borderColor: '#B45309',
+    borderColor: cloudColors.goldInk,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 6,
-    borderBottomColor: '#7C3703',
   },
   rosetteStars: {
-    fontSize: 13,
-    color: '#B45309',
-    fontWeight: '700',
+    fontSize: 15,
+    color: cloudColors.goldInk,
+    ...cloudFont('bold'),
     letterSpacing: 1,
   },
   rosetteIcon: {
     marginVertical: -1,
   },
   rosetteTextTop: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 15,
+    ...cloudFont('bold'),
     color: '#78350F',
     letterSpacing: 0.5,
   },
   rosetteTextBottom: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#92400E',
+    fontSize: 15,
+    ...cloudFont('bold'),
+    color: cloudColors.goldInk,
     letterSpacing: 0.5,
   },
 
@@ -1718,7 +1559,7 @@ const styles = StyleSheet.create({
   },
   cursiveDirectorSignature: {
     fontSize: 15,
-    fontWeight: '700',
+    ...cloudFont('bold'),
     fontStyle: 'italic',
     color: '#1E3A8A',
     marginBottom: 2,

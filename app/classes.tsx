@@ -11,15 +11,41 @@ import {
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient as SvgGradient, Stop, Rect, Path } from 'react-native-svg';
-import { ClayButton } from '../src/components/clay';
-import { clayTones, clayInk } from '../src/theme/clayTheme';
+import { Image } from 'expo-image';
+import { HighlightHeadline } from '../src/components/cloud/Badges';
+import { PeachButton } from '../src/components/cloud/CloudButtons';
+import { CloudEntrance, GradientFill } from '../src/components/cloud/primitives';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from '../src/components/cloud/CloudText';
+import { cloudFont, cloudColors, cloudShadow, cloudTints, type CloudTint, type CloudWeight } from '../src/theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
+
+/** Clay colour per class card (visual only). */
+/** Cloud Glass tint per class card (pre-school peach, class 1-2 lav, class 3-5 mint like mockup 14). */
+const CLASS_CARD_TINT: Record<string, CloudTint> = { peach: 'mint', sky: 'lav', gold: 'peach' };
 import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
 import { AgeGroup } from '../src/types';
 import { storageService } from '../src/services/storageService';
 import { backendService } from '../src/services/backendService';
-import { ClayBadgeToken, TokenTone } from '../src/components/SubjectBadgeIcons';
-import * as Art from '../src/components/art3d/Art3D';
+import type { TokenTone } from '../src/components/SubjectBadgeIcons';
 import { GlobeIcon } from '../src/components/fun';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 
@@ -38,7 +64,7 @@ export interface ClassOption {
   titleHi: string;
   ageGroup: AgeGroup;
   /** 3D clay token art (no emoji). */
-  art: React.FC<{ size?: number }>;
+  art: number;
   tone: TokenTone;
   themeBg: string;
 }
@@ -56,7 +82,7 @@ export const CLASS_OPTIONS: ClassOption[] = [
     titleGu: 'પ્રી-સ્કૂલ (૨-૪ વર્ષ)',
     titleHi: 'प्री-स्कूल (२-४ वर्ष)',
     ageGroup: '2-4',
-    art: Art.AppleArt,
+    art: require('../assets/images/magic/3d_elephant.webp'),
     tone: 'peach',
     themeBg: '#FEF2F2',
   },
@@ -72,7 +98,7 @@ export const CLASS_OPTIONS: ClassOption[] = [
     titleGu: 'વર્ગ ૧-૨ (૪-૬ વર્ષ)',
     titleHi: 'कक्षा १-२ (४-६ वर्ष)',
     ageGroup: '4-6',
-    art: Art.WordTilesArt,
+    art: require('../assets/images/home/abc_gu.webp'),
     tone: 'sky',
     themeBg: '#EFF6FF',
   },
@@ -88,7 +114,7 @@ export const CLASS_OPTIONS: ClassOption[] = [
     titleGu: 'વર્ગ ૩-૫ (૬-૮ વર્ષ)',
     titleHi: 'कक्षा ३-५ (६-८ वर्ष)',
     ageGroup: '6-8',
-    art: Art.TrophyArt,
+    art: require('../assets/images/subjects/brain.webp'),
     tone: 'gold',
     themeBg: '#FFFBEB',
   },
@@ -203,6 +229,10 @@ export default function ChooseClassScreen() {
       ? 'अपनी कक्षा चुनें'
       : 'Choose Your Class';
 
+  // The class word sits in the peach block, wherever it falls in the sentence.
+  const headHl = language === 'gu' ? 'વર્ગ' : language === 'hi' ? 'कक्षा' : 'Class';
+  const [headA = '', headB = ''] = tHeading.split(headHl);
+
   const tSubtitle =
     language === 'gu'
       ? 'તમારા બાળકની યોગ્ય શીખવાની સફર પસંદ કરો'
@@ -258,7 +288,7 @@ export default function ChooseClassScreen() {
               <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
                 <Path
                   d="M19 12H5M12 19L5 12L12 5"
-                  stroke={clayInk.ink}
+                  stroke={cloudColors.navy}
                   strokeWidth={2.8}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -274,20 +304,20 @@ export default function ChooseClassScreen() {
             accessibilityLabel={accessibilityText(language, "Change Language")}
             accessibilityRole="button"
           >
-            <GlobeIcon size={18} color={clayTones.purple.d} />
-            <Text style={styles.langPillText}>{tLangLabel}</Text>
+            <GlobeIcon size={18} color={cloudColors.indigo} />
+            <CText style={styles.langPillText}>{tLangLabel}</CText>
           </TouchableOpacity>
         </View>
 
         {/* Center Title and Subtitle */}
         <View style={styles.headerSection}>
-          <Text style={styles.headerHeading}>{tHeading}</Text>
-          <Text style={styles.headerSubtitle}>{tSubtitle}</Text>
+          <HighlightHeadline before={headA} highlight={headHl} after={headB} style={styles.headerHeading} textStyle={styles.headingText} />
+          <CText style={styles.headerSubtitle}>{tSubtitle}</CText>
         </View>
 
         {/* Section Label: Immediate above cards without giant empty gap */}
         <View style={styles.sectionHeaderRow}>
-          <Text style={styles.sectionLabel}>{tSectionLabel}</Text>
+          <CText style={styles.sectionLabel}>{tSectionLabel}</CText>
         </View>
 
         {/* 3 Selection Cards */}
@@ -308,36 +338,26 @@ export default function ChooseClassScreen() {
                 ? opt.subHi
                 : opt.subEn;
 
+            const cardTint = CLASS_CARD_TINT[opt.tone] ?? 'lav';
             return (
+              <CloudEntrance key={opt.id} index={CLASS_OPTIONS.indexOf(opt)}>
               <TouchableOpacity
-                key={opt.id}
+                activeOpacity={0.88}
                 onPress={() => handleSelectClass(opt)}
-                activeOpacity={0.85}
-                style={[
-                  styles.card,
-                  isSelected ? styles.cardSelected : styles.cardUnselected,
-                ]}
+                style={[styles.cardFace, isSelected && styles.cardFaceSelected]}
                 accessibilityRole="button"
                 accessibilityLabel={label}
               >
-                {/* Left Icon with Soft Themed Background */}
-                <View style={styles.cardIconWrapper}>
-                  <ClayBadgeToken art={opt.art} tone={opt.tone} size={48} />
-                </View>
-
+                <GradientFill colors={cloudTints[cardTint]} angle={160} radius={28} />
+                {/* Left: 3D art */}
+                <Image source={opt.art} contentFit="contain" style={styles.cardArt} />
                 {/* Class & Age Group Title + Subtitle */}
                 <View style={styles.cardTextWrapper}>
-                  <Text
-                    style={[
-                      styles.cardTitle,
-                      isSelected ? styles.cardTitleSelected : styles.cardTitleUnselected,
-                    ]}
-                  >
+                  <CText style={styles.cardTitle}>
                     {label}
-                  </Text>
-                  <Text style={styles.cardSubText}>{subLabel}</Text>
+                  </CText>
+                  <CText style={styles.cardSubText}>{subLabel}</CText>
                 </View>
-
                 {/* Right Selection Radio / Checkmark */}
                 <View
                   style={[
@@ -346,11 +366,11 @@ export default function ChooseClassScreen() {
                   ]}
                 >
                   {isSelected ? (
-                    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+                    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
                       <Path
                         d="M20 6L9 17L4 12"
                         stroke="#FFFFFF"
-                        strokeWidth={3}
+                        strokeWidth={3.4}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
@@ -358,6 +378,7 @@ export default function ChooseClassScreen() {
                   ) : null}
                 </View>
               </TouchableOpacity>
+              </CloudEntrance>
             );
           })}
         </View>
@@ -367,13 +388,12 @@ export default function ChooseClassScreen() {
 
         {/* Bottom Full-width Rounded Purple Gradient Continue Button */}
         <View style={styles.bottomContainer}>
-          <ClayButton
-            title={tContinueBtn}
+          <PeachButton
+            label={tContinueBtn}
             onPress={handleContinue}
-            tone="green"
-            size="lg"
             testID="choose-class-continue-btn"
-            icon={<Svg width={22} height={22} viewBox="0 0 24 24" fill="none"><Path d="M5 12h14M13 5l7 7-7 7" stroke={clayTones.green.ink} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" /></Svg>}
+            trailingIcon="arrowRight"
+            fullWidth
           />
         </View>
       </Animated.View>
@@ -405,62 +425,44 @@ const styles = StyleSheet.create({
   backButton: {
     width: 48,
     height: 48,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    backgroundColor: cloudColors.glassStrong,
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 8,
-    elevation: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   langPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 16,
-    minHeight: 44,
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 3,
+    minHeight: 48,
+    borderRadius: 24,
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.chip,
   },
   langPillText: {
     fontSize: 15,
-    fontWeight: '900',
-    color: clayTones.purple.d,
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
   headerSection: {
-    alignItems: 'center',
-    marginBottom: 20,
-    paddingHorizontal: 8,
+    alignItems: 'flex-start',
+    marginBottom: 18,
   },
   headerHeading: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: clayInk.ink,
-    textAlign: 'center',
-    lineHeight: 38,
     marginBottom: 6,
   },
+  headingText: { fontSize: 27, lineHeight: 38 },
   headerSubtitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: clayInk.sub,
-    textAlign: 'center',
-    lineHeight: 23,
+    fontSize: 15,
+    fontWeight: '500',
+    color: cloudColors.grey,
+    lineHeight: 22,
   },
   sectionHeaderRow: {
     marginBottom: 10,
@@ -468,48 +470,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   sectionLabel: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: clayInk.ink,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: cloudColors.hint,
   },
   cardsContainer: {
     gap: 14,
   },
-  card: {
-    minHeight: 84,
-    borderRadius: 24,
+  cardFace: {
+    minHeight: 124,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 12,
-    borderTopWidth: 2,
-    borderBottomWidth: 7,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 10,
-    elevation: 4,
+    borderRadius: 28,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    overflow: 'hidden',
+    ...cloudShadow.card,
   },
-  cardUnselected: {
-    backgroundColor: '#FFFFFF',
-    borderTopColor: '#FFFFFF',
-    borderBottomColor: '#E6DCF2',
+  cardFaceSelected: {
+    borderColor: cloudColors.indigo,
   },
-  cardSelected: {
-    backgroundColor: '#F3EEFF',
-    borderTopColor: '#FFFFFF',
-    borderBottomColor: clayTones.purple.d,
-    borderLeftWidth: 2,
-    borderRightWidth: 2,
-    borderLeftColor: clayTones.purple.c,
-    borderRightColor: clayTones.purple.c,
-  },
-  cardIconWrapper: {
-    width: 56,
-    height: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
+  cardArt: {
+    width: 96,
+    height: 96,
+    marginLeft: -4,
+    marginRight: 12,
   },
   cardTextWrapper: {
     flex: 1,
@@ -517,22 +506,16 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 18,
-    lineHeight: 25,
+    lineHeight: 24,
+    fontWeight: '700',
+    color: cloudColors.navy,
     marginBottom: 2,
-  },
-  cardTitleSelected: {
-    color: clayTones.purple.ink,
-    fontWeight: '900',
-  },
-  cardTitleUnselected: {
-    color: clayInk.ink,
-    fontWeight: '900',
   },
   cardSubText: {
     fontSize: 15,
     lineHeight: 21,
-    color: clayInk.sub,
-    fontWeight: '700',
+    color: cloudColors.grey,
+    fontWeight: '500',
   },
   checkCircle: {
     width: 32,
@@ -543,16 +526,12 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   checkCircleSelected: {
-    backgroundColor: clayTones.green.c,
-    borderTopWidth: 1.5,
-    borderTopColor: clayTones.green.hi,
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.green.d,
+    backgroundColor: cloudColors.indigo,
   },
   checkCircleUnselected: {
-    borderWidth: 2.5,
-    borderColor: '#DCD3EE',
-    backgroundColor: '#FBF8FF',
+    borderWidth: 2,
+    borderColor: 'rgba(107,111,142,0.3)',
+    backgroundColor: 'rgba(255,255,255,0.6)',
   },
   flexSpacer: {
     flex: 1,

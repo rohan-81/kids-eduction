@@ -1,13 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, useWindowDimensions, Linking } from 'react-native';
-import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
+import { View, StyleSheet, ScrollView, useWindowDimensions, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSettings } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { safeGetApiBaseUrl } from '../src/services/apiConfig';
-import { shadows } from '../src/theme/spacing';
-import { ShieldIcon } from '../src/components/fun';
+import { CloudEntrance, CloudIcon, CloudText, GlassCard, ListGroup, ListRow } from '../src/components/cloud';
+import { cloudColors, cloudSpace } from '../src/theme/cloudTheme';
 
 // Official support address, set per build (release builds refuse to build without it; see app.config.js).
 const SUPPORT_EMAIL = (process.env.EXPO_PUBLIC_SUPPORT_EMAIL || '').trim();
@@ -119,71 +118,68 @@ export default function PrivacyPolicyScreen() {
         contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.card, shadows.card]}>
-          <View style={styles.badge}>
-            <ShieldIcon size={16} color="#1D4ED8" />
-            <Text style={styles.badgeText}>{badgeText}</Text>
-          </View>
-
-          {sections.map((section) => (
-            <View key={section.title} style={styles.section}>
-              <Text style={styles.sectionTitle}>{section.title}</Text>
-              <Text style={styles.sectionBody}>{section.body}</Text>
-            </View>
-          ))}
-
-          <View style={styles.linksRow}>
-            {SUPPORT_EMAIL ? (
-              <TouchableOpacity
-                style={styles.linkBtn}
-                onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
-                accessibilityRole="button"
-              >
-                <Text style={styles.linkBtnText}>📧 {SUPPORT_EMAIL}</Text>
-              </TouchableOpacity>
-            ) : null}
-            <TouchableOpacity
-              style={styles.linkBtn}
-              onPress={() => void Linking.openURL(privacyWebUrl)}
-              accessibilityRole="button"
-            >
-              <Text style={styles.linkBtnText}>
-                🌐{' '}
-                {language === 'gu'
-                  ? 'વેબસાઇટ પર પ્રાઇવસી પોલિસી'
-                  : language === 'hi'
-                  ? 'वेबसाइट पर गोपनीयता नीति'
-                  : 'Privacy Policy on the web'}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.linkBtn, styles.deleteLinkBtn]}
-              onPress={() => void Linking.openURL(deleteWebUrl)}
-              accessibilityRole="button"
-            >
-              <Text style={[styles.linkBtnText, { color: '#B91C1C' }]}>
-                🗑️{' '}
-                {language === 'gu'
-                  ? 'વેબસાઇટ પરથી એકાઉન્ટ ડિલીટ કરો'
-                  : language === 'hi'
-                  ? 'वेबसाइट से अकाउंट हटाएं'
-                  : 'Delete account on the web'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {SUPPORT_EMAIL ? (
-            <Text style={styles.footerText}>
-              {language === 'gu'
-                ? `સહાય માટે સંપર્ક: ${SUPPORT_EMAIL}`
-                : language === 'hi'
-                ? `सहायता संपर्क: ${SUPPORT_EMAIL}`
-                : `Support Contact: ${SUPPORT_EMAIL}`}
-            </Text>
-          ) : null}
+        <View style={styles.badge}>
+          <CloudIcon name="shield" size={18} color="#1E7A50" />
+          <CloudText variant="buttonSm" color="#1E7A50" style={styles.badgeText}>
+            {badgeText}
+          </CloudText>
         </View>
 
-        <View style={{ height: 40 }} />
+        {sections.map((section, idx) => (
+          <CloudEntrance key={section.title} index={Math.min(idx, 8)}>
+            <GlassCard radius={26} padding={18} shadow="small" style={styles.section}>
+              <CloudText variant="title" size={17} accessibilityRole="header">
+                {section.title}
+              </CloudText>
+              <CloudText variant="body">{section.body}</CloudText>
+            </GlassCard>
+          </CloudEntrance>
+        ))}
+
+        <ListGroup style={styles.linksGroup}>
+          {SUPPORT_EMAIL ? (
+            <ListRow
+              icon="help"
+              iconTint="lav"
+              title={SUPPORT_EMAIL}
+              onPress={() => void Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
+            />
+          ) : null}
+          <ListRow
+            icon="globe"
+            iconTint="blue"
+            title={
+              language === 'gu'
+                ? 'વેબસાઇટ પર પ્રાઇવસી પોલિસી'
+                : language === 'hi'
+                ? 'वेबसाइट पर गोपनीयता नीति'
+                : 'Privacy Policy on the web'
+            }
+            onPress={() => void Linking.openURL(privacyWebUrl)}
+          />
+          <ListRow
+            icon="trash"
+            danger
+            title={
+              language === 'gu'
+                ? 'વેબસાઇટ પરથી એકાઉન્ટ ડિલીટ કરો'
+                : language === 'hi'
+                ? 'वेबसाइट से अकाउंट हटाएं'
+                : 'Delete account on the web'
+            }
+            onPress={() => void Linking.openURL(deleteWebUrl)}
+          />
+        </ListGroup>
+
+        {SUPPORT_EMAIL ? (
+          <CloudText variant="body" align="center" color={cloudColors.hint} style={styles.footerText}>
+            {language === 'gu'
+              ? `સહાય માટે સંપર્ક: ${SUPPORT_EMAIL}`
+              : language === 'hi'
+              ? `सहायता संपर्क: ${SUPPORT_EMAIL}`
+              : `Support Contact: ${SUPPORT_EMAIL}`}
+          </CloudText>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -195,97 +191,30 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
-    maxWidth: 720,
+    paddingHorizontal: cloudSpace.screen,
+    paddingTop: 8,
+    paddingBottom: 60,
+    gap: 12,
+    maxWidth: 680,
     alignSelf: 'center',
     width: '100%',
   },
   containerMobile: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 20,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    gap: 14,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
+    paddingHorizontal: 18,
   },
   badge: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#E8F7FF',
-    borderRadius: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#8ED7FF',
+    minHeight: 40,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    backgroundColor: cloudColors.successTint,
+    marginBottom: 4,
   },
-  badgeText: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#1D4ED8',
-  },
-  section: {
-    gap: 4,
-    paddingTop: 6,
-    borderTopWidth: 1,
-    borderTopColor: '#F3EDFA',
-  },
-  sectionTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-  },
-  sectionBody: {
-    fontSize: 15,
-    lineHeight: 20,
-    color: '#5F5A8E',
-    fontWeight: '500',
-  },
-  footerText: {
-    marginTop: 6,
-    fontSize: 15,
-    color: '#5F5A8E',
-    textAlign: 'center',
-    fontWeight: '700',
-  },
-  linksRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 6,
-  },
-  linkBtn: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#E6DCF2',
-    borderRadius: 18,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    minHeight: 44,
-    justifyContent: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#CFC0E8',
-  },
-  deleteLinkBtn: {
-    backgroundColor: '#FFF1EF',
-    borderColor: '#FFD2CB',
-    borderBottomColor: '#F5A59A',
-  },
-  linkBtnText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#2F7FC8',
-  },
+  badgeText: { flexShrink: 1 },
+  section: { gap: 6 },
+  linksGroup: { marginTop: 8 },
+  footerText: { marginTop: 4 },
 });
-

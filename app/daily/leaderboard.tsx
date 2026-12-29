@@ -14,6 +14,8 @@ import { readDailyMeta, readDailyResults, type DailyMetaMap, type DailyResults }
 import { mergeBoardWithLocal } from '../../src/utils/dailyBoardLocal';
 import { dailyClock } from '../../src/utils/dailyGames';
 import type { AgeGroup } from '../../src/types';
+import { cloudFont, cloudShadow } from '../../src/theme/cloudTheme';
+import { useCloudStyles } from '../../src/components/games/useCloudStyles';
 
 type BoardAgeFilter = 'all' | AgeGroup;
 const AGE_FILTER_OPTIONS: BoardAgeFilter[] = ['all', '2-4', '4-6', '6-8'];
@@ -25,6 +27,7 @@ const AGE_FILTER_LABELS: Record<string, Record<BoardAgeFilter, string>> = {
 };
 
 export default function DailyLeaderboardScreen() {
+  const styles = useCloudStyles(baseStyles);
   const { language, ageGroup, currentUser, activeProfileId, progress } = useApp();
   const copy = dailyBoardCopy[language];
   const ui = dailyUiCopy[language];
@@ -218,22 +221,17 @@ export default function DailyLeaderboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: 'transparent' },
   scrollView: { flex: 1 },
   header: { width: '100%', maxWidth: 820, alignSelf: 'center' },
-  content: { width: '100%', maxWidth: 820, alignSelf: 'center', paddingHorizontal: 14, paddingBottom: 180, gap: 12 },
-  ageFilterRow: {
-    flexDirection: 'row', gap: 6, justifyContent: 'center',
-  },
-  agePill: {
-    flex: 1, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 16,
-    backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#E6DCF2', alignItems: 'center',
-  },
-  agePillActive: { backgroundColor: '#FF7563', borderBottomWidth: 4, borderBottomColor: '#CF4232', borderColor: '#FF9F91' },
-  agePillText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
+  content: { width: '100%', maxWidth: 820, alignSelf: 'center', paddingHorizontal: 18, paddingBottom: 180, gap: 14 },
+  ageFilterRow: { flexDirection: 'row', gap: 2, padding: 4, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  agePill: { flex: 1, paddingHorizontal: 2, borderRadius: 22, minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  agePillActive: { backgroundColor: '#1F2340', borderColor: '#1F2340' },
+  agePillText: { fontSize: 15, ...cloudFont('bold'), color: '#6B6F8E' },
   agePillTextActive: { color: '#FFFFFF' },
   loader: { paddingVertical: 24 },
-  retryCard: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 16, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2' },
-  retryText: { textAlign: 'center', fontWeight: '800', color: '#2B2757' },
+  retryCard: { backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 28, padding: 18, gap: 8, alignItems: 'center', ...cloudShadow.small },
+  retryText: { textAlign: 'center', fontSize: 16, lineHeight: 23, ...cloudFont('extrabold'), color: '#1F2340' },
 });

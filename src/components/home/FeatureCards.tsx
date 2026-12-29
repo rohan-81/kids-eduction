@@ -20,7 +20,7 @@ const CARD_TONES = {
   coral: { fill: '#FFF1F2', border: '#FECDD3', lip: '#FDA4AF', title: '#9F1239' },
   mint: { fill: '#F0FDF4', border: '#BBF7D0', lip: '#86EFAC', title: '#065F46' },
   gold: { fill: '#FFFBEB', border: '#FDE68A', lip: '#F59E0B', title: '#92400E' },
-  lavender: { fill: '#FAF5FF', border: '#E9D5FF', lip: '#D8B4FE', title: '#581C87' },
+  lavender: { fill: '#FAF5FF', border: '#E6DCF2', lip: '#C3B0FF', title: '#581C87' },
   sky: { fill: '#0EA5E9', border: '#0284C7', lip: '#0369A1', title: '#FFFFFF' },
 } as const;
 type CardTone = keyof typeof CARD_TONES;
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   bannerSub: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: '#E0F2FE',
     lineHeight: 19,

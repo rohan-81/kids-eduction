@@ -1,21 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Platform,
   BackHandler,
   Modal,
 } from 'react-native';
-import Svg, { Defs, LinearGradient, Stop, Rect, Circle } from 'react-native-svg';
+import Svg, { Circle } from 'react-native-svg';
 import { screenWellnessService } from '../services/screenWellnessService';
 import { soundEffects } from '../services/soundEffects';
 import { audioService } from '../services/audioService';
 import { rhymeAudioService } from '../services/rhymeAudioService';
 import { useApp } from '../context/AppContext';
-import { KidModal, ParentGateModal, Glyph } from './fun';
-import { ClayButton } from './clay/ClayButton';
-import { kidTones, kidPalette } from '../theme/kidTheme';
+import { ParentGateModal } from './fun';
+import { CloudFloat, CloudText, GhostButton, GlassModal, GradientFill, NavyButton, PeachButton } from './cloud';
+import { cloudColors, cloudGradients, cloudRadii, cloudShadow } from '../theme/cloudTheme';
 import { formatNumberDigits } from '../utils/languageData';
 import { AppLanguage } from '../types';
 import * as Art from './art3d/Art3D';
@@ -131,75 +130,75 @@ export const ScreenWellnessOverlay: React.FC = () => {
 
   return (
     <>
-      {/* 1. Eye-care break: sleepy owl, calming lavender */}
-      <KidModal
+      {/* 1. Eye-care break: sleepy owlet on a calm lavender popup */}
+      <GlassModal
         visible={showEyeBreak}
-        emblem="🦉"
-        tone="lavender"
+        art={<Art.OwletArt size={112} />}
         title={tr(lang, { gu: 'આંખોને આરામ આપીએ!', hi: 'आँखों को आराम दें!', en: 'Rest Time for Your Eyes!' })}
         subtitle={tr(lang, {
           gu: 'તમે ૨૦ મિનિટથી સરસ શીખી રહ્યા છો. ચાલો થોડો આરામ કરીએ:',
           hi: 'आप २० मिनट से बढ़िया सीख रहे हैं। चलो थोड़ा आराम करें:',
           en: "You've been learning for 20 minutes. Let's take a tiny break:",
         })}
-        sparkles
+        cardStyle={styles.modalCard}
       >
-        <View style={styles.ruleChip}>
-          <Text style={styles.ruleChipText}>{tr(lang, { gu: '૨૦-૨૦-૨૦ નિયમ', hi: '२०-२०-२० नियम', en: 'The 20-20-20 rule' })}</Text>
+        <View style={[styles.pill, styles.pillMint]}>
+          <CloudText variant="buttonSm" color="#1E7A50">
+            {tr(lang, { gu: '૨૦-૨૦-૨૦ નિયમ', hi: '२०-२०-२० नियम', en: 'The 20-20-20 rule' })}
+          </CloudText>
         </View>
         <View style={styles.steps}>
           {STRETCHES.map((s, i) => (
-            <View key={i} style={[styles.step, { backgroundColor: i % 2 === 0 ? kidTones.lavender.tint : kidTones.sky.tint }]}>
-              <View style={styles.stepEmoji}>{React.createElement(STEP_ART[s.emoji] ?? Art.StarArt, { size: 36 })}</View>
-              <Text style={styles.stepText}>{tr(lang, s.text)}</Text>
+            <View key={i} style={[styles.step, i > 0 && styles.stepDivider]}>
+              <View style={[styles.stepEmoji, { backgroundColor: STEP_TINT[i % STEP_TINT.length] }]}>
+                {React.createElement(STEP_ART[s.emoji] ?? Art.StarArt, { size: 32 })}
+              </View>
+              <CloudText variant="bodyStrong" size={16} weight="bold" style={styles.stepText}>
+                {tr(lang, s.text)}
+              </CloudText>
             </View>
           ))}
         </View>
-        <ClayButton
-          tone="lavender"
-          size="lg"
-          style={styles.fullBtn}
+        <PeachButton
+          fullWidth
+          icon="check"
+          iconCircle
           onPress={handleDismissEyeBreak}
-          icon={<Glyph name="check" size={22} />}
-          title={tr(lang, { gu: 'મેં આરામ કરી લીધો!', hi: 'मैंने आराम कर लिया!', en: "I'm refreshed!" })}
+          label={tr(lang, { gu: 'મેં આરામ કરી લીધો!', hi: 'मैंने आराम कर लिया!', en: "I'm refreshed!" })}
         />
-      </KidModal>
+      </GlassModal>
 
-      {/* 2. Daily limit reached initial alert: sleeping bear, calm sky */}
-      <KidModal
+      {/* 2. Daily limit reached initial alert: sleepy bear cub */}
+      <GlassModal
         visible={showDailyLimit && !showParentGate && !isBedtimeLocked}
-        emblem="🐻"
-        tone="sky"
+        art={<Art.BearCubArt size={112} />}
         title={tr(lang, { gu: 'આજનો સમય પૂરો!', hi: 'आज का समय पूरा!', en: "That's All for Today!" })}
         subtitle={tr(lang, {
           gu: 'શાબાશ! હવે બહાર રમો, ચિત્ર દોરો અથવા પુસ્તક વાંચો. કાલે ફરી મળીશું!',
           hi: 'शाबाश! अब बाहर खेलें, चित्र बनाएं या किताब पढ़ें। कल फिर मिलेंगे!',
           en: 'Amazing learning! Now go play outside, draw, or read a book. See you tomorrow!',
         })}
+        cardStyle={styles.modalCard}
       >
-        <View style={styles.limitChip}>
-          <Text style={styles.limitChipText}>
+        <View style={[styles.pill, styles.pillSun]}>
+          <CloudText variant="buttonSm" color={cloudColors.goldInk}>
             {tr(lang, { gu: 'મર્યાદા', hi: 'सीमा', en: 'Limit' })}: {formatNumberDigits(limitMinutes, lang)}{' '}
             {tr(lang, { gu: 'મિનિટ', hi: 'मिनट', en: 'min' })}
-          </Text>
+          </CloudText>
         </View>
-        <ClayButton
-          tone="sky"
-          size="lg"
-          style={styles.fullBtn}
+        <PeachButton
+          fullWidth
           onPress={handleDismissDailyLimit}
-          title={tr(lang, { gu: 'ઠીક છે, આવજો!', hi: 'ठीक है, फिर मिलेंगे!', en: 'Okay, bye for now!' })}
+          label={tr(lang, { gu: 'ઠીક છે, આવજો!', hi: 'ठीक है, फिर मिलेंगे!', en: 'Okay, bye for now!' })}
         />
-        <ClayButton
-          tone="white"
+        <GhostButton
+          fullWidth
           size="sm"
-          style={styles.fullBtn}
+          icon="lock"
           onPress={() => setShowParentGate(true)}
-          icon={<Glyph name="lock" size={18} color={kidPalette.inkSoft} />}
-          title={tr(lang, { gu: 'વાલી: +૧૫ મિનિટ', hi: 'अभिभावक: +१५ मिनट', en: 'Grown-up: +15 min' })}
-          textStyle={{ color: kidPalette.inkSoft }}
+          label={tr(lang, { gu: 'વાલી: +૧૫ મિનિટ', hi: 'अभिभावक: +१५ मिनट', en: 'Grown-up: +15 min' })}
         />
-      </KidModal>
+      </GlassModal>
 
       {/* 3. Bedtime Rest Screen (Full-Screen locked overlay when child taps "Bye for now" or reaches daily limit) */}
       <Modal
@@ -214,83 +213,68 @@ export const ScreenWellnessOverlay: React.FC = () => {
         }}
       >
         <View style={styles.bedtimeContainer}>
-          {/* Deep Twilight Night Sky Background */}
+          {/* Twilight sky in the Cloud Glass navy -> indigo range */}
+          <GradientFill colors={NIGHT_SKY} angle={170} />
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
             <Svg width="100%" height="100%">
-              <Defs>
-                <LinearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0%" stopColor="#0B132B" stopOpacity="1" />
-                  <Stop offset="50%" stopColor="#1C2541" stopOpacity="1" />
-                  <Stop offset="100%" stopColor="#3A506B" stopOpacity="1" />
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height="100%" fill="url(#nightSkyGrad)" />
-              {/* Twinkling ambient stars */}
-              <Circle cx="15%" cy="18%" r="3.5" fill="#FEF08A" fillOpacity="0.85" />
-              <Circle cx="85%" cy="14%" r="4" fill="#FEF08A" fillOpacity="0.9" />
-              <Circle cx="78%" cy="28%" r="2.5" fill="#FFFFFF" fillOpacity="0.75" />
-              <Circle cx="22%" cy="42%" r="2" fill="#FFFFFF" fillOpacity="0.6" />
-              <Circle cx="90%" cy="56%" r="3" fill="#FEF08A" fillOpacity="0.7" />
-              <Circle cx="12%" cy="75%" r="3" fill="#FFFFFF" fillOpacity="0.65" />
-              <Circle cx="82%" cy="85%" r="2.5" fill="#FEF08A" fillOpacity="0.8" />
+              <Circle cx="15%" cy="18%" r="3.5" fill="#FFC9A6" fillOpacity="0.9" />
+              <Circle cx="85%" cy="14%" r="4" fill="#FFFFFF" fillOpacity="0.9" />
+              <Circle cx="78%" cy="28%" r="2.5" fill="#FFFFFF" fillOpacity="0.7" />
+              <Circle cx="22%" cy="42%" r="2" fill="#FFFFFF" fillOpacity="0.55" />
+              <Circle cx="90%" cy="56%" r="3" fill="#FFC9A6" fillOpacity="0.7" />
+              <Circle cx="12%" cy="75%" r="3" fill="#FFFFFF" fillOpacity="0.6" />
+              <Circle cx="82%" cy="85%" r="2.5" fill="#FFC9A6" fillOpacity="0.8" />
             </Svg>
           </View>
 
           <View style={styles.bedtimeCard}>
-            {/* Sleepy Moon Emblem */}
-            <View style={styles.moonWrap}>
+            <GradientFill colors={cloudGradients.popup} radius={cloudRadii.popup} />
+            {/* Sleepy moon emblem */}
+            <CloudFloat style={styles.moonWrap}>
               <Art.MoonArt size={68} />
-            </View>
+            </CloudFloat>
 
-            {/* Title */}
-            <Text style={styles.bedtimeTitle}>
+            <CloudText variant="h1" size={28} align="center" accessibilityRole="header">
               {tr(lang, {
                 gu: 'કાલે ફરી મળીશું!',
                 hi: 'कल फिर मिलेंगे!',
                 en: 'See You Tomorrow!',
               })}
-            </Text>
+            </CloudText>
 
-            {/* Subtitle */}
-            <Text style={styles.bedtimeDesc}>
+            <CloudText variant="body" size={16} align="center" style={styles.bedtimeDesc}>
               {tr(lang, {
                 gu: 'આજનો શીખવાનો સમય પૂરો થયો છે! તારલાઓ હવે સૂઈ ગયા છે. હવે બહાર રમો અથવા વાર્તા વાંચો.',
                 hi: 'आज का सीखने का समय पूरा हो गया है! तारे अब सो गए हैं। अब बाहर खेलें या कहानी पढ़ें।',
                 en: "Today's learning time is finished! The stars have gone to sleep. Time to play outside, draw, or rest.",
               })}
-            </Text>
+            </CloudText>
 
-            {/* Stats Chip */}
-            <View style={styles.bedtimeStatChip}>
-              <Text style={styles.bedtimeStatText}>
+            <View style={[styles.pill, styles.pillSun, styles.bedtimeStat]}>
+              <CloudText variant="buttonSm" color={cloudColors.goldInk} align="center">
                 {tr(lang, { gu: 'આજનો સમય', hi: 'आज का समय', en: "Today's Playtime" })}: {formatNumberDigits(limitMinutes, lang)}{' '}
                 {tr(lang, { gu: 'મિનિટ પૂર્ણ', hi: 'मिनट पूरे', en: 'min completed' })}
-              </Text>
+              </CloudText>
             </View>
 
-            {/* Actions */}
             <View style={styles.bedtimeActions}>
               {Platform.OS === 'android' && (
-                <ClayButton
-                  tone="sky"
-                  size="md"
-                  style={styles.fullBtn}
+                <NavyButton
+                  fullWidth
                   onPress={() => {
                     soundEffects.playBubblePop();
                     BackHandler.exitApp();
                   }}
-                  title={tr(lang, { gu: 'એપ બંધ કરો', hi: 'ऐप बंद करें', en: 'Close App' })}
+                  label={tr(lang, { gu: 'એપ બંધ કરો', hi: 'ऐप बंद करें', en: 'Close App' })}
                 />
               )}
 
-              <ClayButton
-                tone="white"
+              <GhostButton
+                fullWidth
                 size="sm"
-                style={styles.fullBtn}
+                icon="lock"
                 onPress={() => setShowParentGate(true)}
-                icon={<Glyph name="lock" size={18} color={kidPalette.inkSoft} />}
-                title={tr(lang, { gu: 'વાલી: અનલોક કરો / +૧૫ મિનિટ', hi: 'अभिभावक: अनलॉक / +१५ मिनट', en: 'Grown-up: Unlock / +15 min' })}
-                textStyle={{ color: kidPalette.inkSoft }}
+                label={tr(lang, { gu: 'વાલી: અનલોક કરો / +૧૫ મિનિટ', hi: 'अभिभावक: अनलॉक / +१५ मिनट', en: 'Grown-up: Unlock / +15 min' })}
               />
             </View>
           </View>
@@ -313,131 +297,86 @@ export const ScreenWellnessOverlay: React.FC = () => {
   );
 };
 
+const NIGHT_SKY = ['#1F2340', '#34307A', '#6E6AE0'] as const;
+const STEP_TINT = ['#ECE9FE', '#DCEBFF', '#DAF3E8'];
+
 const styles = StyleSheet.create({
-  ruleChip: {
-    backgroundColor: kidTones.mint.tint,
-    borderColor: kidTones.mint.tintBorder,
-    borderWidth: 2,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+  modalCard: { gap: 14, paddingHorizontal: 22, paddingBottom: 22, alignItems: 'stretch' },
+  pill: {
+    alignSelf: 'center',
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    borderRadius: 999,
   },
-  ruleChipText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: kidTones.mint.text,
-  },
+  pillMint: { backgroundColor: cloudColors.successTint },
+  pillSun: { backgroundColor: cloudColors.sun },
   steps: {
     width: '100%',
-    gap: 8,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.8)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    paddingHorizontal: 14,
   },
   step: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    minHeight: 60,
+    paddingVertical: 8,
   },
+  stepDivider: { borderTopWidth: 1.5, borderTopColor: cloudColors.divider },
   stepEmoji: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   stepText: {
     flex: 1,
-    fontSize: 15.5,
-    fontWeight: '700',
-    color: kidPalette.ink,
-  },
-  limitChip: {
-    backgroundColor: kidTones.sun.tint,
-    borderColor: kidTones.sun.tintBorder,
-    borderWidth: 2,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  limitChipText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: kidTones.sun.text,
-  },
-  fullBtn: {
-    width: '100%',
   },
   bedtimeContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
-    backgroundColor: '#0B132B',
+    padding: 22,
+    backgroundColor: cloudColors.navy,
   },
   bedtimeCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFF9F0',
-    borderRadius: 32,
-    padding: 28,
+    borderRadius: cloudRadii.popup,
+    paddingHorizontal: 24,
+    paddingTop: 66,
+    paddingBottom: 24,
     alignItems: 'center',
-    borderWidth: 2,
+    gap: 10,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 8,
-    borderBottomColor: '#E8D3B4',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.22,
-    shadowRadius: 18,
-    elevation: 12,
+    ...cloudShadow.popup,
   },
   moonWrap: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 3,
-    borderColor: '#BFDBFE',
+    position: 'absolute',
+    top: -50,
+    alignSelf: 'center',
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#ECE9FE',
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -48,
-    marginBottom: 16,
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 6,
-    borderBottomWidth: 6,
-    borderBottomColor: '#6CADFE',
-  },
-  bedtimeTitle: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#2B2757',
-    textAlign: 'center',
-    marginBottom: 10,
+    ...cloudShadow.small,
   },
   bedtimeDesc: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 20,
+    marginBottom: 6,
   },
-  bedtimeStatChip: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 2,
-    borderColor: '#FDE68A',
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    marginBottom: 24,
-    borderBottomWidth: 6,
-    borderBottomColor: '#FED636',
-  },
-  bedtimeStatText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#B45309',
+  bedtimeStat: {
+    marginBottom: 12,
   },
   bedtimeActions: {
     width: '100%',

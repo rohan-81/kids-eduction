@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ImageSourcePropType, StyleProp, ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
-import { kidRadii, kidSizes, kidTones, KidTone } from '../../theme/kidTheme';
+import { kidRadii, kidSizes, KidTone } from '../../theme/kidTheme';
 import { resolveOfflineMediaSource } from '../../utils/remoteAssets';
+import { transparentRender } from '../../utils/transparentRenders';
 
 export interface ImageFrameProps {
   /** Remote URL, require() asset, or an ImageSource. Falls back to `emoji` when missing or broken. */
@@ -30,7 +31,6 @@ export const ImageFrame: React.FC<ImageFrameProps> = ({
   width,
   height,
   radius,
-  tone = 'sky',
   style,
   accessibilityLabel,
   resizeMode = 'contain',
@@ -39,11 +39,10 @@ export const ImageFrame: React.FC<ImageFrameProps> = ({
   const w = width ?? (variant === 'detail' ? kidSizes.detailImageW : kidSizes.gridImage);
   const h = height ?? (variant === 'detail' ? kidSizes.detailImageH : kidSizes.gridImage);
   const r = radius ?? (variant === 'detail' ? kidRadii.card : kidRadii.frame);
-  const spec = kidTones[tone];
 
   const resolvedRaw =
     typeof source === 'string' ? (source.trim() ? { uri: source } : null) : (source as ImageSourcePropType | null | undefined);
-  const resolved = resolveOfflineMediaSource(resolvedRaw);
+  const resolved = transparentRender(resolveOfflineMediaSource(resolvedRaw));
   const sourceKey = resolved && typeof resolved === 'object' && 'uri' in resolved ? String(resolved.uri) : String(resolved ?? '');
 
   // A recycled grid cell may get a new source: retry instead of keeping the old failure.
@@ -59,12 +58,8 @@ export const ImageFrame: React.FC<ImageFrameProps> = ({
           height: h,
           borderRadius: r,
           overflow: 'hidden',
-          backgroundColor: '#FFFFFF',
-          borderWidth: 1.5,
-          borderColor: spec.tintBorder,
           alignItems: 'center',
           justifyContent: 'center',
-          padding: variant === 'detail' ? 4 : 2,
         },
         style,
       ]}

@@ -1,7 +1,8 @@
 import React, { useContext } from 'react';
 import { View, Text, Platform } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { kidTones, KidTone } from '../../theme/kidTheme';
+import { KidTone } from '../../theme/kidTheme';
+import { cloudTones as kidTones } from '../../theme/cloudTheme';
 import { formatNumberDigits } from '../../utils/languageData';
 import { AppContext } from '../../context/AppContext';
 

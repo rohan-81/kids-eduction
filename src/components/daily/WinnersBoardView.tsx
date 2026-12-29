@@ -14,6 +14,8 @@ import { availableDailyGames, dailyClock, goldenGame, type DailyGame } from '../
 import { CalendarArt } from '../art3d/Art3D';
 import { REWARD_ART } from '../../utils/imageHelper';
 import { formatNumberDigits } from '../../utils/languageData';
+import { cloudFont } from '../../theme/cloudTheme';
+import { useCloudStyles } from '../games/useCloudStyles';
 
 const DISPLAY_ORDER: DailyGame[] = ['scale', 'count', 'picture', 'riddle', 'story', 'map', 'festival'];
 
@@ -41,6 +43,7 @@ interface Props {
 export function WinnersBoardView({
   language, ageGroup, subTab, onSelectSubTab, winners = [], myDisplayName, trophies = [], awards = [], history = [], todayResults = {}, winnersLoading, winnersError, onRetryWinners, reminderEnabled, reminderAvailable = true, reminderError, onToggleReminder, countdown,
 }: Props) {
+  const styles = useCloudStyles(baseStyles);
   const router = useRouter();
   const compact = useWindowDimensions().width < 380;
   const [expandedGame, setExpandedGame] = useState<string | null>(null);
@@ -155,7 +158,7 @@ export function WinnersBoardView({
           )}
         </View>
       ) : winnersLoading ? (
-        <ActivityIndicator color="#6D28D9" style={styles.loaderPad} />
+        <ActivityIndicator color="#CF4232" style={styles.loaderPad} />
       ) : winnersError ? (
         <Pressable accessibilityRole="button" style={styles.errorCard} onPress={onRetryWinners}>
           <Text style={styles.errorCardText}>{ui.loadErrorHint} {ui.retryLoad}</Text>
@@ -235,7 +238,7 @@ export function WinnersBoardView({
 
                   <Pressable
                     accessibilityRole="button"
-                    style={[styles.actionBtn, { backgroundColor: entry?.is_mine ? '#F59E0B' : hasAttempt || subTab === 'yesterday' ? '#6D28D9' : dailyGameTheme[game].cta }]}
+                    style={[styles.actionBtn, { backgroundColor: entry?.is_mine ? '#F59E0B' : hasAttempt || subTab === 'yesterday' ? '#7C79E6' : dailyGameTheme[game].cta }]}
                     onPress={() => {
                       if (hasAttempt || subTab === 'yesterday') {
                         setExpandedGame(prev => (prev === game ? null : game));
@@ -298,7 +301,7 @@ export function WinnersBoardView({
           <Text style={styles.tomorrowHeading}>{ui.tomorrowTitle}</Text>
         </View>
         <View style={styles.mysteryRow}>
-          {([['#F43F5E', '#E11D48'], ['#F59E0B', '#D97706'], ['#14B8A6', '#0D9488']] as const).map(([bg, lip], idx) => (
+          {([['#F43F5E', '#E11D48'], ['#F59E0B', '#B86E00'], ['#14B8A6', '#0D9488']] as const).map(([bg, lip], idx) => (
             <View key={idx} style={[styles.mysteryTile, { backgroundColor: bg, borderBottomColor: lip }]}>
               <View style={styles.mysteryShine} pointerEvents="none" />
               <View style={styles.lockDot}><Text style={styles.lockGlyph}>🔒</Text></View>
@@ -329,119 +332,180 @@ export function WinnersBoardView({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: { gap: 12 },
   flexOne: { flex: 1 },
   heroCard: {
-    backgroundColor: '#7457DA', borderBottomWidth: 8, borderBottomColor: '#5539B8', borderRadius: 28, padding: 16, flexDirection: 'row', overflow: 'hidden', position: 'relative',
-    alignItems: 'center', gap: 12, borderWidth: 2, borderColor: '#A88BFF',
+    backgroundColor: '#7C79E6',
+    borderRadius: 28,
+    padding: 16,
+    flexDirection: 'row',
+    overflow: 'hidden',
+    position: 'relative',
+    alignItems: 'center',
+    gap: 12,
   },
   heroCardCompact: { padding: 12, gap: 8 },
   heroTrophy: { width: 58, height: 58 },
   heroTrophyCompact: { width: 44, height: 44 },
   heroCenter: { flex: 1, alignItems: 'center', gap: 6 },
-  heroLabel: { color: '#F3E8FF', fontSize: 15, fontWeight: '800' },
+  heroLabel: { color: '#FFFFFF', fontSize: 15, ...cloudFont('extrabold') },
   timerRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   timerGroup: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  timerBox: { backgroundColor: '#FFFFFF', borderRadius: 16, paddingHorizontal: 9, paddingVertical: 5, borderBottomWidth: 4, borderBottomColor: '#E6DCF2' },
-  timerText: { color: '#2B2757', fontSize: 18, fontWeight: '900', fontVariant: ['tabular-nums'] },
-  colon: { color: '#FDE047', fontSize: 18, fontWeight: '900' },
-  tomorrowBannerPill: { backgroundColor: '#FFD84A', borderBottomWidth: 3, borderBottomColor: '#D9A000', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
-  tomorrowBannerText: { color: '#6B3300', fontSize: 14, fontWeight: '900' },
-  tabBar: { flexDirection: 'row', gap: 6, backgroundColor: '#FFFFFF', borderRadius: 20, padding: 5, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2', },
-  tabPill: { flex: 1, borderRadius: 16, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: 'transparent' },
-  tabPillActive: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', },
-  tabText: { fontSize: 14, fontWeight: '800', color: '#2B2757' },
+  timerBox: { backgroundColor: '#FFFFFF', borderRadius: 16, paddingHorizontal: 9, paddingVertical: 5 },
+  timerText: { color: '#1F2340', fontSize: 18, ...cloudFont('extrabold'), fontVariant: ['tabular-nums'] },
+  colon: { color: '#FDE047', fontSize: 18, ...cloudFont('extrabold') },
+  tomorrowBannerPill: { backgroundColor: '#FFC23D', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  tomorrowBannerText: { color: '#1F2340', fontSize: 14, ...cloudFont('extrabold') },
+  tabBar: {
+    flexDirection: 'row',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 5,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  tabPill: { flex: 1, borderRadius: 16, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center' },
+  tabPillActive: { backgroundColor: '#7C79E6' },
+  tabText: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
   tabTextActive: { color: '#FFFFFF' },
   list: { gap: 10 },
-  gameCard: {
-    backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2',
-    padding: 12, gap: 8,
-  },
-  goldenCard: { backgroundColor: '#FFFBEA', borderColor: '#FFE88A', borderBottomColor: '#D9A000' },
-  mineCard: { borderColor: '#FFCE85', borderWidth: 2, backgroundColor: '#FFF3C6', borderBottomColor: '#D98318' },
+  gameCard: { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 2, borderColor: '#FFFFFF', padding: 12, gap: 8 },
+  goldenCard: { backgroundColor: '#FFFBEA', borderColor: '#FFE88A' },
+  mineCard: { borderColor: '#FFE08A', borderWidth: 2, backgroundColor: '#FFF0C7', borderBottomColor: '#B86E00' },
   cardTopRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   gameArt: { width: 24, height: 24 },
-  gameTitle: { fontSize: 15, fontWeight: '900', flexShrink: 1 },
-  ageTag: { backgroundColor: '#EFE9FA', borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 },
-  ageTagText: { fontSize: 12, fontWeight: '800', color: '#5F5A8E' },
-  goldTag: { backgroundColor: '#F5A623', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 2 },
-  goldTagText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
-  playersBadge: { marginLeft: 'auto', backgroundColor: '#F1ECFF', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
-  playersBadgeText: { color: '#7457DA', fontSize: 14, fontWeight: '800' },
-  promptPreview: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
+  gameTitle: { fontSize: 15, ...cloudFont('extrabold'), flexShrink: 1 },
+  ageTag: { backgroundColor: '#ECE9FB', borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 },
+  ageTagText: { fontSize: 12, ...cloudFont('extrabold'), color: '#6B6F8E' },
+  goldTag: { backgroundColor: '#FFC23D', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 2 },
+  goldTagText: { color: '#FFFFFF', fontSize: 12, ...cloudFont('extrabold') },
+  playersBadge: { marginLeft: 'auto', backgroundColor: '#F1EFFF', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
+  playersBadgeText: { color: '#7C79E6', fontSize: 14, ...cloudFont('extrabold') },
+  promptPreview: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
   winnerFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   winnerLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
   winnerAvatarImg: { width: 28, height: 28, borderRadius: 18 },
   winnerNameLine: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  youTagMini: { backgroundColor: '#FF7563', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 1 },
-  youTagMiniText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  youTagMini: { backgroundColor: '#7C79E6', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 1 },
+  youTagMiniText: { color: '#FFFFFF', fontSize: 12, ...cloudFont('extrabold') },
   myAttemptStrip: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFE0DA',
-    borderRadius: 16, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, borderColor: '#FFB3A8',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#E6E2FD',
+    borderRadius: 16,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: '#FFB3A8',
   },
-  myAttemptText: { fontSize: 14, fontWeight: '800', color: '#CF4232', flexShrink: 1 },
-  winnerAlias: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
-  winnerMeta: { fontSize: 14, fontWeight: '800', color: '#B45309' },
-  noWinnerText: { fontSize: 15, fontWeight: '700', color: '#5F5A8E' },
+  myAttemptText: { fontSize: 14, ...cloudFont('extrabold'), color: '#6E6AE0', flexShrink: 1 },
+  winnerAlias: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
+  winnerMeta: { fontSize: 14, ...cloudFont('extrabold'), color: '#B45309' },
+  noWinnerText: { fontSize: 15, ...cloudFont('bold'), color: '#6B6F8E' },
   actionBtn: { borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8 },
-  actionBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  actionBtnText: { color: '#FFFFFF', fontSize: 14, ...cloudFont('extrabold') },
   medalIcon: { width: 28, height: 28 },
-  emptyBox: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16, textAlign: 'center', color: '#5F5A8E', fontWeight: '700' },
-  tomorrowCard: {
-    backgroundColor: '#F1ECFF', borderRadius: 22, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2',
-    padding: 14, gap: 10,
+  emptyBox: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 16,
+    textAlign: 'center',
+    color: '#6B6F8E',
+    ...cloudFont('bold'),
   },
+  tomorrowCard: { backgroundColor: '#F1EFFF', borderRadius: 22, borderWidth: 2, borderColor: '#FFFFFF', padding: 14, gap: 10 },
   tomorrowHeadingRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  tomorrowHeading: { fontSize: 16, fontWeight: '900', color: '#2B2757' },
+  tomorrowHeading: { fontSize: 16, ...cloudFont('extrabold'), color: '#1F2340' },
   mysteryRow: { flexDirection: 'row', gap: 8 },
   mysteryTile: {
-    flex: 1, height: 74, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
-    position: 'relative', overflow: 'hidden', borderBottomWidth: 6,
+    flex: 1,
+    height: 74,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    overflow: 'hidden',
   },
   mysteryShine: {
-    position: 'absolute', top: -18, left: -12, width: '65%', height: '140%',
-    backgroundColor: '#FFFFFF24', transform: [{ rotate: '18deg' }],
+    position: 'absolute',
+    top: -18,
+    left: -12,
+    width: '65%',
+    height: '140%',
+    backgroundColor: '#FFFFFF24',
+    transform: [{ rotate: '18deg' }],
   },
-  lockDot: { position: 'absolute', top: 6, right: 6, backgroundColor: '#0F172A55', borderRadius: 99, paddingHorizontal: 4 },
+  lockDot: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    backgroundColor: 'rgba(43,39,87,0.35)',
+    borderRadius: 99,
+    paddingHorizontal: 4,
+  },
   lockGlyph: { fontSize: 12 },
-  questionMark: { color: '#FFFFFF', fontSize: 28, fontWeight: '900' },
-  tomorrowGoldenLine: { fontSize: 15, fontWeight: '800', color: '#78350F', textAlign: 'center' },
-  tomorrowGoldenGame: { color: '#D97706', fontWeight: '900' },
+  questionMark: { color: '#FFFFFF', fontSize: 28, ...cloudFont('extrabold') },
+  tomorrowGoldenLine: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340', textAlign: 'center' },
+  tomorrowGoldenGame: { color: '#B86E00', ...cloudFont('extrabold') },
   giftRow: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: '#FFFFFF', borderRadius: 18, padding: 10, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 10,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
   gift3dImg: { width: 22, height: 22 },
-  giftText: { color: '#2B2757', fontSize: 15, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
+  giftText: { color: '#1F2340', fontSize: 15, ...cloudFont('extrabold'), textAlign: 'center', flexShrink: 1 },
   remindRow: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8,
-    borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
-  remindLabel: { fontSize: 15, fontWeight: '800', color: '#2B2757', flex: 1 },
+  remindLabel: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340', flex: 1 },
   loaderPad: { paddingVertical: 20 },
-  errorCard: { backgroundColor: '#FFE0DA', borderRadius: 20, padding: 14, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#FF9F91' },
-  errorCardText: { color: '#B91C1C', fontWeight: '800', textAlign: 'center', fontSize: 15 },
-  sectionSubTitle: { fontSize: 15, fontWeight: '900', color: '#2B2757', paddingHorizontal: 2 },
-  emptyBannerHint: { fontSize: 14, fontWeight: '700', color: '#5F5A8E', paddingHorizontal: 2 },
-  statusBadge: { backgroundColor: '#E4F5FF', borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 },
-  statusBadgeDone: { backgroundColor: '#E3F7DE' },
-  statusBadgeText: { fontSize: 12, fontWeight: '800', color: '#0B4A75' },
-  statusBadgeTextDone: { color: '#2F7F22' },
-  detailDrawer: {
-    backgroundColor: '#F1ECFF', borderRadius: 18, padding: 10, gap: 6,
-    borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2',
+  errorCard: { backgroundColor: '#E6E2FD', borderRadius: 20, padding: 14, borderWidth: 2, borderColor: '#FFFFFF' },
+  errorCardText: { color: '#B91C1C', ...cloudFont('extrabold'), textAlign: 'center', fontSize: 15 },
+  sectionSubTitle: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340', paddingHorizontal: 2 },
+  emptyBannerHint: { fontSize: 14, ...cloudFont('bold'), color: '#6B6F8E', paddingHorizontal: 2 },
+  statusBadge: { backgroundColor: '#DCEBFF', borderRadius: 99, paddingHorizontal: 7, paddingVertical: 2 },
+  statusBadgeDone: { backgroundColor: '#DAF3E8' },
+  statusBadgeText: { fontSize: 12, ...cloudFont('extrabold'), color: '#1F2340' },
+  statusBadgeTextDone: { color: '#23935F' },
+  detailDrawer: { backgroundColor: '#F1EFFF', borderRadius: 18, padding: 10, gap: 6, borderWidth: 2, borderColor: '#FFFFFF' },
+  detailLine: { fontSize: 14, ...cloudFont('extrabold'), color: '#7C79E6' },
+  detailMeta: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
+  drawerOpenBtn: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#4CC38A',
+    borderRadius: 99,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
   },
-  detailLine: { fontSize: 14, fontWeight: '900', color: '#7457DA' },
-  detailMeta: { fontSize: 14, fontWeight: '800', color: '#2B2757' },
-  drawerOpenBtn: { alignSelf: 'flex-start', backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6},
-  drawerOpenText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  drawerOpenText: { color: '#23935F', fontSize: 15, ...cloudFont('extrabold') },
   historyBlock: { gap: 8, marginTop: 4 },
   historyRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',
-    borderRadius: 20, padding: 10, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    padding: 10,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
   },
-  historyMeta: { fontSize: 14, fontWeight: '700', color: '#5F5A8E' },
+  historyMeta: { fontSize: 14, ...cloudFont('bold'), color: '#6B6F8E' },
 });
 

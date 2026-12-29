@@ -22,7 +22,7 @@ interface PurpleGradientButtonProps {
 
 /**
  * Primary call-to-action used by login, register, onboarding and class selection.
- * Kept under its historical name; renders the tactile 3D clay pill (Sky Blue by default).
+ * Kept under its historical name; renders the Cloud Glass peach pill with navy text by default.
  */
 export const PurpleGradientButton: React.FC<PurpleGradientButtonProps> = ({
   title,
@@ -32,7 +32,7 @@ export const PurpleGradientButton: React.FC<PurpleGradientButtonProps> = ({
   disabled = false,
   height = 58,
   id,
-  tone = 'sky',
+  tone = 'sun',
 }) => (
   <ClayButton
     title={title}

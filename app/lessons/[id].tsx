@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef, type ComponentRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, useId, type ComponentRef } from 'react';
 import {
   View,
   Text,
@@ -11,13 +11,16 @@ import {
   Animated,
   Easing,
   useWindowDimensions,
+  type StyleProp,
+  type TextStyle,
 } from 'react-native';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/theme/colors';
 import { spacing, radii, shadows } from '../../src/theme/spacing';
 import { useApp } from '../../src/context/AppContext';
-import { Header } from '../../src/components/Header';
+import { accessibilityText } from '../../src/localization/accessibility';
 import { AudioSpeakerButton } from '../../src/components/AudioSpeakerButton';
 import { LessonActionSection } from '../../src/components/LessonActionSection';
 import { AppIcon } from '../../src/components/AppIcon';
@@ -25,7 +28,7 @@ import { TracingCanvas } from '../../src/components/TracingCanvas';
 import { PastelButton } from '../../src/components/PastelButton';
 import { getLessonsByCategory, getLessonCardUpdate, getLessonDisplayLabels } from '../../src/data/lessons';
 import { AgeGroup, AppLanguage, LessonItem } from '../../src/types';
-import { getLessonImageSource } from '../../src/utils/imageHelper';
+import { GAME_3D_ART, getLessonImageSource, ICONS_3D } from '../../src/utils/imageHelper';
 import { Remote3DImage } from '../../src/components/common/Remote3DImage';
 import { renderGKCardVisual } from '../../src/components/GKCardVisuals';
 import { renderMathCardVisual, getMissingNumberPuzzleOptions } from '../../src/components/MathCardVisuals';
@@ -37,14 +40,14 @@ import { filterLessonSiblings, getMathOperationKey } from '../../src/utils/lesso
 import { recordDailyMissionEvent } from '../../src/utils/dailyMissionTracker';
 import { getTodayDateKey } from '../../src/services/storageService';
 import { getScopedStorageKey } from '../../src/utils/dailyLocks';
-import { ClayButton, ImageFrame, ClayProgressBar, ClaySparkle } from '../../src/components/clay';
-import { clayTones, clayInk, clayWebShadow } from '../../src/theme/clayTheme';
+import { ClayButton, ImageFrame } from '../../src/components/clay';
+import { ProgressBar } from '../../src/components/cloud/IndigoBanner';
+import { GradientFill } from '../../src/components/cloud/primitives';
 import { useReduceMotion } from '../../src/hooks/useReduceMotion';
 import { KidModal, Glyph, TargetIcon } from '../../src/components/fun';
 import { ConfettiCelebration } from '../../src/components/common/ConfettiCelebration';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
 import { GoldCoinIcon } from '../../src/components/common/GoldCoinIcon';
-import { kidTones, kidPalette, claySurface, clayShadow } from '../../src/theme/kidTheme';
 import {
   toGujDigits,
   toHiDigits,
@@ -56,13 +59,34 @@ import {
   HINDI_TABLE_RECITATION,
   GUJARATI_TABLE_RECITATION,
 } from '../../src/utils/languageData';
-import { getAnimalSoundInfo, getPhonicsPrompt } from '../../src/utils/phonicsData';
+import { getAnimalSoundInfo } from '../../src/utils/phonicsData';
 import {
   filterLessonsForClass,
   getLessonAgeAdaptation,
   getLessonSpeechPayload,
 } from '../../src/utils/ageDetailHelper';
 import { webStyle } from '../../src/utils/webStyle';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from '../../src/components/cloud/CloudText';
+import { cloudFont, cloudColors, cloudGradients, cloudShadow, cloudTints, type CloudWeight } from '../../src/theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 /** Shown while a letter's 3D picture is unavailable. Only words with a truly matching emoji are listed. */
 const LETTER_EMOJI_FALLBACK: Record<string, string> = {
@@ -92,6 +116,8 @@ const LETTER_EMOJI_FALLBACK: Record<string, string> = {
   'hi-vyan-tra': '🔱',
   'hi-vyan-shra': '👷',
 };
+
+const COUNT_ART = require('../../assets/images/daily/lesson-mango.webp');
 
 /** Coins awarded for a lesson result (shared by the reward and the popup so they can't drift). */
 const coinsForStars = (stars: number) => (stars >= 3 ? 15 : stars === 2 ? 10 : 5);
@@ -126,7 +152,7 @@ const CelebrationStar: React.FC<{ index: number; earned: boolean }> = ({ index, 
         { opacity: pop, transform: [{ scale }, { translateY: big ? -10 : 0 }] },
       ]}
     >
-      <Text style={[styles.celebrateStarGlyph, big && { fontSize: 46 }, !earned && { opacity: 0.25 }]}>⭐</Text>
+      <CText style={[styles.celebrateStarGlyph, big && { fontSize: 46 }, !earned && { opacity: 0.25 }]}>⭐</CText>
     </Animated.View>
   );
 };
@@ -156,25 +182,17 @@ const CoinCounter: React.FC<{ amount: number; active: boolean; language: string 
   return (
     <Animated.View style={[styles.celebrateCoins, { transform: [{ scale: bounce }] }]}>
       <GoldCoinIcon size={24} />
-      <Text style={styles.celebrateCoinsText}>+{digits}</Text>
+      <CText style={styles.celebrateCoinsText}>+{digits}</CText>
     </Animated.View>
   );
 };
 
 /**
- * Big 3D clay letter + its picture. The letter pops in whenever it changes and the
- * picture bobs gently (idle loop stops with Reduce Motion).
+ * Big hero letter on a white glow; it pops in whenever it changes (static with Reduce Motion).
  */
-const ClayLetterHero: React.FC<{
-  symbol: string;
-  fontSize: number;
-  lineHeight: number;
-  art?: React.ReactNode;
-  artSize: number;
-}> = ({ symbol, fontSize, lineHeight, art, artSize }) => {
+const ClayLetterHero: React.FC<{ symbol: string; fontSize: number; lineHeight: number }> = ({ symbol, fontSize, lineHeight }) => {
   const reduceMotion = useReduceMotion();
   const pop = useRef(new Animated.Value(0)).current;
-  const bob = useRef(new Animated.Value(0)).current;
   const native = Platform.OS !== 'web';
 
   useEffect(() => {
@@ -184,36 +202,64 @@ const ClayLetterHero: React.FC<{
     }
   }, [symbol, pop, reduceMotion, native]);
 
-  useEffect(() => {
-    if (reduceMotion || !art) {
-      bob.setValue(0);
-      return undefined;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(bob, { toValue: 1, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-        Animated.timing(bob, { toValue: 0, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [bob, reduceMotion, art, native]);
-
   const scale = pop.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0.55, 1.08, 1] });
-  const rotate = pop.interpolate({ inputRange: [0, 1], outputRange: ['-8deg', '0deg'] });
-  const bobY = bob.interpolate({ inputRange: [0, 1], outputRange: [0, -7] });
+  const glowSize = Math.round(fontSize * 1.6);
 
   return (
-    <View style={styles.heroRow}>
-      <Animated.View style={{ opacity: pop, transform: [{ scale }, { rotate }] }}>
-        <Text style={[styles.hugeSymbol, styles.clayLetter, { fontSize, lineHeight }]}>{symbol}</Text>
+    <View style={styles.heroLetterCol}>
+      <SoftGlow size={glowSize} color={LETTER_GLOW} style={{ top: (lineHeight - glowSize) / 2 }} />
+      <Animated.View style={{ opacity: pop, transform: [{ scale }] }}>
+        <ClayText3D depth={Math.max(5, Math.round(fontSize / 18))} style={[styles.hugeSymbol, { fontSize, lineHeight }]}>
+          {symbol}
+        </ClayText3D>
       </Animated.View>
-      {art ? (
-        <Animated.View style={[styles.heroArt, { width: artSize + 16, height: artSize + 16, transform: [{ translateY: bobY }] }]}>
-          <View pointerEvents="none" style={[styles.heroArtGlow, { width: artSize + 16, height: artSize + 16, borderRadius: (artSize + 16) / 2 }]} />
-          {art}
-        </Animated.View>
-      ) : null}
+    </View>
+  );
+};
+
+/** Soft radial halo (single SVG circle, no blur) placed behind hero art. */
+/** White halo that lifts the hero glyph off the glass card. */
+const LETTER_GLOW = '#FFFFFF';
+
+const SoftGlow: React.FC<{ size: number; color: string; style?: object }> = ({ size, color, style }) => {
+  const id = `glow_${useId().replace(/[^a-zA-Z0-9_]/g, '')}`;
+  return (
+    <View pointerEvents="none" style={[styles.softGlow, { width: size, height: size, marginLeft: -size / 2 }, style]}>
+      <Svg width={size} height={size}>
+        <Defs>
+          <RadialGradient id={id} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color} stopOpacity={0.95} />
+            <Stop offset="0.6" stopColor={color} stopOpacity={0.55} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+};
+
+/**
+ * Cloud Glass hero glyph: solid navy face with one soft lavender "depth" copy offset
+ * down-right. The back copy is hidden from screen readers so the symbol is announced once.
+ */
+const ClayText3D: React.FC<{
+  children: React.ReactNode;
+  depth?: number;
+  style?: StyleProp<TextStyle>;
+}> = ({ children, depth = 6, style }) => {
+  const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true };
+  return (
+    <View>
+      <CText
+        {...hidden}
+        style={[style, styles.clayTextBack, { color: '#D9D5F7', transform: [{ translateX: depth * 0.5 }, { translateY: depth * 0.8 }] }]}
+      >
+        {children}
+      </CText>
+      <CText style={[style, { color: cloudColors.navy }]}>
+        {children}
+      </CText>
     </View>
   );
 };
@@ -221,8 +267,11 @@ const ClayLetterHero: React.FC<{
 export default function LessonDetailScreen() {
   const router = useRouter();
   const { id, dir, scope } = useLocalSearchParams<{ id: string; dir?: string; scope?: string }>();
-  const { width } = useWindowDimensions();
+  const { width, height: windowHeight } = useWindowDimensions();
   const isNarrow = width < 360;
+  // Hero card fills roughly half the screen like the A2 mockup (visual only).
+  const cardMinHeight = Math.round(Math.min(468, Math.max(270, windowHeight * 0.47)));
+  const heroArtSize = Math.round(Math.min(190, Math.max(130, windowHeight * 0.2)));
   const { speak, completeLesson, claimLocalCoinReward, t, language, ageGroup } = useApp();
   const cardSlideX = useRef(
     new Animated.Value(dir === 'prev' ? -70 : dir === 'next' ? 70 : 0)
@@ -433,8 +482,9 @@ export default function LessonDetailScreen() {
   if (!currentLesson) {
     return (
       <SafeAreaView style={styles.lookupContainer}>
-        <Text style={styles.lookupEmoji}>{lookupState === 'missing' ? '🔍' : '📚'}</Text>
-        <Text style={styles.lookupText}>
+        <AppGlobalBackground id="lessonLookupBg" />
+        <Image source={lookupState === 'missing' ? GAME_3D_ART.findObject : ICONS_3D.book} resizeMode="contain" style={styles.lookupArt} />
+        <CText style={styles.lookupText}>
           {lookupState === 'missing'
             ? language === 'gu'
               ? 'આ પાઠ મળ્યો નથી'
@@ -446,13 +496,13 @@ export default function LessonDetailScreen() {
               : language === 'hi'
                 ? 'पाठ लोड हो रहा है...'
                 : 'Loading lesson...'}
-        </Text>
+        </CText>
         {lookupState === 'missing' && (
           <ClayButton
             tone="sky"
             size="lg"
             style={styles.lookupButton}
-            icon={<Glyph name="back" size={20} color={kidTones.sky.onFill} strokeWidth={3} />}
+            icon={<Glyph name="back" size={20} color="#FFFFFF" strokeWidth={3} />}
             title={language === 'gu' ? 'પાઠ પર પાછા જાઓ' : language === 'hi' ? 'पाठों पर वापस जाएं' : 'Back to lessons'}
             onPress={() => router.replace('/lessons')}
           />
@@ -689,6 +739,8 @@ export default function LessonDetailScreen() {
   // and removed from English Phonics (Aa, Bb...), Gujarati Kakko (ક ખ ગ), and Hindi Vyanjan (क ख ग)
   const isEnglishAlphabetCategory = currentLesson.categoryId === 'en-alphabet';
 
+  const countedItems = Number(currentLesson.id.match(/^num-(\d+)$/)?.[1] ?? 0);
+
   const canShowTracing =
     (isEnglishAlphabetCategory || isNumberCategory) &&
     currentLesson.categoryId !== 'animals' &&
@@ -700,10 +752,6 @@ export default function LessonDetailScreen() {
     ? getAnimalSoundInfo(
       `${currentLesson.id} ${currentLesson.soundKey || ''} ${currentLesson.exampleWord || ''} ${currentLesson.title || ''} ${currentLesson.exampleMeaning || ''}`
     )
-    : null;
-
-  const phonicsPrompt = isLetterCategory
-    ? getPhonicsPrompt(currentLesson.symbol, language)
     : null;
 
   const displayedSymbol = (() => {
@@ -729,18 +777,6 @@ export default function LessonDetailScreen() {
     }
     return currentLesson.symbol;
   })();
-
-  const handlePlayPhonicsSound = () => {
-    clearKnowledgePauseTimer();
-    soundEffects.playBubblePop();
-    if (phonicsPrompt) {
-      setSpeechFeedback({
-        status: 'success',
-        msg: `${phonicsPrompt.emoji} ${phonicsPrompt.text}`,
-      });
-      speak(phonicsPrompt.text, language);
-    }
-  };
 
   const headerTitle = (() => {
     if (currentLesson.categoryId === 'numbers') {
@@ -828,24 +864,22 @@ export default function LessonDetailScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="lessonDetailBgGrad" />
-      <Header
-        title={headerTitle}
-        showBack={true}
-        onBack={handleBack}
-      />
-
-      <ScrollView
-        ref={scrollViewRef}
-        contentContainerStyle={[styles.container, isNarrow && styles.containerNarrow]}
-        showsVerticalScrollIndicator={false}
-        nestedScrollEnabled={true}
-      >
-        {/* Progress indicator: clay bar + "1 / 36" counter */}
+      {/* 04_letter top bar: close + progress + counter */}
+      <View style={[styles.topBar, isNarrow && styles.topBarNarrow]}>
+        <TouchableOpacity
+          onPress={handleBack}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityText(language, "Back")}
+          style={styles.topCloseBtn}
+        >
+          <Glyph name="close" size={22} color={cloudColors.navy} strokeWidth={2.8} />
+        </TouchableOpacity>
         <View style={styles.progressRow}>
-          <ClayProgressBar
-            tone="sky"
-            height={14}
-            progress={
+          <ProgressBar
+            tone="light"
+            height={12}
+            value={
               scopedLessons.length > 0 && currentIndex >= 0
                 ? (currentIndex + 1) / scopedLessons.length
                 : 1
@@ -853,67 +887,74 @@ export default function LessonDetailScreen() {
             style={styles.progressBarBg}
           />
           {scopedLessons.length > 0 && currentIndex >= 0 ? (
-            <Text style={styles.progressCount}>
-              {formatNumberDigits(currentIndex + 1, language)} / {formatNumberDigits(scopedLessons.length, language)}
-            </Text>
+            <CText style={styles.progressCount}>
+              {formatNumberDigits(currentIndex + 1, language)}/{formatNumberDigits(scopedLessons.length, language)}
+            </CText>
           ) : null}
         </View>
+      </View>
+      <ScrollView
+        ref={scrollViewRef}
+        style={styles.scroll}
+        contentContainerStyle={[styles.container, isNarrow && styles.containerNarrow]}
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled={true}
+      >
+        {/* Letter chips: quick jump to nearby letters in this set */}
+        {isLetterCategory && currentIndex >= 0 && scopedLessons.length > 1 ? (
+          <View style={styles.letterChipRow}>
+            {scopedLessons
+              .slice(Math.max(0, Math.min(currentIndex - 2, scopedLessons.length - 5)), Math.max(0, Math.min(currentIndex - 2, scopedLessons.length - 5)) + 5)
+              .map((l) => {
+                const active = l.id === currentLesson.id;
+                const idx = scopedLessons.indexOf(l);
+                return (
+                  <TouchableOpacity
+                    key={l.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={l.title}
+                    accessibilityState={{ selected: active }}
+                    activeOpacity={0.85}
+                    disabled={active}
+                    onPress={() => navigateToLesson(l.id, idx < currentIndex ? 'prev' : 'next')}
+                    style={[styles.letterChip, active && styles.letterChipActive]}
+                  >
+                    <CText style={[styles.letterChipText, active && styles.letterChipTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                      {l.symbol}
+                    </CText>
+                  </TouchableOpacity>
+                );
+              })}
+          </View>
+        ) : null}
 
         {/* Main Card with Big Symbol & Illustration (Unified Screenshot 1 Style) */}
         <Animated.View
           style={[
             styles.card,
             isNarrow && styles.cardNarrow,
+            { minHeight: cardMinHeight },
             { transform: [{ translateX: cardSlideX }] },
-            webStyle({
-              boxShadow: clayWebShadow(8, '#E6DCF2'),
-            }),
           ]}
         >
-          <View pointerEvents="none" style={styles.cardSparkleTop}>
-            <ClaySparkle size={22} color={clayTones.yellow.c} />
-          </View>
-          <View pointerEvents="none" style={styles.cardSparkleBottom}>
-            <ClaySparkle size={14} color={clayTones.sky.c} />
-          </View>
+          <GradientFill colors={cloudTints[isLetterCategory ? 'lav' : 'sun']} angle={160} radius={isNarrow ? 28 : 32} />
           {/* Real Photo Image or Large Readable Symbol */}
           <TouchableOpacity style={styles.imageTouchable} onPress={handleSpeak} activeOpacity={0.85}>
             {(() => {
               // For Alphabet / Varnamala / Phonics lessons: show BIG letter + 3D example visual when available.
               if (isLetterCategory) {
-                const letterImgSrc = getLessonImageSource(currentLesson);
-                const artSize = isNarrow ? 96 : 124;
                 // ~1.36x keeps tall matras (કી, कि) and descenders (કુ, कृ) inside the line box.
-                const letterSize = isNarrow ? Math.max(84, Math.round(width * 0.3)) : 128;
+                const letterSize = Math.min(168, Math.round(width * 0.4), Math.round(windowHeight * 0.19));
                 return (
-                  <ClayLetterHero
-                    symbol={displayedSymbol}
-                    fontSize={letterSize}
-                    lineHeight={Math.round(letterSize * 1.36)}
-                    artSize={artSize}
-                    art={
-                      letterImgSrc ? (
-                        <Remote3DImage
-                          source={letterImgSrc}
-                          style={{ width: artSize, height: artSize, borderRadius: 20 }}
-                          fallback={
-                            LETTER_EMOJI_FALLBACK[currentLesson.id] ? (
-                              <Text style={{ fontSize: isNarrow ? 64 : 80, lineHeight: isNarrow ? 84 : 104 }}>
-                                {LETTER_EMOJI_FALLBACK[currentLesson.id]}
-                              </Text>
-                            ) : null
-                          }
-                        />
-                      ) : undefined
-                    }
-                  />
+                  <ClayLetterHero symbol={displayedSymbol} fontSize={letterSize} lineHeight={Math.round(letterSize * 1.36)} />
                 );
               }
 
-              const visual3D = renderLesson3DVisual(currentLesson, isNarrow ? 130 : 160, language);
+              const visual3D = renderLesson3DVisual(currentLesson, heroArtSize, language);
               if (visual3D) {
                 return (
                   <View style={styles.mathDetailVisualBox}>
+                    <SoftGlow size={isNarrow ? 210 : 250} color={LETTER_GLOW} style={{ top: '50%', marginTop: isNarrow ? -105 : -125 }} />
                     {visual3D}
                   </View>
                 );
@@ -926,7 +967,8 @@ export default function LessonDetailScreen() {
               if (isGKCategory) {
                 return (
                   <View style={styles.gkDetailVisualBox}>
-                    {renderGKCardVisual(currentLesson, isNarrow ? 120 : 140)}
+                    <SoftGlow size={isNarrow ? 200 : 230} color={LETTER_GLOW} style={{ top: '50%', marginTop: isNarrow ? -100 : -115 }} />
+                    {renderGKCardVisual(currentLesson, isNarrow ? 130 : 150)}
                   </View>
                 );
               }
@@ -945,26 +987,39 @@ export default function LessonDetailScreen() {
                   <ImageFrame
                     source={imgSource}
                     emoji={displayedSymbol}
-                    variant="detail"
+                    width={Math.min(340, width - 76)}
+                    height={Math.max(180, cardMinHeight - 130)}
                     tone="sky"
                     resizeMode="contain"
                     accessibilityLabel={currentLesson.title}
-                    style={[clayShadow(2), styles.detailFrame]}
+                    style={styles.detailFrame}
                   />
                 );
               }
               return (
-                <Text
-                  style={[
-                    styles.hugeSymbol,
-                    isNarrow && {
-                      fontSize: Math.max(76, Math.round(width * 0.28)),
-                      lineHeight: Math.max(104, Math.round(width * 0.38)),
-                    },
-                  ]}
-                >
-                  {displayedSymbol}
-                </Text>
+                <View style={styles.visualStage}>
+                  <SoftGlow size={isNarrow ? 200 : 240} color={LETTER_GLOW} style={{ top: '50%', marginTop: isNarrow ? -100 : -120 }} />
+                  <ClayText3D
+                    depth={isNarrow ? 5 : 7}
+                    style={[
+                      styles.hugeSymbol,
+                      displayedSymbol.length <= 3 && {
+                        fontSize: Math.min(150, Math.round(width * 0.36), Math.round(windowHeight * 0.17)),
+                        lineHeight: Math.round(Math.min(150, Math.round(width * 0.36), Math.round(windowHeight * 0.17)) * 1.36),
+                      },
+                      displayedSymbol.length > 8 && { fontSize: Math.round(width * 0.12), lineHeight: Math.round(width * 0.18) },
+                    ]}
+                  >
+                    {displayedSymbol}
+                  </ClayText3D>
+                  {isNumberCategory && countedItems > 0 && countedItems <= 10 ? (
+                    <View style={styles.countRow}>
+                      {Array.from({ length: countedItems }, (_, i) => (
+                        <Image key={i} source={COUNT_ART} resizeMode="contain" style={styles.countArt} />
+                      ))}
+                    </View>
+                  ) : null}
+                </View>
               );
             })()}
           </TouchableOpacity>
@@ -972,10 +1027,39 @@ export default function LessonDetailScreen() {
           {/* Example Word & Meaning Bubble */}
           {primaryWord ? (
             <View style={[styles.wordBox, isNarrow && styles.wordBoxNarrow]}>
-              <Text style={[styles.exampleWord, isNarrow && styles.exampleWordNarrow]}>{primaryWord}</Text>
-              {secondaryTranslation ? (
-                <Text style={styles.exampleMeaning}>{secondaryTranslation}</Text>
-              ) : null}
+              <View style={styles.wordRow}>
+                {isLetterCategory && getLessonImageSource(currentLesson) ? (
+                  <View style={styles.wordArtTile}>
+                    <Remote3DImage
+                      source={getLessonImageSource(currentLesson)}
+                      style={styles.wordArt}
+                      fallback={
+                        LETTER_EMOJI_FALLBACK[currentLesson.id] ? (
+                          <CText style={{ fontSize: 44, lineHeight: 60 }}>{LETTER_EMOJI_FALLBACK[currentLesson.id]}</CText>
+                        ) : null
+                      }
+                    />
+                  </View>
+                ) : null}
+                <View style={styles.wordTextCol}>
+                  <CText style={[styles.exampleWord, isNarrow && styles.exampleWordNarrow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+                    {primaryWord}
+                  </CText>
+                  {secondaryTranslation ? (
+                    <CText style={styles.exampleMeaning}>{secondaryTranslation}</CText>
+                  ) : null}
+                </View>
+                <TouchableOpacity
+                  onPress={handleSpeak}
+                  activeOpacity={0.85}
+                  style={styles.wordSpeaker}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                >
+                  <GradientFill colors={cloudGradients.peach} angle={180} radius={26} />
+                  <Glyph name="volume" size={22} color={cloudColors.navy} strokeWidth={2.6} />
+                </TouchableOpacity>
+              </View>
               {currentLesson.categoryId === 'math-word-problems' ? (() => {
                 const prompt = storyPrompt || (
                   language === 'gu'
@@ -986,15 +1070,15 @@ export default function LessonDetailScreen() {
                 if (!prompt) return null;
                 return (
                   <View style={styles.sentenceBox}>
-                    <Text style={styles.sentenceLabel}>
+                    <CText style={styles.sentenceLabel}>
                       {language === 'gu' ? 'કોયડો:' : language === 'hi' ? 'सवाल:' : 'Story Problem:'}
-                    </Text>
-                    <Text style={styles.sentenceText}>{prompt}</Text>
+                    </CText>
+                    <CText style={styles.sentenceText}>{prompt}</CText>
                     {storyPrompt && revealedStoryId !== currentLesson.id ? (
                       <TouchableOpacity accessibilityRole="button" onPress={() => setRevealedStoryId(currentLesson.id)}>
-                        <Text style={styles.sentenceLabel}>
+                        <CText style={styles.sentenceLabel}>
                           {language === 'gu' ? 'જવાબ જુઓ' : language === 'hi' ? 'उत्तर देखें' : 'Show answer'}
-                        </Text>
+                        </CText>
                       </TouchableOpacity>
                     ) : null}
                   </View>
@@ -1008,7 +1092,7 @@ export default function LessonDetailScreen() {
             const { answer, options } = getMissingNumberPuzzleOptions(currentLesson);
             return (
               <View style={styles.missingChoiceWrap}>
-                <Text style={styles.missingChoicePrompt}>
+                <CText style={styles.missingChoicePrompt}>
                   {missingSolved
                     ? language === 'gu'
                       ? `શાબાશ! સાચો જવાબ ${toGujDigits(answer)} છે!`
@@ -1020,7 +1104,7 @@ export default function LessonDetailScreen() {
                     : language === 'hi'
                     ? 'सही छूटी संख्या चुनें:'
                     : 'Tap the missing number:'}
-                </Text>
+                </CText>
                 <View style={styles.missingChoiceRow}>
                   {options.map((opt) => {
                     const isCorrectSelected = missingSolved && opt === answer;
@@ -1055,7 +1139,7 @@ export default function LessonDetailScreen() {
                           }
                         }}
                       >
-                        <Text
+                        <CText
                           style={[
                             styles.missingChoiceText,
                             isCorrectSelected && styles.missingChoiceTextCorrect,
@@ -1063,7 +1147,7 @@ export default function LessonDetailScreen() {
                           ]}
                         >
                           {label}
-                        </Text>
+                        </CText>
                       </TouchableOpacity>
                     );
                   })}
@@ -1072,28 +1156,30 @@ export default function LessonDetailScreen() {
             );
           })() : null}
 
+        </Animated.View>
+
           {/* Class 3-5: In-Depth Educational Fun Fact Card (hidden for interactive missing-number puzzles) */}
           {knowledge && currentLesson.categoryId !== 'math-missing' && (!storyPrompt || revealedStoryId === currentLesson.id) ? (
             <View style={[styles.funFactCard, isNarrow && styles.funFactCardNarrow]}>
               <View style={styles.funFactHeaderRow}>
-                <Text style={styles.funFactTitle}>
+                <CText style={styles.funFactTitle}>
                   {language === 'gu'
                     ? 'શું તમે જાણો છો?'
                     : language === 'hi'
                       ? 'क्या आप जानते हैं?'
                       : 'Did You Know?'}
-                </Text>
+                </CText>
                 <View style={styles.funFactBadge}>
-                  <Text style={styles.funFactBadgeText}>
+                  <CText style={styles.funFactBadgeText}>
                     {language === 'gu'
                       ? 'ઊંડાણપૂર્વક જ્ઞાન'
                       : language === 'hi'
                         ? 'विस्तृत ज्ञान'
                         : 'Fact'}
-                  </Text>
+                  </CText>
                 </View>
               </View>
-              <Text style={styles.funFactBody}>{knowledge}</Text>
+              <CText style={styles.funFactBody}>{knowledge}</CText>
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel={listenToKnowledgeLabel}
@@ -1107,75 +1193,11 @@ export default function LessonDetailScreen() {
                 testID="lesson-knowledge-audio"
                 style={styles.knowledgeAudioButton}
               >
-                <Glyph name="volume" size={18} color="#FFFFFF" strokeWidth={2.6} />
-                <Text style={styles.knowledgeAudioText}>{listenToKnowledgeLabel}</Text>
+                <Glyph name="volume" size={18} color={cloudColors.navy} strokeWidth={2.6} />
+                <CText style={styles.knowledgeAudioText}>{listenToKnowledgeLabel}</CText>
               </TouchableOpacity>
             </View>
           ) : null}
-
-        </Animated.View>
-
-        {/* Unified Action Controls Section: Audio, Phonics, Finger Tracing & Bottom Nav */}
-        <LessonActionSection
-          language={language}
-          onSpeak={handleSpeak}
-          onPlayRealVoice={animalSoundInfo ? handlePlayRealAnimalVoice : undefined}
-          hasRealVoice={Boolean(animalSoundInfo)}
-          realVoiceInfo={animalSoundInfo ? { emoji: animalSoundInfo.emoji, soundKey: animalSoundInfo.soundKey } : null}
-          characterImage={getLessonImageSource(currentLesson) ?? undefined}
-          phonicsPrompt={phonicsPrompt}
-          onPlayPhonics={handlePlayPhonicsSound}
-          canTrace={canShowTracing}
-          isTracingOpen={showTracing}
-          onToggleTracing={() => {
-            const next = !showTracing;
-            scrollToTracingPendingRef.current = next;
-            setShowTracing(next);
-            if (next && tracingSectionYRef.current !== null) {
-              scrollToTracingPendingRef.current = false;
-              scrollToTracingPad(tracingSectionYRef.current);
-            }
-          }}
-          isNumberLesson={isNumberCategory}
-          speechFeedback={speechFeedback}
-          hasPrevious={Boolean(prevLesson)}
-          hasNext={Boolean(nextLesson)}
-          onPrevious={() => {
-            if (prevLesson) {
-              navigateToLesson(prevLesson.id, 'prev');
-            }
-          }}
-          onComplete={() => handleFinish()}
-          onNext={handleNext}
-        />
-
-        {/* Letter chips: quick jump to nearby letters in this set */}
-        {isLetterCategory && currentIndex >= 0 && scopedLessons.length > 1 ? (
-          <View style={styles.letterChipRow}>
-            {scopedLessons
-              .slice(Math.max(0, Math.min(currentIndex - 2, scopedLessons.length - 5)), Math.max(0, Math.min(currentIndex - 2, scopedLessons.length - 5)) + 5)
-              .map((l) => {
-                const active = l.id === currentLesson.id;
-                const idx = scopedLessons.indexOf(l);
-                return (
-                  <TouchableOpacity
-                    key={l.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={l.title}
-                    accessibilityState={{ selected: active }}
-                    activeOpacity={0.85}
-                    disabled={active}
-                    onPress={() => navigateToLesson(l.id, idx < currentIndex ? 'prev' : 'next')}
-                    style={[styles.letterChip, active && styles.letterChipActive]}
-                  >
-                    <Text style={[styles.letterChipText, active && styles.letterChipTextActive]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-                      {l.symbol}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-          </View>
-        ) : null}
 
         {/* Finger Tracing Canvas (Opened on demand beneath main card) */}
         {canShowTracing && showTracing && (
@@ -1201,6 +1223,41 @@ export default function LessonDetailScreen() {
           </View>
         )}
       </ScrollView>
+
+      {/* Pinned dock (04_letter): always visible, never below the fold */}
+      <View style={[styles.dock, isNarrow && styles.dockNarrow]}>
+        {/* Unified Action Controls Section: Audio, Phonics, Finger Tracing & Bottom Nav */}
+        <LessonActionSection
+          language={language}
+          onSpeak={handleSpeak}
+          onPlayRealVoice={animalSoundInfo ? handlePlayRealAnimalVoice : undefined}
+          hasRealVoice={Boolean(animalSoundInfo)}
+          realVoiceInfo={animalSoundInfo ? { emoji: animalSoundInfo.emoji, soundKey: animalSoundInfo.soundKey } : null}
+          characterImage={getLessonImageSource(currentLesson) ?? undefined}
+          canTrace={canShowTracing}
+          isTracingOpen={showTracing}
+          onToggleTracing={() => {
+            const next = !showTracing;
+            scrollToTracingPendingRef.current = next;
+            setShowTracing(next);
+            if (next && tracingSectionYRef.current !== null) {
+              scrollToTracingPendingRef.current = false;
+              scrollToTracingPad(tracingSectionYRef.current);
+            }
+          }}
+          isNumberLesson={isNumberCategory}
+          speechFeedback={speechFeedback}
+          hasPrevious={Boolean(prevLesson)}
+          hasNext={Boolean(nextLesson)}
+          onPrevious={() => {
+            if (prevLesson) {
+              navigateToLesson(prevLesson.id, 'prev');
+            }
+          }}
+          onComplete={() => handleFinish()}
+          onNext={handleNext}
+        />
+      </View>
 
       {/* Celebration popup when the lesson is completed */}
       <ConfettiCelebration visible={showCelebration && (traceResult?.stars ?? 3) >= 2} language={language} speakPraise={false} />
@@ -1238,14 +1295,14 @@ export default function LessonDetailScreen() {
             <View style={styles.celebrateStatsRow}>
               {finishedViaTracing && traceResult ? (
                 <View style={[styles.celebratePct, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
-                  <TargetIcon size={20} color="#0077B6" strokeWidth={2.2} />
-                  <Text style={styles.celebratePctText}>
+                  <TargetIcon size={20} color={cloudColors.indigoBottom} strokeWidth={2.4} />
+                  <CText style={styles.celebratePctText}>
                     {language === 'gu'
                       ? `${toGujDigits(traceResult.pct)}%`
                       : language === 'hi'
                         ? `${toHiDigits(traceResult.pct)}%`
                         : `${traceResult.pct}%`}
-                  </Text>
+                  </CText>
                 </View>
               ) : null}
               <CoinCounter amount={coins} active={showCelebration} language={language} />
@@ -1256,9 +1313,9 @@ export default function LessonDetailScreen() {
                 tone="white"
                 size="md"
                 style={styles.celebrateBtn}
-                icon={<Glyph name="replay" size={20} color={kidPalette.inkSoft} />}
+                icon={<Glyph name="replay" size={20} color={cloudColors.navy} />}
                 title={language === 'gu' ? 'ફરીથી' : language === 'hi' ? 'फिर से' : 'Retry'}
-                textStyle={{ color: kidPalette.inkSoft }}
+                textStyle={{ color: cloudColors.navy }}
                 onPress={() => {
                   // Retry THIS lesson (previously this jumped to the first lesson of the category).
                   setShowCelebration(false);
@@ -1274,7 +1331,7 @@ export default function LessonDetailScreen() {
                 }}
               />
               <ClayButton
-                tone="mint"
+                tone="sun"
                 size="md"
                 style={[styles.celebrateBtn, { flexGrow: 1.4 }]}
                 title={
@@ -1282,8 +1339,8 @@ export default function LessonDetailScreen() {
                     ? language === 'gu' ? 'આગળનો પાઠ' : language === 'hi' ? 'अगला पाठ' : 'Next Lesson'
                     : language === 'gu' ? 'પૂર્ણ' : language === 'hi' ? 'समाप्त' : 'All Done'
                 }
-                icon={<Glyph name={nextLesson ? 'next' : 'check'} size={20} color={kidTones.mint.onFill} />}
-                textStyle={{ color: kidTones.mint.onFill }}
+                icon={<Glyph name={nextLesson ? 'next' : 'check'} size={20} color={cloudColors.navy} />}
+                textStyle={{ color: cloudColors.navy }}
                 onPress={() => {
                   setShowCelebration(false);
                   goToNext();
@@ -1298,96 +1355,99 @@ export default function LessonDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  progressRow: {
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingHorizontal: 22,
+    paddingTop: 10,
+    paddingBottom: 4,
     width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
+  },
+  topBarNarrow: {
+    paddingHorizontal: 14,
+  },
+  topCloseBtn: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.round,
+  },
+  progressRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginBottom: 12,
-    paddingHorizontal: 4,
+    minWidth: 0,
   },
   progressCount: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: clayInk.sub,
-    minWidth: 54,
+    fontSize: 16,
+    fontWeight: '800',
+    color: cloudColors.navy,
+    minWidth: 44,
     textAlign: 'right',
   },
-  heroRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    flexWrap: 'wrap',
+  heroLetterCol: {
     width: '100%',
-    minHeight: 220,
-  },
-  clayLetter: {
-    color: clayTones.coral.c,
-    textShadowColor: clayTones.coral.d,
-    textShadowOffset: { width: 3, height: 6 },
-    textShadowRadius: 0,
-  },
-  heroArt: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroArtGlow: {
+  clayTextBack: {
     position: 'absolute',
     top: 0,
     left: 0,
-    backgroundColor: 'rgba(255, 207, 69, 0.10)',
+    right: 0,
+    textShadowRadius: 0,
   },
-  cardSparkleTop: {
+  softGlow: {
     position: 'absolute',
-    top: 18,
-    right: 20,
+    left: '50%',
   },
-  cardSparkleBottom: {
-    position: 'absolute',
-    top: '46%',
-    left: '52%',
+  visualStage: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   knowledgeAudioText: {
     fontSize: 15,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
   letterChipRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     flexWrap: 'wrap',
-    gap: 10,
-    marginTop: 14,
+    gap: 8,
+    marginBottom: 16,
     width: '100%',
   },
   letterChip: {
-    width: 56,
-    height: 60,
+    width: 54,
+    height: 54,
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#DCEFE3',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 2,
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   letterChipActive: {
-    backgroundColor: clayTones.coral.c,
-    borderTopColor: clayTones.coral.hi,
-    borderBottomColor: clayTones.coral.d,
+    backgroundColor: cloudColors.navy,
+    borderColor: cloudColors.navy,
+    ...cloudShadow.navy,
   },
   letterChipText: {
-    fontSize: 26,
-    lineHeight: 36,
-    fontWeight: '900',
-    color: '#6C8F7C',
+    fontSize: 24,
+    lineHeight: 34,
+    fontWeight: '800',
+    color: cloudColors.hint,
     paddingHorizontal: 4,
   },
   letterChipTextActive: {
@@ -1401,36 +1461,29 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   celebrateStar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    borderWidth: 3,
-    borderBottomWidth: 7,
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   celebrateStarBig: {
-    width: 92,
-    height: 92,
-    borderRadius: 46,
+    width: 88,
+    height: 88,
+    borderRadius: 44,
   },
   celebrateStarEarned: {
-    backgroundColor: '#FFF6D6',
-    borderColor: '#FFB703',
-    borderBottomColor: '#FB8500',
-    shadowColor: '#FFB703',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7,
-    shadowRadius: 12,
-    elevation: 6,
+    backgroundColor: cloudColors.sun,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   celebrateStarEmpty: {
-    backgroundColor: '#F1F5F9',
-    borderColor: '#EFE7F8',
-    borderBottomColor: '#E3D8F1',
+    backgroundColor: cloudColors.lav,
+    borderColor: '#FFFFFF',
   },
   celebrateStarGlyph: {
-    fontSize: 36,
+    fontSize: 34,
   },
   celebrateStatsRow: {
     flexDirection: 'row',
@@ -1440,35 +1493,36 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   celebratePct: {
-    backgroundColor: '#E3F8FF',
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderWidth: 2,
-    borderColor: '#B5EAF7',
-    borderBottomWidth: 6,
-    borderBottomColor: '#68D7F2',
+    backgroundColor: cloudColors.lav,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   celebratePctText: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#0077B6',
+    fontSize: 18,
+    fontWeight: '800',
+    color: cloudColors.navy,
   },
   celebrateCoins: {
-    backgroundColor: '#FFB703',
+    backgroundColor: '#FFFFFF',
     borderRadius: 22,
-    paddingHorizontal: 18,
-    paddingVertical: 7,
-    borderBottomWidth: 5,
-    borderBottomColor: '#FB8500',
+    paddingLeft: 8,
+    paddingRight: 18,
+    minHeight: 44,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    ...cloudShadow.chip,
   },
   celebrateCoinsText: {
     fontSize: 20,
-    fontWeight: '900',
-    color: '#4A2500',
+    fontWeight: '800',
+    color: cloudColors.navy,
   },
   celebrateActions: {
     flexDirection: 'row',
@@ -1489,9 +1543,9 @@ const styles = StyleSheet.create({
   },
   missingChoicePrompt: {
     fontSize: 17,
-    fontWeight: '900',
-    color: clayInk.ink,
-    marginBottom: 10,
+    fontWeight: '800',
+    color: cloudColors.navy,
+    marginBottom: 12,
     textAlign: 'center',
   },
   missingChoiceRow: {
@@ -1501,43 +1555,35 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   missingChoiceBtn: {
-    minWidth: 66,
-    height: 60,
+    minWidth: 76,
+    height: 76,
     paddingHorizontal: 18,
-    borderRadius: 20,
+    borderRadius: 24,
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E0D6F0',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 3,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    ...cloudShadow.small,
   },
   missingChoiceBtnCorrect: {
-    backgroundColor: clayTones.green.c,
-    borderTopColor: clayTones.green.hi,
-    borderBottomColor: clayTones.green.d,
+    backgroundColor: cloudColors.mint,
+    borderColor: cloudColors.success,
   },
   missingChoiceBtnWrong: {
-    backgroundColor: clayTones.coral.c,
-    borderTopColor: clayTones.coral.hi,
-    borderBottomColor: clayTones.coral.d,
+    backgroundColor: cloudColors.rose,
+    borderColor: cloudColors.heart,
   },
   missingChoiceText: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: clayInk.ink,
+    fontSize: 28,
+    fontWeight: '800',
+    color: cloudColors.navy,
   },
   missingChoiceTextCorrect: {
-    color: '#FFFFFF',
+    color: '#1E7A50',
   },
   missingChoiceTextWrong: {
-    color: '#FFFFFF',
+    color: '#C2324B',
   },
   lookupContainer: {
     flex: 1,
@@ -1546,14 +1592,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     padding: 24,
   },
-  lookupEmoji: {
-    fontSize: 64,
-    marginBottom: 12,
-  },
+  lookupArt: { width: 132, height: 132 },
   lookupText: {
     fontSize: 20,
     fontWeight: '800',
-    color: clayInk.ink,
+    color: cloudColors.navy,
     textAlign: 'center',
   },
   lookupButton: {
@@ -1565,49 +1608,39 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxxl + 32,
+    paddingHorizontal: 22,
+    paddingTop: spacing.sm,
+    paddingBottom: 16,
     alignItems: 'center',
     maxWidth: 540,
     width: '100%',
     alignSelf: 'center',
   },
   containerNarrow: {
-    paddingHorizontal: 10,
+    paddingHorizontal: 14,
     paddingVertical: 6,
     paddingBottom: 14,
   },
   progressBarBg: {
     flex: 1,
   },
-  progressBarFill: {
-    height: '100%',
-  },
   card: {
     width: '100%',
-    borderRadius: 30,
-    padding: spacing.xl,
+    borderRadius: 32,
+    padding: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 8,
-    borderBottomColor: '#E6DCF2',
-    minHeight: 300,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 4, height: 12 },
-    shadowOpacity: 0.14,
-    shadowRadius: 18,
-    elevation: 6,
+    backgroundColor: 'rgba(255,255,255,0.62)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.card,
   },
   cardNarrow: {
-    borderRadius: 24,
-    paddingHorizontal: 14,
-    paddingVertical: 16,
-    minHeight: 0,
+    borderRadius: 28,
+    padding: 14,
   },
   imageTouchable: {
+    flexGrow: 1,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1625,37 +1658,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginVertical: spacing.md,
   },
-  imageContainer: {
-    width: 260,
-    height: 175,
-    maxWidth: '100%',
-    borderRadius: 20,
-    overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
-    marginVertical: 6,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 0,
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 3,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
-  realPhotoImage: {
-    width: '100%',
-    height: '100%',
-    borderRadius: 18,
-  },
   hugeSymbol: {
     fontSize: 106,
-    fontWeight: '900',
-    color: clayInk.ink,
+    fontWeight: '800',
+    color: cloudColors.navy,
     marginVertical: 4,
     textAlign: 'center',
     lineHeight: 138,
@@ -1663,99 +1669,95 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     includeFontPadding: true,
   },
+  scroll: { flex: 1 },
+  dock: { width: '100%', maxWidth: 540, alignSelf: 'center', paddingHorizontal: 22, paddingBottom: 14 },
+  dockNarrow: { paddingHorizontal: 14, paddingBottom: 8 },
+  countRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 270 },
+  countArt: { width: 44, height: 44 },
+  wordRow: { flexDirection: 'row', alignItems: 'center', gap: 14, width: '100%' },
+  wordArtTile: {
+    width: 84,
+    height: 84,
+    borderRadius: 22,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.sun,
+  },
+  wordArt: { width: 84, height: 84 },
+  wordTextCol: { flex: 1, minWidth: 0 },
+  wordSpeaker: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', ...cloudShadow.peach },
   wordBox: {
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingTop: 14,
-    paddingBottom: 6,
-    marginTop: 6,
-    marginBottom: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginTop: 10,
     width: '100%',
-    borderTopWidth: 2,
-    borderTopColor: '#ECE6F6',
-    borderStyle: 'dashed',
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderRadius: 24,
+    ...cloudShadow.small,
   },
   wordBoxNarrow: {
-    paddingHorizontal: 8,
-    paddingTop: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
   },
   exampleWord: {
-    fontSize: 36,
-    fontWeight: '900',
-    color: clayInk.ink,
-    textAlign: 'center',
-    lineHeight: 52,
-    paddingVertical: 4,
-    includeFontPadding: true,
-  },
-  exampleWordNarrow: {
     fontSize: 28,
-    lineHeight: 40,
-  },
-  exampleMeaning: {
-    fontSize: 18,
     fontWeight: '800',
-    color: '#4E7A62',
-    marginTop: 2,
-    textAlign: 'center',
-    lineHeight: 28,
+    color: cloudColors.navy,
+    lineHeight: 40,
     paddingVertical: 2,
     includeFontPadding: true,
   },
+  exampleWordNarrow: {
+    fontSize: 24,
+    lineHeight: 35,
+  },
+  exampleMeaning: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: cloudColors.grey,
+    lineHeight: 22,
+    includeFontPadding: true,
+  },
   sentenceBox: {
-    marginTop: 10,
-    backgroundColor: '#F3FAFF',
+    marginTop: 12,
+    backgroundColor: cloudTints.blue[0],
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 18,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#CFE9FA',
+    paddingVertical: 12,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: cloudColors.blue,
     width: '100%',
   },
   sentenceLabel: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: clayTones.sky.ink,
-    marginBottom: 2,
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+    color: cloudColors.indigoBottom,
+    marginBottom: 4,
   },
   sentenceText: {
     fontSize: 16,
-    fontWeight: '700',
-    color: clayInk.ink,
+    fontWeight: '600',
+    color: cloudColors.navy,
     lineHeight: 24,
-  },
-  phonicsTipPill: {
-    marginTop: 8,
-    backgroundColor: '#EFF6FF',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: '#BFDBFE',
-  },
-  phonicsTipText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#1D4ED8',
   },
   funFactCard: {
     width: '100%',
-    backgroundColor: '#FFF4D6',
-    borderRadius: 22,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: clayTones.yellow.c,
+    backgroundColor: cloudColors.glass,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     paddingHorizontal: 16,
-    paddingVertical: 12,
-    marginTop: 6,
-    marginBottom: 8,
+    paddingVertical: 14,
+    marginTop: 12,
+    marginBottom: 4,
   },
   funFactCardNarrow: {
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 12,
   },
   funFactHeaderRow: {
     flexDirection: 'row',
@@ -1763,47 +1765,42 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 6,
-    marginBottom: 6,
+    marginBottom: 8,
   },
   funFactTitle: {
     fontSize: 17,
     lineHeight: 24,
-    fontWeight: '900',
-    color: '#8A4B00',
+    fontWeight: '800',
+    color: cloudColors.navy,
     flexShrink: 1,
   },
   funFactBadge: {
-    backgroundColor: clayTones.yellow.c,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
-    borderBottomWidth: 3,
-    borderBottomColor: clayTones.yellow.d,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
   },
   funFactBadgeText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: clayTones.yellow.ink,
+    fontSize: 13,
+    fontWeight: '700',
+    color: cloudColors.goldInk,
   },
   knowledgeAudioButton: {
     alignSelf: 'flex-start',
     alignItems: 'center',
     flexDirection: 'row',
-    gap: spacing.xs + 2,
-    minHeight: 44,
-    marginTop: 8,
-    paddingHorizontal: 14,
-    borderRadius: 22,
-    backgroundColor: clayTones.coral.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.coral.hi,
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.coral.d,
+    gap: spacing.xs + 4,
+    minHeight: 48,
+    marginTop: 10,
+    paddingHorizontal: 18,
+    borderRadius: 24,
+    backgroundColor: cloudColors.peach,
+    ...cloudShadow.peach,
   },
   funFactBody: {
     fontSize: 16,
-    fontWeight: '700',
-    color: '#6B3B00',
+    fontWeight: '500',
+    color: cloudColors.grey,
     lineHeight: 24,
   },
   tracingSection: {
@@ -1811,281 +1808,9 @@ const styles = StyleSheet.create({
     marginVertical: spacing.md,
     alignItems: 'center',
   },
-  navRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    marginTop: spacing.md,
-    gap: 12,
-  },
-
-  dualAudioButtonsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    marginVertical: spacing.sm,
-    width: '100%',
-  },
-  audioClayBtn: {
-    flexGrow: 1,
-    flexBasis: 150,
-    maxWidth: 240,
-  },
-  audioClayTextCol: {
-    marginLeft: 10,
-    alignItems: 'flex-start',
-    flexShrink: 1,
-  },
-  audioClayText: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  audioClaySub: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: 'rgba(255,255,255,0.9)',
-  },
   detailFrame: {
     maxWidth: '100%',
-    marginVertical: spacing.md,
     alignSelf: 'center',
-  },
-  audioActionCol: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  audioActionCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: radii.full,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.xs,
-  },
-  audioActionLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#4B5563',
-    textAlign: 'center',
-  },
-  actionButtonsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    marginTop: spacing.md,
-    flexWrap: 'wrap',
-  },
-  animalSoundBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    borderWidth: 2,
-    borderColor: '#F59E0B',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 20,
-    gap: 6,
-    borderBottomWidth: 6,
-    borderBottomColor: '#AB6C02',
-  },
-  animalSoundEmoji: {
-    fontSize: 20,
-  },
-  animalSoundText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#B45309',
-  },
-  onomatopoeiaBadge: {
-    backgroundColor: '#FEF08A',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#EAB308',
-  },
-  onomatopoeiaText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#854D0E',
-  },
-  phonicsSoundBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F3E8FF',
-    borderWidth: 2,
-    borderColor: '#A855F7',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 20,
-    gap: 6,
-    borderBottomWidth: 6,
-    borderBottomColor: '#8005F4',
-  },
-  phonicsSoundEmoji: {
-    fontSize: 18,
-  },
-  phonicsPhonemeBadge: {
-    backgroundColor: '#E9D5FF',
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#C084FC',
-  },
-  phonicsPhonemeText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#7E22CE',
-  },
-  phonicsSoundText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#6B21A8',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.lg,
-  },
-  modalCard: {
-    backgroundColor: '#FFFFFF',
     borderRadius: 28,
-    padding: spacing.xl,
-    alignItems: 'center',
-    maxWidth: 400,
-    width: '100%',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
-  modalStarsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    marginBottom: spacing.md,
-  },
-  modalStarBubble: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalStarBubbleEarned: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 2.5,
-    borderColor: '#F59E0B',
-    transform: [{ scale: 1.05 }],
-  },
-  modalStarBubbleEmpty: {
-    backgroundColor: '#F1F5F9',
-    borderWidth: 2,
-    borderColor: '#E3D8F1',
-  },
-  modalStarGlyph: {
-    fontSize: 34,
-  },
-  modalStarGlyphEmpty: {
-    fontSize: 34,
-    opacity: 0.35,
-  },
-  modalScorePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: '#F8FAFC',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-    borderColor: '#EFE7F8',
-    marginBottom: spacing.md,
-  },
-  modalScorePct: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#3D3870',
-  },
-  modalCoinBadge: {
-    backgroundColor: '#FEF9C3',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: '#FDE047',
-    borderBottomWidth: 4,
-    borderBottomColor: '#F2CB00',
-  },
-  modalCoinBadgeText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#854D0E',
-  },
-  modalTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#2B2757',
-    textAlign: 'center',
-    marginBottom: spacing.xs,
-  },
-  modalDesc: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
-    textAlign: 'center',
-    marginBottom: spacing.lg,
-    paddingHorizontal: spacing.xs,
-    lineHeight: 20,
-  },
-  modalActionRow: {
-    flexDirection: 'row',
-    gap: 12,
-    width: '100%',
-    marginTop: spacing.xs,
-  },
-  modalRetryBtn: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    paddingVertical: 14,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
-  modalRetryBtnText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
-  },
-  modalNextBtn: {
-    flex: 1.25,
-    backgroundColor: '#10B981',
-    borderWidth: 2,
-    borderColor: '#059669',
-    paddingVertical: 14,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 6,
-    borderBottomColor: '#017E57',
-  },
-  modalNextBtnText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#FFFFFF',
   },
 });

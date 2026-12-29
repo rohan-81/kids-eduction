@@ -16,7 +16,8 @@ import { formatNumberDigits } from '../../utils/languageData';
 import { AppLanguage } from '../../types';
 import { GiftArt } from '../art3d/Art3D';
 import { Glyph } from '../fun/KidIcons';
-import { clayInk, clayModal, clayButtonFace, clayButtonText, clayTones } from '../../theme/clayTheme';
+import { cloudButtonFace, cloudButtonText, cloudColors, cloudFont, cloudModal, cloudShadow, type CloudWeight } from '../../theme/cloudTheme';
+import { GradientFill } from '../cloud/primitives';
 
 interface KidsDatePickerModalProps {
   visible: boolean;
@@ -102,6 +103,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
   onConfirm,
 }) => {
   const [selectedDay, setSelectedDay] = useState(15);
+  const f = (w: CloudWeight) => cloudFont(w, language);
   const [selectedMonth, setSelectedMonth] = useState(6);
   const [selectedYear, setSelectedYear] = useState(CURRENT_YEAR - 4);
 
@@ -147,14 +149,14 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
               <GiftArt size={34} />
             </View>
             <View style={styles.headerTextCol}>
-              <Text style={styles.headerTitle}>
+              <Text style={[styles.headerTitle, f('extrabold')]}>
                 {language === 'gu'
                   ? 'જન્મ તારીખ પસંદ કરો'
                   : language === 'hi'
                   ? 'जन्म तिथि चुनें'
                   : 'Select Date of Birth'}
               </Text>
-              <Text style={styles.headerSubtitle}>
+              <Text style={[styles.headerSubtitle, f('medium')]}>
                 {language === 'gu'
                   ? 'બાળકની ઉંમર અને વર્ષ પસંદ કરો'
                   : language === 'hi'
@@ -169,11 +171,11 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
 
           {/* Active Preview Pill */}
           <View style={styles.previewPill}>
-            <Text style={styles.previewDateText}>
+            <Text style={[styles.previewDateText, f('bold')]}>
               {formatNumberDigits(safeDay, language)} {monthName} {formatNumberDigits(selectedYear, language)}
             </Text>
             <View style={styles.ageBadge}>
-              <Text style={styles.ageBadgeText}>
+              <Text style={[styles.ageBadgeText, f('bold')]}>
                 {formatNumberDigits(currentAge, language)}{' '}
                 {language === 'gu' ? 'વર્ષ' : language === 'hi' ? 'वर्ष' : 'Yrs Old'}
               </Text>
@@ -181,7 +183,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
           </View>
 
           {/* Quick Age Presets */}
-          <Text style={styles.sectionLabel}>
+          <Text style={[styles.sectionLabel, f('bold')]}>
             {language === 'gu' ? 'ઝડપી ઉંમર પસંદ કરો:' : language === 'hi' ? 'त्वरित आयु चुनें:' : 'Quick Age Shortcuts:'}
           </Text>
           <ScrollView
@@ -201,7 +203,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
                   onPress={() => handleSelectQuickAge(age)}
                   activeOpacity={0.8}
                 >
-                  <Text style={[styles.quickAgeChipText, isSelected && styles.quickAgeChipTextActive]}>
+                  <Text style={[styles.quickAgeChipText, f('bold'), isSelected && styles.quickAgeChipTextActive]}>
                     {formatNumberDigits(age, language)} {language === 'gu' ? 'વર્ષ' : language === 'hi' ? 'वर्ष' : 'yrs'}
                   </Text>
                 </TouchableOpacity>
@@ -213,7 +215,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
           <View style={styles.columnsContainer}>
             {/* 1. Day Column */}
             <View style={styles.pickerCol}>
-              <Text style={styles.colTitle}>
+              <Text style={[styles.colTitle, f('bold')]}>
                 {language === 'gu' ? 'તારીખ' : language === 'hi' ? 'दिन' : 'Day'}
               </Text>
               <ScrollView style={styles.colScroll} showsVerticalScrollIndicator={false}>
@@ -229,7 +231,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
                       }}
                       activeOpacity={0.7}
                     >
-                      <Text style={[styles.colItemText, isSelected && styles.colItemTextSelected]}>
+                      <Text style={[styles.colItemText, f('bold'), isSelected && styles.colItemTextSelected]}>
                         {formatNumberDigits(d, language)}
                       </Text>
                     </TouchableOpacity>
@@ -240,7 +242,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
 
             {/* 2. Month Column */}
             <View style={[styles.pickerCol, { flex: 1.3 }]}>
-              <Text style={styles.colTitle}>
+              <Text style={[styles.colTitle, f('bold')]}>
                 {language === 'gu' ? 'મહિનો' : language === 'hi' ? 'माह' : 'Month'}
               </Text>
               <ScrollView style={styles.colScroll} showsVerticalScrollIndicator={false}>
@@ -257,7 +259,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
                       }}
                       activeOpacity={0.7}
                     >
-                      <Text style={[styles.colItemText, isSelected && styles.colItemTextSelected]} numberOfLines={1}>
+                      <Text style={[styles.colItemText, f('bold'), isSelected && styles.colItemTextSelected]} numberOfLines={1}>
                         {label}
                       </Text>
                     </TouchableOpacity>
@@ -268,7 +270,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
 
             {/* 3. Year Column */}
             <View style={styles.pickerCol}>
-              <Text style={styles.colTitle}>
+              <Text style={[styles.colTitle, f('bold')]}>
                 {language === 'gu' ? 'વર્ષ' : language === 'hi' ? 'वर्ष' : 'Year'}
               </Text>
               <ScrollView style={styles.colScroll} showsVerticalScrollIndicator={false}>
@@ -284,7 +286,7 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
                       }}
                       activeOpacity={0.7}
                     >
-                      <Text style={[styles.colItemText, isSelected && styles.colItemTextSelected]}>
+                      <Text style={[styles.colItemText, f('bold'), isSelected && styles.colItemTextSelected]}>
                         {formatNumberDigits(y, language)}
                       </Text>
                     </TouchableOpacity>
@@ -297,13 +299,14 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
           {/* Action Buttons */}
           <View style={styles.footerBtnRow}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose} activeOpacity={0.8}>
-              <Text style={styles.cancelBtnText}>
+              <Text style={[styles.cancelBtnText, f('bold')]}>
                 {language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
               </Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.confirmBtn} onPress={handleConfirm} activeOpacity={0.85}>
-              <Text style={styles.confirmBtnText}>
+              <GradientFill colors={['#FFB98E', '#F79A63']} radius={28} />
+              <Text style={[styles.confirmBtnText, f('bold')]}>
                 {language === 'gu' ? 'તારીખ સાચવો' : language === 'hi' ? 'तारीख सेव करें' : 'Set Birthday'}
               </Text>
             </TouchableOpacity>
@@ -316,14 +319,14 @@ export const KidsDatePickerModal: React.FC<KidsDatePickerModalProps> = ({
 
 const styles = StyleSheet.create({
   modalOverlay: {
-    ...clayModal.overlay,
+    ...cloudModal.overlay,
     padding: 16,
   },
   modalCard: {
-    ...clayModal.card,
+    ...cloudModal.card,
     width: '100%',
     maxWidth: 420,
-    padding: 20,
+    padding: 22,
   },
   headerRow: {
     flexDirection: 'row',
@@ -331,10 +334,10 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   headerIconCircle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: '#FEF3C7',
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    backgroundColor: cloudColors.sun,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -343,62 +346,57 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    ...clayModal.title,
+    ...cloudModal.title,
     fontSize: 20,
   },
   headerSubtitle: {
     fontSize: 14,
-    fontWeight: '700',
-    color: clayInk.sub,
+    color: cloudColors.grey,
     marginTop: 2,
   },
   closeBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.white.d,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    ...cloudShadow.small,
   },
   closeBtnText: {
     fontSize: 17,
-    fontWeight: '900',
-    color: clayInk.ink,
+    color: cloudColors.navy,
   },
   previewPill: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F5F3FF',
-    borderRadius: 16,
+    backgroundColor: cloudColors.lav,
+    borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderWidth: 1.5,
-    borderColor: '#DDD6FE',
     marginBottom: 12,
   },
   previewDateText: {
     fontSize: 15,
-    fontWeight: '600',
-    color: '#5B21B6',
+    color: cloudColors.navy,
   },
   ageBadge: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: cloudColors.indigo,
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   ageBadgeText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: 13,
     color: '#FFFFFF',
   },
   sectionLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#64748B',
+    fontSize: 13,
+    letterSpacing: 0.6,
+    color: cloudColors.hint,
     marginBottom: 8,
   },
   quickAgeRow: {
@@ -406,29 +404,25 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   quickAgeChip: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    minHeight: 38,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    minHeight: 44,
     justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.white.d,
+    ...cloudShadow.chip,
   },
   quickAgeChipActive: {
-    backgroundColor: clayTones.purple.c,
-    borderColor: clayTones.purple.hi,
-    borderBottomColor: clayTones.purple.d,
+    backgroundColor: cloudColors.navy,
+    borderColor: cloudColors.navy,
   },
   quickAgeChipText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: clayInk.ink,
+    fontSize: 15,
+    color: cloudColors.navy,
   },
   quickAgeChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '900',
   },
   columnsContainer: {
     flexDirection: 'row',
@@ -439,76 +433,60 @@ const styles = StyleSheet.create({
   },
   pickerCol: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FFFFFF',
     overflow: 'hidden',
     padding: 4,
   },
   colTitle: {
     textAlign: 'center',
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#64748B',
+    fontSize: 13,
+    color: cloudColors.hint,
     paddingVertical: 5,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderBottomWidth: 1.5,
+    borderBottomColor: cloudColors.divider,
   },
   colScroll: {
     flex: 1,
   },
   colItemBtn: {
-    paddingVertical: 7,
+    paddingVertical: 8,
     paddingHorizontal: 4,
-    borderRadius: 10,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: 2,
   },
   colItemBtnSelected: {
-    backgroundColor: clayTones.purple.c,
-    borderBottomWidth: 3,
-    borderBottomColor: clayTones.purple.d,
+    backgroundColor: cloudColors.navy,
   },
   colItemText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: clayInk.ink,
+    color: cloudColors.navy,
   },
   colItemTextSelected: {
     color: '#FFFFFF',
-    fontWeight: '900',
   },
   footerBtnRow: {
     flexDirection: 'row',
     gap: 12,
   },
   cancelBtn: {
-    ...clayButtonFace('white', 20),
+    ...cloudButtonFace('ghost'),
     flex: 1,
-    minHeight: 52,
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   cancelBtnText: {
-    ...clayButtonText('white'),
+    ...cloudButtonText('ghost'),
     fontSize: 16,
   },
   confirmBtn: {
-    ...clayButtonFace('green', 20),
+    ...cloudButtonFace('peach'),
     flex: 1.5,
-    minHeight: 52,
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   confirmBtnText: {
-    ...clayButtonText('green'),
+    ...cloudButtonText('peach'),
     fontSize: 16,
   },
 });
-

@@ -4,8 +4,10 @@ import { Animated, PanResponder, Platform, Pressable, StyleSheet, Text, useWindo
 import { Image } from 'expo-image';
 import type { AppLanguage } from '../../types';
 import { ClayButton } from '../clay';
-import { Glyph } from '../fun/KidIcons';
+import { CloudIcon } from '../cloud';
+import { useCloudStyles } from '../games/useCloudStyles';
 import { formatNumberDigits } from '../../utils/languageData';
+import { cloudColors, cloudFont, cloudShadow } from '../../theme/cloudTheme';
 import { webStyle } from '../../utils/webStyle';
 
 type Frame = { id: string; image?: number };
@@ -30,6 +32,7 @@ function DraggableFrame({ frame, label, disabled, highlighted, onPress, onDrop, 
   onPress: () => void; onDrop: (x: number, y: number) => void; onDragChange: (active: boolean) => void;
   grid?: boolean; inSlot?: boolean;
 }) {
+  const styles = useCloudStyles(baseStyles);
   const offset = useRef(new Animated.ValueXY()).current;
   const [dragging, setDragging] = useState(false);
   const webPointer = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
@@ -120,6 +123,7 @@ export function StoryOrderBoard({ frames, language, highlightedId, disabled, onS
   frames: Frame[]; language: AppLanguage; highlightedId?: string; disabled: boolean;
   onSubmit: (answer: string) => void; onDragChange: (active: boolean) => void;
 }) {
+  const styles = useCloudStyles(baseStyles);
   const { width } = useWindowDimensions();
   const twoByTwo = width < 600;
   const [slots, setSlots] = useState<(string | null)[]>(() => frames.map(() => null));
@@ -170,16 +174,16 @@ export function StoryOrderBoard({ frames, language, highlightedId, disabled, onS
         </View>;
       })}
     </View>
-    <ClayButton title={text.check} tone="mint" disabled={!complete || disabled}
-      icon={<Glyph name="check" color="#174939" size={17} />}
+    <ClayButton title={text.check} tone="orange" disabled={!complete || disabled}
+      icon={<CloudIcon name="check" color={cloudColors.navy} size={18} />}
       onPress={() => onSubmit(slots.join(','))} />
   </View>;
 }
 
-const styles = StyleSheet.create({
-  board: { gap: 6, padding: 8, borderRadius: 18, backgroundColor: '#EAF7EF' },
-  instruction: { color: '#315E4B', fontSize: 15, fontWeight: '700', textAlign: 'center' },
-  title: { color: '#215B45', fontSize: 15, fontWeight: '900', textAlign: 'center' },
+const baseStyles = StyleSheet.create({
+  board: { gap: 10, padding: 12, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.card },
+  instruction: { color: cloudColors.grey, fontSize: 15, lineHeight: 21, ...cloudFont('semibold'), textAlign: 'center' },
+  title: { color: cloudColors.navy, fontSize: 16, ...cloudFont('extrabold'), textAlign: 'center' },
   row: { flexDirection: 'row', gap: 6, alignItems: 'stretch' },
   gridRow: { flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6 },
   sourceRow: { zIndex: 2 },
@@ -187,11 +191,29 @@ const styles = StyleSheet.create({
   tileGrid: { flexBasis: '48.5%', flexGrow: 0, minHeight: 56, aspectRatio: 1.75 },
   tileInSlot: { flex: 1, width: '100%', height: '100%' },
   dragging: { zIndex: 8, elevation: 6 },
-  frame: { flex: 1, borderRadius: 14, borderWidth: 2, borderColor: '#FFFFFF', overflow: 'hidden' },
-  highlighted: { borderColor: '#D99A2A', borderWidth: 3 },
+  frame: { flex: 1, borderRadius: 18, borderWidth: 3, borderColor: '#FFFFFF', overflow: 'hidden', ...cloudShadow.small },
+  highlighted: { borderColor: cloudColors.peach, borderWidth: 3 },
   image: { width: '100%', height: '100%' },
   sourcePlaceholder: { opacity: 0 },
-  slot: { borderWidth: 1, borderColor: '#85BAA0', borderStyle: 'dashed', borderRadius: 15, backgroundColor: '#D9F0E3' },
-  number: { position: 'absolute', left: 3, bottom: 3, borderRadius: 16, minWidth: 22, height: 22, backgroundColor: '#215B45', alignItems: 'center', justifyContent: 'center' },
-  numberText: { fontSize: 14, color: '#FFFFFF', fontWeight: '900' },
+  slot: {
+    borderWidth: 2.5,
+    borderColor: cloudColors.indigo,
+    borderStyle: 'dashed',
+    borderRadius: 18,
+    backgroundColor: cloudColors.lav,
+  },
+  number: {
+    position: 'absolute',
+    left: 3,
+    bottom: 3,
+    borderRadius: 13,
+    minWidth: 26,
+    height: 26,
+    backgroundColor: cloudColors.navy,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  numberText: { fontSize: 14, color: '#FFFFFF', ...cloudFont('extrabold') },
 });

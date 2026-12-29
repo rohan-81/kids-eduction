@@ -19,8 +19,8 @@ interface ConfettiCelebrationProps {
   speakPraise?: boolean;
 }
 
-/** Toy-box clay confetti colours (A2 reward). */
-const PARTICLE_COLORS = ['#FF5468', '#FFD84A', '#5CC6FF', '#7FD86C', '#A88BFF', '#FF8DB0', '#FFB547'];
+/** Cloud Glass confetti: peach, indigo, gold, mint, rose, sky (P3 reward popup). */
+const PARTICLE_COLORS = ['#F9A877', '#7C79E6', '#FFC23D', '#4CC38A', '#FF6B81', '#7DB7FF', '#9C99F2'];
 
 interface ParticleData {
   id: number;
@@ -124,8 +124,8 @@ export const ConfettiCelebration: React.FC<ConfettiCelebrationProps> = ({
           <Defs>
             <RadialGradient id="confettiFlash" cx="50%" cy="50%" rx="50%" ry="50%">
               <Stop offset="0" stopColor="#FFFFFF" stopOpacity="1" />
-              <Stop offset="0.3" stopColor="#FFF0AA" stopOpacity="0.9" />
-              <Stop offset="0.7" stopColor="#FFC850" stopOpacity="0" />
+              <Stop offset="0.3" stopColor="#F1EFFF" stopOpacity="0.85" />
+              <Stop offset="0.7" stopColor="#C9C6F7" stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#confettiFlash)" />
@@ -179,15 +179,15 @@ export const ConfettiCelebration: React.FC<ConfettiCelebrationProps> = ({
               </Svg>
             ) : p.shape === 'circle' ? (
               <Svg width={p.size} height={p.size} viewBox="0 0 24 24">
-                <Circle cx="12" cy="12" r="10" fill={p.color} />
+                <Circle cx="12" cy="12" r="8" fill={p.color} />
               </Svg>
             ) : p.shape === 'diamond' ? (
               <Svg width={p.size} height={p.size} viewBox="0 0 24 24">
                 <Path d="M12 2L22 12L12 22L2 12Z" fill={p.color} />
               </Svg>
             ) : (
-              <Svg width={p.size * 1.4} height={p.size * 0.7} viewBox="0 0 28 14">
-                <Rect width="28" height="14" rx="3" fill={p.color} />
+              <Svg width={p.size * 0.6} height={p.size * 1.3} viewBox="0 0 12 26">
+                <Rect width="12" height="26" rx="4" fill={p.color} />
               </Svg>
             )}
           </Animated.View>

@@ -11,6 +11,7 @@ import {
 import { AppLanguage } from '../../types';
 import { soundEffects } from '../../services/soundEffects';
 import { audioService, WordBoundaryEvent } from '../../services/audioService';
+import { cloudColors, cloudFont, cloudShadow } from '../../theme/cloudTheme';
 import { webStyle } from '../../utils/webStyle';
 
 interface WordGlowReaderProps {
@@ -237,14 +238,18 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
                 styles.wordPill,
                 isGlowing && styles.glowingPill,
                 isTapped && styles.tappedPill,
-                isGlowing && webStyle({ boxShadow: '0 4px 14px rgba(128, 98, 245, 0.45)' }),
+                isGlowing && webStyle({ boxShadow: '0 6px 14px -4px rgba(240, 130, 70, 0.55)' }),
               ]}
               accessibilityRole="button"
               accessibilityLabel={`Word: ${w}`}
             >
               <Text
+                // One word per pill: never let Android wrap (and hide) its last letter on a rounding error.
+                numberOfLines={1}
+                ellipsizeMode="clip"
                 style={[
                   styles.wordText,
+                  cloudFont('bold', language),
                   eyeComfort && styles.eyeComfortWordText,
                   isGlowing && styles.glowingWordText,
                   isTapped && styles.tappedWordText,
@@ -264,7 +269,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
 
       {/* Gentle Literacy Helper Tag */}
       <View style={styles.hintContainer}>
-        <Text style={[styles.hintLabel, eyeComfort && styles.eyeComfortHintLabel]}>{hintText}</Text>
+        <Text style={[styles.hintLabel, cloudFont('bold', language), eyeComfort && styles.eyeComfortHintLabel]}>{hintText}</Text>
       </View>
     </View>
   );
@@ -280,50 +285,43 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 4,
+    gap: 2,
+    paddingVertical: 2,
   },
   wordPill: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: 30,
+    minHeight: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 12,
     backgroundColor: 'transparent',
   },
+  // Word being read aloud: peach highlight block, gently tilted and lifted (P3 headline style).
   glowingPill: {
-    backgroundColor: '#8062F5',
-    transform: [{ scale: 1.08 }],
-    shadowColor: '#8062F5',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.4,
-    shadowRadius: 6,
-    elevation: 3,
+    backgroundColor: cloudColors.peachHighlight,
+    transform: [{ scale: 1.08 }, { rotate: '-2deg' }],
+    ...cloudShadow.chip,
   },
+  // Word the child tapped: soft lavender block.
   tappedPill: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1,
-    borderColor: '#FDE68A',
+    backgroundColor: '#CFCBFA',
     transform: [{ scale: 1.05 }],
   },
   wordText: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1E293B',
-    lineHeight: 28,
+    fontSize: 20,
+    color: cloudColors.navy,
+    lineHeight: 29,
   },
   glowingWordText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: cloudColors.navy,
   },
   tappedWordText: {
-    color: '#92400E',
-    fontWeight: '700',
+    color: cloudColors.navy,
   },
   spokenWordText: {
-    color: '#64748B',
+    color: cloudColors.hint,
   },
   eyeComfortWordText: {
     color: '#FEF3C7',
@@ -332,22 +330,21 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
   },
   hintContainer: {
-    marginTop: 8,
+    marginTop: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   hintLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#8B5CF6',
-    backgroundColor: '#F5F3FF',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
+    fontSize: 15,
+    color: cloudColors.indigo,
+    backgroundColor: cloudColors.lav,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   eyeComfortHintLabel: {
     color: '#FDE68A',
     backgroundColor: '#334155',
   },
 });
-

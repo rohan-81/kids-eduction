@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, LayoutChangeEvent, Platform, StyleSheet, Text, View } from 'react-native';
 import Svg, { Ellipse, Path } from 'react-native-svg';
-import { clayInk, clayTones } from '../../theme/clayTheme';
+import { cloudColors, cloudFont, cloudFontFor } from '../../theme/cloudTheme';
 import { GoldCoinIcon } from '../common/GoldCoinIcon';
 import { StarArt } from '../art3d/Art3D';
 import { formatNumberDigits } from '../../utils/languageData';
@@ -37,14 +37,9 @@ export const HeartMeter: React.FC<{ lives: number; max?: number; size?: number }
           <Svg width={Math.round(size * 1.3)} height={Math.round(size * 1.2)} viewBox="0 0 24 22">
             <Path
               d="M12 21C5 15 1 11 1 6.5A5.5 5.5 0 0 1 12 4a5.5 5.5 0 0 1 11 2.5C23 11 19 15 12 21z"
-              fill={i < lives ? '#FF5468' : '#E1DDEE'}
+              fill={i < lives ? cloudColors.heart : '#E3E0F7'}
             />
-            {i < lives ? (
-              <>
-                <Path d="M12 21C7.5 17.2 4.6 14.4 3 11.8C6 15 9 16.6 12 17.4C15 16.6 18 15 21 11.8C19.4 14.4 16.5 17.2 12 21z" fill="#D9364B" opacity={0.55} />
-                <Ellipse cx="7" cy="6.5" rx="2.6" ry="1.6" fill="#FFFFFF" opacity={0.75} />
-              </>
-            ) : null}
+            {i < lives ? <Ellipse cx="7" cy="6.5" rx="2.4" ry="1.5" fill="#FFFFFF" opacity={0.6} /> : null}
           </Svg>
         </Animated.View>
       ))}
@@ -81,14 +76,13 @@ export const StarMeter: React.FC<{ value: number; label?: string }> = ({ value, 
         <Animated.View
           style={[
             styles.meterFill,
-            styles.meterFillLip,
             {
               width: trackWidth > 0 ? trackWidth : '100%',
               transform: [{ translateX }, { scaleX: fillAnim }],
             },
           ]}
         />
-        {label ? <Text style={styles.meterLabel}>{label}</Text> : null}
+        {label ? <Text style={[styles.meterLabel, cloudFontFor(label, 'extrabold')]}>{label}</Text> : null}
       </View>
       <View style={styles.row}>
         {[0, 1, 2].map((i) => (
@@ -122,12 +116,10 @@ export const CoinBurst: React.FC<{ amount: number; trigger: number; language?: A
   return (
     <Animated.View pointerEvents="none" style={[styles.burst, { opacity, transform: [{ translateY }, { scale }, { rotate: '-6deg' }] }]}>
       <GoldCoinIcon size={22} />
-      <Text style={styles.burstText}>+{formatNumberDigits(amount, language)}</Text>
+      <Text style={[styles.burstText, cloudFont('extrabold', language)]}>+{formatNumberDigits(amount, language)}</Text>
     </Animated.View>
   );
 };
-
-const green = clayTones.green;
 
 const styles = StyleSheet.create({
   row: {
@@ -148,9 +140,8 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#EEF6FF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
+    // Lavender track, indigo fill (Cloud Glass progress bar on light).
+    backgroundColor: cloudColors.track,
     overflow: 'hidden',
     justifyContent: 'center',
   },
@@ -159,20 +150,13 @@ const styles = StyleSheet.create({
     left: 0,
     top: 0,
     bottom: 0,
-    backgroundColor: green.c,
+    backgroundColor: cloudColors.indigo,
     borderRadius: 11,
-  },
-  meterFillLip: {
-    borderTopWidth: 2,
-    borderTopColor: green.hi,
-    borderBottomWidth: 4,
-    borderBottomColor: green.d,
   },
   meterLabel: {
     textAlign: 'center',
-    fontSize: 12,
-    fontWeight: '900',
-    color: clayInk.ink,
+    fontSize: 13,
+    color: cloudColors.navy,
     textShadowColor: 'rgba(255,255,255,0.9)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
@@ -180,34 +164,25 @@ const styles = StyleSheet.create({
   meterStar: {
     fontSize: 16,
   },
+  // Green "+10" chip with a white edge
   burst: {
     position: 'absolute',
     alignSelf: 'center',
     top: '38%',
-    backgroundColor: green.c,
+    backgroundColor: cloudColors.success,
     borderRadius: 22,
-    paddingHorizontal: 18,
-    paddingVertical: 7,
-    borderTopWidth: 2,
-    borderTopColor: green.hi,
-    borderBottomWidth: 5,
-    borderBottomColor: green.d,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    paddingHorizontal: 16,
+    paddingVertical: 6,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     zIndex: 50,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.18,
-    shadowRadius: 10,
-    elevation: 8,
+    boxShadow: '0px 10px 22px -8px rgba(60,170,120,0.6)',
   },
   burstText: {
-    fontSize: 24,
-    fontWeight: '900',
+    fontSize: 22,
     color: '#FFFFFF',
-    textShadowColor: green.d,
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
   },
 });

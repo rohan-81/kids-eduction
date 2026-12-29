@@ -1,20 +1,16 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
-import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../src/theme/colors';
-import { spacing, radii, shadows } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
-import { AppIcon } from '../src/components/AppIcon';
-import { ClayBadgeToken } from '../src/components/SubjectBadgeIcons';
+import { CloudIcon, CloudPressable, CloudText } from '../src/components/cloud';
+import { cloudColors, cloudShadow, cloudSpace, cloudTints } from '../src/theme/cloudTheme';
 import * as Art from '../src/components/art3d/Art3D';
 
 type ArtIcon = React.FC<{ size?: number }>;
@@ -65,7 +61,7 @@ const SEASONS: SeasonItem[] = [
     dressNameGu: 'સ્વેટર & મફલર',
     dressNameHi: 'स्वेटर & मफलर',
     dressNameEn: 'Sweater & Muffler',
-    bgColor: '#EFF6FF',
+    bgColor: '#E8F7FF',
     borderColor: '#93C5FD',
   },
   {
@@ -109,12 +105,12 @@ const SEASONS: SeasonItem[] = [
 ];
 
 const DAYS_OF_WEEK = [
-  { gu: 'સોમવાર', hi: 'सोमवार', en: 'Monday', icon: Art.MoonArt, color: '#EFF6FF' },
+  { gu: 'સોમવાર', hi: 'सोमवार', en: 'Monday', icon: Art.MoonArt, color: '#E8F7FF' },
   { gu: 'મંગળવાર', hi: 'मंगलवार', en: 'Tuesday', icon: Art.HeartArt, color: '#FEF2F2' },
   { gu: 'બુધવાર', hi: 'बुधवार', en: 'Wednesday', icon: Art.SproutArt, color: '#ECFDF5' },
   { gu: 'ગુરુવાર', hi: 'गुरुवार', en: 'Thursday', icon: Art.StarArt, color: '#FEF9C3' },
-  { gu: 'શુક્રવાર', hi: 'शुक्रवार', en: 'Friday', icon: Art.FlowerArt, color: '#F3E8FF' },
-  { gu: 'શનિવાર', hi: 'शनिवार', en: 'Saturday', icon: Art.DropArt, color: '#DBEAFE' },
+  { gu: 'શુક્રવાર', hi: 'शुक्रवार', en: 'Friday', icon: Art.FlowerArt, color: '#F6F1FF' },
+  { gu: 'શનિવાર', hi: 'शनिवार', en: 'Saturday', icon: Art.DropArt, color: '#D6F0FF' },
   { gu: 'રવિવાર', hi: 'रविवार', en: 'Sunday', icon: Art.SunArt, color: '#FFEDD5' },
 ];
 
@@ -410,7 +406,7 @@ export default function CalendarHabitsScreen() {
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* Top 3 Segment Tabs */}
-        <View style={[styles.tabBarRow, shadows.soft]}>
+        <View style={styles.tabBarRow}>
           {[
             {
               id: 'seasons' as ActiveTab,
@@ -427,7 +423,7 @@ export default function CalendarHabitsScreen() {
           ].map((tab) => {
             const isActive = activeTab === tab.id;
             return (
-              <TouchableOpacity
+              <CloudPressable
                 key={tab.id}
                 style={[styles.tabBtn, isActive && styles.tabBtnActive]}
                 onPress={() => {
@@ -437,12 +433,18 @@ export default function CalendarHabitsScreen() {
                   setSelectedSeason(null);
                   setActiveTab(tab.id);
                 }}
-                activeOpacity={0.8}
-              >
-                <Text style={[styles.tabBtnText, isActive && styles.tabBtnTextActive]}>
+                              >
+                <CloudText
+                  variant="buttonSm"
+                  color={isActive ? cloudColors.white : cloudColors.grey}
+                  align="center"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.8}
+                >
                   {tab.label}
-                </Text>
-              </TouchableOpacity>
+                </CloudText>
+              </CloudPressable>
             );
           })}
         </View>
@@ -450,72 +452,70 @@ export default function CalendarHabitsScreen() {
         {/* TAB 1: ઋતુઓ (SEASONS) */}
         {activeTab === 'seasons' && (
           <View style={styles.sectionCol}>
-            <Text style={styles.sectionHeading}>
+            <CloudText variant="h2" style={styles.sectionHeading}>
               {activeLang === 'en'
                 ? 'The 3 Main Seasons'
                 : activeLang === 'hi'
                 ? 'साल की ३ मुख्य ऋतुएं'
                 : 'ગુજરાતની ૩ મુખ્ય ઋતુઓ'}
-            </Text>
-            <Text style={styles.sectionSub}>
+            </CloudText>
+            <CloudText variant="body" style={styles.sectionSub}>
               {activeLang === 'en'
                 ? 'Tap any season to learn and hear details:'
                 : activeLang === 'hi'
                 ? 'ऋतु पर टैप करें और उसके बारे में सुनें:'
                 : 'ઋતુ પર ટચ કરો અને તેના વિશે સાંભળો:'}
-            </Text>
+            </CloudText>
 
             <View style={styles.seasonsGrid}>
               {SEASONS.map((season) => {
                 const isSelected = selectedSeason === season.id;
                 return (
-                  <TouchableOpacity
+                  <CloudPressable
                     key={season.id}
                     style={[
                       styles.seasonCard,
-                      { backgroundColor: season.bgColor, borderColor: season.borderColor },
+                      seasonClay(season.bgColor),
                       isSelected && styles.seasonCardSelected,
-                      shadows.card,
                     ]}
                     onPress={() => handleSpeakSeason(season)}
-                    activeOpacity={0.85}
-                  >
+                                      >
                     <View style={styles.seasonTop}>
-                      <View style={styles.seasonBigIcon}>{React.createElement(season.icon, { size: 52 })}</View>
+                      <View style={styles.seasonBigIcon}>{React.createElement(season.icon, { size: 46 })}</View>
                       <View style={styles.seasonTitleCol}>
-                        <Text style={styles.seasonTitleGu}>
+                        <CloudText variant="title" size={20}>
                           {activeLang === 'en' ? season.nameEn : activeLang === 'hi' ? season.nameHi : season.nameGu}
-                        </Text>
-                        <Text style={styles.seasonMonths}>
+                        </CloudText>
+                        <CloudText variant="bodyStrong" color={cloudColors.grey}>
                           {activeLang === 'en' ? season.monthsEn : activeLang === 'hi' ? season.monthsHi : season.monthsGu}
-                        </Text>
+                        </CloudText>
                       </View>
                     </View>
 
-                    <Text style={styles.seasonFeatures}>
+                    <CloudText variant="bodyStrong" style={styles.seasonFeatures}>
                       {activeLang === 'en' ? season.featuresEn : activeLang === 'hi' ? season.featuresHi : season.featuresGu}
-                    </Text>
+                    </CloudText>
 
                     <View style={styles.seasonBottomRow}>
                       <View style={styles.dressBadge}>
                         <View style={styles.dressIcon}>{React.createElement(season.dressIcon, { size: 24 })}</View>
-                        <Text style={styles.dressNameText} numberOfLines={1}>
+                        <CloudText variant="bodyStrong" style={styles.dressNameText} numberOfLines={1}>
                           {activeLang === 'en'
                             ? `Outfit: ${season.dressNameEn}`
                             : activeLang === 'hi'
                             ? `पोशाक: ${season.dressNameHi}`
                             : `પહેરવેશ: ${season.dressNameGu}`}
-                        </Text>
+                        </CloudText>
                       </View>
 
                       <View style={styles.listenPill}>
-                        <AppIcon name="speaker" size={15} />
-                        <Text style={styles.listenPillText}>
+                        <CloudIcon name="volume" size={18} color={cloudColors.navy} />
+                        <CloudText variant="buttonSm">
                           {activeLang === 'en' ? 'Listen' : activeLang === 'hi' ? 'सुनें' : 'સાંભળો'}
-                        </Text>
+                        </CloudText>
                       </View>
                     </View>
-                  </TouchableOpacity>
+                  </CloudPressable>
                 );
               })}
             </View>
@@ -525,82 +525,82 @@ export default function CalendarHabitsScreen() {
         {/* TAB 2: વાર અને મહિના (DAYS & MONTHS) */}
         {activeTab === 'days' && (
           <View style={styles.sectionCol}>
-            <Text style={styles.sectionHeading}>
+            <CloudText variant="h2" style={styles.sectionHeading}>
               {activeLang === 'en' ? '7 Days of the Week' : activeLang === 'hi' ? 'सप्ताह के ७ दिन' : 'અઠવાડિયાના ૭ વાર'}
-            </Text>
+            </CloudText>
             <View style={styles.daysRowGrid}>
               {DAYS_OF_WEEK.map((day, idx) => (
-                <TouchableOpacity
+                <CloudPressable
                   key={day.gu}
-                  style={[styles.dayCard, { width: dayCardWidth, backgroundColor: day.color }, shadows.soft]}
+                  containerStyle={{ width: dayCardWidth }}
+                  style={[styles.dayCard, { backgroundColor: day.color }]}
                   onPress={() => handleSpeakDay(day)}
-                  activeOpacity={0.8}
-                >
+                                  >
                   <View style={styles.dayIcon}>{React.createElement(day.icon, { size: 34 })}</View>
-                  <Text style={styles.dayGu}>{activeLang === 'en' ? day.en : activeLang === 'hi' ? day.hi : day.gu}</Text>
-                  {activeLang !== 'en' && <Text style={styles.dayEn}>{day.en}</Text>}
-                </TouchableOpacity>
+                  <CloudText variant="title" size={17} align="center">{activeLang === 'en' ? day.en : activeLang === 'hi' ? day.hi : day.gu}</CloudText>
+                  {activeLang !== 'en' && <CloudText variant="body" align="center">{day.en}</CloudText>}
+                </CloudPressable>
               ))}
             </View>
 
-            <Text style={[styles.sectionHeading, { marginTop: spacing.xl }]}>
+            <CloudText variant="h2" style={[styles.sectionHeading, { marginTop: cloudSpace.xxl }]}>
               {activeLang === 'en'
                 ? '12 Months of the Year'
                 : activeLang === 'hi'
                 ? 'साल के १२ महीने'
                 : '૧૨ ગુજરાતી મહિના'}
-            </Text>
+            </CloudText>
             <View style={styles.monthsGrid}>
               {activeLang === 'en'
                 ? ENGLISH_MONTHS.map((m) => (
-                    <TouchableOpacity
+                    <CloudPressable
                       key={m.name}
-                      style={[styles.monthCard, { width: monthCardWidth }, shadows.soft]}
+                      containerStyle={{ width: monthCardWidth }}
+                      style={styles.monthCard}
                       onPress={() => handleSpeakMonth(m.name)}
-                      activeOpacity={0.8}
-                    >
+                                          >
                       <View style={styles.monthNumCircle}>
-                        <Text style={styles.monthNumText}>{formatNumberDigits(m.num, activeLang)}</Text>
+                        <CloudText variant="number" color={cloudColors.indigo}>{formatNumberDigits(m.num, activeLang)}</CloudText>
                       </View>
                       <View style={styles.monthTextCol}>
-                        <Text style={styles.monthGuText}>{m.name}</Text>
-                        <Text style={styles.monthEnText}>Month #{m.num}</Text>
+                        <CloudText variant="title" size={16} numberOfLines={1}>{m.name}</CloudText>
+                        <CloudText variant="body" numberOfLines={1}>Month #{m.num}</CloudText>
                       </View>
-                      {React.createElement(m.icon, { size: 30 })}
-                    </TouchableOpacity>
+                      {React.createElement(m.icon, { size: 26 })}
+                    </CloudPressable>
                   ))
                 : activeLang === 'hi'
                 ? HINDI_MONTHS.map((m) => (
-                    <TouchableOpacity
+                    <CloudPressable
                       key={m.hi}
-                      style={[styles.monthCard, { width: monthCardWidth }, shadows.soft]}
+                      containerStyle={{ width: monthCardWidth }}
+                      style={styles.monthCard}
                       onPress={() => handleSpeakMonth(m.hi)}
-                      activeOpacity={0.8}
-                    >
+                                          >
                       <View style={styles.monthNumCircle}>
-                        <Text style={styles.monthNumText}>{formatNumberDigits(m.num, activeLang)}</Text>
+                        <CloudText variant="number" color={cloudColors.indigo}>{formatNumberDigits(m.num, activeLang)}</CloudText>
                       </View>
                       <View style={styles.monthTextCol}>
-                        <Text style={styles.monthGuText}>{m.hi}</Text>
-                        <Text style={styles.monthEnText}>{m.en}</Text>
+                        <CloudText variant="title" size={16} numberOfLines={1}>{m.hi}</CloudText>
+                        <CloudText variant="body" numberOfLines={1}>{m.en}</CloudText>
                       </View>
-                    </TouchableOpacity>
+                    </CloudPressable>
                   ))
                 : GUJARATI_MONTHS.map((m) => (
-                    <TouchableOpacity
+                    <CloudPressable
                       key={m.gu}
-                      style={[styles.monthCard, { width: monthCardWidth }, shadows.soft]}
+                      containerStyle={{ width: monthCardWidth }}
+                      style={styles.monthCard}
                       onPress={() => handleSpeakMonth(m.gu)}
-                      activeOpacity={0.8}
-                    >
+                                          >
                       <View style={styles.monthNumCircle}>
-                        <Text style={styles.monthNumText}>{formatNumberDigits(m.num, activeLang)}</Text>
+                        <CloudText variant="number" color={cloudColors.indigo}>{formatNumberDigits(m.num, activeLang)}</CloudText>
                       </View>
                       <View style={styles.monthTextCol}>
-                        <Text style={styles.monthGuText}>{m.gu}</Text>
-                        <Text style={styles.monthEnText}>{m.en}</Text>
+                        <CloudText variant="title" size={16} numberOfLines={1}>{m.gu}</CloudText>
+                        <CloudText variant="body" numberOfLines={1}>{m.en}</CloudText>
                       </View>
-                    </TouchableOpacity>
+                    </CloudPressable>
                   ))}
             </View>
           </View>
@@ -609,59 +609,57 @@ export default function CalendarHabitsScreen() {
         {/* TAB 3: સારી ટેવો (GOOD HABITS) */}
         {activeTab === 'habits' && (
           <View style={styles.sectionCol}>
-            <Text style={styles.sectionHeading}>
+            <CloudText variant="h2" style={styles.sectionHeading}>
               {activeLang === 'en'
                 ? 'Daily Healthy Habits'
                 : activeLang === 'hi'
                 ? 'दैनिक अच्छी आदतें'
                 : 'દૈનિક સારી ટેવો'}
-            </Text>
-            <Text style={styles.sectionSub}>
+            </CloudText>
+            <CloudText variant="body" style={styles.sectionSub}>
               {activeLang === 'en'
                 ? 'Which healthy habits did you practice today? Tap to check & earn coins!'
                 : activeLang === 'hi'
                 ? 'आज आपने कौन-सी अच्छी आदत अपनाई? टैप करें और सिक्के जीतें!'
                 : 'તમે આજે કઈ સારી ટેવ પાળી? ટચ કરીને ટીક કરો અને સિક્કા જીતો!'}
-            </Text>
+            </CloudText>
 
             <View style={styles.habitsList}>
               {HABITS_LIST.map((habit) => {
                 const isDone = completedHabits.includes(habit.id);
 
                 return (
-                  <TouchableOpacity
+                  <CloudPressable
                     key={habit.id}
                     style={[
                       styles.habitCard,
                       isDone && styles.habitCardDone,
-                      shadows.soft,
                     ]}
                     onPress={() => toggleHabit(habit)}
-                    activeOpacity={0.8}
-                  >
-                    <View style={styles.habitEmojiCircle}>
-                      <ClayBadgeToken art={habit.icon} tone={isDone ? 'mint' : 'sky'} size={44} />
+                                      >
+                    <View style={[styles.habitEmojiCircle, isDone && styles.habitEmojiCircleDone]}>
+                      {React.createElement(habit.icon, { size: 36 })}
                     </View>
                     <View style={styles.habitTextCol}>
-                      <Text style={[styles.habitTitle, isDone && styles.habitTitleDone]}>
+                      <CloudText variant="title" size={17} color={isDone ? '#1E7A50' : cloudColors.navy}>
                         {activeLang === 'en'
                           ? habit.titleEn
                           : activeLang === 'hi'
                           ? habit.titleHi
                           : habit.titleGu}
-                      </Text>
-                      <Text style={styles.habitSub}>
+                      </CloudText>
+                      <CloudText variant="body">
                         {activeLang === 'en'
                           ? habit.subEn
                           : activeLang === 'hi'
                           ? habit.subHi
                           : habit.subGu}
-                      </Text>
+                      </CloudText>
                     </View>
                     <View style={[styles.checkCircle, isDone && styles.checkCircleDone]}>
-                      <Text style={styles.checkMarkText}>{isDone ? '✓' : '+'}</Text>
+                      <CloudIcon name={isDone ? 'check' : 'plus'} size={22} color={isDone ? cloudColors.white : cloudColors.hint} />
                     </View>
-                  </TouchableOpacity>
+                  </CloudPressable>
                 );
               })}
             </View>
@@ -672,306 +670,232 @@ export default function CalendarHabitsScreen() {
   );
 }
 
+/** Season card tint (winter blue, summer sun, monsoon mint) as a soft 160deg surface colour. */
+const seasonClay = (bg: string) => {
+  const t = bg === '#FEF3C7' ? cloudTints.sun : bg === '#ECFDF5' ? cloudTints.mint : cloudTints.blue;
+  return { backgroundColor: t[1] };
+};
+
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
   },
   container: {
-    padding: spacing.md,
-    paddingBottom: spacing.xxxl * 2,
-    maxWidth: 900,
+    paddingHorizontal: cloudSpace.screen,
+    paddingTop: 8,
+    paddingBottom: 60,
     width: '100%',
+    maxWidth: 900,
     alignSelf: 'center',
   },
   tabBarRow: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderRadius: radii.full,
+    gap: 4,
     padding: 5,
-    borderWidth: 2,
+    borderRadius: 999,
+    backgroundColor: cloudColors.glass,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    marginBottom: spacing.lg,
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
+    marginBottom: cloudSpace.section,
+    ...cloudShadow.small,
   },
   tabBtn: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: radii.full,
+    minHeight: 48,
+    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 2,
-    borderBottomWidth: 4,
-    borderTopColor: 'transparent',
-    borderBottomColor: 'transparent',
+    paddingHorizontal: 8,
   },
   tabBtnActive: {
-    backgroundColor: '#A88BFF',
-    borderTopWidth: 2,
-    borderTopColor: '#C3B0FF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#7457DA',
-  },
-  tabBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
-  },
-  tabBtnTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '900',
-    textShadowColor: '#7457DA',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
+    backgroundColor: cloudColors.navy,
+    ...cloudShadow.navy,
   },
   sectionCol: {
-    gap: spacing.md,
+    gap: 12,
   },
   sectionHeading: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
+    marginLeft: 4,
   },
   sectionSub: {
-    fontSize: 15,
-    color: '#5F5A8E',
+    marginLeft: 4,
     marginTop: -4,
   },
   seasonsGrid: {
-    gap: spacing.md,
+    gap: 14,
   },
   seasonCard: {
-    borderRadius: 24,
-    borderWidth: 2,
-    padding: spacing.md,
-    borderBottomWidth: 6,
+    borderRadius: 28,
+    padding: 18,
+    gap: 10,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.card,
   },
   seasonCardSelected: {
-    borderWidth: 3,
+    borderColor: cloudColors.indigo,
+    borderWidth: 2.5,
   },
   seasonTop: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    marginBottom: spacing.xs,
+    gap: 14,
   },
   seasonBigIcon: {
-    width: 52,
-    height: 52,
+    width: 64,
+    height: 64,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.7)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   seasonTitleCol: {
     flex: 1,
-  },
-  seasonTitleGu: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  seasonMonths: {
-    fontSize: 15,
-    color: '#5F5A8E',
-    fontWeight: '700',
-    marginTop: 2,
+    gap: 2,
   },
   seasonFeatures: {
-    fontSize: 15,
-    color: '#3D3870',
-    fontWeight: '700',
-    marginVertical: 4,
+    marginVertical: 2,
   },
   seasonBottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: spacing.xs,
-    gap: spacing.xs,
+    gap: 10,
   },
   dressBadge: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    gap: 8,
+    minHeight: 44,
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radii.full,
-    gap: 6,
-    flexShrink: 1,
-    minWidth: 0,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.75)',
   },
   dressIcon: {
-    width: 24,
-    height: 24,
-    flexShrink: 0,
+    width: 30,
+    height: 30,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dressNameText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-    flexShrink: 1,
+    flex: 1,
   },
   listenPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: radii.full,
-    borderWidth: 2,
-    borderColor: '#EFE7F8',
-    shadowColor: '#6366F1',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0,
-    shadowRadius: 3,
-    elevation: 0,
-    flexShrink: 0,
-    borderBottomWidth: 3,
-    borderBottomColor: '#CFC0E8',
-  },
-  listenPillText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#4F46E5',
-    includeFontPadding: false,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    backgroundColor: cloudColors.peach,
+    ...cloudShadow.peach,
   },
   daysRowGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
     justifyContent: 'space-between',
+    rowGap: 12,
   },
   dayCard: {
-    width: '47.5%',
-    borderRadius: 20,
-    padding: spacing.sm,
+    minHeight: 112,
+    borderRadius: 24,
+    padding: 12,
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(43, 39, 87, 0.14)',
+    justifyContent: 'center',
+    gap: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   dayIcon: {
-    marginBottom: 4,
-  },
-  dayGu: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-  },
-  dayEn: {
-    fontSize: 13,
-    color: '#5F5A8E',
-    marginTop: 2,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.75)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 2,
   },
   monthsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
     justifyContent: 'space-between',
+    rowGap: 12,
   },
   monthCard: {
-    width: '47.5%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    borderWidth: 2,
+    gap: 10,
+    minHeight: 68,
+    borderRadius: 22,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    backgroundColor: cloudColors.glass,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
+    ...cloudShadow.small,
   },
   monthNumCircle: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#A88BFF',
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    backgroundColor: '#ECE9FE',
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: '#7457DA',
-  },
-  monthNumText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#6C5CE7',
   },
   monthTextCol: {
     flex: 1,
-  },
-  monthGuText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-  },
-  monthEnText: {
-    fontSize: 13,
-    color: '#5F5A8E',
+    minWidth: 0,
   },
   habitsList: {
-    gap: spacing.sm,
+    gap: 12,
   },
   habitCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: spacing.md,
-    gap: spacing.md,
-    borderWidth: 2,
+    gap: 14,
+    minHeight: 76,
+    borderRadius: 26,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    backgroundColor: cloudColors.glass,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
+    ...cloudShadow.small,
   },
   habitCardDone: {
-    backgroundColor: '#EDFBE8',
-    borderColor: '#A5E496',
-    borderBottomColor: '#46A835',
+    backgroundColor: cloudColors.successTint,
   },
   habitEmojiCircle: {
-    width: 44,
-    height: 44,
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    backgroundColor: '#ECE9FE',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  habitEmojiCircleDone: {
+    backgroundColor: '#FFFFFF',
   },
   habitTextCol: {
     flex: 1,
-  },
-  habitTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-  },
-  habitTitleDone: {
-    color: '#047857',
-  },
-  habitSub: {
-    fontSize: 13,
-    color: '#5F5A8E',
-    marginTop: 2,
+    gap: 2,
   },
   checkCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 2.5,
-    borderColor: '#E3D8F1',
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: '#D9D6F2',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 4,
-    backgroundColor: '#FFFFFF',
   },
   checkCircleDone: {
-    backgroundColor: '#7FD86C',
-    borderColor: '#A5E496',
-    borderBottomColor: '#46A835',
-  },
-  checkMarkText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    backgroundColor: cloudColors.success,
+    borderColor: cloudColors.success,
+    boxShadow: '0px 8px 16px -6px rgba(60,170,120,0.6)',
   },
 });

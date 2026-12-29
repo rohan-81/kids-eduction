@@ -1,9 +1,11 @@
 import React, { useRef } from 'react';
 import { Animated, Pressable, View, Platform, StyleProp, ViewStyle } from 'react-native';
-import { claySurface, KidTone } from '../../theme/kidTheme';
-import { clayTones } from '../../theme/clayTheme';
+import type { KidTone } from '../../theme/kidTheme';
+import { cloudColors, cloudRadii, cloudShadow, cloudTints, type CloudTint } from '../../theme/cloudTheme';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { soundEffects } from '../../services/soundEffects';
 import { webStyle } from '../../utils/webStyle';
+import { GlassEdge, GradientFill } from '../cloud/primitives';
 
 export interface ClayCardProps {
   children: React.ReactNode;
@@ -19,27 +21,27 @@ export interface ClayCardProps {
 
 const useNative = Platform.OS !== 'web';
 
-/** Toy-box clay edge per tint: thick darker bottom lip + bright top rim (one soft shadow from claySurface). */
-const CLAY_EDGE: Record<KidTone | 'plain', string> = {
-  plain: clayTones.white.d,
-  white: clayTones.white.d,
-  sky: '#B7DDF5',
-  sun: '#F2D29A',
-  mint: '#B5E5C4',
-  lavender: '#D5C8F2',
-  coral: '#F5C2BC',
+/** Legacy clay tones -> Cloud Glass card tints. */
+const TONE_TINT: Record<KidTone | 'plain', CloudTint> = {
+  plain: 'glass',
+  white: 'glass',
+  sky: 'blue',
+  sun: 'sun',
+  mint: 'mint',
+  lavender: 'lav',
+  coral: 'peach',
 };
 
-function clayEdge(tone: KidTone | 'plain'): ViewStyle {
+/** Glass card surface (radius 28, white edge, ONE soft shadow; elevation 1 = small shadow). */
+function cloudSurfaceStyle(tint: CloudTint, elevation: 1 | 2 | 3): ViewStyle {
   return {
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.9)',
-    borderBottomWidth: 5,
-    borderBottomColor: CLAY_EDGE[tone],
+    backgroundColor: tint === 'glass' ? cloudColors.glass : cloudTints[tint][1],
+    borderRadius: cloudRadii.card,
+    ...(elevation === 1 ? cloudShadow.small : cloudShadow.card),
   };
 }
 
-/** Rounded pastel bubble card (radius 24, border 1.5 #E2E8F0, soft layered shadow). Springs on tap. */
+/** Cloud Glass card with the legacy ClayCard API. Gently scales on tap. */
 export const ClayCard: React.FC<ClayCardProps> = ({
   children,
   tone = 'plain',
@@ -50,12 +52,21 @@ export const ClayCard: React.FC<ClayCardProps> = ({
   accessibilityLabel,
   testID,
 }) => {
+  const reduceMotion = useReduceMotion();
   const scale = useRef(new Animated.Value(1)).current;
-  const surface = [claySurface(tone, elevation), clayEdge(tone), { padding: 16 }, style];
+  const tint = TONE_TINT[tone] ?? 'glass';
+  const surface = [cloudSurfaceStyle(tint, elevation), { padding: 16 }, style];
+  const decor = (
+    <>
+      {tint !== 'glass' ? <GradientFill colors={cloudTints[tint]} angle={160} radius={cloudRadii.card} /> : null}
+      <GlassEdge radius={cloudRadii.card} />
+    </>
+  );
 
   if (!onPress) {
     return (
       <View style={surface} testID={testID}>
+        {decor}
         {children}
       </View>
     );
@@ -67,14 +78,22 @@ export const ClayCard: React.FC<ClayCardProps> = ({
         if (sound) soundEffects.playBubblePop();
         onPress();
       }}
-      onPressIn={() => Animated.timing(scale, { toValue: 0.96, duration: 80, useNativeDriver: useNative }).start()}
-      onPressOut={() => Animated.spring(scale, { toValue: 1, friction: 4, tension: 140, useNativeDriver: useNative }).start()}
+      onPressIn={() =>
+        !reduceMotion && Animated.timing(scale, { toValue: 0.97, duration: 110, useNativeDriver: useNative }).start()
+      }
+      onPressOut={() =>
+        !reduceMotion &&
+        Animated.spring(scale, { toValue: 1, damping: 14, stiffness: 260, mass: 0.7, useNativeDriver: useNative }).start()
+      }
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       testID={testID}
       style={webStyle({ cursor: 'pointer' })}
     >
-      <Animated.View style={[surface, { transform: [{ scale }] }]}>{children}</Animated.View>
+      <Animated.View style={[surface, { transform: [{ scale }] }]}>
+        {decor}
+        {children}
+      </Animated.View>
     </Pressable>
   );
 };

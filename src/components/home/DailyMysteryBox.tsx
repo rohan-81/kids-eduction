@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Platform,
-} from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
+import { ScriptText as Text } from './ScriptText';
+import { cloudColors, cloudFont, cloudShadow } from '../../theme/cloudTheme';
 import { ClaySquash as TouchableOpacity } from '../stickers/ClaySquash';
 import Svg, { Rect, Circle, Defs, LinearGradient, Stop, Path } from 'react-native-svg';
 import { AppLanguage } from '../../types';
@@ -92,7 +89,6 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
         style={[
           styles.cardContainer,
           webStyle({
-            boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.02)',
             cursor: 'pointer',
           }),
         ]}
@@ -157,7 +153,7 @@ export const DailyMysteryBox: React.FC<DailyMysteryBoxProps> = ({ language }) =>
             <Text style={styles.titleText}>{title}</Text>
             {isClaimedToday && (
               <View style={[styles.claimedBadge, { flexDirection: 'row', alignItems: 'center', gap: 3 }]}>
-                <Glyph name="check" size={11} color="#15803D" strokeWidth={3.2} />
+                <Glyph name="check" size={11} color="#2A8A5F" strokeWidth={3.2} />
                 <Text style={styles.claimedBadgeText}>
                   {language === 'gu' ? 'પૂર્ણ' : language === 'hi' ? 'पूर्ण' : 'Done'}
                 </Text>
@@ -205,31 +201,24 @@ const styles = StyleSheet.create({
   cardContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF4CF',
-    borderRadius: 26,
+    backgroundColor: cloudColors.sun,
+    borderRadius: 28,
     padding: 16,
     marginVertical: 8,
-    borderWidth: 2,
-    borderColor: '#FFE28A',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     width: '100%',
-    borderBottomWidth: 7,
-    borderBottomColor: '#EDBE45',
+    ...cloudShadow.card,
   },
   giftIconSquircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
     marginRight: 14,
-    ...(webStyle({
-      boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 5px rgba(120, 72, 32, 0.03)',
-    })),
-    borderBottomWidth: 4,
-    borderBottomColor: '#F1CF73',
+    ...cloudShadow.small,
   },
   textColumn: {
     flex: 1,
@@ -244,59 +233,49 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   titleText: {
+    ...cloudFont('bold'),
     fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
-    letterSpacing: -0.2,
+    color: cloudColors.navy,
   },
   claimedBadge: {
-    backgroundColor: '#DCFCE7',
-    borderWidth: 1,
-    borderColor: '#86EFAC',
+    backgroundColor: cloudColors.mint,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
   },
   claimedBadgeText: {
+    ...cloudFont('bold'),
     fontSize: 13,
-    fontWeight: '700',
-    color: '#15803D',
+    color: '#2A8A5F',
   },
   subtitleText: {
+    ...cloudFont('medium'),
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    color: cloudColors.grey,
     lineHeight: 21,
   },
   openPillBtn: {
-    backgroundColor: '#7FD86C',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 20,
+    backgroundColor: cloudColors.navy,
+    minHeight: 44,
+    paddingHorizontal: 18,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    ...(webStyle({
-      boxShadow: '0 4px 12px rgba(70, 168, 53, 0.3)',
-    })),
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A835',
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
+    ...cloudShadow.navy,
   },
   openPillText: {
-    color: '#1F5A14',
-    fontSize: 16,
-    fontWeight: '900',
+    ...cloudFont('bold'),
+    color: '#FFFFFF',
+    fontSize: 15,
   },
   claimedCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1,
-    borderColor: '#FDE68A',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
 });
-

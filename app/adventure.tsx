@@ -37,11 +37,12 @@ import * as Art from '../src/components/art3d/Art3D';
 import { EmojiArt } from '../src/components/art3d/ContentArt';
 import { Glyph } from '../src/components/fun/KidIcons';
 import { ClayButton } from '../src/components/clay/ClayButton';
-import { kidTones } from '../src/theme/kidTheme';
 import { useScreenActive } from '../src/hooks/useScreenActive';
 import { useReduceMotion } from '../src/hooks/useReduceMotion';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset, resolveOfflineMediaSource } from '../src/utils/remoteAssets';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
+import { useCloudStyles } from '../src/components/games/useCloudStyles';
 
 /** Practice reward for replaying a level that is already cleared. */
 const REPLAY_REWARD = { coins: 5, stars: 1 };
@@ -225,53 +226,53 @@ interface LevelNodeItemProps {
 const getBiomePalette = (level: number) => {
   if (level <= 10) {
     return {
-      oceanTop: '#38BDF8',
-      oceanBot: '#0EA5E9',
-      wave: '#BAE6FD',
-      islandGrass: '#22C55E',
-      islandRim: '#16A34A',
-      islandSand: '#FDE68A',
-      islandCliff: '#D97706',
-      border: '#0284C7',
-      accent: '#FEF08A',
+      oceanTop: '#C4EBB3',
+      oceanBot: '#C4EBB3',
+      wave: '#E6F7DC',
+      islandGrass: '#8FD47A',
+      islandRim: '#6FC25C',
+      islandSand: '#E9F7DF',
+      islandCliff: '#6FC25C',
+      border: '#6FC25C',
+      accent: '#FFE08A',
     };
   }
   if (level <= 20) {
     return {
-      oceanTop: '#2DD4BF',
-      oceanBot: '#0D9488',
-      wave: '#99F6E4',
-      islandGrass: '#4ADE80',
-      islandRim: '#15803D',
-      islandSand: '#FEF08A',
-      islandCliff: '#B45309',
-      border: '#0F766E',
-      accent: '#FDE047',
+      oceanTop: '#BDEBD8',
+      oceanBot: '#BDEBD8',
+      wave: '#E2F7EE',
+      islandGrass: '#7ED3B0',
+      islandRim: '#5CC39B',
+      islandSand: '#E4F7EF',
+      islandCliff: '#5CC39B',
+      border: '#5CC39B',
+      accent: '#FFE08A',
     };
   }
   if (level <= 35) {
     return {
-      oceanTop: '#22D3EE',
-      oceanBot: '#0284C7',
-      wave: '#A5F3FC',
-      islandGrass: '#34D399',
-      islandRim: '#059669',
-      islandSand: '#FFEDD5',
-      islandCliff: '#C2410C',
-      border: '#0369A1',
-      accent: '#E0F2FE',
+      oceanTop: '#F1E5BC',
+      oceanBot: '#F1E5BC',
+      wave: '#FBF5E1',
+      islandGrass: '#A9D97C',
+      islandRim: '#8CC65E',
+      islandSand: '#FBF5E1',
+      islandCliff: '#8CC65E',
+      border: '#8CC65E',
+      accent: '#FFFFFF',
     };
   }
   return {
-    oceanTop: '#818CF8',
-    oceanBot: '#4F46E5',
-    wave: '#C7D2FE',
-    islandGrass: '#A78BFA',
-    islandRim: '#6D28D9',
-    islandSand: '#FEF3C7',
-    islandCliff: '#4338CA',
-    border: '#3730A3',
-    accent: '#FDE68A',
+    oceanTop: '#D6D2F9',
+    oceanBot: '#D6D2F9',
+    wave: '#EEECFD',
+    islandGrass: '#A9A4EE',
+    islandRim: '#8F89E6',
+    islandSand: '#EEECFD',
+    islandCliff: '#8F89E6',
+    border: '#8F89E6',
+    accent: '#FFE08A',
   };
 };
 
@@ -308,6 +309,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
   progress,
   onLevelPress,
 }) => {
+  const styles = useCloudStyles(baseStyles);
   const isUnlocked = lvl.level <= currentLevelUnlocked;
   const isCurrent = lvl.level === currentLevelUnlocked;
   const isCompleted = lvl.level < currentLevelUnlocked;
@@ -336,100 +338,29 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
         styles.nodeColumnWrapper,
         styles.mapTrackRow,
         isMobile && styles.mapTrackMobile,
-        { backgroundColor: biome.oceanBot },
         index === 0 && styles.mapTrackRowFirst,
         index === 49 && styles.mapTrackRowLast,
       ]}
     >
-      {/* Sparkling Ocean Lagoon / Cloud Sea Backdrop with gentle wave crests & clouds */}
-      <View style={styles.terrainHillBand} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox="0 0 400 190" preserveAspectRatio="none">
-          <Defs>
-            <LinearGradient id={`oceanGrad-${lvl.level}`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor={biome.oceanTop} stopOpacity="1" />
-              <Stop offset="100%" stopColor={biome.oceanBot} stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="400" height="190" fill={`url(#oceanGrad-${lvl.level})`} />
-          {/* Gentle white sea-foam wave ribbons */}
-          <Path
-            d="M 18 46 Q 55 34 92 46 T 166 46"
-            stroke="#FFFFFF"
-            strokeWidth={3}
-            strokeLinecap="round"
-            fill="none"
-            opacity={0.32}
-          />
-          <Path
-            d="M 244 134 Q 284 122 324 134 T 388 134"
-            stroke="#FFFFFF"
-            strokeWidth={3}
-            strokeLinecap="round"
-            fill="none"
-            opacity={0.32}
-          />
-          <Path
-            d={
-              index % 2 === 0
-                ? 'M 250 38 Q 290 26 330 38'
-                : 'M 32 144 Q 72 132 112 144'
-            }
-            stroke={biome.wave}
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            fill="none"
-            opacity={0.5}
-          />
-          {/* Drifting soft clouds on margins */}
-          <Circle cx={index % 2 === 0 ? 36 : 364} cy={28} r={14} fill="#FFFFFF" opacity={0.22} />
-          <Circle cx={index % 2 === 0 ? 52 : 348} cy={26} r={10} fill="#FFFFFF" opacity={0.18} />
-          {/* Starlight / water glints */}
-          <Circle cx={index % 2 === 0 ? 320 : 80} cy={78} r={4} fill={biome.accent} opacity={0.7} />
-          <Circle cx={index % 2 === 0 ? 96 : 308} cy={164} r={3.5} fill="#FFFFFF" opacity={0.55} />
-        </Svg>
-        <View style={[styles.terrainFleckRow, { top: 18 }]}>
-          <Text style={styles.terrainFleckEmoji}>✨</Text>
-          <Text style={styles.terrainFleckEmoji}>🌊</Text>
-        </View>
-      </View>
-
       {/* Festive Bunting Treasure World Gateway Card */}
       {gateConfig && (
         <View
           style={[
             styles.worldGateCard,
-            {
-              borderColor: gateConfig.border,
-              borderBottomColor: gateConfig.borderBottom,
-            },
             gateConfig.isClassGate && styles.classGateSpecial,
-            shadows.card,
           ]}
         >
           {/* Decorative Festive Pennant Bunting Strip */}
-          <View style={[styles.worldGateTopBar, { backgroundColor: gateConfig.bg, borderBottomColor: gateConfig.border }]}>
-            <View style={styles.worldBuntingSvgWrap} pointerEvents="none">
-              <Svg width="100%" height="12" viewBox="0 0 360 12" preserveAspectRatio="none">
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((idx) => (
-                  <Polygon
-                    key={idx}
-                    points={`${idx * 30},0 ${idx * 30 + 15},11 ${(idx + 1) * 30},0`}
-                    fill={['#F43F5E', '#F59E0B', '#10B981', '#3B82F6'][idx % 4]}
-                    opacity={0.78}
-                  />
-                ))}
-              </Svg>
-            </View>
+          <View style={styles.worldGateTopBar}>
             <View
               style={[
                 styles.worldPillTag,
                 {
-                  backgroundColor: '#FFFFFF',
-                  borderColor: gateConfig.border,
+                  backgroundColor: cloudColors.lav,
                 },
               ]}
             >
-              <Text style={[styles.worldPillTagText, { color: gateConfig.borderBottom }]}>
+              <Text style={[styles.worldPillTagText, { color: cloudColors.navy }]}>
                 {language === 'gu'
                   ? `વિશ્વ ${lvl.level <= 5 ? '૧' : lvl.level <= 10 ? '૨' : lvl.level <= 15 ? '૩' : lvl.level <= 20 ? '૪' : lvl.level <= 25 ? '૫' : lvl.level <= 30 ? '૬' : lvl.level <= 35 ? '૭' : lvl.level <= 40 ? '૮' : lvl.level <= 45 ? '૯' : '૧૦'}`
                   : language === 'hi'
@@ -456,8 +387,6 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                 styles.worldGateIcon3DBadge,
                 {
                   backgroundColor: gateConfig.bg,
-                  borderColor: gateConfig.border,
-                  borderBottomColor: gateConfig.borderBottom,
                 },
               ]}
             >
@@ -533,8 +462,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
         >
           <View style={styles.miniReefBase} pointerEvents="none">
             <Svg width="94" height="42" viewBox="0 0 94 42">
-              <Ellipse cx="47" cy="27" rx="44" ry="12" fill="#FFFFFF" opacity={0.35} />
-              <Ellipse cx="47" cy="24" rx="36" ry="11" fill={biome.islandSand} />
+              <Ellipse cx="47" cy="27" rx="40" ry="11" fill="#1F2340" opacity={0.06} />
               <Ellipse cx="47" cy="20" rx="31" ry="9" fill={biome.islandGrass} />
             </Svg>
           </View>
@@ -556,34 +484,34 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
               {/* Water shadow under wooden bridge */}
               <Path
                 d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
-                stroke="#0F172A"
-                strokeWidth={28}
+                stroke="#1F2340"
+                strokeWidth={30}
                 strokeLinecap="round"
                 fill="none"
-                opacity={0.16}
+                opacity={0.06}
               />
               {/* Rope rails */}
               <Path
                 d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
-                stroke="#78350F"
-                strokeWidth={24}
+                stroke="#E3C994"
+                strokeWidth={26}
                 strokeLinecap="round"
                 fill="none"
               />
               {/* Warm timber deck */}
               <Path
                 d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
-                stroke="#D97706"
-                strokeWidth={18}
+                stroke="#F6E6C2"
+                strokeWidth={20}
                 strokeLinecap="round"
                 fill="none"
               />
               {/* Wooden plank slats */}
               <Path
                 d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
-                stroke="#FDE68A"
-                strokeWidth={13}
-                strokeDasharray="7 5"
+                stroke="#E3C994"
+                strokeWidth={8}
+                strokeDasharray="6 10"
                 fill="none"
               />
             </Svg>
@@ -602,7 +530,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                 ]}
               >
                 {isCompleted ? (
-                  <View style={[styles.stepDotCheck, { marginTop: -1 }]}><Glyph name="check" size={12} color={'#FFFFFF'} strokeWidth={3} /></View>
+                  <View style={[styles.stepDotCheck, { marginTop: -1 }]}><Glyph name="check" size={11} color={'#FFFFFF'} strokeWidth={3} /></View>
                 ) : (
                   <View style={styles.stepDotCore} />
                 )}
@@ -624,7 +552,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                 </Text>
                 <View style={styles.playerSpeechTail} />
               </View>
-              <View style={[styles.playerAvatarPill, shadows.card]}>
+              <View style={styles.playerAvatarPill}>
                 {(() => {
                   const charId = progress.currentAvatar?.character;
                   const playerSrc = is3DAvatar(progress.currentAvatar?.character)
@@ -676,7 +604,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
 
         {/* Special Landmark Banner if landmark level */}
         {lvl.isLandmark && (
-          <View style={[styles.landmarkBadge, shadows.soft]}>
+          <View style={styles.landmarkBadge}>
             <Text style={styles.landmarkBadgeText}>
               {language === 'gu' ? lvl.landmarkLabelGu : language === 'hi' ? lvl.landmarkLabelHi : lvl.landmarkLabelEn}
             </Text>
@@ -688,17 +616,10 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
           <View style={styles.islandPedestalSvg} pointerEvents="none">
             <Svg width="154" height="84" viewBox="0 0 154 84">
               {/* Sparkling ocean foam ring */}
-              <Ellipse cx="77" cy="54" rx="72" ry="22" fill="#FFFFFF" opacity={0.34} />
-              {/* Tapered rocky cliff base */}
-              <Path
-                d="M 18 40 Q 28 74 77 78 Q 126 74 136 40 Z"
-                fill={biome.islandCliff}
-              />
-              {/* Sandy beach ledge */}
-              <Ellipse cx="77" cy="40" rx="62" ry="20" fill={biome.islandSand} />
+              <Ellipse cx="77" cy="46" rx="64" ry="18" fill="#1F2340" opacity={0.07} />
               {/* Lush biome grass top */}
-              <Ellipse cx="77" cy="34" rx="54" ry="17" fill={biome.islandRim} />
-              <Ellipse cx="77" cy="31" rx="50" ry="14" fill={biome.islandGrass} />
+              <Ellipse cx="77" cy="38" rx="56" ry="16" fill={biome.islandRim} />
+              <Ellipse cx="77" cy="35" rx="52" ry="13" fill={biome.islandGrass} />
             </Svg>
           </View>
 
@@ -713,7 +634,6 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                   : isClassLocked
                     ? styles.nodeButtonClassLocked
                     : styles.nodeButtonLocked,
-              shadows.card,
             ]}
             onPress={() => onLevelPress(lvl)}
             activeOpacity={0.82}
@@ -737,7 +657,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
             {/* Small Lock Corner Badge */}
             {!isUnlocked && !isClassLocked && (
               <View style={styles.nodeLockCornerBadge} pointerEvents="none">
-                <Glyph name="lock" size={12} color="#FFFFFF" strokeWidth={2.8} />
+                <Glyph name="lock" size={12} color={cloudColors.grey} strokeWidth={2.6} />
               </View>
             )}
 
@@ -746,7 +666,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                 lvl.level > 35 ? <Art.TrophyArt size={28} /> : <Art.MedalArt size={28} />
               ) : isCompleted ? (
                 <View style={styles.completedCheckCircle}>
-                  <Glyph name="check" size={20} color="#059669" strokeWidth={3.8} />
+                  <Glyph name="check" size={22} color={cloudColors.success} strokeWidth={3.6} />
                 </View>
               ) : (
                 <View style={{ opacity: isUnlocked ? 1 : 0.78 }}>
@@ -775,6 +695,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
 });
 
 export default function AdventureMapScreen() {
+  const styles = useCloudStyles(baseStyles);
   const router = useSafeRouter();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
@@ -954,7 +875,7 @@ export default function AdventureMapScreen() {
           backHref="/home"
         />
         <View style={styles.authLockContainer}>
-          <View style={[styles.authLockCard, shadows.card]}>
+          <View style={styles.authLockCard}>
             <View style={styles.authLockIconWrap}>
               <Remote3DImage
                 source={characterAsset('3d_red_fort')}
@@ -1265,7 +1186,7 @@ export default function AdventureMapScreen() {
   const listHeader = (
     <View style={styles.listHeaderWrap}>
         {/* 1. 3D CARTOON HERO BANNER */}
-        <View style={[styles.heroPosterCard, shadows.card]}>
+        <View style={styles.heroPosterCard}>
           <Image
             source={resolveOfflineMediaSource(FANTASY_ADVENTURE_HEADER)}
             style={styles.heroPosterImage}
@@ -1275,9 +1196,9 @@ export default function AdventureMapScreen() {
             <Svg width="100%" height="100%" preserveAspectRatio="none">
               <Defs>
                 <LinearGradient id="advHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0%" stopColor="#0F172A" stopOpacity="0.15" />
-                  <Stop offset="45%" stopColor="#0F172A" stopOpacity="0.35" />
-                  <Stop offset="100%" stopColor="#0F172A" stopOpacity="0.82" />
+                  <Stop offset="0%" stopColor="#1F2340" stopOpacity="0.15" />
+                  <Stop offset="45%" stopColor="#1F2340" stopOpacity="0.45" />
+                  <Stop offset="100%" stopColor="#1F2340" stopOpacity="0.7" />
                 </LinearGradient>
               </Defs>
               <Rect width="100%" height="100%" fill="url(#advHeroGrad)" />
@@ -1323,9 +1244,9 @@ export default function AdventureMapScreen() {
             <View style={styles.heroActionRow}>
               {currentLevelUnlocked <= totalLevels && (
                 <ClayButton
-                  tone="mint"
+                  tone="orange"
                   size="sm"
-                  icon={<Glyph name="play" size={18} color={kidTones.mint.onFill} />}
+                  icon={<Glyph name="play" size={18} color={cloudColors.navy} />}
                   title={
                     language === 'gu'
                       ? `લેવલ ${formatNumberDigits(currentLevelUnlocked, language)} રમો`
@@ -1343,9 +1264,9 @@ export default function AdventureMapScreen() {
                 />
               )}
               <ClayButton
-                tone="sky"
+                tone="white"
                 size="sm"
-                icon={<Glyph name="star" size={18} color={kidTones.sky.onFill} />}
+                icon={<Glyph name="star" size={18} color={cloudColors.navy} />}
                 title={language === 'gu' ? 'ચેલેન્જ ટેસ્ટ' : language === 'hi' ? 'चुनौती टेस्ट' : 'Challenge Quiz'}
                 onPress={() => {
                   soundEffects.playBubblePop();
@@ -1358,36 +1279,36 @@ export default function AdventureMapScreen() {
         </View>
 
         {/* 2. 3D CANDY HUD STATUS BAR */}
-        <View style={[styles.hudContainer, shadows.card]}>
+        <View style={styles.hudContainer}>
           <View style={styles.hudTopRow}>
             {/* Level Badge */}
-            <View style={[styles.hudCard, { backgroundColor: '#EFF6FF', borderColor: '#3B82F6', borderBottomColor: '#1D4ED8' }]}>
+            <View style={[styles.hudCard, { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#5CC6FF' }]}>
               <Art.FlagArt size={28} />
               <View>
                 <Text style={styles.hudLabel}>{language === 'gu' ? 'લેવલ' : language === 'hi' ? 'लेवल' : 'Level'}</Text>
-                <Text style={[styles.hudVal, { color: '#1E40AF' }]}>
+                <Text style={[styles.hudVal, { color: '#0B4A75' }]}>
                   {formatNumberDigits(currentLevelUnlocked, language)} <Text style={styles.hudMaxVal}>/{formatNumberDigits(totalLevels, language)}</Text>
                 </Text>
               </View>
             </View>
 
             {/* Coins Badge */}
-            <View style={[styles.hudCard, { backgroundColor: '#FEF9C3', borderColor: '#FACC15', borderBottomColor: '#CA8A04' }]}>
+            <View style={[styles.hudCard, { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#FFCF45' }]}>
               <GoldCoinIcon size={28} />
               <View>
                 <Text style={styles.hudLabel}>{language === 'gu' ? 'સિક્કા' : language === 'hi' ? 'सिक्के' : 'Coins'}</Text>
-                <Text style={[styles.hudVal, { color: '#854D0E' }]}>
+                <Text style={[styles.hudVal, { color: '#6B3B00' }]}>
                   {formatNumberDigits(progress.coins || 0, language)}
                 </Text>
               </View>
             </View>
 
             {/* Stars Badge */}
-            <View style={[styles.hudCard, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B', borderBottomColor: '#D97706' }]}>
+            <View style={[styles.hudCard, { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#FFB547' }]}>
               <Art.StarArt size={29} />
               <View>
                 <Text style={styles.hudLabel}>{language === 'gu' ? 'સ્ટાર્સ' : language === 'hi' ? 'सितारे' : 'Stars'}</Text>
-                <Text style={[styles.hudVal, { color: '#B45309' }]}>
+                <Text style={[styles.hudVal, { color: '#6B3300' }]}>
                   {formatNumberDigits(progress.stars || 0, language)}
                 </Text>
               </View>
@@ -1429,6 +1350,8 @@ export default function AdventureMapScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="adventureBgGrad" />
+      {/* Jungle map scene behind the level path (42_adventure_map) */}
+      <Image source={require('../assets/images/adventure_map_bg.webp')} style={StyleSheet.absoluteFill} contentFit="cover" />
       <Header title={headerTitle} showBack={true} backHref="/home" />
 
       {!isMapReady ? (
@@ -1454,7 +1377,7 @@ export default function AdventureMapScreen() {
       {/* 4. CARTOON LEVEL CHALLENGE MODAL */}
       <Modal visible={showQuizModal} transparent animationType="fade" onRequestClose={handleCloseQuizModal}>
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalBox, shadows.card]}>
+          <View style={styles.modalBox}>
             {selectedLevel && (
               <>
                 {/* Gold Ribbon Header */}
@@ -1559,7 +1482,7 @@ export default function AdventureMapScreen() {
       {/* 5. CLASS UPGRADE CELEBRATION MODAL */}
       <Modal visible={!!upgradeModalInfo} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.upgradeModalBox, shadows.card]}>
+          <View style={styles.upgradeModalBox}>
             <View style={styles.upgradeIconCircle}>
               {upgradeModalInfo?.targetClass === '4-6' ? (
                 <Art.MedalArt size={54} />
@@ -1641,235 +1564,43 @@ export default function AdventureMapScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  container: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: 110,
-  },
-  listHeaderWrap: {
-    width: '100%',
-    maxWidth: 880,
-    alignSelf: 'center',
-  },
-  mapTrackRow: {
-    width: '100%',
-    maxWidth: 880,
-    alignSelf: 'center',
-    paddingVertical: 14,
-    overflow: 'hidden',
-    position: 'relative',
-    borderLeftWidth: 3,
-    borderRightWidth: 3,
-    borderColor: 'rgba(255, 255, 255, 0.55)',
-  },
-  mapTrackRowFirst: {
-    paddingTop: 26,
-    borderTopLeftRadius: 34,
-    borderTopRightRadius: 34,
-    borderTopWidth: 3,
-  },
-  mapTrackRowLast: {
-    paddingBottom: 34,
-    borderBottomLeftRadius: 34,
-    borderBottomRightRadius: 34,
-    borderBottomWidth: 6,
-    borderBottomColor: '#1F6FA8',
-  },
+const baseStyles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: 'transparent' },
+  container: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 120 },
+  listHeaderWrap: { width: '100%', maxWidth: 880, alignSelf: 'center' },
+  mapTrackRow: { width: '100%', maxWidth: 880, alignSelf: 'center', paddingVertical: 14, overflow: 'hidden', position: 'relative' },
+  mapTrackRowFirst: { paddingTop: 26, borderTopLeftRadius: 34, borderTopRightRadius: 34 },
+  mapTrackRowLast: { paddingBottom: 34, borderBottomLeftRadius: 34, borderBottomRightRadius: 34 },
 
   /* 1. HERO POSTER BANNER */
-  heroPosterCard: {
-    width: '100%',
-    maxWidth: 880,
-    height: 252,
-    overflow: 'hidden',
-    marginBottom: spacing.md,
-    position: 'relative',
-    borderRadius: 30,
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 9,
-    borderBottomColor: '#2D93D6',
-  },
-  heroPosterImage: {
-    width: '100%',
-    height: '100%',
-  },
-  heroPosterOverlay: {
-    ...StyleSheet.absoluteFill,
-    padding: 16,
-    justifyContent: 'space-between',
-  },
-  heroBadgeRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  heroBadgePill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderColor: '#FACC15',
-    backgroundColor: '#FFD84A',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#FFE88A',
-    borderBottomWidth: 3,
-    borderBottomColor: '#D9A000',
-    borderRadius: radii.full,
-  },
-  heroBadgePillText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
-  worldPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    backgroundColor: '#FFFFFF',
-    borderRadius: radii.full,
-    borderBottomWidth: 3,
-    borderBottomColor: '#E6DCF2',
-  },
-  worldPillText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  heroTitle: {
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 4,
-    marginTop: 4,
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
-  heroSub: {
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
-    marginBottom: 4,
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#FFF3C6',
-  },
-  heroActionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginTop: 4,
-  },
-  heroActionBtn: {
-    flexGrow: 1,
-    minWidth: 150,
-  },
+  heroPosterCard: { width: '100%', maxWidth: 880, minHeight: 190, overflow: 'hidden', marginBottom: 12, position: 'relative', borderRadius: 30, backgroundColor: cloudColors.indigo, ...cloudShadow.banner },
+  heroPosterImage: { ...StyleSheet.absoluteFill },
+  heroPosterOverlay: { padding: 14, gap: 8 },
+  heroBadgeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  heroBadgePill: { paddingHorizontal: 12, paddingVertical: 5, backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 16 },
+  heroBadgePillText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },
+  worldPill: { paddingHorizontal: 12, paddingVertical: 5, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 16 },
+  worldPillText: { fontSize: 14, ...cloudFont('bold'), color: cloudColors.navy },
+  heroTitle: { marginTop: 4, fontSize: 26, lineHeight: 33, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  heroSub: { marginBottom: 4, fontSize: 15, lineHeight: 21, ...cloudFont('medium'), color: 'rgba(255,255,255,0.88)' },
+  heroActionRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginTop: 4 },
+  heroActionBtn: { flexGrow: 1, minWidth: 150 },
 
   /* 2. 3D CANDY HUD */
-  hudContainer: {
-    width: '100%',
-    maxWidth: 880,
-    padding: 16,
-    marginBottom: spacing.lg,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    borderWidth: 2,
-    borderBottomWidth: 8,
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#E6DCF2',
-  },
-  hudTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 12,
-  },
-  hudCard: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 22,
-    borderWidth: 2,
-    borderBottomWidth: 6,
-  },
-  hudIcon: {
-    fontSize: 22,
-  },
-  hudLabel: {
-    textTransform: 'uppercase',
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#5F5A8E',
-  },
-  hudVal: {
-    fontSize: 18,
-    fontWeight: '900',
-  },
-  hudMaxVal: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#5F5A8E',
-  },
-  progressBarSection: {
-    padding: 12,
-    backgroundColor: '#E3F7DE',
-    borderRadius: 22,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#A5E496',
-  },
-  progressLabelRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  progressTitle: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#1F5A14',
-  },
-  progressPercentPill: {
-    borderColor: '#8ED7FF',
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-    backgroundColor: '#5CC6FF',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#8ED7FF',
-    borderBottomWidth: 3,
-    borderBottomColor: '#2D93D6',
-    borderRadius: radii.full,
-  },
-  progressPercentText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#0B4A75',
-  },
-  progressBarTrack: {
-    height: 16,
-    position: 'relative',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 10,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: '#7FD86C',
-    borderRadius: 10,
-    borderBottomWidth: 3,
-    borderBottomColor: '#46A835',
-  },
+  hudContainer: { width: '100%', maxWidth: 880, padding: 14, marginBottom: 16, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 28, ...cloudShadow.card },
+  hudTopRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 12 },
+  hudCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 20, backgroundColor: cloudColors.lav },
+  hudIcon: { fontSize: 22 },
+  hudLabel: { fontSize: 13, ...cloudFont('semibold'), color: cloudColors.grey },
+  hudVal: { fontSize: 18, ...cloudFont('extrabold') },
+  hudMaxVal: { fontSize: 14, ...cloudFont('extrabold'), color: '#6B6F8E' },
+  progressBarSection: { padding: 4 },
+  progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  progressTitle: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.navy },
+  progressPercentPill: { paddingHorizontal: 10, paddingVertical: 3, backgroundColor: cloudColors.navy, borderRadius: 12 },
+  progressPercentText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },
+  progressBarTrack: { height: 12, position: 'relative', justifyContent: 'center', backgroundColor: cloudColors.track, borderRadius: 6 },
+  progressBarFill: { height: '100%', backgroundColor: cloudColors.indigo, borderRadius: 6 },
   progressTickDot: {
     position: 'absolute',
     width: 6,
@@ -1878,11 +1609,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     marginLeft: -3,
   },
-  progressMarkerEmoji: {
-    position: 'absolute',
-    right: -4,
-    fontSize: 15,
-  },
+  progressMarkerEmoji: { position: 'absolute', right: -4, fontSize: 15 },
 
   /* 3. WINDING MAP TRACK WITH AMBIENT SCENERY */
   mapTrack: {
@@ -1895,15 +1622,9 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     borderWidth: 3,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 8,
-    borderBottomColor: '#2F7F22',
     backgroundColor: '#5BBF48',
   },
-  mapTrackMobile: {
-    borderRadius: 0,
-    borderWidth: 0,
-    borderBottomWidth: 0,
-  },
+  mapTrackMobile: { borderRadius: 0, borderWidth: 0, borderBottomWidth: 0 },
   mapBackgroundLayer: {
     position: 'absolute',
     top: 0,
@@ -1913,185 +1634,41 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: '#5BBF48',
   },
-  terrainHillBand: {
-    ...StyleSheet.absoluteFill,
-    overflow: 'hidden',
-  },
-  terrainFleckRow: {
-    position: 'absolute',
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '100%',
-  },
-  terrainFleckEmoji: {
-    fontSize: 15,
-    opacity: 0.22,
-  },
-  mapBgWashOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.04)',
-  },
-  nodeColumnWrapper: {
-    width: '100%',
-    alignItems: 'center',
-    zIndex: 2,
-    paddingHorizontal: 12,
-  },
+  terrainHillBand: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
+  terrainFleckRow: { position: 'absolute', flexDirection: 'row', justifyContent: 'space-around', width: '100%' },
+  terrainFleckEmoji: { fontSize: 15, opacity: 0.3 },
+  mapBgWashOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(255, 255, 255, 0.04)' },
+  nodeColumnWrapper: { width: '100%', alignItems: 'center', zIndex: 2, paddingHorizontal: 12 },
 
   /* 3D World Gate Landmark Cards */
-  worldGateCard: {
-    width: '94%',
-    maxWidth: 680,
-    overflow: 'hidden',
-    marginTop: 14,
-    marginBottom: 38,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    borderWidth: 2.5,
-    borderBottomWidth: 8,
-  },
-  classGateSpecial: {
-    borderWidth: 3,
-    borderBottomWidth: 7,
-  },
-  classGateBadgePill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    alignSelf: 'flex-start',
-    marginBottom: 4,
-    borderColor: '#8ED7FF',
-    backgroundColor: '#5CC6FF',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#8ED7FF',
-    borderBottomWidth: 3,
-    borderBottomColor: '#2D93D6',
-    borderRadius: radii.full,
-  },
-  classGateBadgeText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#0B4A75',
-  },
-  worldGateTopBar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingTop: 18,
-    paddingBottom: 10,
-    borderBottomWidth: 1.5,
-    position: 'relative',
-  },
-  worldBuntingSvgWrap: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 12,
-    overflow: 'hidden',
-  },
-  worldPillTag: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: radii.full,
-    borderWidth: 1.5,
-  },
-  worldPillTagText: {
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  rewardPillTag: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderColor: '#FACC15',
-    backgroundColor: '#FFD84A',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#FFE88A',
-    borderBottomWidth: 3,
-    borderBottomColor: '#D9A000',
-    borderRadius: radii.full,
-  },
-  rewardPillTagText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
-  worldGateMainRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-  },
-  worldGateIcon3DBadge: {
-    width: 64,
-    height: 64,
-    borderRadius: 20,
-    borderWidth: 2.5,
-    borderBottomWidth: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  worldGateTextCol: {
-    flex: 1,
-  },
-  worldGateTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  worldGateSub: {
-    marginTop: 2,
-    lineHeight: 17,
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#5F5A8E',
-  },
-  worldGateBottomStrip: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    backgroundColor: '#F8F5FF',
-    borderTopWidth: 2,
-    borderTopColor: '#EFE9FA',
-  },
-  worldGateLevelRange: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#5F5A8E',
-  },
+  worldGateCard: { width: '94%', maxWidth: 680, overflow: 'hidden', marginTop: 14, marginBottom: 38, backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 28, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.card },
+  classGateSpecial: { borderWidth: 2, borderColor: cloudColors.sun },
+  classGateBadgePill: { paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start', marginBottom: 4, backgroundColor: cloudColors.lav, borderRadius: 12 },
+  classGateBadgeText: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
+  worldGateTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4, position: 'relative' },
+  worldBuntingSvgWrap: { display: 'none' },
+  worldPillTag: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, borderWidth: 0 },
+  worldPillTagText: { fontSize: 14, ...cloudFont('extrabold') },
+  rewardPillTag: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: cloudColors.sun, borderRadius: 14 },
+  rewardPillTagText: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
+  worldGateMainRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingTop: 14 },
+  worldGateIcon3DBadge: { width: 64, height: 64, borderRadius: 22, borderWidth: 0, alignItems: 'center', justifyContent: 'center' },
+  worldGateTextCol: { flex: 1 },
+  worldGateTitle: { fontSize: 18, lineHeight: 25, ...cloudFont('extrabold'), color: cloudColors.navy },
+  worldGateSub: { marginTop: 2, lineHeight: 20, fontSize: 14, ...cloudFont('medium'), color: cloudColors.grey },
+  worldGateBottomStrip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: 'rgba(236,233,251,0.6)' },
+  worldGateLevelRange: { fontSize: 14, ...cloudFont('extrabold'), color: '#6B6F8E' },
   worldGateStatusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 3,
     fontSize: 14,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
     borderRadius: radii.full,
     overflow: 'hidden',
   },
-  statusCompleted: {
-    backgroundColor: '#A5E496',
-    color: '#1F5A14',
-  },
-  statusActive: {
-    backgroundColor: '#FFDE80',
-    color: '#6B3B00',
-  },
-  statusLocked: {
-    backgroundColor: '#EFE9FA',
-    color: '#5F5A8E',
-  },
+  statusCompleted: { backgroundColor: '#BFEBD6', color: '#23935F' },
+  statusActive: { backgroundColor: '#FFF0C7', color: '#1F2340' },
+  statusLocked: { backgroundColor: '#ECE9FB', color: '#6B6F8E' },
 
   /* Ambient Nature Scenery */
   ambientSceneryWrap: {
@@ -2103,37 +1680,12 @@ const styles = StyleSheet.create({
     width: 86,
     height: 76,
   },
-  sceneryLeft: {
-    left: 16,
-  },
-  sceneryRight: {
-    right: 16,
-  },
-  miniReefBase: {
-    position: 'absolute',
-    bottom: -4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sceneryShadowPatch: {
-    position: 'absolute',
-    bottom: 6,
-    width: 68,
-    height: 22,
-    borderRadius: 20,
-    opacity: 0.2,
-  },
-  sceneryEmojiPrimary: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sceneryEmojiSecondary: {
-    position: 'absolute',
-    bottom: 4,
-    right: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  sceneryLeft: { left: 16 },
+  sceneryRight: { right: 16 },
+  miniReefBase: { position: 'absolute', bottom: -4, alignItems: 'center', justifyContent: 'center' },
+  sceneryShadowPatch: { position: 'absolute', bottom: 6, width: 68, height: 22, borderRadius: 20, opacity: 0.2 },
+  sceneryEmojiPrimary: { alignItems: 'center', justifyContent: 'center' },
+  sceneryEmojiSecondary: { position: 'absolute', bottom: 4, right: 4, alignItems: 'center', justifyContent: 'center' },
 
   /* 3D Cobblestone Stepping Stones Path */
   steppingDotsRow: {
@@ -2145,378 +1697,65 @@ const styles = StyleSheet.create({
     position: 'relative',
     zIndex: 1,
   },
-  stepDot: {
-    width: 19,
-    height: 19,
-    borderRadius: 9.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 1.5 },
-    shadowOpacity: 0.14,
-    shadowRadius: 2,
-    elevation: 2,
-    backgroundColor: '#FFF3C6',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#D9A000',
-  },
-  stepDotCompleted: {
-    shadowColor: '#22C55E',
-    shadowOpacity: 0.35,
-    shadowRadius: 3,
-    backgroundColor: '#A5E496',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#46A835',
-  },
-  stepDotCurrent: {
-    shadowColor: '#EAB308',
-    shadowOpacity: 0.35,
-    shadowRadius: 3,
-    backgroundColor: '#FFD84A',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#D9A000',
-  },
-  stepDotCore: {
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: '#FFFFFF',
-  },
-  stepDotCheck: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginTop: -1,
-  },
+  stepDot: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 0 },
+  stepDotCompleted: { backgroundColor: cloudColors.success },
+  stepDotCurrent: { backgroundColor: cloudColors.peach },
+  stepDotCore: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#E3C994' },
+  stepDotCheck: { fontSize: 12, ...cloudFont('bold'), color: '#FFFFFF', marginTop: -1 },
 
   /* Node Content Wrapper */
-  nodeContentWrap: {
-    alignItems: 'center',
-    position: 'relative',
-    marginVertical: 6,
-  },
-  islandPedestalWrap: {
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    position: 'relative',
-    paddingBottom: 22,
-  },
-  islandPedestalSvg: {
-    position: 'absolute',
-    bottom: -14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 0,
-  },
+  nodeContentWrap: { alignItems: 'center', position: 'relative', marginVertical: 6 },
+  islandPedestalWrap: { alignItems: 'center', justifyContent: 'flex-end', position: 'relative', paddingBottom: 22 },
+  islandPedestalSvg: { position: 'absolute', bottom: -14, alignItems: 'center', justifyContent: 'center', zIndex: 0 },
 
   /* Player Avatar Current Marker */
-  playerAvatarBadge: {
-    alignItems: 'center',
-    marginBottom: 6,
-    zIndex: 10,
-  },
-  playerSpeechBubble: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    marginBottom: 2,
-    shadowColor: '#B45309',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3,
-    elevation: 3,
-    backgroundColor: '#FF7563',
-    borderRadius: radii.full,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-  },
-  playerSpeechText: {
-    letterSpacing: 0.3,
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '900',
-  },
-  playerSpeechTail: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 5,
-    borderRightWidth: 5,
-    borderTopWidth: 5,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    alignSelf: 'center',
-    marginBottom: 2,
-    borderTopColor: '#FF7563',
-  },
-  playerAvatarPill: {
-    width: 48,
-    height: 48,
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.35,
-    shadowRadius: 4,
-    elevation: 4,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    borderWidth: 3,
-    borderColor: '#FFD84A',
-  },
-  playerAvatar3DImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-  },
-  playerAvatarEmoji: {
-    fontSize: 26,
-  },
-  playerAvatarHatWrap: {
-    position: 'absolute',
-    top: -10,
-    right: -6,
-    zIndex: 4,
-  },
-  playerAvatarHat: {
-    position: 'absolute',
-    top: -9,
-    right: -6,
-    fontSize: 16,
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.2,
-    shadowRadius: 1,
-  },
-  playerNamePill: {
-    marginTop: 3,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderColor: '#FDE68A',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 1.5,
-    elevation: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: radii.full,
-    borderWidth: 0,
-    borderBottomWidth: 3,
-    borderBottomColor: '#F5DCA8',
-  },
-  playerNameText: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
+  playerAvatarBadge: { alignItems: 'center', marginBottom: 6, zIndex: 10 },
+  playerSpeechBubble: { paddingHorizontal: 10, paddingVertical: 3, marginBottom: 2, backgroundColor: cloudColors.navy, borderRadius: 12 },
+  playerSpeechText: { color: '#FFFFFF', fontSize: 13, ...cloudFont('bold') },
+  playerSpeechTail: { width: 0, height: 0, borderLeftWidth: 5, borderRightWidth: 5, borderTopWidth: 5, borderLeftColor: 'transparent', borderRightColor: 'transparent', alignSelf: 'center', marginBottom: 2, borderTopColor: cloudColors.navy },
+  playerAvatarPill: { width: 50, height: 50, position: 'relative', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderRadius: 25, borderWidth: 3, borderColor: '#FFFFFF', ...cloudShadow.small },
+  playerAvatar3DImage: { width: 40, height: 40, borderRadius: 20 },
+  playerAvatarEmoji: { fontSize: 26 },
+  playerAvatarHatWrap: { position: 'absolute', top: -10, right: -6, zIndex: 4 },
+  playerAvatarHat: { position: 'absolute', top: -9, right: -6, fontSize: 16 },
+  playerNamePill: { marginTop: 3, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 10 },
+  playerNameText: { fontSize: 13, ...cloudFont('extrabold'), color: '#1F2340' },
 
   /* Landmark Special Ribbon */
-  landmarkBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    marginBottom: 8,
-    shadowColor: '#B45309',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 3,
-    elevation: 3,
-    backgroundColor: '#FFD84A',
-    borderRadius: radii.full,
-    borderWidth: 2,
-    borderColor: '#FFE88A',
-    borderBottomWidth: 5,
-    borderBottomColor: '#D9A000',
-  },
-  landmarkBadgeText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
+  landmarkBadge: { paddingHorizontal: 12, paddingVertical: 4, marginBottom: 8, backgroundColor: cloudColors.sun, borderRadius: 14, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
+  landmarkBadgeText: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
 
   /* Node Button */
-  nodeButton: {
-    width: 82,
-    height: 82,
-    borderRadius: 41,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3.5,
-    borderBottomWidth: 8,
-    position: 'relative',
-  },
-  nodeGlossHighlight: {
-    position: 'absolute',
-    top: 5,
-    width: 46,
-    height: 14,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.28)',
-  },
-  nodeCurrentGlowRing: {
-    position: 'absolute',
-    width: 98,
-    height: 98,
-    borderRadius: 49,
-    borderWidth: 3.5,
-    zIndex: -1,
-    borderColor: '#FFE88A',
-    backgroundColor: 'rgba(255, 216, 74, 0.28)',
-  },
-  nodeButtonCompleted: {
-    backgroundColor: '#7FD86C',
-    borderColor: '#A5E496',
-    borderBottomColor: '#46A835',
-  },
-  nodeButtonCurrent: {
-    backgroundColor: '#5CC6FF',
-    borderColor: '#8ED7FF',
-    borderBottomColor: '#2D93D6',
-  },
-  nodeButtonLocked: {
-    backgroundColor: '#F4F0FF',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#ADA6D6',
-  },
-  nodeButtonClassLocked: {
-    backgroundColor: '#FFDE80',
-    borderColor: '#FFE88A',
-    borderBottomColor: '#D49F00',
-  },
-  nodeLockCornerBadge: {
-    position: 'absolute',
-    top: -4,
-    right: -4,
-    width: 24,
-    height: 24,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 5,
-    backgroundColor: '#7457DA',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-  },
-  completedCheckCircle: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  completedStarsRow: {
-    position: 'absolute',
-    top: -15,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    zIndex: 4,
-  },
-  miniStar: {
-    fontSize: 12,
-  },
-  miniStarCenter: {
-    fontSize: 15,
-    marginTop: -3,
-  },
-  nodeIcon: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  nodeIconCurrentDisc: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
-  },
-  nodeIconText: {
-    fontSize: 22,
-  },
-  nodeNum: {
-    marginTop: 2,
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
-  nodeNumLocked: {
-    color: '#5F5A8E',
-  },
-  nodeNumCompleted: {
-    color: '#FFFFFF',
-  },
-  nodeTitlePill: {
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    marginTop: 7,
-    maxWidth: 185,
-    backgroundColor: '#FFFFFF',
-    borderRadius: radii.full,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
-  },
-  nodeTitlePillCurrent: {
-    backgroundColor: '#E4F5FF',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#5CC6FF',
-  },
-  nodeTitlePillCompleted: {
-    backgroundColor: '#E8F8E3',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#7FD86C',
-  },
-  nodeTitleText: {
-    textAlign: 'center',
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  nodeTitleTextCurrent: {
-    color: '#0B4A75',
-  },
-  nodeTitleTextCompleted: {
-    color: '#1F5A14',
-  },
+  nodeButton: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 4, position: 'relative', ...cloudShadow.small },
+  nodeGlossHighlight: { display: 'none' },
+  nodeCurrentGlowRing: { position: 'absolute', width: 100, height: 100, borderRadius: 50, zIndex: -1, backgroundColor: 'rgba(249,168,119,0.3)' },
+  nodeButtonCompleted: { backgroundColor: cloudColors.success, borderColor: '#FFFFFF' },
+  nodeButtonCurrent: { backgroundColor: cloudColors.peach, borderColor: '#FFFFFF' },
+  nodeButtonLocked: { backgroundColor: 'rgba(255,255,255,0.88)', borderColor: '#FFFFFF' },
+  nodeButtonClassLocked: { backgroundColor: cloudColors.sun, borderColor: '#FFFFFF' },
+  nodeLockCornerBadge: { position: 'absolute', top: -4, right: -4, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', zIndex: 5, backgroundColor: '#FFFFFF', ...cloudShadow.small },
+  completedCheckCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  completedStarsRow: { position: 'absolute', top: -15, flexDirection: 'row', alignItems: 'center', gap: 2, zIndex: 4 },
+  miniStar: { fontSize: 12 },
+  miniStarCenter: { fontSize: 15, marginTop: -3 },
+  nodeIcon: { alignItems: 'center', justifyContent: 'center' },
+  nodeIconCurrentDisc: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.94)' },
+  nodeIconText: { fontSize: 22 },
+  nodeNum: { marginTop: 1, fontSize: 16, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  nodeNumLocked: { color: cloudColors.grey },
+  nodeNumCompleted: { color: '#FFFFFF' },
+  nodeTitlePill: { paddingHorizontal: 14, paddingVertical: 5, marginTop: 8, maxWidth: 190, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 14 },
+  nodeTitlePillCurrent: { backgroundColor: cloudColors.navy },
+  nodeTitlePillCompleted: { backgroundColor: '#FFFFFF' },
+  nodeTitleText: { textAlign: 'center', fontSize: 14, ...cloudFont('bold'), color: cloudColors.navy },
+  nodeTitleTextCurrent: { color: '#FFFFFF' },
+  nodeTitleTextCompleted: { color: cloudColors.success },
 
   /* 4. CHALLENGE QUIZ MODAL */
-  modalOverlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 16,
-    backgroundColor: 'rgba(40, 30, 90, 0.62)',
-  },
-  modalBox: {
-    width: '100%',
-    maxWidth: 420,
-    padding: 20,
-    alignItems: 'center',
-    backgroundColor: '#FFF9F0',
-    borderRadius: 30,
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 9,
-    borderBottomColor: '#E8D3B4',
-  },
-  modalRibbonHeader: {
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    marginBottom: 16,
-    backgroundColor: '#FFB547',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#FFCE85',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D98318',
-    borderRadius: radii.full,
-  },
-  modalRibbonText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '900',
-  },
+  modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16, backgroundColor: 'rgba(31,35,64,0.45)' },
+  modalBox: { width: '100%', maxWidth: 420, padding: 20, alignItems: 'center', backgroundColor: '#F7F5FF', borderRadius: 38, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.popup },
+  modalRibbonHeader: { paddingHorizontal: 16, paddingVertical: 6, marginBottom: 16, backgroundColor: cloudColors.peach, borderRadius: 16 },
+  modalRibbonText: { color: cloudColors.navy, fontSize: 16, ...cloudFont('extrabold') },
   modalPromptCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2528,39 +1767,18 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
   },
-  modalPromptText: {
-    flex: 1,
-    lineHeight: 22,
-    paddingRight: 8,
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
+  modalPromptText: { flex: 1, lineHeight: 22, paddingRight: 8, fontSize: 17, ...cloudFont('extrabold'), color: '#1F2340' },
   speakerBtn: {
-    width: 38,
-    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: '#8ED7FF',
-    backgroundColor: '#FF7563',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#FF9F91',
-    borderBottomWidth: 4,
-    borderBottomColor: '#CF4232',
-    borderRadius: 19,
+    width: 48,
+    height: 48,
+    backgroundColor: cloudColors.peach,
+    borderRadius: 24,
   },
-  speakerBtnIcon: {
-    fontSize: 18,
-  },
-  optionsCol: {
-    width: '100%',
-    gap: 10,
-    marginBottom: 14,
-  },
+  speakerBtnIcon: { fontSize: 18 },
+  optionsCol: { width: '100%', gap: 10, marginBottom: 14 },
   optBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2570,80 +1788,43 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 22,
     borderWidth: 2,
-    borderBottomWidth: 7,
     borderColor: '#FFFFFF',
-    borderBottomColor: '#E6DCF2',
   },
-  optBtnCorrect: {
-    backgroundColor: '#E3F7DE',
-    borderColor: '#7FD86C',
-    borderBottomColor: '#46A835',
-  },
-  optBtnErrorShake: {
-    backgroundColor: '#FFE0DA',
-    borderColor: '#FF7563',
-  },
+  optBtnCorrect: { backgroundColor: '#DAF3E8', borderColor: '#4CC38A' },
+  optBtnErrorShake: { backgroundColor: '#FFE1E7', borderColor: cloudColors.heart },
   optLetterBadge: {
     width: 28,
     height: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: '#8ED7FF',
-    backgroundColor: '#5CC6FF',
+    borderColor: '#CFE2FF',
+    backgroundColor: cloudColors.indigo,
     borderWidth: 0,
     borderTopWidth: 2,
-    borderTopColor: '#8ED7FF',
-    borderBottomWidth: 3,
-    borderBottomColor: '#2D93D6',
+    borderTopColor: '#CFE2FF',
     borderRadius: 18,
   },
-  optLetterText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#0B4A75',
-  },
-  optBtnText: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
+  optLetterText: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
+  optBtnText: { flex: 1, fontSize: 16, ...cloudFont('extrabold'), color: '#1F2340' },
   feedbackSuccessCard: {
     padding: 12,
     alignItems: 'center',
     width: '100%',
     marginBottom: 10,
-    backgroundColor: '#E3F7DE',
+    backgroundColor: '#DAF3E8',
     borderRadius: 22,
-    borderBottomWidth: 5,
-    borderBottomColor: '#7FD86C',
   },
-  feedbackSuccessTitle: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#1F5A14',
-  },
-  feedbackSuccessCoins: {
-    marginTop: 2,
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#1F5A14',
-  },
+  feedbackSuccessTitle: { fontSize: 16, ...cloudFont('extrabold'), color: '#23935F' },
+  feedbackSuccessCoins: { marginTop: 2, fontSize: 15, ...cloudFont('extrabold'), color: '#23935F' },
   feedbackErrorCard: {
     padding: 10,
     alignItems: 'center',
     width: '100%',
     marginBottom: 10,
-    backgroundColor: '#FFE0DA',
+    backgroundColor: '#FFE1E7',
     borderRadius: 22,
-    borderBottomWidth: 5,
-    borderBottomColor: '#FF9F91',
   },
-  feedbackErrorTitle: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#A0281A',
-  },
+  feedbackErrorTitle: { fontSize: 16, ...cloudFont('extrabold'), color: '#D94862' },
   nextLevelBtn: {
     paddingVertical: 10,
     paddingHorizontal: 24,
@@ -2651,37 +1832,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
-    backgroundColor: '#46A835',
+    backgroundColor: cloudColors.peach,
     borderRadius: radii.full,
-    borderTopWidth: 2,
-    borderTopColor: '#7FD86C',
-    borderBottomWidth: 6,
-    borderBottomColor: '#2F7F22',
+    ...cloudShadow.peach,
   },
-  nextLevelBtnRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
+  nextLevelBtnRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   nextLevelBtnText: {
     flexShrink: 1,
     lineHeight: 22,
     letterSpacing: 0.3,
     fontSize: 16,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
   },
-  closeBtn: {
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: radii.full,
-  },
-  closeBtnText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
-  },
+  closeBtn: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: radii.full },
+  closeBtnText: { fontSize: 15, ...cloudFont('extrabold'), color: '#6B6F8E' },
 
   /* 5. CLASS UPGRADE CELEBRATION MODAL */
   upgradeModalBox: {
@@ -2689,12 +1854,10 @@ const styles = StyleSheet.create({
     maxWidth: 440,
     padding: 24,
     alignItems: 'center',
-    backgroundColor: '#FFF9F0',
+    backgroundColor: '#F7F5FF',
     borderRadius: 30,
     borderWidth: 3,
-    borderColor: '#FFE88A',
-    borderBottomWidth: 9,
-    borderBottomColor: '#D9A000',
+    borderColor: '#FFF0C7',
   },
   upgradeIconCircle: {
     width: 80,
@@ -2703,23 +1866,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
-    backgroundColor: '#FFD84A',
+    backgroundColor: '#FFC23D',
     borderWidth: 3,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#D9A000',
   },
-  upgradeModalTitle: {
-    textAlign: 'center',
-    marginBottom: 8,
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
+  upgradeModalTitle: { textAlign: 'center', marginBottom: 8, fontSize: 22, ...cloudFont('extrabold'), color: '#1F2340' },
   upgradeModalDesc: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
+    ...cloudFont('extrabold'),
+    color: '#6B6F8E',
     textAlign: 'center',
     lineHeight: 19,
     marginBottom: 16,
@@ -2733,64 +1888,33 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
   },
   upgradeBenefitsTitle: {
     marginBottom: 2,
     textTransform: 'uppercase',
     fontSize: 15,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: '#1F2340',
   },
-  upgradeBenefitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 4,
-  },
-  upgradeBenefitItem: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#2B2757',
-    lineHeight: 18,
-  },
+  upgradeBenefitRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  upgradeBenefitItem: { fontSize: 14, ...cloudFont('bold'), color: '#1F2340', lineHeight: 18 },
   upgradeConfirmBtn: {
-    borderColor: '#8ED7FF',
+    borderColor: '#CFE2FF',
     paddingVertical: 12,
     paddingHorizontal: 22,
     width: '100%',
     alignItems: 'center',
     marginBottom: 10,
-    backgroundColor: '#2D93D6',
+    backgroundColor: '#7C79E6',
     borderWidth: 0,
     borderTopWidth: 2,
-    borderTopColor: '#5CC6FF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#1F6FA8',
+    borderTopColor: cloudColors.indigo,
     borderRadius: 22,
   },
-  upgradeConfirmBtnText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
-  upgradeLaterBtn: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-  },
-  upgradeLaterBtnText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#7C77A8',
-  },
-  authLockContainer: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-    backgroundColor: 'transparent',
-  },
+  upgradeConfirmBtnText: { fontSize: 16, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  upgradeLaterBtn: { paddingVertical: 6, paddingHorizontal: 12 },
+  upgradeLaterBtnText: { fontSize: 14, ...cloudFont('extrabold'), color: '#6B6F8E' },
+  authLockContainer: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, backgroundColor: 'transparent' },
   authLockCard: {
     padding: 28,
     alignItems: 'center',
@@ -2800,13 +1924,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 9,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 12 },
-    shadowOpacity: 0.14,
-    shadowRadius: 16,
-    elevation: 6,
+    ...cloudShadow.small,
   },
   authLockIconWrap: {
     width: 90,
@@ -2818,42 +1936,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#ECE5FF',
     borderWidth: 3,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#C3B0FF',
   },
-  authLockTitle: {
-    textAlign: 'center',
-    marginBottom: 8,
-    fontSize: 21,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  authLockDesc: {
-    textAlign: 'center',
-    lineHeight: 20,
-    marginBottom: 24,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
-  },
+  authLockTitle: { textAlign: 'center', marginBottom: 8, fontSize: 21, ...cloudFont('extrabold'), color: '#1F2340' },
+  authLockDesc: { textAlign: 'center', lineHeight: 20, marginBottom: 24, fontSize: 15, ...cloudFont('bold'), color: '#6B6F8E' },
   authLockLoginBtn: {
     paddingVertical: 14,
     paddingHorizontal: 24,
     width: '100%',
     alignItems: 'center',
     marginBottom: 12,
-    backgroundColor: '#7457DA',
+    backgroundColor: cloudColors.indigoBottom,
     borderRadius: 22,
-    borderTopWidth: 2,
-    borderTopColor: '#A88BFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#5539B8',
   },
-  authLockLoginBtnText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
+  authLockLoginBtnText: { fontSize: 16, ...cloudFont('extrabold'), color: '#FFFFFF' },
   authLockRegisterBtn: {
     paddingVertical: 13,
     paddingHorizontal: 24,
@@ -2862,13 +1957,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#DCD2F7',
     borderRadius: 22,
   },
-  authLockRegisterBtnText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#7457DA',
-  },
+  authLockRegisterBtnText: { fontSize: 16, ...cloudFont('extrabold'), color: cloudColors.indigoBottom },
 });

@@ -2,23 +2,24 @@ import { accessibilityText } from '../src/localization/accessibility';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Animated,
   Platform,
 } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
 import { contentPackService, FALLBACK_PACK_BYTES, type DownloadPackProgress } from '../src/services/contentPackService';
 import { checkInternetAvailable } from '../src/utils/networkCheck';
-import { ClayButton } from '../src/components/clay/ClayButton';
-import { GlobeIcon, WarningIcon } from '../src/components/fun';
-import { kidPalette, kidTones, claySurface } from '../src/theme/kidTheme';
+import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { CloudIcon, PeachButton } from '../src/components/cloud';
+import { cloudColors, cloudFont, cloudGradients, cloudShadow } from '../src/theme/cloudTheme';
+import { GradientFill } from '../src/components/cloud';
 import { soundEffects } from '../src/services/soundEffects';
+import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
 
 /** 12_400_000 -> "12.4" */
 const formatMegabytes = (bytes: number) => (Math.max(0, bytes) / 1_000_000).toFixed(1);
@@ -169,18 +170,7 @@ export default function SetupScreen() {
 
   return (
     <SafeAreaView style={styles.safeContainer} edges={['top', 'bottom']}>
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="setupBgGrad" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0%" stopColor={kidPalette.tintSky} stopOpacity="1" />
-              <Stop offset="50%" stopColor="#FFFDF7" stopOpacity="1" />
-              <Stop offset="100%" stopColor={kidPalette.tintMint} stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#setupBgGrad)" />
-        </Svg>
-      </View>
+      <AppGlobalBackground id="setupBgGrad" />
 
       <View style={styles.topBar}>
         <View />
@@ -190,7 +180,7 @@ export default function SetupScreen() {
           activeOpacity={0.8}
           hitSlop={{ top: 11, bottom: 11, left: 6, right: 6 }}
         >
-          <GlobeIcon size={16} color={kidTones.sky.edge} />
+          <CloudIcon name="globe" size={18} color={cloudColors.navy} />
           <Text style={styles.langPillText}>
             {language === 'gu' ? 'ગુજરાતી' : language === 'hi' ? 'हिन्दी' : 'English'}
           </Text>
@@ -198,7 +188,7 @@ export default function SetupScreen() {
       </View>
 
       <View style={styles.centerWrap}>
-        <View style={[styles.card, claySurface('plain', 2)]}>
+        <ClayPanel tone={clayCream} radius={36} style={styles.cardOuter} faceStyle={styles.card}>
           <Image source={require('../assets/icon.webp')} style={styles.logo} contentFit="contain" />
 
           <Text style={styles.title}>
@@ -213,7 +203,9 @@ export default function SetupScreen() {
             <View style={styles.stateBox}>
               <Text style={styles.desc}>{getStageLabel()}</Text>
               <View style={styles.progressTrack}>
-                <Animated.View style={[styles.progressFill, { transform: [{ scaleX: barScaleX }] }]} />
+                <Animated.View style={[styles.progressFill, { transform: [{ scaleX: barScaleX }] }]}>
+                  <GradientFill colors={cloudGradients.barOnLight} angle={90} radius={7} />
+                </Animated.View>
               </View>
               <Text style={styles.percentText}>{progress.percent}%</Text>
               <Text style={styles.bytesText} testID="setup-download-mb">
@@ -253,12 +245,11 @@ export default function SetupScreen() {
                     ? 'स्किप करने की पसंद सहेजी नहीं जा सकी। फिर से कोशिश करें।'
                     : 'Could not save your choice to skip setup. Please try again.'}
               </Text>
-              <ClayButton
-                tone="sky"
-                size="md"
+              <PeachButton
+                fullWidth
                 style={styles.retryBtn}
                 onPress={handleSkipSetup}
-                title={language === 'gu' ? 'ફરી પ્રયાસ કરો' : language === 'hi' ? 'फिर से कोशिश करें' : 'Try Again'}
+                label={language === 'gu' ? 'ફરી પ્રયાસ કરો' : language === 'hi' ? 'फिर से कोशिश करें' : 'Try Again'}
               />
             </View>
           )}
@@ -266,7 +257,7 @@ export default function SetupScreen() {
           {(status === 'offline' || status === 'error') && (
             <View style={styles.stateBox}>
               <View style={styles.warnBadge}>
-                <WarningIcon size={24} color="#D97706" />
+                <CloudIcon name="wifiOff" size={28} color={cloudColors.navy} />
               </View>
               <Text style={styles.warnTitle}>
                 {status === 'offline'
@@ -291,12 +282,12 @@ export default function SetupScreen() {
                   : errorMsg}
               </Text>
 
-              <ClayButton
-                tone="sky"
-                size="md"
+              <PeachButton
+                fullWidth
+                icon="refresh"
                 style={styles.retryBtn}
                 onPress={startSetup}
-                title={
+                label={
                   language === 'gu'
                     ? 'ઇન્ટરનેટ ચેક કરી ડાઉનલોડ કરો'
                     : language === 'hi'
@@ -321,7 +312,7 @@ export default function SetupScreen() {
               </TouchableOpacity>
             </View>
           )}
-        </View>
+        </ClayPanel>
       </View>
     </SafeAreaView>
   );
@@ -330,8 +321,8 @@ export default function SetupScreen() {
 const styles = StyleSheet.create({
   safeContainer: {
     flex: 1,
-    backgroundColor: kidPalette.tintSky,
-    paddingHorizontal: 20,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 22,
   },
   topBar: {
     flexDirection: 'row',
@@ -343,119 +334,56 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
-    borderWidth: 2,
+    backgroundColor: cloudColors.glassStrong,
+    paddingHorizontal: 16,
+    minHeight: 48,
+    borderRadius: 24,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
+    ...cloudShadow.small,
   },
-  langPillText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#0369A1',
-  },
+  langPillText: { ...cloudFont('bold'), fontSize: 15, color: cloudColors.navy },
   centerWrap: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  card: {
-    width: '100%',
-    maxWidth: 420,
-    borderRadius: 28,
-    padding: 24,
-    alignItems: 'center',
-  },
-  logo: {
-    width: 104,
-    height: 104,
-    borderRadius: 24,
-    marginBottom: 14,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
+  card: { padding: 26, alignItems: 'center' },
+  logo: { width: 104, height: 104, borderRadius: 30, marginBottom: 16 },
+  title: { ...cloudFont('extrabold'), fontSize: 26, color: cloudColors.navy, marginBottom: 12, textAlign: 'center' },
   stateBox: {
     width: '100%',
     alignItems: 'center',
     gap: 12,
   },
-  warnBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: '#FEF3C7',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 6,
-    borderBottomColor: '#FFDB4B',
-  },
-  warnTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#B45309',
-    textAlign: 'center',
-  },
+  warnBadge: { width: 64, height: 64, borderRadius: 32, backgroundColor: cloudColors.sun, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF' },
+  warnTitle: { ...cloudFont('extrabold'), fontSize: 21, color: cloudColors.navy, textAlign: 'center' },
   desc: {
+    ...cloudFont('medium'),
     fontSize: 15,
     lineHeight: 22,
-    color: '#5F5A8E',
+    color: cloudColors.grey,
     textAlign: 'center',
-    fontWeight: '700',
   },
-  progressTrack: {
-    width: '100%',
-    height: 16,
-    backgroundColor: '#E2E8F0',
-    borderRadius: 10,
-    overflow: 'hidden',
-    marginTop: 4,
-  },
-  progressFill: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#0EA5E9',
-    borderRadius: 10,
-    transformOrigin: 'left',
-  },
-  percentText: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#0284C7',
-  },
+  progressTrack: { width: '100%', height: 14, backgroundColor: cloudColors.track, borderRadius: 7, overflow: 'hidden', marginTop: 4 },
+  progressFill: { width: '100%', height: '100%', borderRadius: 7, overflow: 'hidden', transformOrigin: 'left' },
+  percentText: { ...cloudFont('extrabold'), fontSize: 26, color: cloudColors.indigoBottom },
   bytesText: {
+    ...cloudFont('semibold'),
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
+    color: cloudColors.navy,
   },
   hintText: {
+    ...cloudFont('medium'),
     fontSize: 15,
-    color: '#5F5A8E',
+    color: cloudColors.grey,
     textAlign: 'center',
     lineHeight: 21,
   },
   retryBtn: {
-    width: '100%',
     marginTop: 6,
   },
-  skipBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginTop: 2,
-  },
-  skipBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
-    textDecorationLine: 'underline',
-    textAlign: 'center',
-  },
+  skipBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, marginTop: 4, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  skipBtnText: { ...cloudFont('bold'), fontSize: 15, color: cloudColors.indigoBottom, textAlign: 'center' },
+  cardOuter: { width: '100%', maxWidth: 420 },
 });
-

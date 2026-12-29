@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, type ComponentRef } from 'react';
 import { StyleSheet, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { spacing } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
 import { BottomNav } from '../src/components/BottomNav';
 import { MascotGuide } from '../src/components/MascotGuide';
@@ -22,7 +21,9 @@ import { HomeSubjectCardsGrid } from '../src/components/home/HomeSubjectCardsGri
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
 import { HomeHeroDashboard, HomeResumeCard } from '../src/components/home/HomeHeroDashboard';
 import { HomeLearnBoard } from '../src/components/home/HomeLearnBoard';
-import { ClayEntrance } from '../src/components/clay/ClayEntrance';
+import { CloudEntrance, HighlightHeadline } from '../src/components/cloud';
+import { cloudSpace } from '../src/theme/cloudTheme';
+import { HomeSectionHeader } from '../src/components/home/HomeSectionHeader';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { useResponsiveLayout } from '../src/utils/responsive';
 
@@ -121,10 +122,17 @@ export default function HomeScreen() {
   }
   const childName = formatChildName(rawName, language);
 
+  const headline =
+    language === 'gu'
+      ? { before: 'આજે શું ', highlight: 'શીખીશું?' }
+      : language === 'hi'
+      ? { before: 'आज क्या ', highlight: 'सीखेंगे?' }
+      : { before: 'What will we ', highlight: 'learn?' };
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      {/* Toy-box Clay sky: cream -> light sky with drifting clay clouds */}
-      <AppGlobalBackground id="homeBgGrad" variant="clay" />
+      {/* Cloud Glass lavender sky */}
+      <AppGlobalBackground id="homeBgGrad" />
 
       <ScrollView
         contentContainerStyle={[
@@ -136,7 +144,7 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* 1. Avatar, greeting, class, language and notifications */}
-        <ClayEntrance index={0}>
+        <CloudEntrance index={0}>
           <HomeHeader
             language={language}
             ageGroup={ageGroup}
@@ -149,30 +157,38 @@ export default function HomeScreen() {
             onSelectStandard={handleSelectStandard}
             langBtnRef={langBtnRef}
           />
-        </ClayEntrance>
+        </CloudEntrance>
 
-        {/* 2. Three equal clay counters: stars, coins, streak */}
-        <ClayEntrance index={1}>
+        {/* 2. Headline with one highlighted word */}
+        <CloudEntrance index={1}>
+          <HighlightHeadline before={headline.before} highlight={headline.highlight} />
+        </CloudEntrance>
+
+        {/* 3. Indigo level banner: stars, coins, streak + 3D trophy */}
+        <CloudEntrance index={2}>
           <HomeHeroDashboard language={language} progress={progress} />
-        </ClayEntrance>
+        </CloudEntrance>
 
-        {/* 3. Big coral "Today's game" card */}
-        <ClayEntrance index={2}>
+        {/* 4. Subjects: 3D category bubbles (alphabets, numbers, stories, rhymes, colouring, games) */}
+        <HomeLearnBoard language={language} entranceIndex={3} />
+
+        {/* 5. Today's game */}
+        <CloudEntrance index={4}>
+          <HomeSectionHeader
+            title={language === 'gu' ? 'આજની રમત' : language === 'hi' ? 'आज का खेल' : "Today's game"}
+          />
           <DailyHomeCard />
-        </ClayEntrance>
+        </CloudEntrance>
 
-        {/* 4. One-tap resume */}
-        <ClayEntrance index={3}>
+        {/* 6. One-tap resume */}
+        <CloudEntrance index={5}>
           <HomeResumeCard language={language} progress={progress} />
-        </ClayEntrance>
+        </CloudEntrance>
 
-        {/* 5. Subjects board: alphabets, numbers, stories, rhymes, colouring, games */}
-        <HomeLearnBoard language={language} entranceIndex={4} />
-
-        {/* 6. More subjects: Math, Science, English, GK, Logic, Animals */}
+        {/* 7. More subjects: Math, Science, English, GK, Logic, Animals */}
         <HomeSubjectCardsGrid language={language} />
 
-        {/* 7. Adventure map, sticker scene studio, games, quick buttons */}
+        {/* 8. Adventure map, sticker scene studio, games, quick buttons */}
         <HomeAdventureMapBanner language={language} />
 
         <HomeStickerSceneBanner language={language} ageGroup={ageGroup} />
@@ -218,20 +234,21 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: 12,
+    paddingHorizontal: cloudSpace.screen,
+    paddingTop: 10,
     paddingBottom: 150,
     maxWidth: 1080,
     width: '100%',
     alignSelf: 'center',
+    gap: 18,
   },
   containerMobile: {
-    paddingHorizontal: 16,
+    paddingHorizontal: cloudSpace.screen,
     paddingTop: 8,
     paddingBottom: 150,
   },
   containerCompact: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingTop: 6,
     paddingBottom: 140,
   },

@@ -15,5 +15,5 @@ export function mixHex(a: string, b: string, t: number): string {
   return `#${m(r1, r2)}${m(g1, g2)}${m(b1, b2)}`;
 }
 
-/** Glossy balloon colours from the A2 mockup: blue, green, orange, violet, then pink, coral, teal, sun. */
-export const BALLOON_COLORS = ['#3D9BF0', '#4CC04A', '#F5A623', '#9B6CF0', '#FF6FA3', '#FF7563', '#22BFA8', '#F2C200'];
+/** Soft P3 balloon colours (05_game): rose, indigo, green, blue, peach, then sun, teal, pink. */
+export const BALLOON_COLORS = ['#F2667D', '#8480EC', '#4CC38A', '#5AA8F2', '#F9A06A', '#F2B93B', '#3CC2B4', '#EE7BB8'];

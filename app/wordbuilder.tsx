@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { colors } from '../src/theme/colors';
-import { spacing, radii, shadows } from '../src/theme/spacing';
+import { spacing, radii } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
@@ -23,6 +23,28 @@ import { getScopedStorageKey, loadScopedStringSet } from '../src/utils/dailyLock
 import type { TimerHandle } from '../src/utils/runtime';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset } from '../src/utils/remoteAssets';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from '../src/components/cloud/CloudText';
+import { GradientFill } from '../src/components/cloud/primitives';
+import { cloudFont, cloudColors, cloudShadow, cloudTints, cloudGradients, type CloudWeight } from '../src/theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 const PUZZLE_3D_KEY_BY_ICON: Record<string, string> = {
   '🐱': '3d_cat',
@@ -336,20 +358,22 @@ export default function WordBuilderScreen() {
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
         {/* Puzzle Picture Card */}
-        <View style={[styles.pictureCard, shadows.card]}>
-          {PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon] ? (
-            <Remote3DImage
-              source={characterAsset(PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon])}
-              style={[styles.picture3DImage, isTablet && styles.picture3DImageTablet]}
-              fallback={<Text style={styles.pictureEmoji}>{currentPuzzle.icon}</Text>}
-            />
-          ) : (
-            <Text style={styles.pictureEmoji}>{currentPuzzle.icon}</Text>
-          )}
-          <Text style={[styles.pictureTitle, isTablet && styles.pictureTitleTablet]}>{currentPuzzle.displayTitle}</Text>
-          <Text style={styles.pictureSubtitle}>{tUI.subtitle}</Text>
-        </View>
-
+        <View style={styles.pictureCard}>
+          <GradientFill colors={cloudTints.sun} angle={160} radius={32} />
+          <CText style={[styles.cardSparkle, styles.cardSparkleA]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">✦</CText>
+          <CText style={[styles.cardSparkle, styles.cardSparkleB]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">✦</CText>
+          <View style={[styles.picturePlate, isTablet && styles.picturePlateTablet]}>
+            {PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon] ? (
+              <Remote3DImage
+                source={characterAsset(PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon])}
+                style={[styles.picture3DImage, isTablet && styles.picture3DImageTablet]}
+                fallback={<CText style={styles.pictureEmoji}>{currentPuzzle.icon}</CText>}
+              />
+            ) : (
+              <CText style={styles.pictureEmoji}>{currentPuzzle.icon}</CText>
+            )}
+          </View>
+          <CText style={[styles.pictureTitle, isTablet && styles.pictureTitleTablet]}>{currentPuzzle.displayTitle}</CText>
         {/* Word Answer Slots */}
         <View style={styles.slotsRow}>
           {currentPuzzle.letters.map((_, idx) => {
@@ -364,49 +388,50 @@ export default function WordBuilderScreen() {
                   letter && styles.slotBoxFilled,
                   isSuccess && styles.slotBoxSuccess,
                   isWrong && styles.slotBoxWrong,
-                  shadows.soft,
                 ]}
                 onPress={() => letter && handleRemoveLetter(idx)}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.slotLetter, isTablet && styles.letterTablet]}>{letter || '_'}</Text>
+                <CText style={[styles.slotLetter, isTablet && styles.letterTablet]}>{letter || '_'}</CText>
               </TouchableOpacity>
             );
           })}
         </View>
+          <CText style={styles.pictureSubtitle}>{tUI.subtitle}</CText>
+        </View>
 
         {/* Scrambled Available Letters */}
-        <Text style={styles.scrambleLabel}>{tUI.scrambleLabel}</Text>
+        <CText style={styles.scrambleLabel}>{tUI.scrambleLabel}</CText>
         <View style={styles.lettersRow}>
           {availableLetters.map((char, lIdx) => (
             <TouchableOpacity
               key={`letter-${lIdx}-${char}`}
-              style={[styles.letterTile, isTablet && styles.tileTablet, shadows.soft]}
+              style={[styles.letterTile, isTablet && styles.tileTablet]}
               onPress={() => handleSelectLetter(char, lIdx)}
               activeOpacity={0.7}
             >
-              <Text style={[styles.letterTileText, isTablet && styles.letterTablet]}>{char}</Text>
+              <CText style={[styles.letterTileText, isTablet && styles.letterTablet]}>{char}</CText>
             </TouchableOpacity>
           ))}
         </View>
 
-        {/* Action Controls */}
-        <View style={styles.controlsRow}>
-          <TouchableOpacity style={styles.resetBtn} onPress={handleReset}>
-            <Text style={styles.resetBtnText}>{tUI.reset}</Text>
-          </TouchableOpacity>
-
-          {isSuccess && (
-            <TouchableOpacity style={styles.nextBtn} onPress={handleNext}>
-              {earnedCoinsThisSolve ? (
-                <CoinLabel align="center" size={20} iconAfter textStyle={styles.nextBtnText}>{tUI.nextWord}</CoinLabel>
-              ) : (
-                <Text style={styles.nextBtnText}>{tUI.nextWordPlain}</Text>
-              )}
-            </TouchableOpacity>
-          )}
-        </View>
       </ScrollView>
+      {/* Action Controls */}
+      <View style={styles.controlsRow}>
+        <TouchableOpacity style={styles.resetBtn} onPress={handleReset}>
+          <CText style={styles.resetBtnText}>{tUI.reset}</CText>
+        </TouchableOpacity>
+
+        {isSuccess && (
+          <TouchableOpacity style={styles.nextBtn} onPress={handleNext}>
+            {earnedCoinsThisSolve ? (
+              <CoinLabel align="center" size={20} iconAfter textStyle={styles.nextBtnText}>{tUI.nextWord}</CoinLabel>
+            ) : (
+              <CText style={styles.nextBtnText}>{tUI.nextWordPlain}</CText>
+            )}
+          </TouchableOpacity>
+        )}
+      </View>
       {guestGate.modal}
     </SafeAreaView>
   );
@@ -417,38 +442,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
   },
-  container: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxxl * 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexGrow: 1,
-    maxWidth: 880,
-    width: '100%',
-    alignSelf: 'center',
+  container: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 16, gap: 16, flexGrow: 1, maxWidth: 880, width: '100%', alignSelf: 'center' },
+  pictureCard: { width: '100%', borderRadius: 32, padding: 18, alignItems: 'center', backgroundColor: cloudColors.sun, ...cloudShadow.card },
+  picturePlate: { width: 170, height: 160, alignItems: 'center', justifyContent: 'center' },
+  picturePlateTablet: { width: 270, height: 270 },
+  cardSparkle: {
+    position: 'absolute',
+    fontWeight: '900',
   },
-  pictureCard: {
-    width: '100%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 30,
-    padding: spacing.xl,
-    alignItems: 'center',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 8,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 10,
-    elevation: 4,
-    marginBottom: spacing.xl,
+  cardSparkleA: {
+    top: 18,
+    right: 22,
+    fontSize: 24,
+    color: cloudColors.gold,
   },
-  picture3DImage: {
-    width: 112,
-    height: 112,
-    marginBottom: spacing.sm,
+  cardSparkleB: {
+    top: 120,
+    left: 26,
+    fontSize: 16,
+    color: cloudColors.indigoLight,
   },
+  picture3DImage: { width: 158, height: 158 },
   picture3DImageTablet: {
     width: 240,
     height: 240,
@@ -457,6 +471,8 @@ const styles = StyleSheet.create({
     fontSize: 34,
   },
   tileTablet: {
+    flexGrow: 0,
+    flexBasis: 'auto',
     width: 108,
     height: 108,
   },
@@ -464,152 +480,71 @@ const styles = StyleSheet.create({
     fontSize: 50,
   },
   pictureEmoji: {
-    fontSize: 72,
-    marginBottom: spacing.sm,
+    fontSize: 76,
   },
-  pictureTitle: {
-    fontSize: 28,
-    lineHeight: 40,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
+  pictureTitle: { fontSize: 22, lineHeight: 32, fontWeight: '800', color: cloudColors.navy },
   pictureSubtitle: {
-    fontSize: 16,
-    lineHeight: 23,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    fontSize: 15,
+    lineHeight: 22,
+    fontWeight: '500',
+    color: cloudColors.grey,
     marginTop: 4,
     textAlign: 'center',
   },
-  slotsRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginBottom: spacing.xxl,
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
+  slotsRow: { flexDirection: 'row', gap: 10, marginTop: 10, marginBottom: 8, flexWrap: 'wrap', justifyContent: 'center' },
   slotBox: {
-    width: 68,
-    height: 72,
+    width: 64,
+    height: 66,
     borderRadius: 20,
-    backgroundColor: '#FFF9F0',
-    borderWidth: 2.5,
-    borderColor: '#D9CBEA',
+    backgroundColor: 'rgba(255,255,255,0.45)',
+    borderWidth: 2,
     borderStyle: 'dashed',
+    borderColor: cloudColors.indigoLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
   slotBoxFilled: {
     borderStyle: 'solid',
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: '#8ED7FF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#2D93D6',
-    backgroundColor: '#5CC6FF',
+    borderColor: '#FFFFFF',
+    backgroundColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   slotBoxSuccess: {
-    borderTopColor: '#A5E496',
-    borderBottomColor: '#46A835',
-    backgroundColor: '#7FD86C',
+    borderStyle: 'solid',
+    borderColor: cloudColors.success,
+    backgroundColor: cloudColors.mint,
   },
   slotBoxWrong: {
-    borderTopColor: '#FF9F91',
-    borderBottomColor: '#CF4232',
-    backgroundColor: '#FF7563',
+    borderStyle: 'solid',
+    borderColor: cloudColors.heart,
+    backgroundColor: cloudColors.rose,
   },
   slotLetter: {
-    fontSize: 32,
-    lineHeight: 44,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    textShadowColor: 'rgba(43,39,87,0.3)',
-    textShadowOffset: { width: 1, height: 2 },
-    textShadowRadius: 0,
+    fontSize: 30,
+    lineHeight: 42,
+    fontWeight: '800',
+    color: cloudColors.navy,
   },
-  scrambleLabel: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: spacing.md,
-  },
-  lettersRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginBottom: spacing.xl,
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
-  letterTile: {
-    width: 70,
-    height: 74,
-    borderRadius: 22,
-    backgroundColor: '#FFCF45',
-    borderTopWidth: 2,
-    borderTopColor: '#FFDE80',
-    borderBottomWidth: 7,
-    borderBottomColor: '#D49F00',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 10,
-    elevation: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  scrambleLabel: { fontSize: 14, lineHeight: 20, fontWeight: '600', color: cloudColors.grey, textAlign: 'center' },
+  lettersRow: { flexDirection: 'row', gap: 12, flexWrap: 'wrap', justifyContent: 'center' },
+  letterTile: { flexGrow: 1, flexBasis: '29%', maxWidth: '32%', height: 76, borderRadius: 24, backgroundColor: cloudColors.glassStrong, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small, alignItems: 'center', justifyContent: 'center' },
   letterTileText: {
     fontSize: 30,
     lineHeight: 42,
-    fontWeight: '900',
-    color: '#6B3B00',
+    fontWeight: '800',
+    color: cloudColors.navy,
   },
-  controlsRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginTop: spacing.md,
-  },
-  resetBtn: {
-    backgroundColor: '#FFFFFF',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    minHeight: 50,
-    justifyContent: 'center',
-    borderRadius: 25,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 10,
-    elevation: 4,
-  },
+  controlsRow: { flexDirection: 'row', gap: 12, paddingHorizontal: 22, paddingTop: 8, paddingBottom: 14, width: '100%', maxWidth: 880, alignSelf: 'center' },
+  resetBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 58, borderRadius: 29, backgroundColor: cloudColors.glassStrong, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
   resetBtnText: {
     fontSize: 16,
-    fontWeight: '900',
-    color: '#5F5A8E',
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
-  nextBtn: {
-    backgroundColor: '#7FD86C',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    minHeight: 50,
-    justifyContent: 'center',
-    borderRadius: 25,
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A835',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 10,
-    elevation: 4,
-  },
+  nextBtn: { flex: 1.5, alignItems: 'center', justifyContent: 'center', minHeight: 58, borderRadius: 29, backgroundColor: cloudColors.peach, ...cloudShadow.peach },
   nextBtnText: {
     fontSize: 16,
-    fontWeight: '900',
-    color: '#1F5A14',
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
 });

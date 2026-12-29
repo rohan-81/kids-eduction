@@ -3,9 +3,30 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Image } from 'expo-image';
 import { LessonItem, AppLanguage } from '../types';
 import { toHiDigits, toGujDigits } from '../utils/languageData';
-import { clayShadow } from '../theme/kidTheme';
+import { cloudShadow } from '../theme/cloudTheme';
 import { INDIAN_CURRENCY_IMAGES } from '../utils/imageHelper';
 import { resolveOfflineMediaSource } from '../utils/remoteAssets';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from './cloud/CloudText';
+import { cloudFont, type CloudWeight } from '../theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 // -------------------------------------------------------------
 // Helper: Localize digits for math visuals
@@ -117,7 +138,7 @@ export const RupeeNoteVisual: React.FC<{
           backgroundColor: spec.bgStart,
           overflow: 'hidden',
         },
-        clayShadow(2),
+        cloudShadow.small,
       ]}
     >
       <Image
@@ -245,7 +266,7 @@ export const MissingNumberPuzzleVisual: React.FC<{
       {/* Top Playful Subtitle Pill in Detail View */}
       {isDetail && (
         <View style={styles.puzzleDetailTag}>
-          <Text style={styles.puzzleDetailTagText}>
+          <CText style={styles.puzzleDetailTagText}>
             {revealed
               ? language === 'gu'
                 ? '✅ સાચો જવાબ મળ્યો!'
@@ -257,7 +278,7 @@ export const MissingNumberPuzzleVisual: React.FC<{
               : language === 'hi'
               ? '🧩 छूटी संख्या पहचानें'
               : '🧩 Find the Missing Number'}
-          </Text>
+          </CText>
         </View>
       )}
 
@@ -268,7 +289,7 @@ export const MissingNumberPuzzleVisual: React.FC<{
           if (isOp) {
             return (
               <View key={`op-${idx}`} style={[styles.opBadge, isDetail && styles.opBadgeDetail]}>
-                <Text style={[styles.opText, isDetail && styles.opTextDetail]}>{slot.text}</Text>
+                <CText style={[styles.opText, isDetail && styles.opTextDetail]}>{slot.text}</CText>
               </View>
             );
           }
@@ -282,12 +303,12 @@ export const MissingNumberPuzzleVisual: React.FC<{
                   style={[
                     styles.revealedPill,
                     isDetail ? styles.missingPillDetail : styles.missingPillCard,
-                    clayShadow(2, '#15803D'),
+                    cloudShadow.small,
                   ]}
                 >
-                  <Text style={[styles.revealedNumText, isDetail && styles.revealedNumTextDetail]}>
+                  <CText style={[styles.revealedNumText, isDetail && styles.revealedNumTextDetail]}>
                     {displayNum}
-                  </Text>
+                  </CText>
                 </View>
               );
             }
@@ -297,12 +318,12 @@ export const MissingNumberPuzzleVisual: React.FC<{
                 style={[
                   styles.missingPill,
                   isDetail ? styles.missingPillDetail : styles.missingPillCard,
-                  clayShadow(2, '#B45309'),
+                  cloudShadow.small,
                 ]}
               >
-                <Text style={[styles.missingBlankText, isDetail && styles.missingBlankTextDetail]}>
+                <CText style={[styles.missingBlankText, isDetail && styles.missingBlankTextDetail]}>
                   ?
-                </Text>
+                </CText>
               </View>
             );
           }
@@ -313,12 +334,12 @@ export const MissingNumberPuzzleVisual: React.FC<{
               style={[
                 styles.normalPill,
                 isDetail ? styles.normalPillDetail : styles.normalPillCard,
-                clayShadow(1),
+                cloudShadow.small,
               ]}
             >
-              <Text style={[styles.normalNumText, isDetail && styles.normalNumTextDetail]}>
+              <CText style={[styles.normalNumText, isDetail && styles.normalNumTextDetail]}>
                 {displayNum}
-              </Text>
+              </CText>
             </View>
           );
         })}
@@ -397,26 +418,26 @@ const styles = StyleSheet.create({
   },
   puzzleContainerDetail: {
     paddingVertical: 12,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F4F2FF',
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#FFFFFF',
     paddingHorizontal: 16,
     width: '100%',
   },
   puzzleDetailTag: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#DCEBFF',
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: '#BFDBFE',
+    borderColor: '#FFFFFF',
     marginBottom: 12,
   },
   puzzleDetailTagText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1D4ED8',
+    color: '#6E6AE0',
   },
   trackRow: {
     flexDirection: 'row',
@@ -430,7 +451,7 @@ const styles = StyleSheet.create({
   normalPill: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -445,26 +466,22 @@ const styles = StyleSheet.create({
     height: 60,
     paddingHorizontal: 12,
     borderRadius: 14,
-    borderBottomWidth: 3,
-    borderBottomColor: '#94A3B8',
   },
   normalNumText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#334155',
+    color: '#1F2340',
   },
   normalNumTextDetail: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#1F2340',
   },
   missingPill: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF0C7',
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#F59E0B',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D97706',
+    borderColor: '#FFC23D',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -484,29 +501,27 @@ const styles = StyleSheet.create({
   missingBlankText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#B45309',
+    color: '#B86E00',
   },
   missingBlankTextDetail: {
     fontSize: 30,
     fontWeight: '700',
-    color: '#78350F',
+    color: '#B86E00',
   },
   missingNumText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#92400E',
+    color: '#B86E00',
   },
   missingNumTextDetail: {
     fontSize: 26,
     fontWeight: '700',
-    color: '#78350F',
+    color: '#B86E00',
   },
   revealedPill: {
-    backgroundColor: '#DCFCE7',
+    backgroundColor: '#DAF3E8',
     borderWidth: 2,
-    borderColor: '#16A34A',
-    borderBottomWidth: 4,
-    borderBottomColor: '#15803D',
+    borderColor: '#4CC38A',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -514,12 +529,12 @@ const styles = StyleSheet.create({
   revealedNumText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#15803D',
+    color: '#1E7A50',
   },
   revealedNumTextDetail: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#166534',
+    color: '#1E7A50',
   },
   opBadge: {
     alignItems: 'center',
@@ -532,12 +547,12 @@ const styles = StyleSheet.create({
   opText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#64748B',
+    color: '#9A9CB8',
   },
   opTextDetail: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#475569',
+    color: '#6B6F8E',
   },
 });
 

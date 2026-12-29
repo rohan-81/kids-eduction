@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ImageStyle, StyleProp, StyleSheet, View } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { isRemoteImageSource, resolveOfflineMediaSource } from '../../utils/remoteAssets';
+import { transparentRender } from '../../utils/transparentRenders';
 
 export interface Remote3DImageProps {
   /** `{ uri }` from characterAsset(), a backend URL source, or a bundled require() number. */
@@ -84,7 +85,7 @@ export const Remote3DImage: React.FC<Remote3DImageProps> = ({
   fallback = null,
   accessibilityLabel,
 }) => {
-  const resolvedSource = resolveOfflineMediaSource(source);
+  const resolvedSource = transparentRender(resolveOfflineMediaSource(source));
   const key = isRemoteImageSource(resolvedSource) ? resolvedSource.uri : String(resolvedSource ?? '');
   const [failed, setFailed] = useState(false);
   const [retryAttempt, setRetryAttempt] = useState(0);
@@ -158,7 +159,7 @@ export const Remote3DImage: React.FC<Remote3DImageProps> = ({
   if (!loaded) {
     return (
       <View style={[style, styles.center, styles.clip]} testID="remote-image-loading">
-        {showStandIn ? fallback ?? <ActivityIndicator size="small" color="#94A3B8" /> : null}
+        {showStandIn ? fallback ?? <ActivityIndicator size="small" color="#A88BFF" /> : null}
         <ExpoImage
           source={resolvedSource as never}
           style={StyleSheet.absoluteFill}

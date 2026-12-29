@@ -1,7 +1,9 @@
 import { accessibilityText } from '../../localization/accessibility';
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'expo-router';
-import { View, Text, StyleSheet, Pressable, Animated, Platform, Easing } from 'react-native';
+import { View, StyleSheet, Pressable, Animated, Platform, Easing } from 'react-native';
+import { ScriptText as Text } from './ScriptText';
+import { cloudColors, cloudFont, cloudShadow } from '../../theme/cloudTheme';
 import Svg, { Path, Rect, Circle, Defs, LinearGradient, Stop, G } from 'react-native-svg';
 import { AppLanguage } from '../../types';
 import { soundEffects } from '../../services/soundEffects';
@@ -11,7 +13,8 @@ import { ConfettiCelebration } from '../common/ConfettiCelebration';
 import { KidModal } from '../fun/KidModal';
 import { Glyph } from '../fun/KidIcons';
 import { ClayButton } from '../clay/ClayButton';
-import { kidTones, kidPalette } from '../../theme/kidTheme';
+import { kidPalette } from '../../theme/kidTheme';
+import { cloudTones as kidTones } from '../../theme/cloudTheme';
 import { formatNumberDigits, formatMathExpression } from '../../utils/languageData';
 import { GoldCoinIcon } from '../common/GoldCoinIcon';
 import { REWARD_ART, STORY_PROP_IMAGES, STORY_CHARACTER_IMAGES } from '../../utils/imageHelper';
@@ -134,7 +137,7 @@ const RewardToken: React.FC<{
   const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] });
   return (
     <Animated.View
-      style={[styles.token, { backgroundColor: spec.tint, borderColor: spec.tintBorder, borderBottomColor: spec.fill, opacity: pop, transform: [{ scale }] }]}
+      style={[styles.token, { backgroundColor: spec.tint, borderColor: '#FFFFFF', opacity: pop, transform: [{ scale }] }]}
     >
       {icon ? (
         <View style={{ height: 36, alignItems: 'center', justifyContent: 'center' }}>{icon}</View>
@@ -383,8 +386,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    borderRadius: 22,
-    backgroundColor: kidTones.lavender.tint,
+    borderRadius: 26,
+    backgroundColor: cloudColors.lav,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   shadowBlob: {
     position: 'absolute',
@@ -392,7 +397,7 @@ const styles = StyleSheet.create({
     width: 110,
     height: 14,
     borderRadius: 7,
-    backgroundColor: 'rgba(114, 9, 183, 0.18)',
+    backgroundColor: 'rgba(76,66,170,0.18)',
   },
   heroSticker: {
     width: 112,
@@ -400,12 +405,11 @@ const styles = StyleSheet.create({
     borderRadius: 56,
     backgroundColor: '#FFFFFF',
     borderWidth: 4,
-    borderColor: kidTones.sun.fill,
-    borderBottomWidth: 8,
-    borderBottomColor: kidTones.sun.edge,
+    borderColor: cloudColors.peachHighlight,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    ...cloudShadow.card,
   },
   heroStickerEmoji: {
     fontSize: 60,
@@ -419,45 +423,42 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: 10,
     paddingHorizontal: 6,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderBottomWidth: 5,
+    borderRadius: 20,
+    borderWidth: 1.5,
     overflow: 'hidden',
   },
   tokenEmoji: {
     fontSize: 28,
   },
   tokenValue: {
+    ...cloudFont('bold'),
     width: '100%',
     flexShrink: 1,
     fontSize: 15,
     lineHeight: 21,
-    fontWeight: '700',
     textAlign: 'center',
     marginTop: 2,
   },
   tokenLabel: {
+    ...cloudFont('semibold'),
     fontSize: 15,
-    fontWeight: '700',
-    color: kidPalette.inkMuted,
+    color: cloudColors.grey,
   },
   countdownPill: {
     marginTop: 12,
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    minHeight: 40,
+    justifyContent: 'center',
+    ...cloudShadow.chip,
   },
   countdownText: {
+    ...cloudFont('bold'),
     fontSize: 15,
-    fontWeight: '700',
-    color: kidTones.lavender.text,
+    color: cloudColors.indigoBottom,
   },
   fullBtn: {
     width: '100%',

@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { spacing } from '../theme/spacing';
-import { clayInk, clayTones } from '../theme/clayTheme';
+import { cloudColors, cloudFontFor, cloudGradients, cloudShadow } from '../theme/cloudTheme';
+import { GradientFill } from './cloud/primitives';
 
 interface AudioSpeakerButtonProps {
   onPress: () => void;
@@ -41,7 +42,6 @@ export const AudioSpeakerButton: React.FC<AudioSpeakerButtonProps> = ({
     }, 500);
   };
 
-  const lip = Math.max(4, Math.round(size * 0.09));
 
   return (
     <View style={styles.container}>
@@ -50,12 +50,11 @@ export const AudioSpeakerButton: React.FC<AudioSpeakerButtonProps> = ({
         accessibilityRole="button"
         accessibilityLabel={label}
         activeOpacity={0.85}
-        style={{ width: size, height: size + lip }}
+        style={{ width: size, height: size }}
         testID={testID}
       >
-        {/* Coral clay speaker: soft halo ring, darker lip, face lit from the top-left; sinks while pressed. */}
+        {/* Peach round speaker (navy icon) with a soft peach halo; scales down while pressed. */}
         <View pointerEvents="none" style={[styles.halo, { width: size + 14, height: size + 14, borderRadius: (size + 14) / 2, top: -7, left: -7 }]} />
-        <View pointerEvents="none" style={[styles.lip, { width: size, height: size, borderRadius: size / 2, top: lip }]} />
         <View
           style={[
             styles.face,
@@ -63,17 +62,18 @@ export const AudioSpeakerButton: React.FC<AudioSpeakerButtonProps> = ({
               width: size,
               height: size,
               borderRadius: size / 2,
-              transform: [{ translateY: isPressing ? lip - 1 : 0 }, { scale: isPressing ? 0.96 : 1 }],
+              transform: [{ scale: isPressing ? 0.96 : 1 }],
             },
           ]}
         >
+          <GradientFill colors={cloudGradients.peach} radius={size / 2} />
           <Svg width={Math.round(size * 0.5)} height={Math.round(size * 0.5)} viewBox="0 0 24 24">
-            <Path d="M3 9h4l5-4v14l-5-4H3z" fill="#FFFFFF" />
-            <Path d="M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12" stroke="#FFFFFF" strokeWidth={2.2} fill="none" strokeLinecap="round" />
+            <Path d="M3 9h4l5-4v14l-5-4H3z" fill={cloudColors.navy} stroke={cloudColors.navy} strokeWidth={1.5} strokeLinejoin="round" />
+            <Path d="M15 8.5a5 5 0 0 1 0 7M17.5 6a8.5 8.5 0 0 1 0 12" stroke={cloudColors.navy} strokeWidth={2.2} fill="none" strokeLinecap="round" />
           </Svg>
         </View>
       </TouchableOpacity>
-      {label ? <Text style={[styles.label, labelColor && { color: labelColor }]}>{label}</Text> : null}
+      {label ? <Text style={[styles.label, cloudFontFor(label, 'bold'), labelColor && { color: labelColor }]}>{label}</Text> : null}
     </View>
   );
 };
@@ -87,28 +87,17 @@ const styles = StyleSheet.create({
   halo: {
     position: 'absolute',
     borderWidth: 4,
-    borderColor: 'rgba(255,117,99,0.22)',
-  },
-  lip: {
-    position: 'absolute',
-    left: 0,
-    backgroundColor: clayTones.coral.d,
+    borderColor: 'rgba(249,168,119,0.25)',
   },
   face: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: clayTones.coral.c,
-    borderTopWidth: 2.5,
-    borderLeftWidth: 2,
-    borderBottomWidth: 2,
-    borderTopColor: clayTones.coral.hi,
-    borderLeftColor: clayTones.coral.hi,
-    borderBottomColor: clayTones.coral.lo,
+    backgroundColor: cloudColors.peach,
+    ...cloudShadow.peach,
   },
   label: {
     marginTop: spacing.xs,
     fontSize: 15,
-    fontWeight: '800',
-    color: clayInk.sub,
+    color: cloudColors.grey,
   },
 });

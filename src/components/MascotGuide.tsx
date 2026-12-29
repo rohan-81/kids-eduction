@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, useWindowDimensions } from 'react-native';
-import { clayInk, clayTones } from '../theme/clayTheme';
+import { cloudColors, cloudFontFor, cloudShadow } from '../theme/cloudTheme';
+import { CloudIcon } from './cloud/CloudIcon';
 import { colors } from '../theme/colors';
-import { spacing, radii, shadows } from '../theme/spacing';
+import { spacing } from '../theme/spacing';
 import { useApp } from '../context/AppContext';
 import { soundEffects } from '../services/soundEffects';
 import { Remote3DImage } from './common/Remote3DImage';
@@ -77,14 +78,14 @@ export const MascotGuide: React.FC = () => {
   return (
     <View style={[styles.container]} pointerEvents="box-none">
       {bubbleText && (
-        <View style={[styles.speechBubble, isCompact && styles.speechBubbleCompact, shadows.card]}>
-          <Text style={[styles.bubbleText, isCompact && styles.bubbleTextCompact]}>{bubbleText}</Text>
+        <View style={[styles.speechBubble, isCompact && styles.speechBubbleCompact]}>
+          <Text style={[styles.bubbleText, cloudFontFor(bubbleText, 'bold'), isCompact && styles.bubbleTextCompact]}>{bubbleText}</Text>
           <View style={styles.bubbleArrow} />
         </View>
       )}
 
       <TouchableOpacity
-        style={[styles.mascotButton, isCompact && styles.mascotButtonCompact, shadows.card]}
+        style={[styles.mascotButton, isCompact && styles.mascotButtonCompact]}
         onPress={handleTap}
         activeOpacity={0.8}
       >
@@ -95,7 +96,7 @@ export const MascotGuide: React.FC = () => {
           fallback={<Text style={[styles.mascotEmoji, isCompact && styles.mascotEmojiCompact]}>{character}</Text>}
         />
         <View style={[styles.sparkleBadge, isCompact && styles.sparkleBadgeCompact]}>
-          <Text style={styles.sparkleText}>✨</Text>
+          <CloudIcon name="sparkle" size={isCompact ? 11 : 13} color={cloudColors.navy} strokeWidth={2.4} />
         </View>
       </TouchableOpacity>
     </View>
@@ -109,9 +110,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     marginTop: spacing.md,
   },
-  // White clay speech bubble with a thick lilac lip and a tail.
+  // White glass speech bubble with a tail.
   speechBubble: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FBFAFF',
     paddingHorizontal: spacing.md + 4,
     paddingVertical: spacing.sm + 4,
     borderRadius: 22,
@@ -119,10 +120,9 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 6,
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.white.d,
     marginBottom: spacing.sm,
     maxWidth: 240,
+    ...cloudShadow.small,
   },
   speechBubbleCompact: {
     paddingHorizontal: 12,
@@ -131,8 +131,7 @@ const styles = StyleSheet.create({
   },
   bubbleText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: clayInk.ink,
+    color: cloudColors.navy,
     lineHeight: 21,
   },
   bubbleTextCompact: {
@@ -150,26 +149,24 @@ const styles = StyleSheet.create({
     borderTopWidth: 10,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: clayTones.white.d,
+    borderTopColor: '#FBFAFF',
   },
-  // Yellow clay ball holding the 3D mascot.
+  // Round white glass bubble holding the 3D mascot.
   mascotButton: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: clayTones.button.c,
+    backgroundColor: 'rgba(255,255,255,0.85)',
     borderWidth: 2,
-    borderColor: clayTones.button.hi,
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.button.d,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    ...cloudShadow.small,
   },
   mascotButtonCompact: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    borderBottomWidth: 4,
   },
   mascotEmoji: {
     fontSize: 30,
@@ -181,21 +178,20 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: -3,
     right: -3,
-    backgroundColor: '#FFFFFF',
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+    backgroundColor: cloudColors.peach,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sparkleBadgeCompact: {
-    width: 15,
-    height: 15,
-    borderRadius: 7.5,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     top: -2,
     right: -2,
-  },
-  sparkleText: {
-    fontSize: 10,
   },
 });
