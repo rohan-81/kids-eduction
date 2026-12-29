@@ -48,6 +48,7 @@ import type { TimerHandle } from '../../src/utils/runtime';
 /** Balloon Pop pacing (ms): auto-advance after a correct pop, and the burst animation length. */
 const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 const BALLOON_ADVANCE_MS = 1400;
+const BALLOON_SPEECH_FALLBACK_MS = 5000;
 const BALLOON_AFTER_PRAISE_MS = 200;
 const BALLOON_POP_MS = 640;
 /** Burst bits fly out from the balloon centre at these angles (deg), up to this distance (px). */
@@ -174,7 +175,7 @@ export default function GameRunnerScreen() {
   const { type } = useLocalSearchParams<{ type: string }>();
   const gameType = (type || 'find-letter') as GameType;
 
-  const { language, speak, recordScore, recordWrongAnswer, clearWrongAnswer, t, ageGroup, addCoins } = useApp();
+  const { language, soundEnabled, speak, recordScore, recordWrongAnswer, clearWrongAnswer, t, ageGroup, addCoins } = useApp();
   const { width, height, fontScale } = useWindowDimensions();
   const isCompactViewport = width < 360 || height < 680 || fontScale > 1.25;
   const isTabletViewport = width >= 700;
@@ -665,10 +666,13 @@ export default function GameRunnerScreen() {
         });
       }, 140);
 
-      // Safety fallback timer if audio callback is not received or sound disabled.
-      // Balloon Pop always moves on within ~1.4s so the child never has to scroll to "Next".
+      // Safety fallback timer if audio callback is not received or sound is disabled.
+      // When sound is ON, give speech enough time to finish saying "શાબાશ!" instead of cutting it off mid-word.
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
-      advanceTimerRef.current = setTimeout(advanceSafely, isBalloonPop ? BALLOON_ADVANCE_MS : 7000);
+      const fallbackMs = isBalloonPop
+        ? (soundEnabled ? BALLOON_SPEECH_FALLBACK_MS : BALLOON_ADVANCE_MS)
+        : 7000;
+      advanceTimerRef.current = setTimeout(advanceSafely, fallbackMs);
     } else {
       handleWrongAnswer();
     }
