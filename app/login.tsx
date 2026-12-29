@@ -4,12 +4,12 @@ import {
   AuthLockIcon,
   AuthEyeOpenIcon,
   AuthEyeClosedIcon,
-  AuthBadgeLockIcon,
+  AuthHero,
+  authCloudStyles,
 } from '../src/components/AuthIcons';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TextInput,
   KeyboardAvoidingView,
@@ -19,23 +19,23 @@ import {
   ActivityIndicator,
   Modal,
 } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, Href } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Stop, Rect, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
-import { PurpleGradientButton } from '../src/components/PurpleGradientButton';
-import { ClayButton } from '../src/components/clay/ClayButton';
-import { kidPalette, kidTones, claySurface } from '../src/theme/kidTheme';
+import { CloudIcon, GhostButton, PeachButton } from '../src/components/cloud';
+import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { cloudColors, cloudFont, cloudShadow, cloudSpace } from '../src/theme/cloudTheme';
+import { useReduceMotion } from '../src/hooks/useReduceMotion';
 import { soundEffects } from '../src/services/soundEffects';
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
 import { AuthErrorBanner } from '../src/components/common/AuthErrorBanner';
 import { WebForm } from '../src/components/common/WebForm';
-import { GlobeIcon, UserIcon, LogoutIcon } from '../src/components/fun';
+import { UserIcon, LogoutIcon } from '../src/components/fun';
 import { AgeGroup } from '../src/types';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
-import { webStyle } from '../src/utils/webStyle';
 import { authService } from '../src/services/authService';
 /** Google Sign-In is offered only when the build has a Google web client ID. */
 const GOOGLE_WEB_CLIENT_ID = (process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '').trim();
@@ -128,6 +128,7 @@ export default function LoginScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(20)).current;
   const floatAnim = useRef(new Animated.Value(0)).current;
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     Animated.parallel([
@@ -291,22 +292,7 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safeContainer} edges={['top', 'bottom']}>
-      {/* Background Pastel Gradient */}
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="loginBgGrad" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#CDEEFF" stopOpacity="1" />
-              <Stop offset="35%" stopColor="#E8F7FF" stopOpacity="1" />
-              <Stop offset="70%" stopColor="#FFF6EA" stopOpacity="1" />
-              <Stop offset="100%" stopColor="#FFF3E4" stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#loginBgGrad)" />
-
-          {/* Playful floating bubbles in the approved palette */}
-        </Svg>
-      </View>
+      <AppGlobalBackground id="loginBgGrad" />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -326,17 +312,7 @@ export default function LoginScreen() {
               accessibilityLabel={accessibilityText(language, "Back")}
               accessibilityRole="button"
             >
-              <View pointerEvents="none">
-                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-                  <Path
-                    d="M19 12H5M12 19L5 12L12 5"
-                    stroke="#2B2757"
-                    strokeWidth={2.5}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-              </View>
+              <CloudIcon name="arrowLeft" size={22} color={cloudColors.navy} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -346,7 +322,7 @@ export default function LoginScreen() {
               accessibilityLabel={accessibilityText(language, "Change Language")}
               accessibilityRole="button"
             >
-              <GlobeIcon size={15} color="#5F5A8E" />
+              <CloudIcon name="globe" size={18} color={cloudColors.navy} />
               <Text style={styles.langPillText}>
                 {language === 'gu' ? 'ગુજરાતી' : language === 'hi' ? 'हिन्दी' : 'English'}
               </Text>
@@ -367,13 +343,11 @@ export default function LoginScreen() {
               style={[
                 styles.badgeWrap,
                 {
-                  transform: [{ translateY: floatAnim }],
+                  transform: reduceMotion ? [] : [{ translateY: floatAnim }],
                 },
               ]}
             >
-              <View style={styles.badgeInner}>
-                <AuthBadgeLockIcon size={38} />
-              </View>
+              <AuthHero size={140} />
             </Animated.View>
 
             <Text style={styles.title}>{t('auth.loginTitle')}</Text>
@@ -393,7 +367,7 @@ export default function LoginScreen() {
             {/* Already Logged In Notice */}
             {isAuthenticated && (
               <View style={styles.alreadyLoggedInBanner}>
-                <UserIcon size={16} color="#15803D" />
+                <UserIcon size={16} color="#2FA472" />
                 <Text style={[styles.alreadyLoggedInText, { flex: 1, marginLeft: 6 }]}>
                   {currentUser?.username ? `Logged in as: ${currentUser.username}` : 'Logged In'}
                 </Text>
@@ -421,7 +395,7 @@ export default function LoginScreen() {
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.usernameOrEmail')}</Text>
               <View style={[styles.inputContainer, isUserFieldError && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={isUserFieldError ? '#E11D48' : '#5F5A8E'} /></View>
+                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={isUserFieldError ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -431,7 +405,7 @@ export default function LoginScreen() {
                       ? 'उपयोगकर्ता नाम या ईमेल'
                       : 'e.g. sarah_parent or sarah@email.com'
                   }
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={username}
                   autoComplete="username"
                   textContentType="username"
@@ -450,7 +424,7 @@ export default function LoginScreen() {
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.password')}</Text>
               <View style={[styles.inputContainer, isPasswordFieldError && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={isPasswordFieldError ? '#E11D48' : '#5F5A8E'} /></View>
+                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={isPasswordFieldError ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -460,7 +434,7 @@ export default function LoginScreen() {
                       ? 'अपना पासवर्ड दर्ज करें'
                       : 'Enter your password'
                   }
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={password}
                   autoComplete="current-password"
                   textContentType="password"
@@ -481,7 +455,7 @@ export default function LoginScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
                   accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <AuthEyeOpenIcon size={20} color={kidTones.sky.edge} /> : <AuthEyeClosedIcon size={20} color="#7C77A8" />}
+                  {showPassword ? <AuthEyeOpenIcon size={20} color={cloudColors.indigoBottom} /> : <AuthEyeClosedIcon size={20} color={cloudColors.hint} />}
                 </TouchableOpacity>
               </View>
               <TouchableOpacity
@@ -514,17 +488,15 @@ export default function LoginScreen() {
             <View style={styles.btnWrapper}>
               {isLoading ? (
                 <View style={styles.loadingContainer}>
-                  <ActivityIndicator size="small" color={kidTones.sky.edge} />
+                  <ActivityIndicator size="small" color={cloudColors.indigoBottom} />
                   <Text style={styles.loadingText}>{t('auth.loggingIn')}</Text>
                 </View>
               ) : (
-                <PurpleGradientButton
-                  title={t('auth.loginBtn')}
+                <PeachButton
+                  label={t('auth.loginBtn')}
                   onPress={handleLogin}
-                  height={56}
-                  borderRadius={28}
-                  id="login-btn-grad"
-                  tone="mint"
+                  trailingIcon="arrowRight"
+                  fullWidth
                 />
               )}
             </View>
@@ -564,22 +536,19 @@ export default function LoginScreen() {
           </Animated.View>
 
           {/* Continue as Guest Button */}
-          <ClayButton
-            tone="white"
-            size="sm"
-            sound={false}
+          <GhostButton
             disabled={isLoading}
             style={styles.guestButton}
             onPress={handleContinueAsGuest}
-            icon={<UserIcon size={18} color={kidPalette.inkSoft} />}
-            title={
+            icon={<UserIcon size={18} color={cloudColors.navy} />}
+            fullWidth
+            label={
               language === 'gu'
                 ? 'હમણાં માટે મહેમાન તરીકે રમો'
                 : language === 'hi'
                 ? 'अभी के लिए अतिथि के रूप में खेलें'
                 : 'Play as Guest for Now'
             }
-            textStyle={styles.guestButtonText}
           />
 
           <TouchableOpacity
@@ -644,15 +613,14 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.modalInput}
                   placeholder={language === 'gu' ? 'ઈમેલ અથવા યુઝરનેમ' : language === 'hi' ? 'ईमेल या उपयोगकर्ता नाम' : 'Email or username'}
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={resetIdentifier}
                   onChangeText={setResetIdentifier}
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
-                <ClayButton
-                  tone="sky"
-                  size="md"
+                <PeachButton
+                  fullWidth
                   disabled={forgotLoading}
                   onPress={async () => {
                     if (!resetIdentifier.trim()) {
@@ -670,7 +638,7 @@ export default function LoginScreen() {
                       setForgotErrorMsg(res.error || 'Could not send OTP.');
                     }
                   }}
-                  title={
+                  label={
                     forgotLoading
                       ? 'Sending...'
                       : language === 'gu'
@@ -722,7 +690,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.modalInput}
                   placeholder={language === 'gu' ? '૬-અંકનો OTP દાખલ કરો' : language === 'hi' ? '6-अंकों का OTP दर्ज करें' : 'Enter 6-digit OTP'}
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={resetOtp}
                   onChangeText={(val) => {
                     setResetOtp(val.replace(/[^0-9]/g, '').slice(0, 6));
@@ -732,9 +700,8 @@ export default function LoginScreen() {
                   maxLength={6}
                 />
 
-                <ClayButton
-                  tone="sky"
-                  size="md"
+                <PeachButton
+                  fullWidth
                   disabled={forgotLoading}
                   onPress={async () => {
                     if (!resetIdentifier.trim()) {
@@ -759,7 +726,7 @@ export default function LoginScreen() {
                       setForgotErrorMsg(res.error || 'Incorrect or expired OTP.');
                     }
                   }}
-                  title={
+                  label={
                     forgotLoading
                       ? 'Verifying...'
                       : language === 'gu'
@@ -775,7 +742,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.modalInput}
                   placeholder={language === 'gu' ? 'નવો પાસવર્ડ (૬+ અક્ષરો)' : language === 'hi' ? 'नया पासवर्ड (6+ अक्षर)' : 'New password (min 6 chars)'}
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={newResetPassword}
                   onChangeText={(val) => {
                     setNewResetPassword(val);
@@ -787,7 +754,7 @@ export default function LoginScreen() {
                 <TextInput
                   style={styles.modalInput}
                   placeholder={language === 'gu' ? 'નવો પાસવર્ડ ફરીથી દાખલ કરો' : language === 'hi' ? 'नया पासवर्ड फिर से दर्ज करें' : 'Confirm new password'}
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={confirmResetPassword}
                   onChangeText={(val) => {
                     setConfirmResetPassword(val);
@@ -796,9 +763,8 @@ export default function LoginScreen() {
                   secureTextEntry
                   autoCapitalize="none"
                 />
-                <ClayButton
-                  tone="mint"
-                  size="md"
+                <PeachButton
+                  fullWidth
                   disabled={forgotLoading}
                   onPress={async () => {
                     if (newResetPassword.length < 8) {
@@ -831,7 +797,7 @@ export default function LoginScreen() {
                       setForgotErrorMsg(res.error || 'Could not reset password.');
                     }
                   }}
-                  title={
+                  label={
                     forgotLoading
                       ? 'Updating...'
                       : language === 'gu'
@@ -871,376 +837,75 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeContainer: {
-    flex: 1,
-    backgroundColor: kidPalette.tintSky,
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 22,
-    paddingTop: 12,
-    paddingBottom: 36,
-    width: '100%',
-    maxWidth: 480,
-    alignSelf: 'center',
-  },
-  topBar: {
+  ...authCloudStyles,
+  alreadyLoggedInBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    marginBottom: 16,
-  },
-  backButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#EFE7F8',
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
-  backButtonText: {
-    fontSize: 22,
-    fontWeight: '500',
-    color: '#3D3870',
-  },
-  langPill: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
+    backgroundColor: cloudColors.mint,
     borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderWidth: 1,
-    borderColor: '#EFE7F8',
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 1,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
-  langPillText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: kidTones.sky.text,
-  },
-  headerSection: {
-    alignItems: 'center',
-    marginBottom: 24,
-  },
-  badgeWrap: {
-    marginBottom: 12,
-  },
-  badgeInner: { width: 88, height: 88, borderRadius: 44, backgroundColor: '#FFD24A', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFE68C', borderBottomWidth: 7, borderBottomColor: '#D99A00', shadowColor: '#32235A', shadowOffset: { width: 3, height: 8 }, shadowOpacity: 0.16, shadowRadius: 10, elevation: 4 },
-  badgeIcon: {
-    fontSize: 34,
-  },
-  title: { fontSize: 30, fontWeight: '900', color: '#2B2757', textAlign: 'center', marginBottom: 6 },
-  subtitle: { fontSize: 16, fontWeight: '700', color: '#5F5A8E', textAlign: 'center', lineHeight: 23, paddingHorizontal: 12 },
-  formCard: {
-    ...claySurface('plain', 3),
-    paddingHorizontal: 22,
-    paddingVertical: 26,
-    marginBottom: 20,
-    backgroundColor: '#FFF9F0',
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 8,
-    borderBottomColor: '#E8D3B4',
-    borderRadius: 30,
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEF2F2',
-    borderWidth: 2,
-    borderColor: '#FECACA',
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 18,
-    gap: 8,
-    borderBottomWidth: 4,
-    borderBottomColor: '#FE7777',
-  },
-  errorText: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#DC2626',
-    lineHeight: 21,
-  },
-  inputGroup: {
-    marginBottom: 18,
-  },
-  inputLabel: { fontSize: 16, fontWeight: '900', color: '#2B2757', marginBottom: 7, marginLeft: 4 },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 2, borderColor: '#EEE6FA', borderBottomWidth: 5, borderBottomColor: '#DCCFEF', paddingLeft: 14, paddingRight: 8, height: 58, overflow: 'hidden' },
-  inputContainerError: {
-    borderColor: '#FF7563',
-    backgroundColor: '#FFF1F2',
-    borderBottomColor: '#CF4232',
-  },
-  fieldIconWrap: {
-    marginRight: 10,
-    width: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  fieldIcon: {
-    fontSize: 17,
-    marginRight: 10,
-  },
-  textInput: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-    paddingVertical: 0,
-    height: '100%',
-    backgroundColor: 'transparent',
-    ...webStyle({
-          outlineStyle: 'none',
-        }),
-  },
-  eyeBtn: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 4,
-  },
-  eyeIcon: {
-    fontSize: 18,
-  },
-  btnWrapper: {
-    marginTop: 8,
-    marginBottom: 18,
-  },
-  googleButton: {
-    height: 50,
-    borderRadius: 25,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    backgroundColor: '#FFFFFF',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    marginBottom: 18,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
-  googleBadge: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#4285F4',
-  },
-  googleButtonText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-  },
-  loadingContainer: {
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: kidTones.sky.tint,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-  },
-  loadingText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: kidTones.sky.text,
-  },
-  switchAuthRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  switchAuthPrompt: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
-  },
-  switchAuthLink: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: kidTones.sky.text,
-    textDecorationLine: 'underline',
-  },
-  guestButton: {
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 340,
-  },
-  guestButtonText: { fontSize: 16, fontWeight: '900', color: '#2B2757' },  alreadyLoggedInBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#F0FDF4',
+    padding: 10,
+    marginBottom: 14,
     borderWidth: 1.5,
-    borderColor: '#86EFAC',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 16,
+    borderColor: '#FFFFFF',
   },
-  alreadyLoggedInText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#166534',
-    flex: 1,
-  },
+  alreadyLoggedInText: { ...cloudFont('bold'), fontSize: 14, color: cloudColors.navy },
   logoutBannerBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#DC2626',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 10,
-    marginLeft: 8,
+    gap: 6,
+    minHeight: 40,
+    paddingHorizontal: 14,
+    borderRadius: 20,
+    backgroundColor: cloudColors.navy,
   },
-  logoutBannerBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#FFFFFF',
-  },
-  forgotLinkBtn: {
-    alignSelf: 'flex-end',
-    marginTop: 6,
-    paddingVertical: 2,
-  },
-  forgotLinkText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0284C7',
-  },
-  privacyFooterBtn: {
-    marginTop: 14,
-    paddingVertical: 8,
+  logoutBannerBtnText: { ...cloudFont('bold'), fontSize: 13, color: '#FFFFFF' },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: cloudColors.dim,
     alignItems: 'center',
+    justifyContent: 'center',
+    padding: 20,
   },
-  privacyFooterText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
-    textDecorationLine: 'underline',
+  modalCard: {
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: cloudColors.popupBottom,
+    borderRadius: 38,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    padding: 24,
+    gap: 12,
+    ...cloudShadow.popup,
   },
-  modalBackdrop: { backgroundColor: 'rgba(40, 30, 90, 0.62)', flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  modalCard: { width: '100%', maxWidth: 400, backgroundColor: '#FFF9F0', borderRadius: 30, padding: 22, gap: 12, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 8, borderBottomColor: '#E8D3B4' },
-  modalTitle: {
-    fontSize: 19,
-    fontWeight: '900',
-    color: '#2B2757',
-    textAlign: 'center',
-  },
-  modalDesc: {
-    fontSize: 15,
-    lineHeight: 20,
-    color: '#5F5A8E',
-    textAlign: 'center',
-  },
+  modalTitle: { ...cloudFont('extrabold'), fontSize: 22, color: cloudColors.navy, textAlign: 'center' },
+  modalDesc: { ...cloudFont('medium'), fontSize: 15, lineHeight: 22, color: cloudColors.grey, textAlign: 'center' },
   modalInput: {
+    ...cloudFont('semibold'),
+    minHeight: 58,
+    borderRadius: 20,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#E3D8F1',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    fontSize: 15,
-    color: '#2B2757',
+    borderColor: '#ECE9FB',
+    paddingHorizontal: 16,
+    fontSize: 16,
+    color: cloudColors.navy,
   },
-  modalErrorBox: {
-    backgroundColor: '#FEF2F2',
-    borderRadius: 10,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#FECACA',
-  },
-  modalErrorText: {
-    fontSize: 15,
-    color: '#DC2626',
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  modalSuccessBox: {
-    backgroundColor: '#F0FDF4',
-    borderRadius: 10,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#BBF7D0',
-  },
-  modalSuccessText: {
-    fontSize: 15,
-    color: '#15803D',
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  modalSwitchBtn: {
-    paddingVertical: 4,
-    alignItems: 'center',
-  },
-  modalSwitchText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0284C7',
-    textDecorationLine: 'underline',
-  },
-  modalCloseBtn: {
-    paddingVertical: 8,
-    alignItems: 'center',
-  },
-  modalCloseText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
-  },
+  modalSuccessBox: { backgroundColor: cloudColors.mint, borderRadius: 18, padding: 12 },
+  modalSuccessText: { ...cloudFont('semibold'), fontSize: 14, color: cloudColors.navy, textAlign: 'center' },
   modalAccountRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
     gap: 10,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
+    backgroundColor: cloudColors.lav,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    minHeight: 48,
   },
-  modalAccountLabel: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#3D3870',
-  },
-  modalEditLink: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0284C7',
-    textDecorationLine: 'underline',
-  },
+  modalAccountLabel: { ...cloudFont('semibold'), flex: 1, fontSize: 15, color: cloudColors.navy },
+  modalEditLink: { ...cloudFont('bold'), fontSize: 14, color: cloudColors.indigoBottom },
+  modalSwitchBtn: { alignSelf: 'center', minHeight: 44, justifyContent: 'center' },
+  modalSwitchText: { ...cloudFont('bold'), fontSize: 14, color: cloudColors.indigoBottom },
+  modalCloseBtn: { alignSelf: 'center', minHeight: 48, justifyContent: 'center', paddingHorizontal: 18 },
+  modalCloseText: { ...cloudFont('bold'), fontSize: 15, color: cloudColors.grey },
 });
-

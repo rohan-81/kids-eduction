@@ -1,13 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
+import { View, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { useApp } from '../src/context/AppContext';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-import { colors } from '../src/theme/colors';
-import { shadows } from '../src/theme/spacing';
-import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
+import { CloudEntrance, CloudFloat, CloudText, PeachButton } from '../src/components/cloud';
+import { cloudColors, cloudFont, cloudSpace } from '../src/theme/cloudTheme';
 
 export default function NotFoundScreen() {
   const router = useRouter();
@@ -38,20 +37,30 @@ export default function NotFoundScreen() {
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="notFoundGrad" />
       <View style={styles.container}>
-        <ClayPanel tone={clayCream} radius={30} lip={8} style={styles.cardOuter} faceStyle={styles.card}>
-          <Text style={styles.emoji}>🧭</Text>
-          <Text style={styles.title}>{title}</Text>
-          <Text style={styles.subtitle}>{subtitle}</Text>
-          <TouchableOpacity
-            style={styles.button}
-            onPress={() => router.replace('/home')}
-            activeOpacity={0.85}
-            accessibilityRole="button"
-            accessibilityLabel={btnText}
-          >
-            <Text style={styles.buttonText}>{btnText}</Text>
-          </TouchableOpacity>
-        </ClayPanel>
+        <CloudEntrance style={styles.hero}>
+          <View style={styles.digits} accessible={false} importantForAccessibility="no-hide-descendants">
+            <CloudText style={[styles.digit, styles.digitSoft]}>4</CloudText>
+            <CloudText style={[styles.digit, styles.digitPeach]}>0</CloudText>
+            <CloudText style={[styles.digit, styles.digitSoft]}>4</CloudText>
+          </View>
+          <CloudFloat style={styles.artWrap}>
+            <Image source={require('../assets/images/magic/3d_elephant.webp')} contentFit="contain" style={styles.art} />
+          </CloudFloat>
+          <CloudText variant="h1" align="center" accessibilityRole="header" style={styles.title}>
+            {title}
+          </CloudText>
+          <CloudText variant="body" align="center">
+            {subtitle}
+          </CloudText>
+        </CloudEntrance>
+        <PeachButton
+          label={btnText}
+          icon="home"
+          fullWidth
+          accessibilityLabel={btnText}
+          onPress={() => router.replace('/home')}
+          style={styles.button}
+        />
       </View>
     </SafeAreaView>
   );
@@ -61,35 +70,27 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: 'transparent' },
   container: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
+    width: '100%',
+    maxWidth: 480,
+    alignSelf: 'center',
+    paddingHorizontal: cloudSpace.screen,
+    paddingBottom: 24,
   },
-  card: { padding: 28, alignItems: 'center' },
-  emoji: {
-    fontSize: 56,
-    marginBottom: 12,
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  digits: { flexDirection: 'row', alignItems: 'center', marginBottom: -46 },
+  digit: {
+    ...cloudFont('extrabold', 'en'),
+    fontSize: 132,
+    lineHeight: 140,
+    letterSpacing: -6,
+    textShadowColor: '#FFFFFF',
+    textShadowOffset: { width: 0, height: 6 },
+    textShadowRadius: 0,
   },
-  title: { fontSize: 24, fontWeight: '900', color: '#2B2757', textAlign: 'center', marginBottom: 8 },
-  subtitle: { fontSize: 16, fontWeight: '700', color: '#5F5A8E', textAlign: 'center', lineHeight: 23, marginBottom: 24 },
-  button: {
-    minHeight: 54,
-    paddingHorizontal: 28,
-    paddingVertical: 12,
-    borderRadius: 22,
-    backgroundColor: '#7FD86C',
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A835',
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-  },
-  buttonText: {
-    color: '#1F5A14',
-    fontSize: 17,
-    fontWeight: '900',
-  },
-  cardOuter: { width: '100%', maxWidth: 420 },
+  digitSoft: { color: '#D4D0F7' },
+  digitPeach: { color: cloudColors.peachHighlight },
+  artWrap: { width: 120, height: 120, marginBottom: 10 },
+  art: { width: 120, height: 120 },
+  title: { marginBottom: 2 },
+  button: { marginTop: 12 },
 });
-

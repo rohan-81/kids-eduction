@@ -1,23 +1,45 @@
 import React from 'react';
-import { StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { ClayBlock } from '../clay/ClayBlock';
-import { ClayEntrance } from '../clay/ClayEntrance';
-import { clayInk, clayTones, type ClayTone, type ClayToneName } from '../../theme/clayTheme';
+import { StyleProp, StyleSheet, TextStyle, View, ViewStyle } from 'react-native';
+import { ScriptText as Text } from './ScriptText';
+import { clayInk, type ClayTone, type ClayToneName } from '../../theme/clayTheme';
+import { cloudColors, cloudFont, cloudTints, type CloudTint } from '../../theme/cloudTheme';
+import { CloudEntrance, CloudIcon, GlassCard, GradientFill } from '../cloud';
 
 /**
- * Account / reward / parent / settings screens: a few composed clay pieces so every
- * screen shares the same panels, rows, round icons and inputs (A2 Toy-box Clay).
+ * Account / reward / parent / settings screens: a few composed pieces so every screen shares
+ * the same panels, rows, round icons and inputs. The names stay "Clay" for compatibility, but
+ * everything now renders in the P3 Cloud Glass look (frosted glass, pastel tints, navy ink).
  */
 
-/** Warm cream clay (reward card / big panels). */
+/** Warm cream panel (reward card / big panels) -> plain frosted glass. */
 export const clayCream: ClayTone = { c: '#FFFBF4', hi: '#FFFFFF', lo: '#FFF2DF', d: '#EAD6B8', ink: clayInk.ink };
-/** Soft lilac-white clay for secondary panels. */
+/** Soft white panel for secondary panels -> plain frosted glass. */
 export const clayCloud: ClayTone = { c: '#FFFFFF', hi: '#FFFFFF', lo: '#F8F4FF', d: '#E4D9F3', ink: clayInk.ink };
-/** Golden glow for earned rewards. */
+/** Golden glow for earned rewards -> sun tint. */
 export const clayGold: ClayTone = { c: '#FFD24A', hi: '#FFE68C', lo: '#FFC42E', d: '#D99A00', ink: '#6B3300' };
 
 export type KitTone = ClayToneName | ClayTone;
+
+const NAMED_TINT: Record<ClayToneName, CloudTint> = {
+  orange: 'peach',
+  pink: 'rose',
+  sky: 'blue',
+  green: 'mint',
+  purple: 'lav',
+  teal: 'mint',
+  yellow: 'sun',
+  coral: 'rose',
+  button: 'sun',
+  white: 'glass',
+};
+
+/** Map an old clay tone to its Cloud Glass tint. */
+export function kitTint(tone?: KitTone): CloudTint {
+  if (!tone) return 'glass';
+  if (typeof tone === 'string') return NAMED_TINT[tone] ?? 'glass';
+  if (tone === clayGold) return 'sun';
+  return 'glass';
+}
 
 interface PanelProps {
   tone?: KitTone;
@@ -32,12 +54,11 @@ interface PanelProps {
   children?: React.ReactNode;
 }
 
-/** Big clay panel (one shadow + lip), with optional staggered entrance. */
+/** Big frosted glass panel (one soft shadow), with optional staggered entrance. */
 export const ClayPanel: React.FC<PanelProps> = ({
   tone = clayCloud,
   index,
-  radius = 26,
-  lip = 6,
+  radius = 28,
   style,
   faceStyle,
   onPress,
@@ -45,39 +66,43 @@ export const ClayPanel: React.FC<PanelProps> = ({
   accessibilityLabel,
   children,
 }) => {
-  const block = (
-    <ClayBlock
-      tone={tone}
+  const card = (
+    <GlassCard
+      tint={kitTint(tone)}
       radius={radius}
-      lip={lip}
+      padding={0}
       onPress={onPress}
       testID={testID}
       accessibilityLabel={accessibilityLabel}
-      style={index === undefined ? style : undefined}
-      faceStyle={[kit.panelFace, faceStyle]}
+      containerStyle={index === undefined ? style : undefined}
+      style={[kit.panelFace, onPress || index !== undefined ? null : style, faceStyle]}
     >
       {children}
-    </ClayBlock>
+    </GlassCard>
   );
-  if (index === undefined) return block;
+  if (index === undefined) return card;
   return (
-    <ClayEntrance index={index} style={style}>
-      {block}
-    </ClayEntrance>
+    <CloudEntrance index={index} style={style}>
+      {card}
+    </CloudEntrance>
   );
 };
 
-/** Round clay bubble holding an icon/emoji. */
+/** Round tinted bubble holding an icon/emoji. */
 export const ClayIconBadge: React.FC<{ tone?: KitTone; size?: number; children?: React.ReactNode; style?: StyleProp<ViewStyle> }> = ({
   tone = 'sky',
   size = 46,
   children,
   style,
-}) => (
-  <ClayBlock tone={tone} radius={size / 2} lip={4} style={[{ width: size, height: size + 7 }, style]} faceStyle={kit.badgeFace}>
-    {children}
-  </ClayBlock>
-);
+}) => {
+  const tint = kitTint(tone);
+  return (
+    <View style={[kit.badge, { width: size, height: size, borderRadius: size / 2 }, style]}>
+      {tint !== 'glass' ? <GradientFill colors={cloudTints[tint]} angle={160} radius={size / 2} /> : null}
+      {children}
+    </View>
+  );
+};
 
 interface RowProps {
   icon?: React.ReactNode;
@@ -95,7 +120,7 @@ interface RowProps {
   chevron?: boolean;
 }
 
-/** Menu / settings row: round clay icon, bold title, small subtitle, chevron or custom right part. */
+/** Menu / settings row: round tinted icon, bold title, small subtitle, chevron or custom right part. */
 export const ClayRow: React.FC<RowProps> = ({
   icon,
   iconTone = 'sky',
@@ -114,8 +139,8 @@ export const ClayRow: React.FC<RowProps> = ({
   <ClayPanel
     tone={tone}
     index={index}
-    radius={22}
-    lip={5}
+    radius={24}
+    lip={0}
     onPress={onPress}
     testID={testID}
     accessibilityLabel={accessibilityLabel ?? title}
@@ -137,14 +162,14 @@ export const ClayRow: React.FC<RowProps> = ({
   </ClayPanel>
 );
 
-/** Small round sky chevron used at the end of rows. */
-export const ClayChevron: React.FC<{ tone?: ClayToneName }> = ({ tone = 'sky' }) => (
-  <View style={[kit.chev, { backgroundColor: clayTones[tone].c, borderBottomColor: clayTones[tone].d, borderTopColor: clayTones[tone].hi }]}>
-    <Ionicons name="chevron-forward" size={18} color="#FFFFFF" />
+/** Small round navy chevron used at the end of rows. */
+export const ClayChevron: React.FC<{ tone?: ClayToneName }> = () => (
+  <View style={kit.chev}>
+    <CloudIcon name="chevronRight" size={18} color={cloudColors.white} />
   </View>
 );
 
-/** Bold rounded section heading, optional right action node. */
+/** Section heading (Cloud H2, navy), optional right action node. */
 export const ClaySectionTitle: React.FC<{ title: string; right?: React.ReactNode; style?: StyleProp<ViewStyle>; emoji?: string }> = ({
   title,
   right,
@@ -160,51 +185,57 @@ export const ClaySectionTitle: React.FC<{ title: string; right?: React.ReactNode
   </View>
 );
 
-/** Inner "plate": a lighter inset area inside a clay panel (tips, info boxes). */
+/** Inner "plate": a soft tinted inset area inside a panel (tips, info boxes). */
 export function clayInset(tone: ClayToneName | 'cream' = 'cream'): ViewStyle {
-  if (tone === 'cream') {
-    return { backgroundColor: '#FFF4E2', borderRadius: 18, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 3, borderBottomColor: '#F0DDBD' };
-  }
-  const t = clayTones[tone];
-  return { backgroundColor: t.hi, borderRadius: 18, borderWidth: 2, borderColor: 'rgba(255,255,255,0.7)', borderBottomWidth: 3, borderBottomColor: t.lo };
+  const tint: CloudTint = tone === 'cream' ? 'lav' : NAMED_TINT[tone] ?? 'lav';
+  return {
+    backgroundColor: tint === 'glass' ? 'rgba(255,255,255,0.7)' : cloudTints[tint][1],
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+  };
 }
 
-/** White clay text field shell. */
+/** White text field shell (58 high, radius 20). */
 export const clayInput: ViewStyle = {
   backgroundColor: '#FFFFFF',
   borderRadius: 20,
-  borderWidth: 2,
-  borderColor: '#EEE6FA',
-  borderBottomWidth: 5,
-  borderBottomColor: '#DCCFEF',
-  minHeight: 56,
+  borderWidth: 1.5,
+  borderColor: '#ECE9FB',
+  minHeight: 58,
 };
 
 export const clayText = StyleSheet.create({
-  h1: { color: clayInk.ink, fontSize: 26, fontWeight: '900', letterSpacing: 0.2 },
-  h2: { color: clayInk.ink, fontSize: 21, fontWeight: '900' },
-  h3: { color: clayInk.ink, fontSize: 17, fontWeight: '900' },
-  body: { color: clayInk.sub, fontSize: 15, lineHeight: 22, fontWeight: '700' },
-  small: { color: clayInk.muted, fontSize: 15, fontWeight: '700' },
+  h1: { ...cloudFont('extrabold'), color: cloudColors.navy, fontSize: 26, letterSpacing: -0.3 },
+  h2: { ...cloudFont('extrabold'), color: cloudColors.navy, fontSize: 21 },
+  h3: { ...cloudFont('bold'), color: cloudColors.navy, fontSize: 17 },
+  body: { ...cloudFont('medium'), color: cloudColors.grey, fontSize: 15, lineHeight: 22 },
+  small: { ...cloudFont('semibold'), color: cloudColors.grey, fontSize: 15 },
 });
 
 const kit = StyleSheet.create({
-  panelFace: { padding: 16 },
-  badgeFace: { alignItems: 'center', justifyContent: 'center' },
-  rowOuter: { marginBottom: 10 },
-  rowFace: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, gap: 12 },
-  rowText: { flex: 1, minWidth: 0 },
-  rowTitle: { color: clayInk.ink, fontSize: 17, fontWeight: '900' },
-  rowSub: { color: clayInk.sub, fontSize: 15, fontWeight: '600', marginTop: 2, lineHeight: 20 },
-  chev: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+  panelFace: { padding: 18 },
+  badge: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 1.5,
-    borderBottomWidth: 4,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    overflow: 'hidden',
+  },
+  rowOuter: { marginBottom: 10 },
+  rowFace: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 14, gap: 12, minHeight: 66 },
+  rowText: { flex: 1, minWidth: 0 },
+  rowTitle: { ...cloudFont('bold'), color: cloudColors.navy, fontSize: 17 },
+  rowSub: { ...cloudFont('medium'), color: cloudColors.grey, fontSize: 15, marginTop: 2, lineHeight: 20 },
+  chev: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.navy,
   },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, marginBottom: 12, gap: 10 },
-  sectionTitle: { flex: 1, color: clayInk.ink, fontSize: 22, fontWeight: '900', letterSpacing: 0.2 },
+  sectionTitle: { ...cloudFont('extrabold'), flex: 1, color: cloudColors.navy, fontSize: 21 },
 });

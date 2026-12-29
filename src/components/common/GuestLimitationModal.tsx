@@ -13,7 +13,8 @@ import { soundEffects } from '../../services/soundEffects';
 import * as Art from '../art3d/Art3D';
 import { ClayBadgeToken } from '../SubjectBadgeIcons';
 import { webStyle } from '../../utils/webStyle';
-import { clayInk, clayModal, clayButtonFace, clayButtonText, clayTones } from '../../theme/clayTheme';
+import { cloudButtonFace, cloudButtonText, cloudColors, cloudFont, cloudModal } from '../../theme/cloudTheme';
+import { GradientFill } from '../cloud/primitives';
 
 /** Feature-lock icons (kept as emoji ids in data) rendered as 3D vector art. */
 const LOCK_ART: Record<string, React.FC<{ size?: number }>> = {
@@ -166,21 +167,21 @@ export function GuestLimitationModal({
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalCard}>
-          {/* Top Emoji Mascot Bubble */}
-          <View style={styles.emojiBubble}>
-            {React.createElement(LOCK_ART[details.icon] ?? Art.StarArt, { size: 58 })}
+          {/* 3D art floating over the card's top edge */}
+          <View style={styles.emojiBubble} pointerEvents="none">
+            {React.createElement(LOCK_ART[details.icon] ?? Art.StarArt, { size: 84 })}
           </View>
 
           {/* Badge */}
           <View style={styles.badgePill}>
-            <Text style={styles.badgePillText}>{details.badgeText}</Text>
+            <Text style={[styles.badgePillText, cloudFont('bold', language)]}>{details.badgeText}</Text>
           </View>
 
           {/* Title */}
-          <Text style={styles.titleText}>{details.title}</Text>
+          <Text style={[styles.titleText, cloudFont('extrabold', language)]}>{details.title}</Text>
 
           {/* Description */}
-          <Text style={styles.descText}>{details.desc}</Text>
+          <Text style={[styles.descText, cloudFont('medium', language)]}>{details.desc}</Text>
 
           {/* Feature Highlights List */}
           <View style={styles.benefitBox}>
@@ -188,7 +189,7 @@ export function GuestLimitationModal({
               <View style={styles.benefitIcon}>
                 <ClayBadgeToken art={Art.StarArt} tone="gold" size={26} />
               </View>
-              <Text style={styles.benefitLabel}>
+              <Text style={[styles.benefitLabel, cloudFont('semibold', language)]}>
                 {language === 'gu'
                   ? '૧૦૦% મફત પેરન્ટ એકાઉન્ટ (કોઈ ચાર્જ નથી)'
                   : language === 'hi'
@@ -200,7 +201,7 @@ export function GuestLimitationModal({
               <View style={styles.benefitIcon}>
                 <ClayBadgeToken art={Art.CloudArt} tone="sky" size={26} />
               </View>
-              <Text style={styles.benefitLabel}>
+              <Text style={[styles.benefitLabel, cloudFont('semibold', language)]}>
                 {language === 'gu'
                   ? 'ક્લાઉડ સેવ: સ્ટાર્સ અને કોઈન્સ ક્યારેય ભૂંસાશે નહીં'
                   : language === 'hi'
@@ -212,7 +213,7 @@ export function GuestLimitationModal({
               <View style={styles.benefitIcon}>
                 <ClayBadgeToken art={Art.GamepadArt} tone="lavender" size={26} />
               </View>
-              <Text style={styles.benefitLabel}>
+              <Text style={[styles.benefitLabel, cloudFont('semibold', language)]}>
                 {language === 'gu'
                   ? 'અમર્યાદિત રમતો અને સ્પ્લિટ-સ્ક્રીન ક્વિઝ'
                   : language === 'hi'
@@ -228,7 +229,8 @@ export function GuestLimitationModal({
             onPress={handleRegister}
             activeOpacity={0.88}
           >
-            <Text style={styles.primaryBtnText}>
+            <GradientFill colors={['#FFB98E', '#F79A63']} radius={28} />
+            <Text style={[styles.primaryBtnText, cloudFont('bold', language)]}>
               {language === 'gu'
                 ? 'મફત એકાઉન્ટ બનાવો'
                 : language === 'hi'
@@ -242,7 +244,7 @@ export function GuestLimitationModal({
             onPress={handleCancel}
             activeOpacity={0.7}
           >
-            <Text style={styles.secondaryBtnText}>
+            <Text style={[styles.secondaryBtnText, cloudFont('bold', language)]}>
               {language === 'gu' ? 'પછી કરીશું / રદ કરો' : language === 'hi' ? 'बाद में करेंगे / रद्द' : 'Maybe Later / Close'}
             </Text>
           </TouchableOpacity>
@@ -254,101 +256,87 @@ export function GuestLimitationModal({
 
 const styles = StyleSheet.create({
   modalOverlay: {
-    ...clayModal.overlay,
+    ...cloudModal.overlay,
   },
   modalCard: {
-    ...clayModal.card,
+    ...cloudModal.card,
     width: '100%',
     maxWidth: 440,
-    paddingTop: 36,
-    paddingBottom: 24,
-    paddingHorizontal: 24,
+    marginTop: 48,
+    paddingTop: 52,
+    paddingBottom: 22,
+    paddingHorizontal: 22,
     alignItems: 'center',
   },
   emojiBubble: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: '#EEF2FF',
-    borderWidth: 3,
-    borderColor: '#C7D2FE',
+    position: 'absolute',
+    top: -50,
+    width: 96,
+    height: 96,
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 14,
   },
   badgePill: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    backgroundColor: cloudColors.peachTint,
     paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 20,
+    paddingVertical: 5,
+    borderRadius: 14,
     marginBottom: 10,
   },
   badgePillText: {
-    color: '#B45309',
-    fontSize: 12.5,
-    fontWeight: '500',
-    letterSpacing: 0.3,
+    color: '#C2652E',
+    fontSize: 13,
   },
   titleText: {
-    ...clayModal.title,
-    fontSize: 23,
+    ...cloudModal.title,
+    fontSize: 24,
     textAlign: 'center',
-    marginBottom: 10,
+    marginBottom: 8,
     lineHeight: 31,
   },
   descText: {
-    ...clayModal.body,
+    ...cloudModal.body,
     textAlign: 'center',
     marginBottom: 16,
   },
   benefitBox: {
     width: '100%',
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     padding: 14,
-    marginBottom: 20,
-    gap: 8,
+    marginBottom: 18,
+    gap: 10,
   },
   benefitRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   benefitIcon: {
-    marginRight: 8,
+    marginRight: 10,
   },
   benefitLabel: {
-    fontSize: 13,
-    color: '#334155',
-    fontWeight: '600',
+    fontSize: 14,
+    lineHeight: 19,
+    color: cloudColors.navy,
     flex: 1,
   },
   primaryBtn: {
-    ...clayButtonFace('green'),
+    ...cloudButtonFace('peach'),
     width: '100%',
-    minHeight: 56,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: 10,
     ...(webStyle({ cursor: 'pointer' })),
   },
   primaryBtnText: {
-    ...clayButtonText('green'),
-    fontSize: 18,
+    ...cloudButtonText('peach'),
   },
   secondaryBtn: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 16,
+    ...cloudButtonFace('ghost'),
+    width: '100%',
   },
   secondaryBtnText: {
-    color: clayInk.sub,
-    fontSize: 15,
-    fontWeight: '800',
+    ...cloudButtonText('ghost'),
+    fontSize: 16,
   },
 });

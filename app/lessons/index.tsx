@@ -25,9 +25,11 @@ import { LESSONS, getLessonsByCategory, getLessonAudio, getLessonDisplayLabels }
 import { LessonItem } from '../../src/types';
 import { apiService } from '../../src/services/apiService';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
-import { ImageFrame, ClayProgressBar, ClaySparkle } from '../../src/components/clay';
-import { clayTones, clayInk, clayButtonFace, clayButtonText, type ClayToneName } from '../../src/theme/clayTheme';
-import { claySurface, kidRadii, kidBackdrops } from '../../src/theme/kidTheme';
+import { ImageFrame } from '../../src/components/clay';
+import { ProgressBar } from '../../src/components/cloud/IndigoBanner';
+import { HighlightHeadline, ProgressRing } from '../../src/components/cloud/Badges';
+import { GradientFill } from '../../src/components/cloud/primitives';
+import { Glyph } from '../../src/components/fun';
 import { renderGKCardVisual, formatGKCardTitle } from '../../src/components/GKCardVisuals';
 import { renderMathCardVisual } from '../../src/components/MathCardVisuals';
 import { renderLesson3DVisual } from '../../src/components/Lesson3DVisuals';
@@ -103,22 +105,31 @@ import * as Art from '../../src/components/art3d/Art3D';
 import { webStyle } from '../../src/utils/webStyle';
 import { HorizontalScrollRow } from '../../src/components/common/HorizontalScrollRow';
 import type { ImageAsset } from '../../src/utils/remoteAssets';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from '../../src/components/cloud/CloudText';
+import { cloudFont, cloudColors, cloudGradients, cloudShadow, cloudTints, type CloudTint, type CloudWeight } from '../../src/theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 
-// A2 Toy-box Clay tile palette: coloured clay face (bg), darker lip (border), white name plate.
-/** Maps the old category accent hex codes onto the A2 clay palette (visual only). */
-const ACCENT_TO_CLAY: Record<string, ClayToneName> = {
-  '#059669': 'green', '#16A34A': 'green', '#0D9488': 'teal',
-  '#EA580C': 'orange', '#D97706': 'yellow', '#B45309': 'orange',
-  '#2563EB': 'sky', '#0284C7': 'sky',
-  '#7C3AED': 'purple', '#E11D48': 'pink', '#DC2626': 'coral',
-};
-const accentTone = (hex?: string): ClayToneName => (hex && ACCENT_TO_CLAY[hex.toUpperCase()]) || 'purple';
-/** Readable count-badge text for a clay tone (coral's own ink is white). */
-const badgeInk = (hex?: string): string => {
-  const t = accentTone(hex);
-  return t === 'coral' ? clayTones.coral.d : clayTones[t].ink;
-};
+/** Cloud Glass card tints, cycled per lesson tile (gentle 160deg gradient). */
+const CLOUD_CARD_TINTS: CloudTint[] = ['lav', 'peach', 'mint', 'blue', 'sun', 'rose'];
 
 export const CARD_PASTEL_THEMES = [
   { bg: '#5CC6FF', border: '#2D93D6', text: '#0B4A75', pillBg: 'rgba(255,255,255,0.9)', pillText: '#2D93D6', hi: '#8ED7FF' }, // Sky
@@ -422,7 +433,7 @@ const LessonGridCard = React.memo<LessonGridCardProps>(({
   const isGKCategory = item.categoryId.startsWith('gk-') || item.categoryId === 'gk';
   const gkTitleInfo = isGKCategory ? formatGKCardTitle(item, language) : null;
   const { primaryLabel, secondaryBracket } = getLessonDisplayLabels(item, language);
-  const cardTheme = CARD_PASTEL_THEMES[idx % CARD_PASTEL_THEMES.length];
+  const cardTint = CLOUD_CARD_TINTS[idx % CLOUD_CARD_TINTS.length];
 
   const renderVisual = () => {
     const isPatternLesson = item.id.startsWith('cs-pattern');
@@ -447,7 +458,7 @@ const LessonGridCard = React.memo<LessonGridCardProps>(({
           emoji={item.symbol}
           variant="card"
           tone="sky"
-          style={[styles.cardImageContainer, shadows.soft]}
+          style={styles.cardImageContainer}
         />
       );
     }
@@ -462,95 +473,99 @@ const LessonGridCard = React.memo<LessonGridCardProps>(({
 
     return (
       <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 64, marginVertical: 2 }}>
-        <Text style={[styles.symbolText3D, { textShadowColor: cardTheme.border }]}>{displaySymbol}</Text>
+        <CText style={styles.symbolText3D}>{displaySymbol}</CText>
       </View>
     );
   };
+
+  const startLabel = language === 'gu' ? 'શરૂ' : language === 'hi' ? 'शुरू' : 'Start';
 
   return (
     <TouchableOpacity
       style={[
         styles.card3D,
-        {
-          width: gridItemWidth,
-          backgroundColor: cardTheme.bg,
-          borderTopColor: cardTheme.hi,
-          borderLeftColor: cardTheme.hi,
-          borderBottomColor: cardTheme.border,
-        },
-        webStyle({
-          boxShadow: `4px 12px 16px rgba(50,35,90,0.16)`,
-          cursor: 'pointer',
-        }),
+        { width: gridItemWidth },
+        isCompleted && styles.card3DDone,
+        webStyle({ cursor: 'pointer' }),
       ]}
       onPress={() => onOpenLesson(item)}
       activeOpacity={0.85}
       accessibilityRole={Platform.OS === 'web' ? undefined : 'button'}
       accessibilityLabel={primaryLabel}
     >
-      <View style={styles.cardHeaderRow}>
-        <View style={[styles.cardTagPill, { backgroundColor: cardTheme.pillBg }]}>
-          <Text style={[styles.cardTagText, { color: cardTheme.pillText }]}>
-            #{formatNumberDigits(idx + 1, language)}
-          </Text>
+      {/* Tinted symbol tile */}
+      <View style={styles.cardCenterVisualWrap}>
+        <GradientFill colors={cloudTints[cardTint]} angle={160} radius={22} />
+        <View style={styles.cardVisualScale}>{renderVisual()}</View>
+        <View style={styles.cardTagPill}>
+          <CText style={styles.cardTagText}>
+            {formatNumberDigits(idx + 1, language)}
+          </CText>
         </View>
-        {isCompleted && (
-          <View style={[styles.checkBadge3D, shadows.soft]}>
-            <AppIcon name="star" size={14} />
-          </View>
-        )}
       </View>
-
-      <View style={styles.cardCenterVisualWrap}>{renderVisual()}</View>
 
       <View style={[styles.cardBottomRow, styles.cardNamePlate]}>
         <View style={styles.cardTextCol}>
           {isGKCategory && gkTitleInfo ? (
             <>
-              <Text style={styles.cardPrimaryTitle} numberOfLines={2}>
+              <CText style={styles.cardPrimaryTitle} numberOfLines={2}>
                 {gkTitleInfo.primaryName}
-              </Text>
+              </CText>
               {gkTitleInfo.detailPill ? (
-                <View style={[styles.gkDetailPill, { backgroundColor: cardTheme.pillBg }]}>
-                  <Text style={[styles.gkDetailPillText, { color: cardTheme.pillText }]} numberOfLines={1}>
+                <View style={styles.gkDetailPill}>
+                  <CText style={styles.gkDetailPillText} numberOfLines={1}>
                     {gkTitleInfo.detailPill}
-                  </Text>
+                  </CText>
                 </View>
               ) : null}
               {gkTitleInfo.localSub ? (
-                <Text style={styles.cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail">
+                <CText style={styles.cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail">
                   {gkTitleInfo.localSub}
-                </Text>
+                </CText>
               ) : null}
             </>
           ) : (
             <>
-              <Text style={styles.cardPrimaryTitle} numberOfLines={2} ellipsizeMode="tail">
+              <CText style={styles.cardPrimaryTitle} numberOfLines={2} ellipsizeMode="tail">
                 {primaryLabel}
-              </Text>
+              </CText>
               {secondaryBracket ? (
-                <Text style={styles.cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail">
+                <CText style={styles.cardSecondaryTitle} numberOfLines={2} ellipsizeMode="tail">
                   {secondaryBracket}
-                </Text>
+                </CText>
               ) : null}
             </>
           )}
         </View>
 
         <TouchableOpacity
-          style={[styles.quickAudioBtn, { backgroundColor: cardTheme.bg, borderBottomColor: cardTheme.border }]}
+          style={styles.quickAudioBtn}
           onPress={(e) => onQuickPlay(e, item)}
           hitSlop={{ top: 9, bottom: 9, left: 9, right: 9 }}
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel={language === 'gu' ? `${primaryLabel}નો અવાજ સાંભળો` : language === 'hi' ? `${primaryLabel} की आवाज़ सुनें` : `Play sound for ${primaryLabel}`}
         >
-          <AppIcon name="speaker" size={16} />
+          <Glyph name="volume" size={20} color={cloudColors.navy} strokeWidth={2.6} />
         </TouchableOpacity>
+
+        {isCompleted ? (
+          <View style={styles.checkBadge3D} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <ProgressRing value={1} total={1} size={48} stroke={5} tone="green" label="✓" />
+          </View>
+        ) : (
+          <View style={styles.startPill} pointerEvents="none">
+            <GradientFill colors={cloudGradients.peach} angle={180} radius={22} />
+            <CText style={styles.startPillText} numberOfLines={1}>{startLabel}</CText>
+          </View>
+        )}
       </View>
     </TouchableOpacity>
   );
 });
+
+/** Vertical gap between single-column lesson rows (phones). */
+const LessonRowGap = () => <View style={{ height: 12 }} />;
 
 export default function CategoryLessonsScreen() {
   const router = useRouter();
@@ -813,7 +828,7 @@ export default function CategoryLessonsScreen() {
   const lessonCount = displayedLessons.length;
   const numGridCols =
     width < 720
-      ? 2
+      ? 1
       : lessonCount === 6
         ? 3
         : lessonCount === 8
@@ -1625,61 +1640,54 @@ export default function CategoryLessonsScreen() {
 
   const listHeaderElement = (
     <>
+        <HighlightHeadline
+          before={language === 'gu' ? 'ચાલો ' : language === 'hi' ? 'चलो ' : "Let's "}
+          highlight={language === 'gu' ? 'શીખીએ' : language === 'hi' ? 'सीखें' : 'learn'}
+          after="!"
+          color="lav"
+          style={styles.pageHeadline}
+        />
         {/* 3D Vibrant Gamified Hero Banner Matching Screenshot 1 Design */}
         <View
           style={[
             styles.heroBanner,
             isMobile && styles.heroBannerMobile,
-            webStyle({
-              boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.6), 0 7px 0 #E6DCF2, 4px 16px 18px rgba(50,35,90,0.16)',
-            }),
           ]}
         >
+          <GradientFill colors={cloudGradients.indigo} angle={135} radius={30} />
           {/* Left Column: Title, Subtitle & Gamified Progress */}
           <View style={styles.heroContentCol}>
-            <Text style={styles.heroTitle}>{categoryHeaderTitle}</Text>
-            <Text style={styles.heroSubtitle}>{categorySubtitle}</Text>
+            <CText style={styles.heroTitle}>{categoryHeaderTitle}</CText>
+            <CText style={styles.heroSubtitle}>{categorySubtitle}</CText>
 
             {/* Visual Progress Bar Track with Stars */}
             <View style={styles.progressSection}>
-              <ClayProgressBar
-                tone={accentTone(catTheme.accent)}
-                height={14}
-                progress={Math.min(100, Math.max(0, activePercent)) / 100}
+              <ProgressBar
+                tone="banner"
+                height={12}
+                value={Math.min(100, Math.max(0, activePercent)) / 100}
               />
               <View style={styles.progressInfoRow}>
-                <Text style={styles.progressText}>
+                <CText style={styles.progressText}>
                   {language === 'gu'
                     ? `${toGujDigits(activeCompletedCount)} / ${toGujDigits(activeTotalCount)} પાઠ પૂર્ણ`
                     : language === 'hi'
                       ? `${toHiDigits(activeCompletedCount)} / ${toHiDigits(activeTotalCount)} पाठ पूरे`
                       : `${activeCompletedCount} / ${activeTotalCount} lessons completed`}
-                </Text>
+                </CText>
               </View>
             </View>
           </View>
 
           {/* Right Column: 3D Illustration & Percentage Ring */}
           <View style={styles.heroRightBadge}>
-            <View pointerEvents="none" style={styles.heroSparkle}>
-              <ClaySparkle size={16} color={clayTones.yellow.c} />
-            </View>
-            <View
-              style={[
-                styles.emojiCircle,
-                {
-                  backgroundColor: clayTones[accentTone(catTheme.accent)].hi,
-                  borderColor: '#FFFFFF',
-                  borderBottomColor: clayTones[accentTone(catTheme.accent)].d,
-                },
-              ]}
-            >
+            <View style={styles.emojiCircle}>
               {renderCategoryBadgeIcon(currentCategory.id, 46, subcategoryId || activeTopicTab, mathOperation)}
             </View>
-            <View style={[styles.percentPill, clayButtonFace(accentTone(catTheme.accent), 14)]}>
-              <Text style={[styles.percentText, clayButtonText(accentTone(catTheme.accent))]}>
+            <View style={styles.percentPill}>
+              <CText style={styles.percentText}>
                 {formatNumberDigits(activePercent, language)}%
-              </Text>
+              </CText>
             </View>
           </View>
         </View>
@@ -1719,8 +1727,7 @@ export default function CategoryLessonsScreen() {
                         style={[
                           styles.mathOpButton,
                           isSelected
-                            ? clayButtonFace(accentTone(op.accentColor), 25)
-                            : styles.mathOpButtonIdle,
+                            ? styles.mathOpButtonActive : styles.mathOpButtonIdle,
                         ]}
                         onPress={() => {
                           soundEffects.playBubblePop();
@@ -1729,30 +1736,28 @@ export default function CategoryLessonsScreen() {
                         activeOpacity={0.85}
                       >
                         <VisualArt value={op.symbol} size={22} textStyle={styles.mathOpEmoji} />
-                        <Text
+                        <CText
                           style={[
                             styles.mathOpText,
-                            isSelected ? clayButtonText(accentTone(op.accentColor)) : { color: clayInk.ink },
+                            isSelected ? styles.mathOpTextActive : null,
                           ]}
                         >
                           {opLabel}
-                        </Text>
+                        </CText>
                         <View
                           style={[
                             styles.mathOpBadge,
-                            isSelected
-                              ? { backgroundColor: 'rgba(255,255,255,0.55)' }
-                              : { backgroundColor: clayTones[accentTone(op.accentColor)].hi },
+                            isSelected && styles.mathOpBadgeActive,
                           ]}
                         >
-                          <Text
+                          <CText
                             style={[
                               styles.mathOpBadgeText,
-                              { color: badgeInk(op.accentColor) },
+                              isSelected && styles.mathOpTextActive,
                             ]}
                           >
                             {formatNumberDigits(op.count, language)}
-                          </Text>
+                          </CText>
                         </View>
                       </TouchableOpacity>
                     );
@@ -1786,8 +1791,7 @@ export default function CategoryLessonsScreen() {
                         style={[
                           styles.mathOpButton,
                           isSelected
-                            ? clayButtonFace(accentTone(tab.accentColor), 25)
-                            : styles.mathOpButtonIdle,
+                            ? styles.mathOpButtonActive : styles.mathOpButtonIdle,
                         ]}
                         onPress={() => {
                           soundEffects.playBubblePop();
@@ -1797,30 +1801,28 @@ export default function CategoryLessonsScreen() {
                         activeOpacity={0.85}
                       >
                         <VisualArt value={tab.symbol} size={22} textStyle={styles.mathOpEmoji} />
-                        <Text
+                        <CText
                           style={[
                             styles.mathOpText,
-                            isSelected ? clayButtonText(accentTone(tab.accentColor)) : { color: clayInk.ink },
+                            isSelected ? styles.mathOpTextActive : null,
                           ]}
                         >
                           {tabLabel}
-                        </Text>
+                        </CText>
                         <View
                           style={[
                             styles.mathOpBadge,
-                            isSelected
-                              ? { backgroundColor: 'rgba(255,255,255,0.55)' }
-                              : { backgroundColor: clayTones[accentTone(tab.accentColor)].hi },
+                            isSelected && styles.mathOpBadgeActive,
                           ]}
                         >
-                          <Text
+                          <CText
                             style={[
                               styles.mathOpBadgeText,
-                              { color: badgeInk(tab.accentColor) },
+                              isSelected && styles.mathOpTextActive,
                             ]}
                           >
                             {formatNumberDigits(tab.count, language)}
-                          </Text>
+                          </CText>
                         </View>
                       </TouchableOpacity>
                     );
@@ -1841,14 +1843,14 @@ export default function CategoryLessonsScreen() {
                   setFilterMode('all');
                 }}
               >
-                <Text
+                <CText
                   style={[
                     styles.filterChipText,
                     filterMode === 'all' && styles.filterChipTextActive,
                   ]}
                 >
                   {language === 'gu' ? 'બધું' : language === 'hi' ? 'सभी' : 'All'} ({formatNumberDigits(activeTotalCount, language)})
-                </Text>
+                </CText>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1861,14 +1863,14 @@ export default function CategoryLessonsScreen() {
                   setFilterMode('remaining');
                 }}
               >
-                <Text
+                <CText
                   style={[
                     styles.filterChipText,
                     filterMode === 'remaining' && styles.filterChipTextActive,
                   ]}
                 >
                   {language === 'gu' ? 'બાકી' : language === 'hi' ? 'बाकी' : 'To Learn'} ({formatNumberDigits(activeTotalCount - activeCompletedCount, language)})
-                </Text>
+                </CText>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1881,14 +1883,14 @@ export default function CategoryLessonsScreen() {
                   setFilterMode('done');
                 }}
               >
-                <Text
+                <CText
                   style={[
                     styles.filterChipText,
                     filterMode === 'done' && styles.filterChipTextActive,
                   ]}
                 >
                   {language === 'gu' ? 'શીખેલા' : language === 'hi' ? 'सीखे हुए' : 'Done'} ({formatNumberDigits(activeCompletedCount, language)})
-                </Text>
+                </CText>
               </TouchableOpacity>
             </View>
 
@@ -1898,7 +1900,7 @@ export default function CategoryLessonsScreen() {
             ) : displayedLessons.length === 0 ? (
               <View style={styles.emptyContainer}>
                 <View style={{ marginBottom: 8 }}><Art.StarArt size={57} /></View>
-                <Text style={styles.emptyTitle}>
+                <CText style={styles.emptyTitle}>
                   {currentCategory.id === 'math'
                     ? language === 'gu'
                       ? 'કોઈ દાખલા મળ્યા નથી'
@@ -1910,9 +1912,9 @@ export default function CategoryLessonsScreen() {
                       : language === 'hi'
                         ? 'कोई पाठ नहीं मिले'
                         : 'No lessons found'}
-                </Text>
+                </CText>
                 <TouchableOpacity
-                  style={[styles.resetFilterBtn, clayButtonFace(accentTone(catTheme.accent), 24)]}
+                  style={styles.resetFilterBtn}
                   onPress={() => {
                     soundEffects.playBubblePop();
                     setMathOperation('all');
@@ -1921,7 +1923,7 @@ export default function CategoryLessonsScreen() {
                   }}
                   activeOpacity={0.85}
                 >
-                  <Text style={[styles.resetFilterBtnText, clayButtonText(accentTone(catTheme.accent))]}>
+                  <CText style={styles.resetFilterBtnText}>
                     {currentCategory.id === 'math'
                       ? language === 'gu'
                         ? 'બધા દાખલા જુઓ'
@@ -1933,7 +1935,7 @@ export default function CategoryLessonsScreen() {
                         : language === 'hi'
                           ? 'सभी पाठ देखें'
                           : 'View All Lessons'}
-                  </Text>
+                  </CText>
                 </TouchableOpacity>
               </View>
             ) : null}
@@ -1979,7 +1981,8 @@ export default function CategoryLessonsScreen() {
         numColumns={numGridCols}
         ListHeaderComponent={listHeaderElement}
         ListFooterComponent={<MascotGuide />}
-        columnWrapperStyle={columnWrapperStyle}
+        columnWrapperStyle={numGridCols > 1 ? columnWrapperStyle : undefined}
+        ItemSeparatorComponent={numGridCols > 1 ? undefined : LessonRowGap}
         contentContainerStyle={listContentStyle}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
@@ -1999,51 +2002,38 @@ export default function CategoryLessonsScreen() {
 
 const styles = StyleSheet.create({
   cardNamePlate: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
     marginTop: 4,
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(43,39,87,0.10)',
   },
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.md,
-    paddingBottom: 120,
+    paddingHorizontal: 22,
+    paddingTop: spacing.sm,
+    paddingBottom: 130,
     maxWidth: 1200,
     width: '100%',
     alignSelf: 'center',
   },
   containerMobile: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingTop: 8,
-    paddingBottom: 120,
+    paddingBottom: 130,
   },
   heroBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 18,
-    borderRadius: 26,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 4, height: 10 },
-    shadowOpacity: 0.13,
-    shadowRadius: 14,
-    elevation: 5,
-    marginBottom: spacing.md,
+    padding: 20,
+    borderRadius: 30,
+    overflow: 'hidden',
+    backgroundColor: cloudColors.indigo,
+    marginBottom: 16,
+    ...cloudShadow.banner,
   },
   heroBannerMobile: {
-    padding: 14,
+    padding: 18,
   },
   heroContentCol: {
     flex: 1,
@@ -2051,131 +2041,128 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   heroTitle: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#2B2757',
-    lineHeight: 32,
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    lineHeight: 30,
   },
   heroSubtitle: {
     fontSize: 15,
-    color: '#5F5A8E',
-    fontWeight: '700',
+    color: 'rgba(255,255,255,0.88)',
+    fontWeight: '500',
     marginTop: 2,
     lineHeight: 21,
-    marginBottom: spacing.sm,
+    marginBottom: 12,
   },
   progressSection: {
     width: '100%',
-  },
-  progressTrack: {
-    height: 14,
-    backgroundColor: '#EEE8F7',
-    borderRadius: radii.full,
-    borderTopWidth: 2,
-    borderTopColor: 'rgba(43,39,87,0.07)',
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: radii.full,
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(0,0,0,0.14)',
   },
   progressInfoRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 4,
+    marginTop: 6,
   },
   progressText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
+    fontSize: 14,
+    fontWeight: '700',
+    color: 'rgba(255,255,255,0.92)',
   },
   heroRightBadge: {
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 8,
     flexShrink: 0,
   },
   emojiCircle: {
-    width: 68,
-    height: 68,
-    borderRadius: 24,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderBottomWidth: 6,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  emojiText: {
-    fontSize: 26,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    ...cloudShadow.small,
   },
   percentPill: {
     paddingHorizontal: 12,
-    paddingVertical: 2,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: cloudColors.peach,
   },
   percentText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+    color: cloudColors.navy,
   },
   filterRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    marginBottom: spacing.md,
+    marginBottom: 16,
     flexWrap: 'wrap',
   },
   filterChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 7,
-    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 18,
+    backgroundColor: cloudColors.glassChip,
     minHeight: 48,
-    borderRadius: kidRadii.pill,
+    borderRadius: 999,
     justifyContent: 'center',
-    borderTopWidth: 1.5,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.chip,
   },
   filterChipActive: {
-    backgroundColor: '#A88BFF',
-    borderTopColor: '#C3B0FF',
-    borderBottomColor: '#7457DA',
+    backgroundColor: cloudColors.navy,
+    borderColor: cloudColors.navy,
   },
   filterChipText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
   filterChipTextActive: {
     color: '#FFFFFF',
-    fontWeight: '900',
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+  card3DDone: {
+    backgroundColor: 'rgba(255,255,255,0.5)',
+  },
+  cardVisualScale: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    transform: [{ scale: 0.82 }],
+  },
+  startPill: {
+    minWidth: 64,
+    height: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    flexShrink: 0,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...cloudShadow.peach,
+  },
+  startPillText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: cloudColors.navy,
+  },
+  pageHeadline: {
+    marginBottom: 12,
   },
   card3D: {
-    minHeight: 168,
-    padding: 10,
-    justifyContent: 'space-between',
-    overflow: 'hidden',
-    borderRadius: 24,
-    // Clay tile: lit top-left rim + thick darker bottom lip + one soft shadow
-    borderTopWidth: 2,
-    borderLeftWidth: 1.5,
-    borderBottomWidth: 7,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.16,
-    shadowRadius: 10,
-    elevation: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 96,
+    paddingVertical: 12,
+    paddingLeft: 12,
+    paddingRight: 12,
+    borderRadius: 28,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    backgroundColor: cloudColors.glass,
+    ...cloudShadow.card,
   },
   cardHeaderRow: {
     flexDirection: 'row',
@@ -2184,118 +2171,109 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   cardTagPill: {
+    position: 'absolute',
+    top: -4,
+    left: -4,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    minHeight: 28,
-    borderRadius: 14,
+    minWidth: 26,
+    height: 26,
+    paddingHorizontal: 6,
+    borderRadius: 13,
+    backgroundColor: '#FFFFFF',
+    ...cloudShadow.chip,
   },
   cardTagText: {
-    fontSize: 15,
-    fontWeight: '900',
+    fontSize: 13,
+    fontWeight: '700',
+    color: cloudColors.grey,
   },
   checkBadge3D: {
-    backgroundColor: '#FFF6D6',
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    borderRadius: 14,
-    borderBottomWidth: 3,
-    borderBottomColor: '#D49F00',
-  },
-  checkIcon: {
-    fontSize: 15,
+    width: 48,
+    height: 48,
+    flexShrink: 0,
   },
   cardCenterVisualWrap: {
-    minHeight: 70,
+    width: 72,
+    height: 72,
+    borderRadius: 22,
+    flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   gkDetailPill: {
     alignSelf: 'flex-start',
-    paddingHorizontal: 7,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: 10,
     marginVertical: 2,
+    backgroundColor: 'rgba(255,255,255,0.8)',
   },
   gkDetailPillText: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 13,
+    fontWeight: '700',
+    color: cloudColors.indigoBottom,
   },
   cardImageContainer: {
-    width: 78,
-    height: 78,
-    borderRadius: 20,
+    width: 60,
+    height: 60,
+    borderRadius: 18,
     overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.35)',
+    backgroundColor: 'rgba(255,255,255,0.75)',
+    borderColor: '#FFFFFF',
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 4,
     padding: 0,
   },
-  cardImage: {
-    width: '100%',
-    height: '100%',
-  },
   symbolText3D: {
-    fontSize: 48,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    fontSize: 36,
+    fontWeight: '800',
+    color: cloudColors.navy,
     textAlign: 'center',
-    lineHeight: 64,
-    paddingVertical: 4,
-    paddingHorizontal: 4,
+    lineHeight: 50,
     includeFontPadding: true,
-    textShadowColor: 'rgba(43, 39, 87, 0.35)',
-    textShadowOffset: { width: 2, height: 4 },
-    textShadowRadius: 0,
-  },
-  counterEmojiText: {
-    fontSize: 14,
-    textAlign: 'center',
-    marginTop: 2,
-    letterSpacing: 2,
   },
   cardBottomRow: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 6,
-    width: '100%',
+    gap: 8,
     minWidth: 0,
   },
   cardTextCol: {
     flex: 1,
     minWidth: 0,
-    paddingRight: 8,
     overflow: 'hidden',
     justifyContent: 'center',
   },
   cardPrimaryTitle: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#2B2757',
-    lineHeight: 21,
+    fontSize: 17,
+    fontWeight: '700',
+    color: cloudColors.navy,
+    lineHeight: 23,
     paddingVertical: 1,
     includeFontPadding: false,
   },
   cardSecondaryTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    fontSize: 14,
+    fontWeight: '500',
+    color: cloudColors.grey,
     marginTop: 1,
-    lineHeight: 21,
+    lineHeight: 20,
     includeFontPadding: false,
   },
   quickAudioBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 4,
+    backgroundColor: '#FFFFFF',
+    ...cloudShadow.chip,
   },
   mathOpsContainer: {
     marginBottom: 12,
@@ -2304,44 +2282,37 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 4,
+    paddingVertical: 6,
+    paddingRight: 22,
   },
   mathOpButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 7,
+    paddingVertical: 6,
     paddingHorizontal: 14,
     gap: 6,
-    minHeight: 50,
-    borderRadius: 25,
+    minHeight: 48,
+    borderRadius: 24,
     justifyContent: 'center',
+    borderWidth: 1.5,
   },
   mathOpButtonIdle: {
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 5 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  heroSparkle: {
-    position: 'absolute',
-    top: -6,
-    right: -4,
+    backgroundColor: cloudColors.glassChip,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.chip,
   },
   mathOpButtonActive: {
-    borderWidth: 1.5,
+    backgroundColor: cloudColors.navy,
+    borderColor: cloudColors.navy,
+    ...cloudShadow.navy,
   },
   mathOpEmoji: {
     fontSize: 14,
   },
   mathOpText: {
     fontSize: 15,
-    fontWeight: '900',
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
   mathOpTextActive: {
     color: '#FFFFFF',
@@ -2349,45 +2320,46 @@ const styles = StyleSheet.create({
   mathOpBadge: {
     paddingHorizontal: 8,
     paddingVertical: 1,
-    borderRadius: radii.full,
+    borderRadius: 999,
+    backgroundColor: cloudColors.lav,
+  },
+  mathOpBadgeActive: {
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   mathOpBadgeText: {
-    fontSize: 15,
-    fontWeight: '900',
+    fontSize: 13,
+    fontWeight: '700',
+    color: cloudColors.indigoBottom,
   },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 40,
+    paddingVertical: 36,
     paddingHorizontal: 16,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 26,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 4, height: 10 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 4,
+    backgroundColor: cloudColors.glass,
+    borderRadius: 28,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     marginTop: 12,
+    ...cloudShadow.card,
   },
   emptyTitle: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 14,
+    fontSize: 18,
+    fontWeight: '800',
+    color: cloudColors.navy,
+    marginBottom: 16,
   },
   resetFilterBtn: {
-    paddingVertical: 12,
-    paddingHorizontal: 22,
-    minHeight: 50,
+    paddingHorizontal: 24,
+    minHeight: 52,
+    borderRadius: 26,
     justifyContent: 'center',
+    backgroundColor: cloudColors.peach,
+    ...cloudShadow.peach,
   },
   resetFilterBtnText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
 });

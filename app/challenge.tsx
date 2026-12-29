@@ -28,7 +28,6 @@ import { saveDailyLockDate, useDailyLock } from '../src/utils/dailyLocks';
 import { evaluateBadgeUnlocksAndBonuses } from '../src/data/badgesData';
 import { ClayButton } from '../src/components/clay/ClayButton';
 import { ANSWER_TONES } from '../src/components/games/gameTiles';
-import { clayTones } from '../src/theme/clayTheme';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
 import { kidTones, kidPalette, claySurface, clayShadow, kidRadii } from '../src/theme/kidTheme';
 import { formatNumberDigits, formatMathExpression } from '../src/utils/languageData';
@@ -45,6 +44,9 @@ import * as Art from '../src/components/art3d/Art3D';
 import { Glyph } from '../src/components/fun/KidIcons';
 import { EmojiArt, splitEmojiLabel } from '../src/components/art3d/ContentArt';
 import { GoldCoinIcon } from '../src/components/common/GoldCoinIcon';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
+import { CloudIcon } from '../src/components/cloud';
+import { useCloudStyles } from '../src/components/games/useCloudStyles';
 
 export { TestQuestion, TEST_QUESTIONS };
 
@@ -52,6 +54,7 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 const OPTION_TONES: (keyof typeof kidTones)[] = ['sky', 'sun', 'lavender', 'coral'];
 
 export default function ChallengeCertificateScreen() {
+  const styles = useCloudStyles(baseStyles);
   const router = useRouter();
   const { speak, progress, updateProgress, language, ageGroup, soundEnabled, currentUser, activeProfileId } = useApp();
 
@@ -463,7 +466,7 @@ export default function ChallengeCertificateScreen() {
                 </Text>
 
                 <TouchableOpacity hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-                  style={[styles.speakerBtn, shadows.card]}
+                  style={[styles.speakerBtn, cloudShadow.peach]}
                   onPress={() => {
                     soundEffects.playBubblePop();
                     audioService.stop();
@@ -475,7 +478,7 @@ export default function ChallengeCertificateScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={accessibilityText(language, "Listen again")}
                 >
-                  <AppIcon name="speaker" size={20} />
+                  <CloudIcon name="volume" size={24} color={cloudColors.navy} />
                 </TouchableOpacity>
               </View>
 
@@ -499,31 +502,31 @@ export default function ChallengeCertificateScreen() {
                       if (isCorrectOpt) {
                         optCardStyle = styles.optClayCorrect;
                         optTextStyle = styles.optTextCorrect;
-                        statusBadge = <Glyph name="check" size={21} color={clayTones.green.d} strokeWidth={3.4} />;
+                        statusBadge = <Glyph name="check" size={21} color={cloudColors.success} strokeWidth={3.4} />;
                       } else {
                         optCardStyle = styles.optClayWrong;
                         optTextStyle = styles.optTextWrong;
-                        statusBadge = <Glyph name="close" size={21} color={clayTones.coral.d} strokeWidth={3.4} />;
+                        statusBadge = <Glyph name="close" size={21} color={cloudColors.heart} strokeWidth={3.4} />;
                       }
                     } else if (isCorrectOpt) {
                       // Reveal correct answer in gentle green
                       optCardStyle = styles.optClayReveal;
                       optTextStyle = styles.optTextReveal;
-                      statusBadge = <Glyph name="check" size={21} color={clayTones.green.d} strokeWidth={3.4} />;
+                      statusBadge = <Glyph name="check" size={21} color={cloudColors.success} strokeWidth={3.4} />;
                     }
                   }
 
                   return (
                     <TouchableOpacity
                       key={`opt-${idx}`}
-                      style={[styles.optClayBtn, optCardStyle, optCardStyle === styles.optClayDefault && { borderBottomColor: clay.hi }]}
+                      style={[styles.optClayBtn, optCardStyle]}
                       onPress={() => handleSelectOption(opt)}
                       activeOpacity={0.8}
                       disabled={isAnswered}
                     >
                       {/* Left Badge: A, B, C, D in colored bubble */}
-                      <View style={[styles.optLetterBubble, { backgroundColor: clay.c, borderTopColor: clay.hi, borderBottomColor: clay.d }]}>
-                        <Text style={[styles.optLetterText, { color: '#FFFFFF', textShadowColor: clay.d, textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 1 }]}>
+                      <View style={[styles.optLetterBubble, { backgroundColor: clay.c }]}>
+                        <Text style={[styles.optLetterText, { color: cloudColors.navy }]}>
                           {OPTION_LETTERS[idx]}
                         </Text>
                       </View>
@@ -553,7 +556,7 @@ export default function ChallengeCertificateScreen() {
                   style={[
                     styles.feedbackPill,
                     feedback.isCorrect ? styles.feedbackPillCorrect : styles.feedbackPillWrong,
-                    shadows.soft,
+                    cloudShadow.small,
                   ]}
                 >
                   <Text
@@ -747,7 +750,7 @@ export default function ChallengeCertificateScreen() {
             {/* Action Buttons: Daily Challenge runs once per day; navigate to Games or Home next */}
             <View style={styles.certActionsRow}>
               <ClayButton
-                tone="mint"
+                tone="orange"
                 size="lg"
                 title={
                   language === 'gu'
@@ -760,7 +763,7 @@ export default function ChallengeCertificateScreen() {
                 style={styles.actionBtn}
               />
               <ClayButton
-                tone="sun"
+                tone="white"
                 size="lg"
                 title={`${language === 'gu' ? 'હોમ પેજ' : language === 'hi' ? 'होम पेज' : 'Home'}`}
                 onPress={() => router.replace('/home')}
@@ -776,573 +779,132 @@ export default function ChallengeCertificateScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  container: {
-    padding: spacing.md,
-    paddingBottom: spacing.xxxl * 2,
-    alignItems: 'center',
-  },
-  containerQuiz: {
-    paddingTop: 8,
-    paddingHorizontal: 12,
-    paddingBottom: 80,
-  },
-  contentWrap: {
-    width: '100%',
-    maxWidth: 720,
-    alignItems: 'center',
-  },
+const baseStyles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: 'transparent' },
+  container: { padding: spacing.md, paddingBottom: spacing.xxxl * 2, alignItems: 'center' },
+  containerQuiz: { paddingTop: 8, paddingHorizontal: 12, paddingBottom: 80 },
+  contentWrap: { width: '100%', maxWidth: 720, alignItems: 'center' },
 
   // 1. Hero Challenge Banner
-  heroBanner: {
-    width: '100%',
-    borderRadius: 28,
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    marginBottom: 10,
-    backgroundColor: '#FFB547',
-    borderTopWidth: 2,
-    borderTopColor: '#FFCE85',
-    borderBottomWidth: 8,
-    borderBottomColor: '#D98318',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 10 },
-    shadowOpacity: 0.14,
-    shadowRadius: 14,
-    elevation: 5,
-  },
-  heroTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  heroTitleGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    gap: 8,
-  },
-  heroFlameIcon: {
-    fontSize: 24,
-  },
-  heroTitle: {
-    fontSize: 18,
-    lineHeight: 25,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    textShadowColor: '#D98318',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
-  },
-  heroSubtitle: {
-    marginTop: 1,
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '800',
-    color: '#6B3300',
-  },
-  rewardBadge: {
-    borderRadius: 18,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    marginLeft: 8,
-    backgroundColor: '#FFD84A',
-    borderTopWidth: 2,
-    borderTopColor: '#FFE88A',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D9A000',
-  },
-  rewardBadgeText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
+  heroBanner: { width: '100%', borderRadius: 30, paddingVertical: 16, paddingHorizontal: 18, marginBottom: 12, backgroundColor: cloudColors.indigo, ...cloudShadow.banner },
+  heroTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
+  heroTitleGroup: { flexDirection: 'row', alignItems: 'center', flex: 1, gap: 8 },
+  heroFlameIcon: { fontSize: 24 },
+  heroTitle: { fontSize: 18, lineHeight: 25, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  heroSubtitle: { marginTop: 2, fontSize: 15, lineHeight: 21, ...cloudFont('medium'), color: 'rgba(255,255,255,0.88)' },
+  rewardBadge: { borderRadius: 18, paddingHorizontal: 12, paddingVertical: 6, marginLeft: 8, backgroundColor: 'rgba(255,255,255,0.92)' },
+  rewardBadgeText: { fontSize: 16, ...cloudFont('extrabold'), color: cloudColors.navy },
 
   // Stepper Progress Indicators
-  progressRow: {
-    flexDirection: 'row',
-    gap: 6,
-    width: '100%',
-    marginTop: 2,
-  },
-  progressStep: {
-    flex: 1,
-    height: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.full,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E8C08A',
-  },
-  progressStepDone: {
-    backgroundColor: '#7FD86C',
-    borderColor: '#A5E496',
-    borderBottomColor: '#46A835',
-  },
-  progressStepCurrent: {
-    backgroundColor: '#FFD84A',
-    borderColor: '#FFE88A',
-    borderBottomColor: '#D9A000',
-    transform: [{ scale: 1.08 }],
-  },
-  progressStepText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#D98318',
-  },
-  progressStepTextDone: {
-    color: '#1F5A14',
-  },
-  progressStepTextCurrent: {
-    color: '#6B3300',
-  },
+  progressRow: { flexDirection: 'row', gap: 6, width: '100%', marginTop: 2 },
+  progressStep: { flex: 1, height: 28, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.3)' },
+  progressStepDone: { backgroundColor: cloudColors.success },
+  progressStepCurrent: { backgroundColor: cloudColors.peach },
+  progressStepText: { fontSize: 14, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  progressStepTextDone: { color: '#FFFFFF' },
+  progressStepTextCurrent: { color: cloudColors.navy },
 
   // 2. Question Card
-  questionCard: {
-    width: '100%',
-    borderRadius: 28,
-    padding: 14,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 8,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 10 },
-    shadowOpacity: 0.14,
-    shadowRadius: 14,
-    elevation: 5,
-  },
-  questionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 6,
-  },
-  subjectPill: {
-    borderWidth: 1.5,
-    borderRadius: radii.full,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    backgroundColor: '#5CC6FF',
-    borderColor: '#8ED7FF',
-    borderBottomWidth: 3,
-    borderBottomColor: '#2D93D6',
-  },
-  subjectPillText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
-  scoreCounterPill: {
-    backgroundColor: '#FFF3C6',
-    borderRadius: radii.full,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderBottomWidth: 3,
-    borderBottomColor: '#F5DCA8',
-  },
-  scoreCounterText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#6B3B00',
-  },
+  questionCard: { width: '100%', borderRadius: 30, padding: 16, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.card },
+  questionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
+  subjectPill: { borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5, backgroundColor: cloudColors.lav },
+  subjectPillText: { fontSize: 14, ...cloudFont('bold'), color: cloudColors.navy },
+  scoreCounterPill: { backgroundColor: cloudColors.navy, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5 },
+  scoreCounterText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },
 
-  qPromptRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    marginBottom: 2,
-  },
-  qPromptText: {
-    fontSize: 20,
-    lineHeight: 28,
-    fontWeight: '900',
-    color: '#2B2757',
-    flex: 1,
-  },
-  speakerBtn: {
-    width: 40,
-    height: 40,
-    borderWidth: 2,
-    borderColor: '#E2D8F7',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.full,
-    backgroundColor: '#FF7563',
-    borderTopWidth: 2,
-    borderTopColor: '#FF9F91',
-    borderBottomWidth: 4,
-    borderBottomColor: '#CF4232',
-  },
-  qPromptEnSubtitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#5F5A8E',
-    marginBottom: 8,
-    marginTop: 1,
-  },
+  qPromptRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 2 },
+  qPromptText: { fontSize: 20, lineHeight: 28, ...cloudFont('extrabold'), color: '#1F2340', flex: 1 },
+  speakerBtn: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: cloudColors.peach },
+  qPromptEnSubtitle: { fontSize: 14, ...cloudFont('extrabold'), color: '#6B6F8E', marginBottom: 8, marginTop: 1 },
 
   // 3. Options
-  optionsCol: {
-    gap: 10,
-    width: '100%',
-  },
-  optClayBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    minHeight: 60,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 24,
-    borderWidth: 2,
-    borderBottomWidth: 6,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 1, height: 6 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  optClayDefault: {
-    backgroundColor: '#FBF8FF',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#E6DCF2',
-  },
-  optClayCorrect: {
-    backgroundColor: '#E3F7DE',
-    borderColor: '#7FD86C',
-    borderBottomColor: '#46A835',
-  },
-  optClayWrong: {
-    backgroundColor: '#FFE0DA',
-    borderColor: '#FF7563',
-    borderBottomColor: '#CF4232',
-  },
-  optClayReveal: {
-    backgroundColor: '#F1FBEE',
-    borderColor: '#A5E496',
-    borderBottomColor: '#7FD86C',
-    borderStyle: 'dashed',
-  },
-  optLetterBubble: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderTopWidth: 2,
-    borderBottomWidth: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 6,
-  },
-  optLetterText: {
-    fontSize: 17,
-    fontWeight: '900',
-  },
-  optLabelText: {
-    flex: 1,
-    fontSize: 17,
-    lineHeight: 24,
-    fontWeight: '900',
-  },
-  optTextDefault: {
-    color: '#2B2757',
-  },
-  optTextCorrect: {
-    color: '#1F5A14',
-  },
-  optTextWrong: {
-    color: '#A0281A',
-  },
-  optTextReveal: {
-    color: '#1F5A14',
-  },
-  optStatusBox: {
-    width: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  optStatusIcon: {
-    fontSize: 20,
-  },
+  optionsCol: { gap: 10, width: '100%' },
+  optClayBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 60, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 22, borderWidth: 1.5, ...cloudShadow.small },
+  optClayDefault: { backgroundColor: 'rgba(255,255,255,0.88)', borderColor: '#FFFFFF' },
+  optClayCorrect: { backgroundColor: cloudColors.mint, borderColor: cloudColors.success, borderWidth: 2.5 },
+  optClayWrong: { backgroundColor: cloudColors.rose, borderColor: cloudColors.heart, borderWidth: 2.5 },
+  optClayReveal: { backgroundColor: cloudColors.mint, borderColor: '#9EDFC0', borderWidth: 2.5 },
+  optLetterBubble: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginRight: 6 },
+  optLetterText: { fontSize: 17, ...cloudFont('extrabold') },
+  optLabelText: { flex: 1, fontSize: 17, lineHeight: 24, ...cloudFont('extrabold') },
+  optTextDefault: { color: '#1F2340' },
+  optTextCorrect: { color: '#23935F' },
+  optTextWrong: { color: '#D94862' },
+  optTextReveal: { color: '#23935F' },
+  optStatusBox: { width: 30, alignItems: 'center', justifyContent: 'center' },
+  optStatusIcon: { fontSize: 20 },
 
   // Feedback Banner
-  feedbackPill: {
-    marginTop: 8,
-    paddingVertical: 7,
-    paddingHorizontal: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.full,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-  },
-  feedbackPillCorrect: {
-    borderColor: '#FFFFFF',
-    backgroundColor: '#A5E496',
-    borderBottomColor: '#46A835',
-  },
-  feedbackPillWrong: {
-    borderColor: '#FFFFFF',
-    backgroundColor: '#FFDE80',
-    borderBottomColor: '#D49F00',
-  },
-  feedbackPillText: {
-    textAlign: 'center',
-    fontSize: 16,
-    fontWeight: '900',
-  },
-  feedbackTextCorrect: {
-    color: '#1F5A14',
-  },
-  feedbackTextWrong: {
-    color: '#6B3B00',
-  },
+  feedbackPill: { marginTop: 10, paddingVertical: 10, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderRadius: 24 },
+  feedbackPillCorrect: { backgroundColor: cloudColors.mint },
+  feedbackPillWrong: { backgroundColor: cloudColors.sun },
+  feedbackPillText: { textAlign: 'center', fontSize: 16, ...cloudFont('extrabold') },
+  feedbackTextCorrect: { color: '#23935F' },
+  feedbackTextWrong: { color: '#1F2340' },
 
   // Certificate Screen
-  completionHeader: {
-    width: '100%',
-    borderRadius: 30,
-    padding: spacing.lg,
-    alignItems: 'center',
-    marginBottom: spacing.md,
-    backgroundColor: '#FFDE80',
-    borderWidth: 2,
-    borderColor: '#FFE88A',
-    borderBottomWidth: 9,
-    borderBottomColor: '#D9A000',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 10 },
-    shadowOpacity: 0.14,
-    shadowRadius: 14,
-    elevation: 5,
-  },
-  trophyIcon: {
-    fontSize: 54,
-    marginBottom: 4,
-  },
+  completionHeader: { width: '100%', borderRadius: 30, padding: 18, alignItems: 'center', marginBottom: 12, backgroundColor: cloudColors.sun, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.card },
+  trophyIcon: { fontSize: 54, marginBottom: 4 },
   completionHeading: {
     textAlign: 'center',
     marginBottom: 10,
     fontSize: 22,
     lineHeight: 30,
-    fontWeight: '900',
-    color: '#6B3300',
+    ...cloudFont('extrabold'),
+    color: '#1F2340',
   },
-  completionBadgeRow: {
-    flexDirection: 'row',
-    gap: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  completionBadgeRow: { flexDirection: 'row', gap: 16, alignItems: 'center', justifyContent: 'center' },
   completionBadgeItem: {
     paddingHorizontal: 16,
     paddingVertical: 6,
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     borderRadius: radii.full,
-    borderBottomWidth: 4,
-    borderBottomColor: '#F5DCA8',
   },
-  completionBadgeVal: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#D98318',
-  },
-  completionBadgeLbl: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#6B3300',
-  },
+  completionBadgeVal: { fontSize: 17, ...cloudFont('extrabold'), color: '#B86E00' },
+  completionBadgeLbl: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
 
-  nameEditCard: {
-    width: '100%',
-    borderRadius: 26,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
-  nameEditLabel: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#5F5A8E',
-    marginBottom: 4,
-  },
-  nameDisplayRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: '#F4F0FF',
-    borderRadius: 18,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#DCD2F7',
-  },
-  nameDisplayText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#2B2757',
-  },
-  nameEditIcon: {
-    fontSize: 16,
-  },
-  nameInputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  nameTextInput: {
-    flex: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    fontSize: 17,
-    fontWeight: '800',
-    color: '#2B2757',
-    borderWidth: 2.5,
-    borderColor: '#5CC6FF',
-  },
-  nameDoneBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#46A835',
-    borderBottomWidth: 4,
-    borderBottomColor: '#2F7F22',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  nameDoneBtnText: {
-    fontSize: 18,
-    color: '#FFFFFF',
-    fontWeight: '800',
-  },
+  nameEditCard: { width: '100%', borderRadius: 26, padding: 14, marginBottom: 12, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', shadowOpacity: 0, elevation: 0, ...cloudShadow.small },
+  nameEditLabel: { fontSize: 14, ...cloudFont('extrabold'), color: '#6B6F8E', marginBottom: 4 },
+  nameDisplayRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, minHeight: 48, backgroundColor: cloudColors.lav, borderRadius: 18 },
+  nameDisplayText: { fontSize: 16, ...cloudFont('bold'), color: '#1F2340' },
+  nameEditIcon: { fontSize: 16 },
+  nameInputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  nameTextInput: { flex: 1, paddingHorizontal: 14, height: 52, backgroundColor: '#FFFFFF', borderRadius: 18, fontSize: 17, ...cloudFont('bold'), color: cloudColors.navy, borderWidth: 2, borderColor: cloudColors.indigo },
+  nameDoneBtn: { width: 48, height: 48, borderRadius: 24, backgroundColor: cloudColors.success, alignItems: 'center', justifyContent: 'center' },
+  nameDoneBtnText: { fontSize: 18, color: '#FFFFFF', ...cloudFont('extrabold') },
 
   // Gold Luxury Certificate
-  certCard: {
-    width: '100%',
-    padding: 8,
-    marginBottom: spacing.lg,
-    backgroundColor: '#FFFBEA',
-    borderRadius: 28,
-    borderWidth: 4,
-    borderColor: '#FFCF45',
-    borderBottomWidth: 10,
-    borderBottomColor: '#D49F00',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 10 },
-    shadowOpacity: 0.14,
-    shadowRadius: 14,
-    elevation: 5,
-  },
-  certInnerBorder: {
-    padding: spacing.lg,
-    alignItems: 'center',
-    borderWidth: 2.5,
-    borderStyle: 'dashed',
-    borderColor: '#F5C236',
-    borderRadius: 20,
-  },
-  certRibbonSeal: {
-    fontSize: 48,
-    marginBottom: 4,
-  },
-  certAcademyName: {
-    letterSpacing: 0.5,
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#D98318',
-  },
+  certCard: { width: '100%', padding: 8, marginBottom: 16, backgroundColor: '#FFFDF5', borderRadius: 30, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.card },
+  certInnerBorder: { padding: 18, alignItems: 'center', borderWidth: 2, borderStyle: 'dashed', borderColor: '#FFD27A', borderRadius: 24 },
+  certRibbonSeal: { fontSize: 48, marginBottom: 4 },
+  certAcademyName: { letterSpacing: 0.5, fontSize: 15, ...cloudFont('extrabold'), color: '#B86E00' },
   certMainTitle: {
     marginVertical: 4,
     textAlign: 'center',
     fontSize: 21,
     lineHeight: 29,
-    fontWeight: '900',
-    color: '#6B3300',
+    ...cloudFont('extrabold'),
+    color: '#1F2340',
   },
-  certGoldLine: {
-    width: 140,
-    height: 2.5,
-    marginVertical: 10,
-    backgroundColor: '#FFCF45',
-    borderRadius: radii.full,
-  },
-  certPresentedTo: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#6B3B00',
-  },
-  certStudentName: {
-    marginVertical: 6,
-    textAlign: 'center',
-    fontSize: 28,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
+  certGoldLine: { width: 140, height: 2.5, marginVertical: 10, backgroundColor: '#FFC23D', borderRadius: radii.full },
+  certPresentedTo: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
+  certStudentName: { marginVertical: 6, textAlign: 'center', fontSize: 28, ...cloudFont('extrabold'), color: '#1F2340' },
   certDescription: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
+    ...cloudFont('extrabold'),
+    color: '#6B6F8E',
     textAlign: 'center',
     lineHeight: 20,
     marginVertical: 6,
   },
-  certStarsRow: {
-    flexDirection: 'row',
-    gap: 6,
-    marginVertical: 10,
-  },
-  certStarEmoji: {
-    fontSize: 26,
-  },
-  certFooterRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingTop: 10,
-    marginTop: 8,
-    borderTopWidth: 2,
-    borderTopColor: '#FFDE80',
-  },
-  certFooterCol: {
-    alignItems: 'center',
-  },
-  certFooterVal: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
-  certFooterLbl: {
-    marginTop: 2,
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#D98318',
-  },
+  certStarsRow: { flexDirection: 'row', gap: 6, marginVertical: 10 },
+  certStarEmoji: { fontSize: 26 },
+  certFooterRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', paddingTop: 10, marginTop: 8 },
+  certFooterCol: { alignItems: 'center' },
+  certFooterVal: { fontSize: 15, ...cloudFont('extrabold'), color: '#1F2340' },
+  certFooterLbl: { marginTop: 2, fontSize: 13, ...cloudFont('extrabold'), color: '#B86E00' },
 
-  certActionsRow: {
-    width: '100%',
-    gap: 12,
-  },
-  actionBtn: {
-    width: '100%',
-  },
+  certActionsRow: { width: '100%', gap: 12 },
+  actionBtn: { width: '100%' },
 });

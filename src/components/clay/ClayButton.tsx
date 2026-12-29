@@ -11,10 +11,13 @@ import {
   TextStyle,
   ActivityIndicator,
 } from 'react-native';
-import { kidRadii, kidSizes, CLAY_DEPTH, KidTone } from '../../theme/kidTheme';
-import { clayTones, clayDropShadow, type ClayTone, type ClayToneName } from '../../theme/clayTheme';
+import { kidSizes, KidTone } from '../../theme/kidTheme';
+import type { ClayToneName } from '../../theme/clayTheme';
+import { cloudColors, cloudFontFor, cloudGradients, cloudShadow } from '../../theme/cloudTheme';
+import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { soundEffects } from '../../services/soundEffects';
 import { webStyle } from '../../utils/webStyle';
+import { GlassEdge, GradientFill } from '../cloud/primitives';
 
 export interface ClayButtonProps {
   title?: string;
@@ -37,28 +40,54 @@ export interface ClayButtonProps {
   numberOfLines?: number;
 }
 
-const HEIGHTS = { sm: kidSizes.buttonSm, md: kidSizes.buttonMd, lg: kidSizes.buttonLg };
-const FONT = { sm: 15, md: 17, lg: 19 };
+const HEIGHTS = { sm: Math.max(44, kidSizes.buttonSm), md: Math.max(56, kidSizes.buttonMd), lg: Math.max(60, kidSizes.buttonLg) };
+const FONT = { sm: 15, md: 17, lg: 18 };
 const useNative = Platform.OS !== 'web';
 
-/** Older tone names -> Toy-box clay colours. */
-const KID_TO_CLAY: Record<string, ClayToneName> = { sun: 'orange', mint: 'green', lavender: 'purple' };
-/** Tones light enough to need dark ink; the rest get white text with a lip-coloured drop. */
-const DARK_INK = new Set<ClayToneName>(['white', 'orange', 'yellow', 'button', 'sky', 'green']);
-const DISABLED_TONE: ClayTone = { c: '#E7E3F0', hi: '#F1EEF7', lo: '#E1DCEC', d: '#CFC8DE', ink: '#8D87AE' };
+/** Cloud Glass looks a clay tone maps to (same API, calmer palette). */
+type CloudLook = 'peach' | 'navy' | 'indigo' | 'green' | 'rose' | 'ghost' | 'disabled';
 
-/** Resolves a tone name to its clay colours and text colour. */
+const TONE_LOOK: Record<string, CloudLook> = {
+  sun: 'peach',
+  orange: 'peach',
+  yellow: 'peach',
+  button: 'peach',
+  pink: 'peach',
+  coral: 'rose',
+  sky: 'navy',
+  teal: 'navy',
+  purple: 'indigo',
+  lavender: 'indigo',
+  mint: 'green',
+  green: 'green',
+  white: 'ghost',
+};
+
+const LOOK_SPEC: Record<CloudLook, { bg: string; text: string; gradient?: readonly string[]; shadow: ViewStyle }> = {
+  peach: { bg: cloudColors.peach, text: cloudColors.navy, gradient: cloudGradients.peach, shadow: cloudShadow.peach },
+  navy: { bg: cloudColors.navy, text: '#FFFFFF', shadow: cloudShadow.navy },
+  indigo: { bg: cloudColors.indigo, text: '#FFFFFF', gradient: cloudGradients.indigo, shadow: cloudShadow.banner },
+  green: { bg: cloudColors.success, text: '#FFFFFF', gradient: ['#62D19B', '#3FB57E'], shadow: { boxShadow: '0px 10px 22px -8px rgba(60,170,120,0.6)' } },
+  rose: { bg: cloudColors.heart, text: '#FFFFFF', gradient: ['#FF8497', '#F55A72'], shadow: { boxShadow: '0px 10px 22px -8px rgba(240,90,115,0.55)' } },
+  ghost: { bg: 'rgba(255,255,255,0.85)', text: cloudColors.navy, shadow: cloudShadow.small },
+  disabled: { bg: '#E6E3F5', text: cloudColors.hint, shadow: {} },
+};
+
+/** Resolves a tone name to its Cloud Glass colours and text colour (kept for older callers). */
 export function resolveClayButtonTone(tone: KidTone | ClayToneName, disabled = false) {
-  if (disabled) return { spec: DISABLED_TONE, text: DISABLED_TONE.ink, shadowText: false };
-  const name = (KID_TO_CLAY[tone] ?? tone) as ClayToneName;
-  const spec = clayTones[name] ?? clayTones.sky;
-  const dark = DARK_INK.has(name);
-  return { spec, text: dark ? spec.ink : '#FFFFFF', shadowText: !dark };
+  const look: CloudLook = disabled ? 'disabled' : TONE_LOOK[tone] ?? 'navy';
+  const spec = LOOK_SPEC[look];
+  return {
+    look,
+    spec: { c: spec.bg, hi: spec.bg, lo: spec.bg, d: spec.bg, ink: spec.text },
+    text: spec.text,
+    shadowText: false,
+  };
 }
 
 /**
- * Chunky tactile 3D pill button: a darker "lip" sits under the face; pressing pushes
- * the face down onto the lip with a springy release.
+ * Cloud Glass pill button (legacy ClayButton API): peach / navy / indigo / green / rose / glass,
+ * one soft shadow, press = scale 0.97 with a spring release.
  */
 export const ClayButton: React.FC<ClayButtonProps> = ({
   title,
@@ -77,22 +106,23 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
   testID,
   numberOfLines = 1,
 }) => {
+  const reduceMotion = useReduceMotion();
   const press = useRef(new Animated.Value(0)).current;
   const lastPressRef = useRef(0);
-  const { spec, text: textColor, shadowText } = resolveClayButtonTone(tone, disabled);
+  const { look, text: textColor } = resolveClayButtonTone(tone, disabled);
+  const spec = LOOK_SPEC[look];
   const height = HEIGHTS[size];
 
   const animateTo = (toValue: number) => {
+    if (reduceMotion) return;
     if (toValue === 1) {
-      Animated.timing(press, { toValue, duration: 70, useNativeDriver: useNative }).start();
+      Animated.timing(press, { toValue, duration: 110, useNativeDriver: useNative }).start();
     } else {
-      Animated.spring(press, { toValue, friction: 4, tension: 160, useNativeDriver: useNative }).start();
+      Animated.spring(press, { toValue, damping: 14, stiffness: 260, mass: 0.7, useNativeDriver: useNative }).start();
     }
   };
 
-  const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, CLAY_DEPTH - 1] });
-  const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] });
-  const shadowOpacity = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.3] });
+  const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.97] });
 
   const handlePress = () => {
     if (disabled || loading) return;
@@ -116,38 +146,21 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
       testID={testID}
       style={[
         styles.button,
-        { height: height + CLAY_DEPTH, minWidth: height },
+        { height, minWidth: height },
         webStyle({ cursor: disabled ? 'default' : 'pointer', userSelect: 'none', outlineStyle: 'none' }),
         style,
       ]}
     >
-      {/* One soft drop shadow + the darker clay lip under the face. */}
-      <Animated.View
-        pointerEvents="none"
-        style={[styles.shadow, { top: CLAY_DEPTH + 4, borderRadius: kidRadii.pill, opacity: disabled ? 0 : shadowOpacity }]}
-      />
-      <View
-        style={[styles.lip, { top: CLAY_DEPTH, backgroundColor: spec.d, borderRadius: kidRadii.pill }]}
-      />
       <Animated.View
         style={[
           styles.face,
-          {
-            height,
-            backgroundColor: spec.c,
-            borderRadius: kidRadii.pill,
-            // Rim light from the top-left, soft shade at the bottom edge.
-            borderTopWidth: 2,
-            borderLeftWidth: 1.5,
-            borderBottomWidth: 2,
-            borderTopColor: spec.hi,
-            borderLeftColor: spec.hi,
-            borderBottomColor: spec.lo,
-            transform: [{ translateY }, { scale }],
-          },
+          { height, borderRadius: height / 2, backgroundColor: spec.bg, transform: [{ scale }] },
+          spec.shadow,
           faceStyle,
         ]}
       >
+        {spec.gradient ? <GradientFill colors={spec.gradient} angle={look === 'indigo' ? 135 : 180} radius={height / 2} /> : null}
+        {look === 'ghost' ? <GlassEdge radius={height / 2} color="#FFFFFF" /> : null}
         <View style={[styles.contentRow, size === 'sm' && styles.contentRowSm]} pointerEvents="none">
           {loading ? (
             <ActivityIndicator color={textColor} />
@@ -160,8 +173,8 @@ export const ClayButton: React.FC<ClayButtonProps> = ({
                 <Text
                   style={[
                     styles.text,
-                    { color: textColor, fontSize: FONT[size], lineHeight: Math.round(FONT[size] * 1.45) },
-                    shadowText && { textShadowColor: spec.d, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
+                    cloudFontFor(title, 'bold'),
+                    { color: textColor, fontSize: FONT[size], lineHeight: Math.round(FONT[size] * 1.4) },
                     textStyle,
                   ]}
                   numberOfLines={numberOfLines}
@@ -185,25 +198,11 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     justifyContent: 'center',
   },
-  shadow: {
-    position: 'absolute',
-    left: 3,
-    right: 0,
-    bottom: -4,
-    backgroundColor: clayDropShadow,
-  },
-  lip: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
   face: {
     width: '100%',
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
     position: 'relative',
   },
   contentRow: {
@@ -212,11 +211,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: 18,
     zIndex: 2,
   },
   contentRowSm: {
-    paddingHorizontal: 6,
+    paddingHorizontal: 12,
   },
   centerRow: {
     flexDirection: 'row',
@@ -226,16 +225,14 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   iconWithText: {
-    marginRight: 6,
+    marginRight: 8,
     flexShrink: 0,
   },
   iconWithTextSm: {
-    marginRight: 4,
+    marginRight: 6,
   },
   text: {
-    fontWeight: '900',
     textAlign: 'center',
-    letterSpacing: 0.2,
     // Lets a long Gujarati / Hindi label shrink inside the row instead of pushing past the pill.
     flexShrink: 1,
     minWidth: 0,

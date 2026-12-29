@@ -2,7 +2,6 @@ import { accessibilityText } from '../localization/accessibility';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Platform, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
 import { Image } from 'expo-image';
 import { spacing, radii } from '../theme/spacing';
 import { useProgress, useSettings } from '../context/AppContext';
@@ -11,16 +10,8 @@ import { audioService } from '../services/audioService';
 import { AppIcon } from './AppIcon';
 import { formatNumberDigits } from '../utils/languageData';
 import type { AppRoute } from '../utils/navigationHelper';
-import { clayInk, clayTones } from '../theme/clayTheme';
-
-/** One soft clay shadow (no elevation stacks). */
-const clayShadow = {
-  shadowColor: '#32235A',
-  shadowOffset: { width: 2, height: 5 },
-  shadowOpacity: 0.12,
-  shadowRadius: 8,
-  elevation: 3,
-};
+import { cloudColors, cloudFont, cloudFontFor, cloudShadow } from '../theme/cloudTheme';
+import { CloudIcon } from './cloud/CloudIcon';
 
 interface HeaderProps {
   title?: string;
@@ -42,7 +33,9 @@ const HeaderStarsBadge: React.FC<{ isNarrow: boolean; language: 'gu' | 'hi' | 'e
       style={[styles.starBadge, isNarrow && styles.starBadgeNarrow]}
       activeOpacity={0.8}
     >
-      <AppIcon name="star" size={isNarrow ? 15 : 18} />
+      <View style={[styles.starDot, isNarrow && styles.starDotNarrow]}>
+        <AppIcon name="star" size={isNarrow ? 15 : 18} />
+      </View>
       <Text style={[styles.starCount, isNarrow && styles.starCountNarrow]}>
         {formatNumberDigits(progress.stars || 0, language)}
       </Text>
@@ -136,15 +129,7 @@ export const Header: React.FC<HeaderProps> = React.memo(({
             accessibilityRole="button"
           >
             <View pointerEvents="none">
-              <Svg width={isNarrow ? 18 : 22} height={isNarrow ? 18 : 22} viewBox="0 0 24 24" fill="none">
-                <Path
-                  d="M15 4L7 12L15 20"
-                  stroke={clayInk.ink}
-                  strokeWidth={3.4}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Svg>
+              <CloudIcon name="arrowLeft" size={isNarrow ? 20 : 22} color={cloudColors.navy} strokeWidth={2.4} />
             </View>
           </TouchableOpacity>
         ) : (
@@ -161,7 +146,12 @@ export const Header: React.FC<HeaderProps> = React.memo(({
 
       <View style={[styles.center, isNarrow && styles.centerNarrow]}>
         {title ? (
-          <Text style={[styles.title, (isNarrow || isLongTitle) && styles.titleNarrow]} numberOfLines={3} ellipsizeMode="tail">
+          <Text
+            style={[styles.title, cloudFontFor(title, 'bold'), (isNarrow || isLongTitle) && styles.titleNarrow]}
+            numberOfLines={3}
+            ellipsizeMode="tail"
+            accessibilityRole="header"
+          >
             {title}
           </Text>
         ) : null}
@@ -181,7 +171,11 @@ export const Header: React.FC<HeaderProps> = React.memo(({
           accessibilityLabel={soundEnabled ? 'Mute sound' : 'Unmute sound'}
           accessibilityRole="button"
         >
-          <AppIcon name={soundEnabled ? 'speaker' : 'speaker_muted'} size={isNarrow ? 18 : 22} />
+          <CloudIcon
+            name={soundEnabled ? 'volume' : 'volumeOff'}
+            size={isNarrow ? 19 : 21}
+            color={soundEnabled ? cloudColors.navy : cloudColors.heart}
+          />
         </TouchableOpacity>
       </View>
     </View>
@@ -193,56 +187,48 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 22,
+    paddingVertical: 8,
     backgroundColor: 'transparent',
-    minHeight: 56,
+    minHeight: 64,
   },
   headerNarrow: {
-    paddingHorizontal: 8,
-    paddingVertical: 8,
-    minHeight: 50,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    minHeight: 56,
   },
   left: {
     flexDirection: 'row',
     alignItems: 'center',
-    minWidth: 40,
+    minWidth: 48,
     flexShrink: 0,
   },
   leftNarrow: {
-    minWidth: 36,
+    minWidth: 42,
   },
   center: {
     flex: 1,
     minWidth: 0,
     overflow: 'hidden',
     justifyContent: 'center',
-    marginHorizontal: 8,
+    marginHorizontal: 10,
   },
   centerNarrow: {
-    marginHorizontal: 4,
+    marginHorizontal: 6,
   },
   right: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'flex-end',
-    gap: 6,
+    gap: 8,
     flexShrink: 0,
   },
   rightNarrow: {
-    gap: 4,
+    gap: 6,
   },
   brandContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  brandTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#1E293B',
-  },
-  brandTitleNarrow: {
-    fontSize: 17,
   },
   brandLogo: {
     height: 30,
@@ -251,77 +237,80 @@ const styles = StyleSheet.create({
   brandLogoNarrow: {
     height: 24,
   },
+  // Centered 18px bold title (Montserrat / Anek Gujarati picked from the text).
   title: {
-    fontSize: 22,
-    lineHeight: 29,
-    fontWeight: '900',
-    color: clayInk.ink,
-    letterSpacing: -0.2,
-    textAlign: 'left',
+    fontSize: 18,
+    lineHeight: 24,
+    color: cloudColors.navy,
+    textAlign: 'center',
     width: '100%',
     overflow: 'hidden',
   },
   titleNarrow: {
-    fontSize: 17,
-    lineHeight: 22,
+    fontSize: 16,
+    lineHeight: 21,
   },
-  // White clay tile (back / sound), as in the A2 lesson header: top-left rim light, thick lilac lip, one soft shadow
+  // Round white glass button (back / sound)
   circleBtn: {
     width: 48,
     height: 48,
-    borderRadius: 17,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.85)',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.white.d,
     alignItems: 'center',
     justifyContent: 'center',
-    ...clayShadow,
+    ...cloudShadow.small,
   },
   circleBtnNarrow: {
-    width: 42,
-    height: 42,
-    borderRadius: 15,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
   },
+  // White glass stat pill with a star
   starBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: clayTones.button.c,
-    paddingHorizontal: 12,
-    minHeight: 40,
-    borderRadius: 20,
-    gap: 5,
-    borderTopWidth: 1.5,
-    borderTopColor: clayTones.button.hi,
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.button.d,
-    ...clayShadow,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    paddingLeft: 5,
+    paddingRight: 13,
+    height: 44,
+    borderRadius: 22,
+    gap: 6,
+    ...cloudShadow.small,
   },
   starBadgeNarrow: {
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    gap: 3,
+    height: 40,
+    paddingRight: 9,
+    gap: 4,
   },
-  starGlyph: {
-    fontSize: 14,
-    lineHeight: 18,
+  starDot: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#FFF3CC',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  starDotNarrow: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
   },
   starCount: {
+    ...cloudFont('extrabold'),
     fontSize: 16,
-    fontWeight: '900',
-    color: clayTones.button.ink,
+    color: cloudColors.navy,
   },
   starCountNarrow: {
     fontSize: 14,
   },
   soundBtnActive: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.85)',
   },
   soundBtnMuted: {
-    backgroundColor: '#FFE9E5',
-    borderColor: '#FFFFFF',
-    borderBottomColor: '#F5C2BC',
+    backgroundColor: '#FFE1E7',
   },
 });

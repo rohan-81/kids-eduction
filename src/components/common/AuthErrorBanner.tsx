@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 import { WarningIcon } from '../fun';
+import { cloudColors, cloudFontFor, cloudShadow } from '../../theme/cloudTheme';
 
 interface AuthErrorBannerProps {
   message?: string | null;
@@ -22,9 +23,9 @@ export const AuthErrorBanner: React.FC<AuthErrorBannerProps> = ({ message, testI
       accessibilityLiveRegion="polite"
     >
       <View style={styles.iconCircle}>
-        <WarningIcon size={17} color="#E11D48" strokeWidth={2.5} />
+        <WarningIcon size={18} color={cloudColors.heart} strokeWidth={2.4} />
       </View>
-      <Text style={styles.messageText}>{message.trim()}</Text>
+      <Text style={[styles.messageText, cloudFontFor(message, 'semibold')]}>{message.trim()}</Text>
     </View>
   );
 };
@@ -33,24 +34,21 @@ const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF0EE',
-    borderWidth: 2,
+    backgroundColor: '#FFF1F4',
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#F5C2BC',
     borderRadius: 20,
     paddingVertical: 12,
     paddingHorizontal: 14,
     marginBottom: 16,
-    gap: 11,
+    gap: 12,
+    ...cloudShadow.small,
   },
   iconCircle: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 3,
-    borderBottomColor: '#F5C2BC',
+    backgroundColor: cloudColors.rose,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -60,7 +58,6 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: 15,
     lineHeight: 21,
-    fontWeight: '700',
-    color: '#A32A1C',
+    color: '#B4233F',
   },
 });

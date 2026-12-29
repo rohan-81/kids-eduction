@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Platform, Dimensions, Animated, Easing } from 'react-native';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
+import { View, StyleSheet, ScrollView, Platform, Dimensions, Animated, Easing } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -23,13 +25,14 @@ import { TargetIcon } from '../src/components/fun/KidIcons';
 import { REWARD_ART, SUBJECT_CARD_ART } from '../src/utils/imageHelper';
 import * as Art from '../src/components/art3d/Art3D';
 import { webStyle } from '../src/utils/webStyle';
-import { ClaySparkle, ClayBlock } from '../src/components/clay';
+import { ClaySparkle } from '../src/components/clay';
+import { CloudBlock } from '../src/components/home/CloudBlock';
 import Svg, { Circle, Defs, G, Path, RadialGradient, Stop } from 'react-native-svg';
 import { clayTones } from '../src/theme/clayTheme';
 import { useReduceMotion } from '../src/hooks/useReduceMotion';
 
 /** Deep violet "celebration" clay for the trophy hero (matches the reward mockup). */
-const heroTone = { c: '#6E5CE6', hi: '#9283F5', lo: '#5B48D2', d: '#3E2EA3', ink: '#FFFFFF' };
+const heroTone = 'indigo' as const;
 
 /** Golden sunburst behind the trophy: one static SVG, cheap on low-end phones. */
 const HeroRays: React.FC = React.memo(() => (
@@ -169,7 +172,7 @@ export default function RewardsScreen() {
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* 1. HERO CELEBRATION TROPHY SHOWCASE CARD */}
-        <ClayBlock
+        <CloudBlock
           tone={heroTone}
           radius={30}
           lip={8}
@@ -215,61 +218,61 @@ export default function RewardsScreen() {
               </Text>
             </View>
           </View>
-        </ClayBlock>
+        </CloudBlock>
 
         {/* 2. 4-METRIC TACTILE STATS GRID */}
         <View style={styles.statsGrid}>
           {/* Stars Card */}
-          <ClayBlock tone="yellow" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statCard}>
+          <CloudBlock tone="yellow" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statCard}>
             <View style={styles.statIconCircle}>
               <Image source={SUBJECT_CARD_ART.star} contentFit="contain" style={{ width: 30, height: 30 }} />
             </View>
-            <Text style={[styles.statNumber, { color: clayTones.yellow.ink }]}>
+            <Text style={[styles.statNumber, { color: cloudColors.navy }]}>
               {formatNumberDigits(starsCount, language)}
             </Text>
-            <Text style={[styles.statLabelText, { color: clayTones.yellow.ink }]}>
+            <Text style={[styles.statLabelText, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'કુલ તારા' : language === 'hi' ? 'कुल सितारे' : 'Stars Won'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
 
           {/* Coins Card */}
-          <ClayBlock tone="green" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statCard}>
+          <CloudBlock tone="green" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statCard}>
             <View style={styles.statIconCircle}>
               <GoldCoinIcon size={28} />
             </View>
-            <Text style={[styles.statNumber, { color: clayTones.green.ink }]}>
+            <Text style={[styles.statNumber, { color: cloudColors.navy }]}>
               {formatNumberDigits(coinsCount, language)}
             </Text>
-            <Text style={[styles.statLabelText, { color: clayTones.green.ink }]}>
+            <Text style={[styles.statLabelText, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'સિક્કા' : language === 'hi' ? 'सिक्के' : 'Coins'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
 
           {/* Lessons Done Card */}
-          <ClayBlock tone="purple" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statCard}>
+          <CloudBlock tone="purple" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statCard}>
             <View style={styles.statIconCircle}>
               <Art.BookArt size={29} />
             </View>
-            <Text style={[styles.statNumber, { color: clayTones.purple.ink }]}>
+            <Text style={[styles.statNumber, { color: cloudColors.navy }]}>
               {formatNumberDigits(completedCount, language)}
             </Text>
-            <Text style={[styles.statLabelText, { color: clayTones.purple.ink }]}>
+            <Text style={[styles.statLabelText, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'પૂર્ણ પાઠ' : language === 'hi' ? 'पूरे पाठ' : 'Lessons Done'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
 
           {/* Games Played Card */}
-          <ClayBlock tone="sky" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statCard}>
+          <CloudBlock tone="sky" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statCard}>
             <View style={styles.statIconCircle}>
               <Art.GamepadArt size={29} />
             </View>
-            <Text style={[styles.statNumber, { color: clayTones.sky.ink }]}>
+            <Text style={[styles.statNumber, { color: cloudColors.navy }]}>
               {formatNumberDigits(gamesCount, language)}
             </Text>
-            <Text style={[styles.statLabelText, { color: clayTones.sky.ink }]}>
+            <Text style={[styles.statLabelText, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'કુલ રમતો' : language === 'hi' ? 'कुल खेल' : 'Games Played'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
         </View>
 
         {/* 3. ACHIEVEMENT BADGES SECTION */}
@@ -312,7 +315,6 @@ export default function RewardsScreen() {
                 style={[
                   styles.badgeCard3D,
                   isUnlocked ? styles.badgeCardUnlocked : styles.badgeCardLocked,
-                  shadows.soft,
                 ]}
                 onPress={() => handleBadgeTap(badge, isUnlocked)}
                 activeOpacity={0.88}
@@ -322,8 +324,8 @@ export default function RewardsScreen() {
                   style={[
                     styles.badgeIconWrapper,
                     {
-                      backgroundColor: isUnlocked ? badge.iconBg : '#F6F1FF',
-                      borderColor: isUnlocked ? badge.iconBorder : '#D9CCEC',
+                      backgroundColor: isUnlocked ? badge.iconBg : cloudColors.lav,
+                      borderColor: '#FFFFFF',
                     },
                   ]}
                 >
@@ -338,7 +340,7 @@ export default function RewardsScreen() {
                     <Text
                       style={[
                         styles.badgeNameText,
-                        !isUnlocked && { color: '#5F5A8E' },
+                        !isUnlocked && { color: cloudColors.grey },
                       ]}
                       numberOfLines={2}
                     >
@@ -353,7 +355,7 @@ export default function RewardsScreen() {
                   {/* Requirement & Progress Bar */}
                   <View style={styles.badgeReqRow}>
                     <View style={styles.reqPill}>
-                      <TargetIcon size={14} color="#9A5A00" strokeWidth={2.4} />
+                      <TargetIcon size={14} color={cloudColors.indigoBottom} strokeWidth={2.4} />
                       <Text style={styles.reqPillText}>{badgeReq}</Text>
                     </View>
 
@@ -413,7 +415,7 @@ export default function RewardsScreen() {
         </View>
 
         {/* Sticker Book Action Card */}
-        <ClayBlock
+        <CloudBlock
           tone="purple"
           radius={26}
           lip={7}
@@ -430,14 +432,14 @@ export default function RewardsScreen() {
               <AppIcon name="coloring" size={32} />
             </View>
             <View style={styles.featureTextCol}>
-              <Text style={[styles.featureCardTitle, { color: '#FFFFFF' }]}>
+              <Text style={styles.featureCardTitle}>
                 {language === 'gu'
                   ? 'સ્ટીકર બુક અને રમતરંગ'
                   : language === 'hi'
                   ? 'स्टिकर बुक और प्लेरूम'
                   : 'Sticker Album & Decorator Room'}
               </Text>
-              <Text style={[styles.featureCardSub, { color: '#F4EEFF' }]}>
+              <Text style={styles.featureCardSub}>
                 {language === 'gu'
                   ? 'તમારા મેળવેલા સ્ટીકરોથી સુંદર કમરો સજાવો!'
                   : language === 'hi'
@@ -451,10 +453,10 @@ export default function RewardsScreen() {
               {language === 'gu' ? 'ખોલો' : language === 'hi' ? 'खोलें' : 'Open'}
             </Text>
           </View>
-        </ClayBlock>
+        </CloudBlock>
 
         {/* Gold Diploma Certificate Action Card */}
-        <ClayBlock
+        <CloudBlock
           tone="yellow"
           radius={26}
           lip={7}
@@ -471,7 +473,7 @@ export default function RewardsScreen() {
               <AppIcon name="certificate" size={32} />
             </View>
             <View style={styles.featureTextCol}>
-              <Text style={[styles.featureCardTitle, { color: clayTones.yellow.ink }]}>
+              <Text style={[styles.featureCardTitle, { color: cloudColors.navy }]}>
                 {language === 'gu'
                   ? 'ગોલ્ડ સિદ્ધિ સર્ટિફિકેટ'
                   : language === 'hi'
@@ -492,10 +494,10 @@ export default function RewardsScreen() {
               {language === 'gu' ? 'જુઓ' : language === 'hi' ? 'देखें' : 'View'}
             </Text>
           </View>
-        </ClayBlock>
+        </CloudBlock>
 
         {/* Daily Habits & Calendar Action Card */}
-        <ClayBlock
+        <CloudBlock
           tone="green"
           radius={26}
           lip={7}
@@ -512,7 +514,7 @@ export default function RewardsScreen() {
               <AppIcon name="habits" size={32} />
             </View>
             <View style={styles.featureTextCol}>
-              <Text style={[styles.featureCardTitle, { color: clayTones.green.ink }]}>
+              <Text style={[styles.featureCardTitle, { color: cloudColors.navy }]}>
                 {language === 'gu'
                   ? 'દૈનિક સારી ટેવો'
                   : language === 'hi'
@@ -533,7 +535,7 @@ export default function RewardsScreen() {
               {language === 'gu' ? 'ખોલો' : language === 'hi' ? 'खोलें' : 'Open'}
             </Text>
           </View>
-        </ClayBlock>
+        </CloudBlock>
 
         {/* Encouraging Footer */}
         <View style={styles.encouragingFooter}>
@@ -565,9 +567,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 40,
+    paddingHorizontal: 22,
+    paddingTop: 10,
+    paddingBottom: 130,
     maxWidth: 720,
     width: '100%',
     alignSelf: 'center',
@@ -584,26 +586,26 @@ const styles = StyleSheet.create({
   trophyEmoji: {
     fontSize: 40,
   },
-  sparkleBadge: { position: 'absolute', top: -6, right: -6, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 3, borderBottomWidth: 3, borderBottomColor: '#E3A70C' },
+  sparkleBadge: { position: 'absolute', top: -6, right: -6, backgroundColor: '#FFFFFF', borderRadius: 14, padding: 3, },
   sparkleEmoji: {
     fontSize: 15,
   },
   heroTextCol: {
     flex: 1,
   },
-  superStarPill: { alignSelf: 'flex-start', backgroundColor: '#FFD24A', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, marginBottom: 6, borderTopWidth: 1.5, borderTopColor: '#FFE68C', borderBottomWidth: 3, borderBottomColor: '#D99A00' },
-  superStarPillText: { fontSize: 15, fontWeight: '900', color: '#6B3300' },
-  heroTitleText: { fontSize: 24, fontWeight: '900', color: '#FFFFFF', marginBottom: 2, textShadowColor: '#3E2EA3', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
-  heroSubtitleText: { fontSize: 15, color: '#F1EDFF', lineHeight: 21, fontWeight: '800' },
+  superStarPill: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, marginBottom: 6, },
+  superStarPillText: { fontSize: 13, ...cloudFont('bold'), color: '#FFFFFF' },
+  heroTitleText: { fontSize: 24, ...cloudFont('extrabold'), color: '#FFFFFF', marginBottom: 2,},
+  heroSubtitleText: { fontSize: 15, color: 'rgba(255,255,255,0.9)', lineHeight: 21, ...cloudFont('medium') },
 
   // 2. STATS GRID
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
   statCard: { padding: 14, paddingVertical: 16, alignItems: 'center' },
-  statIconCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 6, backgroundColor: 'rgba(255,255,255,0.92)', borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.10)' },
-  statNumber: { fontSize: 30, fontWeight: '900' },
+  statIconCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 6, backgroundColor: 'rgba(255,255,255,0.92)', },
+  statNumber: { fontSize: 30, ...cloudFont('extrabold') },
   statLabelText: {
     fontSize: 15,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
     marginTop: 2,
   },
 
@@ -618,18 +620,18 @@ const styles = StyleSheet.create({
     marginTop: 22,
     marginBottom: 14,
   },
-  sectionHeading: { fontSize: 22, fontWeight: '900', color: '#2B2757' },
-  unlockedCountPill: { backgroundColor: '#FFD24A', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, borderTopWidth: 1.5, borderTopColor: '#FFE68C', borderBottomWidth: 4, borderBottomColor: '#D99A00' },
-  unlockedCountText: { fontSize: 15, fontWeight: '900', color: '#6B3300' },
+  sectionHeading: { fontSize: 21, ...cloudFont('extrabold'), color: cloudColors.navy },
+  unlockedCountPill: { backgroundColor: cloudColors.navy, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, },
+  unlockedCountText: { fontSize: 15, ...cloudFont('extrabold'), color: '#FFFFFF' },
 
   // BADGES LIST
   badgeListContainer: {
     gap: 12,
   },
-  badgeCard3D: { flexDirection: 'row', alignItems: 'center', borderRadius: 24, padding: 14, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E2D6F0', backgroundColor: '#FFFFFF' },
-  badgeCardUnlocked: { backgroundColor: '#FFF3C4', borderColor: '#FFF9E2', borderBottomColor: '#E3A70C', shadowColor: '#FFB800', shadowOpacity: 0.35, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, ...webStyle({ boxShadow: '0 0 0 3px rgba(255,210,74,0.35), 0 6px 18px rgba(255,184,0,0.30)' }) },
-  badgeCardLocked: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF' },
-  badgeIconWrapper: { width: 58, height: 58, borderRadius: 29, flexShrink: 0, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginRight: 14, borderBottomWidth: 5 },
+  badgeCard3D: { flexDirection: 'row', alignItems: 'center', borderRadius: 26, padding: 14, borderWidth: 1.5, borderColor: '#FFFFFF', backgroundColor: cloudColors.glassStrong, ...cloudShadow.small },
+  badgeCardUnlocked: { backgroundColor: cloudColors.sun, borderColor: '#FFFFFF' },
+  badgeCardLocked: { backgroundColor: cloudColors.glass, borderColor: '#FFFFFF' },
+  badgeIconWrapper: { width: 58, height: 58, borderRadius: 29, flexShrink: 0, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginRight: 14, },
   badgeIconEmoji: {
     fontSize: 28,
   },
@@ -645,20 +647,20 @@ const styles = StyleSheet.create({
   },
   badgeNameText: {
     fontSize: 17,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
   },
-  badgeDescText: { fontSize: 15, color: '#5F5A8E', marginTop: 2, lineHeight: 21, fontWeight: '600' },
+  badgeDescText: { fontSize: 15, color: cloudColors.grey, marginTop: 2, lineHeight: 21, ...cloudFont('semibold') },
   badgeReqRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginTop: 6,
   },
-  reqPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFF4E2', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 12, borderBottomWidth: 2, borderBottomColor: '#F0DDBD' },
-  reqPillText: { fontSize: 15, fontWeight: '800', color: '#7A4A00' },
-  progressTrackSmall: { flex: 1, height: 10, borderRadius: 5, backgroundColor: '#EEE6FA', overflow: 'hidden', maxWidth: 90 },
-  progressFillSmall: { height: '100%', backgroundColor: '#7FD86C', borderRadius: 5 },
+  reqPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(124,121,230,0.12)', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 12 },
+  reqPillText: { fontSize: 13, ...cloudFont('bold'), color: cloudColors.indigoBottom },
+  progressTrackSmall: { flex: 1, height: 10, borderRadius: 5, backgroundColor: cloudColors.track, overflow: 'hidden', maxWidth: 90 },
+  progressFillSmall: { height: '100%', backgroundColor: cloudColors.indigo, borderRadius: 5 },
 
   // STATUS COLUMN
   statusCol: {
@@ -670,24 +672,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  medalPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFD24A', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 14, borderTopWidth: 1.5, borderTopColor: '#FFE68C', gap: 3, borderBottomWidth: 4, borderBottomColor: '#D99A00' },
+  medalPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 14, gap: 3, },
   medalPillEmoji: {
     fontSize: 14,
   },
-  medalPillLabel: { fontSize: 15, fontWeight: '900', color: '#6B3300' },
-  coinsBonusPill: { backgroundColor: '#FFFFFF', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12, borderBottomWidth: 3, borderBottomColor: '#E6D3A8' },
-  coinsBonusText: { fontSize: 15, fontWeight: '900', color: '#9A5A00' },
+  medalPillLabel: { fontSize: 13, ...cloudFont('extrabold'), color: cloudColors.navy },
+  coinsBonusPill: { backgroundColor: '#FFFFFF', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 12, },
+  coinsBonusText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.goldInk },
 
   lockedMedalWrap: {
     alignItems: 'center',
     gap: 4,
   },
-  lockPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F3EEFB', paddingHorizontal: 9, paddingVertical: 4, borderRadius: 14, gap: 3, borderBottomWidth: 4, borderBottomColor: '#D7CBEA' },
+  lockPill: { flexDirection: 'row', alignItems: 'center', backgroundColor: cloudColors.lav, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 14, gap: 3, },
   lockPillEmoji: {
     fontSize: 14,
   },
-  lockPillLabel: { fontSize: 15, fontWeight: '900', color: '#5F5A8E' },
-  pctLabel: { fontSize: 15, fontWeight: '900', color: '#7C77A8' },
+  lockPillLabel: { fontSize: 13, ...cloudFont('extrabold'), color: cloudColors.grey },
+  pctLabel: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.hint },
 
   // 4. FEATURE ACTION CARDS
   featureActionCard: { padding: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -697,41 +699,36 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 14,
   },
-  unifiedIconBox: { width: 58, height: 58, borderRadius: 29, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', flexShrink: 0, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.12)' },
+  unifiedIconBox: { width: 58, height: 58, borderRadius: 29, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', flexShrink: 0, },
   featureTextCol: {
     flex: 1,
     minWidth: 0,
   },
-  featureCardTitle: { fontSize: 18, fontWeight: '900' },
-  featureCardSub: { fontSize: 15, marginTop: 3, lineHeight: 21, fontWeight: '700' },
+  featureCardTitle: { fontSize: 18, ...cloudFont('bold'), color: cloudColors.navy },
+  featureCardSub: { fontSize: 15, marginTop: 3, lineHeight: 21, ...cloudFont('medium'), color: cloudColors.grey },
   stickerCard: {
-    backgroundColor: '#F4EEFF',
+    backgroundColor: cloudColors.lav,
     borderColor: '#FFFFFF',
-    borderBottomColor: '#C9B7F5',
   },
-  stickerOpenBtn: { backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 18, flexShrink: 0, marginLeft: 8, borderBottomWidth: 5, borderBottomColor: '#7457DA' },
+  stickerOpenBtn: { backgroundColor: cloudColors.navy, paddingHorizontal: 18, minHeight: 44, justifyContent: 'center', borderRadius: 22, flexShrink: 0, marginLeft: 8 },
 
   certificateCard: {
-    backgroundColor: '#FFF7E0',
+    backgroundColor: cloudColors.sun,
     borderColor: '#FFFFFF',
-
-    borderBottomColor: '#F0CD7A',
   },
-  certificateOpenBtn: { backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 18, flexShrink: 0, marginLeft: 8, borderBottomWidth: 5, borderBottomColor: '#D49F00' },
+  certificateOpenBtn: { backgroundColor: cloudColors.navy, paddingHorizontal: 18, minHeight: 44, justifyContent: 'center', borderRadius: 22, flexShrink: 0, marginLeft: 8 },
 
   habitsCard: {
-    backgroundColor: '#EDFBE8',
+    backgroundColor: cloudColors.mint,
     borderColor: '#FFFFFF',
-
-    borderBottomColor: '#B5E3A7',
   },
-  habitsOpenBtn: { backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 18, flexShrink: 0, marginLeft: 8, borderBottomWidth: 5, borderBottomColor: '#46A835' },
-  actionBtnLabel: { color: '#2B2757', fontWeight: '900', fontSize: 16 },
+  habitsOpenBtn: { backgroundColor: cloudColors.navy, paddingHorizontal: 18, minHeight: 44, justifyContent: 'center', borderRadius: 22, flexShrink: 0, marginLeft: 8 },
+  actionBtnLabel: { color: '#FFFFFF', ...cloudFont('bold'), fontSize: 15 },
 
   // FOOTER
-  encouragingFooter: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFF4E2', padding: 16, borderRadius: 24, marginTop: 10, borderWidth: 2, borderColor: '#FFFFFF', gap: 14, borderBottomWidth: 6, borderBottomColor: '#EAD6B8' },
-  footerIconBox: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#FFD24A', borderTopWidth: 1.5, borderTopColor: '#FFE68C', alignItems: 'center', justifyContent: 'center', flexShrink: 0, borderBottomWidth: 4, borderBottomColor: '#D99A00' },
-  footerText: { flex: 1, minWidth: 0, fontSize: 15, color: '#6B4A1E', fontWeight: '800', lineHeight: 21 },
+  encouragingFooter: { flexDirection: 'row', alignItems: 'center', backgroundColor: cloudColors.peachTint, padding: 16, borderRadius: 24, marginTop: 10, borderWidth: 2, borderColor: '#FFFFFF', gap: 14, },
+  footerIconBox: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', flexShrink: 0, },
+  footerText: { flex: 1, minWidth: 0, fontSize: 15, color: cloudColors.navy, ...cloudFont('semibold'), lineHeight: 21 },
   heroOuter: { marginBottom: 18 },
   statOuter: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 125 },
   featureOuter: { marginBottom: 12 },

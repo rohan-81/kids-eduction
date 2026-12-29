@@ -14,6 +14,27 @@ import Svg, {
 } from 'react-native-svg';
 import { LessonItem } from '../types';
 import { VisualArt, hasContentArt } from './art3d/ContentArt';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from './cloud/CloudText';
+import { cloudFont, type CloudWeight } from '../theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 interface GKVisualProps {
   item: LessonItem;
@@ -289,7 +310,7 @@ export const CountryFlagSVG: React.FC<{ code: string; width?: number; height?: n
     default:
       return (
         <View style={[styles.defaultFlagBox, { width: w, height: h, borderRadius: rx }]}>
-          <Text style={{ fontSize: 24 }}>🌍</Text>
+          <CText style={{ fontSize: 24 }}>🌍</CText>
         </View>
       );
   }
@@ -351,7 +372,7 @@ export const ThematicBadgeCircle: React.FC<{
           {hasArt ? (
             <VisualArt value={icon} size={artSize} />
           ) : (
-            <Text style={{ fontSize: s * 0.46, lineHeight: s * 0.56 }}>{icon}</Text>
+            <CText style={{ fontSize: s * 0.46, lineHeight: s * 0.56 }}>{icon}</CText>
           )}
         </View>
       </View>

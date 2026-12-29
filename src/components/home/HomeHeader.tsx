@@ -2,7 +2,6 @@ import { accessibilityText } from '../../localization/accessibility';
 import React, { useState, type ComponentRef } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Pressable,
@@ -12,6 +11,7 @@ import {
   useWindowDimensions,
   Image,
 } from 'react-native';
+import { ScriptText as Text } from './ScriptText';
 import { useRouter } from 'expo-router';
 import Svg, { Path, Circle, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { colors } from '../../theme/colors';
@@ -21,22 +21,12 @@ import { AgeGroup, AppLanguage } from '../../types';
 import { formatNumberDigits } from '../../utils/languageData';
 import { get3DAvatarSource, normalizeAvatarEmoji } from '../../utils/avatarHelper';
 import { Remote3DImage } from '../common/Remote3DImage';
-import { AppIcon } from '../AppIcon';
 import { ClayBadgeToken, TokenTone } from '../SubjectBadgeIcons';
 import * as Art from '../art3d/Art3D';
-import { Glyph, GlobeIcon } from '../fun';
 import { useApp } from '../../context/AppContext';
 import type { AppRoute } from '../../utils/navigationHelper';
-import { clayInk, clayTones } from '../../theme/clayTheme';
-
-/** One soft shadow for the header's clay buttons (no elevation stacks). */
-const clayHeaderShadow = {
-  shadowColor: '#32235A',
-  shadowOffset: { width: 2, height: 5 },
-  shadowOpacity: 0.12,
-  shadowRadius: 8,
-  elevation: 3,
-};
+import { cloudColors, cloudFont, cloudRadii, cloudShadow } from '../../theme/cloudTheme';
+import { CloudIcon } from '../cloud';
 
 /** Extends compact header controls to a >= 52px touch area without widening the row. */
 const HIT_SLOP = { top: 8, bottom: 8, left: 6, right: 6 };
@@ -282,7 +272,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               accessibilityLabel={activeStandardLabel}
               accessibilityRole="button"
             >
-              <Text style={styles.classBadgeText}>{activeStandardLabel} ▾</Text>
+              <Text style={styles.classBadgeText}>{activeStandardLabel}</Text>
+              <CloudIcon name="chevronDown" size={14} color={cloudColors.indigoBottom} />
             </TouchableOpacity>
           </View>
         </View>
@@ -297,7 +288,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
               accessibilityLabel={accessibilityText(language, "Language")}
               accessibilityRole="button"
             >
-              <GlobeIcon size={16} color={clayInk.ink} />
+              <CloudIcon name="globe" size={18} color={cloudColors.navy} />
               <Text style={styles.langPillText}>
                 {language === 'gu' ? 'ગુજ' : language === 'hi' ? 'हिं' : 'EN'}
               </Text>
@@ -315,7 +306,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             accessibilityLabel={accessibilityText(language, "Notifications")}
             accessibilityRole="button"
           >
-            <AppIcon name="bell" size={24} />
+            <CloudIcon name="bell" size={22} color={cloudColors.navy} />
             {unreadCount > 0 && (
               <View style={styles.bellRedDot}>
                 <Text style={styles.bellBadgeText}>{formatNumberDigits(unreadCount, language)}</Text>
@@ -367,7 +358,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                 accessibilityLabel={accessibilityText(language, "Close")}
                 accessibilityRole="button"
               >
-                <Glyph name="close" size={20} color="#5F5A8E" strokeWidth={2.6} />
+                <CloudIcon name="close" size={20} color={cloudColors.navy} />
               </TouchableOpacity>
             </View>
 
@@ -385,9 +376,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                       : language === 'hi'
                       ? 'चित्र, आवाज और मजेदार पहचान'
                       : 'Visuals, sounds & basic recognition',
-                  color: '#10B981',
-                  bg: '#F0FDF4',
-                  border: '#86EFAC',
+                  color: '#2FA472',
+                  bg: cloudColors.mint,
+                  border: 'rgba(255,255,255,0.95)',
                 },
                 {
                   group: '4-6' as AgeGroup,
@@ -400,9 +391,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                       : language === 'hi'
                       ? 'वर्णमाला, जोड़-घटाव और शुरुआती पठन'
                       : 'Alphabet, simple math & early reading',
-                  color: '#2D93D6',
-                  bg: '#E8F7FF',
-                  border: '#93C5FD',
+                  color: '#3E7FD6',
+                  bg: cloudColors.blue,
+                  border: 'rgba(255,255,255,0.95)',
                 },
                 {
                   group: '6-8' as AgeGroup,
@@ -415,9 +406,9 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                       : language === 'hi'
                       ? 'पहाड़े, व्याकरण, विज्ञान और पहेलियां'
                       : 'Tables, grammar, science & puzzles',
-                  color: '#A88BFF',
-                  bg: '#F6F1FF',
-                  border: '#C4B5FD',
+                  color: cloudColors.indigoBottom,
+                  bg: cloudColors.lav,
+                  border: 'rgba(255,255,255,0.95)',
                 },
               ].map((opt) => {
                 const isSelected = ageGroup === opt.group;
@@ -485,7 +476,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
             {/* Modal Header */}
             <View style={styles.notifHeaderRow}>
               <View style={styles.notifTitleBox}>
-                <AppIcon name="bell" size={22} />
+                <CloudIcon name="bell" size={22} color={cloudColors.navy} />
                 <Text style={styles.notifHeaderTitle}>
                   {language === 'gu' ? 'સૂચનાઓ' : language === 'hi' ? 'सूचनाएं' : 'Notifications'}
                 </Text>
@@ -509,7 +500,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                       <Text style={styles.markReadBtnText}>
                         {language === 'gu' ? 'બધું વાંચ્યું' : language === 'hi' ? 'सब पढ़ा' : 'Mark all read'}
                       </Text>
-                      <Glyph name="check" size={12} color="#2F7FC8" strokeWidth={3} />
+                      <CloudIcon name="check" size={14} color={cloudColors.indigoBottom} />
                     </View>
                   </TouchableOpacity>
                 )}
@@ -521,7 +512,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel={accessibilityText(language, "Close notifications")}
                 >
-                  <Glyph name="close" size={14} color="#5F5A8E" strokeWidth={3} />
+                  <CloudIcon name="close" size={18} color={cloudColors.navy} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -574,7 +565,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                           <Text style={styles.notifTimeText}>{time}</Text>
                           <View style={styles.notifAction}>
                             <Text style={styles.notifActionText}>{action}</Text>
-                            <Glyph name="next" size={12} color="#F97316" strokeWidth={3} />
+                            <CloudIcon name="chevronRight" size={14} color={cloudColors.indigoBottom} />
                           </View>
                         </View>
                       </View>
@@ -593,14 +584,14 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 const styles = StyleSheet.create({
   headerContainer: {
     width: '100%',
-    marginTop: 6,
-    marginBottom: 12,
+    marginTop: 4,
+    marginBottom: 6,
   },
   brandLogo: {
     alignSelf: 'center',
-    height: 40,
+    height: 34,
     aspectRatio: 720 / 159,
-    marginBottom: 8,
+    marginBottom: 10,
   },
   brandLogoCenterWrap: {
     position: 'absolute',
@@ -612,7 +603,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   brandLogoInline: {
-    height: 36,
+    height: 34,
     aspectRatio: 720 / 159,
   },
   topUtilitiesRow: {
@@ -620,8 +611,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
-    marginBottom: 0,
+    gap: 10,
   },
   userProfileRow: {
     flexDirection: 'row',
@@ -632,271 +622,151 @@ const styles = StyleSheet.create({
   userNameBlock: {
     justifyContent: 'center',
     flexShrink: 1,
+    gap: 4,
   },
   userGreetingText: {
-    fontSize: 22,
-    lineHeight: 30,
-    fontWeight: '900',
-    color: clayInk.ink,
-    letterSpacing: -0.2,
+    ...cloudFont('extrabold'),
+    fontSize: 19,
+    lineHeight: 25,
+    color: cloudColors.navy,
   },
   classBadgePill: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: 'rgba(124,121,230,0.14)',
+    borderRadius: 999,
     paddingHorizontal: 12,
-    minHeight: 34,
-    justifyContent: 'center',
-    marginTop: 2,
-    borderBottomWidth: 3,
-    borderBottomColor: clayTones.white.d,
-    ...clayHeaderShadow,
+    minHeight: 30,
   },
   classBadgeText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: clayInk.sub,
+    ...cloudFont('bold'),
+    fontSize: 14,
+    color: cloudColors.indigoBottom,
   },
   topProfileBtn: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    borderWidth: 4,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: cloudColors.peachTint,
+    borderWidth: 3,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: clayTones.white.d,
-    backgroundColor: '#E8F7FF',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
-    ...clayHeaderShadow,
+    ...cloudShadow.small,
   },
   topProfileAvatar: {
-    width: '100%',
-    height: '100%',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
   },
   rightActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
-  authPillBtn: {
-    backgroundColor: '#F6F1FF',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#C4B5FD',
-  },
-  authPillText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#7457DA',
-  },
-  authLoggedInPillBtn: {
-    backgroundColor: '#F0FDF4',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#BBF7D0',
-  },
-  authLoggedInPillText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#15803D',
-  },
   langPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 12,
-    minHeight: 46,
-    borderRadius: 23,
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.white.d,
-    ...clayHeaderShadow,
+    gap: 6,
+    height: 48,
+    paddingHorizontal: 14,
+    borderRadius: 24,
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   langPillText: {
+    ...cloudFont('extrabold'),
     fontSize: 15,
-    fontWeight: '800',
-    color: clayInk.ink,
+    color: cloudColors.navy,
   },
   bellBtn: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.white.d,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-    ...clayHeaderShadow,
-  },
-  searchCircleBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#0284C7',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#0284C7',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 2,
+    ...cloudShadow.small,
   },
   bellRedDot: {
     position: 'absolute',
-    top: 1,
-    right: 1,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#DC2626', // white count text 4.83:1 (WCAG AA),
+    top: -2,
+    right: -2,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: cloudColors.peach,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 3,
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
   },
   bellBadgeText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
-    lineHeight: 13,
+    ...cloudFont('extrabold'),
+    fontSize: 11,
+    color: cloudColors.navy,
   },
-  profileRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  avatarBorder: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    borderWidth: 3,
-    borderColor: '#60A5FA', // Sky blue ring matching Reference 1
-    backgroundColor: '#E8F7FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    marginRight: 14,
-    shadowColor: '#2D93D6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
-  },
-  greetingCol: {
-    flex: 1,
-  },
-  greetingTitle: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: '#2B2757', // Rich deep navy/purple
-    letterSpacing: -0.3,
-    marginBottom: 3,
-  },
-  greetingSubtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#7C77A8', // Soft slate
-  },
-  streakCard: {
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 8,
-    paddingHorizontal: 20,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: '#F6F1FF',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 3,
-    marginBottom: 8,
-    gap: 10,
-  },
-  streakFlame: {
-    fontSize: 24,
-  },
-  streakTextCol: {
-    alignItems: 'flex-start',
-  },
-  streakCount: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#2B2757',
-    lineHeight: 24,
-  },
-  streakLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#7C77A8',
-  },
+
+  /* ---------- Class picker popup ---------- */
   classModalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
-    justifyContent: 'center',
+    backgroundColor: cloudColors.dim,
     alignItems: 'center',
-    padding: 16,
+    justifyContent: 'center',
+    padding: 20,
   },
   classModalCard: {
     width: '100%',
-    maxWidth: 480,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 20,
+    maxWidth: 440,
+    backgroundColor: cloudColors.popupBottom,
+    borderRadius: cloudRadii.popup,
     borderWidth: 1.5,
-    borderColor: '#EEE6FA',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.18,
-    shadowRadius: 20,
-    elevation: 8,
+    borderColor: '#FFFFFF',
+    padding: 22,
+    ...cloudShadow.popup,
   },
   classModalHeader: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    paddingBottom: 14,
-    borderBottomWidth: 1.5,
-    borderBottomColor: '#F6F1FF',
-    marginBottom: 14,
+    gap: 12,
+    marginBottom: 18,
   },
   classModalTitleBox: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    flex: 1,
   },
   classModalTitle: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    fontSize: 20,
+    lineHeight: 26,
+    color: cloudColors.navy,
   },
   classModalSubtitle: {
-    fontSize: 14,
-    color: '#7C77A8',
+    ...cloudFont('medium'),
+    fontSize: 15,
+    lineHeight: 21,
+    color: cloudColors.grey,
     marginTop: 2,
   },
   closeModalBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#F6F1FF',
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    ...cloudShadow.small,
   },
   classOptionsList: {
     gap: 12,
@@ -905,122 +775,120 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 14,
-    borderRadius: 18,
+    minHeight: 84,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderRadius: 24,
     borderWidth: 2,
+    ...cloudShadow.chip,
   },
   classOptionCardSelected: {
-    borderWidth: 2.5,
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    backgroundColor: '#FFFFFF',
   },
   classOptionLeft: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    flex: 1,
   },
   classOptionIconBubble: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: '#EEE6FA',
   },
   classOptionTextCol: {
     flex: 1,
+    gap: 2,
   },
   classOptionTitle: {
-    fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('extrabold'),
+    fontSize: 17,
   },
   classAgeBadge: {
-    paddingHorizontal: 7,
+    borderRadius: 999,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 10,
   },
   classAgeBadgeText: {
-    fontSize: 14.5,
-    fontWeight: '500',
+    ...cloudFont('bold'),
+    fontSize: 13,
     color: '#FFFFFF',
   },
   classOptionSub: {
-    fontSize: 14.5,
-    color: '#7C77A8',
-    marginTop: 3,
-    lineHeight: 16,
+    ...cloudFont('medium'),
+    fontSize: 14,
+    lineHeight: 19,
+    color: cloudColors.grey,
   },
   classRadioCircle: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 2,
-    borderColor: '#D9CCEC',
+    borderColor: cloudColors.toggleOff,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,
   },
   classRadioCheck: {
-    color: '#FFFFFF',
+    ...cloudFont('extrabold'),
     fontSize: 15,
-    fontWeight: '700',
+    color: '#FFFFFF',
   },
+
+  /* ---------- Notifications sheet ---------- */
   notifModalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.6)',
-    justifyContent: 'center',
+    backgroundColor: cloudColors.dim,
     alignItems: 'center',
-    padding: 16,
+    justifyContent: 'center',
+    padding: 18,
   },
   notifCard: {
     width: '100%',
-    maxWidth: 440,
+    maxWidth: 460,
     maxHeight: '82%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 20,
+    backgroundColor: cloudColors.popupBottom,
+    borderRadius: cloudRadii.popup,
     borderWidth: 1.5,
-    borderColor: '#EEE6FA',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.18,
-    shadowRadius: 20,
-    elevation: 8,
+    borderColor: '#FFFFFF',
+    paddingTop: 20,
+    paddingHorizontal: 18,
+    paddingBottom: 12,
+    ...cloudShadow.popup,
   },
   notifHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingBottom: 14,
-    borderBottomWidth: 1.5,
-    borderBottomColor: '#F6F1FF',
-    marginBottom: 12,
+    gap: 8,
+    marginBottom: 14,
   },
   notifTitleBox: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flexWrap: 'wrap',
   },
   notifHeaderTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    fontSize: 21,
+    color: cloudColors.navy,
   },
   notifCountPill: {
-    backgroundColor: '#FEE2E2',
-    paddingHorizontal: 8,
+    backgroundColor: cloudColors.peachTint,
+    borderRadius: 999,
+    paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 12,
   },
   notifCountPillText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#DC2626',
+    ...cloudFont('bold'),
+    fontSize: 13,
+    color: '#C2632B',
   },
   notifHeaderActions: {
     flexDirection: 'row',
@@ -1028,237 +896,120 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   markReadBtn: {
-    backgroundColor: '#F6F1FF',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  markReadBtnText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#5F5A8E',
-  },
-  closeNotifBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#F6F1FF',
-    alignItems: 'center',
+    minHeight: 40,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    backgroundColor: 'rgba(124,121,230,0.14)',
     justifyContent: 'center',
   },
-  closeNotifBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#7C77A8',
+  markReadBtnText: {
+    ...cloudFont('bold'),
+    fontSize: 13,
+    color: cloudColors.indigoBottom,
+  },
+  closeNotifBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...cloudShadow.small,
   },
   notifScrollList: {
-    maxHeight: 380,
+    flexGrow: 0,
   },
   emptyNotifBox: {
     alignItems: 'center',
-    paddingVertical: 32,
+    paddingVertical: 30,
+    gap: 12,
   },
   emptyNotifEmoji: {
-    marginBottom: 8,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyNotifText: {
+    ...cloudFont('semibold'),
     fontSize: 15,
-    fontWeight: '700',
-    color: '#7C77A8',
+    color: cloudColors.grey,
     textAlign: 'center',
   },
   notifItemCard: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 12,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#EEE6FA',
     gap: 12,
-    alignItems: 'flex-start',
+    padding: 14,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.7)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    marginBottom: 10,
   },
   notifItemCardUnread: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#FED7AA',
-    borderWidth: 1.5,
-    shadowColor: '#F97316',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    ...cloudShadow.chip,
   },
   notifIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: cloudColors.lav,
     alignItems: 'center',
     justifyContent: 'center',
-    flexShrink: 0,
-  },
-  notifEmojiText: {
-    fontSize: 20,
   },
   notifContentCol: {
     flex: 1,
+    gap: 3,
   },
   notifItemTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 3,
+    gap: 8,
   },
   notifItemTitle: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#3D3870',
+    ...cloudFont('semibold'),
     flex: 1,
+    fontSize: 16,
+    color: cloudColors.navy,
   },
   notifItemTitleBold: {
-    fontWeight: '600',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
   },
   notifUnreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#F97316',
-    marginLeft: 6,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: cloudColors.peach,
   },
   notifItemBody: {
+    ...cloudFont('medium'),
     fontSize: 14,
-    color: '#7C77A8',
-    lineHeight: 16,
-    marginBottom: 6,
+    lineHeight: 20,
+    color: cloudColors.grey,
   },
   notifItemFooter: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    marginTop: 4,
   },
   notifTimeText: {
-    fontSize: 14,
-    color: '#ADA6D6',
-    fontWeight: '500',
+    ...cloudFont('semibold'),
+    fontSize: 13,
+    color: cloudColors.hint,
   },
   notifAction: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
+    gap: 4,
   },
   notifActionText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#F97316',
-  },  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.55)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
+    ...cloudFont('bold'),
+    fontSize: 13,
+    color: cloudColors.indigoBottom,
   },
-  accountCard: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 24,
-    borderWidth: 1.5,
-    borderColor: '#EEE6FA',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.15,
-    shadowRadius: 20,
-    elevation: 8,
-  },
-  accountHeaderBox: {
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  accountAvatarBubble: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: '#F0FDF4',
-    borderWidth: 2,
-    borderColor: '#86EFAC',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
-  },
-  accountTitle: {
-    fontSize: 20,
-    fontWeight: '600',
-    color: '#2B2757',
-    marginBottom: 4,
-  },
-  accountEmailText: {
-    fontSize: 15,
-    color: '#7C77A8',
-    marginBottom: 8,
-  },
-  accountStatusBadge: {
-    backgroundColor: '#DCFCE7',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  accountStatusText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#166534',
-  },
-  accountActionsContainer: {
-    gap: 10,
-  },
-  accountLogoutPrimaryBtn: {
-    backgroundColor: '#EF4444',
-    paddingVertical: 13,
-    paddingHorizontal: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-  },
-  accountLogoutPrimaryText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
-  accountSwitchSecondaryBtn: {
-    backgroundColor: '#F6F1FF',
-    borderWidth: 1.5,
-    borderColor: '#C4B5FD',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-  },
-  accountSwitchSecondaryText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#7457DA',
-  },
-  accountParentsBtn: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#EEE6FA',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 16,
-    alignItems: 'center',
-  },
-  accountParentsBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#3D3870',
-  },
-  accountDismissBtn: {
-    paddingVertical: 10,
-    alignItems: 'center',
-  },
-  accountDismissBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#ADA6D6',
-  },
-
 });

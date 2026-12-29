@@ -19,7 +19,8 @@ import { AVATAR_3D_BOY, AVATAR_3D_GIRL, STORY_CHARACTER_IMAGES } from '../../uti
 import * as Art from '../art3d/Art3D';
 import { Glyph } from '../fun';
 import { Remote3DImage } from './Remote3DImage';
-import { clayInk, clayModal, clayButtonFace, clayButtonText, clayTones } from '../../theme/clayTheme';
+import { cloudButtonFace, cloudButtonText, cloudColors, cloudFont, cloudModal, cloudShadow, type CloudWeight } from '../../theme/cloudTheme';
+import { GradientFill } from '../cloud/primitives';
 
 interface GuestNameModalProps {
   visible: boolean;
@@ -53,6 +54,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
   );
   const [selectedAge, setSelectedAge] = useState<AgeGroup>(initialAgeGroup);
   const [selectedAvatar, setSelectedAvatar] = useState('avatar_3d_boy');
+  const f = (w: CloudWeight) => cloudFont(w, language);
 
   useEffect(() => {
     if (!visible) return;
@@ -132,8 +134,8 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
             <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
               <Path
                 d="M18 6L6 18M6 6L18 18"
-                stroke="#94A3B8"
-                strokeWidth={2.4}
+                stroke={cloudColors.navy}
+                strokeWidth={2.6}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -149,7 +151,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
               <Art.StarArt size={48} />
             </View>
 
-            <Text style={styles.modalTitle}>
+            <Text style={[styles.modalTitle, f('extrabold')]}>
               {language === 'gu'
                 ? 'બાળકનું સ્વાગત છે!'
                 : language === 'hi'
@@ -157,7 +159,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                   : 'Welcome, Little Star!'}
             </Text>
 
-            <Text style={styles.modalSubtitle}>
+            <Text style={[styles.modalSubtitle, f('medium')]}>
               {language === 'gu'
                 ? 'શીખવાનું શરૂ કરતા પહેલાં તમારા બાળકનું નામ દાખલ કરો:'
                 : language === 'hi'
@@ -167,7 +169,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
 
             {/* Child's Name Input */}
             <View style={styles.inputContainer}>
-              <Text style={styles.inputLabel}>
+              <Text style={[styles.inputLabel, f('bold')]}>
                 {language === 'gu'
                   ? 'બાળકનું નામ (Child’s Nickname)'
                   : language === 'hi'
@@ -179,7 +181,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                   <Glyph name="star" size={18} color="#F59E0B" strokeWidth={1.5} />
                 </View>
                 <TextInput
-                  style={styles.textInput}
+                  style={[styles.textInput, f('semibold')]}
                   value={nickname}
                   onChangeText={setNickname}
                   placeholder={
@@ -206,7 +208,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
 
             {/* Class / Age Group Selector */}
             <View style={styles.sectionWrapper}>
-              <Text style={styles.inputLabel}>
+              <Text style={[styles.inputLabel, f('bold')]}>
                 {language === 'gu'
                   ? 'બાળકનો વર્ગ / વયજૂથ (Class / Age Group)'
                   : language === 'hi'
@@ -230,10 +232,10 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                       activeOpacity={0.8}
                     >
                       <View style={{ marginBottom: 2 }}>{React.createElement(opt.icon, { size: 32 })}</View>
-                      <Text style={[styles.ageTitle, isSelected && styles.ageTitleActive]}>
+                      <Text style={[styles.ageTitle, f('bold'), isSelected && styles.ageTitleActive]}>
                         {opt.label}
                       </Text>
-                      <Text style={[styles.ageRange, isSelected && styles.ageRangeActive]}>
+                      <Text style={[styles.ageRange, f('semibold'), isSelected && styles.ageRangeActive]}>
                         {opt.range}
                       </Text>
                     </TouchableOpacity>
@@ -244,7 +246,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
 
             {/* Avatar Selector */}
             <View style={styles.sectionWrapper}>
-              <Text style={styles.inputLabel}>
+              <Text style={[styles.inputLabel, f('bold')]}>
                 {language === 'gu'
                   ? 'અવતાર પસંદ કરો (Choose Avatar)'
                   : language === 'hi'
@@ -272,7 +274,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                         style={{ width: 34, height: 34, borderRadius: 17 }}
                         fallback={<Text style={{ fontSize: 24 }}>{av.id}</Text>}
                       />
-                      <Text style={[styles.avatarLabel, isSelected && styles.avatarLabelActive]}>
+                      <Text style={[styles.avatarLabel, f('semibold'), isSelected && styles.avatarLabelActive]}>
                         {language === 'gu' ? av.labelGu : language === 'hi' ? av.labelHi : av.labelEn}
                       </Text>
                     </TouchableOpacity>
@@ -288,7 +290,8 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                 onPress={handleStart}
                 activeOpacity={0.85}
               >
-                <Text style={styles.startBtnText}>
+                <GradientFill colors={['#FFB98E', '#F79A63']} radius={28} />
+                <Text style={[styles.startBtnText, f('bold')]}>
                   {language === 'gu'
                     ? 'શીખવાનું શરૂ કરો'
                     : language === 'hi'
@@ -302,7 +305,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                 onPress={handleSkip}
                 activeOpacity={0.7}
               >
-                <Text style={styles.skipBtnText}>
+                <Text style={[styles.skipBtnText, f('bold')]}>
                   {language === 'gu'
                     ? 'પછીથી નામ બદલો (Skip)'
                     : language === 'hi'
@@ -320,10 +323,10 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
 
 const styles = StyleSheet.create({
   modalOverlay: {
-    ...clayModal.overlay,
+    ...cloudModal.overlay,
   },
   modalCard: {
-    ...clayModal.card,
+    ...cloudModal.card,
     width: '100%',
     maxWidth: 460,
     maxHeight: '90%',
@@ -333,42 +336,44 @@ const styles = StyleSheet.create({
   },
   closeBtn: {
     position: 'absolute',
-    top: 16,
-    right: 16,
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.white.d,
+    top: 14,
+    right: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,
+    ...cloudShadow.small,
   },
   scrollInside: {
     alignItems: 'center',
     paddingBottom: 8,
   },
   headerIconWrapper: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: '#FEF3C7',
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: 'rgba(255,255,255,0.9)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
     borderWidth: 2,
-    borderColor: '#FDE047',
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   modalTitle: {
-    ...clayModal.title,
-    fontSize: 23,
+    ...cloudModal.title,
+    fontSize: 24,
     lineHeight: 31,
     textAlign: 'center',
     marginBottom: 6,
   },
   modalSubtitle: {
-    ...clayModal.body,
+    ...cloudModal.body,
     textAlign: 'center',
     marginBottom: 20,
     paddingHorizontal: 8,
@@ -379,32 +384,34 @@ const styles = StyleSheet.create({
   },
   inputLabel: {
     fontSize: 13,
-    fontWeight: '700',
-    color: '#334155',
+    letterSpacing: 0.6,
+    color: cloudColors.hint,
     marginBottom: 8,
+    marginLeft: 4,
   },
+  // White 58px field with the indigo focus look
   inputBoxRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    borderRadius: 14,
-    paddingHorizontal: 12,
-    height: 50,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: cloudColors.indigo,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    height: 58,
+    boxShadow: '0px 0px 0px 4px rgba(124,121,230,0.14)',
   },
   inputEmoji: {
-    marginRight: 8,
+    marginRight: 10,
   },
   textInput: {
     flex: 1,
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontSize: 17,
+    color: cloudColors.navy,
     height: '100%',
   },
   clearBtn: {
-    padding: 6,
+    padding: 8,
   },
   sectionWrapper: {
     width: '100%',
@@ -420,65 +427,60 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 10,
     paddingHorizontal: 4,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.85)',
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.white.d,
+    ...cloudShadow.chip,
   },
   ageCardActive: {
-    backgroundColor: '#F1ECFF',
-    borderColor: clayTones.purple.c,
-    borderBottomColor: clayTones.purple.d,
+    backgroundColor: cloudColors.navy,
+    borderColor: cloudColors.navy,
   },
   ageTitle: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: clayInk.ink,
+    fontSize: 15,
+    color: cloudColors.navy,
     textAlign: 'center',
   },
   ageTitleActive: {
-    color: clayTones.purple.ink,
+    color: '#FFFFFF',
   },
   ageRange: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: clayInk.muted,
+    fontSize: 13,
+    color: cloudColors.grey,
     marginTop: 2,
   },
   ageRangeActive: {
-    color: clayTones.purple.d,
+    color: 'rgba(255,255,255,0.8)',
   },
   avatarRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
     justifyContent: 'center',
   },
   avatarChip: {
     alignItems: 'center',
     paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1.5,
-    borderColor: '#E2E8F0',
-    minWidth: 64,
+    paddingHorizontal: 8,
+    borderRadius: 20,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    minWidth: 66,
+    ...cloudShadow.chip,
   },
   avatarChipActive: {
-    backgroundColor: '#FDF4FF',
-    borderColor: '#D946EF',
+    backgroundColor: cloudColors.lav,
+    borderColor: cloudColors.indigo,
   },
   avatarLabel: {
-    fontSize: 10.5,
-    fontWeight: '500',
-    color: '#64748B',
+    fontSize: 13,
+    color: cloudColors.grey,
     marginTop: 4,
   },
   avatarLabelActive: {
-    color: '#A21CAF',
-    fontWeight: '500',
+    color: cloudColors.navy,
   },
   actionRow: {
     width: '100%',
@@ -486,25 +488,19 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   startBtn: {
-    ...clayButtonFace('green'),
-    minHeight: 56,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+    ...cloudButtonFace('peach'),
   },
   startBtnText: {
-    ...clayButtonText('green'),
-    fontSize: 18,
+    ...cloudButtonText('peach'),
   },
   skipBtn: {
-    paddingVertical: 10,
+    minHeight: 48,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   skipBtnText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: clayInk.sub,
+    color: cloudColors.grey,
     textDecorationLine: 'underline',
   },
 });
-

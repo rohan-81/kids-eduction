@@ -11,7 +11,7 @@ import {
 import { AppLanguage } from '../../types';
 import { soundEffects } from '../../services/soundEffects';
 import { audioService, WordBoundaryEvent } from '../../services/audioService';
-import { clayInk, clayTints, clayTones } from '../../theme/clayTheme';
+import { cloudColors, cloudFont, cloudShadow } from '../../theme/cloudTheme';
 import { webStyle } from '../../utils/webStyle';
 
 interface WordGlowReaderProps {
@@ -238,7 +238,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
                 styles.wordPill,
                 isGlowing && styles.glowingPill,
                 isTapped && styles.tappedPill,
-                isGlowing && webStyle({ boxShadow: '0 5px 12px rgba(207, 66, 50, 0.30)' }),
+                isGlowing && webStyle({ boxShadow: '0 6px 14px -4px rgba(240, 130, 70, 0.55)' }),
               ]}
               accessibilityRole="button"
               accessibilityLabel={`Word: ${w}`}
@@ -246,6 +246,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
               <Text
                 style={[
                   styles.wordText,
+                  cloudFont('bold', language),
                   eyeComfort && styles.eyeComfortWordText,
                   isGlowing && styles.glowingWordText,
                   isTapped && styles.tappedWordText,
@@ -265,7 +266,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
 
       {/* Gentle Literacy Helper Tag */}
       <View style={styles.hintContainer}>
-        <Text style={[styles.hintLabel, eyeComfort && styles.eyeComfortHintLabel]}>{hintText}</Text>
+        <Text style={[styles.hintLabel, cloudFont('bold', language), eyeComfort && styles.eyeComfortHintLabel]}>{hintText}</Text>
       </View>
     </View>
   );
@@ -292,50 +293,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 14,
-    borderTopWidth: 2,
-    borderBottomWidth: 4,
-    borderTopColor: 'transparent',
-    borderBottomColor: 'transparent',
     backgroundColor: 'transparent',
   },
-  // Word being read aloud: coral clay pill (rim light + darker lip), slightly lifted.
+  // Word being read aloud: peach highlight block, gently tilted and lifted (P3 headline style).
   glowingPill: {
-    backgroundColor: clayTones.coral.c,
-    borderTopColor: clayTones.coral.hi,
-    borderBottomColor: clayTones.coral.d,
-    transform: [{ scale: 1.08 }],
-    shadowColor: '#CF4232',
-    shadowOffset: { width: 1, height: 4 },
-    shadowOpacity: 0.28,
-    shadowRadius: 6,
-    elevation: 3,
+    backgroundColor: cloudColors.peachHighlight,
+    transform: [{ scale: 1.08 }, { rotate: '-2deg' }],
+    ...cloudShadow.chip,
   },
-  // Word the child tapped: soft sunshine clay pill.
+  // Word the child tapped: soft lavender block.
   tappedPill: {
-    backgroundColor: clayTints.yellow,
-    borderTopColor: '#FFFFFF',
-    borderBottomColor: clayTones.yellow.hi,
+    backgroundColor: '#CFCBFA',
     transform: [{ scale: 1.05 }],
   },
   wordText: {
-    fontSize: 19,
-    fontWeight: '800',
-    color: clayInk.ink,
-    lineHeight: 28,
+    fontSize: 20,
+    color: cloudColors.navy,
+    lineHeight: 29,
   },
   glowingWordText: {
-    color: '#FFFFFF',
-    fontWeight: '900',
-    textShadowColor: clayTones.coral.d,
-    textShadowOffset: { width: 0, height: 1.5 },
-    textShadowRadius: 1,
+    color: cloudColors.navy,
   },
   tappedWordText: {
-    color: clayTones.yellow.ink,
-    fontWeight: '900',
+    color: cloudColors.navy,
   },
   spokenWordText: {
-    color: clayInk.muted,
+    color: cloudColors.hint,
   },
   eyeComfortWordText: {
     color: '#FEF3C7',
@@ -350,12 +333,11 @@ const styles = StyleSheet.create({
   },
   hintLabel: {
     fontSize: 15,
-    fontWeight: '800',
-    color: clayTones.purple.d,
-    backgroundColor: clayTints.purple,
+    color: cloudColors.indigo,
+    backgroundColor: cloudColors.lav,
     paddingHorizontal: 14,
-    paddingVertical: 5,
-    borderRadius: 14,
+    paddingVertical: 6,
+    borderRadius: 16,
     overflow: 'hidden',
   },
   eyeComfortHintLabel: {

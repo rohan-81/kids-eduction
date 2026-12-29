@@ -1,15 +1,11 @@
 import type { TextStyle, ViewStyle } from 'react-native';
-import { clayTones, clayInk, type ClayTone } from '../../theme/clayTheme';
+import { cloudColors, cloudShadow, cloudTints, type CloudTint } from '../../theme/cloudTheme';
 
-/** Idle answer-tile colours, cycled by option index (sky, orange, green, purple, pink, teal). */
-export const ANSWER_TONES: ClayTone[] = [
-  clayTones.sky,
-  clayTones.orange,
-  clayTones.green,
-  clayTones.purple,
-  clayTones.pink,
-  clayTones.teal,
-];
+/** Soft pastel tints cycled by option index where a game wants colour (lav, blue, peach, mint, sun, rose). */
+export const ANSWER_TINTS: Exclude<CloudTint, 'glass'>[] = ['lav', 'blue', 'peach', 'mint', 'sun', 'rose'];
+
+/** Back-compat alias: pastel tint pairs [light, tint] per option index. */
+export const ANSWER_TONES = ANSWER_TINTS.map((k) => ({ light: cloudTints[k][0], c: cloudTints[k][1] }));
 
 export type AnswerTileState = 'idle' | 'picked' | 'correct' | 'wrong' | 'reveal' | 'dim';
 
@@ -21,55 +17,45 @@ export function answerTileState(opts: { answered: boolean; selected: boolean; co
   return correct ? 'reveal' : 'dim';
 }
 
-export function answerTileTone(index: number, state: AnswerTileState): ClayTone {
-  if (state === 'correct' || state === 'reveal') return clayTones.green;
-  if (state === 'wrong') return clayTones.coral;
-  if (state === 'picked') return clayTones.yellow;
-  return ANSWER_TONES[index % ANSWER_TONES.length];
-}
+const SUCCESS_INK = '#23935F';
+const WRONG_INK = '#D94862';
 
 /**
- * Saturated clay tile face (A2 home-tile look): coloured body with a light rim on top and a thick
- * darker lip; the label sits on a white plate inside (see answerPlate). One soft shadow only.
+ * P3 Cloud Glass answer tile (32_odd_one_out): frosted white glass, 1.5px white edge, one soft shadow.
+ * Picked = lavender + indigo edge, correct / reveal = mint + green edge, wrong = rose + heart edge.
  */
-export function answerTileFace(index: number, state: AnswerTileState, radius = 24): ViewStyle {
-  const t = answerTileTone(index, state);
-  return {
-    backgroundColor: t.c,
+export function answerTileFace(_index: number, state: AnswerTileState, radius = 24): ViewStyle {
+  const base: ViewStyle = {
+    backgroundColor: 'rgba(255,255,255,0.86)',
     borderRadius: radius,
-    borderWidth: 0,
-    borderTopWidth: 2,
-    borderTopColor: t.hi,
-    borderBottomWidth: 7,
-    borderBottomColor: t.d,
-    padding: 7,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: state === 'dim' ? 0 : 0.14,
-    shadowRadius: 10,
-    elevation: state === 'dim' ? 0 : 4,
-    opacity: state === 'dim' ? 0.5 : 1,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    padding: 4,
+    ...cloudShadow.small,
   };
+  if (state === 'picked') return { ...base, backgroundColor: cloudColors.lav, borderWidth: 2.5, borderColor: cloudColors.indigo };
+  if (state === 'correct') return { ...base, backgroundColor: cloudColors.mint, borderWidth: 2.5, borderColor: cloudColors.success };
+  if (state === 'reveal') return { ...base, backgroundColor: cloudColors.mint, borderWidth: 2.5, borderColor: '#9EDFC0' };
+  if (state === 'wrong') return { ...base, backgroundColor: cloudColors.rose, borderWidth: 2.5, borderColor: cloudColors.heart };
+  if (state === 'dim') return { ...base, opacity: 0.5, boxShadow: undefined };
+  return base;
 }
 
-/** White inner plate that carries the emoji + label in ink. */
-export function answerPlate(state: AnswerTileState, radius = 18): ViewStyle {
+/** Inner content area of a tile (no separate plate in Cloud Glass: content sits straight on the glass). */
+export function answerPlate(_state: AnswerTileState, radius = 18): ViewStyle {
   return {
     flexGrow: 1,
     alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius,
-    backgroundColor: state === 'correct' || state === 'reveal' ? '#F2FFEC' : state === 'wrong' ? '#FFF1EE' : '#FFFFFF',
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(43,39,87,0.08)',
     paddingHorizontal: 8,
     paddingVertical: 6,
   };
 }
 
 export function answerLabelColor(state: AnswerTileState): TextStyle {
-  if (state === 'correct' || state === 'reveal') return { color: clayTones.green.ink };
-  if (state === 'wrong') return { color: clayTones.coral.d };
-  return { color: clayInk.ink };
+  if (state === 'correct' || state === 'reveal') return { color: SUCCESS_INK };
+  if (state === 'wrong') return { color: WRONG_INK };
+  return { color: cloudColors.navy };
 }

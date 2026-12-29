@@ -21,20 +21,35 @@ import { useApp } from '../src/context/AppContext';
 import { BottomNav } from '../src/components/BottomNav';
 import { getLessonsByCategory } from '../src/data/lessons';
 import { STORIES_DATA } from '../src/data/storiesData';
-import { ProgressRing, ClayBlock, ClayEntrance, ClaySparkle } from '../src/components/clay';
-import { clayTones, clayButtonFace, clayButtonText, type ClayToneName } from '../src/theme/clayTheme';
+import { ProgressRing } from '../src/components/cloud/Badges';
+import { CloudEntrance, GradientFill } from '../src/components/cloud/primitives';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from '../src/components/cloud/CloudText';
+import { cloudFont, cloudColors, cloudGradients, cloudShadow, cloudTints, type CloudTint, type CloudWeight } from '../src/theme/cloudTheme';
 
-/** Clay colour of each subject's hero banner and active tab (visual only). */
-const SUBJECT_TONE: Record<string, ClayToneName> = {
-  math: 'green',
-  science: 'teal',
-  english: 'sky',
-  gk: 'orange',
-  logic: 'purple',
+/** Soft tint pads behind each topic icon. */
+const TOPIC_TINTS: CloudTint[] = ['mint', 'rose', 'peach', 'blue', 'sun', 'lav'];
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
 };
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
+
 import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
 import { RHYMES_DATA } from '../src/data/rhymesData';
-import { kidTones, kidPalette, clayShadow, toneAt } from '../src/theme/kidTheme';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { filterLessonsForClass } from '../src/utils/ageDetailHelper';
 import { useResponsiveLayout } from '../src/utils/responsive';
@@ -931,7 +946,7 @@ export default function SubjectsScreen() {
               <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
                 <Path
                   d="M19 12H5M12 19L5 12L12 5"
-                  stroke="#5F5A8E"
+                  stroke="#6B6F8E"
                   strokeWidth={2.4}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -941,9 +956,9 @@ export default function SubjectsScreen() {
           </TouchableOpacity>
 
           {/* Screen title (the header used to show only a paper-plane icon) */}
-          <Text style={styles.screenTitle} numberOfLines={1} accessibilityRole="header">
+          <CText style={styles.screenTitle} numberOfLines={1} accessibilityRole="header">
             {language === 'gu' ? 'વિષયો' : language === 'hi' ? 'विषय' : 'Subjects'}
-          </Text>
+          </CText>
 
           {/* Bell Icon on Right */}
           <TouchableOpacity
@@ -959,14 +974,14 @@ export default function SubjectsScreen() {
             <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
               <Path
                 d="M18 8C18 6.4 17.3 4.8 16.2 3.7C15.1 2.6 13.6 2 12 2C10.4 2 8.8 2.6 7.7 3.7C6.6 4.8 6 6.4 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z"
-                stroke="#5F5A8E"
+                stroke="#6B6F8E"
                 strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <Path
                 d="M13.7 21C13.5 21.3 13.3 21.6 13 21.7C12.7 21.9 12.3 22 12 22C11.6 22 11.3 21.9 11 21.7C10.7 21.6 10.4 21.3 10.3 21"
-                stroke="#5F5A8E"
+                stroke="#6B6F8E"
                 strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -985,7 +1000,6 @@ export default function SubjectsScreen() {
         >
           {subjectTabs.map((subj) => {
             const isActive = activeSubject === subj.id;
-            const pillTone = SUBJECT_TONE[subj.id] ?? 'purple';
             return (
               <TouchableOpacity
                 key={subj.id}
@@ -998,66 +1012,49 @@ export default function SubjectsScreen() {
                 }}
                 style={[
                   styles.subjPill,
-                  isActive && clayButtonFace(pillTone, 23),
+                  isActive && styles.subjPillActive,
                 ]}
                 activeOpacity={0.75}
               >
-                <Text
+                <CText
                   style={[
                     styles.subjPillText,
-                    isActive && clayButtonText(pillTone),
+                    isActive && styles.subjPillTextActive,
                   ]}
                 >
                   {subj.label}
-                </Text>
+                </CText>
               </TouchableOpacity>
             );
           })}
         </HorizontalScrollRow>
 
         {/* Large Subject Heading & Subtitle Matching Active Language */}
-        <ClayBlock
-          tone={SUBJECT_TONE[activeSubject] ?? 'purple'}
-          radius={28}
-          lip={7}
-          style={styles.titleBlock}
-          faceStyle={styles.titleSection}
-        >
-          <View pointerEvents="none" style={styles.heroSparkleA}>
-            <ClaySparkle size={18} color="#FFFFFF" />
-          </View>
-          <View pointerEvents="none" style={styles.heroSparkleB}>
-            <ClaySparkle size={12} color={clayTones.yellow.hi} />
+        <View style={styles.titleBlock}>
+          <GradientFill colors={cloudGradients.indigo} angle={135} radius={30} />
+          <View style={styles.titleTextCol}>
+            <CText style={styles.subjectHeading}>
+              {currentSubjectMeta.title}
+            </CText>
+            <CText style={styles.subjectSub}>
+              {currentSubjectMeta.subtitle}
+            </CText>
           </View>
           <View style={styles.subjectArtBubble}>
             <Image source={SUBJECT_CARD_ART[activeSubject]} contentFit="contain" style={styles.subjectArt} />
           </View>
-          <View style={styles.titleTextCol}>
-            <Text style={[styles.subjectHeading, { color: clayTones[SUBJECT_TONE[activeSubject] ?? 'purple'].ink }]}>
-              {currentSubjectMeta.title}
-            </Text>
-            <Text style={[styles.subjectSub, { color: clayTones[SUBJECT_TONE[activeSubject] ?? 'purple'].ink }]}>
-              {currentSubjectMeta.subtitle}
-            </Text>
-          </View>
-        </ClayBlock>
+        </View>
 
         {/* Rounded White Topic Cards with Distinct 3D Badges */}
         <View style={[styles.topicsList, !isMobile && styles.topicsGrid]}>
           {currentTopics.map((topic, topicIndex) => {
             const stats = getTopicProgressStats(topic);
             const isMastered = stats.percent >= 100;
-            const tone = isMastered ? 'mint' : toneAt(topicIndex);
-            const toneSpec = kidTones[tone];
             return (
-              <ClayEntrance key={topic.id} index={topicIndex} style={!isMobile ? styles.topicCardHalfWrap : undefined}>
+              <CloudEntrance key={topic.id} index={topicIndex} style={!isMobile ? styles.topicCardHalfWrap : undefined}>
               <SpringTopicCard
                 style={[
                   styles.topicCard,
-                  {
-                    backgroundColor: '#FFFFFF',
-                    borderBottomColor: toneSpec.edge,
-                  },
                   webStyle({ cursor: 'pointer' }),
                 ]}
                 onPress={() => {
@@ -1067,13 +1064,13 @@ export default function SubjectsScreen() {
                 accessibilityLabel={`${topic.name}, ${stats.done} of ${stats.total} lessons`}
               >
                 {/* 3D clay topic token (embossed circular candy base + 3D art) */}
-                <View style={styles.topicBadgeWrapper}>{topic.icon}</View>
+                <View style={[styles.topicBadgeWrapper, { backgroundColor: cloudTints[TOPIC_TINTS[topicIndex % TOPIC_TINTS.length]][1] }]}>{topic.icon}</View>
 
                 {/* Title, Subtitle and Progress Row */}
                 <View style={styles.topicInfoCol}>
-                  <Text style={styles.topicName} numberOfLines={2}>{topic.name}</Text>
+                  <CText style={styles.topicName} numberOfLines={2}>{topic.name}</CText>
                   {topic.subtitle ? (
-                    <Text style={styles.topicSubtitle} numberOfLines={2}>{topic.subtitle}</Text>
+                    <CText style={styles.topicSubtitle} numberOfLines={2}>{topic.subtitle}</CText>
                   ) : null}
 
                   <View style={styles.topicProgressRow}>
@@ -1084,33 +1081,28 @@ export default function SubjectsScreen() {
                           {
                             width: stats.percent > 0 ? `${Math.min(100, Math.max(stats.percent, 0))}%` : '0%',
                             opacity: stats.percent > 0 ? 1 : 0,
-                            backgroundColor: toneSpec.fill,
+                            backgroundColor: isMastered ? cloudColors.success : cloudColors.indigo,
                           },
                         ]}
                       />
                     </View>
-                    <Text style={styles.topicProgressFraction}>
+                    <CText style={styles.topicProgressFraction}>
                       {formatNumberDigits(stats.done, language)} / {formatNumberDigits(stats.total, language)}
-                    </Text>
+                    </CText>
                   </View>
                 </View>
 
                 {/* Progress ring (live completion from the child's progress) */}
-                <ProgressRing value={stats.percent / 100} size={54} stroke={6} tone={tone} language={language}>
-                  {isMastered ? (
-                    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-                      <Path
-                        d="M5 13L9 17L19 7"
-                        stroke={toneSpec.edge}
-                        strokeWidth={3}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </Svg>
-                  ) : undefined}
-                </ProgressRing>
+                <ProgressRing
+                  value={stats.done}
+                  total={stats.total}
+                  size={54}
+                  stroke={6}
+                  tone={isMastered ? 'green' : 'peach'}
+                  label={isMastered ? '100%' : `${formatNumberDigits(stats.done, language)}/${formatNumberDigits(stats.total, language)}`}
+                />
               </SpringTopicCard>
-              </ClayEntrance>
+              </CloudEntrance>
             );
           })}
         </View>
@@ -1145,118 +1137,101 @@ const styles = StyleSheet.create({
   backButton: {
     width: 48,
     height: 48,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    backgroundColor: cloudColors.glassStrong,
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 8,
-    elevation: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   screenTitle: {
     flex: 1,
     marginHorizontal: 12,
     textAlign: 'center',
-    fontSize: 23,
-    fontWeight: '900',
-    color: '#2B2757',
+    fontSize: 18,
+    fontWeight: '700',
+    color: cloudColors.navy,
   },
   bellButton: {
     width: 48,
     height: 48,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    backgroundColor: cloudColors.glassStrong,
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 8,
-    elevation: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   subjectPillsRow: {
     paddingVertical: 6,
-    gap: 10,
-    marginBottom: 16,
+    paddingRight: 22,
+    gap: 8,
+    marginBottom: 14,
   },
   subjPill: {
     paddingHorizontal: 20,
-    minHeight: 46,
-    borderRadius: 23,
-    backgroundColor: '#FFFFFF',
+    minHeight: 48,
+    borderRadius: 24,
+    backgroundColor: cloudColors.glassChip,
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 1.5,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.chip,
+  },
+  subjPillActive: {
+    backgroundColor: cloudColors.navy,
+    borderColor: cloudColors.navy,
+    ...cloudShadow.navy,
   },
   subjPillText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
+    fontWeight: '700',
+    color: cloudColors.navy,
+  },
+  subjPillTextActive: {
+    color: '#FFFFFF',
   },
   titleBlock: {
     marginBottom: 18,
-  },
-  titleSection: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    padding: 14,
-    paddingRight: 18,
-  },
-  heroSparkleA: {
-    position: 'absolute',
-    top: 12,
-    right: 16,
-  },
-  heroSparkleB: {
-    position: 'absolute',
-    bottom: 14,
-    right: 46,
+    gap: 12,
+    padding: 20,
+    paddingRight: 12,
+    minHeight: 120,
+    borderRadius: 30,
+    overflow: 'hidden',
+    backgroundColor: cloudColors.indigo,
+    ...cloudShadow.banner,
   },
   titleTextCol: {
     flex: 1,
   },
   subjectArtBubble: {
-    width: 88,
-    height: 88,
-    borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(43,39,87,0.12)',
+    width: 96,
+    height: 96,
     alignItems: 'center',
     justifyContent: 'center',
   },
   subjectArt: {
-    width: 76,
-    height: 76,
+    width: 96,
+    height: 96,
   },
   subjectHeading: {
-    fontSize: 30,
-    fontWeight: '900',
-    color: '#2B2757',
-    lineHeight: 42,
+    fontSize: 28,
+    fontWeight: '800',
+    color: '#FFFFFF',
+    lineHeight: 38,
     marginBottom: 2,
   },
   subjectSub: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#5F5A8E',
-    lineHeight: 23,
+    fontSize: 15,
+    fontWeight: '500',
+    color: 'rgba(255,255,255,0.88)',
+    lineHeight: 21,
   },
   topicsList: {
     gap: 14,
@@ -1273,26 +1248,19 @@ const styles = StyleSheet.create({
   topicCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 14,
-    gap: 10,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    // Clay lip (colour set per card tone) + one soft drop shadow
-    borderBottomWidth: 7,
-    marginBottom: 4,
+    backgroundColor: cloudColors.glass,
+    borderRadius: 26,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    padding: 12,
+    gap: 12,
     overflow: 'hidden',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 10,
-    elevation: 4,
+    ...cloudShadow.card,
   },
   topicBadgeWrapper: {
-    // the badge itself is the embossed 3D circular clay token
-    width: 54,
-    height: 54,
+    width: 56,
+    height: 56,
+    borderRadius: 18,
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1306,17 +1274,17 @@ const styles = StyleSheet.create({
   },
   topicName: {
     fontSize: 17,
-    lineHeight: 24,
-    fontWeight: '900',
-    color: '#2B2757',
+    lineHeight: 23,
+    fontWeight: '700',
+    color: cloudColors.navy,
     marginBottom: 2,
     flexShrink: 1,
   },
   topicSubtitle: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: '500',
+    color: cloudColors.grey,
     marginBottom: 6,
     flexShrink: 1,
   },
@@ -1326,11 +1294,9 @@ const styles = StyleSheet.create({
   },
   topicProgressTrack: {
     flex: 1,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#EEE8F7',
-    borderTopWidth: 2,
-    borderTopColor: 'rgba(43,39,87,0.08)',
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: cloudColors.track,
     overflow: 'hidden',
   },
   topicProgressFill: {
@@ -1341,7 +1307,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
     fontSize: 15,
     fontWeight: '800',
-    color: '#5F5A8E',
+    color: '#6B6F8E',
   },
   circularActionButton: {
     width: 44,

@@ -1,32 +1,34 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Switch,
-  useWindowDimensions,
-  Platform,
-  Modal,
-  TextInput,
-  ActivityIndicator,
-} from 'react-native';
-import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
+import { View, StyleSheet, ScrollView, useWindowDimensions, ActivityIndicator } from 'react-native';
 import { screenWellnessService, ScreenTimeLimitId } from '../src/services/screenWellnessService';
 import { authService } from '../src/services/authService';
 import { backendService } from '../src/services/backendService';
 import { ParentGateModal, useKidDialog } from '../src/components/fun';
 import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { spacing, radii, shadows } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
 import { soundEffects } from '../src/services/soundEffects';
 import { AppLanguage } from '../src/types';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-import { ClayPanel, ClayIconBadge } from '../src/components/home/ClayKit';
-import { clayModal, clayTones, type ClayToneName } from '../src/theme/clayTheme';
+import {
+  ChipRow,
+  CloudIcon,
+  CloudPressable,
+  CloudText,
+  CloudToggle,
+  GhostButton,
+  GlassCard,
+  GlassModal,
+  ListGroup,
+  ListRow,
+  PeachButton,
+  SearchBar,
+  Segmented,
+  type CloudIconName,
+} from '../src/components/cloud';
+import { cloudButtonFace, cloudColors, cloudSpace } from '../src/theme/cloudTheme';
 import { getDailyConsent, setDailyConsent } from '../src/services/dailyGameApi';
 import { dailyBoardCopy } from '../src/data/dailyBoardCopy';
 
@@ -219,6 +221,9 @@ export default function SettingsScreen() {
     setPendingChange({ kind: 'reset' });
   };
 
+
+  const accountName = `${currentUser?.first_name || currentUser?.username} (${currentUser?.email || `@${currentUser?.username}`})`;
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="settingsBgGrad" />
@@ -232,321 +237,84 @@ export default function SettingsScreen() {
         contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Parent Account & Session Card */}
-        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
-          <View style={styles.sessionHeaderRow}>
-            <SectionTitle emoji="🔐" tone="sky">
-              {language === 'gu' ? 'સેશન અને ખાતું' : language === 'hi' ? 'सत्र एवं खाता' : 'Session & Account'}
-            </SectionTitle>
-            <View
-              style={[
-                styles.sessionBadge,
-                isAuthenticated ? styles.sessionBadgeActive : styles.sessionBadgeGuest,
-              ]}
-            >
-              <View
-                style={[
-                  styles.sessionDot,
-                  isAuthenticated ? styles.sessionDotActive : styles.sessionDotGuest,
-                ]}
-              />
-              <Text
-                style={[
-                  styles.sessionBadgeText,
-                  isAuthenticated ? styles.sessionBadgeTextActive : styles.sessionBadgeTextGuest,
-                ]}
-              >
-                {isAuthenticated
-                  ? language === 'gu'
-                    ? 'સક્રિય સેશન'
-                    : language === 'hi'
-                    ? 'सक्रिय सत्र'
-                    : 'Active Session'
-                  : language === 'gu'
-                  ? 'અતિથિ સેશન'
-                  : language === 'hi'
-                  ? 'अतिथि सत्र'
-                  : 'Guest Session'}
-              </Text>
-            </View>
-          </View>
-
-          <Text style={styles.sectionDesc}>
-            {isAuthenticated
-              ? language === 'gu'
-                ? `કનેક્ટેડ ખાતું: ${currentUser?.first_name || currentUser?.username} (${currentUser?.email || `@${currentUser?.username}`})`
-                : language === 'hi'
-                ? `कनेक्टेड खाता: ${currentUser?.first_name || currentUser?.username} (${currentUser?.email || `@${currentUser?.username}`})`
-                : `Connected Account: ${currentUser?.first_name || currentUser?.username} (${currentUser?.email || `@${currentUser?.username}`})`
-              : language === 'gu'
-              ? 'તમારી બધી પ્રગતિ, તારાઓ અને પ્રમાણપત્રો સર્વર પર સાચવવા માટે કાયમી સેશન બનાવો.'
-              : language === 'hi'
-              ? 'अपनी सभी प्रगति, सितारे और प्रमाणपत्र सर्वर पर सुरक्षित रखने के लिए स्थायी सत्र बनाएं।'
-              : 'Sign in to create a permanent session and sync child progress to cloud.'}
-          </Text>
-
-          {isAuthenticated ? (
-            <View style={styles.sessionMetaBox}>
-              <Text style={styles.sessionMetaText}>
-                {language === 'gu' ? 'સેશન સ્થિતિ:' : language === 'hi' ? 'सत्र स्थिति:' : 'Session Status:'}{' '}
-                <Text style={{ fontWeight: '600', color: '#16A34A' }}>
-                  {language === 'gu' ? 'સુરક્ષિત અને સક્રિય' : language === 'hi' ? 'सुरक्षित एवं सक्रिय' : 'Secure & Active'}
-                </Text>
-              </Text>
-              <Text style={styles.sessionMetaSub}>
-                {language === 'gu' ? 'ક્લાઉડ સિંક સક્ષમ છે (ઓટો-સેવ)' : language === 'hi' ? 'क्लाउड सिंक सक्रिय है (ऑटो-सेव)' : 'Cloud progress synchronization active'}
-              </Text>
-            </View>
-          ) : (
-            <View style={styles.sessionMetaBoxGuest}>
-              <Text style={styles.sessionMetaTextGuest}>
-                {language === 'gu' ? 'મહેમાન મોડ મર્યાદા:' : language === 'hi' ? 'अतिथि मोड सीमा:' : 'Guest Mode Limitations:'}
-              </Text>
-              <Text style={styles.sessionMetaSubGuest}>
-                • {language === 'gu' ? 'ફક્ત ૧ બાળકની પ્રોફાઇલ ઉપલબ્ધ છે' : language === 'hi' ? 'केवल १ बाल प्रोफाइल समर्थित है' : 'Only 1 local child profile supported'}
-              </Text>
-              <Text style={styles.sessionMetaSubGuest}>
-                • {language === 'gu' ? 'ક્લાઉડ બેકઅપ નિષ્ક્રિય છે (ડેટા આ ફોનમાં રહેશે)' : language === 'hi' ? 'क्लाउड बैकअप निष्क्रिय है (डेटा केवल इस फोन में)' : 'Cloud backup inactive (progress saved on this phone only)'}
-              </Text>
-              <Text style={styles.sessionMetaSubGuest}>
-                • {language === 'gu' ? 'મલ્ટી-ડિવાઇસ સિંક અને પ્રિન્ટેબલ રિપોર્ટ માટે વાલી ખાતું જરૂરી' : language === 'hi' ? 'मल्टी-डिवाइस सिंक और रिपोर्ट के लिए अभिभावक खाता आवश्यक' : 'Multi-device sync & full report card require parent account'}
-              </Text>
-            </View>
-          )}
-
-          {isAuthenticated ? (
-            <View style={{ gap: 8 }}>
-              <TouchableOpacity
-                style={styles.changePwBtn}
-                onPress={() => {
-                  soundEffects.playBubblePop();
-                  setPendingChange({ kind: 'changePassword' });
-                }}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.changePwBtnText}>
-                  {language === 'gu' ? 'પાસવર્ડ બદલો' : language === 'hi' ? 'पासवर्ड बदलें' : 'Change Password'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.logoutBtn}
-                onPress={async () => {
-                  soundEffects.playBubblePop();
-                  const hasPending = await backendService.hasPendingOutbox();
-                  if (hasPending) {
-                    confirm({
-                      title: language === 'gu' ? 'ઓફલાઇન પ્રોફાઇલ સિંક બાકી છે' : language === 'hi' ? 'ऑफ़लाइन प्रोफ़ाइल सिंक बाकी है' : 'Unsynced Offline Profile',
-                      message: language === 'gu'
-                        ? 'ઓફલાઇન બનાવેલ બાળકની પ્રોફાઇલ હજુ સર્વર પર અપલોડ થઈ નથી. લૉગ આઉટ કરવાથી સ્થાનિક ફેરફારો દૂર થઈ શકે છે.'
-                        : language === 'hi'
-                        ? 'ऑफ़लाइन बनाई गई चाइल्ड प्रोफ़ाइल अभी सर्वर पर सिंक नहीं हुई है। लॉग आउट करने से स्थानीय प्रोफ़ाइल हट सकती है।'
-                        : 'An offline-created child profile has not synced to the cloud yet. Logging out offline may remove unsynced local changes.',
-                      emblem: '⚠️',
-                      destructive: true,
-                      cancelText: language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Stay Signed In',
-                      confirmText: language === 'gu' ? 'લૉગ આઉટ કરો' : language === 'hi' ? 'लॉग आउट करें' : 'Log Out Anyway',
-                      onConfirm: async () => {
-                        await logoutUser(false);
-                        router.replace('/login');
-                      },
-                    });
-                    return;
-                  }
-                  await logoutUser(false);
-                  router.replace('/login');
-                }}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.logoutBtnText}>
-                  {language === 'gu' ? 'આ ફોન પરથી લૉગ આઉટ' : language === 'hi' ? 'इस फ़ोन से लॉग आउट' : 'Log Out (This Device)'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.logoutAllBtn}
-                onPress={async () => {
-                  soundEffects.playBubblePop();
-                  await logoutUser(true);
-                  router.replace('/login');
-                }}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.logoutAllBtnText}>
-                  {language === 'gu' ? 'બધા ડિવાઇસમાંથી લૉગ આઉટ' : language === 'hi' ? 'सभी डिवाइस से लॉग आउट' : 'Log Out All Devices'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ) : (
-            <View style={styles.authButtonsRow}>
-              <TouchableOpacity
-                style={styles.signInBtn}
-                onPress={() => {
-                  soundEffects.playBubblePop();
-                  router.push('/login');
-                }}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.signInBtnText}>
-                  {language === 'gu' ? 'લૉગ ઇન' : language === 'hi' ? 'लॉग इन' : 'Sign In'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.createAccountBtn}
-                onPress={() => {
-                  soundEffects.playBubblePop();
-                  router.push('/register');
-                }}
-                activeOpacity={0.8}
-              >
-                <Text style={styles.createAccountBtnText}>
-                  {language === 'gu' ? 'ખાતું બનાવો' : language === 'hi' ? 'खाता बनाएं' : 'Register'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-        </ClayPanel>
-
-        {/* Language Selection */}
-        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
-          <SectionTitle emoji="🌍" tone="teal">
-            {language === 'gu' ? 'એપની ભાષા' : language === 'hi' ? 'ऐप की भाषा' : 'App Language'}
-          </SectionTitle>
-          <Text style={styles.sectionDesc}>
+        {/* App language */}
+        <View style={styles.section}>
+          <SectionLabel>{language === 'gu' ? 'એપની ભાષા' : language === 'hi' ? 'ऐप की भाषा' : 'App Language'}</SectionLabel>
+          <Segmented
+            items={languages.map((l) => ({ key: l.id, label: l.nativeName }))}
+            selected={language}
+            onSelect={handleSelectLanguage}
+          />
+          <CloudText variant="body" style={styles.hint}>
             {language === 'gu'
               ? 'પાઠ અને અવાજ માટે મનપસંદ ભાષા પસંદ કરો'
               : language === 'hi'
               ? 'पाठ और ऑडियो के लिए अपनी पसंदीदा भाषा चुनें'
               : 'Choose your preferred language for audio and lessons'}
-          </Text>
+          </CloudText>
+        </View>
 
-          <View style={styles.langGrid}>
-            {languages.map((l) => {
-              const isSelected = language === l.id;
-              return (
-                <TouchableOpacity
-                  key={l.id}
-                  style={[
-                    styles.langBtn,
-                    isSelected ? styles.langBtnSelected : styles.langBtnUnselected,
-                  ]}
-                  onPress={() => handleSelectLanguage(l.id)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.langFlag}>{l.flag}</Text>
-                  <Text
-                    style={[
-                      styles.langNative,
-                      isSelected ? styles.langTextSelected : styles.langTextUnselected,
-                    ]}
-                  >
-                    {l.nativeName}
-                  </Text>
-                  <Text
-                    style={[
-                      styles.langEng,
-                      isSelected ? styles.langSubSelected : styles.langSubUnselected,
-                    ]}
-                  >
-                    {l.name}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </ClayPanel>
-
-        {leaderboardChild && boardConsent?.child === leaderboardChild && <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextCol}>
-              <Text style={styles.settingLabel}>{showOnBoard[language]}</Text>
-              <Text style={styles.settingSub}>{dailyBoardCopy[language].private}</Text>
+        {/* Sound & audio */}
+        <ListGroup title={language === 'gu' ? 'ધ્વનિ અને સંગીત' : language === 'hi' ? 'ध्वनि और संगीत' : 'Sound & Audio'}>
+          <ToggleRow
+            icon="volume"
+            tint="peach"
+            title={language === 'gu' ? 'સાઉન્ડ ઇફેક્ટ્સ' : language === 'hi' ? 'ध्वनि प्रभाव' : 'Sound Effects & Speech'}
+            subtitle={language === 'gu' ? 'અક્ષરો અને પ્રશ્નોના અવાજ' : language === 'hi' ? 'अक्षरों और प्रश्नों की आवाज़' : 'Audio pronunciation for letters and words'}
+            value={soundEnabled}
+            onValueChange={toggleSound}
+          />
+          <ToggleRow
+            icon="eye"
+            tint="mint"
+            title={language === 'gu' ? 'આઇ કેર મોડ (આંખોની સુરક્ષા)' : language === 'hi' ? 'आई केयर मोड (आंखों की सुरक्षा)' : 'Eye Care & Soft Screen'}
+            subtitle={language === 'gu' ? 'બાળકોની આંખ પર તાણ ઓછો કરે છે' : language === 'hi' ? 'बच्चों की आंखों की सुरक्षा के लिए' : 'Warm, eye-friendly tones for kids'}
+            value={eyeCare}
+            onValueChange={handleEyeCareToggle}
+          />
+          {leaderboardChild && boardConsent?.child === leaderboardChild ? (
+            <View>
+              <ToggleRow
+                icon="trophy"
+                tint="sun"
+                title={showOnBoard[language]}
+                subtitle={dailyBoardCopy[language].private}
+                value={boardConsent.optedIn}
+                onValueChange={value => setPendingChange({ kind: 'leaderboard', child: leaderboardChild, value })}
+              />
+              {boardError && (
+                <CloudText variant="body" color={cloudColors.heart} accessibilityRole="alert" style={styles.rowAlert}>
+                  {dailyBoardCopy[language].unavailable}
+                </CloudText>
+              )}
             </View>
-            <Switch value={boardConsent.optedIn} accessibilityLabel={showOnBoard[language]}
-              onValueChange={value => setPendingChange({ kind: 'leaderboard', child: leaderboardChild, value })} />
-          </View>
-          {boardError && <Text accessibilityRole="alert" style={styles.settingSub}>{dailyBoardCopy[language].unavailable}</Text>}
-        </ClayPanel>}
+          ) : null}
+        </ListGroup>
 
-        {/* Audio Controls */}
-        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
-          <SectionTitle emoji="🔊" tone="orange">
-            {language === 'gu' ? 'ધ્વનિ અને સંગીત' : language === 'hi' ? 'ध्वनि और संगीत' : 'Sound & Audio'}
-          </SectionTitle>
-
-          <View style={styles.settingRow}>
-            <View style={styles.settingTextCol}>
-              <Text style={styles.settingLabel}>
-                {language === 'gu' ? 'સાઉન્ડ ઇફેક્ટ્સ' : language === 'hi' ? 'ध्वनि प्रभाव' : 'Sound Effects & Speech'}
-              </Text>
-              <Text style={styles.settingSub}>
-                {language === 'gu' ? 'અક્ષરો અને પ્રશ્નોના અવાજ' : language === 'hi' ? 'अक्षरों और प्रश्नों की आवाज़' : 'Audio pronunciation for letters and words'}
-              </Text>
-            </View>
-            <Switch
-              value={soundEnabled}
-              onValueChange={toggleSound}
-              trackColor={{ false: '#E6DCF2', true: clayTones.green.hi }}
-              thumbColor={soundEnabled ? clayTones.green.d : '#FFFFFF'}
+        {/* Speech speed */}
+        <View style={styles.section}>
+          <SectionLabel>{language === 'gu' ? 'બોલવાની ઝડપ' : language === 'hi' ? 'बोलने की गति' : 'Speech Speed'}</SectionLabel>
+          <GlassCard padding={18} style={styles.cardGap}>
+            <CloudText variant="body">
+              {language === 'gu'
+                ? 'વાર્તા અને પાઠ માટે અવાજની ઝડપ પસંદ કરો'
+                : language === 'hi'
+                ? 'कहानी और पाठ के लिए बोलने की गति चुनें'
+                : 'Adjust narration speed for stories and lessons'}
+            </CloudText>
+            <ChipRow
+              scroll={false}
+              items={speedOptions.map((opt) => ({ key: String(opt.rate), label: opt.label }))}
+              selected={String(speedOptions.find((opt) => Math.abs(voiceRate - opt.rate) < 0.05)?.rate ?? '')}
+              onSelect={(key) => {
+                soundEffects.playBubblePop();
+                setVoiceRate(Number(key));
+              }}
             />
-          </View>
-
-          <View style={[styles.settingRow, { borderTopWidth: 1, borderTopColor: '#F3EDFA' }]}>
-            <View style={styles.settingTextCol}>
-              <Text style={styles.settingLabel}>
-                {language === 'gu' ? 'આઇ કેર મોડ (આંખોની સુરક્ષા)' : language === 'hi' ? 'आई केयर मोड (आंखों की सुरक्षा)' : 'Eye Care & Soft Screen'}
-              </Text>
-              <Text style={styles.settingSub}>
-                {language === 'gu' ? 'બાળકોની આંખ પર તાણ ઓછો કરે છે' : language === 'hi' ? 'बच्चों की आंखों की सुरक्षा के लिए' : 'Warm, eye-friendly tones for kids'}
-              </Text>
-            </View>
-            <Switch
-              value={eyeCare}
-              onValueChange={handleEyeCareToggle}
-              trackColor={{ false: '#E6DCF2', true: clayTones.green.hi }}
-              thumbColor={eyeCare ? clayTones.green.d : '#FFFFFF'}
-            />
-          </View>
-
-          {/* Speech Speed Selection */}
-          <View style={{ marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#F3EDFA' }}>
-            <View style={{ marginBottom: 16 }}>
-              <Text style={styles.settingLabel}>
-                {language === 'gu' ? 'બોલવાની ઝડપ' : language === 'hi' ? 'बोलने की गति' : 'Speech Speed'}
-              </Text>
-              <Text style={styles.settingSub}>
-                {language === 'gu'
-                  ? 'વાર્તા અને પાઠ માટે અવાજની ઝડપ પસંદ કરો'
-                  : language === 'hi'
-                  ? 'कहानी और पाठ के लिए बोलने की गति चुनें'
-                  : 'Adjust narration speed for stories and lessons'}
-              </Text>
-              <View style={[styles.speedRow, { marginTop: 10 }]}>
-                {speedOptions.map((opt) => {
-                  const isSelected = Math.abs(voiceRate - opt.rate) < 0.05;
-                  return (
-                    <TouchableOpacity
-                      key={opt.rate}
-                      style={[styles.speedBtn, isSelected && styles.speedBtnSelected]}
-                      onPress={() => {
-                        soundEffects.playBubblePop();
-                        setVoiceRate(opt.rate);
-                      }}
-                      activeOpacity={0.8}
-                    >
-                      <Text style={[styles.speedBtnText, isSelected && styles.speedBtnTextSelected]}>
-                        {opt.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            </View>
-
-            {/* Test Voice Button */}
-            <TouchableOpacity
-              style={styles.testVoiceBtn}
+            <GhostButton
+              label={language === 'gu' ? 'અવાજ સાંભળી જુઓ' : language === 'hi' ? 'आवाज़ सुनकर देखें' : 'Test Audio'}
+              icon="volume"
+              fullWidth
               onPress={() => {
                 const sample =
                   language === 'gu'
@@ -556,120 +324,241 @@ export default function SettingsScreen() {
                     : 'Hello! This is the current speech speed, how does it sound?';
                 speak(sample, language);
               }}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.testVoiceBtnText}>
-                {language === 'gu' ? 'અવાજ સાંભળી જુઓ' : language === 'hi' ? 'आवाज़ सुनकर देखें' : 'Test Audio'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </ClayPanel>
+            />
+          </GlassCard>
+        </View>
 
-        {/* Screen Time Limit */}
-        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
-          <SectionTitle emoji="⏰" tone="green">
-            {language === 'gu' ? 'દૈનિક સ્ક્રીન ટાઈમ' : language === 'hi' ? 'दैनिक स्क्रीन समय' : 'Daily Screen Time Limit'}
-          </SectionTitle>
-          <Text style={styles.sectionDesc}>
-            {language === 'gu' ? 'સમય પૂર્ણ થતાં બાળકને બ્રેક લેવાની સલાહ આપવામાં આવશે' : language === 'hi' ? 'समय पूरा होने पर बच्चे को ब्रेक लेने का सुझाव दिया जाएगा' : 'Prompts healthy breaks after daily learning target'}
-          </Text>
+        {/* Screen time limit */}
+        <View style={styles.section}>
+          <SectionLabel>{language === 'gu' ? 'દૈનિક સ્ક્રીન ટાઈમ' : language === 'hi' ? 'दैनिक स्क्रीन समय' : 'Daily Screen Time Limit'}</SectionLabel>
+          <GlassCard padding={18} style={styles.cardGap}>
+            <View style={styles.cardHead}>
+              <IconTile icon="clock" tint="blue" />
+              <CloudText variant="body" style={styles.flex}>
+                {language === 'gu' ? 'સમય પૂર્ણ થતાં બાળકને બ્રેક લેવાની સલાહ આપવામાં આવશે' : language === 'hi' ? 'समय पूरा होने पर बच्चे को ब्रेक लेने का सुझाव दिया जाएगा' : 'Prompts healthy breaks after daily learning target'}
+              </CloudText>
+            </View>
+            <ChipRow
+              scroll={false}
+              items={screenLimits.map((lim) => ({ key: lim.id, label: lim.label }))}
+              selected={screenLimit}
+              onSelect={(id) => {
+                soundEffects.playBubblePop();
+                if (id !== screenLimit) setPendingChange({ kind: 'limit', id });
+              }}
+            />
+          </GlassCard>
+        </View>
 
-          <View style={styles.limitsRow}>
-            {screenLimits.map((lim) => {
-              const active = screenLimit === lim.id;
-              return (
-                <TouchableOpacity
-                  key={lim.id}
-                  style={[
-                    styles.limitBtn,
-                    active ? styles.limitBtnActive : styles.limitBtnInactive,
-                  ]}
+        {/* Session & account */}
+        <View style={styles.section}>
+          <SectionLabel>{language === 'gu' ? 'સેશન અને ખાતું' : language === 'hi' ? 'सत्र एवं खाता' : 'Session & Account'}</SectionLabel>
+          <GlassCard padding={18} style={styles.cardGap}>
+            <View style={styles.cardHead}>
+              <IconTile icon="user" tint="lav" />
+              <View style={[styles.statusPill, isAuthenticated ? styles.statusPillActive : styles.statusPillGuest]}>
+                <View style={[styles.statusDot, { backgroundColor: isAuthenticated ? cloudColors.success : cloudColors.goldDeep }]} />
+                <CloudText variant="buttonSm" size={14} color={isAuthenticated ? '#1E7A50' : cloudColors.goldInk}>
+                  {isAuthenticated
+                    ? language === 'gu'
+                      ? 'સક્રિય સેશન'
+                      : language === 'hi'
+                      ? 'सक्रिय सत्र'
+                      : 'Active Session'
+                    : language === 'gu'
+                    ? 'અતિથિ સેશન'
+                    : language === 'hi'
+                    ? 'अतिथि सत्र'
+                    : 'Guest Session'}
+                </CloudText>
+              </View>
+            </View>
+
+            <CloudText variant="body">
+              {isAuthenticated
+                ? language === 'gu'
+                  ? `કનેક્ટેડ ખાતું: ${accountName}`
+                  : language === 'hi'
+                  ? `कनेक्टेड खाता: ${accountName}`
+                  : `Connected Account: ${accountName}`
+                : language === 'gu'
+                ? 'તમારી બધી પ્રગતિ, તારાઓ અને પ્રમાણપત્રો સર્વર પર સાચવવા માટે કાયમી સેશન બનાવો.'
+                : language === 'hi'
+                ? 'अपनी सभी प्रगति, सितारे और प्रमाणपत्र सर्वर पर सुरक्षित रखने के लिए स्थायी सत्र बनाएं।'
+                : 'Sign in to create a permanent session and sync child progress to cloud.'}
+            </CloudText>
+
+            {isAuthenticated ? (
+              <View style={[styles.metaBox, styles.metaBoxActive]}>
+                <CloudText variant="bodyStrong">
+                  {language === 'gu' ? 'સેશન સ્થિતિ:' : language === 'hi' ? 'सत्र स्थिति:' : 'Session Status:'}{' '}
+                  <CloudText variant="bodyStrong" weight="bold" color="#1E7A50">
+                    {language === 'gu' ? 'સુરક્ષિત અને સક્રિય' : language === 'hi' ? 'सुरक्षित एवं सक्रिय' : 'Secure & Active'}
+                  </CloudText>
+                </CloudText>
+                <CloudText variant="body">
+                  {language === 'gu' ? 'ક્લાઉડ સિંક સક્ષમ છે (ઓટો-સેવ)' : language === 'hi' ? 'क्लाउड सिंक सक्रिय है (ऑटो-सेव)' : 'Cloud progress synchronization active'}
+                </CloudText>
+              </View>
+            ) : (
+              <View style={[styles.metaBox, styles.metaBoxGuest]}>
+                <CloudText variant="bodyStrong" weight="bold" color={cloudColors.goldInk}>
+                  {language === 'gu' ? 'મહેમાન મોડ મર્યાદા:' : language === 'hi' ? 'अतिथि मोड सीमा:' : 'Guest Mode Limitations:'}
+                </CloudText>
+                {[
+                  language === 'gu' ? 'ફક્ત ૧ બાળકની પ્રોફાઇલ ઉપલબ્ધ છે' : language === 'hi' ? 'केवल १ बाल प्रोफाइल समर्थित है' : 'Only 1 local child profile supported',
+                  language === 'gu' ? 'ક્લાઉડ બેકઅપ નિષ્ક્રિય છે (ડેટા આ ફોનમાં રહેશે)' : language === 'hi' ? 'क्लाउड बैकअप निष्क्रिय है (डेटा केवल इस फोन में)' : 'Cloud backup inactive (progress saved on this phone only)',
+                  language === 'gu' ? 'મલ્ટી-ડિવાઇસ સિંક અને પ્રિન્ટેબલ રિપોર્ટ માટે વાલી ખાતું જરૂરી' : language === 'hi' ? 'मल्टी-डिवाइस सिंक और रिपोर्ट के लिए अभिभावक खाता आवश्यक' : 'Multi-device sync & full report card require parent account',
+                ].map((line) => (
+                  <View key={line} style={styles.bulletRow}>
+                    <View style={styles.bulletDot} />
+                    <CloudText variant="body" color="#7A5A1E" style={styles.flex}>
+                      {line}
+                    </CloudText>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {!isAuthenticated && (
+              <View style={styles.authButtonsRow}>
+                <PeachButton
+                  label={language === 'gu' ? 'લૉગ ઇન' : language === 'hi' ? 'लॉग इन' : 'Sign In'}
+                  style={styles.flex}
                   onPress={() => {
                     soundEffects.playBubblePop();
-                    if (lim.id !== screenLimit) setPendingChange({ kind: 'limit', id: lim.id });
+                    router.push('/login');
                   }}
-                  activeOpacity={0.8}
-                >
-                  <Text
-                    style={[
-                      styles.limitText,
-                      active ? styles.limitTextActive : styles.limitTextInactive,
-                    ]}
-                  >
-                    {lim.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </ClayPanel>
+                />
+                <GhostButton
+                  label={language === 'gu' ? 'ખાતું બનાવો' : language === 'hi' ? 'खाता बनाएं' : 'Register'}
+                  style={styles.flex}
+                  onPress={() => {
+                    soundEffects.playBubblePop();
+                    router.push('/register');
+                  }}
+                />
+              </View>
+            )}
+          </GlassCard>
+        </View>
 
-        {/* Reset Progress */}
-        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
-          <SectionTitle emoji="🗂️" tone="coral">
-            {language === 'gu' ? 'ડેટા મેનેજમેન્ટ' : language === 'hi' ? 'डेटा प्रबंधन' : 'Data Management'}
-          </SectionTitle>
-          <Text style={styles.sectionDesc}>
-            {language === 'gu' ? 'તમામ પૂર્ણ પાઠ અને સ્કોર ફરીથી શરૂ કરો' : language === 'hi' ? 'सभी पूरे किए गए पाठ और स्कोर रीसेट करें' : 'Reset all completed lessons, scores, and start fresh'}
-          </Text>
-
-          <TouchableOpacity
-            style={styles.resetBtn}
-            onPress={handleResetData}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.resetBtnText}>
-              {language === 'gu' ? 'બધો પ્રગતિ ડેટા રીસેટ કરો' : language === 'hi' ? 'प्रगति डेटा रीसेट करें' : 'Reset All Progress'}
-            </Text>
-          </TouchableOpacity>
-
-          {isAuthenticated && (
-            <TouchableOpacity
-              style={styles.deleteAccountBtn}
+        {isAuthenticated && (
+          <ListGroup>
+            <ListRow
+              icon="lock"
+              iconTint="blue"
+              title={language === 'gu' ? 'પાસવર્ડ બદલો' : language === 'hi' ? 'पासवर्ड बदलें' : 'Change Password'}
               onPress={() => {
                 soundEffects.playBubblePop();
-                setPendingChange({ kind: 'deleteAccount' });
+                setPendingChange({ kind: 'changePassword' });
               }}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.deleteAccountBtnText}>
-                {language === 'gu'
-                  ? 'પેરેન્ટ એકાઉન્ટ અને ડેટા ડિલીટ કરો'
-                  : language === 'hi'
-                  ? 'पैरेंट अकाउंट और डेटा हटाएं'
-                  : 'Delete Account & All Data'}
-              </Text>
-            </TouchableOpacity>
-          )}
-        </ClayPanel>
+            />
+            <ListRow
+              icon="logout"
+              danger
+              chevron={false}
+              title={language === 'gu' ? 'આ ફોન પરથી લૉગ આઉટ' : language === 'hi' ? 'इस फ़ोन से लॉग आउट' : 'Log Out (This Device)'}
+              onPress={async () => {
+                soundEffects.playBubblePop();
+                const hasPending = await backendService.hasPendingOutbox();
+                if (hasPending) {
+                  confirm({
+                    title: language === 'gu' ? 'ઓફલાઇન પ્રોફાઇલ સિંક બાકી છે' : language === 'hi' ? 'ऑफ़लाइन प्रोफ़ाइल सिंक बाकी है' : 'Unsynced Offline Profile',
+                    message: language === 'gu'
+                      ? 'ઓફલાઇન બનાવેલ બાળકની પ્રોફાઇલ હજુ સર્વર પર અપલોડ થઈ નથી. લૉગ આઉટ કરવાથી સ્થાનિક ફેરફારો દૂર થઈ શકે છે.'
+                      : language === 'hi'
+                      ? 'ऑफ़लाइन बनाई गई चाइल्ड प्रोफ़ाइल अभी सर्वर पर सिंक नहीं हुई है। लॉग आउट करने से स्थानीय प्रोफ़ाइल हट सकती है।'
+                      : 'An offline-created child profile has not synced to the cloud yet. Logging out offline may remove unsynced local changes.',
+                    emblem: '⚠️',
+                    destructive: true,
+                    cancelText: language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Stay Signed In',
+                    confirmText: language === 'gu' ? 'લૉગ આઉટ કરો' : language === 'hi' ? 'लॉग आउट करें' : 'Log Out Anyway',
+                    onConfirm: async () => {
+                      await logoutUser(false);
+                      router.replace('/login');
+                    },
+                  });
+                  return;
+                }
+                await logoutUser(false);
+                router.replace('/login');
+              }}
+            />
+            <ListRow
+              icon="logout"
+              danger
+              chevron={false}
+              title={language === 'gu' ? 'બધા ડિવાઇસમાંથી લૉગ આઉટ' : language === 'hi' ? 'सभी डिवाइस से लॉग आउट' : 'Log Out All Devices'}
+              onPress={async () => {
+                soundEffects.playBubblePop();
+                await logoutUser(true);
+                router.replace('/login');
+              }}
+            />
+          </ListGroup>
+        )}
 
-        {/* Privacy Policy */}
-        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
-          <SectionTitle emoji="🛡️" tone="purple">
-            {language === 'gu' ? 'પ્રાઇવસી અને સુરક્ષા' : language === 'hi' ? 'गोपनीयता और सुरक्षा' : 'Privacy & Legal'}
-          </SectionTitle>
-          <Text style={styles.sectionDesc}>
+        {/* Privacy & data */}
+        <View style={styles.section}>
+          <SectionLabel>{language === 'gu' ? 'પ્રાઇવસી અને સુરક્ષા' : language === 'hi' ? 'गोपनीयता और सुरक्षा' : 'Privacy & Legal'}</SectionLabel>
+          <ListGroup>
+            <ListRow
+              icon="shield"
+              iconTint="blue"
+              title={language === 'gu' ? 'પ્રાઇવસી પોલિસી જુઓ' : language === 'hi' ? 'गोपनीयता नीति देखें' : 'View Privacy Policy'}
+              onPress={() => {
+                soundEffects.playBubblePop();
+                router.push('/privacy' as Href);
+              }}
+            />
+          </ListGroup>
+          <CloudText variant="body" style={styles.hint}>
             {language === 'gu'
               ? 'બાળકોની સુરક્ષા અને ડેટા નીતિ વિશે વાંચો'
               : language === 'hi'
               ? 'बच्चों की सुरक्षा और डेटा नीति के बारे में पढ़ें'
               : 'Read how Clevo Kids protects children’s privacy and family data'}
-          </Text>
-          <TouchableOpacity
-            style={styles.privacyLinkBtn}
-            onPress={() => {
-              soundEffects.playBubblePop();
-              router.push('/privacy' as Href);
-            }}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.privacyLinkBtnText}>
-              {language === 'gu' ? 'પ્રાઇવસી પોલિસી જુઓ' : language === 'hi' ? 'गोपनीयता नीति देखें' : 'View Privacy Policy'}
-            </Text>
-          </TouchableOpacity>
-        </ClayPanel>
+          </CloudText>
+        </View>
 
-        <View style={{ height: 90 }} />
+        <View style={styles.section}>
+          <SectionLabel>{language === 'gu' ? 'ડેટા મેનેજમેન્ટ' : language === 'hi' ? 'डेटा प्रबंधन' : 'Data Management'}</SectionLabel>
+          <ListGroup>
+            <ListRow
+              icon="refresh"
+              iconTint="peach"
+              chevron={false}
+              title={language === 'gu' ? 'બધો પ્રગતિ ડેટા રીસેટ કરો' : language === 'hi' ? 'प्रगति डेटा रीसेट करें' : 'Reset All Progress'}
+              onPress={handleResetData}
+            />
+            {isAuthenticated && (
+              <ListRow
+                icon="trash"
+                danger
+                chevron={false}
+                title={
+                  language === 'gu'
+                    ? 'પેરેન્ટ એકાઉન્ટ અને ડેટા ડિલીટ કરો'
+                    : language === 'hi'
+                    ? 'पैरेंट अकाउंट और डेटा हटाएं'
+                    : 'Delete Account & All Data'
+                }
+                onPress={() => {
+                  soundEffects.playBubblePop();
+                  setPendingChange({ kind: 'deleteAccount' });
+                }}
+              />
+            )}
+          </ListGroup>
+          <CloudText variant="body" style={styles.hint}>
+            {language === 'gu' ? 'તમામ પૂર્ણ પાઠ અને સ્કોર ફરીથી શરૂ કરો' : language === 'hi' ? 'सभी पूरे किए गए पाठ और स्कोर रीसेट करें' : 'Reset all completed lessons, scores, and start fresh'}
+          </CloudText>
+        </View>
+
+        <CloudText variant="small" align="center" color={cloudColors.hint} style={styles.footer}>
+          Clevo Kids
+        </CloudText>
       </ScrollView>
 
       <BottomNav activeTab="profile" />
@@ -709,264 +598,294 @@ export default function SettingsScreen() {
       />
       {dialog}
 
-      <Modal
+      <GlassModal
         visible={showDeleteModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
+        showClose={false}
+        onClose={() => {
           if (!deleteBusy) setShowDeleteModal(false);
         }}
+        cardStyle={styles.modalCard}
       >
-        <View style={styles.deleteModalBackdrop}>
-          <View style={styles.deleteModalCard}>
-            <Text style={styles.deleteModalTitle}>
-              {language === 'gu'
-                ? 'એકાઉન્ટ કાયમી ડિલીટ કરો?'
-                : language === 'hi'
-                ? 'अकाउंट स्थायी रूप से हटाएं?'
-                : 'Delete Account Permanently?'}
-            </Text>
-            <Text style={styles.deleteModalDesc}>
-              {usesDeletionCode
-                ? (language === 'gu' ? 'ઈમેલમાં આવેલો કોડ દાખલ કરો, જેથી તમારું એકાઉન્ટ અને બાળકોનો બધો ડેટા કાયમ માટે ડિલીટ થાય.' : language === 'hi' ? 'ईमेल में आया कोड दर्ज करें, ताकि आपका अकाउंट और बच्चों का सारा डेटा स्थायी रूप से हट जाए।' : 'Enter the emailed code to permanently delete your account and all child data.')
-                : language === 'gu'
-                ? 'આ તમારા પેરેન્ટ એકાઉન્ટ અને બધા બાળકોનો ડેટા કાયમ માટે ડિલીટ કરશે. ખાતરી કરવા માટે તમારો પેરેન્ટ પાસવર્ડ દાખલ કરો:'
-                : language === 'hi'
-                ? 'यह आपके पैरेंट अकाउंट और सभी बच्चों का डेटा स्थायी रूप से हटा देगा। पुष्टि के लिए अपना पासवर्ड दर्ज करें:'
-                : 'This permanently deletes your parent account and all child data. Enter your parent password to confirm:'}
-            </Text>
-
-            {deleteError ? (
-              <View style={styles.deleteErrorBox}>
-                <Text style={styles.deleteErrorText}>{deleteError}</Text>
-              </View>
-            ) : null}
-
-            {usesDeletionCode && (
-              <TouchableOpacity
-                style={styles.deleteCancelBtn}
-                disabled={deleteBusy}
-                onPress={async () => {
-                  setDeleteBusy(true);
-                  setDeleteError('');
-                  try {
-                    const result = await authService.requestDeleteCode();
-                    if (result.success) setDeleteCodeSent(true);
-                    else setDeleteError(result.error || (language === 'gu' ? 'કોડ મોકલી શકાયો નહીં. ફરી પ્રયત્ન કરો.' : language === 'hi' ? 'कोड नहीं भेजा जा सका। फिर से कोशिश करें।' : 'Could not send deletion code.'));
-                  } finally {
-                    setDeleteBusy(false);
-                  }
-                }}
-              >
-                <Text style={styles.deleteCancelBtnText}>
-                  {deleteCodeSent
-                    ? (language === 'gu' ? 'કોડ ફરી મોકલો' : language === 'hi' ? 'कोड फिर से भेजें' : 'Resend email code')
-                    : (language === 'gu' ? 'ઈમેલ પર કોડ મોકલો' : language === 'hi' ? 'ईमेल पर कोड भेजें' : 'Email deletion code')}
-                </Text>
-              </TouchableOpacity>
-            )}
-
-            <TextInput
-              style={styles.deletePasswordInput}
-              placeholder={usesDeletionCode ? (language === 'gu' ? '૬ અંકનો કોડ' : language === 'hi' ? '६ अंकों का कोड' : '6-digit code') : language === 'gu' ? 'પેરેન્ટ પાસવર્ડ' : language === 'hi' ? 'पैरेंट पासवर्ड' : 'Parent password'}
-              placeholderTextColor="#7C77A8"
-              value={deletePassword}
-              onChangeText={(val) => {
-                setDeletePassword(val);
-                if (deleteError) setDeleteError('');
-              }}
-              secureTextEntry={!usesDeletionCode}
-              keyboardType={usesDeletionCode ? 'number-pad' : 'default'}
-              autoCapitalize="none"
-              editable={!deleteBusy}
-            />
-
-            <View style={styles.deleteModalActions}>
-              <TouchableOpacity
-                style={styles.deleteCancelBtn}
-                disabled={deleteBusy}
-                onPress={() => setShowDeleteModal(false)}
-              >
-                <Text style={styles.deleteCancelBtnText}>
-                  {language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.deleteConfirmBtn}
-                disabled={deleteBusy}
-                onPress={async () => {
-                  if (usesDeletionCode && !/^\d{6}$/.test(deletePassword.trim())) {
-                    setDeleteError(language === 'gu' ? 'ઈમેલમાં આવેલો ૬ અંકનો કોડ દાખલ કરો.' : language === 'hi' ? 'ईमेल में आया ६ अंकों का कोड दर्ज करें।' : 'Enter the 6-digit email code.');
-                    return;
-                  }
-                  if (!deletePassword.trim()) {
-                    setDeleteError(
-                      language === 'gu'
-                        ? 'કૃપા કરીને તમારો પાસવર્ડ દાખલ કરો.'
-                        : language === 'hi'
-                        ? 'कृपया अपना पासवर्ड दर्ज करें।'
-                        : 'Please enter your password.'
-                    );
-                    return;
-                  }
-                  setDeleteBusy(true);
-                  setDeleteError('');
-                  const res = await deleteAccount(usesDeletionCode ? undefined : deletePassword, usesDeletionCode ? deletePassword.trim() : undefined);
-                  setDeleteBusy(false);
-                  if (res.success) {
-                    setShowDeleteModal(false);
-                    soundEffects.playBubblePop();
-                    router.replace('/login');
-                  } else {
-                    setDeleteError(res.error || 'Could not delete account.');
-                  }
-                }}
-              >
-                {deleteBusy ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.deleteConfirmBtnText}>
-                    {language === 'gu'
-                      ? 'કાયમી ડિલીટ કરો'
-                      : language === 'hi'
-                      ? 'स्थायी रूप से हटाएं'
-                      : 'Delete Forever'}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
+        <View style={[styles.modalIcon, styles.modalIconDanger]}>
+          <CloudIcon name="trash" size={30} color={cloudColors.heart} />
         </View>
-      </Modal>
+        <CloudText variant="h2" align="center" accessibilityRole="header">
+          {language === 'gu'
+            ? 'એકાઉન્ટ કાયમી ડિલીટ કરો?'
+            : language === 'hi'
+            ? 'अकाउंट स्थायी रूप से हटाएं?'
+            : 'Delete Account Permanently?'}
+        </CloudText>
+        <CloudText variant="body" align="center">
+          {usesDeletionCode
+            ? (language === 'gu' ? 'ઈમેલમાં આવેલો કોડ દાખલ કરો, જેથી તમારું એકાઉન્ટ અને બાળકોનો બધો ડેટા કાયમ માટે ડિલીટ થાય.' : language === 'hi' ? 'ईमेल में आया कोड दर्ज करें, ताकि आपका अकाउंट और बच्चों का सारा डेटा स्थायी रूप से हट जाए।' : 'Enter the emailed code to permanently delete your account and all child data.')
+            : language === 'gu'
+            ? 'આ તમારા પેરેન્ટ એકાઉન્ટ અને બધા બાળકોનો ડેટા કાયમ માટે ડિલીટ કરશે. ખાતરી કરવા માટે તમારો પેરેન્ટ પાસવર્ડ દાખલ કરો:'
+            : language === 'hi'
+            ? 'यह आपके पैरेंट अकाउंट और सभी बच्चों का डेटा स्थायी रूप से हटा देगा। पुष्टि के लिए अपना पासवर्ड दर्ज करें:'
+            : 'This permanently deletes your parent account and all child data. Enter your parent password to confirm:'}
+        </CloudText>
 
-      <Modal
+        {deleteError ? <ErrorBox text={deleteError} /> : null}
+
+        {usesDeletionCode && (
+          <GhostButton
+            icon="bell"
+            fullWidth
+            disabled={deleteBusy}
+            label={
+              deleteCodeSent
+                ? (language === 'gu' ? 'કોડ ફરી મોકલો' : language === 'hi' ? 'कोड फिर से भेजें' : 'Resend email code')
+                : (language === 'gu' ? 'ઈમેલ પર કોડ મોકલો' : language === 'hi' ? 'ईमेल पर कोड भेजें' : 'Email deletion code')
+            }
+            onPress={async () => {
+              setDeleteBusy(true);
+              setDeleteError('');
+              try {
+                const result = await authService.requestDeleteCode();
+                if (result.success) setDeleteCodeSent(true);
+                else setDeleteError(result.error || (language === 'gu' ? 'કોડ મોકલી શકાયો નહીં. ફરી પ્રયત્ન કરો.' : language === 'hi' ? 'कोड नहीं भेजा जा सका। फिर से कोशिश करें।' : 'Could not send deletion code.'));
+              } finally {
+                setDeleteBusy(false);
+              }
+            }}
+          />
+        )}
+
+        <SearchBar
+          icon="lock"
+          placeholder={usesDeletionCode ? (language === 'gu' ? '૬ અંકનો કોડ' : language === 'hi' ? '६ अंकों का कोड' : '6-digit code') : language === 'gu' ? 'પેરેન્ટ પાસવર્ડ' : language === 'hi' ? 'पैरेंट पासवर्ड' : 'Parent password'}
+          value={deletePassword}
+          onChangeText={(val) => {
+            setDeletePassword(val);
+            if (deleteError) setDeleteError('');
+          }}
+          secureTextEntry={!usesDeletionCode}
+          keyboardType={usesDeletionCode ? 'number-pad' : 'default'}
+          autoCapitalize="none"
+          editable={!deleteBusy}
+        />
+
+        <View style={styles.modalActions}>
+          <GhostButton
+            label={language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
+            style={styles.flex}
+            disabled={deleteBusy}
+            onPress={() => setShowDeleteModal(false)}
+          />
+          <DangerButton
+            busy={deleteBusy}
+            label={
+              language === 'gu'
+                ? 'કાયમી ડિલીટ કરો'
+                : language === 'hi'
+                ? 'स्थायी रूप से हटाएं'
+                : 'Delete Forever'
+            }
+            onPress={async () => {
+              if (usesDeletionCode && !/^\d{6}$/.test(deletePassword.trim())) {
+                setDeleteError(language === 'gu' ? 'ઈમેલમાં આવેલો ૬ અંકનો કોડ દાખલ કરો.' : language === 'hi' ? 'ईमेल में आया ६ अंकों का कोड दर्ज करें।' : 'Enter the 6-digit email code.');
+                return;
+              }
+              if (!deletePassword.trim()) {
+                setDeleteError(
+                  language === 'gu'
+                    ? 'કૃપા કરીને તમારો પાસવર્ડ દાખલ કરો.'
+                    : language === 'hi'
+                    ? 'कृपया अपना पासवर्ड दर्ज करें।'
+                    : 'Please enter your password.'
+                );
+                return;
+              }
+              setDeleteBusy(true);
+              setDeleteError('');
+              const res = await deleteAccount(usesDeletionCode ? undefined : deletePassword, usesDeletionCode ? deletePassword.trim() : undefined);
+              setDeleteBusy(false);
+              if (res.success) {
+                setShowDeleteModal(false);
+                soundEffects.playBubblePop();
+                router.replace('/login');
+              } else {
+                setDeleteError(res.error || 'Could not delete account.');
+              }
+            }}
+          />
+        </View>
+      </GlassModal>
+
+      <GlassModal
         visible={showChangePwModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => {
+        showClose={false}
+        onClose={() => {
           if (!pwBusy) setShowChangePwModal(false);
         }}
+        cardStyle={styles.modalCard}
       >
-        <View style={styles.deleteModalBackdrop}>
-          <View style={styles.deleteModalCard}>
-            <Text style={styles.changePwModalTitle}>
-              {language === 'gu' ? 'પેરેન્ટ પાસવર્ડ બદલો' : language === 'hi' ? 'पैरेंट पासवर्ड बदलें' : 'Change Parent Password'}
-            </Text>
-
-            {pwError ? (
-              <View style={styles.deleteErrorBox}>
-                <Text style={styles.deleteErrorText}>{pwError}</Text>
-              </View>
-            ) : null}
-
-            <TextInput
-              style={styles.deletePasswordInput}
-              placeholder={language === 'gu' ? 'હાલનો પાસવર્ડ' : language === 'hi' ? 'वर्तमान पासवर्ड' : 'Current password'}
-              placeholderTextColor="#7C77A8"
-              value={curPw}
-              onChangeText={(val) => {
-                setCurPw(val);
-                if (pwError) setPwError('');
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-              editable={!pwBusy}
-            />
-            <TextInput
-              style={styles.deletePasswordInput}
-              placeholder={language === 'gu' ? 'નવો પાસવર્ડ (૬+ અક્ષરો)' : language === 'hi' ? 'नया पासवर्ड (6+ अक्षर)' : 'New password (min 6 chars)'}
-              placeholderTextColor="#7C77A8"
-              value={newPw}
-              onChangeText={(val) => {
-                setNewPw(val);
-                if (pwError) setPwError('');
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-              editable={!pwBusy}
-            />
-            <TextInput
-              style={styles.deletePasswordInput}
-              placeholder={language === 'gu' ? 'નવો પાસવર્ડ ફરીથી લખો' : language === 'hi' ? 'नया पासवर्ड फिर से लिखें' : 'Confirm new password'}
-              placeholderTextColor="#7C77A8"
-              value={confirmPw}
-              onChangeText={(val) => {
-                setConfirmPw(val);
-                if (pwError) setPwError('');
-              }}
-              secureTextEntry
-              autoCapitalize="none"
-              editable={!pwBusy}
-            />
-
-            <View style={styles.deleteModalActions}>
-              <TouchableOpacity
-                style={styles.deleteCancelBtn}
-                disabled={pwBusy}
-                onPress={() => setShowChangePwModal(false)}
-              >
-                <Text style={styles.deleteCancelBtnText}>
-                  {language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={styles.changePwConfirmBtn}
-                disabled={pwBusy}
-                onPress={async () => {
-                  if (!curPw || newPw.length < 8) {
-                    setPwError(
-                      language === 'gu'
-                        ? 'વર્તમાન પાસવર્ડ અને ઓછામાં ઓછા ૮ અક્ષરનો નવો પાસવર્ડ લખો.'
-                        : language === 'hi'
-                          ? 'वर्तमान पासवर्ड और कम से कम ८ अक्षरों का नया पासवर्ड दर्ज करें।'
-                          : 'Enter your current password and a new password of at least 8 characters.'
-                    );
-                    return;
-                  }
-                  if (newPw !== confirmPw) {
-                    setPwError('New passwords do not match.');
-                    return;
-                  }
-                  setPwBusy(true);
-                  setPwError('');
-                  const res = await authService.changePassword(curPw, newPw);
-                  setPwBusy(false);
-                  if (res.success) {
-                    setShowChangePwModal(false);
-                    soundEffects.playBubblePop();
-                  } else {
-                    setPwError(res.error || 'Could not update password.');
-                  }
-                }}
-              >
-                {pwBusy ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.deleteConfirmBtnText}>
-                    {language === 'gu' ? 'અપડેટ કરો' : language === 'hi' ? 'अपडेट करें' : 'Update Password'}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
+        <View style={[styles.modalIcon, styles.modalIconLav]}>
+          <CloudIcon name="lock" size={30} color={cloudColors.indigo} />
         </View>
-      </Modal>
+        <CloudText variant="h2" align="center" accessibilityRole="header">
+          {language === 'gu' ? 'પેરેન્ટ પાસવર્ડ બદલો' : language === 'hi' ? 'पैरेंट पासवर्ड बदलें' : 'Change Parent Password'}
+        </CloudText>
+
+        {pwError ? <ErrorBox text={pwError} /> : null}
+
+        <SearchBar
+          icon="lock"
+          placeholder={language === 'gu' ? 'હાલનો પાસવર્ડ' : language === 'hi' ? 'वर्तमान पासवर्ड' : 'Current password'}
+          value={curPw}
+          onChangeText={(val) => {
+            setCurPw(val);
+            if (pwError) setPwError('');
+          }}
+          secureTextEntry
+          autoCapitalize="none"
+          editable={!pwBusy}
+        />
+        <SearchBar
+          icon="lock"
+          placeholder={language === 'gu' ? 'નવો પાસવર્ડ (૬+ અક્ષરો)' : language === 'hi' ? 'नया पासवर्ड (6+ अक्षर)' : 'New password (min 6 chars)'}
+          value={newPw}
+          onChangeText={(val) => {
+            setNewPw(val);
+            if (pwError) setPwError('');
+          }}
+          secureTextEntry
+          autoCapitalize="none"
+          editable={!pwBusy}
+        />
+        <SearchBar
+          icon="check"
+          placeholder={language === 'gu' ? 'નવો પાસવર્ડ ફરીથી લખો' : language === 'hi' ? 'नया पासवर्ड फिर से लिखें' : 'Confirm new password'}
+          value={confirmPw}
+          onChangeText={(val) => {
+            setConfirmPw(val);
+            if (pwError) setPwError('');
+          }}
+          secureTextEntry
+          autoCapitalize="none"
+          editable={!pwBusy}
+        />
+
+        <View style={styles.modalActions}>
+          <GhostButton
+            label={language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
+            style={styles.flex}
+            disabled={pwBusy}
+            onPress={() => setShowChangePwModal(false)}
+          />
+          <PeachButton
+            label={language === 'gu' ? 'અપડેટ કરો' : language === 'hi' ? 'अपडेट करें' : 'Update Password'}
+            style={styles.flex}
+            disabled={pwBusy}
+            loading={pwBusy}
+            onPress={async () => {
+              if (!curPw || newPw.length < 8) {
+                setPwError(
+                  language === 'gu'
+                    ? 'વર્તમાન પાસવર્ડ અને ઓછામાં ઓછા ૮ અક્ષરનો નવો પાસવર્ડ લખો.'
+                    : language === 'hi'
+                      ? 'वर्तमान पासवर्ड और कम से कम ८ अक्षरों का नया पासवर्ड दर्ज करें।'
+                      : 'Enter your current password and a new password of at least 8 characters.'
+                );
+                return;
+              }
+              if (newPw !== confirmPw) {
+                setPwError('New passwords do not match.');
+                return;
+              }
+              setPwBusy(true);
+              setPwError('');
+              const res = await authService.changePassword(curPw, newPw);
+              setPwBusy(false);
+              if (res.success) {
+                setShowChangePwModal(false);
+                soundEffects.playBubblePop();
+              } else {
+                setPwError(res.error || 'Could not update password.');
+              }
+            }}
+          />
+        </View>
+      </GlassModal>
     </SafeAreaView>
   );
 }
 
-/** Section heading: round clay icon + bold title. */
-const SectionTitle: React.FC<{ emoji: string; tone: ClayToneName; children?: React.ReactNode }> = ({ emoji, tone, children }) => (
-  <View style={styles.sectionTitleRow}>
-    <ClayIconBadge tone={tone} size={42}>
-      <Text style={styles.sectionEmoji}>{emoji}</Text>
-    </ClayIconBadge>
-    <Text style={styles.sectionTitle} numberOfLines={2}>
-      {children}
-    </Text>
+type IconTint = 'peach' | 'lav' | 'blue' | 'mint' | 'sun' | 'rose';
+
+const TILE: Record<IconTint, { bg: string; fg: string }> = {
+  peach: { bg: '#FFE8DA', fg: '#E9814A' },
+  lav: { bg: '#ECE9FE', fg: cloudColors.indigo },
+  blue: { bg: '#DCEBFF', fg: '#4A86E8' },
+  mint: { bg: '#DAF3E8', fg: '#2FA571' },
+  sun: { bg: '#FFF0C7', fg: '#D99A00' },
+  rose: { bg: '#FFE1E7', fg: cloudColors.heart },
+};
+
+/** 42px rounded icon tile, same look as ListRow. */
+const IconTile: React.FC<{ icon: CloudIconName; tint: IconTint }> = ({ icon, tint }) => (
+  <View style={[styles.iconTile, { backgroundColor: TILE[tint].bg }]}>
+    <CloudIcon name={icon} size={20} color={TILE[tint].fg} />
   </View>
+);
+
+/** Uppercase grey section label above a group. */
+const SectionLabel: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
+  <CloudText variant="label" style={styles.sectionLabel} accessibilityRole="header">
+    {children}
+  </CloudText>
+);
+
+/** Settings row with icon tile, title + 15px helper line and an indigo toggle. */
+const ToggleRow: React.FC<{
+  icon: CloudIconName;
+  tint: IconTint;
+  title: string;
+  subtitle?: string;
+  value: boolean;
+  onValueChange: (v: boolean) => void;
+}> = ({ icon, tint, title, subtitle, value, onValueChange }) => (
+  <View style={styles.toggleRow}>
+    <IconTile icon={icon} tint={tint} />
+    <View style={styles.flexText}>
+      <CloudText variant="bodyStrong" size={16} weight="bold" numberOfLines={2}>
+        {title}
+      </CloudText>
+      {subtitle ? <CloudText variant="body">{subtitle}</CloudText> : null}
+    </View>
+    <CloudToggle value={value} onValueChange={onValueChange} accessibilityLabel={title} />
+  </View>
+);
+
+const ErrorBox: React.FC<{ text: string }> = ({ text }) => (
+  <View style={styles.errorBox} accessibilityRole="alert">
+    <CloudIcon name="alert" size={20} color={cloudColors.heart} />
+    <CloudText variant="bodyStrong" color="#C8364F" style={styles.flex}>
+      {text}
+    </CloudText>
+  </View>
+);
+
+/** Rose destructive pill (Delete Forever). */
+const DangerButton: React.FC<{ label: string; busy?: boolean; onPress: () => void }> = ({ label, busy, onPress }) => (
+  <CloudPressable
+    onPress={onPress}
+    disabled={busy}
+    accessibilityRole="button"
+    accessibilityLabel={label}
+    accessibilityState={{ disabled: !!busy, busy: !!busy }}
+    containerStyle={styles.flex}
+    style={cloudButtonFace('rose')}
+  >
+    {busy ? (
+      <ActivityIndicator size="small" color="#FFFFFF" />
+    ) : (
+      <CloudText variant="button" color="#FFFFFF" align="center" numberOfLines={2}>
+        {label}
+      </CloudText>
+    )}
+  </CloudPressable>
 );
 
 const styles = StyleSheet.create({
@@ -975,142 +894,64 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
-    maxWidth: 750,
+    paddingHorizontal: cloudSpace.screen,
+    paddingTop: 8,
+    paddingBottom: 130,
+    gap: cloudSpace.section,
+    maxWidth: 640,
     alignSelf: 'center',
     width: '100%',
   },
   containerMobile: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: 18,
   },
-  sectionCard: { marginBottom: 16 },
-  sectionTitle: { flex: 1, fontSize: 21, fontWeight: '900', color: '#2B2757', letterSpacing: 0.1 },
-  sectionDesc: { fontSize: 15, color: '#5F5A8E', lineHeight: 22, marginBottom: 14, fontWeight: '600' },
-  authButtonsRow: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  signInBtn: { flex: 1, backgroundColor: '#7FD86C', minHeight: 54, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#A5E496', borderBottomWidth: 6, borderBottomColor: '#46A835' },
-  signInBtnText: { color: '#1F5A14', fontSize: 17, fontWeight: '900' },
-  createAccountBtn: { flex: 1, backgroundColor: '#FFFFFF', minHeight: 54, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F1EAFB', borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
-  createAccountBtnText: { color: '#2B2757', fontSize: 17, fontWeight: '900' },
-  logoutBtn: { backgroundColor: '#FF7563', borderTopWidth: 2, borderColor: '#FF9F91', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 5, borderBottomColor: '#CF4232' },
-  logoutBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '900' },
-  langGrid: { flexDirection: 'row', gap: 10 },
-  langBtn: { flex: 1, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 6, alignItems: 'center', borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 1.5, borderBottomWidth: 6 },
-  langBtnSelected: { backgroundColor: '#FFB547', borderColor: '#FFCE85', borderBottomColor: '#D98318' },
-  langBtnUnselected: { backgroundColor: '#FFFFFF', borderColor: '#F3EEFB', borderBottomColor: '#E2D6F0' },
-  langFlag: { fontSize: 15, fontWeight: '900', color: '#7C77A8', marginBottom: 4 },
-  langNative: { fontSize: 18, fontWeight: '900', marginBottom: 2 },
-  langEng: { fontSize: 15, fontWeight: '700' },
-  langTextSelected: { color: '#6B3300' },
-  langTextUnselected: {
-    color: '#2B2757',
-  },
-  langSubSelected: { color: '#8A4A06' },
-  langSubUnselected: {
-    color: '#5F5A8E',
-  },
-  settingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, marginTop: 8, backgroundColor: '#FBF8FF', borderRadius: 18, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#EAE1F6' },
-  settingTextCol: {
-    flex: 1,
-    paddingRight: 14,
-  },
-  settingLabel: { fontSize: 17, fontWeight: '900', color: '#2B2757', marginBottom: 2 },
-  settingSub: {
-    fontSize: 15,
-    color: '#5F5A8E',
-    lineHeight: 21,
-  },
-  limitsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  limitBtn: { paddingVertical: 11, paddingHorizontal: 18, borderRadius: 20, borderTopWidth: 2, borderBottomWidth: 5 },
-  limitBtnActive: { backgroundColor: '#7FD86C', borderColor: '#A5E496', borderBottomColor: '#46A835' },
-  limitBtnInactive: { backgroundColor: '#FFFFFF', borderColor: '#F3EEFB', borderBottomColor: '#E2D6F0' },
-  limitText: { fontSize: 16, fontWeight: '900' },
-  limitTextActive: { color: '#1F5A14' },
-  limitTextInactive: {
-    color: '#5F5A8E',
-  },
-  resetBtn: { backgroundColor: '#FFE3DE', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderColor: '#FFF1EE', borderBottomWidth: 5, borderBottomColor: '#F2A497' },
-  resetBtnText: { color: '#B4321F', fontSize: 16, fontWeight: '900' },
-  sessionHeaderRow: {
+  flex: { flex: 1 },
+  flexText: { flex: 1, gap: 2 },
+  section: { gap: 0 },
+  sectionLabel: { marginBottom: 8, marginLeft: 6 },
+  hint: { marginTop: 8, marginHorizontal: 6 },
+  cardGap: { gap: 14 },
+  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  iconTile: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  toggleRow: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10 },
+  rowAlert: { paddingBottom: 10 },
+  statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 6,
-  },
-  sessionBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, gap: 6, borderTopWidth: 1.5, borderBottomWidth: 4 },
-  sessionBadgeActive: { backgroundColor: '#A5E496', borderColor: '#D3F2CB', borderBottomColor: '#46A835' },
-  sessionBadgeGuest: { backgroundColor: '#FFDE80', borderColor: '#FFEDB8', borderBottomColor: '#D49F00' },
-  sessionDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  sessionDotActive: { backgroundColor: '#2F8A22' },
-  sessionDotGuest: { backgroundColor: '#B36B00' },
-  sessionBadgeText: {
-    fontSize: 15,
-    fontWeight: '900',
-  },
-  sessionBadgeTextActive: { color: '#1F5A14' },
-  sessionBadgeTextGuest: { color: '#6B3B00' },
-  sessionMetaBox: { backgroundColor: '#EDFBE8', borderRadius: 18, padding: 12, marginTop: 4, marginBottom: 12, borderWidth: 2, borderColor: '#FFFFFF', gap: 4, borderBottomWidth: 4, borderBottomColor: '#B5E3A7' },
-  sessionMetaText: {
-    fontSize: 15,
-    color: '#3D3870',
-  },
-  sessionMetaSub: {
-    fontSize: 15,
-    color: '#5F5A8E',
-  },
-  sessionMetaBoxGuest: { backgroundColor: '#FFF4E2', borderRadius: 18, padding: 12, marginTop: 4, marginBottom: 12, borderWidth: 2, borderColor: '#FFFFFF', gap: 4, borderBottomWidth: 4, borderBottomColor: '#F0DDBD' },
-  sessionMetaTextGuest: { fontSize: 16, fontWeight: '900', color: '#7A4A00', marginBottom: 2 },
-  sessionMetaSubGuest: { fontSize: 15, color: '#6B4A1E', lineHeight: 21, fontWeight: '700' },
-  testVoiceBtn: { backgroundColor: '#FF8DB0', borderTopWidth: 2, borderColor: '#FFB1C9', borderRadius: 22, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 5, borderBottomColor: '#D95C86' },
-  testVoiceBtnText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
-  speedRow: {
-    flexDirection: 'row',
     gap: 8,
+    minHeight: 34,
+    paddingHorizontal: 14,
+    borderRadius: 999,
   },
-  speedBtn: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 18, paddingVertical: 11, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F3EEFB', borderBottomWidth: 5, borderBottomColor: '#E2D6F0' },
-  speedBtnSelected: { backgroundColor: '#5CC6FF', borderColor: '#8ED7FF', borderBottomColor: '#2D93D6' },
-  speedBtnText: { fontSize: 15, fontWeight: '900', color: '#5F5A8E' },
-  speedBtnTextSelected: {
-    color: '#0B4A75',
-    fontWeight: '900',
+  statusPillActive: { backgroundColor: cloudColors.successTint },
+  statusPillGuest: { backgroundColor: cloudColors.sun },
+  statusDot: { width: 8, height: 8, borderRadius: 4 },
+  metaBox: { borderRadius: 20, padding: 14, gap: 6 },
+  metaBoxActive: { backgroundColor: cloudColors.successTint },
+  metaBoxGuest: { backgroundColor: '#FFF6DD' },
+  bulletRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  bulletDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: cloudColors.goldDeep, marginTop: 9 },
+  authButtonsRow: { flexDirection: 'row', gap: 12 },
+  footer: { marginTop: -4 },
+  modalCard: { gap: 14, paddingHorizontal: 22, paddingBottom: 22 },
+  modalIcon: {
+    width: 76,
+    height: 76,
+    borderRadius: 24,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  deleteAccountBtn: { marginTop: 10, backgroundColor: '#FF7563', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderColor: '#FF9F91', borderBottomWidth: 5, borderBottomColor: '#CF4232' },
-  deleteAccountBtnText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
-  privacyLinkBtn: { backgroundColor: '#5CC6FF', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderColor: '#8ED7FF', borderBottomWidth: 5, borderBottomColor: '#2D93D6' },
-  privacyLinkBtnText: { fontSize: 16, fontWeight: '900', color: '#0B4A75' },
-  deleteModalBackdrop: { ...clayModal.overlay },
-  deleteModalCard: { ...clayModal.card, width: '100%', maxWidth: 420, padding: 22, gap: 14 },
-  deleteModalTitle: { fontSize: 22, fontWeight: '900', color: '#B4321F', textAlign: 'center' },
-  deleteModalDesc: { fontSize: 16, lineHeight: 23, fontWeight: '700', color: '#5F5A8E', textAlign: 'center' },
-  deleteErrorBox: { backgroundColor: '#FFE3DE', borderRadius: 18, padding: 12, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#F2A497' },
-  deleteErrorText: { fontSize: 15, fontWeight: '800', color: '#B4321F', textAlign: 'center' },
-  deletePasswordInput: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#EEE6FA', borderBottomWidth: 5, borderBottomColor: '#DCCFEF', borderRadius: 20, paddingHorizontal: 16, minHeight: 56, fontSize: 17, fontWeight: '700', color: '#2B2757' },
-  deleteModalActions: { flexDirection: 'row', gap: 12, marginTop: 6 },
-  deleteCancelBtn: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 22, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F3EEFB', borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
-  deleteCancelBtnText: { fontSize: 16, fontWeight: '900', color: '#2B2757' },
-  deleteConfirmBtn: { flex: 1, backgroundColor: '#FF7563', borderRadius: 22, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#FF9F91', borderBottomWidth: 6, borderBottomColor: '#CF4232' },
-  deleteConfirmBtnText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
-  changePwBtn: { backgroundColor: '#5CC6FF', borderTopWidth: 2, borderColor: '#8ED7FF', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 5, borderBottomColor: '#2D93D6' },
-  changePwBtnText: { fontSize: 16, fontWeight: '900', color: '#0B4A75' },
-  logoutAllBtn: { backgroundColor: '#FFE3DE', borderTopWidth: 2, borderColor: '#FFF1EE', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 5, borderBottomColor: '#F2A497' },
-  logoutAllBtnText: { fontSize: 16, fontWeight: '900', color: '#B4321F' },
-  changePwModalTitle: { fontSize: 22, fontWeight: '900', color: '#2B2757', textAlign: 'center' },
-  changePwConfirmBtn: { flex: 1, backgroundColor: '#7FD86C', borderRadius: 22, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#A5E496', borderBottomWidth: 6, borderBottomColor: '#46A835' },
-  sectionOuter: { marginBottom: 14 },
-  sectionFace: { padding: 18 },
-  sectionTitleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
-  sectionEmoji: { fontSize: 20 },
+  modalIconDanger: { backgroundColor: cloudColors.rose },
+  modalIconLav: { backgroundColor: '#ECE9FE' },
+  modalActions: { flexDirection: 'row', gap: 12, marginTop: 4 },
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: cloudColors.errorTint,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
 });

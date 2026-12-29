@@ -1,15 +1,15 @@
 import { accessibilityText } from '../../localization/accessibility';
 import React from 'react';
-import { Animated, StyleSheet, Text, View, useWindowDimensions, type DimensionValue } from 'react-native';
+import { StyleSheet, View, useWindowDimensions, type DimensionValue } from 'react-native';
+import { ScriptText as Text } from './ScriptText';
 import { Image } from 'expo-image';
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { AppLanguage } from '../../types';
 import { HOME_CARD_ART, SUBJECT_CARD_ART } from '../../utils/imageHelper';
 import type { ImageAsset } from '../../utils/remoteAssets';
-import { ClayBlock } from '../clay/ClayBlock';
-import { ClayEntrance } from '../clay/ClayEntrance';
-import { clayInk, clayLip, clayRadii, type ClayToneName } from '../../theme/clayTheme';
-import { ClayPressCard, ClayCardColors } from './ClayPressCard';
+import { CloudEntrance, CloudIcon, CloudText, GlassCard } from '../cloud';
+import { cloudColors, cloudFont, cloudShadow, type CloudTint } from '../../theme/cloudTheme';
+import { soundEffects } from '../../services/soundEffects';
+import { HomeSectionHeader } from './HomeSectionHeader';
 import { useSafeRouter, type AppRoute } from '../../utils/navigationHelper';
 import { useApp } from '../../context/AppContext';
 import { useDailyLock } from '../../utils/dailyLocks';
@@ -24,17 +24,15 @@ interface HomeSubjectCardsGridProps {
 type Tri = { gu: string; hi: string; en: string };
 const tr = (lang: AppLanguage, s: Tri) => (lang === 'gu' ? s.gu : lang === 'hi' ? s.hi : s.en);
 
-/** Toy-box clay tone per subject. */
-const SUBJECT_TONES: Record<string, ClayToneName> = {
-  math: 'orange',
-  science: 'green',
-  english: 'sky',
-  gk: 'purple',
-  logic: 'pink',
-  animals: 'yellow',
+/** Cloud Glass tint per subject card. */
+const SUBJECT_TINTS: Record<string, CloudTint> = {
+  math: 'peach',
+  science: 'mint',
+  english: 'blue',
+  gk: 'lav',
+  logic: 'rose',
+  animals: 'sun',
 };
-
-const CHALLENGE_TONE: ClayCardColors = { fill: '#F5F3FF', border: '#C4B5FD', lip: '#A78BFA' };
 
 /**
  * "More subjects" board: chunky clay tiles (3D art + name on a white plate).
@@ -45,7 +43,7 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
   const router = useSafeRouter();
   const { width } = useWindowDimensions();
   const cardWidth: DimensionValue = width < 310 ? '100%' : width >= 768 ? '31.8%' : '48.2%';
-  const artSize = width < 360 ? 50 : width < 768 ? 58 : 70;
+  const artSize = width < 360 ? 64 : width < 768 ? 76 : 88;
 
   const subjects: { id: string; art: ImageAsset; title: string; route: AppRoute }[] = [
     { id: 'math', art: SUBJECT_CARD_ART.math, title: tr(language, { gu: 'ગણિત', hi: 'गणित', en: 'Math' }), route: '/subjects?subjectId=math' },
@@ -58,28 +56,28 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
 
   return (
     <View style={styles.sectionContainer}>
-      <Text style={styles.heading} numberOfLines={1}>
-        {tr(language, { gu: 'વધુ વિષયો', hi: 'और विषय', en: 'More subjects' })}
-      </Text>
+      <HomeSectionHeader title={tr(language, { gu: 'વધુ વિષયો', hi: 'और विषय', en: 'More subjects' })} />
       <View style={styles.grid}>
         {subjects.map((item, i) => (
-          <ClayEntrance key={item.id} index={i} style={{ width: cardWidth }}>
-            <ClayBlock
-              tone={SUBJECT_TONES[item.id]}
-              radius={clayRadii.tile}
-              lip={clayLip.md}
+          <CloudEntrance key={item.id} index={i} style={{ width: cardWidth }}>
+            <GlassCard
+              tint={SUBJECT_TINTS[item.id]}
+              padding={16}
               onPress={() => router.push(item.route)}
               accessibilityLabel={item.title}
-              faceStyle={styles.cardFace}
+              style={styles.card}
             >
-              <Image source={item.art} contentFit="contain" style={{ width: artSize, height: artSize }} />
-              <View style={styles.plate}>
-                <Text style={styles.cardTitle} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
-                  {item.title}
-                </Text>
+              <Text style={styles.cardTitle} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
+                {item.title}
+              </Text>
+              <View style={styles.cardFoot}>
+                <View style={[styles.arrowDot, styles.arrowDotLift]}>
+                  <CloudIcon name="arrowRight" size={20} color={cloudColors.white} />
+                </View>
+                <Image source={item.art} contentFit="contain" style={{ width: artSize, height: artSize }} />
               </View>
-            </ClayBlock>
-          </ClayEntrance>
+            </GlassCard>
+          </CloudEntrance>
         ))}
       </View>
     </View>
@@ -115,186 +113,112 @@ export function DailyChallengeCard({ language }: HomeSubjectCardsGridProps) {
   const { isClaimedToday: isChallengeDoneToday } = useDailyLock('challenge', progress.lastChallengeDate, scopeToken);
 
   return (
-    <ClayPressCard
-      colors={CHALLENGE_TONE}
-      sound="levelUp"
-      lip={4}
-      onPress={() => router.push('/challenge')}
+    <GlassCard
+      tint="lav"
+      padding={14}
+      onPress={() => {
+        soundEffects.playLevelUp();
+        router.push('/challenge');
+      }}
       accessibilityLabel={accessibilityText(language, "Today's Challenge")}
-      style={styles.challengeOuter}
-      faceStyle={styles.challengeFace}
-      background={
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="home-challenge-glow" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0%" stopColor="#EDE9FE" />
-              <Stop offset="55%" stopColor="#F5F3FF" />
-              <Stop offset="100%" stopColor="#E0F2FE" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#home-challenge-glow)" />
-        </Svg>
-      }
+      style={styles.challengeCard}
     >
-      {(press) => (
-        <>
-          <View style={styles.starBubble}>
-            <Image source={SUBJECT_CARD_ART.star} contentFit="contain" style={styles.starArt} />
-          </View>
-          <View style={styles.challengeTextCol}>
-            <Text style={styles.challengeHeading} numberOfLines={2}>
-              {isChallengeDoneToday
-                ? tr(language, { gu: 'આજનો પડકાર ✓', hi: 'आज की चुनौती ✓', en: "Today's Challenge ✓" })
-                : tr(language, { gu: 'આજનો પડકાર', hi: 'आज की चुनौती', en: "Today's Challenge" })}
-            </Text>
-            {isChallengeDoneToday ? (
-              <ChallengeCountdownSub language={language} />
-            ) : (
-              <Text style={styles.challengeSub} numberOfLines={2}>
-                {tr(language, {
-                  gu: '૫ પ્રશ્નો પૂર્ણ કરો અને સ્ટાર મેળવો!',
-                  hi: '५ सवाल पूरे करें और सितारा पाएं!',
-                  en: 'Complete 5 questions and earn a star!',
-                })}
-              </Text>
-            )}
-          </View>
-          {/* 3D round arrow button: sinks onto its own lip with the card press */}
-          <View style={styles.arrowOuter}>
-            <View style={styles.arrowLip} />
-            <Animated.View
-              style={[
-                styles.arrowFace,
-                { transform: [{ translateY: press.interpolate({ inputRange: [0, 1], outputRange: [0, 4] }) }] },
-              ]}
-            >
-              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-                <Path d="M9 5.5L15.5 12L9 18.5" stroke="#FFFFFF" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
-              </Svg>
-            </Animated.View>
-          </View>
-        </>
-      )}
-    </ClayPressCard>
+      <View style={styles.starBubble}>
+        <Image source={SUBJECT_CARD_ART.star} contentFit="contain" style={styles.starArt} />
+      </View>
+      <View style={styles.challengeTextCol}>
+        <CloudText variant="title" numberOfLines={2}>
+          {isChallengeDoneToday
+            ? tr(language, { gu: 'આજનો પડકાર ✓', hi: 'आज की चुनौती ✓', en: "Today's Challenge ✓" })
+            : tr(language, { gu: 'આજનો પડકાર', hi: 'आज की चुनौती', en: "Today's Challenge" })}
+        </CloudText>
+        {isChallengeDoneToday ? (
+          <ChallengeCountdownSub language={language} />
+        ) : (
+          <Text style={styles.challengeSub} numberOfLines={2}>
+            {tr(language, {
+              gu: '૫ પ્રશ્નો પૂર્ણ કરો અને સ્ટાર મેળવો!',
+              hi: '५ सवाल पूरे करें और सितारा पाएं!',
+              en: 'Complete 5 questions and earn a star!',
+            })}
+          </Text>
+        )}
+      </View>
+      <View style={styles.arrowDot}>
+        <CloudIcon name="arrowRight" size={20} color={cloudColors.white} />
+      </View>
+    </GlassCard>
   );
 }
 
 const styles = StyleSheet.create({
   sectionContainer: {
     width: '100%',
-    marginTop: 12,
-    marginBottom: 4,
-  },
-  heading: {
-    fontSize: 22,
-    lineHeight: 30,
-    fontWeight: '900',
-    color: clayInk.ink,
-    marginBottom: 10,
-    paddingHorizontal: 2,
   },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: 12,
-    marginBottom: 16,
+    rowGap: 14,
   },
-  cardFace: {
-    minHeight: 78,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    paddingLeft: 6,
-    paddingRight: 8,
-    gap: 6,
-  },
-  plate: {
-    flex: 1,
-    minWidth: 0,
-    minHeight: 54,
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(43,39,87,0.07)',
+  card: {
+    minHeight: 150,
+    justifyContent: 'space-between',
   },
   cardTitle: {
-    fontSize: 15,
-    lineHeight: 20,
-    fontWeight: '900',
-    color: clayInk.ink,
-    textAlign: 'center',
+    ...cloudFont('bold'),
+    fontSize: 18,
+    lineHeight: 23,
+    color: cloudColors.navy,
   },
-  challengeOuter: {
+  cardFoot: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    marginTop: 6,
+    marginRight: -6,
+    marginBottom: -6,
+  },
+  arrowDot: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: cloudColors.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...cloudShadow.round,
+  },
+  arrowDotLift: {
+    marginBottom: 6,
+  },
+  challengeCard: {
     width: '100%',
-    marginTop: 4,
-  },
-  challengeFace: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingLeft: 12,
-    paddingRight: 14,
     gap: 12,
     minHeight: 92,
   },
   starBubble: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: 'rgba(255, 255, 255, 0.75)',
-    borderWidth: 2,
-    borderColor: '#FDE68A',
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   starArt: {
-    width: 62,
-    height: 62,
+    width: 56,
+    height: 56,
   },
   challengeTextCol: {
     flex: 1,
     minWidth: 0,
-    paddingRight: 4,
-  },
-  challengeHeading: {
-    fontSize: 18,
-    lineHeight: 25,
-    fontWeight: '700',
-    color: '#4C1D95',
-    marginBottom: 3,
-    letterSpacing: -0.2,
+    gap: 2,
   },
   challengeSub: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#64748B',
-    lineHeight: 19,
-  },
-  arrowOuter: {
-    flexShrink: 0,
-    width: 50,
-    height: 54,
-  },
-  arrowLip: {
-    position: 'absolute',
-    left: 0,
-    top: 4,
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: '#6D28D9',
-  },
-  arrowFace: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    backgroundColor: '#8B5CF6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingLeft: 2,
+    ...cloudFont('medium'),
+    fontSize: 15,
+    color: cloudColors.grey,
+    lineHeight: 20,
   },
 });

@@ -2,12 +2,15 @@ import React from 'react';
 import { View, StyleSheet, Platform } from 'react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { webStyle } from '../../utils/webStyle';
-import { ClaySky } from '../clay/ClaySky';
+import { CloudSky } from '../cloud/CloudSky';
 
 export interface AppGlobalBackgroundProps {
   id?: string;
-  /** Default 'clay' = Toy-box Clay sky (cream -> light sky, drifting clay clouds); 'sunshine' = the old sky-to-yellow gradient. */
-  variant?: 'sunshine' | 'clay';
+  /**
+   * Default 'cloud' = P3 Cloud Glass sky (lavender gradient, soft white glows, small clouds).
+   * 'clay' is kept as an alias of 'cloud' for older screens; 'sunshine' = the old sky-to-yellow gradient.
+   */
+  variant?: 'cloud' | 'clay' | 'sunshine';
 }
 
 const BG_COLORS = {
@@ -27,8 +30,16 @@ const BG_COLORS = {
  * Web: Uses fixed CSS linear-gradient for instant rendering on page refresh (no SVG ID caching issues)
  * Native: Uses SVG linear-gradient for crisp native vector rendering
  */
-export const AppGlobalBackground: React.FC<AppGlobalBackgroundProps> = React.memo(({ id = 'appGlobalBgGrad', variant = 'clay' }) => {
-  if (variant === 'clay') return <ClaySky id={id} />;
+export const AppGlobalBackground: React.FC<AppGlobalBackgroundProps> = React.memo(({ id = 'appGlobalBgGrad', variant = 'cloud' }) => {
+  if (variant !== 'sunshine') {
+    if (Platform.OS === 'web') return <CloudSky id={id} />;
+    // Static sky: rasterised once so scrolling screens never redraw the gradient.
+    return (
+      <View style={StyleSheet.absoluteFill} pointerEvents="none" renderToHardwareTextureAndroid={true} shouldRasterizeIOS={true}>
+        <CloudSky id={id} />
+      </View>
+    );
+  }
 
   if (Platform.OS === 'web') {
     return (

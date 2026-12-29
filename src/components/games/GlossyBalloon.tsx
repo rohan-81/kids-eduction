@@ -1,8 +1,8 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, Ellipse, Path, RadialGradient, Stop, Circle } from 'react-native-svg';
+import Svg, { Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
-import { ClaySparkle } from '../clay/ClaySparkle';
+import { cloudFontFor } from '../../theme/cloudTheme';
 import { mixHex } from './gameColors';
 
 const useNative = Platform.OS !== 'web';
@@ -15,12 +15,8 @@ const SHARDS = [
   { a: 126, r: 0.95 },
   { a: 198, r: 1 },
 ];
-const SPARKS = [
-  { x: -0.42, y: -0.36, s: 20 },
-  { x: 0.44, y: -0.3, s: 16 },
-  { x: -0.38, y: 0.34, s: 14 },
-  { x: 0.4, y: 0.38, s: 18 },
-];
+/** Eight short sun rays around a correct pop (05_game). */
+const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 export interface GlossyBalloonProps {
   /** Base colour; the shine, shading, knot and outline are derived from it. */
@@ -45,8 +41,8 @@ export interface GlossyBalloonProps {
 }
 
 /**
- * Glossy 3D clay balloon (A2): radial-gradient body, bounce light, gloss + dot highlight,
- * knot and curly string; the letter is white with a dark outline so it reads on any colour.
+ * P3 Cloud Glass balloon (05_game): soft radial-gradient egg, one gloss highlight, small
+ * triangle knot and a thin straight string; white letter with a soft drop shadow.
  * Rises in once, sways on a native-driver loop (stops with Reduce Motion), pops into shards.
  */
 export const GlossyBalloon: React.FC<GlossyBalloonProps> = ({
@@ -69,10 +65,11 @@ export const GlossyBalloon: React.FC<GlossyBalloonProps> = ({
 
   const height = Math.round(width * 1.5);
   const bodyH = Math.round(height * (104 / 150));
-  const hi = mixHex(color, '#FFFFFF', 0.5);
-  const lo = mixHex(color, '#1A1040', 0.28);
-  const edge = mixHex(color, '#1A1040', 0.45);
-  const knot = mixHex(color, '#1A1040', 0.2);
+  // Soften saturated data colours towards the P3 pastel balloons.
+  const base = mixHex(color, '#FFFFFF', 0.14);
+  const hi = mixHex(base, '#FFFFFF', 0.42);
+  const lo = mixHex(base, '#2A2260', 0.16);
+  const knot = mixHex(base, '#2A2260', 0.1);
 
   useEffect(() => {
     if (reduceMotion) {
@@ -149,18 +146,7 @@ export const GlossyBalloon: React.FC<GlossyBalloonProps> = ({
     16,
     Math.round(len <= 2 ? width * 0.46 : len <= 4 ? width * 0.27 : len <= 7 ? width * 0.19 : width * 0.15)
   );
-  const outline = Math.max(1.5, Math.round(fontSize * 0.07));
-  const offsets = [
-    [-outline, 0],
-    [outline, 0],
-    [0, -outline],
-    [0, outline],
-    [-outline * 0.7, -outline * 0.7],
-    [outline * 0.7, -outline * 0.7],
-    [-outline * 0.7, outline * 0.7],
-    [outline * 0.7, outline * 0.7],
-  ];
-  const textBase = [styles.letter, { fontSize, lineHeight: Math.round(fontSize * 1.32) }];
+  const textBase = [styles.letter, cloudFontFor(clean, 'extrabold'), { fontSize, lineHeight: Math.round(fontSize * 1.32) }];
   const letterBox = { width: width * 0.84, height: bodyH };
 
   return (
@@ -183,13 +169,13 @@ export const GlossyBalloon: React.FC<GlossyBalloonProps> = ({
           <Animated.View style={[styles.fill, bodyStyle]}>
             <Svg width={width} height={height} viewBox="0 0 100 150">
               <Defs>
-                <RadialGradient id={`${gid}b`} cx="36%" cy="28%" r="78%">
+                <RadialGradient id={`${gid}b`} cx="38%" cy="30%" r="80%">
                   <Stop offset="0" stopColor={hi} />
-                  <Stop offset="0.45" stopColor={color} />
+                  <Stop offset="0.5" stopColor={base} />
                   <Stop offset="1" stopColor={lo} />
                 </RadialGradient>
-                <RadialGradient id={`${gid}l`} cx="78%" cy="82%" r="40%">
-                  <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.32" />
+                <RadialGradient id={`${gid}l`} cx="76%" cy="84%" r="38%">
+                  <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.22" />
                   <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
                 </RadialGradient>
               </Defs>
@@ -201,42 +187,25 @@ export const GlossyBalloon: React.FC<GlossyBalloonProps> = ({
                 d="M50 2 C80 2 97 26 97 52 C97 80 72 100 54 104 L46 104 C28 100 3 80 3 52 C3 26 20 2 50 2 Z"
                 fill={`url(#${gid}l)`}
               />
-              <Ellipse cx="29" cy="27" rx="10" ry="17" fill="#FFFFFF" opacity="0.5" transform="rotate(-32 29 27)" />
-              <Circle cx="44" cy="13" r="3.6" fill="#FFFFFF" opacity="0.85" />
-              <Path d="M43 112 L50 102 L57 112 Q50 115 43 112 Z" fill={knot} />
-              <Path
-                d="M50 113 C43 121 57 128 50 135 C44 141 55 145 50 149"
-                stroke="#8A84B8"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                fill="none"
-              />
+              <Ellipse cx="31" cy="28" rx="11" ry="15" fill="#FFFFFF" opacity="0.38" transform="rotate(-28 31 28)" />
+              <Path d="M44 111 L50 103 L56 111 Z" fill={knot} />
+              <Path d="M50 111 L50 150" stroke="#B4B1CF" strokeWidth="1.6" strokeLinecap="round" fill="none" />
             </Svg>
           </Animated.View>
 
-          {/* Letter: white glyph, dark outline (8 offset copies) + soft drop shadow; stays upright. */}
+          {/* Letter: white glyph + one soft drop-shadow copy; stays upright. */}
           <Animated.View
             pointerEvents="none"
             style={[styles.letterWrap, letterBox, !popped && !wrong ? { transform: [{ rotate: counter }] } : null, letterDrop]}
           >
             <View style={styles.letterInner}>
               <Text
-                style={[textBase, styles.abs, { color: 'rgba(30,20,70,0.28)', top: outline + 3, left: 0, right: 0 }]}
+                style={[textBase, styles.abs, { color: 'rgba(40,30,90,0.22)', top: 2, left: 0, right: 0 }]}
                 numberOfLines={2}
                 adjustsFontSizeToFit
               >
                 {clean}
               </Text>
-              {offsets.map(([dx, dy], i) => (
-                <Text
-                  key={i}
-                  style={[textBase, styles.abs, { color: edge, left: dx, right: -dx, top: dy }]}
-                  numberOfLines={2}
-                  adjustsFontSizeToFit
-                >
-                  {clean}
-                </Text>
-              ))}
               <Text style={textBase} numberOfLines={2} adjustsFontSizeToFit>
                 {clean}
               </Text>
@@ -293,16 +262,19 @@ export const GlossyBalloon: React.FC<GlossyBalloonProps> = ({
                 />
               );
             })}
-            {SPARKS.map((p, i) => (
-              <ClaySparkle
-                key={i}
-                size={p.s}
-                color={i % 2 ? '#FFFFFF' : '#FFD84A'}
-                style={{
-                  left: width / 2 + p.x * width - p.s / 2,
-                  top: bodyH / 2 + p.y * width - p.s / 2,
-                }}
-                twinkle={progress.interpolate({ inputRange: [0, 0.2, 0.55, 1], outputRange: [0, 0, 1, 0] })}
+            {RAYS.map((deg) => (
+              <Animated.View
+                key={deg}
+                style={[
+                  styles.ray,
+                  {
+                    opacity: progress.interpolate({ inputRange: [0, 0.18, 0.6, 1], outputRange: [0, 1, 1, 0] }),
+                    transform: [
+                      { rotate: `${deg}deg` },
+                      { translateY: progress.interpolate({ inputRange: [0, 0.18, 1], outputRange: [-width * 0.34, -width * 0.42, -width * 0.62] }) },
+                    ],
+                  },
+                ]}
               />
             ))}
           </View>
@@ -354,16 +326,15 @@ const styles = StyleSheet.create({
   },
   letter: {
     color: '#FFFFFF',
-    fontWeight: '900',
     textAlign: 'center',
     includeFontPadding: false,
   },
   revealGlow: {
     position: 'absolute',
     top: -2,
-    backgroundColor: 'rgba(127, 216, 108, 0.35)',
-    borderWidth: 4,
-    borderColor: '#7FD86C',
+    backgroundColor: 'rgba(76,195,138,0.16)',
+    borderWidth: 5,
+    borderColor: 'rgba(76,195,138,0.55)',
   },
   burst: {
     position: 'absolute',
@@ -375,13 +346,19 @@ const styles = StyleSheet.create({
   },
   flash: {
     position: 'absolute',
-    backgroundColor: '#FFF2B8',
+    backgroundColor: '#FFF4E8',
   },
   ring: {
     position: 'absolute',
-    borderWidth: 4,
-    borderStyle: 'dotted',
-    borderColor: '#FFC21A',
+    borderWidth: 5,
+    borderColor: 'rgba(76,195,138,0.6)',
+  },
+  ray: {
+    position: 'absolute',
+    width: 5,
+    height: 16,
+    borderRadius: 3,
+    backgroundColor: '#FFB547',
   },
   shard: {
     position: 'absolute',

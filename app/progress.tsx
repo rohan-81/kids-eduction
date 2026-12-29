@@ -1,13 +1,15 @@
 import { accessibilityText } from '../src/localization/accessibility';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
+import { CloudBlock } from '../src/components/home/CloudBlock';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { clayTones } from '../src/theme/clayTheme';
 
 /** Clay metric tile colours: face, rim light and the darker bottom lip. */
@@ -40,7 +42,6 @@ import { formatChildName } from '../src/utils/nameTransliterator';
 import { shareWeeklyProgress } from '../src/utils/weeklyProgressShare';
 import type { AppRoute } from '../src/utils/navigationHelper';
 import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
-import { ClayBlock } from '../src/components/clay/ClayBlock';
 
 export default function ProgressScreen() {
   const router = useRouter();
@@ -514,53 +515,53 @@ export default function ProgressScreen() {
 
         {/* 4 Stat Metric Cards (Screenshot 1 Clean White Card Style) */}
         <View style={styles.metricsGrid}>
-          <ClayBlock tone="green" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
+          <CloudBlock tone="green" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
             <View style={styles.metricIconBubble}>
               <AppIcon name="counting" size={32} language={language} />
             </View>
-            <Text style={[styles.metricVal, { color: clayTones.green.ink }]}>{formatNumberDigits(completedCount, language)}</Text>
-            <Text style={[styles.metricLabel, { color: clayTones.green.ink }]}>
+            <Text style={[styles.metricVal, { color: cloudColors.navy }]}>{formatNumberDigits(completedCount, language)}</Text>
+            <Text style={[styles.metricLabel, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'પૂર્ણ પાઠ' : language === 'hi' ? 'पूरे पाठ' : 'Lessons Done'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
 
-          <ClayBlock tone="yellow" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
+          <CloudBlock tone="yellow" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
             <View style={styles.metricIconBubble}>
               <AppIcon name="star" size={32} />
             </View>
-            <Text style={[styles.metricVal, { color: clayTones.yellow.ink }]}>{formatNumberDigits(starsCount, language)}</Text>
-            <Text style={[styles.metricLabel, { color: clayTones.yellow.ink }]}>
+            <Text style={[styles.metricVal, { color: cloudColors.navy }]}>{formatNumberDigits(starsCount, language)}</Text>
+            <Text style={[styles.metricLabel, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'કુલ તારા' : language === 'hi' ? 'कुल सितारे' : 'Stars Won'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
 
-          <ClayBlock tone="orange" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
+          <CloudBlock tone="orange" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
             <View style={styles.metricIconBubble}>
               <AppIcon name="fire" size={32} />
             </View>
-            <Text style={[styles.metricVal, { color: clayTones.orange.ink }]}>
+            <Text style={[styles.metricVal, { color: cloudColors.navy }]}>
               {formatNumberDigits(streak, language)} {language === 'gu' ? 'દિવસ' : language === 'hi' ? 'दिन' : streak === 1 ? 'Day' : 'Days'}
             </Text>
-            <Text style={[styles.metricLabel, { color: clayTones.orange.ink }]}>
+            <Text style={[styles.metricLabel, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'દૈનિક સ્ટ્રીક' : language === 'hi' ? 'दैनिक स्ट्रीक' : 'Active Streak'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
 
-          <ClayBlock tone="sky" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
+          <CloudBlock tone="sky" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
             <View style={styles.metricIconBubble}>
               <AppIcon name="brain" size={32} />
             </View>
             <Text
-              style={[styles.metricVal, { color: clayTones.sky.ink }, totalLearningMinutes >= 60 && { fontSize: isCompactPhone ? 15 : 16.5 }]}
+              style={[styles.metricVal, { color: cloudColors.navy }, totalLearningMinutes >= 60 && { fontSize: isCompactPhone ? 15 : 16.5 }]}
               numberOfLines={1}
               adjustsFontSizeToFit
             >
               {formatDurationMinutes(totalLearningMinutes, language)}
             </Text>
-            <Text style={[styles.metricLabel, { color: clayTones.sky.ink }]}>
+            <Text style={[styles.metricLabel, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'કુલ શીખવાનો સમય' : language === 'hi' ? 'कुल सीखने का समय' : 'Total Learning Time'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
         </View>
 
         {/* Weekly Activity Tracker - Unique Kids-Friendly 3D Design */}
@@ -837,7 +838,7 @@ export default function ProgressScreen() {
 
         {/* Parents Dashboard Link */}
         <TouchableOpacity
-          style={[styles.parentGateBtn, shadows.soft]}
+          style={[styles.parentGateBtn, cloudShadow.small]}
           onPress={() => {
             soundEffects.playBubblePop();
             router.push('/parent');
@@ -888,13 +889,11 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#E8F7FF',
+    backgroundColor: cloudColors.blue,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
     flexShrink: 0,
-    borderBottomWidth: 6,
-    borderBottomColor: '#74B1FE',
   },
   bannerEmoji: {
     fontSize: 28,
@@ -905,16 +904,16 @@ const styles = StyleSheet.create({
   },
   bannerTitle: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     marginBottom: 4,
     letterSpacing: -0.2,
   },
   bannerSubtitle: {
     fontSize: 15,
-    color: '#5F5A8E',
+    color: cloudColors.grey,
     lineHeight: 21,
-    fontWeight: '500',
+    ...cloudFont('medium'),
   },
   metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
   metricCard: { padding: 16, alignItems: 'center' },
@@ -925,30 +924,28 @@ const styles = StyleSheet.create({
     fontSize: 24,
     marginBottom: 4,
   },
-  metricVal: { fontSize: 26, fontWeight: '900', color: '#2B2757', marginBottom: 2, textAlign: 'center' },
-  metricIconBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.92)', borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.10)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  metricVal: { fontSize: 26, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 2, textAlign: 'center' },
+  metricIconBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   metricLabel: {
     fontSize: 15,
-    fontWeight: '900',
-    color: '#5F5A8E',
+    ...cloudFont('extrabold'),
+    color: cloudColors.grey,
     textAlign: 'center',
   },
   cardSection: { padding: 18 },
   cardSectionCompact: {
     padding: 14,
   },
-  sectionTitle: { fontSize: 22, fontWeight: '900', color: '#2B2757', marginBottom: 4 },
+  sectionTitle: { fontSize: 22, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 4 },
   sectionSub: {
     fontSize: 15,
-    color: '#5F5A8E',
+    color: cloudColors.grey,
     marginBottom: 16,
   },
   weeklyCardSection: {
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E3D8F1',
+    borderColor: cloudColors.lav,
     padding: 16,
     paddingTop: 18,
     backgroundColor: '#FFFFFF',
@@ -966,7 +963,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   targetGoalPill: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 10,
@@ -975,8 +972,8 @@ const styles = StyleSheet.create({
   },
   targetGoalPillText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#92400E',
+    ...cloudFont('medium'),
+    color: cloudColors.goldInk,
   },
   weeklyChipRow: {
     flexDirection: 'row',
@@ -988,34 +985,32 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E0F2FE',
+    backgroundColor: cloudColors.blue,
     height: 36,
     paddingHorizontal: 14,
     borderRadius: 18,
     borderWidth: 2,
     borderColor: '#BAE6FD',
-    borderBottomWidth: 4,
-    borderBottomColor: '#67CAFE',
   },
   weeklyShareChip: {
-    backgroundColor: '#EEE6FA',
+    backgroundColor: cloudColors.track,
     borderColor: '#C4B5FD',
     gap: 6,
   },
   weeklyShareChipText: {
-    color: '#7457DA',
+    color: cloudColors.indigoBottom,
   },
   todayDot: {
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#0284C7',
+    backgroundColor: cloudColors.indigo,
     marginRight: 5,
   },
   todayPillText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0284C7',
+    ...cloudFont('bold'),
+    color: cloudColors.indigo,
   },
   chartWrapper: {
     marginTop: 4,
@@ -1037,7 +1032,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   dayColToday: {
-    backgroundColor: '#F0F9FF',
+    backgroundColor: cloudColors.blue,
     borderWidth: 1.5,
     borderColor: '#BAE6FD',
   },
@@ -1064,7 +1059,7 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: '#10B981',
+    backgroundColor: cloudColors.success,
   },
   futureCloudText: {
     fontSize: 15,
@@ -1092,7 +1087,7 @@ const styles = StyleSheet.create({
   },
   barTrackToday: {
     borderWidth: 2.5,
-    borderColor: '#0284C7',
+    borderColor: cloudColors.indigo,
     ...Platform.select({
       web: webStyle({ boxShadow: '0 0 10px rgba(2, 132, 199, 0.25)' }),
     }),
@@ -1117,13 +1112,13 @@ const styles = StyleSheet.create({
   },
   dayLabel: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#3D3870',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
     marginBottom: 3,
   },
   dayLabelToday: {
-    color: '#0284C7',
-    fontWeight: '700',
+    color: cloudColors.indigo,
+    ...cloudFont('bold'),
   },
   timePill: {
     paddingHorizontal: 6,
@@ -1131,31 +1126,31 @@ const styles = StyleSheet.create({
     minWidth: 34,
     alignItems: 'center',
     borderRadius: 8,
-    backgroundColor: '#F6F1FF',
+    backgroundColor: cloudColors.lav,
   },
   timePillToday: {
-    backgroundColor: '#0284C7',
+    backgroundColor: cloudColors.indigo,
   },
   timePillGoal: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderColor: '#FDE68A',
     borderWidth: 1,
   },
   dayMins: {
     fontSize: 15,
-    color: '#5F5A8E',
-    fontWeight: '700',
+    color: cloudColors.grey,
+    ...cloudFont('bold'),
   },
   dayMinsToday: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    ...cloudFont('bold'),
   },
   dayMinsGoal: {
-    color: '#92400E',
-    fontWeight: '700',
+    color: cloudColors.goldInk,
+    ...cloudFont('bold'),
   },
   dayMinsFuture: {
-    color: '#7C77A8',
+    color: cloudColors.hint,
   },
   weeklyFooterRow: {
     flexDirection: 'row',
@@ -1167,8 +1162,6 @@ const styles = StyleSheet.create({
     marginTop: 14,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
   },
   weeklyFooterCol: {
     flex: 1,
@@ -1176,13 +1169,13 @@ const styles = StyleSheet.create({
   weeklyFooterDivider: {
     width: 1,
     height: 30,
-    backgroundColor: '#EEE6FA',
+    backgroundColor: cloudColors.track,
     marginHorizontal: 12,
   },
   weeklyFooterLabel: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginBottom: 2,
   },
   weeklyFooterValueRow: {
@@ -1196,21 +1189,21 @@ const styles = StyleSheet.create({
   },
   weeklyFooterValue: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
   weeklyGoalBadge: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0284C7',
+    ...cloudFont('bold'),
+    color: cloudColors.indigo,
   },
   subjectList: { gap: 12 },
-  subjectCardItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', padding: 14, borderRadius: 24, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#EAD6B8', overflow: 'hidden' },
+  subjectCardItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: cloudColors.glassStrong, padding: 14, borderRadius: 24, borderWidth: 1.5, borderColor: '#FFFFFF', overflow: 'hidden' },
   subjectCardItemCompact: {
     padding: 12,
     borderRadius: 20,
   },
-  subjectIconBox: { width: 58, height: 58, borderRadius: 29, flexShrink: 0, backgroundColor: '#FFF4E2', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#F0DDBD' },
+  subjectIconBox: { width: 58, height: 58, borderRadius: 29, flexShrink: 0, backgroundColor: cloudColors.sun, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF', },
   subjectIconBoxCompact: {
     width: 48,
     height: 48,
@@ -1226,15 +1219,15 @@ const styles = StyleSheet.create({
   subjectInfoColCompact: {
     marginHorizontal: 10,
   },
-  subjectTitleText: { fontSize: 17, fontWeight: '900', color: '#2B2757', marginBottom: 2, flexShrink: 1 },
+  subjectTitleText: { fontSize: 17, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 2, flexShrink: 1 },
   subjectTitleTextCompact: {
     fontSize: 15,
     lineHeight: 20,
   },
   subjectSubText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginBottom: 8,
     flexShrink: 1,
   },
@@ -1252,7 +1245,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     height: 6,
     borderRadius: 3,
-    backgroundColor: '#EBE8F7',
+    backgroundColor: cloudColors.lav,
     overflow: 'hidden',
   },
   progressFill: {
@@ -1263,29 +1256,22 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     flexShrink: 0,
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
   },
   circularActionButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
     flexShrink: 0,
-    backgroundColor: '#5CC6FF',
+    backgroundColor: cloudColors.indigo,
     alignItems: 'center',
     justifyContent: 'center',
     ...(Platform.OS === 'web' ? {
       boxShadow: '0 4px 14px rgba(128, 98, 245, 0.4)',
       cursor: 'pointer',
     } : {
-      elevation: 4,
-      shadowColor: '#0284C7',
-      shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.35,
-      shadowRadius: 6,
     }),
-    borderBottomWidth: 4,
-    borderBottomColor: '#2D93D6',
   },
   circularActionButtonCompact: {
     width: 38,
@@ -1293,12 +1279,12 @@ const styles = StyleSheet.create({
     borderRadius: 19,
   },
   circularActionButtonMastered: {
-    backgroundColor: '#10B981',
+    backgroundColor: cloudColors.success,
     ...(webStyle({
       boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)',
     })),
   },
-  parentGateBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', padding: 16, borderWidth: 2, borderColor: '#FFFFFF', minHeight: 56, borderRadius: 24, justifyContent: 'center', borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
+  parentGateBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', padding: 16, borderWidth: 2, borderColor: '#FFFFFF', minHeight: 56, borderRadius: 24, justifyContent: 'center', },
   parentGateTextCol: {
     flex: 1,
     minWidth: 0,
@@ -1306,18 +1292,18 @@ const styles = StyleSheet.create({
   },
   parentGateTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
     marginBottom: 3,
   },
   parentGateSub: {
     fontSize: 15,
-    color: '#5F5A8E',
+    color: cloudColors.grey,
   },
   parentGateArrow: {
     fontSize: 16,
-    color: '#2F7FC8',
-    fontWeight: '700',
+    color: cloudColors.indigoBottom,
+    ...cloudFont('bold'),
   },
   authLockContainer: {
     flex: 1,
@@ -1331,31 +1317,29 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: 45,
-    backgroundColor: '#F1EDFF',
+    backgroundColor: cloudColors.lav,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
     borderWidth: 2,
     borderColor: '#C7D2FE',
-    borderBottomWidth: 6,
-    borderBottomColor: '#7490FE',
   },
   authLockTitle: {
     fontSize: 20,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
     marginBottom: 8,
   },
   authLockDesc: {
     fontSize: 15,
-    color: '#5F5A8E',
+    color: cloudColors.grey,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 24,
   },
   authLockLoginBtn: {
-    backgroundColor: '#7FD86C',
+    backgroundColor: cloudColors.success,
     paddingVertical: 14,
     paddingHorizontal: 24,
     width: '100%',
@@ -1365,16 +1349,14 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A835',
   },
   authLockLoginBtnText: {
-    color: '#1F5A14',
+    color: cloudColors.navy,
     fontSize: 15,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
   },
   authLockRegisterBtn: {
-    backgroundColor: '#F5EEFE',
+    backgroundColor: cloudColors.lav,
     borderWidth: 1.5,
     borderColor: '#DDD6FE',
     paddingVertical: 13,
@@ -1385,25 +1367,21 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   authLockRegisterBtnText: {
-    color: '#7457DA',
+    color: cloudColors.indigoBottom,
     fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('medium'),
   },
   guestProgressBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderWidth: 2,
     borderColor: '#FDE68A',
     borderRadius: 18,
     padding: 14,
     marginBottom: spacing.md,
-    borderBottomWidth: 6,
-    borderBottomColor: '#FED636',
   },
   guestProgressIcon: {
     fontSize: 24,
@@ -1411,18 +1389,18 @@ const styles = StyleSheet.create({
   },
   guestProgressTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    ...cloudFont('bold'),
     color: '#78350F',
     marginBottom: 2,
   },
   guestProgressSub: {
     fontSize: 15,
-    color: '#92400E',
+    color: cloudColors.goldInk,
     lineHeight: 18,
-    fontWeight: '700',
+    ...cloudFont('bold'),
   },
   guestProgressBtn: {
-    backgroundColor: '#A88BFF',
+    backgroundColor: cloudColors.indigo,
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: 16,
@@ -1431,13 +1409,11 @@ const styles = StyleSheet.create({
     ...(webStyle({
       cursor: 'pointer',
     })),
-    borderBottomWidth: 4,
-    borderBottomColor: '#7457DA',
   },
   guestProgressBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
   },
   summaryOuter: { marginBottom: 18 },
   metricOuter: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 125 },

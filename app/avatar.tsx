@@ -1,7 +1,8 @@
 import React, { useState, useRef, useCallback } from 'react';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
+import { CloudBlock } from '../src/components/home/CloudBlock';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TextInput,
@@ -9,6 +10,7 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -39,7 +41,6 @@ import * as Art from '../src/components/art3d/Art3D';
 import { Glyph } from '../src/components/fun/KidIcons';
 import { webStyle } from '../src/utils/webStyle';
 import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
-import { ClayBlock } from '../src/components/clay';
 
 interface AvatarOption {
   id: string;
@@ -326,7 +327,7 @@ export default function AvatarScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.editProfileBtn, shadows.soft]}
+              style={[styles.editProfileBtn, cloudShadow.small]}
               onPress={handleOpenEditModal}
               activeOpacity={0.85}
             >
@@ -343,7 +344,7 @@ export default function AvatarScreen() {
 
           {/* Date of Birth (DOB) & Age Badge - Tapping opens visual Date Picker directly */}
           <TouchableOpacity
-            style={[styles.dobPillRow, shadows.soft]}
+            style={[styles.dobPillRow, cloudShadow.small]}
             onPress={() => {
               soundEffects.playBubblePop();
               setIsDatePickerOpen(true);
@@ -414,7 +415,7 @@ export default function AvatarScreen() {
 
           {/* Interactive Speech Bubble with down-pointing tail */}
           <TouchableOpacity
-            style={[styles.speechBubble, shadows.soft]}
+            style={[styles.speechBubble, cloudShadow.small]}
             onPress={() => speak(greetingSpeech)}
             activeOpacity={0.85}
             accessibilityRole="button"
@@ -528,7 +529,7 @@ export default function AvatarScreen() {
 
         {/* 3. 4 BIG 3D METRIC ACHIEVEMENTS BLOCKS */}
         <View style={styles.statsGrid}>
-          <ClayBlock tone="yellow" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+          <CloudBlock tone="yellow" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
             <View style={styles.statIconWrap}>
               <Art.StarArt size={30} />
             </View>
@@ -538,9 +539,9 @@ export default function AvatarScreen() {
             <Text style={styles.statLabel}>
               {language === 'gu' ? 'કુલ તારા' : language === 'hi' ? 'कुल सितारे' : 'Stars'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
 
-          <ClayBlock tone="orange" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+          <CloudBlock tone="orange" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
             <View style={styles.statIconWrap}>
               <GoldCoinIcon size={30} />
             </View>
@@ -550,9 +551,9 @@ export default function AvatarScreen() {
             <Text style={styles.statLabel}>
               {language === 'gu' ? 'સોનાના સિક્કા' : language === 'hi' ? 'सोने के सिक्के' : 'Coins'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
 
-          <ClayBlock tone="green" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+          <CloudBlock tone="green" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
             <View style={styles.statIconWrap}>
               <Art.TreasureMapArt size={30} />
             </View>
@@ -562,9 +563,9 @@ export default function AvatarScreen() {
             <Text style={styles.statLabel}>
               {language === 'gu' ? 'લેવલ પાર' : language === 'hi' ? 'स्तर पार' : 'Level'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
 
-          <ClayBlock tone="pink" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+          <CloudBlock tone="pink" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
             <View style={styles.statIconWrap}>
               <Art.BookArt size={30} />
             </View>
@@ -574,7 +575,7 @@ export default function AvatarScreen() {
             <Text style={styles.statLabel}>
               {language === 'gu' ? 'પાઠ પૂરા' : language === 'hi' ? 'पाठ पूर्ण' : 'Lessons'}
             </Text>
-          </ClayBlock>
+          </CloudBlock>
         </View>
 
         {/* 4. DRESS-UP CLOSET TABS */}
@@ -643,7 +644,7 @@ export default function AvatarScreen() {
                   styles.itemCard,
                   { width: itemCardWidth },
                   isEquipped && styles.itemCardEquipped,
-                  shadows.soft,
+                  cloudShadow.small,
                 ]}
               >
                 {item.type === 'character' ? (
@@ -931,18 +932,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 8,
   },
-  profileBadgePill: { backgroundColor: '#5CC6FF', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, borderTopWidth: 1.5, borderTopColor: '#8ED7FF', borderBottomWidth: 3, borderBottomColor: '#2D93D6' },
-  profileBadgePillText: { fontSize: 15, fontWeight: '900', color: '#0B4A75' },
-  editProfileBtn: { backgroundColor: '#FFD84A', paddingHorizontal: 14, minHeight: 40, justifyContent: 'center', borderRadius: 999, borderTopWidth: 1.5, borderTopColor: '#FFE88A', borderBottomWidth: 4, borderBottomColor: '#D9A000' },
-  editProfileBtnText: { fontSize: 15, fontWeight: '900', color: '#6B3300' },
-  childNameTitle: { fontSize: 28, fontWeight: '900', color: '#2B2757', marginBottom: 2 },
+  profileBadgePill: { backgroundColor: 'rgba(124,121,230,0.16)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999 },
+  profileBadgePillText: { fontSize: 14, ...cloudFont('bold'), color: cloudColors.indigoBottom },
+  editProfileBtn: { backgroundColor: cloudColors.navy, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, },
+  editProfileBtnText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },
+  childNameTitle: { fontSize: 28, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 2 },
   childNameSub: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginBottom: 8,
   },
-  dobPillRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#FFFFFF', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, gap: 8, borderBottomWidth: 5, borderBottomColor: '#EAD6B8' },
+  dobPillRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#FFFFFF', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, gap: 8, },
   dobPillIcon: {
     fontSize: 18,
   },
@@ -951,17 +952,17 @@ const styles = StyleSheet.create({
   },
   dobPillTitle: {
     fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('medium'),
     color: '#166534',
   },
   dobPillHighlight: {
-    fontWeight: '500',
-    color: '#15803D',
+    ...cloudFont('medium'),
+    color: '#2A8A5F',
   },
   dobPillPlaceholder: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#16A34A',
+    ...cloudFont('medium'),
+    color: cloudColors.success,
   },
   dobEditHint: {
     fontSize: 15,
@@ -972,13 +973,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: 10,
-    borderTopWidth: 1.5,
-    borderTopColor: '#F3EDFA',
   },
   colorPickerLabel: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#3D3870',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
   colorDotsContainer: {
     flexDirection: 'row',
@@ -992,17 +991,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    ...shadows.soft,
+    ...cloudShadow.small,
   },
   colorDotSelected: {
-    borderColor: '#2B2757',
+    borderColor: cloudColors.navy,
     borderWidth: 2.5,
     transform: [{ scale: 1.15 }],
   },
   colorCheckMark: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    ...cloudFont('bold'),
   },
 
   /* 2. AVATAR STAGE */
@@ -1018,7 +1017,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#F6F1FF',
+    backgroundColor: cloudColors.lav,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: radii.full,
@@ -1027,11 +1026,11 @@ const styles = StyleSheet.create({
   },
   stageHeaderPillText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#7457DA',
+    ...cloudFont('medium'),
+    color: cloudColors.indigoBottom,
     letterSpacing: 0.3,
   },
-  speechBubble: { backgroundColor: '#FFFFFF', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 22, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#2D93D6', marginBottom: 16, maxWidth: '96%', position: 'relative', alignItems: 'center' },
+  speechBubble: { backgroundColor: '#FFFFFF', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 22, borderWidth: 2, borderColor: '#FFFFFF', marginBottom: 16, maxWidth: '96%', position: 'relative', alignItems: 'center' },
   speechBubbleContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1039,8 +1038,8 @@ const styles = StyleSheet.create({
   },
   speechBubbleText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
+    ...cloudFont('bold'),
+    color: cloudColors.indigoBottom,
     textAlign: 'center',
     lineHeight: 21,
   },
@@ -1048,7 +1047,7 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: cloudColors.blue,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1061,7 +1060,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRightWidth: 2,
     borderBottomWidth: 2,
-    borderColor: '#0284C7',
+    borderColor: cloudColors.indigo,
     transform: [{ rotate: '45deg' }],
   },
   avatarFigure: {
@@ -1070,7 +1069,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     marginBottom: 10,
   },
-  pedestalHalo: { width: 168, height: 168, borderRadius: 84, backgroundColor: 'rgba(255, 216, 74, 0.28)', borderWidth: 0, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  pedestalHalo: { width: 168, height: 168, borderRadius: 84, backgroundColor: 'rgba(124,121,230,0.16)', borderWidth: 0, alignItems: 'center', justifyContent: 'center', position: 'relative' },
   haloSparkleTL: {
     position: 'absolute',
     top: 8,
@@ -1103,27 +1102,18 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 4,
     borderColor: '#FBBF24',
-    borderBottomWidth: 7,
-    borderBottomColor: '#D97706',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-    shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
-    elevation: 5,
   },
   pedestalSkyBackdrop: {
     width: 124,
     height: 124,
     borderRadius: 62,
-    backgroundColor: '#E0F2FE',
+    backgroundColor: cloudColors.blue,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 6,
-    borderBottomColor: '#65C0FD',
   },
   charEmoji: {
     fontSize: 70,
@@ -1148,11 +1138,9 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: cloudColors.sun,
     borderWidth: 2.5,
     borderColor: '#FBBF24',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D97706',
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1169,7 +1157,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -2,
     right: -4,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: cloudColors.sun,
     width: 44,
     height: 44,
     borderRadius: 22,
@@ -1177,8 +1165,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2.5,
     borderColor: '#F59E0B',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D97706',
     overflow: 'hidden',
     zIndex: 15,
   },
@@ -1190,40 +1176,36 @@ const styles = StyleSheet.create({
     fontSize: 22,
     textAlign: 'center',
   },
-  stageTitle: { fontSize: 20, fontWeight: '900', color: '#2B2757', marginTop: 4 },
-  stageHintPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#E8F7FF', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, borderBottomWidth: 3, borderBottomColor: '#8ED7FF', marginTop: 6 },
+  stageTitle: { fontSize: 20, ...cloudFont('extrabold'), color: cloudColors.navy, marginTop: 4 },
+  stageHintPill: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(255,255,255,0.85)', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, marginTop: 6 },
   stageHint: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
+    ...cloudFont('bold'),
+    color: cloudColors.indigoBottom,
   },
 
   /* 3. METRIC STATS BLOCKS */
   statsGrid: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   statBox: { paddingVertical: 12, alignItems: 'center' },
   statBoxStars: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: cloudColors.sun,
     borderColor: '#FCD34D',
-    borderBottomColor: '#D97706',
   },
   statBoxCoins: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderColor: '#FBBF24',
-    borderBottomColor: '#B45309',
   },
   statBoxLevel: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: cloudColors.mint,
     borderColor: '#6EE7B7',
-    borderBottomColor: '#059669',
   },
   statBoxLessons: {
     backgroundColor: '#FDF2F8',
     borderColor: '#F472B6',
-    borderBottomColor: '#BE185D',
   },
   statIconWrap: { marginBottom: 4, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
-  statNumber: { fontSize: 22, fontWeight: '900', color: '#2B2757' },
-  statLabel: { fontSize: 15, fontWeight: '800', color: '#2B2757', marginTop: 1 },
+  statNumber: { fontSize: 22, ...cloudFont('extrabold'), color: cloudColors.navy },
+  statLabel: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy, marginTop: 1 },
 
   /* 4. DRESS-UP TABS & GRID */
   sectionHeaderRow: {
@@ -1231,43 +1213,48 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
   tabsRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 4,
+    padding: 5,
+    borderRadius: 32,
+    backgroundColor: cloudColors.glass,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     marginBottom: spacing.md,
   },
-  tabBtn: { flex: 1, backgroundColor: '#FFFFFF', alignItems: 'center', borderWidth: 2, borderColor: '#FFFFFF', minHeight: 54, borderRadius: 22, justifyContent: 'center', borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
-  tabBtnActive: { backgroundColor: '#FFB547', borderColor: '#FFCE85', borderBottomColor: '#D98318' },
-  tabBtnText: { fontSize: 16, fontWeight: '900', color: '#5F5A8E' },
-  tabBtnTextActive: { color: '#6B3300' },
+  tabBtn: { flex: 1, backgroundColor: 'transparent', alignItems: 'center', minHeight: 52, borderRadius: 26, justifyContent: 'center' },
+  tabBtnActive: { backgroundColor: cloudColors.navy, ...cloudShadow.navy },
+  tabBtnText: { fontSize: 16, ...cloudFont('bold'), color: cloudColors.grey },
+  tabBtnTextActive: { color: '#FFFFFF' },
   itemsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
     marginBottom: spacing.lg,
   },
-  itemCard: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 120, backgroundColor: '#FFFFFF', padding: 12, alignItems: 'center', borderRadius: 24, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E2D6F0', gap: 6 },
-  itemCardEquipped: { borderColor: '#A5E496', borderWidth: 3, borderBottomColor: '#46A835', backgroundColor: '#EDFBE8' },
+  itemCard: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 120, backgroundColor: cloudColors.glassStrong, padding: 12, alignItems: 'center', borderRadius: 26, borderWidth: 2, borderColor: '#FFFFFF', gap: 6, ...cloudShadow.small },
+  itemCardEquipped: { borderColor: cloudColors.peach, borderWidth: 2.5, backgroundColor: '#FFFFFF' },
   itemEmoji: {
     fontSize: 40,
     marginVertical: 4,
   },
   itemName: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
     marginBottom: 8,
     textAlign: 'center',
   },
-  equippedBadge: { backgroundColor: '#7FD86C', minHeight: 46, justifyContent: 'center', borderRadius: 18, width: '100%', alignItems: 'center', borderTopWidth: 1.5, borderTopColor: '#A5E496', borderBottomWidth: 4, borderBottomColor: '#46A835' },
-  equippedText: { fontSize: 15, fontWeight: '900', color: '#1F5A14' },
-  equipBtn: { backgroundColor: '#5CC6FF', width: '100%', alignItems: 'center', minHeight: 46, borderRadius: 18, justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#8ED7FF', borderBottomWidth: 5, borderBottomColor: '#2D93D6' },
-  equipBtnText: { color: '#0B4A75', fontWeight: '900', fontSize: 16 },
-  buyBtn: { backgroundColor: '#FFD84A', width: '100%', alignItems: 'center', minHeight: 46, borderRadius: 18, justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#FFE88A', borderBottomWidth: 5, borderBottomColor: '#D9A000' },
-  buyBtnText: { color: '#6B3300', fontWeight: '900', fontSize: 16 },
+  equippedBadge: { backgroundColor: cloudColors.navy, minHeight: 44, justifyContent: 'center', borderRadius: 22, width: '100%', alignItems: 'center', },
+  equippedText: { fontSize: 15, ...cloudFont('bold'), color: '#FFFFFF' },
+  equipBtn: { backgroundColor: cloudColors.mint, width: '100%', alignItems: 'center', minHeight: 44, borderRadius: 22, justifyContent: 'center', },
+  equipBtnText: { color: cloudColors.navy, ...cloudFont('extrabold'), fontSize: 16 },
+  buyBtn: { backgroundColor: cloudColors.peach, width: '100%', alignItems: 'center', minHeight: 44, borderRadius: 22, justifyContent: 'center', },
+  buyBtnText: { color: cloudColors.navy, ...cloudFont('extrabold'), fontSize: 16 },
 
   /* 5. QUICK ACTIONS */
   quickActionsContainer: {
@@ -1277,12 +1264,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
-    borderBottomWidth: 5,
     gap: 12,
     // design system: clay
     borderRadius: kidRadii.card,
     borderWidth: 1.5,
-    ...clayShadow(2),
+    ...cloudShadow.small,
     borderColor: kidPalette.border,
   },
   actionCardIcon: {
@@ -1293,20 +1279,20 @@ const styles = StyleSheet.create({
   },
   actionCardTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
   actionCardSub: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginTop: 1,
   },
   actionCardArrow: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1324,11 +1310,11 @@ const styles = StyleSheet.create({
     maxWidth: 450,
     width: '100%',
     padding: spacing.lg,
-    borderColor: '#EFE7F8',
+    borderColor: cloudColors.lav,
     // design system: clay
     borderRadius: kidRadii.card,
     borderWidth: 1.5,
-    ...clayShadow(2),
+    ...cloudShadow.small,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1340,7 +1326,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1349,16 +1335,16 @@ const styles = StyleSheet.create({
   },
   modalHeading: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
   },
   modalHeaderTitleCol: {
     flex: 1,
   },
   modalSubheading: {
     fontSize: 15,
-    color: '#5F5A8E',
-    fontWeight: '700',
+    color: cloudColors.grey,
+    ...cloudFont('bold'),
     marginTop: 1,
   },
   modalScroll: {
@@ -1369,8 +1355,8 @@ const styles = StyleSheet.create({
   },
   modalInputLabel: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginBottom: 6,
   },
   // Soft pastel input (radius 18, 2px border)
@@ -1382,8 +1368,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     minHeight: 54,
     fontSize: 16.5,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
     ...webStyle({ outlineStyle: 'none' }),
   },
   funBtnRow: {
@@ -1399,14 +1385,14 @@ const styles = StyleSheet.create({
   },
   dobHelperText: {
     fontSize: 15,
-    color: '#5F5A8E',
-    fontWeight: '700',
+    color: cloudColors.grey,
+    ...cloudFont('bold'),
     marginTop: 4,
   },
   chipsTitle: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginBottom: 8,
   },
   chipsRow: {
@@ -1416,7 +1402,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   nameChip: {
-    backgroundColor: '#E8F7FF',
+    backgroundColor: cloudColors.blue,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: radii.full,
@@ -1425,8 +1411,8 @@ const styles = StyleSheet.create({
   },
   nameChipText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#2F7FC8',
+    ...cloudFont('medium'),
+    color: cloudColors.indigoBottom,
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -1434,7 +1420,7 @@ const styles = StyleSheet.create({
   },
   modalCancelBtn: {
     flex: 1,
-    backgroundColor: '#F6F1FF',
+    backgroundColor: cloudColors.lav,
     paddingVertical: 12,
     alignItems: 'center',
     borderWidth: 1.5,
@@ -1443,29 +1429,25 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   modalCancelBtnText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
+    ...cloudFont('medium'),
+    color: cloudColors.grey,
   },
   modalSaveBtn: {
     flex: 1.5,
-    backgroundColor: '#7FD86C',
+    backgroundColor: cloudColors.success,
     paddingVertical: 12,
     alignItems: 'center',
     // design system: clay
     minHeight: 52,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A835',
   },
   modalSaveBtnText: {
     fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('medium'),
     color: '#FFFFFF',
   },
   dobPickerButton: {
@@ -1477,8 +1459,6 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
   },
   dobPickerButtonIcon: {
     fontSize: 22,
@@ -1486,28 +1466,28 @@ const styles = StyleSheet.create({
   },
   dobPickerButtonText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#2B2757',
+    ...cloudFont('medium'),
+    color: cloudColors.navy,
   },
   dobPickerButtonPlaceholder: {
-    color: '#7457DA',
-    fontWeight: '500',
+    color: cloudColors.indigoBottom,
+    ...cloudFont('medium'),
   },
   dobPickerAgeBadge: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#A88BFF',
+    ...cloudFont('medium'),
+    color: cloudColors.indigo,
     marginTop: 2,
   },
   dobPickerActionPill: {
-    backgroundColor: '#A88BFF',
+    backgroundColor: cloudColors.indigo,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 10,
   },
   dobPickerActionText: {
     fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('medium'),
     color: '#FFFFFF',
   },
   profileOuter: { marginBottom: 14 },

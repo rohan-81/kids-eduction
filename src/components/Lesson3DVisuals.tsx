@@ -10,6 +10,27 @@ import { ANIMAL_RENDERS_BY_LESSON } from '../utils/animalRenders';
 import { NATURE_RENDERS_BY_LESSON } from '../utils/natureRenders';
 import { EXTRA_RENDERS_BY_LESSON } from '../utils/extraRenders';
 import { PATTERN_3D_ART } from '../utils/imageHelper';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from './cloud/CloudText';
+import { cloudFont, type CloudWeight } from '../theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 type ArtComponent = React.FC<{ size?: number }>;
 
@@ -164,7 +185,7 @@ function renderOfflineFallback(item: LessonItem, size: number): React.ReactNode 
   if (ArtComp) return <ArtComp size={size} />;
   const local = item.symbol ? renderLocalArt(item.symbol, size) : null;
   if (local) return local;
-  return item.symbol ? <Text style={{ fontSize: Math.round(size * 0.7) }}>{item.symbol}</Text> : null;
+  return item.symbol ? <CText style={{ fontSize: Math.round(size * 0.7) }}>{item.symbol}</CText> : null;
 }
 
 /**

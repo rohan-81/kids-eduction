@@ -6,12 +6,12 @@ import {
   AuthEyeOpenIcon,
   AuthEyeClosedIcon,
   AuthStarIcon,
-  AuthBadgeSparkleIcon,
+  AuthHero,
+  authCloudStyles,
 } from '../src/components/AuthIcons';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TextInput,
   KeyboardAvoidingView,
@@ -21,20 +21,22 @@ import {
   ActivityIndicator,
   Switch,
 } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Stop, Rect, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
 import { authService } from '../src/services/authService';
-import { PurpleGradientButton } from '../src/components/PurpleGradientButton';
+import { CloudIcon, PeachButton } from '../src/components/cloud';
+import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
+import { useReduceMotion } from '../src/hooks/useReduceMotion';
 import { soundEffects } from '../src/services/soundEffects';
 import { AgeGroup } from '../src/types';
 import { GuestNameModal } from '../src/components/common/GuestNameModal';
 import { AuthErrorBanner } from '../src/components/common/AuthErrorBanner';
 import { WebForm } from '../src/components/common/WebForm';
 import { localizeAuthError } from '../src/utils/authErrorTranslators';
-import { webStyle } from '../src/utils/webStyle';
 
 const AGE_GROUP_OPTIONS: { id: AgeGroup; labelEn: string; labelGu: string; labelHi: string; icon: string }[] = [
   { id: '2-4', labelEn: 'Pre-School (2–4 yrs)', labelGu: 'પ્રી-સ્કૂલ (૨-૪ વર્ષ)', labelHi: 'प्री-स्कूल (२-४ वर्ष)', icon: '🎒' },
@@ -135,6 +137,7 @@ export default function RegisterScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(20)).current;
   const floatAnim = useRef(new Animated.Value(0)).current;
+  const reduceMotion = useReduceMotion();
 
   useEffect(() => {
     Animated.parallel([
@@ -340,20 +343,7 @@ export default function RegisterScreen() {
 
   return (
     <SafeAreaView style={styles.safeContainer} edges={['top', 'bottom']}>
-      {/* Background Pastel Gradient */}
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id="regBgGrad" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#CDEEFF" stopOpacity="1" />
-              <Stop offset="35%" stopColor="#E8F7FF" stopOpacity="1" />
-              <Stop offset="70%" stopColor="#FFF6EA" stopOpacity="1" />
-              <Stop offset="100%" stopColor="#FFF3E4" stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#regBgGrad)" />
-        </Svg>
-      </View>
+      <AppGlobalBackground id="regBgGrad" />
 
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -373,17 +363,7 @@ export default function RegisterScreen() {
               accessibilityLabel={accessibilityText(language, "Back")}
               accessibilityRole="button"
             >
-              <View pointerEvents="none">
-                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-                  <Path
-                    d="M19 12H5M12 19L5 12L12 5"
-                    stroke="#2B2757"
-                    strokeWidth={2.5}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-              </View>
+              <CloudIcon name="arrowLeft" size={22} color={cloudColors.navy} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -393,6 +373,7 @@ export default function RegisterScreen() {
               accessibilityLabel={accessibilityText(language, "Change Language")}
               accessibilityRole="button"
             >
+              <CloudIcon name="globe" size={18} color={cloudColors.navy} />
               <Text style={styles.langPillText}>
                 {language === 'gu' ? 'ગુજરાતી' : language === 'hi' ? 'हिन्दी' : 'English'}
               </Text>
@@ -413,13 +394,11 @@ export default function RegisterScreen() {
               style={[
                 styles.badgeWrap,
                 {
-                  transform: [{ translateY: floatAnim }],
+                  transform: reduceMotion ? [] : [{ translateY: floatAnim }],
                 },
               ]}
             >
-              <View style={styles.badgeInner}>
-                <AuthBadgeSparkleIcon size={38} />
-              </View>
+              <AuthHero size={128} />
             </Animated.View>
 
             <Text style={styles.title}>{t('auth.registerTitle')}</Text>
@@ -441,7 +420,7 @@ export default function RegisterScreen() {
             <View style={styles.inputGroup}>
               <Text style={styles.inputLabel}>{t('auth.parentName')}</Text>
               <View style={styles.inputContainer}>
-                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color="#5F5A8E" /></View>
+                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -451,7 +430,7 @@ export default function RegisterScreen() {
                       ? 'उदा. रमेश शर्मा'
                       : 'e.g. Sarah Jenkins'
                   }
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={parentName}
                   autoComplete="name"
                   textContentType="name"
@@ -467,7 +446,7 @@ export default function RegisterScreen() {
                 {t('auth.username')} <Text style={styles.requiredAsterisk}>*</Text>
               </Text>
               <View style={[styles.inputContainer, errorField === 'username' && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={errorField === 'username' ? '#DC2626' : '#5F5A8E'} /></View>
+                <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={errorField === 'username' ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -477,7 +456,7 @@ export default function RegisterScreen() {
                       ? 'उपयोगकर्ता नाम (कम से कम ३ अक्षर)'
                       : 'e.g. sarah_parent'
                   }
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={username}
                   autoComplete="username"
                   textContentType="username"
@@ -500,7 +479,7 @@ export default function RegisterScreen() {
                 {t('auth.email')} <Text style={styles.requiredAsterisk}>*</Text>
               </Text>
               <View style={[styles.inputContainer, errorField === 'email' && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthMailIcon size={20} color={errorField === 'email' ? '#DC2626' : '#5F5A8E'} /></View>
+                <View style={styles.fieldIconWrap}><AuthMailIcon size={20} color={errorField === 'email' ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -510,7 +489,7 @@ export default function RegisterScreen() {
                       ? 'आपका ईमेल पता'
                       : 'sarah@example.com'
                   }
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={email}
                   autoComplete="email"
                   textContentType="emailAddress"
@@ -535,7 +514,7 @@ export default function RegisterScreen() {
                 {t('auth.password')} <Text style={styles.requiredAsterisk}>*</Text>
               </Text>
               <View style={[styles.inputContainer, errorField === 'password' && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={errorField === 'password' ? '#DC2626' : '#5F5A8E'} /></View>
+                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={errorField === 'password' ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -545,7 +524,7 @@ export default function RegisterScreen() {
                       ? 'कम से कम ६ अक्षर'
                       : 'At least 6 characters'
                   }
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={password}
                   autoComplete="new-password"
                   textContentType="newPassword"
@@ -563,7 +542,7 @@ export default function RegisterScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
                   accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <AuthEyeOpenIcon size={20} color="#7457DA" /> : <AuthEyeClosedIcon size={20} color="#7C77A8" />}
+                  {showPassword ? <AuthEyeOpenIcon size={20} color={cloudColors.indigoBottom} /> : <AuthEyeClosedIcon size={20} color={cloudColors.hint} />}
                 </TouchableOpacity>
               </View>
               {errorField === 'password' && !!localizedError && (
@@ -577,7 +556,7 @@ export default function RegisterScreen() {
                 {t('auth.confirmPassword')} <Text style={styles.requiredAsterisk}>*</Text>
               </Text>
               <View style={[styles.inputContainer, errorField === 'confirmPassword' && styles.inputContainerError]}>
-                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={errorField === 'confirmPassword' ? '#DC2626' : '#5F5A8E'} /></View>
+                <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={errorField === 'confirmPassword' ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
                   placeholder={
@@ -587,7 +566,7 @@ export default function RegisterScreen() {
                       ? 'पासवर्ड पुनः दर्ज करें'
                       : 'Re-enter your password'
                   }
-                  placeholderTextColor="#7C77A8"
+                  placeholderTextColor={cloudColors.hint}
                   value={confirmPassword}
                   autoComplete="new-password"
                   textContentType="newPassword"
@@ -605,7 +584,7 @@ export default function RegisterScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
                   accessibilityLabel={showConfirmPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showConfirmPassword ? <AuthEyeOpenIcon size={20} color="#7457DA" /> : <AuthEyeClosedIcon size={20} color="#7C77A8" />}
+                  {showConfirmPassword ? <AuthEyeOpenIcon size={20} color={cloudColors.indigoBottom} /> : <AuthEyeClosedIcon size={20} color={cloudColors.hint} />}
                 </TouchableOpacity>
               </View>
               {errorField === 'confirmPassword' && !!localizedError && (
@@ -643,7 +622,7 @@ export default function RegisterScreen() {
                     placeholder={
                       language === 'gu' ? 'દા.ત. આયાન' : language === 'hi' ? 'उदा. आरव' : 'e.g. Leo, Little Star'
                     }
-                    placeholderTextColor="#7C77A8"
+                    placeholderTextColor={cloudColors.hint}
                     value={childNickname}
                     autoComplete="off"
                     onChangeText={setChildNickname}
@@ -702,7 +681,7 @@ export default function RegisterScreen() {
                 <Switch
                   value={keepGuestProgress}
                   onValueChange={setKeepGuestProgress}
-                  trackColor={{ false: '#D9CCEC', true: '#A88BFF' }}
+                  trackColor={{ false: cloudColors.toggleOff, true: cloudColors.indigo }}
                   thumbColor="#FFFFFF"
                 />
               </View>
@@ -725,7 +704,7 @@ export default function RegisterScreen() {
                   <TextInput
                     style={[styles.textInput, { letterSpacing: 6, fontWeight: '700', fontSize: 18 }]}
                     placeholder="123456"
-                    placeholderTextColor="#7C77A8"
+                    placeholderTextColor={cloudColors.hint}
                     value={otpCode}
                     autoComplete="one-time-code"
                     textContentType="oneTimeCode"
@@ -816,12 +795,14 @@ export default function RegisterScreen() {
             <View style={styles.btnWrapper}>
               {isLoading ? (
                 <View style={styles.loadingContainer}>
-                  <ActivityIndicator size="small" color="#7457DA" />
+                  <ActivityIndicator size="small" color={cloudColors.indigoBottom} />
                   <Text style={styles.loadingText}>{t(pendingAction === 'sendOtp' ? 'auth.sendingOtp' : 'auth.registering')}</Text>
                 </View>
               ) : (
-                <PurpleGradientButton
-                  title={
+                <PeachButton
+                  fullWidth
+                  trailingIcon="arrowRight"
+                  label={
                     otpStep
                       ? language === 'gu'
                         ? 'ચકાસો અને ખાતું બનાવો'
@@ -835,10 +816,6 @@ export default function RegisterScreen() {
                       : 'Send Verification OTP'
                   }
                   onPress={handleRegister}
-                  height={56}
-                  borderRadius={28}
-                  id="reg-btn-grad"
-                  tone="mint"
                 />
               )}
             </View>
@@ -906,359 +883,59 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeContainer: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  keyboardView: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 22,
-    paddingTop: 12,
-    paddingBottom: 40,
-    width: '100%',
-    maxWidth: 480,
-    alignSelf: 'center',
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    marginBottom: 16,
-  },
-  backButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+  ...authCloudStyles,
+  guestButton: {
+    marginTop: 16,
+    minHeight: 54,
+    borderRadius: 27,
+    backgroundColor: 'rgba(255,255,255,0.8)',
     borderWidth: 1.5,
-    borderColor: '#EFE7F8',
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
-  backButtonText: {
-    fontSize: 22,
-    fontWeight: '500',
-    color: '#3D3870',
-  },
-  langPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    borderWidth: 1,
-    borderColor: '#EFE7F8',
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 1,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
-  langPillText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#7457DA',
-  },
-  headerSection: {
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  badgeWrap: {
-    marginBottom: 10,
-  },
-  badgeInner: { width: 88, height: 88, borderRadius: 44, backgroundColor: '#FF8DB0', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFB1C9', borderBottomWidth: 7, borderBottomColor: '#D95C86', shadowColor: '#32235A', shadowOffset: { width: 3, height: 8 }, shadowOpacity: 0.16, shadowRadius: 10, elevation: 4 },
-  badgeIcon: {
-    fontSize: 32,
-  },
-  title: { fontSize: 30, fontWeight: '900', color: '#2B2757', textAlign: 'center', marginBottom: 6 },
-  subtitle: { fontSize: 16, fontWeight: '700', color: '#5F5A8E', textAlign: 'center', lineHeight: 23, paddingHorizontal: 12 },
-  formCard: {
-    backgroundColor: '#FFF9F0',
-    borderRadius: 30,
-    paddingHorizontal: 22,
-    paddingVertical: 24,
-    borderWidth: 2,
     borderColor: '#FFFFFF',
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 18,
-    elevation: 5,
-    marginBottom: 20,
-    borderBottomWidth: 8,
-    borderBottomColor: '#E8D3B4',
-  },
-  errorBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEF2F2',
-    borderWidth: 2,
-    borderColor: '#FECACA',
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginBottom: 18,
-    gap: 8,
-    borderBottomWidth: 4,
-    borderBottomColor: '#FE7777',
-  },
-  errorIcon: {
-    fontSize: 16,
-  },
-  errorText: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#DC2626',
-    lineHeight: 21,
-  },
-  inputGroup: {
-    marginBottom: 16,
-  },
-  inputLabel: { fontSize: 16, fontWeight: '900', color: '#2B2757', marginBottom: 7, marginLeft: 4 },
-  requiredAsterisk: {
-    color: '#EF4444',
-  },
-  inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 2, borderColor: '#EEE6FA', borderBottomWidth: 5, borderBottomColor: '#DCCFEF', paddingLeft: 14, paddingRight: 8, height: 58, overflow: 'hidden' },
-  inputContainerError: {
-    borderColor: '#FF7563',
-    backgroundColor: '#FFF1F2',
-    borderBottomColor: '#CF4232',
-  },
-  fieldErrorText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#BE123C',
-    marginTop: 5,
-    marginLeft: 4,
-    lineHeight: 21,
-  },
-  fieldIconWrap: {
-    marginRight: 10,
-    width: 24,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  fieldIcon: {
-    fontSize: 17,
-    marginRight: 10,
-  },
-  textInput: {
-    flex: 1,
-    minWidth: 0,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-    paddingVertical: 0,
-    height: '100%',
-    backgroundColor: 'transparent',
-    ...webStyle({
-          outlineStyle: 'none',
-        }),
-  },
-  eyeBtn: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 4,
-  },
-  eyeIcon: {
-    fontSize: 18,
+    paddingHorizontal: 18,
+    ...cloudShadow.small,
   },
   childSectionCard: {
-    backgroundColor: '#FAF5FF',
-    borderRadius: 18,
-    padding: 16,
-    borderWidth: 2,
-    borderColor: '#E6DCF2',
-    marginVertical: 12,
-    borderBottomWidth: 6,
-    borderBottomColor: '#BE83FF',
-  },
-  childSectionHeader: {
+    backgroundColor: cloudColors.lav,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    padding: 14,
     marginBottom: 14,
   },
-  childSectionTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#581C87',
-    marginBottom: 2,
-  },
-  childSectionSubtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5B3FC4',
-  },
-  ageSelectorGroup: {
-    marginTop: 4,
-  },
-  chipsRow: {
-    gap: 8,
-  },
+  childSectionHeader: { marginBottom: 10 },
+  childSectionTitle: { ...cloudFont('extrabold'), fontSize: 18, color: cloudColors.navy },
+  childSectionSubtitle: { ...cloudFont('medium'), fontSize: 14, lineHeight: 20, color: cloudColors.grey, marginTop: 2 },
+  ageSelectorGroup: { marginTop: 4 },
+  chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chipBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    gap: 8,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
-  chipBtnActive: {
-    backgroundColor: '#F6F1FF',
-    borderColor: '#7457DA',
-  },
-  chipIcon: {
-    fontSize: 18,
-  },
-  chipText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
-  },
-  chipTextActive: {
-    color: '#7457DA',
-    fontWeight: '500',
-  },
-  btnWrapper: {
-    marginTop: 14,
-    marginBottom: 16,
-  },
-  loadingContainer: {
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#F6F1FF',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    borderBottomWidth: 6,
-    borderBottomColor: '#8F78FE',
-  },
-  loadingText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#7457DA',
-  },
-  switchAuthRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexWrap: 'wrap',
     gap: 6,
-  },
-  switchAuthPrompt: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
-  },
-  switchAuthLink: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#7457DA',
-    textDecorationLine: 'underline',
-  },
-  guestButton: {
-    alignSelf: 'center',
-    minHeight: 52,
-    justifyContent: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
-  },
-  guestButtonText: { fontSize: 16, fontWeight: '900', color: '#2B2757' },  alreadyLoggedInBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#F0FDF4',
-    borderWidth: 1.5,
-    borderColor: '#86EFAC',
-    borderRadius: 14,
+    minHeight: 48,
     paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 16,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.85)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
-  alreadyLoggedInText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#166534',
-    flex: 1,
-  },
-  logoutBannerBtn: {
-    backgroundColor: '#EF4444',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 10,
-    marginLeft: 8,
-  },
-  logoutBannerBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#FFFFFF',
-  },
-  privacyFooterBtn: {
-    marginTop: 14,
-    paddingVertical: 8,
-    alignItems: 'center',
-  },
-  privacyFooterText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
-    textDecorationLine: 'underline',
-  },
+  chipBtnActive: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy },
+  chipIcon: { fontSize: 18 },
+  chipText: { ...cloudFont('bold'), fontSize: 15, color: cloudColors.navy },
+  chipTextActive: { color: '#FFFFFF' },
   carryOverBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#F6F1FF',
-    borderWidth: 2,
-    borderColor: '#DDD6FE',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    gap: 12,
+    backgroundColor: cloudColors.sun,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    padding: 14,
     marginBottom: 14,
-    gap: 10,
-    borderBottomWidth: 4,
-    borderBottomColor: '#9983FF',
   },
-  carryOverTextCol: {
-    flex: 1,
-  },
-  carryOverTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#4C1D95',
-    marginBottom: 2,
-  },
-  carryOverDesc: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: '#5B3FC4',
-    fontWeight: '500',
-  },
-  modalBackdrop: { backgroundColor: 'rgba(40, 30, 90, 0.62)', flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  modalCard: { width: '100%', maxWidth: 400, backgroundColor: '#FFF9F0', borderRadius: 30, padding: 22, gap: 12, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 8, borderBottomColor: '#E8D3B4' },
+  carryOverTextCol: { flex: 1 },
+  carryOverTitle: { ...cloudFont('bold'), fontSize: 15, color: cloudColors.navy },
+  carryOverDesc: { ...cloudFont('medium'), fontSize: 14, lineHeight: 20, color: cloudColors.grey, marginTop: 2 },
 });

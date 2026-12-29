@@ -1,4 +1,6 @@
 import { accessibilityText } from '../../localization/accessibility';
+import { CloudBlock } from '../home/CloudBlock';
+import { cloudColors, cloudFont, cloudShadow } from '../../theme/cloudTheme';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import {
@@ -10,11 +12,11 @@ import {
   Pressable,
   Share,
   StyleSheet,
-  Text,
   TouchableOpacity,
   useWindowDimensions,
   View,
 } from 'react-native';
+import { ScriptText as Text } from '../home/ScriptText';
 import { HorizontalScrollRow } from '../common/HorizontalScrollRow';
 import Svg, {
   Circle,
@@ -63,7 +65,6 @@ import {
   PlacedSceneSticker,
   playStickerEffect,
 } from '../../utils/stickerSceneStory';
-import { ClayBlock } from '../clay/ClayBlock';
 
 /** 38px round tool buttons + slop = 52px touch target (gap 14 keeps neighbours from overlapping) (kid-sized) without enlarging the toolbar. */
 const TOOL_CIRCLE_HIT_SLOP = { top: 7, bottom: 7, left: 7, right: 7 };
@@ -986,7 +987,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
       }}
     >
       {/* Standard-tailored studio banner */}
-      <ClayBlock tone="sky" radius={26} lip={7} faceStyle={styles.studioHeaderCard}>
+      <CloudBlock tone="lav" radius={28} faceStyle={styles.studioHeaderCard}>
         <View style={styles.studioHeaderTop}>
           <View style={styles.studioBadge}>
             <Text style={styles.studioBadgeText}>{standardInfo.badge}</Text>
@@ -1000,7 +1001,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         </View>
         <Text style={styles.studioTitle}>{standardInfo.title}</Text>
         <Text style={styles.studioSub}>{standardInfo.subtitle}</Text>
-      </ClayBlock>
+      </CloudBlock>
 
       <View style={isWideStudio ? styles.studioSplitRow : styles.studioStackCol}>
         <View style={isWideStudio ? styles.studioStageCol : styles.studioFullCol}>
@@ -1033,7 +1034,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                     style={[
                       styles.scenePill,
                       active
-                        ? { backgroundColor: '#FFB547', borderColor: '#FFCE85', borderBottomWidth: 5, borderBottomColor: '#D98318' }
+                        ? { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy }
                         : styles.scenePillInactive,
                       webStyle({ cursor: 'pointer' }),
                     ]}
@@ -1044,7 +1045,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                     <Text
                       style={[
                         styles.scenePillText,
-                        active && { color: '#6B3300', fontWeight: '900' },
+                        active && { color: '#FFFFFF' },
                       ]}
                       numberOfLines={1}
                     >
@@ -1139,8 +1140,8 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
 
           {/* Live Story Subtitle Banner */}
           {storyCaption && (
-            <View style={[styles.captionBanner, { backgroundColor: kidTones.sun.tint, borderColor: kidTones.sun.edge }]}>
-              <VolumeIcon size={18} color={kidTones.sun.text} />
+            <View style={[styles.captionBanner, { backgroundColor: cloudColors.sun, borderColor: '#FFFFFF' }]}>
+              <VolumeIcon size={18} color={cloudColors.navy} />
               <Text style={styles.captionText}>{storyCaption}</Text>
             </View>
           )}
@@ -1185,18 +1186,18 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                 <TouchableOpacity
                   onPress={() => { void handleSpeakSelected(); }}
                   hitSlop={TOOL_CIRCLE_HIT_SLOP}
-                  style={[styles.toolCircleBtn, { backgroundColor: '#DCFCE7', borderColor: '#16A34A' }]}
+                  style={[styles.toolCircleBtn, { backgroundColor: cloudColors.mint, borderColor: '#FFFFFF' }]}
                   accessibilityLabel={accessibilityText(language, "Speak sticker sound")}
                 >
-                  <VolumeIcon size={18} color="#15803D" />
+                  <VolumeIcon size={18} color="#2A8A5F" />
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={handleRemoveSelected}
                   hitSlop={TOOL_CIRCLE_HIT_SLOP}
-                  style={[styles.toolCircleBtn, { backgroundColor: '#FFE4E6', borderColor: '#E11D48' }]}
+                  style={[styles.toolCircleBtn, { backgroundColor: cloudColors.rose, borderColor: '#FFFFFF' }]}
                   accessibilityLabel={accessibilityText(language, "Remove sticker")}
                 >
-                  <TrashIcon size={18} color="#BE123C" />
+                  <TrashIcon size={18} color="#D6445C" />
                 </TouchableOpacity>
               </View>
             </ClayCard>
@@ -1654,13 +1655,13 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 6,
   },
-  studioBadge: { backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, borderBottomWidth: 3, borderBottomColor: '#2D93D6' },
-  studioBadgeText: { fontSize: 15, fontWeight: '900', color: '#0B4A75' },
+  studioBadge: { backgroundColor: cloudColors.navy, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, },
+  studioBadgeText: { fontSize: 13, ...cloudFont('bold'), color: '#FFFFFF' },
   sceneCountChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: cloudColors.sun,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: kidRadii.pill,
@@ -1669,11 +1670,11 @@ const styles = StyleSheet.create({
   },
   sceneCountChipText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#B45309',
+    ...cloudFont('medium'),
+    color: cloudColors.goldInk,
   },
-  studioTitle: { fontSize: 21, fontWeight: '900', color: '#FFFFFF', textShadowColor: '#2D93D6', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
-  studioSub: { fontSize: 15, lineHeight: 21, color: '#0B4A75', fontWeight: '800', marginTop: 2 },
+  studioTitle: { fontSize: 21, ...cloudFont('extrabold'), color: cloudColors.navy },
+  studioSub: { fontSize: 15, lineHeight: 21, color: cloudColors.grey, ...cloudFont('medium'), marginTop: 2 },
   studioSplitRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -1697,7 +1698,7 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 8,
   },
-  studioTrayCol: { flex: 1, minWidth: 0, backgroundColor: '#FFFBF4', borderRadius: 26, padding: 14, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 7, borderBottomColor: '#EAD6B8' },
+  studioTrayCol: { flex: 1, minWidth: 0, backgroundColor: cloudColors.glassStrong, borderRadius: 26, padding: 14, borderWidth: 2, borderColor: '#FFFFFF', },
   scenesScroll: {
     width: '100%',
     flexGrow: 0,
@@ -1715,24 +1716,24 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 4,
   },
-  scenePill: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, minHeight: 46, borderRadius: 23, borderWidth: 2, borderTopWidth: 2 },
-  scenePillInactive: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#DCCFEF' },
-  scenePillText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
+  scenePill: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, minHeight: 46, borderRadius: 23, borderWidth: 2, },
+  scenePillInactive: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', },
+  scenePillText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy },
   sceneMiniCount: {
     minWidth: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: '#2B2757',
+    backgroundColor: cloudColors.navy,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 5,
   },
   sceneMiniCountText: {
     fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('medium'),
     color: '#FFFFFF',
   },
-  stageFrame: { width: '100%', height: 264, borderRadius: 28, borderWidth: 4, overflow: 'hidden', position: 'relative', backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomWidth: 9, borderBottomColor: '#EAD6B8' },
+  stageFrame: { width: '100%', height: 264, borderRadius: 28, borderWidth: 4, overflow: 'hidden', position: 'relative', backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', },
   stageTopChip: {
     position: 'absolute',
     top: 10,
@@ -1742,7 +1743,7 @@ const styles = StyleSheet.create({
     borderRadius: kidRadii.pill,
     zIndex: 5,
   },
-  stageTopChipText: { fontSize: 15, fontWeight: '900' },
+  stageTopChipText: { fontSize: 15, ...cloudFont('extrabold') },
   emptyStageHint: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
@@ -1752,8 +1753,8 @@ const styles = StyleSheet.create({
   },
   emptyStageText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
     backgroundColor: 'rgba(255,255,255,0.86)',
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -1792,7 +1793,7 @@ const styles = StyleSheet.create({
   captionText: {
     flex: 1,
     fontSize: 15,
-    fontWeight: '700',
+    ...cloudFont('bold'),
     color: kidPalette.ink,
     lineHeight: 20,
   },
@@ -1810,12 +1811,12 @@ const styles = StyleSheet.create({
   },
   inspectorName: {
     fontSize: 15,
-    fontWeight: '800',
+    ...cloudFont('extrabold'),
     color: kidPalette.ink,
   },
   inspectorHint: {
     fontSize: 15,
-    fontWeight: '700',
+    ...cloudFont('bold'),
     color: kidPalette.inkMuted,
   },
   inspectorActions: {
@@ -1838,7 +1839,7 @@ const styles = StyleSheet.create({
   },
   toolSymbol: {
     fontSize: 19,
-    fontWeight: '500',
+    ...cloudFont('medium'),
     color: kidPalette.ink,
     lineHeight: 22,
   },
@@ -1864,7 +1865,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
   },
-  btnLightLabel: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
+  btnLightLabel: { fontSize: 16, ...cloudFont('extrabold'), color: '#FFFFFF' },
   clearBtn: {
     width: 46,
     height: 46,
@@ -1874,33 +1875,31 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
   },
   trayHeader: {
     marginTop: 2,
   },
-  trayTitle: { fontSize: 17, fontWeight: '900', color: '#2B2757' },
+  trayTitle: { fontSize: 17, ...cloudFont('extrabold'), color: cloudColors.navy },
   trayCatsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingVertical: 2,
   },
-  trayCatChip: { paddingHorizontal: 14, minHeight: 42, justifyContent: 'center', borderRadius: 21, borderWidth: 2, borderBottomWidth: 5 },
-  trayCatChipActive: { backgroundColor: '#FFB547', borderColor: '#FFCE85', borderBottomColor: '#D98318' },
-  trayCatChipInactive: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#DCCFEF' },
-  trayCatText: { fontSize: 15, fontWeight: '900', color: '#5F5A8E' },
-  trayCatTextActive: { color: '#6B3300', fontWeight: '900' },
+  trayCatChip: { paddingHorizontal: 14, minHeight: 42, justifyContent: 'center', borderRadius: 21, borderWidth: 2, },
+  trayCatChipActive: { backgroundColor: cloudColors.peach, borderColor: '#FFCE85', },
+  trayCatChipInactive: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', },
+  trayCatText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.grey },
+  trayCatTextActive: { color: cloudColors.navy, ...cloudFont('extrabold') },
   trayGrid: {
     width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingVertical: 4,
   },
-  trayCard: { minHeight: 116, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 22, alignItems: 'center', justifyContent: 'space-between', borderWidth: 2, borderBottomWidth: 6, position: 'relative' },
-  trayCardUnlocked: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#8ED7FF' },
-  trayCardLocked: { backgroundColor: '#F6F1FF', borderColor: '#FFFFFF', borderBottomColor: '#D9CCEC' },
+  trayCard: { minHeight: 116, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 22, alignItems: 'center', justifyContent: 'space-between', borderWidth: 2, position: 'relative' },
+  trayCardUnlocked: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', },
+  trayCardLocked: { backgroundColor: cloudColors.lav, borderColor: '#FFFFFF', },
   trayCardLockDot: {
     position: 'absolute',
     top: 6,
@@ -1908,7 +1907,7 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderWidth: 1,
     borderColor: '#F59E0B',
     alignItems: 'center',
@@ -1916,7 +1915,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   trayImgBox: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
-  trayImgBoxUnlocked: { backgroundColor: '#E8F7FF' },
+  trayImgBoxUnlocked: { backgroundColor: cloudColors.blue },
   trayImgBoxLocked: {
     backgroundColor: '#FFFFFF',
   },
@@ -1930,12 +1929,12 @@ const styles = StyleSheet.create({
   trayEmoji: {
     fontSize: 30,
   },
-  trayLabel: { marginTop: 4, width: '100%', fontSize: 15, lineHeight: 20, fontWeight: '900', color: '#2B2757', textAlign: 'center' },
+  trayLabel: { marginTop: 4, width: '100%', fontSize: 15, lineHeight: 20, ...cloudFont('extrabold'), color: cloudColors.navy, textAlign: 'center' },
   trayLabelLocked: {
     color: kidPalette.inkSoft,
   },
-  trayAddPill: { marginTop: 4, backgroundColor: '#7FD86C', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, borderTopWidth: 1.5, borderTopColor: '#A5E496', borderBottomWidth: 4, borderBottomColor: '#46A835' },
-  trayAddPillText: { fontSize: 15, fontWeight: '900', color: '#1F5A14' },
+  trayAddPill: { marginTop: 4, backgroundColor: cloudColors.success, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, },
+  trayAddPillText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy },
   keepsakePreviewFrame: {
     width: '100%',
     height: 190,
@@ -1961,26 +1960,24 @@ const styles = StyleSheet.create({
   },
   keepsakeWatermarkText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
   },
   keepsakeFeedback: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#D1FAE5',
+    backgroundColor: cloudColors.mint,
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 12,
     marginBottom: 10,
-    borderBottomWidth: 4,
-    borderBottomColor: '#5FF1A6',
   },
   keepsakeFeedbackText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#047857',
+    ...cloudFont('bold'),
+    color: '#2A8A5F',
   },
   keepsakeBtns: {
     flexDirection: 'row',
@@ -1990,35 +1987,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderRadius: 999,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderWidth: 2,
     borderColor: '#F59E0B',
-    borderBottomWidth: 4,
-    borderBottomColor: '#AB6C02',
   },
   scenePriceChipText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#B45309',
+    ...cloudFont('medium'),
+    color: cloudColors.goldInk,
   },
   trayCoinPill: {
     marginTop: 4,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.sun,
     borderWidth: 2,
     borderColor: '#F59E0B',
     borderRadius: 999,
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderBottomWidth: 4,
-    borderBottomColor: '#AB6C02',
   },
-  trayCoinText: { fontSize: 15, fontWeight: '900', color: '#6B3300' },
+  trayCoinText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy },
   unlockPreviewBox: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -2035,7 +2028,7 @@ const styles = StyleSheet.create({
   unlockHintText: {
     fontSize: 15,
     lineHeight: 20,
-    fontWeight: '700',
+    ...cloudFont('bold'),
     color: kidPalette.inkSoft,
     textAlign: 'center',
     marginBottom: 14,

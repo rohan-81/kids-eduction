@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { NewDailyQuestion } from '../../data/dailyNewGames';
-import { clayTones } from '../../theme/clayTheme';
+import { cloudColors, cloudShadow } from '../../theme/cloudTheme';
 import { DailyVisual3D } from './DailyVisual3D';
 
 const atlas = require('../../../assets/images/daily/festival-scenes-atlas.png');
@@ -53,8 +53,28 @@ export function FestivalSeekBoard({ sceneIndex, options, highlightedId, disabled
 }
 
 const styles = StyleSheet.create({
-  scene: { width: '100%', maxWidth: 500, aspectRatio: 1, alignSelf: 'center', borderRadius: 26, overflow: 'hidden', backgroundColor: '#FFDDA8', borderWidth: 4, borderColor: '#FFFFFF', borderBottomWidth: 8, borderBottomColor: clayTones.orange.d },
+  scene: {
+    width: '100%',
+    maxWidth: 500,
+    aspectRatio: 1,
+    alignSelf: 'center',
+    borderRadius: 26,
+    overflow: 'hidden',
+    backgroundColor: cloudColors.peachTint,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.card,
+  },
   atlas: { position: 'absolute', width: '300%', height: '200%' },
-  target: { position: 'absolute', width: 56, height: 56, marginLeft: -28, marginTop: -28, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  target: {
+    position: 'absolute',
+    width: 56,
+    height: 56,
+    marginLeft: -28,
+    marginTop: -28,
+    borderRadius: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   highlight: { borderColor: '#FFFFFF', borderWidth: 4, backgroundColor: 'rgba(255,216,74,0.55)' },
 });

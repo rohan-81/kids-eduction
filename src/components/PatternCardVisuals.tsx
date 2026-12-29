@@ -2,9 +2,31 @@ import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Glyph } from './fun/KidIcons';
 import { LessonItem, AppLanguage } from '../types';
-import { kidPalette, kidRadii, clayShadow } from '../theme/kidTheme';
+import { kidPalette, kidRadii } from '../theme/kidTheme';
+import { cloudShadow } from '../theme/cloudTheme';
 import { soundEffects } from '../services/soundEffects';
 import { PATTERN_PUZZLES_MAP, PatternPuzzleDef } from '../data/patternsData';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from './cloud/CloudText';
+import { cloudFont, type CloudWeight } from '../theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 export type { PatternPuzzleDef };
 export { PATTERN_PUZZLES_MAP };
@@ -21,13 +43,13 @@ export const PatternCardVisual: React.FC<{ item: LessonItem; size?: number }> = 
     <View style={styles.cardWrap}>
       <View style={styles.sequenceRowCard}>
         {sequence.map((sym, idx) => (
-          <View key={`seq-${idx}`} style={[styles.symBubbleCard, clayShadow(1)]}>
-            <Text style={styles.symTextCard}>{sym}</Text>
+          <View key={`seq-${idx}`} style={[styles.symBubbleCard, cloudShadow.small]}>
+            <CText style={styles.symTextCard}>{sym}</CText>
           </View>
         ))}
         {/* Missing Blank Slot with "?" */}
-        <View style={[styles.missingBubbleCard, clayShadow(1, '#D97706')]}>
-          <Text style={styles.missingQuestionCard}>❓</Text>
+        <View style={[styles.missingBubbleCard, cloudShadow.small]}>
+          <CText style={styles.missingQuestionCard}>❓</CText>
         </View>
       </View>
     </View>
@@ -74,24 +96,24 @@ export const InteractivePatternLessonView: React.FC<{
   const questionPrompt = pz.questionPrompt[language] || pz.questionPrompt.en;
 
   return (
-    <View style={[styles.detailContainer, clayShadow(2)]}>
+    <View style={[styles.detailContainer, cloudShadow.small]}>
       {/* Question Header Tag */}
       <View style={styles.questionTag}>
-        <Text style={styles.questionTagText}>
+        <CText style={styles.questionTagText}>
           {language === 'gu' ? '🧩 પેટર્ન પૂર્ણ કરો' : language === 'hi' ? '🧩 पैटर्न पूरा करें' : '🧩 Complete the Pattern'}
-        </Text>
+        </CText>
       </View>
 
-      <Text style={styles.questionPromptText}>{questionPrompt}</Text>
+      <CText style={styles.questionPromptText}>{questionPrompt}</CText>
 
       {/* Sequence Track */}
       <View style={styles.detailTrackRow}>
         {pz.sequence.map((sym, idx) => (
           <React.Fragment key={`dt-${idx}`}>
-            <View style={[styles.symBubbleDetail, clayShadow(2)]}>
-              <Text style={styles.symTextDetail}>{sym}</Text>
+            <View style={[styles.symBubbleDetail, cloudShadow.small]}>
+              <CText style={styles.symTextDetail}>{sym}</CText>
             </View>
-            <Glyph name="next" size={18} color="#94A3B8" strokeWidth={3} />
+            <Glyph name="next" size={18} color="#9A9CB8" strokeWidth={3} />
           </React.Fragment>
         ))}
 
@@ -100,34 +122,34 @@ export const InteractivePatternLessonView: React.FC<{
           style={[
             styles.targetSlotDetail,
             isCorrect ? styles.targetSlotCorrect : styles.targetSlotEmpty,
-            clayShadow(isCorrect ? 3 : 2, isCorrect ? '#059669' : '#D97706'),
+            cloudShadow.small,
           ]}
         >
-          <Text style={[styles.targetSlotText, isCorrect && styles.targetSlotTextCorrect]}>
+          <CText style={[styles.targetSlotText, isCorrect && styles.targetSlotTextCorrect]}>
             {isCorrect ? selectedAnswer : '❓'}
-          </Text>
-          {isCorrect && <Text style={styles.correctStar}>✨</Text>}
+          </CText>
+          {isCorrect && <CText style={styles.correctStar}>✨</CText>}
         </View>
       </View>
 
       {/* Feedback Message */}
       {feedbackMsg ? (
         <View style={[styles.feedbackBanner, isCorrect ? styles.feedbackCorrect : styles.feedbackHint]}>
-          <Text style={[styles.feedbackText, isCorrect ? styles.feedbackTextCorrect : styles.feedbackTextHint]}>
+          <CText style={[styles.feedbackText, isCorrect ? styles.feedbackTextCorrect : styles.feedbackTextHint]}>
             {feedbackMsg}
-          </Text>
+          </CText>
         </View>
       ) : null}
 
       {/* Options Selection Row */}
       <View style={styles.optionsSection}>
-        <Text style={styles.optionsHeader}>
+        <CText style={styles.optionsHeader}>
           {language === 'gu'
             ? 'સાચો વિકલ્પ પસંદ કરો:'
             : language === 'hi'
             ? 'सही विकल्प चुनें:'
             : 'Choose the correct option:'}
-        </Text>
+        </CText>
         <View style={styles.optionsRow}>
           {pz.options.map((opt, i) => {
             const isSelected = selectedAnswer === opt;
@@ -139,11 +161,11 @@ export const InteractivePatternLessonView: React.FC<{
                 activeOpacity={0.8}
                 style={[
                   styles.optionBtn,
-                  clayShadow(2),
+                  cloudShadow.small,
                   isSelected && (isOptionCorrect ? styles.optionBtnCorrect : styles.optionBtnWrong),
                 ]}
               >
-                <Text style={styles.optionBtnText}>{opt}</Text>
+                <CText style={styles.optionBtnText}>{opt}</CText>
               </TouchableOpacity>
             );
           })}
@@ -172,7 +194,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -183,23 +205,23 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF0C7',
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#F59E0B',
+    borderColor: '#FFC23D',
     alignItems: 'center',
     justifyContent: 'center',
   },
   missingQuestionCard: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#B45309',
+    color: '#B86E00',
   },
   detailContainer: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#F4F2FF',
     borderRadius: kidRadii.card,
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#FFFFFF',
     padding: 16,
     marginVertical: 12,
     alignItems: 'center',
@@ -208,18 +230,18 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   questionTag: {
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#DCEBFF',
     paddingHorizontal: 14,
     paddingVertical: 5,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: '#BFDBFE',
+    borderColor: '#FFFFFF',
     marginBottom: 8,
   },
   questionTagText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1D4ED8',
+    color: '#6E6AE0',
   },
   questionPromptText: {
     fontSize: 15,
@@ -243,7 +265,7 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -259,20 +281,20 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   targetSlotEmpty: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF0C7',
     borderWidth: 2.5,
     borderStyle: 'dashed',
-    borderColor: '#F59E0B',
+    borderColor: '#FFC23D',
   },
   targetSlotCorrect: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: '#DAF3E8',
     borderWidth: 2.5,
-    borderColor: '#10B981',
+    borderColor: '#4CC38A',
   },
   targetSlotText: {
     fontSize: 26,
     fontWeight: '700',
-    color: '#B45309',
+    color: '#B86E00',
   },
   targetSlotTextCorrect: {
     fontSize: 30,
@@ -292,14 +314,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   feedbackCorrect: {
-    backgroundColor: '#D1FAE5',
+    backgroundColor: '#DAF3E8',
     borderWidth: 1.5,
-    borderColor: '#34D399',
+    borderColor: '#4CC38A',
   },
   feedbackHint: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: '#FFF0C7',
     borderWidth: 1.5,
-    borderColor: '#FCD34D',
+    borderColor: '#FFC23D',
   },
   feedbackText: {
     fontSize: 13.5,
@@ -307,10 +329,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   feedbackTextCorrect: {
-    color: '#065F46',
+    color: '#1E7A50',
   },
   feedbackTextHint: {
-    color: '#92400E',
+    color: '#B86E00',
   },
   optionsSection: {
     width: '100%',
@@ -334,17 +356,17 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
-    borderColor: '#E2E8F0',
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   optionBtnCorrect: {
-    backgroundColor: '#D1FAE5',
-    borderColor: '#10B981',
+    backgroundColor: '#DAF3E8',
+    borderColor: '#4CC38A',
   },
   optionBtnWrong: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#EF4444',
+    backgroundColor: '#FFE1E7',
+    borderColor: '#FF6B81',
   },
   optionBtnText: {
     fontSize: 26,

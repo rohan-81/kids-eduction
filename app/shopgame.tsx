@@ -24,8 +24,10 @@ import { useGuestGameGate } from '../src/components/common/GuestGameGate';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset } from '../src/utils/remoteAssets';
-import { clayInk } from '../src/theme/clayTheme';
+import { CloudIcon, GlassEdge, GradientFill } from '../src/components/cloud';
 import * as Art from '../src/components/art3d/Art3D';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
+import { useCloudStyles } from '../src/components/games/useCloudStyles';
 
 interface ShopItem {
   id: string;
@@ -126,6 +128,7 @@ const SHOP_UI = {
 };
 
 export default function ShopGameScreen() {
+  const styles = useCloudStyles(baseStyles);
   const { speak, addCoins, progress, language } = useApp();
 
   const activeLang = language || 'en';
@@ -229,11 +232,13 @@ export default function ShopGameScreen() {
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
         {/* Banner with Mission */}
-        <View style={[styles.missionBanner, shadows.soft]}>
-          <Art.HouseArt size={42} />
+        <View style={styles.missionBanner}>
           <View style={styles.missionTextCol}>
             <Text style={styles.missionTitle}>{tUI.bannerTitle}</Text>
             <Text style={styles.missionSubtitle}>{tUI.bannerSubtitle}</Text>
+          </View>
+          <View style={styles.missionArtBubble}>
+            <Art.HouseArt size={40} />
           </View>
         </View>
 
@@ -243,18 +248,23 @@ export default function ShopGameScreen() {
           {SHOP_ITEMS.map((item) => (
             <TouchableOpacity
               key={item.id}
-              style={[styles.itemCard, shadows.card]}
+              style={styles.itemCard}
               onPress={() => addToCart(item)}
               activeOpacity={0.8}
             >
+              <GradientFill colors={['#FFF6EF', '#FFE2CF']} />
+              <GlassEdge radius={28} />
               <Remote3DImage
                 source={characterAsset(item.renderKey)}
                 style={styles.item3DImage}
                 fallback={<Text style={styles.itemEmoji}>{item.icon}</Text>}
               />
               <Text style={styles.itemName}>{getItemName(item)}</Text>
-              <Text style={styles.itemPriceBadge}>₹{formatPrice(item.price)}</Text>
+              <View style={styles.itemPricePill}>
+                <Text style={styles.itemPriceBadge}>₹{formatPrice(item.price)}</Text>
+              </View>
               <View style={styles.addBtn}>
+                <CloudIcon name="plus" size={16} color={cloudColors.navy} strokeWidth={3} />
                 <Text style={styles.addBtnText}>{tUI.addBtn}</Text>
               </View>
             </TouchableOpacity>
@@ -262,7 +272,8 @@ export default function ShopGameScreen() {
         </View>
 
         {/* Shopping Cart & Billing Counter */}
-        <View style={[styles.checkoutCard, shadows.card]}>
+        <View style={styles.checkoutCard}>
+          <View style={styles.cartTray}>
           <View style={styles.checkoutHeader}>
             <Text style={styles.checkoutTitle}>{tUI.cartTitle}</Text>
             <Text style={styles.cartCountText}>{tUI.itemsCount(cart.length)}</Text>
@@ -290,7 +301,7 @@ export default function ShopGameScreen() {
                     accessibilityRole="button"
                     accessibilityLabel={accessibilityText(language, "Remove item")}
                   >
-                    <Glyph name="close" size={13} color={'#E74C3C'} strokeWidth={3} />
+                    <CloudIcon name="close" size={14} color={cloudColors.navy} strokeWidth={3} />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -302,6 +313,7 @@ export default function ShopGameScreen() {
             <Text style={styles.totalLabel}>{tUI.totalBill}</Text>
             <Text style={styles.totalValue}>₹{formatPrice(cartTotal)}</Text>
           </View>
+          </View>
 
           {/* Cash Drawer / Coins to Pay */}
           <View style={styles.cashDrawer}>
@@ -310,11 +322,11 @@ export default function ShopGameScreen() {
               {COINS.map((cVal) => (
                 <TouchableOpacity
                   key={`coin-${cVal}`}
-                  style={[styles.coinButton, shadows.soft]}
+                  style={styles.coinButton}
                   onPress={() => addCoin(cVal)}
                   activeOpacity={0.8}
                 >
-                  <GoldCoinIcon size={26} />
+                  <GoldCoinIcon size={36} />
                   <Text style={styles.coinText}>₹{formatPrice(cVal)}</Text>
                 </TouchableOpacity>
               ))}
@@ -347,7 +359,7 @@ export default function ShopGameScreen() {
       {/* Success Modal */}
       <Modal visible={successModal} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.successBox, shadows.card]}>
+          <View style={styles.successBox}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 8 }}>
               <Art.ShopCartArt size={52} />
               <GoldCoinStack size={34} />
@@ -369,379 +381,212 @@ export default function ShopGameScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  container: {
-    padding: spacing.lg,
-    paddingBottom: spacing.xxxl * 2,
-  },
+const baseStyles = StyleSheet.create({
+  safeArea: { flex: 1, backgroundColor: 'transparent' },
+  container: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 150 },
   missionBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#45D3BF',
+    backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF',
     borderRadius: 28,
-    padding: spacing.lg,
-    marginBottom: spacing.xl,
-    borderTopWidth: 2,
-    borderTopColor: '#7BE0D2',
-    borderBottomWidth: 8,
-    borderBottomColor: '#1C9F8C',
-    gap: spacing.md,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
+    paddingVertical: 16,
+    paddingLeft: 18,
+    paddingRight: 14,
+    marginBottom: 20,
+    gap: 12,
+    ...cloudShadow.card,
   },
-  missionEmoji: {
-    fontSize: 36,
-  },
-  missionTextCol: {
-    flex: 1,
-  },
-  missionTitle: {
-    fontSize: 20,
-    lineHeight: 27,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    textShadowColor: '#1C9F8C',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
-  },
-  missionSubtitle: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginTop: 2,
-  },
-  sectionHeading: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: clayInk.ink,
-    marginBottom: spacing.md,
-  },
-  shelfGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.md,
-    marginBottom: spacing.xl,
-  },
-  itemCard: {
-    width: '47%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 26,
-    padding: spacing.md,
-    alignItems: 'center',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#FFB547',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
-  },
-  item3DImage: {
-    width: 68,
-    height: 68,
-    marginBottom: spacing.xs,
-  },
-  itemEmoji: {
-    fontSize: 42,
-    marginBottom: spacing.xs,
-  },
-  itemName: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: clayInk.ink,
-  },
-  itemPriceBadge: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#D98318',
-    marginVertical: 4,
-  },
-  addBtn: {
-    backgroundColor: '#FFD84A',
-    borderTopWidth: 2,
-    borderTopColor: '#FFE88A',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D9A000',
-    paddingHorizontal: spacing.lg,
-    minHeight: 40,
-    justifyContent: 'center',
-    borderRadius: radii.full,
-    marginTop: 4,
-  },
-  addBtnText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
-  checkoutCard: {
-    backgroundColor: '#FFFFFF',
+  missionArtBubble: {
+    width: 60,
+    height: 60,
     borderRadius: 30,
-    padding: spacing.lg,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 8,
-    borderBottomColor: '#5CC6FF',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
+    backgroundColor: cloudColors.peachTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  missionEmoji: { fontSize: 36 },
+  missionTextCol: { flex: 1, minWidth: 0 },
+  missionTitle: { fontSize: 20, lineHeight: 27, ...cloudFont('extrabold'), color: cloudColors.navy },
+  missionSubtitle: { fontSize: 15, lineHeight: 21, ...cloudFont('medium'), color: cloudColors.grey, marginTop: 3 },
+  sectionHeading: { fontSize: 15, letterSpacing: 0.4, ...cloudFont('bold'), color: cloudColors.grey, marginBottom: 10, marginLeft: 4 },
+  shelfGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginBottom: 22 },
+  itemCard: {
+    width: '48%',
+    borderRadius: 28,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    overflow: 'hidden',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
+  },
+  item3DImage: { width: 76, height: 76, marginBottom: 6 },
+  itemEmoji: { fontSize: 46, marginBottom: 6 },
+  itemName: { fontSize: 17, lineHeight: 24, textAlign: 'center', ...cloudFont('extrabold'), color: cloudColors.navy },
+  itemPricePill: {
+    backgroundColor: cloudColors.navy,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 3,
+    marginTop: 6,
+    marginBottom: 10,
+  },
+  itemPriceBadge: { fontSize: 16, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  addBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    alignSelf: 'stretch',
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    minHeight: 48,
+    borderRadius: 24,
+  },
+  addBtnText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy },
+  checkoutCard: { gap: 14 },
+  cartTray: {
+    borderRadius: 26,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: '#B9B6EE',
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    padding: 16,
   },
   checkoutHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: '#EEF2FA',
-    paddingBottom: spacing.sm,
-    marginBottom: spacing.md,
+    marginBottom: 10,
   },
-  checkoutTitle: {
-    fontSize: 19,
-    fontWeight: '900',
-    color: clayInk.ink,
-  },
+  checkoutTitle: { fontSize: 18, ...cloudFont('extrabold'), color: cloudColors.navy },
   cartCountText: {
-    fontSize: 15,
-    color: clayInk.sub,
-    fontWeight: '800',
+    fontSize: 14,
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
+    backgroundColor: cloudColors.lav,
+    borderRadius: 12,
+    overflow: 'hidden',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
   },
   emptyCartText: {
     fontSize: 15,
-    color: clayInk.sub,
-    fontWeight: '700',
+    color: cloudColors.grey,
+    ...cloudFont('medium'),
     textAlign: 'center',
-    paddingVertical: spacing.lg,
+    paddingVertical: 14,
   },
-  cartItemsList: {
-    gap: spacing.xs,
-    marginBottom: spacing.md,
-  },
+  cartItemsList: { gap: 8, marginBottom: 12 },
   cartItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F8F9F9',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderRadius: 18,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    gap: 8,
   },
-  cartItem3DWrap: {
-    width: 32,
-    height: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 6,
-  },
-  cartItem3DImage: {
-    width: 28,
-    height: 28,
-  },
-  cartItemIcon: {
-    fontSize: 22,
-    width: 32,
-  },
-  cartItemName: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  cartItemPrice: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#E67E22',
-    marginRight: spacing.md,
-  },
+  cartItem3DWrap: { width: 40, height: 40, borderRadius: 14, backgroundColor: cloudColors.peachTint, alignItems: 'center', justifyContent: 'center' },
+  cartItem3DImage: { width: 30, height: 30 },
+  cartItemIcon: { fontSize: 22 },
+  cartItemName: { flex: 1, fontSize: 15, ...cloudFont('bold'), color: cloudColors.navy },
+  cartItemPrice: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy },
   removeBtn: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#FF7563',
-    borderBottomWidth: 3,
-    borderBottomColor: '#CF4232',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: cloudColors.rose,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  removeBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '900',
-  },
+  removeBtnText: { color: cloudColors.navy, fontSize: 15, ...cloudFont('extrabold') },
   totalRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#FFF8EE',
-    padding: spacing.md,
-    borderRadius: 20,
-    borderBottomWidth: 4,
-    borderBottomColor: '#F2DFC2',
-    marginBottom: spacing.lg,
+    paddingTop: 4,
   },
-  totalLabel: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: clayInk.ink,
-  },
-  totalValue: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#D98318',
-  },
-  cashDrawer: {
-    backgroundColor: '#FFF8EE',
-    borderBottomWidth: 5,
-    borderBottomColor: '#FFCE85',
-    borderRadius: 22,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
-  },
-  drawerTitle: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: clayInk.ink,
-    marginBottom: spacing.sm,
-  },
-  coinsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: spacing.md,
-  },
+  totalLabel: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.grey },
+  totalValue: { fontSize: 26, ...cloudFont('extrabold'), color: cloudColors.success },
+  cashDrawer: { marginBottom: 6 },
+  drawerTitle: { fontSize: 15, letterSpacing: 0.4, ...cloudFont('bold'), color: cloudColors.grey, marginBottom: 10, marginLeft: 4 },
+  coinsRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginBottom: 12 },
   coinButton: {
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#D98318',
-    borderRadius: radii.full,
-    paddingVertical: spacing.xs + 2,
-    paddingHorizontal: spacing.md,
+    width: '31.5%',
+    minHeight: 78,
+    backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF',
+    borderRadius: 22,
     alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    ...cloudShadow.small,
   },
-  coinSymbol: {
-    fontSize: 18,
-  },
-  coinText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#6B3300',
-  },
+  coinSymbol: { fontSize: 18 },
+  coinText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy },
   paidStatusRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF',
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    minHeight: 52,
   },
-  paidLabel: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: clayInk.ink,
-  },
-  paidAmount: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#46A835',
-  },
-  clearCoinsBtn: {
-    padding: spacing.xs,
-  },
-  clearCoinsText: {
-    fontSize: 15,
-    color: '#CF4232',
-    fontWeight: '900',
-  },
-  payButton: {
-    backgroundColor: '#7FD86C',
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-    borderBottomWidth: 6,
-    borderBottomColor: '#46A835',
-    borderRadius: 26,
-    minHeight: 54,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  payButtonDisabled: {
-    opacity: 0.5,
-  },
-  payButtonText: {
-    color: '#1F5A14',
-    fontSize: 18,
-    fontWeight: '900',
-  },
+  paidLabel: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.grey },
+  paidAmount: { fontSize: 19, ...cloudFont('extrabold'), color: cloudColors.success },
+  clearCoinsBtn: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 22, backgroundColor: cloudColors.lav },
+  clearCoinsText: { fontSize: 15, color: cloudColors.navy, ...cloudFont('bold') },
+  payButton: { backgroundColor: cloudColors.peach, borderRadius: 30, minHeight: 60, ...cloudShadow.peach, justifyContent: 'center', alignItems: 'center' },
+  payButtonDisabled: { opacity: 0.5 },
+  payButtonText: { color: cloudColors.navy, fontSize: 18, ...cloudFont('extrabold') },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(40, 30, 90, 0.62)',
+    backgroundColor: 'rgba(31,35,64,0.45)',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: spacing.xl,
+    padding: 24,
   },
   successBox: {
-    backgroundColor: '#FFF9F0',
-    borderWidth: 3,
+    backgroundColor: '#F7F5FF',
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 9,
-    borderBottomColor: '#E8D3B4',
-    borderRadius: radii.card + 6,
-    padding: spacing.xl,
+    borderRadius: 38,
+    padding: 24,
     alignItems: 'center',
     maxWidth: 360,
     width: '100%',
+    ...cloudShadow.popup,
   },
-  successEmoji: {
-    fontSize: 48,
-    marginBottom: spacing.md,
-  },
-  successTitle: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: '#CF4232',
-    textAlign: 'center',
-    marginBottom: spacing.xs,
-  },
+  successEmoji: { fontSize: 48, marginBottom: 12 },
+  successTitle: { fontSize: 26, ...cloudFont('extrabold'), color: cloudColors.navy, textAlign: 'center', marginBottom: 4 },
   successDesc: {
     fontSize: 16,
     lineHeight: 23,
-    fontWeight: '700',
-    color: clayInk.sub,
+    ...cloudFont('medium'),
+    color: cloudColors.grey,
     textAlign: 'center',
-    marginBottom: spacing.md,
+    marginBottom: 12,
   },
   rewardText: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#6B3300',
-    backgroundColor: '#FFD84A',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D9A000',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
+    backgroundColor: cloudColors.sun,
     borderRadius: 20,
     overflow: 'hidden',
     paddingHorizontal: 16,
     paddingVertical: 6,
-    marginBottom: spacing.xl,
+    marginBottom: 20,
   },
   nextShoppingBtn: {
-    backgroundColor: '#7FD86C',
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-    borderBottomWidth: 6,
-    borderBottomColor: '#46A835',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radii.full,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.peach,
+    minHeight: 56,
+    borderRadius: 28,
+    ...cloudShadow.peach,
   },
-  nextShoppingText: {
-    color: '#1F5A14',
-    fontSize: 17,
-    fontWeight: '900',
-  },
+  nextShoppingText: { color: cloudColors.navy, fontSize: 17, ...cloudFont('extrabold') },
 });

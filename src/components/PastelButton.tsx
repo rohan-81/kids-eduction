@@ -17,10 +17,11 @@ interface PastelButtonProps {
 }
 
 const VARIANT_TONE: Record<NonNullable<PastelButtonProps['variant']>, KidTone> = {
-  primary: 'sky',
+  // Cloud Glass: primary = peach pill (navy text), secondary = white glass, sky = navy.
+  primary: 'sun',
   secondary: 'white',
   mint: 'mint',
-  peach: 'coral',
+  peach: 'sun',
   sky: 'sky',
 };
 
@@ -31,7 +32,7 @@ const SIZE: Record<NonNullable<PastelButtonProps['size']>, 'sm' | 'md' | 'lg'> =
 };
 
 /**
- * Legacy button API, rendered with the tactile 3D clay pill from the design system.
+ * Legacy button API, rendered as a Cloud Glass pill (via ClayButton).
  * New code should use ClayButton directly.
  */
 export const PastelButton: React.FC<PastelButtonProps> = ({

@@ -35,7 +35,41 @@ import { AppLanguage } from '../../types';
 import { Remote3DImage } from '../common/Remote3DImage';
 import { resolveOfflineMediaSource, type ImageAsset } from '../../utils/remoteAssets';
 import { webStyle } from '../../utils/webStyle';
-import { kidTones } from '../../theme/kidTheme';
+import { type KidTone, type ToneSpec } from '../../theme/kidTheme';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from '../cloud/CloudText';
+import { cloudFont, cloudShadow, type CloudWeight } from '../../theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
+/** P3 selection colour for every choice card (indigo ring + lavender fill). */
+const SELECT_RING = '#7C79E6';
+
+/** Cloud Glass versions of the kid tone specs (same shape, calmer P3 palette: indigo, peach, rose, mint, navy). */
+const kidTones: Record<KidTone, ToneSpec> = {
+  sky: { fill: '#7C79E6', edge: '#6E6AE0', text: '#4F4BC4', onFill: '#FFFFFF', tint: '#F1EFFF', tintBorder: '#E2DEFD' },
+  sun: { fill: '#F9A877', edge: '#F79A63', text: '#B4561C', onFill: '#1F2340', tint: '#FFF3EA', tintBorder: '#FFDFCB' },
+  coral: { fill: '#FF6B81', edge: '#E5506A', text: '#C2324B', onFill: '#FFFFFF', tint: '#FFF1F4', tintBorder: '#FFDCE4' },
+  mint: { fill: '#4CC38A', edge: '#3FB57E', text: '#1E7A50', onFill: '#FFFFFF', tint: '#EEFBF5', tintBorder: '#D3F1E3' },
+  lavender: { fill: '#1F2340', edge: '#1F2340', text: '#4F4BC4', onFill: '#FFFFFF', tint: '#F1EFFF', tintBorder: '#E2DEFD' },
+  white: { fill: '#FFFFFF', edge: '#FFFFFF', text: '#1F2340', onFill: '#1F2340', tint: '#FFFFFF', tintBorder: '#FFFFFF' },
+};
+
 
 const useNative = Platform.OS !== 'web';
 
@@ -186,7 +220,7 @@ const ChoiceCard: React.FC<{
       {selected ? (
         <Animated.View
           pointerEvents="none"
-          style={[styles.glowRing, { borderColor: spec.fill, opacity: ringOpacity, transform: [{ scale: ringScale }] }]}
+          style={[styles.glowRing, { borderColor: SELECT_RING, opacity: ringOpacity, transform: [{ scale: ringScale }] }]}
         />
       ) : null}
       <Pressable
@@ -198,7 +232,7 @@ const ChoiceCard: React.FC<{
           styles.card,
           isWide ? styles.cardWide : styles.cardTile,
           selected
-            ? { backgroundColor: spec.tint, borderLeftWidth: 2.5, borderRightWidth: 2.5, borderLeftColor: spec.fill, borderRightColor: spec.fill, borderTopColor: spec.fill, borderBottomWidth: 8, borderBottomColor: spec.edge }
+            ? styles.cardSelected
             : null,
           webStyle({ cursor: 'pointer' }),
         ]}
@@ -210,12 +244,12 @@ const ChoiceCard: React.FC<{
             fallback={<Glyph name="sparkle" size={Math.round(imageSize * 0.6)} color="#A78BFA" />}
           />
         </Animated.View>
-        <Text
-          style={[styles.cardLabel, isWide && styles.cardLabelWide, selected && { color: spec.text }]}
+        <CText
+          style={[styles.cardLabel, isWide && styles.cardLabelWide, selected && styles.cardLabelSelected]}
           numberOfLines={2}
         >
           {label}
-        </Text>
+        </CText>
         <Animated.View pointerEvents="none" style={[styles.checkBadge, { transform: [{ scale: check }] }]}>
           <Glyph name="check" size={18} color="#FFFFFF" strokeWidth={3.6} />
         </Animated.View>
@@ -279,9 +313,9 @@ const LaunchButton: React.FC<{ label: string; onPress: () => void }> = ({ label,
         <View style={styles.launchLip} />
         <Animated.View style={[styles.launchFace, { transform: [{ translateY: sink }] }]}>
           <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wand)} contentFit="contain" style={styles.launchIcon} />
-          <Text style={styles.launchText} numberOfLines={1} adjustsFontSizeToFit>
+          <CText style={styles.launchText} numberOfLines={1} adjustsFontSizeToFit>
             {label}
-          </Text>
+          </CText>
           <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.rocket)} contentFit="contain" style={styles.launchIcon} />
         </Animated.View>
       </Pressable>
@@ -505,9 +539,9 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                 <Defs>
                   {/* Clay purple: soft top-left light fading into the base, no indigo night gradient */}
                   <LinearGradient id="magic-wizard-twilight" x1="0" y1="0" x2="0.55" y2="1">
-                    <Stop offset="0%" stopColor="#C3B0FF" />
-                    <Stop offset="45%" stopColor="#A88BFF" />
-                    <Stop offset="100%" stopColor="#9A7CF5" />
+                    <Stop offset="0%" stopColor="#9C99F2" />
+                    <Stop offset="45%" stopColor="#8582EC" />
+                    <Stop offset="100%" stopColor="#6E6AE0" />
                   </LinearGradient>
                 </Defs>
                 <Rect width="100%" height="100%" fill="url(#magic-wizard-twilight)" />
@@ -516,9 +550,9 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
             <HeaderTwinkles />
             <View style={styles.headerRow}>
               <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wizard)} contentFit="contain" style={styles.headerArt} />
-              <Text style={styles.headerTitle} numberOfLines={2}>
+              <CText style={styles.headerTitle} numberOfLines={2}>
                 {getWizardTitle(step, language)}
-              </Text>
+              </CText>
               <View style={styles.speakerBtn}>
                 <SpeakerIcon />
               </View>
@@ -537,9 +571,9 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                 <Animated.View style={[styles.heroBubble, { transform: [{ translateY: heroLift }] }]}>
                   <Image source={resolveOfflineMediaSource(selectedHeroImage)} contentFit="contain" style={styles.heroImg} />
                 </Animated.View>
-                <Text style={styles.heroName} numberOfLines={1} adjustsFontSizeToFit>
+                <CText style={styles.heroName} numberOfLines={1} adjustsFontSizeToFit>
                   {displayName(heroName) || tr(language, { en: 'Little Hero', gu: 'નાનો હીરો', hi: 'नन्हा हीरो' })}
-                </Text>
+                </CText>
                 <View style={styles.heroGrid}>
                   {heroes.map((h) => (
                     <ChoiceCard
@@ -572,15 +606,15 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                     accessibilityLabel={accessibilityText(language, "Enter Custom Hero Name")}
                   >
                     <View style={[styles.customIconBadge, isCustomActive && styles.customIconBadgeActive]}>
-                      <PencilIcon size={18} color={isCustomActive ? '#B45309' : '#5F5A8E'} />
+                      <PencilIcon size={18} color={isCustomActive ? '#B45309' : '#6B6F8E'} />
                     </View>
-                    <Text style={[styles.customHeaderTitle, isCustomActive && styles.customHeaderTitleActive]}>
+                    <CText style={[styles.customHeaderTitle, isCustomActive && styles.customHeaderTitleActive]}>
                       {tr(language, {
                         en: 'Enter Custom Hero Name:',
                         gu: 'પોતાનું મનપસંદ નામ લખો:',
                         hi: 'अपना पसंदीदा नाम लिखें:',
                       })}
-                    </Text>
+                    </CText>
                     {isCustomActive ? (
                       <View style={styles.customActiveCheck}>
                         <Glyph name="check" size={14} color="#FFFFFF" strokeWidth={3.5} />
@@ -620,20 +654,20 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                         accessibilityRole="button"
                         accessibilityLabel={accessibilityText(language, "Clear custom name")}
                       >
-                        <Glyph name="close" size={14} color="#5F5A8E" strokeWidth={3} />
+                        <Glyph name="close" size={14} color="#6B6F8E" strokeWidth={3} />
                       </Pressable>
                     ) : null}
                   </View>
 
                   {/* Avatar look switcher for custom hero */}
                   <View style={styles.avatarPickerRow}>
-                    <Text style={styles.avatarPickerLabel}>
+                    <CText style={styles.avatarPickerLabel}>
                       {tr(language, {
                         en: 'Choose Hero Look:',
                         gu: 'હીરો લુક પસંદ કરો:',
                         hi: 'हीरो लुक चुनें:',
                       })}
-                    </Text>
+                    </CText>
                     <View style={styles.avatarChoices}>
                       <Pressable
                         onPress={() => {
@@ -647,14 +681,14 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                         ]}
                       >
                         <Image source={AVATAR_3D_BOY} style={styles.avatarChoiceThumb} contentFit="contain" />
-                        <Text
+                        <CText
                           style={[
                             styles.avatarChoiceText,
                             isCustomActive && selectedHeroImage === AVATAR_3D_BOY && styles.avatarChoiceTextActive,
                           ]}
                         >
                           {tr(language, { en: 'Boy', gu: 'છોકરો', hi: 'लड़का' })}
-                        </Text>
+                        </CText>
                       </Pressable>
 
                       <Pressable
@@ -669,14 +703,14 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                         ]}
                       >
                         <Image source={AVATAR_3D_GIRL} style={styles.avatarChoiceThumb} contentFit="contain" />
-                        <Text
+                        <CText
                           style={[
                             styles.avatarChoiceText,
                             isCustomActive && selectedHeroImage === AVATAR_3D_GIRL && styles.avatarChoiceTextActive,
                           ]}
                         >
                           {tr(language, { en: 'Girl', gu: 'છોકરી', hi: 'लड़की' })}
-                        </Text>
+                        </CText>
                       </Pressable>
 
                       <Pressable
@@ -691,14 +725,14 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                         ]}
                       >
                         <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.crown)} style={styles.avatarChoiceThumb} contentFit="contain" />
-                        <Text
+                        <CText
                           style={[
                             styles.avatarChoiceText,
                             isCustomActive && selectedHeroImage === MAGIC_UI_ART.crown && styles.avatarChoiceTextActive,
                           ]}
                         >
                           {tr(language, { en: 'Crown', gu: 'તાજ', hi: 'मुकुट' })}
-                        </Text>
+                        </CText>
                       </Pressable>
                     </View>
                   </View>
@@ -747,9 +781,9 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
                 </View>
                 <View style={styles.sectionLabelRow}>
                   <Image source={resolveOfflineMediaSource(MAGIC_UI_ART.wand)} contentFit="contain" style={styles.sectionIcon} />
-                  <Text style={styles.sectionLabel}>
+                  <CText style={styles.sectionLabel}>
                     {tr(language, { en: 'Pick a Magic Tool', gu: 'જાદુઈ સાધન પસંદ કરો', hi: 'जादुई साधन चुनें' })}
-                  </Text>
+                  </CText>
                 </View>
                 <View style={styles.toolRow}>
                   {tools.map((t) => {
@@ -817,7 +851,7 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: '#FFF3E4',
+    backgroundColor: '#E9E6FF',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 12,
@@ -826,25 +860,18 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 600,
     flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 30,
-    borderWidth: 2,
+    backgroundColor: '#F6F4FF',
+    borderRadius: 32,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
     overflow: 'hidden',
-    ...Platform.select({
-      web: webStyle({ boxShadow: '0 24px 60px rgba(120,72,32,0.16), 0 6px 16px rgba(15,23,42,0.06)' }),
-      default: { shadowColor: '#784820', shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.16, shadowRadius: 24, elevation: 14 },
-    }),
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
+    ...cloudShadow.card,
   },
   header: {
     paddingHorizontal: 18,
     paddingTop: 18,
     paddingBottom: 14,
     overflow: 'hidden',
-    borderBottomWidth: 6,
-    borderBottomColor: '#7457DA',
   },
   headerRow: {
     flexDirection: 'row',
@@ -861,9 +888,6 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: '#FFFFFF',
     lineHeight: 30,
-    textShadowColor: '#7457DA',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
   },
   speakerBtn: {
     width: 56,
@@ -871,9 +895,7 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     backgroundColor: '#FFFFFF',
     borderWidth: 2,
-    borderColor: '#EDE9FE',
-    borderBottomWidth: 5,
-    borderBottomColor: '#C4B5FD',
+    borderColor: '#E6E2FD',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -890,7 +912,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.35)',
   },
   trackerLineOn: {
-    backgroundColor: '#FFCF45',
+    backgroundColor: '#FFC23D',
   },
   trackerStar: {
     width: 38,
@@ -920,11 +942,9 @@ const styles = StyleSheet.create({
     width: 176,
     height: 176,
     borderRadius: 88,
-    backgroundColor: '#FFF4D6',
+    backgroundColor: '#FFF0C7',
     borderWidth: 3,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 9,
-    borderBottomColor: '#FFCF45',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
@@ -936,7 +956,7 @@ const styles = StyleSheet.create({
   heroName: {
     fontSize: 30,
     fontWeight: '900',
-    color: '#2B2757',
+    color: '#1F2340',
     textAlign: 'center',
   },
   heroGrid: {
@@ -951,29 +971,21 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
     borderWidth: 2,
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E3D8F1',
+    borderColor: '#FFFFFF',
     padding: 16,
     gap: 12,
     marginTop: 4,
     ...Platform.select({
       web: webStyle({ boxShadow: '0 4px 12px rgba(15,23,42,0.06)', cursor: 'pointer' }),
       default: {
-        shadowColor: '#2B2757',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.06,
-        shadowRadius: 12,
-        elevation: 2,
+        ...cloudShadow.card,
       },
     }),
   },
   customCardActive: {
-    backgroundColor: '#FFF4D6',
-    borderColor: '#FFCF45',
+    backgroundColor: '#FFF0C7',
+    borderColor: '#FFC23D',
     borderWidth: 2.5,
-    borderBottomWidth: 7,
-    borderBottomColor: '#D49F00',
   },
   customHeaderRow: {
     flexDirection: 'row',
@@ -985,31 +997,27 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     backgroundColor: '#F3EEFA',
-    borderBottomWidth: 3,
-    borderBottomColor: '#E3D8F1',
     alignItems: 'center',
     justifyContent: 'center',
   },
   customIconBadgeActive: {
-    backgroundColor: '#FFCF45',
-    borderBottomColor: '#D49F00',
+    backgroundColor: '#FFC23D',
+    borderBottomColor: '#B86E00',
   },
   customHeaderTitle: {
     flex: 1,
     fontSize: 17,
     fontWeight: '900',
-    color: '#2B2757',
+    color: '#1F2340',
   },
   customHeaderTitleActive: {
-    color: '#78350F',
+    color: '#B86E00',
   },
   customActiveCheck: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#7FD86C',
-    borderBottomWidth: 3,
-    borderBottomColor: '#46A835',
+    backgroundColor: '#4CC38A',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1023,23 +1031,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: Platform.OS === 'ios' ? 10 : 6,
     gap: 8,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
+    borderBottomColor: 'rgba(255,255,255,0.95)',
   },
   customInputRowActive: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#FCD34D',
+    borderColor: '#FFC23D',
   },
   customInputRowFocused: {
     backgroundColor: '#FFFFFF',
-    borderColor: '#F59E0B',
+    borderColor: '#FFC23D',
     borderWidth: 2,
   },
   customTextInput: {
     flex: 1,
     fontSize: 16,
     fontWeight: '700',
-    color: '#2B2757',
+    color: '#1F2340',
     padding: 0,
     minHeight: 38,
     ...Platform.select({
@@ -1051,8 +1058,6 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     backgroundColor: '#F3EEFA',
-    borderBottomWidth: 3,
-    borderBottomColor: '#E3D8F1',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1069,7 +1074,7 @@ const styles = StyleSheet.create({
   avatarPickerLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#5F5A8E',
+    color: '#6B6F8E',
   },
   avatarChoices: {
     flexDirection: 'row',
@@ -1082,16 +1087,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 16,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F4F2FF',
     borderWidth: 2,
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 4,
-    borderBottomColor: '#ABBDD5',
+    borderColor: '#FFFFFF',
   },
   avatarChoicePillActive: {
-    backgroundColor: '#FFCF45',
-    borderColor: '#FFDE80',
-    borderBottomColor: '#D49F00',
+    backgroundColor: '#FFC23D',
+    borderColor: '#FFC23D',
+    borderBottomColor: '#B86E00',
   },
   avatarChoiceThumb: {
     width: 22,
@@ -1100,10 +1103,10 @@ const styles = StyleSheet.create({
   avatarChoiceText: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#5F5A8E',
+    color: '#6B6F8E',
   },
   avatarChoiceTextActive: {
-    color: '#6B3B00',
+    color: '#B86E00',
   },
   grid: {
     flexDirection: 'row',
@@ -1129,7 +1132,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 19,
     fontWeight: '900',
-    color: '#2B2757',
+    color: '#1F2340',
   },
   toolRow: {
     width: '100%',
@@ -1138,18 +1141,21 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#E6DCF2',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    borderBottomColor: 'rgba(255,255,255,0.95)',
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 10,
-    elevation: 4,
+    ...cloudShadow.card,
+  },
+  cardSelected: {
+    backgroundColor: '#F1EFFF',
+    borderWidth: 2.5,
+    borderColor: SELECT_RING,
+  },
+  cardLabelSelected: {
+    color: '#1F2340',
   },
   cardTile: {
     minHeight: 150,
@@ -1169,7 +1175,7 @@ const styles = StyleSheet.create({
   cardLabel: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#2B2757',
+    color: '#1F2340',
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -1195,11 +1201,9 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#7FD86C',
+    backgroundColor: SELECT_RING,
     borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-    borderBottomWidth: 4,
-    borderBottomColor: '#46A835',
+    borderTopColor: '#4CC38A',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1217,7 +1221,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backText: {
-    color: '#3D3870',
+    color: '#1F2340',
   },
   nextBtn: {
     flex: 1.6,
@@ -1241,21 +1245,19 @@ const styles = StyleSheet.create({
     top: 7,
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#CF4232',
+    backgroundColor: '#FF6B81',
   },
   launchFace: {
     height: 68,
     borderRadius: 34,
-    backgroundColor: '#FF7563',
+    backgroundColor: '#FF6B81',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
     gap: 10,
     borderTopWidth: 2,
-    borderTopColor: '#FF9F91',
-    borderBottomWidth: 3,
-    borderBottomColor: '#F5665A',
+    borderTopColor: '#FF6B81',
   },
   launchIcon: {
     width: 40,
@@ -1266,8 +1268,5 @@ const styles = StyleSheet.create({
     fontSize: 21,
     fontWeight: '900',
     color: '#FFFFFF',
-    textShadowColor: '#CF4232',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
   },
 });

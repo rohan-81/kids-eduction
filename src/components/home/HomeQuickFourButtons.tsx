@@ -1,28 +1,26 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ScriptText as Text } from './ScriptText';
 import { ClaySquash as TouchableOpacity } from '../stickers/ClaySquash';
 import { useSafeRouter, type AppRoute } from '../../utils/navigationHelper';
 import { soundEffects } from '../../services/soundEffects';
 import { AppLanguage } from '../../types';
-import { ClayBadgeToken } from '../SubjectBadgeIcons';
-import { Glyph } from '../fun/KidIcons';
+import { CloudIcon, GradientFill } from '../cloud';
+import { cloudColors, cloudFont, cloudShadow, cloudTints, type CloudTint } from '../../theme/cloudTheme';
 import * as Art from '../art3d/Art3D';
-import { webStyle } from '../../utils/webStyle';
-import { clayTones } from '../../theme/clayTheme';
 
-/** Clay colour per quick tile (keyed by its art tone). */
-const QUICK_CLAY = {
-  sky: clayTones.sky,
-  gold: clayTones.yellow,
-  mint: clayTones.green,
-  peach: clayTones.orange,
-} as const;
+/** Card tint per quick tile (keyed by its art tone). */
+const QUICK_TINT: Record<'sky' | 'gold' | 'mint' | 'peach', CloudTint> = {
+  sky: 'blue',
+  gold: 'sun',
+  mint: 'mint',
+  peach: 'peach',
+};
 
 interface HomeQuickFourButtonsProps {
   language: AppLanguage;
@@ -94,11 +92,8 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
           key={btn.id}
           style={[
             styles.cardBtn,
-            { width: cardWidth, backgroundColor: QUICK_CLAY[btn.tone].c, borderColor: QUICK_CLAY[btn.tone].hi, borderBottomColor: QUICK_CLAY[btn.tone].d },
+            { width: cardWidth, backgroundColor: cloudTints[QUICK_TINT[btn.tone]][1] },
             isCompact && styles.cardBtnCompact,
-            webStyle({
-              boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.35), 4px 12px 14px rgba(50,35,90,0.13)',
-            }),
           ]}
           onPress={() => {
             soundEffects.playBubblePop();
@@ -108,19 +103,20 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
           accessibilityRole="button"
           accessibilityLabel={btn.title}
         >
+          <GradientFill colors={cloudTints[QUICK_TINT[btn.tone]]} angle={160} radius={24} />
           <View style={[styles.iconBox, isCompact && styles.iconBoxCompact]}>
-            <ClayBadgeToken art={btn.art} tone={btn.tone} size={isCompact ? 36 : 42} />
+            <btn.art size={isCompact ? 32 : 38} />
           </View>
           <View style={styles.textBox}>
             <View style={styles.titleRow}>
-              <Text style={[styles.titleText, { color: QUICK_CLAY[btn.tone].ink }]}>{btn.title}</Text>
+              <Text style={styles.titleText}>{btn.title}</Text>
               <View style={styles.badgePill}>
-                <Text style={[styles.badgeText, { color: QUICK_CLAY[btn.tone].d }]}>{btn.badge}</Text>
+                <Text style={styles.badgeText}>{btn.badge}</Text>
               </View>
             </View>
             <View style={styles.subRow}>
-              <Text style={[styles.subText, { color: QUICK_CLAY[btn.tone].ink }]}>{btn.sub}</Text>
-              <Glyph name="next" size={13} color={QUICK_CLAY[btn.tone].ink} strokeWidth={3} />
+              <Text style={styles.subText}>{btn.sub}</Text>
+              <CloudIcon name="chevronRight" size={14} color={cloudColors.grey} />
             </View>
           </View>
         </TouchableOpacity>
@@ -130,14 +126,14 @@ export const HomeQuickFourButtons: React.FC<HomeQuickFourButtonsProps> = ({
 };
 
 const styles = StyleSheet.create({
-  gridContainer: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, justifyContent: 'space-between', marginVertical: 12 },
-  cardBtn: { width: '48%', borderRadius: 24, borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 1, paddingVertical: 12, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8, overflow: 'hidden', position: 'relative', borderBottomWidth: 7 },
+  gridContainer: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, justifyContent: 'space-between', marginVertical: 4 },
+  cardBtn: { width: '48%', minHeight: 78, borderRadius: 24, borderWidth: 1.5, borderColor: '#FFFFFF', paddingVertical: 12, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8, overflow: 'hidden', position: 'relative', ...cloudShadow.small },
   cardBtnCompact: {
     paddingVertical: 8,
     paddingHorizontal: 8,
     gap: 6,
   },
-  iconBox: { width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(255,255,255,0.9)', borderBottomWidth: 3, borderBottomColor: 'rgba(0,0,0,0.12)', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  iconBox: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   iconBoxCompact: { width: 42, height: 42, borderRadius: 21 },
   textBox: {
     flex: 1,
@@ -154,10 +150,10 @@ const styles = StyleSheet.create({
     columnGap: 6,
     rowGap: 2,
   },
-  titleText: { fontSize: 16, lineHeight: 21, fontWeight: '900' },
-  badgePill: { paddingHorizontal: 7, paddingVertical: 1.5, borderRadius: 10, flexShrink: 0, backgroundColor: '#FFFFFF' },
-  badgeText: { fontSize: 13, fontWeight: '900' },
-  subText: { fontSize: 14, lineHeight: 19, fontWeight: '800', flexShrink: 1 },
+  titleText: { ...cloudFont('bold'), fontSize: 16, lineHeight: 21, color: cloudColors.navy },
+  badgePill: { paddingHorizontal: 7, paddingVertical: 1.5, borderRadius: 10, flexShrink: 0, backgroundColor: 'rgba(255,255,255,0.85)' },
+  badgeText: { ...cloudFont('bold'), fontSize: 13, color: cloudColors.indigoBottom },
+  subText: { ...cloudFont('semibold'), fontSize: 14, lineHeight: 19, color: cloudColors.grey, flexShrink: 1 },
   subRow: {
     flexDirection: 'row',
     alignItems: 'center',

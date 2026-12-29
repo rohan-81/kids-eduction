@@ -27,6 +27,27 @@ import {
   ENGLISH_TABLE_RECITATION,
 } from '../utils/languageData';
 import { Glyph } from './fun';
+import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
+import { scriptOf as cloudScriptOf } from './cloud/CloudText';
+import { cloudFont, cloudShadow, type CloudWeight } from '../theme/cloudTheme';
+
+// Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
+// (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
+const CLOUD_WEIGHT: Record<string, CloudWeight> = {
+  '100': 'medium', '200': 'medium', '300': 'medium', '400': 'medium', normal: 'medium', '500': 'medium',
+  '600': 'semibold', '700': 'bold', bold: 'bold', '800': 'extrabold', '900': 'extrabold',
+};
+const CText: React.FC<CloudTextBaseProps> = ({ style, children, ...rest }) => {
+  const flat = CloudSheet.flatten(style) || {};
+  const lang = cloudScriptOf(children);
+  const face = cloudFont(CLOUD_WEIGHT[String(flat.fontWeight ?? '600')] ?? 'semibold', lang);
+  return (
+    <CloudBaseText {...rest} style={[style, face, lang !== 'hi' && cloudNoWeight]}>
+      {children}
+    </CloudBaseText>
+  );
+};
+const cloudNoWeight = { fontWeight: 'normal' as const };
 
 interface GhadiyaTableViewProps {
   lessons: LessonItem[];
@@ -48,16 +69,16 @@ const TABLE_THEMES: Record<
   }
 > = {
   // A2 clay tones: bg = soft tint, border = lip, accent = clay fill (white text), text = deep ink
-  1: { bg: '#DDF3FF', cardBg: '#FFFFFF', border: '#8ED7FF', accent: '#2D93D6', text: '#0B4A75', badgeBg: '#C9ECFF', emoji: '🔢' },
-  2: { bg: '#E6F8E0', cardBg: '#FFFFFF', border: '#A5E496', accent: '#46A835', text: '#1F5A14', badgeBg: '#D2F2C9', emoji: '✌️' },
-  3: { bg: '#FFF4D6', cardBg: '#FFFFFF', border: '#FFDE80', accent: '#D49F00', text: '#6B3B00', badgeBg: '#FFEBB0', emoji: '🌟' },
-  4: { bg: '#EEE8FF', cardBg: '#FFFFFF', border: '#C3B0FF', accent: '#7457DA', text: '#3A2A85', badgeBg: '#E0D6FF', emoji: '🍀' },
-  5: { bg: '#FFEFD9', cardBg: '#FFFFFF', border: '#FFCE85', accent: '#D98318', text: '#6B3300', badgeBg: '#FFE0B3', emoji: '🎈' },
-  6: { bg: '#DDF7F3', cardBg: '#FFFFFF', border: '#7BE0D2', accent: '#1C9F8C', text: '#0B4E45', badgeBg: '#C4F0E9', emoji: '🌈' },
-  7: { bg: '#E6F8E0', cardBg: '#FFFFFF', border: '#A5E496', accent: '#46A835', text: '#1F5A14', badgeBg: '#D2F2C9', emoji: '🚀' },
-  8: { bg: '#FFE6E2', cardBg: '#FFFFFF', border: '#FF9F91', accent: '#CF4232', text: '#7A1B10', badgeBg: '#FFD3CC', emoji: '🏆' },
-  9: { bg: '#FFE4EE', cardBg: '#FFFFFF', border: '#FFB1C9', accent: '#D95C86', text: '#7A1840', badgeBg: '#FFD0E0', emoji: '🎨' },
-  10: { bg: '#FFF4D6', cardBg: '#FFFFFF', border: '#FFDE80', accent: '#D49F00', text: '#6B3B00', badgeBg: '#FFEBB0', emoji: '🔟' },
+  1: { bg: '#DCEBFF', cardBg: '#FFFFFF', border: '#FFFFFF', accent: '#6E6AE0', text: '#6E6AE0', badgeBg: '#DCEBFF', emoji: '🔢' },
+  2: { bg: '#DAF3E8', cardBg: '#FFFFFF', border: '#4CC38A', accent: '#4CC38A', text: '#1E7A50', badgeBg: '#DAF3E8', emoji: '✌️' },
+  3: { bg: '#FFF0C7', cardBg: '#FFFFFF', border: '#FFC23D', accent: '#B86E00', text: '#B86E00', badgeBg: '#FFEBB0', emoji: '🌟' },
+  4: { bg: '#E6E2FD', cardBg: '#FFFFFF', border: '#7C79E6', accent: '#7C79E6', text: '#1F2340', badgeBg: '#E6E2FD', emoji: '🍀' },
+  5: { bg: '#FFE8DA', cardBg: '#FFFFFF', border: '#FFC9A6', accent: '#F79A63', text: '#B86E00', badgeBg: '#FFC9A6', emoji: '🎈' },
+  6: { bg: '#DAF3E8', cardBg: '#FFFFFF', border: '#4CC38A', accent: '#4CC38A', text: '#1E7A50', badgeBg: '#DAF3E8', emoji: '🌈' },
+  7: { bg: '#DAF3E8', cardBg: '#FFFFFF', border: '#4CC38A', accent: '#4CC38A', text: '#1E7A50', badgeBg: '#DAF3E8', emoji: '🚀' },
+  8: { bg: '#FFE1E7', cardBg: '#FFFFFF', border: '#FF6B81', accent: '#FF6B81', text: '#C2324B', badgeBg: '#FFE1E7', emoji: '🏆' },
+  9: { bg: '#FFE1E7', cardBg: '#FFFFFF', border: '#FF6B81', accent: '#FF6B81', text: '#C2324B', badgeBg: '#FFE1E7', emoji: '🎨' },
+  10: { bg: '#FFF0C7', cardBg: '#FFFFFF', border: '#FFC23D', accent: '#B86E00', text: '#B86E00', badgeBg: '#FFEBB0', emoji: '🔟' },
 };
 
 export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
@@ -296,20 +317,20 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
         <View style={[styles.tableCardHeader, { backgroundColor: theme.bg }]}>
           <View style={styles.headerLeftCol}>
             <View style={[styles.tableNumBadge, { backgroundColor: theme.accent }]}>
-              <Text style={styles.tableNumBadgeText}>{formatNumberDigits(tNum, language)}</Text>
+              <CText style={styles.tableNumBadgeText}>{formatNumberDigits(tNum, language)}</CText>
             </View>
             <View style={{ flex: 1 }}>
               <View style={styles.tableTitleRow}>
-                <Text style={[styles.tableTitle, { color: theme.text }]} numberOfLines={1}>
+                <CText style={[styles.tableTitle, { color: theme.text }]} numberOfLines={1}>
                   {tableTitleText}
-                </Text>
+                </CText>
                 <View style={[styles.tableSubBadge, { backgroundColor: theme.badgeBg }]}>
-                  <Text style={[styles.tableSubBadgeText, { color: theme.accent }]}>
+                  <CText style={[styles.tableSubBadgeText, { color: theme.accent }]}>
                     {theme.emoji}
-                  </Text>
+                  </CText>
                 </View>
               </View>
-              <Text style={styles.tableSubtitle} numberOfLines={1}>{tableSubText}</Text>
+              <CText style={styles.tableSubtitle} numberOfLines={1}>{tableSubText}</CText>
             </View>
           </View>
 
@@ -330,8 +351,8 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
             hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
             accessibilityRole="button"
           >
-            <Glyph name={autoPlayActive ? 'stop' : 'play'} size={14} color="#FFFFFF" strokeWidth={2.6} />
-            <Text style={styles.autoPlayBtnText} numberOfLines={1}>{autoPlayLabel}</Text>
+            <Glyph name={autoPlayActive ? 'stop' : 'play'} size={14} color={autoPlayActive ? '#FFFFFF' : '#1F2340'} strokeWidth={2.6} />
+            <CText style={[styles.autoPlayBtnText, !autoPlayActive && { color: '#1F2340' }]} numberOfLines={1}>{autoPlayLabel}</CText>
           </TouchableOpacity>
         </View>
 
@@ -365,39 +386,39 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                         : { backgroundColor: theme.badgeBg, borderBottomColor: theme.border },
                     ]}
                   >
-                    <Text style={[styles.indexCircleText, { color: isActive ? '#FFFFFF' : theme.text }]}>
+                    <CText style={[styles.indexCircleText, { color: isActive ? '#FFFFFF' : theme.text }]}>
                       {formatNumberDigits(rNum, language)}
-                    </Text>
+                    </CText>
                   </View>
 
                   {/* 2. Big equation on top, the chant underneath */}
                   <View style={styles.rowMainCol}>
                     <View style={styles.equationBlocksRow}>
-                      <Text style={[styles.equationNumText, { color: theme.text }]}>
+                      <CText style={[styles.equationNumText, { color: theme.text }]}>
                         {formatNumberDigits(tNum, language)}
-                      </Text>
-                      <Text style={styles.equationOperator}>×</Text>
-                      <Text style={styles.equationNumText}>
+                      </CText>
+                      <CText style={styles.equationOperator}>×</CText>
+                      <CText style={styles.equationNumText}>
                         {formatNumberDigits(rNum, language)}
-                      </Text>
-                      <Text style={styles.equationOperator}>=</Text>
+                      </CText>
+                      <CText style={styles.equationOperator}>=</CText>
                       <View style={[styles.equationResultBox, { backgroundColor: theme.accent, borderBottomColor: theme.text }]}>
-                        <Text style={styles.equationResultText}>
+                        <CText style={styles.equationResultText}>
                           {formatNumberDigits(tNum * rNum, language)}
-                        </Text>
+                        </CText>
                       </View>
                       {isCompleted && (
                         <View style={styles.starBadge}>
-                          <Glyph name="star" size={14} color="#D49F00" strokeWidth={2.4} />
+                          <Glyph name="star" size={14} color="#B86E00" strokeWidth={2.4} />
                         </View>
                       )}
                     </View>
-                    <Text
+                    <CText
                       style={[styles.reciteText, isActive && { color: theme.text }]}
                       numberOfLines={1}
                     >
                       {promptInfo.text}
-                    </Text>
+                    </CText>
                   </View>
 
                   {/* 3. Speaker */}
@@ -405,11 +426,11 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                     style={[
                       styles.speakerMiniBtn,
                       isActive
-                        ? { backgroundColor: theme.accent, borderBottomColor: theme.text }
-                        : { backgroundColor: '#FF7563', borderBottomColor: '#CF4232' },
+                        ? { backgroundColor: '#1F2340' }
+                        : { backgroundColor: '#F9A877' },
                     ]}
                   >
-                    <Glyph name="volume" size={18} color="#FFFFFF" strokeWidth={2.8} />
+                    <Glyph name="volume" size={18} color={isActive ? '#FFFFFF' : '#1F2340'} strokeWidth={2.6} />
                   </View>
                 </TouchableOpacity>
               );
@@ -422,13 +443,13 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
           <View style={styles.tableFooterEmoji}>
             <Glyph name="sparkle" size={14} color={theme.accent} strokeWidth={2.8} />
           </View>
-          <Text style={styles.tableFooterText}>
+          <CText style={styles.tableFooterText}>
             {language === 'gu'
               ? `ખૂબ સરસ! ${toGujDigits(completedRowsCount)}/૧૦ લાઈન બોલાઈ ગઈ!`
               : language === 'hi'
               ? `शाबाश! ${toHiDigits(completedRowsCount)}/१० पंक्तियाँ पूरी हुईं!`
               : `Great job! ${completedRowsCount}/10 rows practiced!`}
-          </Text>
+          </CText>
         </View>
       </View>
     );
@@ -460,7 +481,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
     <View style={styles.wrapper}>
       {/* 3D Toy-like Selector Pills */}
       <View style={styles.tabsWrapper}>
-        <Text style={styles.tabsHeading}>{tabsHeadingText}</Text>
+        <CText style={styles.tabsHeading}>{tabsHeadingText}</CText>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -485,10 +506,10 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                 key={`tab-${tNum}`}
                 style={[
                   styles.tabPill,
-                  { borderBottomColor: '#E6DCF2', backgroundColor: '#FFFFFF' },
+                  { backgroundColor: 'rgba(255,255,255,0.75)' },
                   isSelected && [
                     styles.tabPillSelected,
-                    { backgroundColor: theme.accent, borderTopColor: theme.border, borderBottomColor: theme.text },
+                    { backgroundColor: '#1F2340', borderColor: '#1F2340' },
                   ],
                 ]}
                 onPress={() => {
@@ -498,16 +519,16 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                 }}
                 activeOpacity={0.8}
               >
-                <Text style={styles.tabPillEmoji}>{theme.emoji}</Text>
-                <Text
+                <CText style={styles.tabPillEmoji}>{theme.emoji}</CText>
+                <CText
                   style={[
                     styles.tabPillText,
-                    { color: theme.text },
+                    { color: '#1F2340' },
                     isSelected && styles.tabPillTextSelected,
                   ]}
                 >
                   {pillText}
-                </Text>
+                </CText>
               </TouchableOpacity>
             );
           })}
@@ -516,10 +537,10 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
           <TouchableOpacity
             style={[
               styles.tabPill,
-              { backgroundColor: '#FFFFFF', borderBottomColor: '#E6DCF2' },
+              { backgroundColor: 'rgba(255,255,255,0.75)' },
               activeTable === 'all' && [
                 styles.tabPillSelected,
-                { backgroundColor: '#A88BFF', borderTopColor: '#C3B0FF', borderBottomColor: '#7457DA' },
+                { backgroundColor: '#1F2340', borderColor: '#1F2340' },
               ],
             ]}
             onPress={() => {
@@ -529,15 +550,15 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
             }}
             activeOpacity={0.8}
           >
-            <Text
+            <CText
               style={[
                 styles.tabPillText,
-                { color: '#3A2A85' },
+                { color: '#1F2340' },
                 activeTable === 'all' && styles.tabPillTextSelected,
               ]}
             >
               {allTablesTabText}
-            </Text>
+            </CText>
           </TouchableOpacity>
         </ScrollView>
       </View>
@@ -545,15 +566,15 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
       {/* Cheerful Audio Chanting Tip Box */}
       <View style={styles.tipCard}>
         <View style={styles.tipIcon}>
-          <Glyph name="info" size={18} color="#D49F00" strokeWidth={2.8} />
+          <Glyph name="info" size={18} color="#B86E00" strokeWidth={2.8} />
         </View>
-        <Text style={styles.tipText}>
+        <CText style={styles.tipText}>
           {language === 'gu'
             ? 'રોજ સવારે એક વાર ઘડિયો મોટેથી બોલવાથી ગણિત એકદમ પાકું થઈ જશે! 🌟'
             : language === 'hi'
             ? 'रोज़ सुबह एक बार पहाड़ा ज़ोर से बोलने से गणित बहुत आसान हो जाएगा! 🌟'
             : 'Chant tables out loud once every morning to master quick mental math! 🌟'}
-        </Text>
+        </CText>
       </View>
 
       {/* Render Single Table or All Tables */}
@@ -570,9 +591,8 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
 
 const styles = StyleSheet.create({
   autoPlayBtnIdle: {
-    backgroundColor: '#7FD86C',
-    borderTopColor: '#A5E496',
-    borderBottomColor: '#46A835',
+    backgroundColor: '#F9A877',
+    borderColor: '#F9A877',
   },
   wrapper: {
     width: '100%',
@@ -599,15 +619,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     minHeight: 48,
     borderRadius: 24,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     marginRight: 4,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 5 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    ...cloudShadow.card,
   },
   tabPillSelected: {
     transform: [{ translateY: -2 }],
@@ -623,18 +638,13 @@ const styles = StyleSheet.create({
   tabPillTextSelected: {
     color: '#FFFFFF',
     fontWeight: '900',
-    textShadowColor: 'rgba(43,39,87,0.25)',
-    textShadowOffset: { width: 0, height: 1.5 },
-    textShadowRadius: 1,
   },
   tipCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF4D6',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#FFCF45',
+    backgroundColor: '#FFF0C7',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     borderRadius: 20,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
@@ -647,7 +657,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '800',
-    color: '#8A4B00',
+    color: '#B86E00',
     lineHeight: 21,
   },
   tablesContainer: {
@@ -656,16 +666,11 @@ const styles = StyleSheet.create({
   },
   tableCard: {
     borderRadius: 28,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 8,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     overflow: 'hidden',
     marginBottom: spacing.lg,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 4,
+    ...cloudShadow.card,
   },
   tableCardHeader: {
     flexDirection: 'row',
@@ -687,9 +692,8 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 2,
-    borderTopColor: 'rgba(255,255,255,0.6)',
-    borderBottomWidth: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     borderBottomColor: 'rgba(43,39,87,0.3)',
   },
   tableNumBadgeText: {
@@ -728,21 +732,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: 25,
     borderTopWidth: 2,
-    borderBottomWidth: 6,
   },
   autoPlayBtnActive: {
-    backgroundColor: '#FF7563',
-    borderTopColor: '#FF9F91',
-    borderBottomColor: '#CF4232',
+    backgroundColor: '#1F2340',
+    borderColor: '#1F2340',
   },
   autoPlayBtnText: {
     color: '#FFFFFF',
     fontSize: 16,
     lineHeight: 22,
     fontWeight: '900',
-    textShadowColor: 'rgba(43,39,87,0.3)',
-    textShadowOffset: { width: 0, height: 1.5 },
-    textShadowRadius: 1,
   },
   tableContainer: {
     width: '100%',
@@ -751,7 +750,7 @@ const styles = StyleSheet.create({
   tableHeadRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F6F2FC',
+    backgroundColor: '#F4F2FF',
     paddingVertical: 7,
     paddingHorizontal: 4,
     borderRadius: 14,
@@ -760,7 +759,7 @@ const styles = StyleSheet.create({
   colHeadText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#5F5A8E',
+    color: '#6B6F8E',
     textTransform: 'uppercase',
   },
   colIndexHeader: {},
@@ -798,15 +797,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#ECE4F7',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 5 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.card,
   },
   rowActiveGlow: {
     transform: [{ scale: 1.015 }],
@@ -822,14 +815,13 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 1.5,
-    borderTopColor: 'rgba(255,255,255,0.7)',
-    borderBottomWidth: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   indexCircleText: {
     fontSize: 16,
     fontWeight: '900',
-    color: '#5F5A8E',
+    color: '#6B6F8E',
   },
   equationBlocksRow: {
     flexDirection: 'row',
@@ -843,13 +835,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 3,
-    borderBottomWidth: 3,
   },
   equationNumText: {
     fontSize: 24,
     lineHeight: 32,
     fontWeight: '900',
-    color: '#2B2757',
+    color: '#1F2340',
   },
   equationOperator: {
     fontSize: 22,
@@ -864,18 +855,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
-    borderTopWidth: 2,
-    borderTopColor: 'rgba(255,255,255,0.45)',
-    borderBottomWidth: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   equationResultText: {
     fontSize: 22,
     lineHeight: 30,
     fontWeight: '900',
     color: '#FFFFFF',
-    textShadowColor: 'rgba(43,39,87,0.25)',
-    textShadowOffset: { width: 0, height: 1.5 },
-    textShadowRadius: 1,
   },
   reciteBubble: {
     flexDirection: 'row',
@@ -888,7 +875,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 21,
     fontWeight: '800',
-    color: '#5F5A8E',
+    color: '#6B6F8E',
     flexShrink: 1,
   },
   starBadge: {
@@ -896,7 +883,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    backgroundColor: '#FFF4D6',
+    backgroundColor: '#FFF0C7',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -906,9 +893,8 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    borderTopWidth: 2,
-    borderTopColor: 'rgba(255,255,255,0.45)',
-    borderBottomWidth: 4,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   tableFooterBar: {
     flexDirection: 'row',
@@ -916,8 +902,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: spacing.xs + 3,
     paddingHorizontal: spacing.sm,
-    borderTopWidth: 1.5,
-    borderTopColor: '#EFE7F8',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     gap: spacing.xs,
   },
   tableFooterEmoji: {
@@ -927,6 +913,6 @@ const styles = StyleSheet.create({
   tableFooterText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#5F5A8E',
+    color: '#6B6F8E',
   },
 });

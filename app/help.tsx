@@ -1,25 +1,28 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  useWindowDimensions,
-} from 'react-native';
-import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
+import { View, StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors } from '../src/theme/colors';
-import { spacing, radii, shadows } from '../src/theme/spacing';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
 import { soundEffects } from '../src/services/soundEffects';
-import { ClayBadgeToken, TokenTone } from '../src/components/SubjectBadgeIcons';
+import type { TokenTone } from '../src/components/SubjectBadgeIcons';
 import * as Art from '../src/components/art3d/Art3D';
 import { SUBJECT_CARD_ART } from '../src/utils/imageHelper';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-import { ClayPanel } from '../src/components/home/ClayKit';
+import { CloudEntrance, CloudFloat, CloudText, GlassCard } from '../src/components/cloud';
+import { cloudShadow, cloudSpace } from '../src/theme/cloudTheme';
+
+/** Soft icon bubble colour per token tone. */
+const BUBBLE: Record<TokenTone, string> = {
+  peach: '#FFE8DA',
+  sky: '#DCEBFF',
+  mint: '#DAF3E8',
+  gold: '#FFF0C7',
+  pink: '#FFE1E7',
+  lavender: '#ECE9FE',
+};
 
 interface FaqItem {
   q: string;
@@ -74,37 +77,45 @@ export default function HelpScreen() {
         contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
         showsVerticalScrollIndicator={false}
       >
-        <ClayPanel tone="yellow" radius={28} lip={7} style={styles.heroOuter} faceStyle={styles.heroCard}>
-          <View style={styles.heroArt}>
-            <ClayBadgeToken art={SUBJECT_CARD_ART.logic} tone="gold" size={64} />
-          </View>
-          <Text style={styles.heroTitle}>
-            {language === 'gu' ? 'અમે તમારી મદદ માટે અહીં છીએ' : language === 'hi' ? 'हम आपकी सहायता के लिए तैयार हैं' : 'Parent & Learner Support'}
-          </Text>
-          <Text style={styles.heroSub}>
-            {language === 'gu' ? 'Clevo Kids નો શ્રેષ્ઠ ઉપયોગ કરવા માટે નીચેના પ્રશ્નો વાંચો.' : language === 'hi' ? 'Clevo Kids का सर्वोत्तम उपयोग करने के लिए नीचे दिए गए प्रश्नों को पढ़ें।' : 'Find quick answers on classes, audio, printing, and child progress.'}
-          </Text>
-        </ClayPanel>
+        <CloudEntrance>
+          <GlassCard tint="peach" radius={32} padding={20} style={styles.heroCard}>
+            <CloudFloat style={styles.heroArt}>
+              <Image source={SUBJECT_CARD_ART.logic} contentFit="contain" style={styles.heroImg} />
+            </CloudFloat>
+            <View style={styles.heroText}>
+              <CloudText variant="h2" size={21}>
+                {language === 'gu' ? 'અમે તમારી મદદ માટે અહીં છીએ' : language === 'hi' ? 'हम आपकी सहायता के लिए तैयार हैं' : 'Parent & Learner Support'}
+              </CloudText>
+              <CloudText variant="body" color="#7A5A44">
+                {language === 'gu' ? 'Clevo Kids નો શ્રેષ્ઠ ઉપયોગ કરવા માટે નીચેના પ્રશ્નો વાંચો.' : language === 'hi' ? 'Clevo Kids का सर्वोत्तम उपयोग करने के लिए नीचे दिए गए प्रश्नों को पढ़ें।' : 'Find quick answers on classes, audio, printing, and child progress.'}
+              </CloudText>
+            </View>
+          </GlassCard>
+        </CloudEntrance>
 
-        <Text style={styles.sectionHeader}>
+        <CloudText variant="label" style={styles.sectionLabel} accessibilityRole="header">
           {language === 'gu' ? 'સામાન્ય પ્રશ્નોત્તરી' : language === 'hi' ? 'अक्सर पूछे जाने वाले सवाल' : 'Frequently Asked Questions'}
-        </Text>
+        </CloudText>
 
         <View style={styles.faqList}>
           {faqs.map((faq, idx) => (
-            <ClayPanel key={idx} index={Math.min(idx, 8)} radius={24} lip={6} style={styles.faqOuter} faceStyle={styles.faqCard}>
-              <View style={styles.faqHeaderRow}>
-                <View style={styles.faqIcon}>
-                  <ClayBadgeToken art={faq.art} tone={faq.tone} size={34} />
+            <CloudEntrance key={idx} index={Math.min(idx + 1, 8)}>
+              <GlassCard radius={26} padding={18} shadow="small">
+                <View style={styles.faqHeaderRow}>
+                  <View style={[styles.faqIcon, { backgroundColor: BUBBLE[faq.tone] }]}>
+                    <faq.art size={30} />
+                  </View>
+                  <CloudText variant="title" size={17} style={styles.faqQuestion}>
+                    {faq.q}
+                  </CloudText>
                 </View>
-                <Text style={styles.faqQuestion}>{faq.q}</Text>
-              </View>
-              <Text style={styles.faqAnswer}>{faq.a}</Text>
-            </ClayPanel>
+                <CloudText variant="body" style={styles.faqAnswer}>
+                  {faq.a}
+                </CloudText>
+              </GlassCard>
+            </CloudEntrance>
           ))}
         </View>
-
-        <View style={{ height: 90 }} />
       </ScrollView>
 
       <BottomNav activeTab="profile" />
@@ -118,36 +129,36 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 24,
-    maxWidth: 750,
+    paddingHorizontal: cloudSpace.screen,
+    paddingTop: 8,
+    paddingBottom: 130,
+    maxWidth: 680,
     alignSelf: 'center',
     width: '100%',
   },
   containerMobile: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: 18,
   },
-  heroCard: { padding: 20, alignItems: 'center' },
-  heroArt: {
-    marginBottom: 8,
-  },
-  heroTitle: { fontSize: 22, fontWeight: '900', color: '#6B3B00', marginBottom: 4, textAlign: 'center' },
-  heroSub: { fontSize: 15, color: '#7A4A00', textAlign: 'center', lineHeight: 21, fontWeight: '700' },
-  sectionHeader: { fontSize: 22, fontWeight: '900', color: '#2B2757', marginBottom: 12 },
-  faqList: { gap: 4 },
-  faqCard: { padding: 16 },
+  heroCard: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  heroArt: { width: 78, height: 78 },
+  heroImg: { width: 78, height: 78 },
+  heroText: { flex: 1, gap: 4 },
+  sectionLabel: { marginTop: cloudSpace.section, marginBottom: 10, marginLeft: 6 },
+  faqList: { gap: 12 },
   faqHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    gap: 12,
+    marginBottom: 10,
   },
   faqIcon: {
-    marginRight: 10,
+    width: 46,
+    height: 46,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...cloudShadow.chip,
   },
-  faqQuestion: { fontSize: 17, fontWeight: '900', color: '#2B2757', flex: 1 },
-  faqAnswer: { fontSize: 15, color: '#5F5A8E', lineHeight: 21, paddingLeft: 44, fontWeight: '600' },
-  heroOuter: { marginBottom: 20 },
-  faqOuter: { marginBottom: 8 },
+  faqQuestion: { flex: 1 },
+  faqAnswer: { paddingLeft: 58 },
 });

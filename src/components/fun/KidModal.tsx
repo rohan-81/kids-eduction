@@ -16,14 +16,12 @@ import {
   StyleProp,
   type ImageSourcePropType
 } from 'react-native';
-import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { KidTone } from '../../theme/kidTheme';
-import { clayInk, clayTones, kidToClayTone } from '../../theme/clayTheme';
+import { cloudColors, cloudFontFor, cloudRadii, cloudShadow } from '../../theme/cloudTheme';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { soundEffects } from '../../services/soundEffects';
 import { Glyph } from './KidIcons';
-import { FloatingSparkles } from './FloatingSparkles';
-import { ClaySparkle } from '../clay/ClaySparkle';
 import { ICON_3D_STAR, ICONS_3D, STORY_CHARACTER_IMAGES } from '../../utils/imageHelper';
 import * as Art from '../art3d/Art3D';
 import { Remote3DImage } from '../common/Remote3DImage';
@@ -60,35 +58,23 @@ const EMBLEM_ART: Record<string, React.FC<{ size?: number }>> = {
 };
 /** Emblem emojis -> SVG glyphs for system / warning popups. */
 const EMBLEM_GLYPHS: Record<string, { name: 'trash' | 'warning' | 'lock'; color: string }> = {
-  '🗑️': { name: 'trash', color: '#CF4232' },
+  '🗑️': { name: 'trash', color: '#F0556F' },
   '⚠️': { name: 'warning', color: '#B86A00' },
 };
 
 const useNative = Platform.OS !== 'web';
 const EMBLEM = 92;
-/** Celebration header (rays + gold glow + big emblem) height. */
-const HERO = 150;
-const HERO_ART = 104;
-const RAY_SIZE = 360;
+const HERO_ART = 112;
 
-/** Glow colour behind a celebration emblem. */
-const GLOW: Record<KidTone, string> = {
-  sky: '#8ED7FF',
-  sun: '#FFD65A',
-  coral: '#FFB0A3',
-  mint: '#B5EBA6',
-  lavender: '#CDBDFF',
-  white: '#FFE48A',
+/** Soft tile tint behind system glyphs, per tone. */
+const TONE_TINT: Record<KidTone, string> = {
+  sky: '#DCEBFF',
+  sun: '#FFF0C7',
+  coral: '#FFE1E7',
+  mint: '#DAF3E8',
+  lavender: '#E6E2FD',
+  white: '#F1EFFF',
 };
-
-const RAY_PATH = (() => {
-  const R = RAY_SIZE / 2;
-  return Array.from({ length: 16 }, (_, i) => {
-    const a0 = (i * 22.5 * Math.PI) / 180;
-    const a1 = ((i * 22.5 + 10) * Math.PI) / 180;
-    return `M${R} ${R} L${(R + Math.cos(a0) * R).toFixed(1)} ${(R + Math.sin(a0) * R).toFixed(1)} L${(R + Math.cos(a1) * R).toFixed(1)} ${(R + Math.sin(a1) * R).toFixed(1)} Z`;
-  }).join(' ');
-})();
 
 export interface KidModalProps {
   visible: boolean;
@@ -104,7 +90,7 @@ export interface KidModalProps {
   title?: string;
   subtitle?: string;
   children?: React.ReactNode;
-  /** Celebration look (A2 reward): turning rays, gold glow, coral ribbon title, twinkles. */
+  /** Celebration look (P3 reward): bigger floating 3D art, title in a tilted sun block between two gold stars. */
   sparkles?: boolean;
   maxWidth?: number;
   scrollEnabled?: boolean;
@@ -113,13 +99,11 @@ export interface KidModalProps {
 }
 
 /**
- * Shared A2 "Toy-box Clay" popup shell:
- *   - dim lilac backdrop that fades in, cream clay card (white rim, thick warm lip, one soft shadow)
- *     that springs in
- *   - default: round clay emblem in the tone colour popping out of the top edge
- *   - `sparkles` (victory / reward): slowly turning gold rays + glow behind a big emblem,
- *     a coral ribbon carrying the title across the card top, twinkling sparkles
- *   - white clay close badge with an ink ✕
+ * Shared P3 "Cloud Glass" popup shell:
+ *   - navy 48% dim that fades in; white -> #F4F2FF card (radius 38, one soft shadow) springs 0.85 -> 1
+ *   - 3D emblem art floats over the card's top edge (+/-4px); system glyphs (trash / warning) sit in a tinted tile
+ *   - `sparkles` (victory / reward): bigger art, title in a tilted sun block between two gold stars
+ *   - round white glass close button
  * Loops stop when the OS asks for reduced motion.
  */
 export const KidModal: React.FC<KidModalProps> = ({
@@ -140,11 +124,9 @@ export const KidModal: React.FC<KidModalProps> = ({
 }) => {
   const language = useContext(SettingsContext)?.language ?? 'en';
   const reduceMotion = useReduceMotion();
-  const clay = clayTones[kidToClayTone[tone] ?? 'yellow'];
   const fade = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(0)).current;
   const wobble = useRef(new Animated.Value(0)).current;
-  const spin = useRef(new Animated.Value(0)).current;
 
   // Resolve 3D icon for common game/lesson emblems if no custom emblemImage is provided
   const resolvedImage =
@@ -192,19 +174,14 @@ export const KidModal: React.FC<KidModalProps> = ({
         ])
       ),
     ];
-    if (sparkles) {
-      loops.push(Animated.loop(Animated.timing(spin, { toValue: 1, duration: 24000, easing: Easing.linear, useNativeDriver: useNative })));
-    }
     loops.forEach((l) => l.start());
     return () => loops.forEach((l) => l.stop());
-  }, [visible, reduceMotion, sparkles, fade, pop, wobble, spin]);
+  }, [visible, reduceMotion, fade, pop, wobble]);
 
   if (!visible) return null;
 
-  const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.88, 1] });
-  const emblemY = wobble.interpolate({ inputRange: [0, 1], outputRange: [0, -5] });
-  const emblemRotate = wobble.interpolate({ inputRange: [0, 1], outputRange: ['-3deg', '3deg'] });
-  const rayRotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] });
+  const emblemY = wobble.interpolate({ inputRange: [0, 1], outputRange: [4, -4] });
 
   const close = () => {
     if (!onClose) return;
@@ -214,22 +191,27 @@ export const KidModal: React.FC<KidModalProps> = ({
 
   const hasEmblem = Boolean(emblem || resolvedImage || emblemIcon);
   const celebrate = sparkles;
-  const ribbon = celebrate && Boolean(title);
-  const glow = GLOW[tone] ?? GLOW.sun;
+  // System / warning popups (trash, warning) show their glyph in a tinted tile inside the card;
+  // everything else floats its 3D art over the card's top edge.
+  const tileEmblem = hasEmblem && !celebrate && !resolvedImage && !emblemIcon && !vectorEmblem && Boolean(glyphEmblem);
+  const floatEmblem = hasEmblem && !tileEmblem;
+  const artBox = celebrate ? HERO_ART + 16 : EMBLEM;
+  const overlap = floatEmblem ? Math.round(artBox * 0.55) : 0;
+  const tint = TONE_TINT[tone] ?? TONE_TINT.sun;
 
   const renderEmblemArt = (big: boolean) =>
     resolvedImage ? (
       <Remote3DImage
         source={resolvedImage}
         style={big ? styles.heroImg : styles.emblemImg}
-        fallback={emblem ? <Text style={{ fontSize: big ? 64 : 40 }}>{emblem}</Text> : null}
+        fallback={emblem ? <Text style={{ fontSize: big ? 64 : 48 }}>{emblem}</Text> : null}
       />
     ) : emblemIcon ? (
       emblemIcon
     ) : vectorEmblem ? (
-      React.createElement(vectorEmblem, { size: big ? 92 : 58 })
+      React.createElement(vectorEmblem, { size: big ? 100 : 76 })
     ) : glyphEmblem ? (
-      <Glyph name={glyphEmblem.name} size={big ? 60 : 40} color={glyphEmblem.color} strokeWidth={2.6} />
+      <Glyph name={glyphEmblem.name} size={big ? 52 : 32} color={glyphEmblem.color} strokeWidth={2.4} />
     ) : (
       <Text style={big ? styles.heroEmoji : styles.emblemEmoji}>{emblem}</Text>
     );
@@ -242,12 +224,12 @@ export const KidModal: React.FC<KidModalProps> = ({
       hitSlop={8}
       style={({ pressed }) => [
         styles.closeBadge,
-        celebrate ? styles.closeBadgeHero : styles.closeBadgeCard,
+        { top: 14 },
         pressed && styles.closeBadgePressed,
         webStyle({ cursor: 'pointer' }),
       ]}
     >
-      <Glyph name="close" size={18} color={clayInk.ink} strokeWidth={3.4} />
+      <Glyph name="close" size={18} color={cloudColors.navy} strokeWidth={3} />
     </Pressable>
   ) : null;
 
@@ -271,99 +253,64 @@ export const KidModal: React.FC<KidModalProps> = ({
           <Animated.View
             style={[
               styles.cardWrap,
-              celebrate ? styles.cardWrapHero : hasEmblem ? styles.cardWrapEmblem : null,
               webStyle({ willChange: 'transform' }),
-              { maxWidth, transform: [{ scale }] },
+              { maxWidth, marginTop: overlap, transform: [{ scale }] },
             ]}
           >
-            {celebrate ? (
-              <View style={styles.hero} pointerEvents="none">
-                <Animated.View style={[styles.rays, { transform: [{ rotate: rayRotate }] }]}>
-                  <Svg width={RAY_SIZE} height={RAY_SIZE}>
-                    <Defs>
-                      <RadialGradient id="kidModalRayFade" cx="50%" cy="50%" rx="50%" ry="50%">
-                        <Stop offset="0.12" stopColor={glow} stopOpacity="0.55" />
-                        <Stop offset="0.62" stopColor={glow} stopOpacity="0" />
-                      </RadialGradient>
-                    </Defs>
-                    <Path d={RAY_PATH} fill="url(#kidModalRayFade)" />
-                  </Svg>
-                </Animated.View>
-                <View style={styles.heroGlow}>
-                  <Svg width="100%" height="100%">
-                    <Defs>
-                      <RadialGradient id="kidModalGlow" cx="50%" cy="50%" rx="50%" ry="50%">
-                        <Stop offset="0" stopColor="#FFF4C2" stopOpacity="0.95" />
-                        <Stop offset="0.45" stopColor={glow} stopOpacity="0.55" />
-                        <Stop offset="1" stopColor={glow} stopOpacity="0" />
-                      </RadialGradient>
-                    </Defs>
-                    <Rect width="100%" height="100%" fill="url(#kidModalGlow)" />
-                  </Svg>
-                </View>
-                <ClaySparkle size={22} color="#FFFFFF" style={{ top: 18, left: '20%' }} twinkle={reduceMotion ? undefined : wobble} />
-                <ClaySparkle size={16} color="#FFE48A" style={{ top: 70, left: '12%' }} />
-                <ClaySparkle size={20} color="#FFE48A" style={{ top: 26, right: '18%' }} />
-                <ClaySparkle size={14} color="#FFFFFF" style={{ top: 92, right: '13%' }} twinkle={reduceMotion ? undefined : wobble} />
-                {hasEmblem ? (
-                  <Animated.View style={[styles.heroArt, { transform: [{ translateY: emblemY }, { rotate: emblemRotate }] }]}>
-                    {renderEmblemArt(true)}
-                  </Animated.View>
-                ) : null}
-              </View>
-            ) : null}
-
             <View
               style={[
                 styles.card,
-                { paddingTop: ribbon ? 56 : celebrate ? 30 : hasEmblem ? EMBLEM / 2 + 18 : 30 },
-                Platform.OS === 'web'
-                  ? webStyle({ boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.7), 4px 16px 28px rgba(50, 35, 90, 0.26)' })
-                  : styles.cardNativeShadow,
+                { paddingTop: floatEmblem ? overlap + (celebrate ? 14 : 10) : 28 },
                 cardStyle,
               ]}
               accessibilityViewIsModal
             >
-              {celebrate ? <FloatingSparkles count={6} seed={7} size={14} opacity={0.45} /> : null}
-              {title && !ribbon ? <Text style={styles.title} accessibilityRole="header">{title}</Text> : null}
-              {subtitle ? <Text style={[styles.subtitle, ribbon && styles.subtitleHero]}>{subtitle}</Text> : null}
+              <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                <Svg width="100%" height="100%">
+                  <Defs>
+                    <LinearGradient id="kidModalCard" x1="0" y1="0" x2="0" y2="1">
+                      <Stop offset="0" stopColor={cloudColors.popupTop} />
+                      <Stop offset="1" stopColor={cloudColors.popupBottom} />
+                    </LinearGradient>
+                  </Defs>
+                  <Rect width="100%" height="100%" rx={cloudRadii.popup} ry={cloudRadii.popup} fill="url(#kidModalCard)" />
+                </Svg>
+              </View>
+              {tileEmblem ? (
+                <View style={[styles.glyphTile, { backgroundColor: tint }]}>{renderEmblemArt(false)}</View>
+              ) : null}
+              {title ? (
+                celebrate ? (
+                  <View style={styles.celebrateTitleRow}>
+                    <Glyph name="star" size={28} color={cloudColors.gold} strokeWidth={0} />
+                    <View style={styles.titleBlock}>
+                      <Text style={[styles.title, styles.titleHero, cloudFontFor(title, 'extrabold')]} accessibilityRole="header">
+                        {title}
+                      </Text>
+                    </View>
+                    <Glyph name="star" size={28} color={cloudColors.gold} strokeWidth={0} />
+                  </View>
+                ) : (
+                  <Text style={[styles.title, cloudFontFor(title, 'extrabold')]} accessibilityRole="header">
+                    {title}
+                  </Text>
+                )
+              ) : null}
+              {subtitle ? <Text style={[styles.subtitle, cloudFontFor(subtitle, 'medium')]}>{subtitle}</Text> : null}
               {children}
             </View>
 
-            {ribbon ? (
-              <View style={styles.ribbonRow} pointerEvents="none">
-                <Svg width={44} height={46} viewBox="0 0 44 46" style={[styles.ribbonTail, styles.ribbonTailLeft]}>
-                  <Path d="M44 0 H0 L12 23 L0 46 H44 Z" fill={clayTones.coral.d} />
-                </Svg>
-                <Svg width={44} height={46} viewBox="0 0 44 46" style={[styles.ribbonTail, styles.ribbonTailRight]}>
-                  <Path d="M0 0 H44 L32 23 L44 46 H0 Z" fill={clayTones.coral.d} />
-                </Svg>
-                <View style={styles.ribbon}>
-                  <Text
-                    style={styles.ribbonText}
-                    numberOfLines={2}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.7}
-                    accessibilityRole="header"
-                  >
-                    {title}
-                  </Text>
-                </View>
-              </View>
-            ) : null}
-
-            {!celebrate && hasEmblem ? (
+            {floatEmblem ? (
               <Animated.View
                 pointerEvents="none"
                 style={[
                   styles.emblem,
-                  { backgroundColor: clay.hi, borderBottomColor: clay.d },
-                  { transform: [{ translateY: emblemY }, { rotate: emblemRotate }] },
+                  { width: artBox, height: artBox, top: -overlap },
+                  { transform: [{ translateY: emblemY }] },
                 ]}
               >
-                <View style={[styles.emblemInner, { backgroundColor: tone === 'white' ? '#FFFFFF' : clay.c }]} />
-                <View style={styles.emblemGloss} />
-                {renderEmblemArt(false)}
+                {celebrate ? <View style={[styles.heroGlow, { width: artBox + 40, height: artBox + 40, borderRadius: (artBox + 40) / 2 }]} /> : null}
+                {renderEmblemArt(celebrate)}
               </Animated.View>
             ) : null}
 
@@ -376,18 +323,16 @@ export const KidModal: React.FC<KidModalProps> = ({
   );
 };
 
-const CARD_LIP = '#E2C9A4';
-
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(40, 30, 90, 0.66)',
+    backgroundColor: cloudColors.dim,
   },
   scroll: {
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 18,
+    paddingHorizontal: 22,
     paddingVertical: 40,
   },
   scrollCompact: {
@@ -397,58 +342,20 @@ const styles = StyleSheet.create({
   cardWrap: {
     width: '100%',
   },
-  cardWrapEmblem: {
-    marginTop: EMBLEM / 2,
-  },
-  cardWrapHero: {
-    marginTop: 0,
-  },
+  // White -> #F4F2FF popup (radius 38) with one soft shadow.
   card: {
-    backgroundColor: '#FFF6E8',
-    borderRadius: 32,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 8,
-    borderBottomColor: CARD_LIP,
+    backgroundColor: cloudColors.popupBottom,
+    borderRadius: cloudRadii.popup,
     paddingHorizontal: 22,
     paddingBottom: 22,
     alignItems: 'center',
-    overflow: 'hidden',
     gap: 12,
-  },
-  cardNativeShadow: {
-    shadowColor: '#32235A',
-    shadowOffset: { width: 4, height: 14 },
-    shadowOpacity: 0.24,
-    shadowRadius: 22,
-    elevation: 12,
-  },
-  // Celebration header
-  hero: {
-    height: HERO,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rays: {
-    position: 'absolute',
-    width: RAY_SIZE,
-    height: RAY_SIZE,
-    top: HERO / 2 - RAY_SIZE / 2,
-    alignSelf: 'center',
+    ...cloudShadow.popup,
   },
   heroGlow: {
     position: 'absolute',
-    width: 220,
-    height: 200,
-    top: HERO / 2 - 100,
     alignSelf: 'center',
-  },
-  heroArt: {
-    width: HERO_ART + 16,
-    height: HERO_ART + 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: -14,
+    backgroundColor: 'rgba(255,255,255,0.35)',
   },
   heroImg: {
     width: HERO_ART,
@@ -457,151 +364,80 @@ const styles = StyleSheet.create({
   heroEmoji: {
     fontSize: 72,
   },
-  // Default round clay emblem
+  // 3D art floating over the card's top edge.
   emblem: {
     position: 'absolute',
-    top: -EMBLEM / 2,
     alignSelf: 'center',
-    width: EMBLEM,
-    height: EMBLEM,
-    borderRadius: EMBLEM / 2,
-    borderWidth: 4,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 14,
-  },
-  emblemInner: {
-    position: 'absolute',
-    left: 6,
-    right: 0,
-    top: 8,
-    bottom: 0,
-    borderTopLeftRadius: EMBLEM,
-    borderTopRightRadius: EMBLEM,
-    borderBottomLeftRadius: EMBLEM,
-    borderBottomRightRadius: EMBLEM,
-    opacity: 0.55,
-  },
-  emblemGloss: {
-    position: 'absolute',
-    top: 7,
-    left: 14,
-    width: 30,
-    height: 14,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.6)',
-    transform: [{ rotate: '-24deg' }],
   },
   emblemEmoji: {
-    fontSize: 46,
+    fontSize: 56,
   },
   emblemImg: {
-    width: 58,
-    height: 58,
-    borderRadius: 14,
+    width: EMBLEM,
+    height: EMBLEM,
   },
-  // Coral ribbon title (celebration)
-  ribbonRow: {
-    position: 'absolute',
-    top: HERO - 28,
-    left: -14,
-    right: -14,
-    alignItems: 'center',
-  },
-  ribbonTail: {
-    position: 'absolute',
-    top: 16,
-  },
-  ribbonTailLeft: {
-    left: 0,
-  },
-  ribbonTailRight: {
-    right: 0,
-  },
-  ribbon: {
-    width: '86%',
-    paddingHorizontal: 20,
-    paddingVertical: 6,
-    minHeight: 64,
+  // Tinted tile for system glyphs (delete / warning).
+  glyphTile: {
+    width: 64,
+    height: 64,
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: clayTones.coral.c,
-    borderTopWidth: 2.5,
-    borderTopColor: clayTones.coral.hi,
-    borderBottomWidth: 7,
-    borderBottomColor: '#B9362A',
+    marginBottom: 2,
   },
-  ribbonText: {
-    fontSize: 28,
-    lineHeight: 37,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    textShadowColor: '#B9362A',
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 1,
+  celebrateTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    maxWidth: '100%',
   },
-  // Close badge
+  titleBlock: {
+    backgroundColor: '#FFE08A',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingBottom: 2,
+    transform: [{ rotate: '-2deg' }],
+    flexShrink: 1,
+  },
+  // Round white glass close button
   closeBadge: {
     position: 'absolute',
-    right: 12,
+    right: 14,
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 1.5,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.white.d,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 5,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 5 },
-    shadowOpacity: 0.16,
-    shadowRadius: 8,
-    elevation: 15,
-  },
-  closeBadgeCard: {
-    top: 12,
-  },
-  closeBadgeHero: {
-    top: 8,
-    right: 4,
+    ...cloudShadow.small,
   },
   closeBadgePressed: {
-    transform: [{ scale: 0.96 }, { translateY: 2 }],
-    borderBottomWidth: 3,
+    transform: [{ scale: 0.94 }],
   },
   title: {
     fontSize: 24,
-    fontWeight: '900',
-    color: clayInk.ink,
+    color: cloudColors.navy,
     textAlign: 'center',
-    lineHeight: 32,
-    letterSpacing: -0.2,
+    lineHeight: 31,
+    letterSpacing: -0.3,
+    paddingHorizontal: 30,
+  },
+  titleHero: {
+    fontSize: 28,
+    lineHeight: 36,
+    paddingHorizontal: 0,
   },
   subtitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: clayInk.sub,
+    fontSize: 15,
+    color: cloudColors.grey,
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 22,
     marginTop: -4,
-  },
-  subtitleHero: {
-    fontSize: 20,
-    lineHeight: 28,
-    fontWeight: '900',
-    color: clayInk.ink,
-    marginTop: 0,
   },
 });

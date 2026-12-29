@@ -13,6 +13,8 @@ setTimeout(() => {
   NativeSplash.hideAsync().catch(() => {});
 }, 2500);
 import { Image as ExpoImage } from 'expo-image';
+import { useFonts } from 'expo-font';
+import { cloudFontAssets } from '../src/theme/cloudFonts';
 import { AppProvider, useSettings } from '../src/context/AppContext';
 import { kidPalette, kidSizes } from '../src/theme/kidTheme';
 import { crashReportingService } from '../src/services/crashReportingService';
@@ -280,6 +282,8 @@ const crashStyles = StyleSheet.create({
 
 export default function RootLayout() {
   const reduceMotion = useReduceMotion();
+  // Cloud Glass fonts (Montserrat + Anek Gujarati). Render once loaded, or on error fall back to system fonts.
+  const [fontsLoaded, fontError] = useFonts(cloudFontAssets);
   // Initialize crash reporting, offline media pack, native TTS voices, and backend warm-up
   useEffect(() => {
     crashReportingService.init();
@@ -405,6 +409,8 @@ export default function RootLayout() {
       };
     }
   }, []);
+
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <CrashErrorBoundary>

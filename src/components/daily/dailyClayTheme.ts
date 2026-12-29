@@ -1,9 +1,10 @@
-import { clayTones, type ClayTone } from '../../theme/clayTheme';
+import type { ClayTone } from '../../theme/clayTheme';
+import { cloudColors, cloudTints, type CloudTint } from '../../theme/cloudTheme';
 import type { DailyGame } from '../../utils/dailyGames';
 
 /**
- * A2 clay colours for the daily games (saturated toy-box bodies; the shared dailyGameTheme keeps
- * the art + pastel values other screens use). Same shape as dailyGameTheme for drop-in use.
+ * P3 Cloud Glass colours for the daily game cards: soft pastel tint faces with a white glass edge,
+ * navy ink and the peach CTA. Same shape as before (`tone` kept for older callers).
  */
 export interface DailyClayColors {
   fill: string;
@@ -16,25 +17,28 @@ export interface DailyClayColors {
   tone: ClayTone;
 }
 
-const make = (t: ClayTone): DailyClayColors => ({
-  fill: t.c,
-  border: t.hi,
-  lip: t.d,
-  ink: t.ink,
-  cta: t.c,
-  ctaLip: t.d,
-  ctaInk: '#FFFFFF',
-  tone: t,
-});
-
-export const dailyClayTheme: Record<DailyGame, DailyClayColors> = {
-  scale: make(clayTones.green),
-  count: make(clayTones.pink),
-  picture: make(clayTones.purple),
-  riddle: make(clayTones.orange),
-  story: make(clayTones.sky),
-  map: make(clayTones.teal),
-  festival: make(clayTones.coral),
+const make = (tint: Exclude<CloudTint, 'glass'>): DailyClayColors => {
+  const [light, fill] = cloudTints[tint];
+  return {
+    fill,
+    border: '#FFFFFF',
+    lip: fill,
+    ink: cloudColors.navy,
+    cta: cloudColors.peach,
+    ctaLip: cloudColors.peach,
+    ctaInk: cloudColors.navy,
+    tone: { c: fill, hi: light, lo: fill, d: fill, ink: cloudColors.navy },
+  };
 };
 
-export const goldenClayTheme: DailyClayColors = make(clayTones.yellow);
+export const dailyClayTheme: Record<DailyGame, DailyClayColors> = {
+  scale: make('mint'),
+  count: make('rose'),
+  picture: make('lav'),
+  riddle: make('peach'),
+  story: make('blue'),
+  map: make('mint'),
+  festival: make('sun'),
+};
+
+export const goldenClayTheme: DailyClayColors = make('sun');

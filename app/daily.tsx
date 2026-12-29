@@ -3,7 +3,7 @@ import { ActivityIndicator, Animated, Easing, Platform, Pressable, ScrollView, S
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
-import Svg, { Circle, Path, Polygon } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 import { DailyMysteryBox } from '../src/components/home/DailyMysteryBox';
 import { DailyChallengeCard } from '../src/components/home/HomeSubjectCardsGrid';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
@@ -27,7 +27,8 @@ import { DailyVisual3D } from '../src/components/daily/DailyVisual3D';
 import { SunArt } from '../src/components/art3d/Art3D';
 import { useScreenActive } from '../src/hooks/useScreenActive';
 import { useReduceMotion } from '../src/hooks/useReduceMotion';
-import { clayInk, clayTones } from '../src/theme/clayTheme';
+import { cloudColors, cloudFont, cloudShadow, cloudSpace } from '../src/theme/cloudTheme';
+import { useCloudStyles } from '../src/components/games/useCloudStyles';
 
 const DISPLAY_ORDER: DailyGame[] = ['scale', 'count', 'picture', 'riddle', 'story', 'map', 'festival'];
 const LION_MASCOT = require('../assets/images/3d_style/avatar_3d_lion.webp');
@@ -55,6 +56,7 @@ function sumWeek(results: DailyResults, start: number) {
 }
 
 const DailyCountdownClock = memo(function DailyCountdownClock({ language, compact }: { language: 'gu' | 'hi' | 'en'; compact: boolean }) {
+  const styles = useCloudStyles(baseStyles);
   const [remainingSeconds, setRemainingSeconds] = useState(() => dailyClock().remainingSeconds);
   useFocusEffect(useCallback(() => {
     setRemainingSeconds(dailyClock().remainingSeconds);
@@ -80,6 +82,7 @@ const DailyCountdownClock = memo(function DailyCountdownClock({ language, compac
 
 export default function DailyScreen() {
   const router = useRouter();
+  const styles = useCloudStyles(baseStyles);
   const { width } = useWindowDimensions();
   const compact = width < 380;
   const ultraCompact = width < 340;
@@ -234,10 +237,10 @@ export default function DailyScreen() {
 
   const topFamilyStars = Math.max(1, familyBoard[0]?.stars ?? 1);
   const boardLinks = [
-    { view: 'podium', icon: <Image source={REWARD_ART.trophy} style={styles.boardChipImg} contentFit="contain" />, title: ui.podiumTitle, sub: ui.thisWeekTab, tone: clayTones.yellow.c, border: clayTones.yellow.hi, lip: clayTones.yellow.d, ink: clayTones.yellow.ink },
-    { view: 'world', icon: <Image source={GLOBE_3D} style={styles.boardChipImg} contentFit="contain" />, title: ui.worldTitle, sub: ui.countryRace, tone: clayTones.sky.c, border: clayTones.sky.hi, lip: clayTones.sky.d, ink: clayTones.sky.ink },
-    { view: 'winners', icon: <Image source={CROWN_3D} style={styles.boardChipImg} contentFit="contain" />, title: ui.winnersTitle, sub: ui.todayWinners, tone: clayTones.purple.c, border: clayTones.purple.hi, lip: clayTones.purple.d, ink: '#FFFFFF' },
-    { view: 'league', icon: <SunArt size={26} />, title: ui.leagueSuffix, sub: ui.promoZone, tone: clayTones.green.c, border: clayTones.green.hi, lip: clayTones.green.d, ink: clayTones.green.ink },
+    { view: 'podium', icon: <Image source={REWARD_ART.trophy} style={styles.boardChipImg} contentFit="contain" />, title: ui.podiumTitle, sub: ui.thisWeekTab, tone: cloudColors.sun, border: '#FFFFFF', lip: cloudColors.sun, ink: cloudColors.navy },
+    { view: 'world', icon: <Image source={GLOBE_3D} style={styles.boardChipImg} contentFit="contain" />, title: ui.worldTitle, sub: ui.countryRace, tone: cloudColors.blue, border: '#FFFFFF', lip: cloudColors.blue, ink: cloudColors.navy },
+    { view: 'winners', icon: <Image source={CROWN_3D} style={styles.boardChipImg} contentFit="contain" />, title: ui.winnersTitle, sub: ui.todayWinners, tone: cloudColors.lav, border: '#FFFFFF', lip: cloudColors.lav, ink: cloudColors.navy },
+    { view: 'league', icon: <SunArt size={26} />, title: ui.leagueSuffix, sub: ui.promoZone, tone: cloudColors.mint, border: '#FFFFFF', lip: cloudColors.mint, ink: cloudColors.navy },
   ] as const;
 
   const dayUnit = weekDoneDays === 1 ? ui.streakDayOne : ui.streakDays;
@@ -258,16 +261,19 @@ export default function DailyScreen() {
           </View>
         </View>
 
-        {/* Coral clay hero (A2 home 'Today\'s game' banner): stripes + sparkles in one static SVG */}
+        {/* P3 indigo featured banner (07_daily): soft gradient + two light circles in one static SVG */}
         <View style={[styles.hero, wide && styles.heroWide, compact && styles.heroCompact]}>
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
             <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 400 230">
-              <Path d="M0,0 L400,0 L400,96 Q300,40 180,70 Q80,96 0,60 Z" fill="#FFFFFF" opacity="0.12" />
-              <Path d="M-20,230 L60,0 L90,0 L10,230 Z M90,230 L170,0 L188,0 L108,230 Z M250,230 L330,0 L346,0 L266,230 Z" fill="#FFFFFF" opacity="0.07" />
-              <Circle cx="352" cy="46" r="70" fill="#FFD36E" opacity="0.32" />
-              <Polygon points="232,30 235,38 243,39 237,44 239,52 232,48 225,52 227,44 221,39 229,38" fill="#FFFFFF" opacity="0.85" />
-              <Polygon points="300,168 302,173 307,174 303,177 304,182 300,179 296,182 297,177 293,174 298,173" fill="#FFFFFF" opacity="0.75" />
-              <Circle cx="190" cy="196" r="4" fill="#FFFFFF" opacity="0.6" />
+              <Defs>
+                <LinearGradient id="dailyHeroGrad" x1="0" y1="0" x2="1" y2="1">
+                  <Stop offset="0" stopColor={cloudColors.indigoTop} />
+                  <Stop offset="1" stopColor={cloudColors.indigoBottom} />
+                </LinearGradient>
+              </Defs>
+              <Rect x="0" y="0" width="400" height="230" fill="url(#dailyHeroGrad)" />
+              <Circle cx="352" cy="40" r="78" fill="#FFFFFF" opacity="0.1" />
+              <Circle cx="40" cy="214" r="46" fill="#FFFFFF" opacity="0.07" />
             </Svg>
           </View>
 
@@ -330,7 +336,7 @@ export default function DailyScreen() {
 
         {/* Weekly Sticker Reward Banner */}
         {sticker && (
-          <ClayPressCard accessibilityLabel={extraLabels[language].sticker} colors={goldenClayTheme} lip={5}
+          <ClayPressCard accessibilityLabel={extraLabels[language].sticker} colors={goldenClayTheme} lip={0}
             faceStyle={styles.mission} onPress={() => {
               void unlockDailyStreakSticker(sticker.id).then(granted => { if (granted) router.push('/stickers'); });
             }}>
@@ -422,7 +428,7 @@ export default function DailyScreen() {
               <Text style={styles.label}>{copy.retry}</Text>
             </Pressable>
           </View>
-        ) : !results && <ActivityIndicator color={clayTones.coral.d} />}
+        ) : !results && <ActivityIndicator color={cloudColors.indigo} />}
 
         {/* Responsive Symmetrical Diorama Game Cards */}
         <View style={styles.sectionHeader}>
@@ -457,7 +463,7 @@ export default function DailyScreen() {
               <ClayPressCard
                 key={game}
                 colors={tone}
-                lip={6}
+                lip={0}
                 style={[styles.gridCard, colStyle, isFestival && styles.gridCardFull]}
                 faceStyle={[
                   styles.gameFace,
@@ -539,13 +545,9 @@ export default function DailyScreen() {
                     isFestival && styles.festivalCta,
                     done
                       ? styles.cardCtaDone
-                      : {
-                        backgroundColor: tone.tone.c,
-                        borderTopColor: tone.tone.hi,
-                        borderBottomColor: tone.tone.d,
-                      },
+                      : null,
                   ]}>
-                    <Text style={[styles.cardCtaText, !done && { textShadowColor: tone.tone.d }, done && styles.cardCtaDoneText]} numberOfLines={1}>
+                    <Text style={[styles.cardCtaText, done && styles.cardCtaDoneText]} numberOfLines={1}>
                       {done
                         ? `✓ ${formatNumberDigits(stars, language)} ${starLabel}`
                         : `▶ ${ui.play}`}
@@ -568,7 +570,7 @@ export default function DailyScreen() {
                 styles.boardChipCard,
                 ultraCompact && styles.boardChipCardFull,
                 desktop && styles.boardChipCardWide,
-                { backgroundColor: item.tone, borderColor: item.tone, borderTopColor: item.border, borderBottomColor: item.lip },
+                { backgroundColor: item.tone, borderColor: item.border },
               ]}
             >
               <View style={styles.boardEmojiOrb}>
@@ -600,7 +602,7 @@ export default function DailyScreen() {
                   <View style={styles.familyBarWrap}>
                     <Text style={styles.familyChildName} numberOfLines={1}>{child.nickname}</Text>
                     <View style={styles.familyBarTrack}>
-                      <View style={[styles.familyBarFill, { width: `${barPct}%`, backgroundColor: idx === 0 ? clayTones.orange.c : clayTones.purple.c }]} />
+                      <View style={[styles.familyBarFill, { width: `${barPct}%`, backgroundColor: idx === 0 ? cloudColors.peach : cloudColors.indigo }]} />
                     </View>
                   </View>
                   <Text style={styles.familyStarCount}>⭐ {formatNumberDigits(child.stars, language)}</Text>
@@ -612,13 +614,13 @@ export default function DailyScreen() {
         )}
 
         <DailyChallengeCard language={language} />
-        <ClayPressCard accessibilityLabel={copy.missions} colors={dailyClayTheme.story} lip={5}
+        <ClayPressCard accessibilityLabel={copy.missions} colors={dailyClayTheme.story} lip={0}
           faceStyle={styles.mission} onPress={() => router.push('/missions')}>
           <View style={styles.stickerBadge}>
             <Image source={REWARD_ART.trophy} style={styles.missionArt} contentFit="contain" />
           </View>
           <Text style={[styles.label, styles.missionTitle]}>{copy.missions}</Text>
-          <Glyph name="next" size={21} color="#FFFFFF" strokeWidth={2.5} />
+          <Glyph name="next" size={21} color={cloudColors.navy} strokeWidth={2.5} />
         </ClayPressCard>
         <DailyMysteryBox language={language} />
       </ScrollView>
@@ -627,70 +629,67 @@ export default function DailyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: 'transparent' },
   flexOne: { flex: 1, minWidth: 0 },
   header: { width: '100%', maxWidth: 980, alignSelf: 'center' },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingRight: 12 },
-  content: { gap: 15, paddingHorizontal: 14, paddingBottom: 132, width: '100%', maxWidth: 980, alignSelf: 'center' },
-  contentCompact: { gap: 12, paddingHorizontal: 10 },
+  content: { gap: 16, paddingHorizontal: cloudSpace.screen, paddingBottom: 132, width: '100%', maxWidth: 980, alignSelf: 'center' },
+  contentCompact: { gap: 12, paddingHorizontal: 14 },
   questStrip: {
     flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8,
-    backgroundColor: '#FFFFFF', borderRadius: 22, paddingHorizontal: 13, paddingVertical: 9,
-    borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: clayTones.white.d,
+    backgroundColor: cloudColors.glass, borderRadius: 24, paddingHorizontal: 14, paddingVertical: 10,
+    borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small,
   },
   questLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 180 },
   questWave: { fontSize: 18 },
-  questHello: { flex: 1, fontSize: 16, fontWeight: '900', color: clayInk.ink },
+  questHello: { flex: 1, fontSize: 15, lineHeight: 20, ...cloudFont('bold'), color: cloudColors.navy },
   questHelloCompact: { fontSize: 15 },
   questAgeBadge: {
-    backgroundColor: clayTones.green.c, borderBottomColor: clayTones.green.d, borderBottomWidth: 3,
-    borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, flexShrink: 0, minWidth: 72, alignItems: 'center',
+    backgroundColor: cloudColors.navy, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6,
+    flexShrink: 0, minWidth: 72, alignItems: 'center',
   },
-  questAgeText: { color: clayTones.green.ink, fontSize: 14, fontWeight: '900' },
+  questAgeText: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, ...cloudFont('bold') },
   hero: {
-    backgroundColor: clayTones.coral.c, borderRadius: 28, padding: 18, gap: 14, overflow: 'hidden', position: 'relative',
-    borderTopWidth: 2, borderTopColor: clayTones.coral.hi, borderBottomWidth: 9, borderBottomColor: clayTones.coral.d,
-    shadowColor: '#32235A', shadowOffset: { width: 4, height: 14 }, shadowOpacity: 0.18, shadowRadius: 18, elevation: 8,
+    backgroundColor: cloudColors.indigo, borderRadius: 32, padding: 20, gap: 14, overflow: 'hidden', position: 'relative',
+    ...cloudShadow.banner,
   },
-  heroCompact: { padding: 14, borderRadius: 24, gap: 11 },
-  heroWide: { padding: 24, borderRadius: 32 },
+  heroCompact: { padding: 15, borderRadius: 28, gap: 11 },
+  heroWide: { padding: 26, borderRadius: 36 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   heroCopy: { flex: 1, gap: 5, minWidth: 0 },
   heroCopyWide: { gap: 7 },
   hubTagPill: {
-    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: '#FFFFFF', borderBottomWidth: 3, borderBottomColor: 'rgba(43,39,87,0.14)',
-    borderRadius: 99, paddingHorizontal: 11, paddingVertical: 4,
+    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5,
   },
-  hubTagStar: { width: 15, height: 15 },
-  hubTagText: { color: clayTones.coral.d, fontSize: 15, fontWeight: '900', letterSpacing: 0.3 },
-  title: { fontSize: 30, color: '#FFFFFF', fontWeight: '900', textShadowColor: clayTones.coral.d, textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 1 },
-  titleCompact: { fontSize: 25 },
-  titleWide: { fontSize: 38 },
-  heroSub: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
-  clockHeading: { color: '#FFF3C4', fontSize: 15, fontWeight: '900', marginTop: 4 },
+  hubTagStar: { width: 16, height: 16 },
+  hubTagText: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, ...cloudFont('bold') },
+  title: { fontSize: 28, lineHeight: 35, color: '#FFFFFF', ...cloudFont('extrabold'), letterSpacing: -0.4 },
+  titleCompact: { fontSize: 24, lineHeight: 30 },
+  titleWide: { fontSize: 36, lineHeight: 44 },
+  heroSub: { color: 'rgba(255,255,255,0.88)', fontSize: 15, lineHeight: 21, ...cloudFont('semibold') },
+  clockHeading: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, ...cloudFont('bold'), marginTop: 6 },
   timerRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   timerGroup: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   timerBox: {
-    minWidth: 44, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 13,
-    backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
-    borderBottomWidth: 5, borderBottomColor: '#E8C9B8',
+    minWidth: 44, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 14,
+    backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center',
   },
-  timerBoxCompact: { minWidth: 36, paddingVertical: 5, paddingHorizontal: 6, borderRadius: 10 },
-  timerDigit: { color: clayInk.ink, fontSize: 20, fontWeight: '900', fontVariant: ['tabular-nums'] },
-  timerDigitCompact: { fontSize: 16 },
-  timerColon: { color: '#FFFFFF', fontSize: 19, fontWeight: '900' },
+  timerBoxCompact: { minWidth: 36, paddingVertical: 5, paddingHorizontal: 6, borderRadius: 12 },
+  timerDigit: { color: cloudColors.navy, fontSize: 19, lineHeight: 24, ...cloudFont('extrabold'), fontVariant: ['tabular-nums'] },
+  timerDigitCompact: { fontSize: 16, lineHeight: 21 },
+  timerColon: { color: '#FFFFFF', fontSize: 18, ...cloudFont('extrabold') },
   heroMascotCol: { alignItems: 'center', justifyContent: 'center' },
   heroOuterHalo: {
-    width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(255,255,255,0.22)',
+    width: 112, height: 112, borderRadius: 56, backgroundColor: 'rgba(255,255,255,0.16)',
     alignItems: 'center', justifyContent: 'center',
   },
-  heroOuterHaloCompact: { width: 82, height: 82, borderRadius: 41 },
+  heroOuterHaloCompact: { width: 84, height: 84, borderRadius: 42 },
   heroOuterHaloWide: { width: 148, height: 148, borderRadius: 74 },
   heroArtWell: {
-    width: 94, height: 94, borderRadius: 47, backgroundColor: clayTones.button.c,
-    borderWidth: 3, borderColor: clayTones.button.hi, borderBottomWidth: 7, borderBottomColor: clayTones.button.d, padding: 8, alignItems: 'center', justifyContent: 'center',
+    width: 94, height: 94, borderRadius: 47, backgroundColor: 'rgba(255,255,255,0.9)',
+    padding: 8, alignItems: 'center', justifyContent: 'center',
   },
   heroArtWellCompact: { width: 70, height: 70, borderRadius: 35, padding: 5 },
   heroArtWellWide: { width: 130, height: 130, borderRadius: 65 },
@@ -699,199 +698,190 @@ const styles = StyleSheet.create({
   trailSteps: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   trailSegment: { flexDirection: 'row', alignItems: 'center' },
   trailSegmentFlex: { flex: 1 },
-  trailBridge: { flex: 1, height: 5, backgroundColor: 'rgba(255,255,255,0.4)', borderRadius: 3, marginHorizontal: 2 },
-  trailBridgeHalf: { backgroundColor: '#FFE08A' },
-  trailBridgeDone: { backgroundColor: clayTones.button.c },
+  trailBridge: { flex: 1, height: 6, backgroundColor: 'rgba(255,255,255,0.3)', borderRadius: 3, marginHorizontal: 2 },
+  trailBridgeHalf: { backgroundColor: '#FFD7B8' },
+  trailBridgeDone: { backgroundColor: cloudColors.peach },
   trailStepDot: {
-    width: 28, height: 28, borderRadius: 14, backgroundColor: '#FFFFFF',
-    borderBottomWidth: 3, borderBottomColor: '#E8C9B8', alignItems: 'center', justifyContent: 'center',
+    width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.92)',
+    alignItems: 'center', justifyContent: 'center',
   },
   trailStepDotCompact: { width: 24, height: 24, borderRadius: 12 },
-  trailStepDone: { backgroundColor: clayTones.green.c, borderBottomColor: clayTones.green.d },
-  trailStepGold: { backgroundColor: clayTones.button.c, borderBottomColor: clayTones.button.d },
-  trailStepText: { color: clayTones.coral.d, fontSize: 13, fontWeight: '900' },
+  trailStepDone: { backgroundColor: cloudColors.success },
+  trailStepGold: { backgroundColor: cloudColors.peach },
+  trailStepText: { color: cloudColors.navy, fontSize: 13, lineHeight: 17, ...cloudFont('extrabold') },
   heroProgressPill: {
-    backgroundColor: '#FFFFFF', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4,
-    borderBottomWidth: 3, borderBottomColor: '#E8C9B8',
+    backgroundColor: cloudColors.peach, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5,
   },
-  heroProgressLabel: { color: clayTones.coral.d, fontSize: 14, fontWeight: '900' },
+  heroProgressLabel: { color: cloudColors.navy, fontSize: 14, lineHeight: 19, ...cloudFont('extrabold') },
   streak: {
-    padding: 14, gap: 12, borderColor: '#FFFFFF', borderWidth: 2, borderBottomWidth: 7,
-    borderBottomColor: clayTones.white.d, borderRadius: 28, backgroundColor: '#FFFFFF',
+    padding: 16, gap: 12, borderRadius: 28, backgroundColor: cloudColors.glass, borderColor: '#FFFFFF', borderWidth: 1.5,
+    ...cloudShadow.card,
   },
   streakHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   streakTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
   flameCircle: {
-    width: 30, height: 30, borderRadius: 15, backgroundColor: '#FFF0E0',
+    width: 34, height: 34, borderRadius: 17, backgroundColor: cloudColors.peachTint,
     alignItems: 'center', justifyContent: 'center',
   },
-  streakTitle: { fontSize: 19, fontWeight: '900', color: clayInk.ink, flexShrink: 1 },
-  streakTitleCompact: { fontSize: 15 },
+  streakTitle: { fontSize: 19, lineHeight: 25, ...cloudFont('extrabold'), color: cloudColors.navy, flexShrink: 1 },
+  streakTitleCompact: { fontSize: 16, lineHeight: 22 },
   streakCountPill: {
-    backgroundColor: clayTones.coral.c, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5,
-    borderBottomWidth: 4, borderBottomColor: clayTones.coral.d,
+    backgroundColor: cloudColors.navy, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6,
   },
-  streakCountText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  streakCountText: { color: '#FFFFFF', fontSize: 14, lineHeight: 18, ...cloudFont('bold') },
   weekWrap: { position: 'relative', justifyContent: 'center' },
   weekConnector: {
     position: 'absolute', top: 18, left: '7%', right: '7%', height: 4,
-    borderRadius: 2, backgroundColor: '#EDE6FA',
+    borderRadius: 2, backgroundColor: cloudColors.track,
   },
   week: { flexDirection: 'row', gap: 4, justifyContent: 'space-between' },
-  dayCol: { flex: 1, alignItems: 'center', gap: 5 },
+  dayCol: { flex: 1, alignItems: 'center', gap: 6 },
   dayCircle: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: '#F4F0FF',
-    borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#DCD2F7', alignItems: 'center', justifyContent: 'center',
+    width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF',
+    borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
   },
   dayCircleCompact: { width: 30, height: 30, borderRadius: 15 },
-  dayPlayed: { backgroundColor: clayTones.green.c, borderColor: clayTones.green.hi, borderBottomColor: clayTones.green.d, borderBottomWidth: 4 },
-  dayToday: { backgroundColor: clayTones.button.c, borderColor: clayTones.button.hi, borderBottomColor: clayTones.button.d, borderBottomWidth: 4 },
-  dayLeave: { backgroundColor: clayTones.purple.hi, borderColor: '#FFFFFF', borderBottomColor: clayTones.purple.d },
-  emptyDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#C4B5DC' },
-  dayLabel: { fontSize: 13, fontWeight: '800', color: clayInk.sub },
-  dayLabelToday: { color: '#B45309', fontWeight: '900' },
+  dayPlayed: { backgroundColor: cloudColors.success, borderColor: cloudColors.success },
+  dayToday: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy },
+  dayLeave: { backgroundColor: cloudColors.lav, borderColor: cloudColors.indigo },
+  emptyDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: cloudColors.track },
+  dayLabel: { fontSize: 13, lineHeight: 17, ...cloudFont('semibold'), color: cloudColors.hint },
+  dayLabelToday: { color: cloudColors.navy, ...cloudFont('extrabold') },
   streakBottomRow: { gap: 8 },
   streakFooter: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
-    backgroundColor: '#FFF8EB', borderRadius: 18, paddingVertical: 8, paddingHorizontal: 10, borderBottomWidth: 4, borderBottomColor: '#F5DCA8',
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    backgroundColor: cloudColors.sun, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 12,
   },
-  footerGiftImg: { width: 20, height: 20 },
-  streakFooterText: { color: '#6E4609', fontSize: 14, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
+  footerGiftImg: { width: 22, height: 22 },
+  streakFooterText: { color: cloudColors.navy, fontSize: 14, lineHeight: 19, ...cloudFont('semibold'), textAlign: 'center', flexShrink: 1 },
   bestPill: {
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: '#F8F4FF', borderRadius: 99, paddingHorizontal: 11, paddingVertical: 5,
-    borderBottomWidth: 3, borderBottomColor: '#DCD2F7',
+    backgroundColor: cloudColors.lav, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6,
   },
-  bestText: { color: '#4B2882', fontSize: 14, fontWeight: '800' },
+  bestText: { color: cloudColors.navy, fontSize: 14, lineHeight: 19, ...cloudFont('bold') },
   medal: { width: 20, height: 20 },
   leaveBtn: {
-    alignSelf: 'flex-start', backgroundColor: clayTones.purple.c, borderColor: clayTones.purple.d, borderTopWidth: 2, borderTopColor: clayTones.purple.hi,
-    borderBottomWidth: 5, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 10,
+    alignSelf: 'flex-start', backgroundColor: cloudColors.indigo, borderRadius: 24, paddingHorizontal: 18, minHeight: 48,
+    justifyContent: 'center', ...cloudShadow.banner,
   },
-  leaveBtnText: { color: '#FFFFFF', fontWeight: '900', fontSize: 15 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2 },
-  sectionTitle: { fontSize: 22, fontWeight: '900', color: clayInk.ink },
-  sectionTitleCompact: { fontSize: 18 },
+  leaveBtnText: { color: '#FFFFFF', ...cloudFont('bold'), fontSize: 15 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2, marginTop: 4 },
+  sectionTitle: { fontSize: 22, lineHeight: 28, ...cloudFont('extrabold'), color: cloudColors.navy, letterSpacing: -0.3 },
+  sectionTitleCompact: { fontSize: 19, lineHeight: 25 },
   sectionBadge: {
-    backgroundColor: clayTones.sky.c, borderRadius: 99, paddingHorizontal: 11, paddingVertical: 4,
-    borderBottomWidth: 3, borderBottomColor: clayTones.sky.d,
+    backgroundColor: cloudColors.navy, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 6,
   },
-  sectionBadgeText: { color: clayTones.sky.ink, fontSize: 14, fontWeight: '900' },
-  gamesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 11 },
-  gamesGridWide: { gap: 13 },
+  sectionBadgeText: { color: '#FFFFFF', fontSize: 14, lineHeight: 18, ...cloudFont('bold') },
+  gamesGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  gamesGridWide: { gap: 14 },
   gridCard: { flexBasis: '47%', flexGrow: 1, minWidth: 140 },
   gridCardTwoWide: { flexBasis: '47%', maxWidth: '50%' },
   gridCardFourWide: { flexBasis: '22.5%', maxWidth: '25%' },
   gridCardThreeWide: { flexBasis: '30.5%', maxWidth: '33.3%' },
   gridCardFull: { flexBasis: '100%', maxWidth: '100%' },
   gameFace: {
-    padding: 9, paddingTop: 14, gap: 8, alignItems: 'center', minHeight: 214,
+    padding: 12, paddingTop: 16, gap: 8, alignItems: 'center', minHeight: 214,
     justifyContent: 'space-between', overflow: 'hidden', position: 'relative',
+    borderWidth: 1.5, ...cloudShadow.card,
   },
-  gameFaceCompact: { padding: 8, paddingTop: 12, minHeight: 194, gap: 6 },
-  goldenCardFace: { paddingTop: 32 },
+  gameFaceCompact: { padding: 10, paddingTop: 12, minHeight: 194, gap: 6 },
+  goldenCardFace: { paddingTop: 34 },
   festivalFace: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start',
     minHeight: 114, gap: 14, paddingTop: 18, paddingHorizontal: 16,
   },
   goldenRibbon: {
-    position: 'absolute', top: 0, left: 8, right: 8, backgroundColor: '#FFFFFF',
-    borderBottomLeftRadius: 12, borderBottomRightRadius: 12, paddingVertical: 3, paddingHorizontal: 6, alignItems: 'center',
-    borderBottomWidth: 3, borderBottomColor: clayTones.yellow.d,
+    position: 'absolute', top: 10, alignSelf: 'center', backgroundColor: cloudColors.navy,
+    borderRadius: 99, paddingVertical: 4, paddingHorizontal: 12, alignItems: 'center',
   },
-  goldenRibbonText: { color: clayTones.yellow.ink, fontSize: 13, fontWeight: '900' },
+  goldenRibbonText: { color: '#FFE08A', fontSize: 13, lineHeight: 17, ...cloudFont('extrabold') },
   familyRibbon: {
-    position: 'absolute', top: 10, right: 12, backgroundColor: '#FFFFFF',
-    borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, borderBottomWidth: 3, borderBottomColor: clayTones.coral.d,
+    position: 'absolute', top: 12, right: 12, backgroundColor: cloudColors.heart,
+    borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4,
   },
-  familyRibbonBelowGold: { top: 30 },
-  familyRibbonWithCheck: { right: 40 },
-  familyRibbonText: { color: clayTones.coral.d, fontSize: 13, fontWeight: '900' },
+  familyRibbonBelowGold: { top: 34 },
+  familyRibbonWithCheck: { right: 44 },
+  familyRibbonText: { color: '#FFFFFF', fontSize: 13, lineHeight: 17, ...cloudFont('extrabold') },
   doneCheck: {
-    position: 'absolute', top: 9, right: 9, width: 24, height: 24, borderRadius: 12,
-    backgroundColor: clayTones.green.d, alignItems: 'center', justifyContent: 'center',
+    position: 'absolute', top: 10, right: 10, width: 26, height: 26, borderRadius: 13,
+    backgroundColor: cloudColors.success, alignItems: 'center', justifyContent: 'center',
     borderWidth: 2, borderColor: '#FFFFFF',
   },
-  doneCheckBelowGold: { top: 29 },
+  doneCheckBelowGold: { top: 32 },
   gameArtPedestal: {
-    width: 84, height: 80, borderRadius: 24, backgroundColor: '#FFFFFF',
-    borderTopWidth: 2, borderTopColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: 'rgba(43,39,87,0.16)', alignItems: 'center', justifyContent: 'center',
-    padding: 7,
+    width: 96, height: 88, alignItems: 'center', justifyContent: 'center', padding: 2,
   },
-  gameArtPedestalCompact: { width: 64, height: 60, borderRadius: 18, padding: 5 },
-  goldenArtPedestal: { backgroundColor: '#FFFDF5' },
-  festivalArtBox: { width: 78, height: 78, borderRadius: 22 },
+  gameArtPedestalCompact: { width: 72, height: 66 },
+  goldenArtPedestal: {},
+  festivalArtBox: { width: 84, height: 84 },
   gameImage: { width: '100%', height: '100%' },
   gameCopy: {
-    width: '100%', alignItems: 'center', gap: 4, backgroundColor: '#FFFFFF', borderRadius: 20,
-    paddingHorizontal: 8, paddingTop: 8, paddingBottom: 9, borderBottomWidth: 3, borderBottomColor: 'rgba(43,39,87,0.08)',
+    width: '100%', alignItems: 'center', gap: 4,
   },
   festivalCopy: { flex: 1, alignItems: 'flex-start', gap: 5 },
   festivalTextLeft: { textAlign: 'left' },
-  gameTitle: { fontSize: 18, fontWeight: '900', textAlign: 'center', color: clayInk.ink },
-  gameSubtitle: { fontSize: 15, fontWeight: '700', textAlign: 'center', lineHeight: 20, color: clayInk.sub },
+  gameTitle: { fontSize: 17, lineHeight: 23, ...cloudFont('extrabold'), textAlign: 'center', color: cloudColors.navy },
+  gameSubtitle: { fontSize: 14, lineHeight: 19, ...cloudFont('medium'), textAlign: 'center', color: cloudColors.grey },
   earnedStarsRow: { flexDirection: 'row', gap: 3, alignItems: 'center' },
-  miniStarPip: { fontSize: 16, color: '#F5A623' },
-  miniStarMuted: { color: '#CBD5E1' },
+  miniStarPip: { fontSize: 16, color: cloudColors.gold },
+  miniStarMuted: { color: '#D9D6F2' },
   cardCta: {
-    marginTop: 2, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8, borderTopWidth: 2,
-    alignSelf: 'stretch', alignItems: 'center', borderBottomWidth: 5, minHeight: 44, justifyContent: 'center',
+    marginTop: 4, borderRadius: 99, paddingHorizontal: 14, alignSelf: 'stretch', alignItems: 'center',
+    minHeight: 44, justifyContent: 'center', backgroundColor: cloudColors.peach, ...cloudShadow.peach,
   },
   festivalCta: {
     alignSelf: 'flex-start', minWidth: 136, paddingHorizontal: 22,
   },
   cardCtaDone: {
-    backgroundColor: '#ECFBE6', borderBottomWidth: 5, borderBottomColor: clayTones.green.c,
+    backgroundColor: 'rgba(255,255,255,0.85)', boxShadow: 'none',
   },
-  cardCtaText: { color: '#FFFFFF', fontSize: 16, fontWeight: '900', textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 1 },
-  cardCtaDoneText: { color: clayTones.green.ink },
-  boardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  cardCtaText: { color: cloudColors.navy, fontSize: 15, lineHeight: 20, ...cloudFont('extrabold') },
+  cardCtaDoneText: { color: '#23935F' },
+  boardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   boardChipCard: {
     flexBasis: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingHorizontal: 12, paddingVertical: 11, borderRadius: 22,
-    borderWidth: 0, borderTopWidth: 2, borderBottomWidth: 6, minWidth: 140,
-    shadowColor: '#32235A', shadowOffset: { width: 2, height: 8 }, shadowOpacity: 0.12, shadowRadius: 10, elevation: 4,
+    paddingHorizontal: 12, paddingVertical: 12, borderRadius: 24, minHeight: 64,
+    borderWidth: 1.5, minWidth: 140, ...cloudShadow.small,
   },
   boardChipCardFull: { flexBasis: '100%' },
   boardChipCardWide: { flexBasis: '22.5%' },
   boardEmojiOrb: {
     width: 42, height: 42, borderRadius: 21, backgroundColor: '#FFFFFF',
-    alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'rgba(43,39,87,0.14)',
+    alignItems: 'center', justifyContent: 'center',
   },
-  boardChipImg: { width: 26, height: 26 },
-  boardChipTitle: { fontSize: 16, fontWeight: '900' },
-  boardChipSub: { fontSize: 13, fontWeight: '800', opacity: 0.85 },
+  boardChipImg: { width: 28, height: 28 },
+  boardChipTitle: { fontSize: 15, lineHeight: 20, ...cloudFont('extrabold') },
+  boardChipSub: { fontSize: 13, lineHeight: 17, ...cloudFont('semibold'), opacity: 0.8 },
   familyCard: {
-    backgroundColor: '#FFFFFF', borderRadius: 28, borderWidth: 2, borderBottomWidth: 7,
-    borderColor: '#FFFFFF', borderBottomColor: clayTones.white.d, padding: 14, gap: 10,
+    backgroundColor: cloudColors.glass, borderRadius: 28, borderWidth: 1.5,
+    borderColor: '#FFFFFF', padding: 16, gap: 10, ...cloudShadow.card,
   },
   familyHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  familyTrophy: { width: 28, height: 28 },
-  familyHeaderTitle: { fontSize: 18, fontWeight: '900', color: clayInk.ink },
+  familyTrophy: { width: 30, height: 30 },
+  familyHeaderTitle: { fontSize: 18, lineHeight: 24, ...cloudFont('extrabold'), color: cloudColors.navy },
   familyRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 18, backgroundColor: '#FBF8FF',
-    borderBottomWidth: 3, borderBottomColor: '#ECE4F7',
+    flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.8)',
   },
-  familyRowActive: { backgroundColor: '#FFF6DC', borderBottomColor: clayTones.yellow.d },
-  familyRankBadge: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  rankGold: { backgroundColor: clayTones.button.d },
-  rankSilver: { backgroundColor: '#94A3B8' },
-  familyRankText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  familyRowActive: { backgroundColor: cloudColors.lav },
+  familyRankBadge: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  rankGold: { backgroundColor: cloudColors.gold },
+  rankSilver: { backgroundColor: '#B7B9D3' },
+  familyRankText: { color: '#FFFFFF', fontSize: 14, ...cloudFont('extrabold') },
   familyBarWrap: { flex: 1, gap: 4 },
-  familyChildName: { fontSize: 15, fontWeight: '800', color: clayInk.ink },
-  familyBarTrack: { height: 12, borderRadius: 99, backgroundColor: '#EFEAF8', overflow: 'hidden' },
+  familyChildName: { fontSize: 15, lineHeight: 20, ...cloudFont('bold'), color: cloudColors.navy },
+  familyBarTrack: { height: 10, borderRadius: 99, backgroundColor: cloudColors.track, overflow: 'hidden' },
   familyBarFill: { height: '100%', borderRadius: 99 },
-  familyStarCount: { fontSize: 15, fontWeight: '900', color: clayTones.purple.d },
-  familyPrivacy: { fontSize: 13, fontWeight: '700', color: clayInk.sub, textAlign: 'center', marginTop: 2 },
-  label: { fontSize: 16, color: clayInk.ink, fontWeight: '800' },
+  familyStarCount: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.indigo },
+  familyPrivacy: { fontSize: 13, lineHeight: 17, ...cloudFont('semibold'), color: cloudColors.grey, textAlign: 'center', marginTop: 2 },
+  label: { fontSize: 16, lineHeight: 21, color: cloudColors.navy, ...cloudFont('bold') },
   stickerBadge: {
-    width: 46, height: 46, borderRadius: 16, backgroundColor: '#FFFFFF',
-    alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'rgba(43,39,87,0.14)',
+    width: 48, height: 48, borderRadius: 16, backgroundColor: '#FFFFFF',
+    alignItems: 'center', justifyContent: 'center',
   },
   stickerEmoji: { fontSize: 26 },
-  stickerName: { fontSize: 14, color: '#6E450A', fontWeight: '700' },
-  mission: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, minHeight: 66 },
+  stickerName: { fontSize: 14, lineHeight: 19, color: cloudColors.grey, ...cloudFont('semibold') },
+  mission: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, minHeight: 68, borderWidth: 1.5, ...cloudShadow.small },
   missionArt: { width: 34, height: 34 },
-  missionTitle: { flex: 1, color: '#FFFFFF', fontWeight: '900', textShadowColor: clayTones.sky.d, textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 1 },
-  card: { padding: 16, backgroundColor: '#fff', borderRadius: 24, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: clayTones.white.d, gap: 8 },
+  missionTitle: { flex: 1, color: cloudColors.navy, ...cloudFont('extrabold') },
+  card: { padding: 16, backgroundColor: cloudColors.glass, borderRadius: 24, borderWidth: 1.5, borderColor: '#FFFFFF', gap: 8 },
 });

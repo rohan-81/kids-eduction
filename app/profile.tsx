@@ -1,9 +1,9 @@
 import { accessibilityText } from '../src/localization/accessibility';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
 import React, { useState, useEffect } from 'react';
 import { backendService } from '../src/services/backendService';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TextInput,
@@ -12,6 +12,7 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { clayTones } from '../src/theme/clayTheme';
 
 /** Clay stat tile colours: face, rim light and the darker bottom lip. */
@@ -22,7 +23,7 @@ import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { kidRadii, kidPalette, kidTones, clayShadow } from '../src/theme/kidTheme';
 import { KidModal, IconBadge, Glyph } from '../src/components/fun';
-import { ClayButton, ClayBlock, ClaySparkle } from '../src/components/clay';
+import { CloudIcon, GhostButton, GlassCard, PeachButton } from '../src/components/cloud';
 import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
@@ -127,10 +128,7 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Child Profile Card */}
-        <ClayPanel tone={clayCream} radius={30} lip={8} style={styles.profileOuter} faceStyle={styles.profileCard}>
-          <ClaySparkle size={18} color="#FFC83D" style={styles.sparkA} />
-          <ClaySparkle size={12} color="#5CC6FF" style={styles.sparkB} />
-          <ClaySparkle size={14} color="#FF8DB0" style={styles.sparkC} />
+        <ClayPanel tone={clayCream} radius={32} style={styles.profileOuter} faceStyle={styles.profileCard}>
           <View style={styles.avatarWrap}>
             {(() => {
               const avatarChar = progress.currentAvatar?.character || 'avatar_3d_boy';
@@ -159,7 +157,7 @@ export default function ProfileScreen() {
               }}
               activeOpacity={0.8}
             >
-              <Art.PencilArt size={17} />
+              <CloudIcon name="edit" size={18} color={cloudColors.navy} />
             </TouchableOpacity>
           </View>
 
@@ -191,7 +189,7 @@ export default function ProfileScreen() {
               }}
               activeOpacity={0.8}
             >
-              <Text style={[styles.editBtnText, { color: clayTones.sky.ink }]}>
+              <Text style={[styles.editBtnText, { color: '#FFFFFF' }]}>
                 {language === 'gu' ? 'ક્લાસ બદલો' : language === 'hi' ? 'कक्षा बदलें' : 'Switch Class'}
               </Text>
             </TouchableOpacity>
@@ -204,69 +202,65 @@ export default function ProfileScreen() {
         </Text>
 
         <View style={styles.statsGrid}>
-          <ClayBlock
-            tone="yellow"
-            radius={24}
-            lip={6}
-            style={styles.statOuter}
-            faceStyle={[styles.statBox, isCompactPhone && styles.statBoxCompact]}
+          <GlassCard
+            tint="sun"
+            radius={26}
+            padding={0}
+            style={[styles.statOuter, styles.statBox, isCompactPhone && styles.statBoxCompact]}
           >
             <View style={styles.statIconBubble}>
               <AppIcon name="star" size={32} />
             </View>
-            <Text style={[styles.statValue, { color: clayTones.yellow.ink }]}>{formatNumberDigits(progress.stars || 0, language)}</Text>
-            <Text style={[styles.statLabel, { color: clayTones.yellow.ink }]}>
+            <Text style={[styles.statValue, { color: cloudColors.navy }]}>{formatNumberDigits(progress.stars || 0, language)}</Text>
+            <Text style={[styles.statLabel, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'કુલ તારા' : language === 'hi' ? 'कुल सितारे' : 'Stars Earned'}
             </Text>
-          </ClayBlock>
+          </GlassCard>
 
-          <ClayBlock
-            tone="green"
-            radius={24}
-            lip={6}
-            style={styles.statOuter}
-            faceStyle={[styles.statBox, isCompactPhone && styles.statBoxCompact]}
+          <GlassCard
+            tint="mint"
+            radius={26}
+            padding={0}
+            style={[styles.statOuter, styles.statBox, isCompactPhone && styles.statBoxCompact]}
           >
             <View style={styles.statIconBubble}>
               <AppIcon name="coin" size={32} />
             </View>
-            <Text style={[styles.statValue, { color: clayTones.green.ink }]}>{formatNumberDigits(progress.coins || 0, language)}</Text>
-            <Text style={[styles.statLabel, { color: clayTones.green.ink }]}>
+            <Text style={[styles.statValue, { color: cloudColors.navy }]}>{formatNumberDigits(progress.coins || 0, language)}</Text>
+            <Text style={[styles.statLabel, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'ગોલ્ડ કોઈન્સ' : language === 'hi' ? 'सोने के सिक्के' : 'Coins Collected'}
             </Text>
-          </ClayBlock>
+          </GlassCard>
 
-          <ClayBlock
-            tone="purple"
-            radius={24}
-            lip={6}
-            style={styles.statOuter}
-            faceStyle={[styles.statBox, isCompactPhone && styles.statBoxCompact]}
+          <GlassCard
+            tint="lav"
+            radius={26}
+            padding={0}
+            style={[styles.statOuter, styles.statBox, isCompactPhone && styles.statBoxCompact]}
           >
             <View style={styles.statIconBubble}>
               <AppIcon name="counting" size={32} />
             </View>
-            <Text style={[styles.statValue, { color: clayTones.purple.ink }]}>{formatNumberDigits(progress.completedLessons?.length || 0, language)}</Text>
-            <Text style={[styles.statLabel, { color: clayTones.purple.ink }]}>
+            <Text style={[styles.statValue, { color: cloudColors.navy }]}>{formatNumberDigits(progress.completedLessons?.length || 0, language)}</Text>
+            <Text style={[styles.statLabel, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'પૂર્ણ પાઠ' : language === 'hi' ? 'पूरे पाठ' : 'Lessons Done'}
             </Text>
-          </ClayBlock>
+          </GlassCard>
 
-          <ClayBlock
-            tone="orange"
-            radius={24}
-            lip={6}
-            style={styles.statOuter}
-            faceStyle={[styles.statBox, isCompactPhone && styles.statBoxCompact]}
+          <GlassCard
+            tint="peach"
+            radius={26}
+            padding={0}
+            style={[styles.statOuter, styles.statBox, isCompactPhone && styles.statBoxCompact]}
           >
             <View style={styles.statIconBubble}>
               <AppIcon name="fire" size={32} />
             </View>
-            <Text style={[styles.statValue, { color: clayTones.orange.ink }]}>{formatNumberDigits(progress.streakDays || 1, language)}</Text>
-            <Text style={[styles.statLabel, { color: clayTones.orange.ink }]}>
+            <Text style={[styles.statValue, { color: cloudColors.navy }]}>{formatNumberDigits(progress.streakDays || 1, language)}</Text>
+            <Text style={[styles.statLabel, { color: cloudColors.navy }]}>
               {language === 'gu' ? 'સ્ટ્રીક દિવસો' : language === 'hi' ? 'दैनिक स्ट्रीक' : 'Streak Days'}
             </Text>
-          </ClayBlock>
+          </GlassCard>
         </View>
 
         {/* Parent Session & Controls Card (Image 2's options) */}
@@ -299,13 +293,13 @@ export default function ProfileScreen() {
                 <View
                   style={[
                     styles.sessionStatusPill,
-                    !isAuthenticated && { backgroundColor: clayTones.yellow.hi, borderColor: '#FFFFFF', borderBottomColor: clayTones.yellow.d },
+                    !isAuthenticated && { backgroundColor: cloudColors.sun, borderColor: '#FFFFFF' },
                   ]}
                 >
                   <Text
                     style={[
                       styles.sessionStatusText,
-                      !isAuthenticated && { color: clayTones.yellow.ink },
+                      !isAuthenticated && { color: cloudColors.navy },
                     ]}
                   >
                     {isAuthenticated
@@ -350,7 +344,7 @@ export default function ProfileScreen() {
               <Text style={styles.parentsCornerBtnText}>
                 {language === 'gu' ? 'વાલીઓ માટે કંટ્રોલ પેનલ' : language === 'hi' ? 'अभिभावक कंट्रोल पैनल' : 'Parents Corner'}
               </Text>
-              <Glyph name="next" size={14} color={'#7C77A8'} strokeWidth={3} />
+              <CloudIcon name="chevronRight" size={18} color={cloudColors.grey} />
             </TouchableOpacity>
 
             {/* 2. Create New Account (Register) Button */}
@@ -367,7 +361,7 @@ export default function ProfileScreen() {
               <Text style={styles.createAccountBtnText}>
                 {language === 'gu' ? 'નવું ખાતું બનાવો' : language === 'hi' ? 'नया खाता बनाएं' : 'Create New Account'}
               </Text>
-              <Glyph name="next" size={14} color={'#FFFFFF'} strokeWidth={3} />
+              <CloudIcon name="chevronRight" size={18} color={cloudColors.white} />
             </TouchableOpacity>
 
             {/* 3. Log Out & Open Login Page (or Sign In if guest) */}
@@ -398,7 +392,7 @@ export default function ProfileScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={accessibilityText(language, "Sign In")}
               >
-                <Text style={[styles.logoutPrimaryBtnText, { color: clayTones.green.ink }]}>
+                <Text style={[styles.logoutPrimaryBtnText, { color: cloudColors.navy }]}>
                   {language === 'gu' ? 'વાલી લૉગ ઇન કરો' : language === 'hi' ? 'अभिभावक लॉगिन' : 'Sign In'}
                 </Text>
               </TouchableOpacity>
@@ -410,7 +404,7 @@ export default function ProfileScreen() {
         <View style={styles.quickLinksCol}>
           {/* My Progress (moved out of the tab bar when Stories became a tab) */}
           <TouchableOpacity
-            style={[styles.linkRow, shadows.soft]}
+            style={styles.linkRow}
             onPress={() => {
               soundEffects.playBubblePop();
               router.push('/progress');
@@ -427,13 +421,13 @@ export default function ProfileScreen() {
                 {language === 'gu' ? 'સાહસ નકશો, સ્ટ્રીક અને આંકડા' : language === 'hi' ? 'साहसिक नक्शा, स्ट्रीक और आंकड़े' : 'Adventure map, streak & stats'}
               </Text>
             </View>
-            <IconBadge tone="mint" size={40} filled>
-              <Glyph name="next" size={18} color={kidTones.mint.onFill} />
-            </IconBadge>
+            <View style={styles.linkChevron}>
+              <CloudIcon name="chevronRight" size={18} color={cloudColors.white} />
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.linkRow, shadows.soft]}
+            style={styles.linkRow}
             onPress={() => {
               soundEffects.playBubblePop();
               router.push('/rewards');
@@ -451,11 +445,13 @@ export default function ProfileScreen() {
                 {language === 'gu' ? 'અનલોક કરેલ તમામ એવોર્ડ જુઓ' : language === 'hi' ? 'अनलॉक किए गए पुरस्कार देखें' : 'View milestone trophies & badges'}
               </Text>
             </View>
-            <IconBadge tone="sky" size={40} filled><Glyph name="next" size={18} /></IconBadge>
+            <View style={styles.linkChevron}>
+              <CloudIcon name="chevronRight" size={18} color={cloudColors.white} />
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.linkRow, shadows.soft]}
+            style={styles.linkRow}
             onPress={() => {
               soundEffects.playBubblePop();
               router.push('/settings');
@@ -473,7 +469,9 @@ export default function ProfileScreen() {
                 {language === 'gu' ? 'ભાષા, સાઉન્ડ અને સ્ક્રીન ટાઈમ' : language === 'hi' ? 'भाषा, ध्वनि और स्क्रीन समय' : 'Language, audio & eye care mode'}
               </Text>
             </View>
-            <IconBadge tone="sky" size={40} filled><Glyph name="next" size={18} /></IconBadge>
+            <View style={styles.linkChevron}>
+              <CloudIcon name="chevronRight" size={18} color={cloudColors.white} />
+            </View>
           </TouchableOpacity>
         </View>
         <View style={{ height: 90 }} />
@@ -499,23 +497,21 @@ export default function ProfileScreen() {
           accessibilityLabel={accessibilityText(language, "Child name")}
         />
         <View style={styles.funBtnRow}>
-          <ClayButton
-            tone="white"
-            size="md"
-            style={styles.funBtn}
-            title={language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
-            textStyle={{ color: kidPalette.inkSoft }}
-            onPress={() => setIsEditModalOpen(false)}
-          />
-          <ClayButton
-            tone="mint"
-            size="md"
-            style={styles.funBtn}
-            disabled={!nameInput.trim()}
-            title={`${language === 'gu' ? 'સાચવો' : language === 'hi' ? 'सहेजें' : 'Save'}`}
-            textStyle={{ color: kidTones.mint.onFill }}
-            onPress={handleSaveProfile}
-          />
+          <View style={styles.funBtn}>
+            <GhostButton
+              fullWidth
+              label={language === 'gu' ? 'રદ કરો' : language === 'hi' ? 'रद्द करें' : 'Cancel'}
+              onPress={() => setIsEditModalOpen(false)}
+            />
+          </View>
+          <View style={styles.funBtn}>
+            <PeachButton
+              fullWidth
+              disabled={!nameInput.trim()}
+              label={`${language === 'gu' ? 'સાચવો' : language === 'hi' ? 'सहेजें' : 'Save'}`}
+              onPress={handleSaveProfile}
+            />
+          </View>
         </View>
       </KidModal>
 
@@ -528,14 +524,14 @@ const styles = StyleSheet.create({
   funNameInput: {
     width: '100%',
     minHeight: 56,
-    borderRadius: 18,
+    borderRadius: 20,
     borderWidth: 2,
-    borderColor: kidTones.sky.tintBorder,
-    backgroundColor: kidTones.sky.tint,
+    borderColor: cloudColors.indigo,
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 16,
     fontSize: 18,
-    fontWeight: '900',
-    color: kidPalette.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     ...webStyle({ outlineStyle: 'none' }),
   },
   funBtnRow: {
@@ -551,30 +547,30 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingHorizontal: 22,
+    paddingTop: 8,
     paddingBottom: 24,
     maxWidth: 750,
     alignSelf: 'center',
     width: '100%',
   },
   containerMobile: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
+    paddingHorizontal: 22,
+    paddingTop: 8,
   },
   containerCompact: {
     paddingHorizontal: 12,
   },
   profileCard: { padding: 22, alignItems: 'center' },
-  avatarWrap: { position: 'relative', marginBottom: 12, borderRadius: 64, padding: 4, backgroundColor: '#FFE9B8', borderBottomWidth: 6, borderBottomColor: '#E8C27A' },
-  avatarImg: { width: 112, height: 112, borderRadius: 56, borderWidth: 5, borderColor: '#FFFFFF', backgroundColor: '#8ED7FF' },
-  avatarEditBadge: { position: 'absolute', bottom: 4, right: 0, backgroundColor: '#5CC6FF', width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#2D93D6' },
+  avatarWrap: { position: 'relative', marginBottom: 12, borderRadius: 64, padding: 4, backgroundColor: cloudColors.peachHighlight, ...cloudShadow.small },
+  avatarImg: { width: 112, height: 112, borderRadius: 56, borderWidth: 5, borderColor: '#FFFFFF', backgroundColor: cloudColors.blue },
+  avatarEditBadge: { position: 'absolute', bottom: 4, right: 0, backgroundColor: cloudColors.peach, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFFFFF', },
   avatarEditIcon: {
     fontSize: 15,
   },
-  childNameText: { fontSize: 28, fontWeight: '900', color: '#2B2757', marginBottom: 8, letterSpacing: 0.2 },
-  classChip: { backgroundColor: '#A88BFF', paddingVertical: 6, paddingHorizontal: 16, borderRadius: 999, borderTopWidth: 1.5, borderTopColor: '#C3B0FF', marginBottom: 16, borderBottomWidth: 4, borderBottomColor: '#7457DA' },
-  classChipText: { fontSize: 15, fontWeight: '900', color: '#FFFFFF' },
+  childNameText: { fontSize: 28, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 8, letterSpacing: -0.3 },
+  classChip: { backgroundColor: 'rgba(124,121,230,0.16)', paddingVertical: 6, paddingHorizontal: 16, borderRadius: 999, marginBottom: 16, },
+  classChipText: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.indigoBottom },
   editRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -582,12 +578,12 @@ const styles = StyleSheet.create({
     width: '100%',
     justifyContent: 'center',
   },
-  editBtn: { minHeight: 46, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#F3EEFB', borderBottomWidth: 5, borderBottomColor: '#DCCFEF' },
-  editBtnText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
-  sectionHeader: { fontSize: 22, fontWeight: '900', color: '#2B2757', marginBottom: 12, marginTop: 4, paddingHorizontal: 4 },
+  editBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
+  editBtnText: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.navy },
+  sectionHeader: { fontSize: 21, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 12, marginTop: 4, paddingHorizontal: 4 },
   statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 18 },
   statBox: { padding: 16, alignItems: 'center' },
-  statIconBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.92)', borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.10)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  statIconBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   statBoxCompact: {
     padding: 12,
   },
@@ -595,11 +591,11 @@ const styles = StyleSheet.create({
     fontSize: 24,
     marginBottom: 4,
   },
-  statValue: { fontSize: 30, fontWeight: '900', color: '#2B2757', marginBottom: 2, textAlign: 'center' },
+  statValue: { fontSize: 30, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 2, textAlign: 'center' },
   statLabel: {
     fontSize: 15,
-    fontWeight: '900',
-    color: '#5F5A8E',
+    ...cloudFont('extrabold'),
+    color: cloudColors.grey,
     textAlign: 'center',
   },
   parentSessionCard: { padding: 18 },
@@ -608,57 +604,49 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
     paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F3EDFA',
-  },
-  sessionAvatarBox: { width: 56, height: 56, borderRadius: 28, backgroundColor: '#FFE68C', alignItems: 'center', justifyContent: 'center', marginRight: 14, borderWidth: 2, borderColor: '#FFF2C2', borderBottomWidth: 5, borderBottomColor: '#D99A00' },
+    borderBottomWidth: 1, borderBottomColor: cloudColors.divider },
+  sessionAvatarBox: { width: 56, height: 56, borderRadius: 28, backgroundColor: cloudColors.sun, alignItems: 'center', justifyContent: 'center', marginRight: 14, borderWidth: 2, borderColor: '#FFFFFF' },
   sessionUserNameText: {
     fontSize: 16.5,
-    fontWeight: '700',
-    color: '#2B2757',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
-  sessionStatusPill: {
-    backgroundColor: '#DCFCE7',
-    borderWidth: 1,
-    borderColor: '#86EFAC',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 10,
-  },
+  sessionStatusPill: { backgroundColor: cloudColors.mint, borderWidth: 1.5, borderColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 2, borderRadius: 12 },
   sessionStatusText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#15803D',
+    ...cloudFont('bold'),
+    color: '#2A8A5F',
   },
   sessionEmailText: {
     fontSize: 15,
-    color: '#5F5A8E',
+    color: cloudColors.grey,
     marginTop: 3,
-    fontWeight: '500',
+    ...cloudFont('medium'),
   },
   actionButtonsCol: {
     gap: 10,
   },
-  parentsCornerBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#F3EEFB', paddingHorizontal: 16, minHeight: 54, borderRadius: 22, justifyContent: 'center', borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
-  parentsCornerBtnText: { color: '#2B2757', fontSize: 16, fontWeight: '900' },
-  createAccountBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#5CC6FF', borderTopWidth: 2, borderColor: '#8ED7FF', paddingHorizontal: 16, minHeight: 54, borderRadius: 22, justifyContent: 'center', borderBottomWidth: 6, borderBottomColor: '#2D93D6' },
-  createAccountBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '900', textShadowColor: '#2D93D6', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 1 },
-  signInPrimaryBtn: { backgroundColor: '#7FD86C', paddingHorizontal: 16, alignItems: 'center', minHeight: 56, borderRadius: 22, justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#A5E496', borderBottomWidth: 6, borderBottomColor: '#46A835' },
-  logoutPrimaryBtn: { backgroundColor: '#FF7563', paddingHorizontal: 16, alignItems: 'center', minHeight: 56, borderRadius: 22, justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#FF9F91', borderBottomWidth: 6, borderBottomColor: '#CF4232' },
+  parentsCornerBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#FFFFFF', paddingHorizontal: 16, minHeight: 56, borderRadius: 28, justifyContent: 'center', ...cloudShadow.small },
+  parentsCornerBtnText: { color: cloudColors.navy, fontSize: 16, ...cloudFont('extrabold') },
+  createAccountBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: cloudColors.navy, paddingHorizontal: 16, minHeight: 56, borderRadius: 28, justifyContent: 'center', ...cloudShadow.navy },
+  createAccountBtnText: { color: '#FFFFFF', fontSize: 16, ...cloudFont('extrabold'),},
+  signInPrimaryBtn: { backgroundColor: cloudColors.peach, paddingHorizontal: 16, alignItems: 'center', minHeight: 56, borderRadius: 28, justifyContent: 'center', ...cloudShadow.peach },
+  logoutPrimaryBtn: { backgroundColor: cloudColors.rose, paddingHorizontal: 16, alignItems: 'center', minHeight: 56, borderRadius: 28, justifyContent: 'center', borderWidth: 1.5, borderColor: '#FFFFFF' },
   logoutPrimaryBtnText: {
-    color: '#FFFFFF',
+    color: '#D6445C',
     fontSize: 15,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
   },
   btnChevron: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#7C77A8',
+    ...cloudFont('bold'),
+    color: cloudColors.hint,
   },
   quickLinksCol: {
     gap: 12,
   },
-  linkRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 22, padding: 14, borderWidth: 2, borderColor: '#FFFFFF', borderRightColor: '#F4EEFB', borderBottomWidth: 6, borderBottomColor: '#E2D6F0' },
+  linkRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: cloudColors.glassStrong, borderRadius: 24, padding: 14, minHeight: 72, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
+  linkChevron: { width: 36, height: 36, borderRadius: 18, backgroundColor: cloudColors.navy, alignItems: 'center', justifyContent: 'center' },
   linkEmoji: {
     fontSize: 24,
     marginRight: 12,
@@ -670,19 +658,14 @@ const styles = StyleSheet.create({
   },
   linkTitle: {
     fontSize: 17,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     marginBottom: 2,
   },
   linkSub: {
     fontSize: 15,
-    color: '#5F5A8E',
-    fontWeight: '500',
-  },
-  linkChevron: {
-    fontSize: 18,
-    color: '#7C77A8',
-    fontWeight: '900',
+    color: cloudColors.grey,
+    ...cloudFont('medium'),
   },
   modalOverlay: {
     flex: 1,
@@ -699,13 +682,11 @@ const styles = StyleSheet.create({
     maxWidth: 380,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
   },
   modalHeader: {
     fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     marginBottom: 14,
     textAlign: 'center',
   },
@@ -716,7 +697,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 16,
-    color: '#2B2757',
+    color: cloudColors.navy,
     marginBottom: 16,
   },
   modalBtnRow: {
@@ -725,42 +706,38 @@ const styles = StyleSheet.create({
   },
   modalSaveBtn: {
     flex: 1,
-    backgroundColor: '#2F7FC8',
+    backgroundColor: cloudColors.indigoBottom,
     paddingVertical: 12,
     alignItems: 'center',
     // design system: clay
     minHeight: 52,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   modalSaveText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    ...cloudFont('bold'),
   },
   modalCancelBtn: {
     flex: 1,
-    backgroundColor: '#F6F1FF',
+    backgroundColor: cloudColors.lav,
     paddingVertical: 12,
     alignItems: 'center',
     // design system: clay
     minHeight: 52,
     borderRadius: kidRadii.pill,
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   modalCancelText: {
-    color: '#5F5A8E',
+    color: cloudColors.grey,
     fontSize: 15,
-    fontWeight: '700',
+    ...cloudFont('bold'),
   },
   profileOuter: { marginBottom: 18 },
   sparkA: { position: 'absolute', top: 22, left: '28%' },
   sparkB: { position: 'absolute', top: 70, right: '26%' },
   sparkC: { position: 'absolute', top: 112, left: '24%' },
-  editBtnSky: { backgroundColor: '#8ED7FF', borderColor: '#C2E9FF', borderBottomColor: '#2D93D6' },
+  editBtnSky: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy },
   statOuter: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 125 },
 });

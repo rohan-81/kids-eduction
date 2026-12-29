@@ -12,7 +12,9 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/theme/colors';
 import { spacing, radii, shadows } from '../../src/theme/spacing';
-import { clayInk, clayTones } from '../../src/theme/clayTheme';
+import { cloudColors, cloudFont, cloudShadow } from '../../src/theme/cloudTheme';
+import { CloudIcon } from '../../src/components/cloud';
+import { useCloudStyles } from '../../src/components/games/useCloudStyles';
 import { useApp } from '../../src/context/AppContext';
 import { soundEffects } from '../../src/services/soundEffects';
 import { audioService } from '../../src/services/audioService';
@@ -23,9 +25,7 @@ import { CARTOON_BATTLE_IMAGE } from '../../src/utils/imageHelper';
 import { resolveOfflineMediaSource } from '../../src/utils/remoteAssets';
 import { EmojiArt, splitEmojiLabel } from '../../src/components/art3d/ContentArt';
 import { StarArt, TrophyArt } from '../../src/components/art3d/Art3D';
-import { Glyph } from '../../src/components/fun';
 import { useGuestGameGate } from '../../src/components/common/GuestGameGate';
-import { AppIcon } from '../../src/components/AppIcon';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
 import { GuestLimitationModal } from '../../src/components/common/GuestLimitationModal';
 
@@ -187,6 +187,7 @@ const DUEL_QUESTIONS: DuelQuestion[] = [
 export default function DuelGameScreen() {
   const router = useRouter();
   const { language, addCoins, recordScore, isGuest, speak } = useApp();
+  const styles = useCloudStyles(baseStyles);
 
   const [currentRound, setCurrentRound] = useState(0);
   const [p1Score, setP1Score] = useState(0);
@@ -418,7 +419,7 @@ export default function DuelGameScreen() {
     const locked = isP1 ? p1Locked : p2Locked;
     const handleAnswer = isP1 ? handleP1Answer : handleP2Answer;
     const avatar = isP1 ? '🐻' : '🐯';
-    const avatarBg = isP1 ? '#F97316' : '#38BDF8';
+    const avatarBg = isP1 ? cloudColors.lav : cloudColors.peachTint;
     const zoneStyle = isP1 ? styles.p1Zone : styles.p2Zone;
     const optBtnStyle = isP1 ? styles.p1OptionBtn : styles.p2OptionBtn;
     const playerName = isP1
@@ -594,7 +595,7 @@ export default function DuelGameScreen() {
           accessibilityRole="button"
           accessibilityLabel={language === 'gu' ? 'ફરી શરૂ કરો' : language === 'hi' ? 'फिर से शुरू करें' : 'Restart game'}
         >
-          <Glyph name="replay" size={20} color={clayInk.ink} strokeWidth={2.8} />
+          <CloudIcon name="refresh" size={20} color={cloudColors.navy} />
         </TouchableOpacity>
       </View>
 
@@ -622,7 +623,7 @@ export default function DuelGameScreen() {
               accessibilityRole="button"
               accessibilityLabel={accessibilityText(language, "Speak question")}
             >
-              <AppIcon name="speaker" size={18} />
+              <CloudIcon name="volume" size={22} color={cloudColors.navy} />
             </TouchableOpacity>
           </View>
           <Text style={styles.centerPrompt}>{promptText}</Text>
@@ -665,7 +666,7 @@ export default function DuelGameScreen() {
             </Text>
 
             <View style={styles.scoreRow}>
-              <View style={[styles.scoreCol, { backgroundColor: '#FFFFFF', borderBottomColor: clayTones.green.d }]}>
+              <View style={styles.scoreCol}>
                 <View style={styles.scoreValRow}>
                   <EmojiArt emoji="🐻" size={30} />
                   <Text style={styles.scoreVal}>{formatNumberDigits(p1Score, language)}</Text>
@@ -675,7 +676,7 @@ export default function DuelGameScreen() {
               <Text style={styles.vsText}>
                 {language === 'gu' ? 'વિરુદ્ધ' : language === 'hi' ? 'बनाम' : 'VS'}
               </Text>
-              <View style={[styles.scoreCol, { backgroundColor: '#FFFFFF', borderBottomColor: clayTones.sky.d }]}>
+              <View style={[styles.scoreCol, { backgroundColor: cloudColors.peachTint }]}>
                 <View style={styles.scoreValRow}>
                   <EmojiArt emoji="🐯" size={30} />
                   <Text style={styles.scoreVal}>{formatNumberDigits(p2Score, language)}</Text>
@@ -734,7 +735,7 @@ export default function DuelGameScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -753,66 +754,67 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   backBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 18,
-    backgroundColor: clayTones.coral.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.coral.hi,
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.coral.d,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   backBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '900',
+    color: cloudColors.navy,
+    ...cloudFont('bold'),
     fontSize: 15,
   },
   roundPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 18,
-    backgroundColor: clayTones.button.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.button.hi,
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.button.d,
+    minHeight: 44,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.navy,
+    ...cloudShadow.navy,
   },
   roundPillText: {
-    color: clayTones.button.ink,
-    fontWeight: '900',
+    color: '#FFFFFF',
+    ...cloudFont('extrabold'),
     fontSize: 15,
   },
   modeToggleBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.white.d,
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   modeToggleActive: {
-    backgroundColor: clayTones.purple.c,
-    borderTopColor: clayTones.purple.hi,
-    borderBottomColor: clayTones.purple.d,
+    backgroundColor: cloudColors.lav,
   },
   modeToggleText: {
-    color: clayInk.ink,
+    color: cloudColors.navy,
     fontSize: 15,
-    fontWeight: '900',
+    ...cloudFont('bold'),
   },
   modeToggleActiveText: {
-    color: '#FFFFFF',
+    color: cloudColors.navy,
   },
   resetPill: {
-    padding: 9,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.white.d,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   arenaContainer: {
     flex: 1,
@@ -826,43 +828,30 @@ const styles = StyleSheet.create({
   // PLAYER ZONES (Fresh, vibrant 3D pastel aesthetics)
   playerZone: {
     flex: 1,
-    padding: 12,
-    justifyContent: 'space-between',
-    borderRadius: 28,
-    marginHorizontal: 10,
-    marginVertical: 4,
-    borderWidth: 2,
+    justifyContent: 'center',
+    padding: 14,
+    borderRadius: 32,
+    marginHorizontal: 12,
+    marginVertical: 5,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
   },
   faceToFaceRotate: {
     transform: [{ rotate: '180deg' }],
   },
   p2Zone: {
-    backgroundColor: clayTones.sky.c,
-    borderColor: clayTones.sky.hi,
-    borderBottomWidth: 8,
-    borderBottomColor: clayTones.sky.d,
+    backgroundColor: cloudColors.peachTint,
   },
   p1Zone: {
-    backgroundColor: clayTones.green.c,
-    borderColor: clayTones.green.hi,
-    borderBottomWidth: 8,
-    borderBottomColor: clayTones.green.d,
+    backgroundColor: cloudColors.lav,
   },
   zoneCorrect: {
-    backgroundColor: clayTones.yellow.c,
-    borderColor: clayTones.yellow.hi,
-    borderBottomColor: clayTones.green.d,
+    backgroundColor: cloudColors.mint,
+    borderColor: '#9EDFC0',
   },
   zoneWrong: {
-    backgroundColor: clayTones.coral.hi,
-    borderColor: clayTones.coral.hi,
-    borderBottomColor: clayTones.coral.d,
+    backgroundColor: cloudColors.rose,
+    borderColor: '#FFC9D3',
   },
   playerHeader: {
     flexDirection: 'row',
@@ -877,33 +866,32 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   avatarBadge: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2.5,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: 'rgba(43,39,87,0.18)',
+    ...cloudShadow.small,
   },
   playerAvatar: {
     fontSize: 22,
   },
   playerName: {
     fontSize: 17,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
   },
   playerScoreText: {
-    fontSize: 16,
-    color: clayInk.ink,
-    fontWeight: '900',
+    fontSize: 15,
+    color: cloudColors.grey,
+    ...cloudFont('bold'),
   },
   feedbackEmoji: {
     fontSize: 16,
-    fontWeight: '900',
-    color: clayTones.green.ink,
+    ...cloudFont('extrabold'),
+    color: '#23935F',
   },
 
   // CARTOON 3D OPTIONS (Crisp tactile cards with thick 3D bottom lips)
@@ -919,33 +907,27 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     flexBasis: '45%',
     minWidth: 115,
+    minHeight: 64,
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingVertical: 12,
     paddingHorizontal: 8,
     borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 1, height: 5 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 3,
+    ...cloudShadow.small,
   },
   p2OptionBtn: {
-    backgroundColor: '#FFFFFF',
-    borderBottomColor: clayTones.sky.d,
+    backgroundColor: 'rgba(255,255,255,0.9)',
   },
   p1OptionBtn: {
-    backgroundColor: '#FFFFFF',
-    borderBottomColor: clayTones.green.d,
+    backgroundColor: 'rgba(255,255,255,0.9)',
   },
   correctOptionBtn: {
-    backgroundColor: clayTones.green.hi,
-    borderColor: clayTones.green.c,
-    borderBottomColor: clayTones.green.d,
+    backgroundColor: cloudColors.mint,
+    borderWidth: 2.5,
+    borderColor: cloudColors.success,
   },
   disabledOptionBtn: {
     opacity: 0.45,
@@ -958,32 +940,23 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   optionBtnText: {
-    color: clayInk.ink,
-    fontWeight: '900',
-    fontSize: 17,
-    lineHeight: 24,
-    textAlign: 'center',
+    color: cloudColors.navy,
+    ...cloudFont('extrabold'),
+    fontSize: 20,
+    lineHeight: 26,
   },
 
   // CENTER QUESTION BANNER (3D Royal Stage with Golden Trim)
   centerBanner: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.9)',
     paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingHorizontal: 18,
     borderRadius: 28,
-    marginHorizontal: 10,
-    marginVertical: 4,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: clayTones.button.d,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 5,
+    marginHorizontal: 12,
+    marginVertical: 5,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.card,
   },
   bannerHeaderRow: {
     flexDirection: 'row',
@@ -998,56 +971,52 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   arenaTitleBadge: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: clayTones.orange.d,
+    fontSize: 14,
+    lineHeight: 19,
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     flexShrink: 1,
+    flex: 1,
   },
   bannerSpeakBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 4,
-    backgroundColor: clayTones.coral.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.coral.hi,
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.coral.d,
+    backgroundColor: cloudColors.peach,
+    ...cloudShadow.peach,
   },
   centerPrompt: {
-    fontSize: 19,
-    fontWeight: '900',
-    color: clayInk.ink,
+    fontSize: 22,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
+    lineHeight: 29,
     textAlign: 'center',
-    lineHeight: 27,
   },
 
   // GAME OVER MODAL
   modalOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(40, 30, 90, 0.72)',
-    justifyContent: 'center',
     alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.dim,
     padding: 20,
     zIndex: 99,
-    // Android draws elevated siblings above zIndex-only views;
-    // this keeps the game-over overlay on top of everything and blocks taps underneath.
-    elevation: 10,
+    elevation: 20,
   },
   modalCard: {
-    backgroundColor: '#FFF9F0',
-    borderRadius: 30,
+    alignItems: 'center',
+    backgroundColor: '#F7F5FF',
+    borderRadius: 38,
     width: '100%',
     maxWidth: 440,
-    alignItems: 'center',
     overflow: 'hidden',
     paddingBottom: 24,
-    borderWidth: 3,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 9,
-    borderBottomColor: '#E8D3B4',
+    ...cloudShadow.popup,
   },
   modalBannerImage: {
     width: '100%',
@@ -1059,8 +1028,8 @@ const styles = StyleSheet.create({
   winnerTitle: {
     fontSize: 21,
     lineHeight: 29,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
     marginTop: 4,
     paddingHorizontal: 16,
@@ -1079,9 +1048,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderRadius: 22,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
+    backgroundColor: cloudColors.lav,
   },
   scoreValRow: {
     flexDirection: 'row',
@@ -1090,19 +1057,19 @@ const styles = StyleSheet.create({
   },
   scoreVal: {
     fontSize: 26,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
   },
   scoreSub: {
     fontSize: 15,
-    fontWeight: '800',
-    color: clayInk.sub,
+    ...cloudFont('extrabold'),
+    color: cloudColors.grey,
     marginTop: 2,
   },
   vsText: {
     fontSize: 18,
-    fontWeight: '900',
-    color: clayTones.coral.d,
+    ...cloudFont('extrabold'),
+    color: cloudColors.indigo,
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -1112,69 +1079,60 @@ const styles = StyleSheet.create({
   },
   rematchBtn: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 22,
+    minHeight: 56,
     alignItems: 'center',
-    backgroundColor: clayTones.green.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.green.hi,
-    borderBottomWidth: 6,
-    borderBottomColor: clayTones.green.d,
+    justifyContent: 'center',
+    borderRadius: 28,
+    backgroundColor: cloudColors.peach,
+    ...cloudShadow.peach,
   },
   rematchBtnText: {
-    color: clayTones.green.ink,
+    color: cloudColors.navy,
     fontSize: 17,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
   },
   homeBtn: {
     flex: 1,
-    paddingVertical: 14,
-    borderRadius: 22,
+    minHeight: 56,
     alignItems: 'center',
-    backgroundColor: clayTones.purple.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.purple.hi,
-    borderBottomWidth: 6,
-    borderBottomColor: clayTones.purple.d,
+    justifyContent: 'center',
+    borderRadius: 28,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   homeBtnText: {
-    color: '#FFFFFF',
+    color: cloudColors.navy,
     fontSize: 17,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
   },
   guestDuelNote: {
-    marginTop: 14,
-    backgroundColor: '#FFF3C6',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.yellow.c,
-    borderRadius: 20,
-    padding: 12,
     alignItems: 'center',
+    marginTop: 14,
+    backgroundColor: cloudColors.sun,
+    borderRadius: 22,
+    padding: 12,
     width: '90%',
   },
   guestDuelNoteText: {
     fontSize: 15,
-    color: clayTones.yellow.ink,
-    fontWeight: '800',
+    color: cloudColors.navy,
+    ...cloudFont('extrabold'),
     textAlign: 'center',
     lineHeight: 21,
     marginBottom: 8,
   },
   guestDuelSignUpBtn: {
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    borderRadius: 16,
-    backgroundColor: clayTones.purple.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.purple.hi,
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.purple.d,
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 18,
+    borderRadius: 22,
+    backgroundColor: cloudColors.navy,
   },
   guestDuelSignUpBtnText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
   },
 });

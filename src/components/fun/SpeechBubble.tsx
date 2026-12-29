@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle, type DimensionValue } from 'react-native';
 import type { KidTone } from '../../theme/kidTheme';
-import { clayTints, clayTones, kidToClayTone } from '../../theme/clayTheme';
+import { cloudShadow, cloudTints, type CloudTint } from '../../theme/cloudTheme';
 
 interface SpeechBubbleProps {
   children: React.ReactNode;
@@ -15,14 +15,25 @@ interface SpeechBubbleProps {
 
 const POINTER = 14;
 
+/** Legacy tones -> Cloud Glass tints. */
+const TONE_TINT: Record<KidTone | 'plain', CloudTint> = {
+  plain: 'glass',
+  white: 'glass',
+  sky: 'blue',
+  sun: 'sun',
+  mint: 'mint',
+  lavender: 'lav',
+  coral: 'peach',
+};
+
 /**
- * Friendly clay speech bubble (soft tint, white rim, tone-coloured bottom lip, one soft shadow)
- * with a triangular cartoon pointer drawn with the border-triangle trick (web, iOS, Android).
+ * Cloud Glass speech bubble (white glass or a soft tint, white edge, one soft shadow)
+ * with a triangular pointer drawn with the border-triangle trick (web, iOS, Android).
  */
 export const SpeechBubble: React.FC<SpeechBubbleProps> = ({ children, tone = 'plain', pointer = 'top', pointerAt = 0.2, style }) => {
-  const clay = tone === 'plain' ? 'white' : kidToClayTone[tone];
-  const bg = clayTints[clay];
-  const lip = tone === 'plain' ? clayTones.white.d : clayTones[clay].hi;
+  const tint = TONE_TINT[tone] ?? 'glass';
+  // Solid colour so the pointer matches the bubble exactly.
+  const bg = tint === 'glass' ? '#FBFAFF' : cloudTints[tint][0];
 
   const tri = (color: string, size: number, dir: 'up' | 'down') => ({
     width: 0,
@@ -42,9 +53,9 @@ export const SpeechBubble: React.FC<SpeechBubbleProps> = ({ children, tone = 'pl
 
   return (
     <View style={[{ marginTop: pointer === 'top' ? POINTER : 0, marginBottom: pointer === 'bottom' ? POINTER : 0 }, style]}>
-      <View style={[styles.bubble, { backgroundColor: bg, borderBottomColor: lip }]}>{children}</View>
+      <View style={[styles.bubble, { backgroundColor: bg }]}>{children}</View>
       {pointer === 'top' && <View pointerEvents="none" style={[pointerStyle, { top: -POINTER + 1 }, tri(bg, POINTER, 'up')]} />}
-      {pointer === 'bottom' && <View pointerEvents="none" style={[pointerStyle, { bottom: -POINTER + 1 }, tri(lip, POINTER, 'down')]} />}
+      {pointer === 'bottom' && <View pointerEvents="none" style={[pointerStyle, { bottom: -POINTER + 1 }, tri(bg, POINTER, 'down')]} />}
     </View>
   );
 };
@@ -52,14 +63,9 @@ export const SpeechBubble: React.FC<SpeechBubbleProps> = ({ children, tone = 'pl
 const styles = StyleSheet.create({
   bubble: {
     borderRadius: 24,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
     padding: 18,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 3,
+    ...cloudShadow.small,
   },
 });

@@ -2,11 +2,11 @@ import { accessibilityText } from '../../localization/accessibility';
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ScriptText as Text } from './ScriptText';
 import { ClaySquash as TouchableOpacity } from '../stickers/ClaySquash';
 import { Image } from 'expo-image';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
@@ -17,10 +17,10 @@ import { FANTASY_ADVENTURE_HEADER } from '../../utils/imageHelper';
 import { resolveOfflineMediaSource } from '../../utils/remoteAssets';
 import { formatNumberDigits } from '../../utils/languageData';
 import { useApp } from '../../context/AppContext';
-import { Glyph } from '../fun';
+import { CloudIcon } from '../cloud';
+import { cloudColors, cloudFont, cloudShadow } from '../../theme/cloudTheme';
 import { TreasureMapArt } from '../art3d/Art3D';
 import { useSafeRouter } from '../../utils/navigationHelper';
-import { webStyle } from '../../utils/webStyle';
 
 interface HomeAdventureMapBannerProps {
   language: AppLanguage;
@@ -50,12 +50,7 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
   return (
     <Bouncy3DButton
       disabled={isNavigating}
-      style={[
-        styles.bannerCard,
-        webStyle({
-          boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.35), 4px 14px 16px rgba(50,35,90,0.16)',
-        }),
-      ]}
+      style={styles.bannerCard}
       onPress={handleOpenAdventure}
       accessibilityLabel={accessibilityText(language, "Adventure Map")}
     >
@@ -71,9 +66,9 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="advOverlayGrad" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0%" stopColor="#1C82C9" stopOpacity="0.94" />
-              <Stop offset="55%" stopColor="#2D93D6" stopOpacity="0.62" />
-              <Stop offset="100%" stopColor="#5CC6FF" stopOpacity="0.05" />
+              <Stop offset="0%" stopColor="#1F2340" stopOpacity="0.88" />
+              <Stop offset="55%" stopColor="#3B3880" stopOpacity="0.55" />
+              <Stop offset="100%" stopColor="#6E6AE0" stopOpacity="0.05" />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#advOverlayGrad)" />
@@ -91,7 +86,7 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
             </Text>
           </View>
           <View style={[styles.levelPill, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
-            <Glyph name="star" size={13} color="#D98318" strokeWidth={1.5} />
+            <CloudIcon name="star" size={14} color={cloudColors.gold} />
             <Text style={styles.levelPillText}>
               {language === 'gu' ? `લેવલ ${formatNumberDigits(currentLevel, language)}` : language === 'hi' ? `लेवल ${formatNumberDigits(currentLevel, language)}` : `Level ${currentLevel}`}
             </Text>
@@ -111,13 +106,13 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
         </Text>
 
         {/* Action Button */}
-        <View style={[styles.actionBtn, { flexDirection: 'row', alignItems: 'center', gap: 5 }, isNavigating && { opacity: 0.9, backgroundColor: '#FFE88A' }]}>
+        <View style={[styles.actionBtn, { flexDirection: 'row', alignItems: 'center', gap: 6 }, isNavigating && { opacity: 0.85 }]}>
           <Text style={styles.actionBtnText}>
             {isNavigating
               ? (language === 'gu' ? 'શરૂ થઈ રહ્યું છે...' : language === 'hi' ? 'शुरू हो रहा है...' : 'Opening...')
               : (language === 'gu' ? 'સાહસ શરૂ કરો' : language === 'hi' ? 'साहस शुरू करें' : 'Play Adventure')}
           </Text>
-          <Glyph name={isNavigating ? 'star' : 'next'} size={14} color="#6B3300" strokeWidth={3} />
+          <CloudIcon name={isNavigating ? 'star' : 'arrowRight'} size={16} color={cloudColors.navy} />
         </View>
       </View>
     </Bouncy3DButton>
@@ -127,16 +122,14 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
 const styles = StyleSheet.create({
   bannerCard: {
     width: '100%',
-    height: 172,
-    borderRadius: 26,
+    height: 184,
+    borderRadius: 32,
     overflow: 'hidden',
     position: 'relative',
-    marginBottom: 14,
-    backgroundColor: '#2D93D6',
-    borderWidth: 2,
-    borderColor: '#8ED7FF',
-    borderBottomWidth: 8,
-    borderBottomColor: '#1E6FA8',
+    backgroundColor: cloudColors.indigo,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.card,
   },
   bannerImage: {
     width: '100%',
@@ -145,79 +138,61 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
-    padding: 16,
+    padding: 18,
     justifyContent: 'space-between',
     zIndex: 2,
   },
   badgesRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 8,
   },
   badgePill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.24)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.4)',
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    paddingHorizontal: 12,
+    minHeight: 30,
+    borderRadius: 15,
   },
   badgePillText: {
+    ...cloudFont('bold'),
     color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '800',
+    fontSize: 13,
   },
   levelPill: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 14,
-    borderBottomWidth: 3,
-    borderBottomColor: '#2D93D6',
+    paddingHorizontal: 12,
+    minHeight: 30,
+    borderRadius: 15,
   },
   levelPillText: {
-    color: '#2B2757',
-    fontSize: 14,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
+    fontSize: 13,
   },
   bannerTitle: {
+    ...cloudFont('extrabold'),
     color: '#FFFFFF',
-    fontSize: 25,
-    fontWeight: '900',
-    letterSpacing: 0.2,
-    textShadowColor: 'rgba(14, 74, 120, 0.7)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 2,
+    fontSize: 23,
+    letterSpacing: -0.3,
   },
   bannerSubtitle: {
-    color: '#FFFFFF',
+    ...cloudFont('medium'),
+    color: 'rgba(255,255,255,0.9)',
     fontSize: 15,
-    fontWeight: '700',
     lineHeight: 21,
-    textShadowColor: 'rgba(14, 74, 120, 0.6)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
   },
   actionBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: '#FFD84A',
-    paddingVertical: 10,
+    backgroundColor: cloudColors.peach,
+    minHeight: 44,
     paddingHorizontal: 20,
-    borderRadius: 20,
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    elevation: 2,
-    borderWidth: 2,
-    borderColor: '#FFE88A',
-    borderBottomWidth: 5,
-    borderBottomColor: '#D9A000',
+    borderRadius: 22,
+    ...cloudShadow.peach,
   },
   actionBtnText: {
-    color: '#6B3300',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
     fontSize: 16,
-    fontWeight: '900',
-    letterSpacing: 0.2,
   },
 });

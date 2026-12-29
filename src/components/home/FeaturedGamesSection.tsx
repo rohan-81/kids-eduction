@@ -1,16 +1,13 @@
-import { clayTones } from '../../theme/clayTheme';
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   useWindowDimensions,
   Platform,
 } from 'react-native';
+import { ScriptText as Text } from './ScriptText';
 import { ClaySquash as TouchableOpacity } from '../stickers/ClaySquash';
 import { useSafeRouter, type AppRoute } from '../../utils/navigationHelper';
-import Svg, { Path } from 'react-native-svg';
-import { spacing, radii } from '../../theme/spacing';
 import { soundEffects } from '../../services/soundEffects';
 import { AppLanguage } from '../../types';
 import { useApp } from '../../context/AppContext';
@@ -18,9 +15,11 @@ import { isGuestDailyGamesLimitReached } from '../../utils/guestLimits';
 import { GuestLimitationModal, GuestLimitType } from '../common/GuestLimitationModal';
 import { ClayBadgeToken } from '../SubjectBadgeIcons';
 import * as Art from '../art3d/Art3D';
-import { webStyle } from '../../utils/webStyle';
 import { HorizontalScrollRow } from '../common/HorizontalScrollRow';
-import { Glyph } from '../fun';
+import { CloudIcon, CloudText } from '../cloud';
+import { cloudColors, cloudFont, cloudShadow, cloudTints, type CloudTint } from '../../theme/cloudTheme';
+import { GradientFill } from '../cloud';
+import { HomeSectionHeader } from './HomeSectionHeader';
 import type { ArtProps } from '../art3d/Art3D';
 
 interface FeaturedGamesSectionProps {
@@ -211,15 +210,15 @@ export const FEATURED_GAMES: GameCardItem[] = [
   },
 ];
 
-/** Featured game card clay colours, keyed by the card's art tone. */
-const GAME_CLAY = {
-  gold: clayTones.orange,
-  sky: clayTones.sky,
-  lavender: clayTones.purple,
-  pink: clayTones.pink,
-  peach: clayTones.coral,
-  mint: clayTones.green,
-} as const;
+/** Featured game card tint, keyed by the card's art tone. */
+const GAME_TINT: Record<GameCardItem['tone'], CloudTint> = {
+  gold: 'sun',
+  sky: 'blue',
+  lavender: 'lav',
+  pink: 'rose',
+  peach: 'peach',
+  mint: 'mint',
+};
 
 export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
   language,
@@ -233,46 +232,28 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
 
   return (
     <View style={styles.sectionContainer}>
-      {/* Section Header */}
-      <View style={styles.sectionHeaderRow}>
-        <View style={styles.sectionTitleLeft}>
-          <View style={{ marginRight: 6 }}>
-            <ClayBadgeToken art={Art.BoxingGlovesArt} tone="pink" size={34} />
-          </View>
-          <View>
-            <Text style={styles.sectionTitle}>
-              {language === 'gu'
-                ? 'મજેદાર ગેમ્સ અને રમતો'
-                : language === 'hi'
-                  ? 'मजेदार खेल और गेम्स'
-                  : 'Fun Learning Games'}
-            </Text>
-            <Text style={styles.sectionSubtitle}>
-              {language === 'gu'
-                ? 'રમો, શીખો અને સ્ટાર્સ જીતો!'
-                : language === 'hi'
-                  ? 'खेलें, सीखें और सितारे जीतें!'
-                  : 'Play, learn & win stars!'}
-            </Text>
-          </View>
-        </View>
-
-        <TouchableOpacity
-          style={styles.seeAllBtn}
-          hitSlop={{ top: 8, bottom: 8, left: 4, right: 4 }}
-          onPress={() => {
-            soundEffects.playBubblePop();
-            router.push('/games');
-          }}
-          activeOpacity={0.8}
-          accessibilityRole="button"
-        >
-          <Text style={styles.seeAllText} numberOfLines={1}>
-            {language === 'gu' ? 'બધી રમતો' : language === 'hi' ? 'सभी खेल' : 'All Games'}
-          </Text>
-          <Glyph name="next" size={14} color="#4338CA" strokeWidth={3} />
-        </TouchableOpacity>
-      </View>
+      <HomeSectionHeader
+        title={
+          language === 'gu'
+            ? 'મજેદાર ગેમ્સ અને રમતો'
+            : language === 'hi'
+              ? 'मजेदार खेल और गेम्स'
+              : 'Fun Learning Games'
+        }
+        actionLabel={language === 'gu' ? 'બધી રમતો' : language === 'hi' ? 'सभी खेल' : 'All Games'}
+        onAction={() => {
+          soundEffects.playBubblePop();
+          router.push('/games');
+        }}
+        style={styles.headerTight}
+      />
+      <CloudText variant="body" style={styles.sectionSubtitle}>
+        {language === 'gu'
+          ? 'રમો, શીખો અને સ્ટાર્સ જીતો!'
+          : language === 'hi'
+            ? 'खेलें, सीखें और सितारे जीतें!'
+            : 'Play, learn & win stars!'}
+      </CloudText>
 
       {/* Horizontal Carousel of Games */}
       <HorizontalScrollRow
@@ -301,16 +282,7 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
               key={game.id}
               style={[
                 styles.gameCard,
-                {
-                  width: cardWidth,
-                  flexShrink: 0,
-                  backgroundColor: GAME_CLAY[game.tone].c,
-                  borderColor: GAME_CLAY[game.tone].hi,
-                  borderBottomColor: GAME_CLAY[game.tone].d,
-                },
-                webStyle({
-                  boxShadow: `inset 2px 3px 0 rgba(255,255,255,0.35), 4px 12px 14px rgba(50,35,90,0.14)`,
-                }),
+                { width: cardWidth, flexShrink: 0, backgroundColor: cloudTints[GAME_TINT[game.tone]][1] },
               ]}
               onPress={async () => {
                 if (Platform.OS === 'web' && typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
@@ -329,12 +301,13 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
               }}
               activeOpacity={0.85}
             >
+              <GradientFill colors={cloudTints[GAME_TINT[game.tone]]} angle={160} radius={28} />
               <View style={styles.gameCardHeader}>
                 <View style={styles.gameArtBubble}>
-                  <ClayBadgeToken art={game.art3d} tone={game.tone} size={48} />
+                  <game.art3d size={46} />
                 </View>
                 <View style={styles.gameBadge}>
-                  <Text style={[styles.gameBadgeText, { color: GAME_CLAY[game.tone].d }]}>
+                  <Text style={styles.gameBadgeText}>
                     {language === 'gu' ? game.badgeGu || game.badge : language === 'hi' ? game.badgeHi || game.badge : game.badge}
                   </Text>
                 </View>
@@ -348,12 +321,11 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
                 {sub}
               </Text>
 
-              <View
-                style={styles.gamePlayBtn}
-              >
+              <View style={styles.gamePlayBtn}>
                 <Text style={styles.gamePlayBtnText}>
-                  ▶ {language === 'gu' ? 'રમો' : language === 'hi' ? 'खेलें' : 'Play Now'}
+                  {language === 'gu' ? 'રમો' : language === 'hi' ? 'खेलें' : 'Play Now'}
                 </Text>
+                <CloudIcon name="play" size={14} color={cloudColors.white} />
               </View>
               </View>
             </TouchableOpacity>
@@ -373,45 +345,48 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
 
 const styles = StyleSheet.create({
   sectionContainer: {
-    marginVertical: 8,
+    marginVertical: 4,
   },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 10,
+  headerTight: {
+    marginBottom: 0,
+  },
+  sectionSubtitle: {
+    marginTop: -8,
+    marginBottom: 12,
     paddingHorizontal: 2,
-  },
-  sectionTitleLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-  },
-  headerIcon: {
-    fontSize: 20,
-  },
-  sectionTitle: { fontSize: 22, fontWeight: '900', color: '#2B2757' },
-  sectionSubtitle: { fontSize: 15, fontWeight: '700', color: '#5F5A8E' },
-  seeAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 38, paddingHorizontal: 12, borderRadius: 19, backgroundColor: '#FFFFFF', flexShrink: 0, borderBottomWidth: 4, borderBottomColor: '#DCCFEF', borderWidth: 2, borderColor: '#FFFFFF' },
-  seeAllText: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '900',
-    color: '#2F7FC8',
   },
   gamesScroll: {
     gap: 12,
     paddingVertical: 4,
+    paddingBottom: 14,
   },
-  gameCard: { width: 215, borderRadius: 26, padding: 10, paddingTop: 12, borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 1, justifyContent: 'space-between', borderBottomWidth: 7 },
-  gameCardHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 4 },
-  gameBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, backgroundColor: '#FFFFFF', borderBottomWidth: 3, borderBottomColor: 'rgba(0,0,0,0.12)' },
-  gameBadgeText: { fontSize: 14, fontWeight: '900' },
-  gameTitle: { fontSize: 18, fontWeight: '900', color: '#2B2757', marginBottom: 2 },
-  gameSub: { fontSize: 15, color: '#5F5A8E', lineHeight: 20, marginBottom: 10, fontWeight: '700' },
-  gamePlayBtn: { borderRadius: 18, minHeight: 46, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFD84A', borderTopWidth: 2, borderTopColor: '#FFE88A', borderBottomWidth: 5, borderBottomColor: '#D9A000' },
-  gamePlayBtnText: { color: '#6B3300', fontSize: 17, fontWeight: '900' },
-  gameArtBubble: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center' },
-  gamePlate: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 12, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.10)' },
+  gameCard: {
+    borderRadius: 28,
+    padding: 12,
+    paddingTop: 14,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    overflow: 'hidden',
+    justifyContent: 'space-between',
+    ...cloudShadow.card,
+  },
+  gameCardHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 2 },
+  gameBadge: { paddingHorizontal: 10, minHeight: 28, justifyContent: 'center', borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.85)' },
+  gameBadgeText: { ...cloudFont('bold'), fontSize: 13, color: cloudColors.navy },
+  gameTitle: { ...cloudFont('bold'), fontSize: 18, color: cloudColors.navy, marginBottom: 2 },
+  gameSub: { ...cloudFont('medium'), fontSize: 15, color: cloudColors.grey, lineHeight: 20, marginBottom: 12 },
+  gamePlayBtn: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    gap: 8,
+    borderRadius: 22,
+    minHeight: 44,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.navy,
+  },
+  gamePlayBtnText: { ...cloudFont('bold'), color: cloudColors.white, fontSize: 16 },
+  gameArtBubble: { width: 64, height: 64, borderRadius: 32, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...cloudShadow.small },
+  gamePlate: { paddingHorizontal: 4 },
 });

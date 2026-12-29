@@ -1,6 +1,9 @@
 import { accessibilityText } from '../src/localization/accessibility';
+import { CloudBlock } from '../src/components/home/CloudBlock';
+import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, Platform, Animated, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, ScrollView, Pressable, Platform, Animated, useWindowDimensions } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { Image } from 'expo-image';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -12,7 +15,7 @@ import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import { apiService } from '../src/services/apiService';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
-import { ClayButton, ClayCard, ClayBlock, ProgressRing } from '../src/components/clay';
+import { ClayButton, ClayCard, ProgressRing } from '../src/components/clay';
 import { StickerSceneMaker } from '../src/components/stickers/StickerSceneMaker';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import {
@@ -439,7 +442,7 @@ export default function StickerAlbumScreen() {
       >
         <View style={[styles.column, { maxWidth: maxColW }]}>
           {/* Hero: collection progress */}
-          <ClayBlock tone="purple" radius={28} lip={7} style={styles.heroOuter} faceStyle={styles.hero}>
+          <CloudBlock tone="indigo" radius={30} style={styles.heroOuter} faceStyle={styles.hero}>
             <View style={styles.heroRingBubble}>
               <ProgressRing value={ratio} size={78} stroke={9} tone="sun">
                 <Image source={HOME_CARD_ART.storybook} contentFit="contain" style={{ width: 46, height: 46 }} />
@@ -476,7 +479,7 @@ export default function StickerAlbumScreen() {
             <ClayButton tone="yellow" size="sm" onPress={handleCheer} sound={false} accessibilityLabel={accessibilityText(language, "Cheer")} style={styles.cheerBtn}>
               <Art.StarArt size={29} />
             </ClayButton>
-          </ClayBlock>
+          </CloudBlock>
 
           {/* Mode Switcher: Sticker Album vs Interactive Scene Maker */}
           <View style={styles.modeSwitchBar}>
@@ -568,7 +571,7 @@ export default function StickerAlbumScreen() {
                   style={[
                     styles.showcaseBubble,
                     { backgroundColor: kidPalette.surface, borderColor: kidTones[selectedTone].tintBorder },
-                    clayShadow(1),
+                    cloudShadow.small,
                   ]}
                 >
                   {getStickerImage(selected.id) || getStickerImage(selected.emoji) ? (
@@ -759,26 +762,27 @@ const styles = StyleSheet.create({
     gap: 10,
     width: '100%',
   },
-  modePill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 54, paddingHorizontal: 14, borderRadius: 22, borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 1.5, borderBottomWidth: 6 },
-  modePillInactive: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#DCCFEF' },
-  modePillActiveAlbum: { backgroundColor: '#FFB547', borderColor: '#FFCE85', borderBottomColor: '#D98318' },
-  modePillActiveScene: { backgroundColor: '#5CC6FF', borderColor: '#8ED7FF', borderBottomColor: '#2D93D6' },
-  modePillText: { flexShrink: 1, fontSize: 16, fontWeight: '900', color: '#5F5A8E' },
-  modePillTextActiveScene: { color: '#0B4A75' },
-  modePillTextActive: { color: '#6B3300' },
+  modePill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 54, paddingHorizontal: 14, borderRadius: 27, borderWidth: 1.5 },
+  modePillInactive: { backgroundColor: cloudColors.glassStrong, borderColor: '#FFFFFF', ...cloudShadow.chip },
+  modePillActiveAlbum: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy, ...cloudShadow.navy },
+  modePillActiveScene: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy, ...cloudShadow.navy },
+  modePillText: { flexShrink: 1, fontSize: 16, ...cloudFont('bold'), color: cloudColors.navy },
+  modePillTextActiveScene: { color: '#FFFFFF' },
+  modePillTextActive: { color: '#FFFFFF' },
   modeCountBadge: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: cloudColors.peachHighlight,
     borderRadius: 10,
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
   modeCountText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#B45309',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
   container: {
-    padding: 16,
+    paddingHorizontal: 22,
+    paddingTop: 10,
     paddingBottom: 56,
   },
   column: {
@@ -794,10 +798,10 @@ const styles = StyleSheet.create({
   heroText: {
     flex: 1,
   },
-  heroTitle: { fontSize: 19, fontWeight: '900', color: '#FFFFFF', textShadowColor: '#5B3FC4', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
-  heroCount: { fontSize: 26, fontWeight: '900', color: '#FFFFFF', marginTop: 2 },
-  heroCountSub: { fontSize: 15, fontWeight: '800', color: '#F1EDFF' },
-  heroTip: { flexShrink: 1, minWidth: 0, lineHeight: 21, fontSize: 15, fontWeight: '800', color: '#F1EDFF', marginTop: 4 },
+  heroTitle: { fontSize: 19, ...cloudFont('extrabold'), color: '#FFFFFF',},
+  heroCount: { fontSize: 26, ...cloudFont('extrabold'), color: '#FFFFFF', marginTop: 2 },
+  heroCountSub: { fontSize: 15, ...cloudFont('semibold'), color: 'rgba(255,255,255,0.85)' },
+  heroTip: { flexShrink: 1, minWidth: 0, lineHeight: 21, fontSize: 15, ...cloudFont('medium'), color: 'rgba(255,255,255,0.88)', marginTop: 4 },
   cheerBtn: {
     width: 56,
   },
@@ -806,7 +810,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  showcaseBubble: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderBottomWidth: 6 },
+  showcaseBubble: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', },
   showcaseEmoji: {
     fontSize: 40,
     textAlign: 'center',
@@ -834,7 +838,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     fontSize: 18,
     lineHeight: 26,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
     color: kidPalette.ink,
   },
   showcaseStateBadge: {
@@ -846,7 +850,7 @@ const styles = StyleSheet.create({
   },
   showcaseStatus: {
     fontSize: 15,
-    fontWeight: '700',
+    ...cloudFont('bold'),
     color: kidPalette.inkMuted,
     marginTop: 2,
   },
@@ -862,12 +866,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   tab: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, minWidth: 116, height: 52, flexShrink: 0 },
-  tabActive: { borderTopWidth: 1.5, borderTopColor: 'rgba(255,255,255,0.6)', borderBottomWidth: 5 },
-  tabInactive: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#E2D6F0' },
+  tabActive: { },
+  tabInactive: { backgroundColor: cloudColors.glassStrong, borderWidth: 1.5, borderColor: '#FFFFFF' },
   tabIcon: {
     fontSize: 18,
   },
-  tabText: { fontSize: 15, fontWeight: '900', marginLeft: 6, textAlign: 'center' },
+  tabText: { fontSize: 15, ...cloudFont('extrabold'), marginLeft: 6, textAlign: 'center' },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -919,7 +923,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 1,
   },
-  lockOverlayBadge: { padding: 9, borderRadius: 999, backgroundColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#D9CCEC' },
+  lockOverlayBadge: { padding: 9, borderRadius: 999, backgroundColor: '#FFFFFF', },
   newBadge: {
     position: 'absolute',
     top: 7,
@@ -931,14 +935,14 @@ const styles = StyleSheet.create({
   },
   newBadgeText: {
     fontSize: 15,
-    fontWeight: '500',
+    ...cloudFont('medium'),
     color: '#FFFFFF',
   },
-  coinPriceBadge: { position: 'absolute', top: 6, left: 6, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFD24A', borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1, borderBottomWidth: 2, borderBottomColor: '#D99A00', zIndex: 2 },
+  coinPriceBadge: { position: 'absolute', top: 6, left: 6, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: cloudColors.peachHighlight, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1, borderBottomWidth: 2, zIndex: 2, borderBottomColor: cloudColors.divider },
   coinPriceBadgeText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: '#B45309',
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
   heroCoinRow: {
     flexDirection: 'row',
@@ -947,8 +951,8 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 4,
   },
-  heroCoinPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFD24A', borderTopWidth: 1.5, borderTopColor: '#FFE68C', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, borderBottomWidth: 4, borderBottomColor: '#D99A00', alignSelf: 'flex-start' },
-  heroCoinText: { fontSize: 15, fontWeight: '900', color: '#6B3300' },
+  heroCoinPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start' },
+  heroCoinText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy },
   showcaseBuyBtn: {
     width: 82,
     flexShrink: 0,
@@ -962,7 +966,7 @@ const styles = StyleSheet.create({
   },
   showcaseBuyText: {
     fontSize: 15,
-    fontWeight: '800',
+    ...cloudFont('extrabold'),
     color: kidTones.sun.onFill,
   },
   cardEmoji: {
@@ -990,8 +994,8 @@ const styles = StyleSheet.create({
   cardEmojiLocked: {
     opacity: 0.62,
   },
-  cardName: { fontSize: 15, lineHeight: 20, fontWeight: '900', color: '#2B2757', textAlign: 'center' },
-  cardNameLocked: { color: '#7C77A8', fontWeight: '800' },
+  cardName: { fontSize: 15, lineHeight: 20, ...cloudFont('extrabold'), color: cloudColors.navy, textAlign: 'center' },
+  cardNameLocked: { color: cloudColors.hint, ...cloudFont('extrabold') },
   heroOuter: { width: '100%' },
-  heroRingBubble: { width: 90, height: 90, borderRadius: 45, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderBottomWidth: 5, borderBottomColor: '#7457DA' },
+  heroRingBubble: { width: 90, height: 90, borderRadius: 45, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', },
 });

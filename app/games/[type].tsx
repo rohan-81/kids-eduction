@@ -16,7 +16,7 @@ import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/theme/colors';
 import { spacing, radii, shadows } from '../../src/theme/spacing';
-import { kidRadii, kidPalette, kidTones, clayShadow } from '../../src/theme/kidTheme';
+import { kidTones } from '../../src/theme/kidTheme';
 import { useApp } from '../../src/context/AppContext';
 import { Header } from '../../src/components/Header';
 import { AudioSpeakerButton } from '../../src/components/AudioSpeakerButton';
@@ -25,21 +25,20 @@ import { GameType, GameQuestion, GameOption, AppLanguage } from '../../src/types
 import { soundEffects } from '../../src/services/soundEffects';
 import { audioService } from '../../src/services/audioService';
 import { apiService } from '../../src/services/apiService';
-import { ClayButton, ClayBlock, ClayStatPill, ClayChip, ClayRewardModal, ClayProgressBar } from '../../src/components/clay';
-import { clayInk, clayTones, clayButtonFace, clayButtonText } from '../../src/theme/clayTheme';
+import { ClayButton } from '../../src/components/clay';
+import { Chip, CloudIcon, CoinIcon, GradientFill, GlassEdge, ProgressBar } from '../../src/components/cloud';
+import { cloudColors, cloudFont, cloudShadow } from '../../src/theme/cloudTheme';
+import { useCloudStyles } from '../../src/components/games/useCloudStyles';
 import { GlossyBalloon } from '../../src/components/games/GlossyBalloon';
 import { GameHud } from '../../src/components/games/GameHud';
-import { GameHills } from '../../src/components/games/GameHills';
 import { GamePromptPill } from '../../src/components/games/GamePromptPill';
 import { answerTileState, answerTileFace, answerPlate, answerLabelColor } from '../../src/components/games/gameTiles';
 import { accessibilityText } from '../../src/localization/accessibility';
 import { BALLOON_COLORS } from '../../src/components/games/gameColors';
-import { HeartMeter, StarMeter, CoinBurst, KidModal, Glyph } from '../../src/components/fun';
-import { GoldCoinIcon, GoldCoinStack } from '../../src/components/common/GoldCoinIcon';
+import { CoinBurst, KidModal, Glyph } from '../../src/components/fun';
 import { getRoundStars, getNextGameRoute } from '../../src/utils/gameRound';
 import { formatNumberDigits } from '../../src/utils/languageData';
 import { GAMES_LIST } from './index';
-import { kidBackdrops } from '../../src/theme/kidTheme';
 import { AppGlobalBackground } from '../../src/components/common/AppGlobalBackground';
 import { GameQuestionSkeleton } from '../../src/components/common/SkeletonCard';
 import * as Art from '../../src/components/art3d/Art3D';
@@ -174,6 +173,7 @@ export default function GameRunnerScreen() {
   const gameType = (type || 'find-letter') as GameType;
 
   const { language, soundEnabled, speak, recordScore, recordWrongAnswer, clearWrongAnswer, t, ageGroup, addCoins } = useApp();
+  const styles = useCloudStyles(baseStyles);
   const { width, height, fontScale } = useWindowDimensions();
   const isCompactViewport = width < 360 || height < 680 || fontScale > 1.25;
   const isTabletViewport = width >= 700;
@@ -1062,7 +1062,7 @@ export default function GameRunnerScreen() {
         <AppGlobalBackground id="gamePlayerBgGrad" />
         <Header title={getGameTitle()} showBack={true} backHref="/games" onBack={handleBack} />
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 16 }}>
-          <Text style={{ fontSize: 20, fontWeight: '700', color: clayInk.ink, textAlign: 'center' }}>
+          <Text style={styles.emptyText}>
             {language === 'gu'
               ? 'આ રમત માટે પ્રશ્નો મળ્યા નથી.'
               : language === 'hi'
@@ -1080,7 +1080,6 @@ export default function GameRunnerScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="gamePlayerBgGrad" />
-      <GameHills height={isCompactViewport ? 110 : 150} />
 
       <ScrollView
         scrollEnabled={true}
@@ -1123,6 +1122,9 @@ export default function GameRunnerScreen() {
               score={formatNumberDigits(score, language)}
               counter={hudCounter}
               progress={hudProgress}
+              segments={
+                gameType === 'picture-puzzle' ? PUZZLE_PICTURES.length : gameType === 'memory-match' ? totalPairs : questions.length
+              }
             />
           );
         })()}
@@ -1157,7 +1159,7 @@ export default function GameRunnerScreen() {
                     { width: memoryCardW, height: memoryCardH },
                     card.isFlipped || card.isMatched
                       ? styles.memoryCardFlipped
-                      : answerTileFace(Math.floor(idx / 4) + idx, 'idle', 20),
+                      : styles.memoryCardBack,
                     card.isMatched && styles.memoryCardMatched,
                   ]}
                 >
@@ -1186,11 +1188,10 @@ export default function GameRunnerScreen() {
                       ? t('games.pieces6') || '6 Pieces'
                       : t('games.pieces9') || '9 Pieces';
                 return (
-                  <ClayChip
+                  <Chip
                     key={mode}
                     label={label}
                     selected={isSelected}
-                    tone="orange"
                     onPress={() => guestGate.guard(() => handleChangePieceMode(mode))}
                   />
                 );
@@ -1212,7 +1213,7 @@ export default function GameRunnerScreen() {
                     : PUZZLE_PICTURES[puzzleIndex].titleEn}
               </Text>
               <TouchableOpacity
-                style={[styles.puzzlePeekBtn, clayButtonFace(showPuzzlePeek ? 'white' : 'sky', 18)]}
+                style={[styles.puzzlePeekBtn, showPuzzlePeek && styles.puzzlePeekBtnOn]}
                 hitSlop={{ top: 11, bottom: 11, left: 6, right: 6 }}
                 onPress={() => {
                   soundEffects.playBubblePop();
@@ -1220,7 +1221,7 @@ export default function GameRunnerScreen() {
                 }}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.puzzlePeekBtnText, clayButtonText(showPuzzlePeek ? 'white' : 'sky')]} numberOfLines={1}>
+                <Text style={[styles.puzzlePeekBtnText, showPuzzlePeek && styles.puzzlePeekBtnTextOn]} numberOfLines={1}>
                   {showPuzzlePeek
                     ? language === 'gu'
                       ? 'છુપાવો'
@@ -1285,7 +1286,7 @@ export default function GameRunnerScreen() {
                 >
                   {isPuzzleSolved ? (
                     /* Solved whole unified picture */
-                    <View style={{ width: totalW, height: totalH, overflow: 'hidden', borderRadius: radii.md }}>
+                    <View style={{ width: totalW, height: totalH, overflow: 'hidden', borderRadius: 18 }}>
                       <Image
                         source={resolveOfflineMediaSource(PUZZLE_PICTURES[puzzleIndex].imageSource)}
                         style={{ width: totalW, height: totalH }}
@@ -1359,17 +1360,17 @@ export default function GameRunnerScreen() {
             {/* Restart and Next Puzzle Actions */}
             <View style={styles.puzzleActionRow}>
               <ClayButton
-                tone="sky"
+                tone="white"
                 size="md"
-                icon={<Glyph name="replay" size={18} color={clayTones.sky.ink} strokeWidth={2.8} />}
+                icon={<CloudIcon name="refresh" size={18} color={cloudColors.navy} />}
                 title={t('games.restartPuzzle')}
                 onPress={handleRestartPuzzle}
                 style={styles.puzzleActionBtn}
               />
               <ClayButton
-                tone="green"
+                tone="orange"
                 size="md"
-                icon={<Glyph name="next" size={18} color={clayTones.green.ink} strokeWidth={2.8} />}
+                icon={<CloudIcon name="arrowRight" size={18} color={cloudColors.navy} />}
                 title={t('games.nextPuzzle')}
                 onPress={() => guestGate.guard(handleNextPuzzle)}
                 style={styles.puzzleActionBtn}
@@ -1435,14 +1436,14 @@ export default function GameRunnerScreen() {
                 <Text style={styles.feedbackText}>{feedback.text}</Text>
                 {feedback.isCorrect ? (
                   <ClayButton
-                    tone="green"
+                    tone="sky"
                     size="md"
                     title={
                       currentIndex < questions.length - 1
                         ? t('lesson.next')
                         : t('lesson.finish')
                     }
-                    icon={<Glyph name={currentIndex < questions.length - 1 ? 'next' : 'check'} size={20} color={clayTones.green.ink} strokeWidth={3} />}
+                    icon={<CloudIcon name={currentIndex < questions.length - 1 ? 'arrowRight' : 'check'} size={20} color="#FFFFFF" />}
                     onPress={handleNextQuestion}
                     style={{ ...styles.nextFeedbackBtn, ...styles.quizNextFeedbackBtn }}
                     textStyle={styles.nextFeedbackBtnText}
@@ -1635,7 +1636,7 @@ export default function GameRunnerScreen() {
                                 <Text style={{ fontSize: width >= 768 ? 28 : 22, letterSpacing: 2 }}>
                                   {objEmoji.repeat(leftCount)}
                                 </Text>
-                                <Text style={{ fontSize: width >= 768 ? 26 : 22, fontWeight: '900', color: '#0284C7' }}>+</Text>
+                                <Text style={[styles.mathOp, { fontSize: width >= 768 ? 26 : 22 }]}>+</Text>
                                 <Text style={{ fontSize: width >= 768 ? 28 : 22, letterSpacing: 2 }}>
                                   {objEmoji.repeat(rightCount)}
                                 </Text>
@@ -1686,7 +1687,14 @@ export default function GameRunnerScreen() {
               )}
             </View>
 
-            {/* Answer Options Grid (Special 3D Floating Balloons for balloon-pop) */}
+            {/* Answer Options Grid (balloons float on a glass sky stage, 05_game) */}
+            <View style={isBalloonPop ? styles.balloonStage : styles.optionsStage}>
+            {isBalloonPop ? (
+              <>
+                <GradientFill colors={['#E6F0FF', '#F6F4FF']} angle={180} radius={32} />
+                <GlassEdge radius={32} width={2} color="#FFFFFF" />
+              </>
+            ) : null}
             <View
               style={
                 isBalloonPop
@@ -1731,11 +1739,11 @@ export default function GameRunnerScreen() {
                         dimmed={isAnswered && !isSelected && !isCorrect}
                         progress={popAnim}
                         badge={
-                          <View style={[styles.balloonResultBadge, { borderColor: isCorrect ? clayTones.green.d : clayTones.coral.d }]}>
+                          <View style={[styles.balloonResultBadge, { borderColor: isCorrect ? cloudColors.success : cloudColors.heart }]}>
                             {isCorrect ? (
                               <Art.StarArt size={30} />
                             ) : (
-                              <Glyph name="close" size={22} color={clayTones.coral.d} strokeWidth={3.4} />
+                              <CloudIcon name="close" size={22} color={cloudColors.heart} strokeWidth={3} />
                             )}
                           </View>
                         }
@@ -1842,7 +1850,7 @@ export default function GameRunnerScreen() {
                                 },
                               ]}
                             >
-                              <Glyph name={i % 2 ? 'sparkle' : 'star'} size={18} color={i % 2 ? '#FFC21A' : clayTones.green.d} strokeWidth={2.4} />
+                              <Glyph name={i % 2 ? 'sparkle' : 'star'} size={18} color={i % 2 ? '#FFB547' : cloudColors.success} strokeWidth={2.4} />
                             </Animated.View>
                           );
                         })}
@@ -1851,6 +1859,7 @@ export default function GameRunnerScreen() {
                   </AnimatedTouchable>
                 );
               })}
+            </View>
             </View>
 
             {/* Feedback Alert Bar & Next Button */}
@@ -1871,14 +1880,14 @@ export default function GameRunnerScreen() {
                 {/* Balloon Pop always advances by itself; hide Next when out of hearts so round finishes cleanly. */}
                 {!isBalloonPop && !(usesLives && lives <= 0) ? (
                   <ClayButton
-                    tone="green"
+                    tone="sky"
                     size="md"
                     title={
                       currentIndex < questions.length - 1
                         ? t('lesson.next')
                         : t('lesson.finish')
                     }
-                    icon={<Glyph name={currentIndex < questions.length - 1 ? 'next' : 'check'} size={20} color={clayTones.green.ink} strokeWidth={3} />}
+                    icon={<CloudIcon name={currentIndex < questions.length - 1 ? 'arrowRight' : 'check'} size={20} color="#FFFFFF" />}
                     onPress={handleNextQuestion}
                     style={
                       isQuizMode
@@ -1897,7 +1906,7 @@ export default function GameRunnerScreen() {
       </ScrollView>
 
       {/* Correct-answer green flash + floating coin award */}
-      <Animated.View pointerEvents="none" style={[styles.correctFlash, { opacity: flashAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.28] }) }]} />
+      <Animated.View pointerEvents="none" style={[styles.correctFlash, { opacity: flashAnim.interpolate({ inputRange: [0, 1], outputRange: [0, 0.22] }) }]} />
       <CoinBurst amount={COINS_PER_CORRECT} trigger={coinBurst} language={language} />
 
       {/* Victory / game-over popup */}
@@ -1924,9 +1933,8 @@ export default function GameRunnerScreen() {
                   t('games.gameOver').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').trim()
             }
           >
-            {/* A2 reward content: star rating, score, progress, then white clay reward pills */}
+            {/* P3 reward content (06_reward): star rating, score line, then sun / lav result tiles */}
             <View style={styles.victoryScoreCard}>
-              {/* The only star rating in the popup (the old meter under it drew a second row). */}
               <View style={styles.victoryStars} accessibilityLabel={`${stars} of 3 stars`}>
                 {[0, 1, 2].map((i) => (
                   <View key={i} style={[i === 1 && styles.victoryStarMiddle, i >= stars && styles.victoryStarsOff]}>
@@ -1935,28 +1943,22 @@ export default function GameRunnerScreen() {
                 ))}
               </View>
               <Text style={styles.victorySub}>{t('games.earnedScore', { score: formatNumberDigits(score, language), total: formatNumberDigits(total, language) })}</Text>
-              <ClayProgressBar
-                progress={total > 0 ? Math.min(1, score / total) : 0}
-                tone="green"
-                height={16}
-                trackColor="#FFFFFF"
-                style={styles.victoryProgressTrack}
-              />
+              <ProgressBar value={total > 0 ? Math.min(1, score / total) : 0} tone="light" height={12} style={styles.victoryProgressTrack} />
             </View>
             <View style={styles.victoryPills}>
-              <ClayStatPill
-                tone="white"
-                icon={<Art.StarArt size={26} />}
-                value={`${formatNumberDigits(score, language)} / ${formatNumberDigits(total, language)}`}
-                style={styles.victoryPill}
-              />
+              <View style={[styles.victoryTile, styles.victoryTileLav]}>
+                <CloudIcon name="star" size={32} color={cloudColors.gold} filled />
+                <Text style={styles.victoryTileValue} numberOfLines={1} adjustsFontSizeToFit>
+                  {`${formatNumberDigits(score, language)} / ${formatNumberDigits(total, language)}`}
+                </Text>
+              </View>
               {coinsEarned > 0 ? (
-                <ClayStatPill
-                  tone="white"
-                  icon={<GoldCoinStack size={24} />}
-                  value={`+${formatNumberDigits(coinsEarned, language)}`}
-                  style={styles.victoryPill}
-                />
+                <View style={[styles.victoryTile, styles.victoryTileSun]}>
+                  <CoinIcon size={34} />
+                  <Text style={styles.victoryTileValue} numberOfLines={1} adjustsFontSizeToFit>
+                    {`+${formatNumberDigits(coinsEarned, language)}`}
+                  </Text>
+                </View>
               ) : null}
             </View>
             {outOfLives ? (
@@ -1971,30 +1973,28 @@ export default function GameRunnerScreen() {
             {/* Stacked full-width actions: two side-by-side buttons were squeezed on phones. */}
             <View style={styles.victoryActions}>
               <ClayButton
-                tone="green"
+                tone="orange"
                 size="lg"
-                icon={<Glyph name="replay" size={20} color={clayTones.green.ink} />}
+                icon={<CloudIcon name="refresh" size={20} color={cloudColors.navy} />}
                 title={t('games.playAgain')}
-                textStyle={{ color: clayTones.green.ink }}
                 onPress={() => guestGate.guard(initGame)}
                 style={styles.victoryBtn}
               />
               {nextGameRoute ? (
                 <ClayButton
-                  tone="purple"
+                  tone="sky"
                   size="lg"
-                  icon={<Glyph name="next" size={20} color="#FFFFFF" />}
+                  icon={<CloudIcon name="arrowRight" size={20} color="#FFFFFF" />}
                   title={language === 'gu' ? 'આગલી રમત' : language === 'hi' ? 'अगला खेल' : 'Next Game'}
                   onPress={() => router.replace(nextGameRoute)}
                   style={styles.victoryBtn}
                 />
               ) : null}
               <ClayButton
-                tone="sky"
+                tone="white"
                 size="md"
-                icon={<Art.GamepadArt size={23} />}
+                icon={<CloudIcon name="games" size={20} color={cloudColors.navy} />}
                 title={t('games.title')}
-                textStyle={{ color: clayTones.sky.ink }}
                 onPress={() => router.replace('/games')}
                 style={styles.victoryBtn}
               />
@@ -2007,7 +2007,7 @@ export default function GameRunnerScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -2040,7 +2040,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#FFE27A',
+    backgroundColor: '#BFEBD6',
   },
   victoryScoreCard: {
     width: '100%',
@@ -2048,33 +2048,15 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 4,
   },
-  victoryScoreValue: {
-    fontSize: 36,
-    lineHeight: 46,
-    fontWeight: '900',
-    color: clayInk.ink,
-    textAlign: 'center',
-  },
   victoryProgressTrack: {
     width: '100%',
     marginTop: 2,
-  },
-  victoryProgressFill: {
-    height: '100%',
-    borderRadius: 8,
-    backgroundColor: clayTones.green.c,
-    borderBottomWidth: 3,
-    borderBottomColor: clayTones.green.d,
   },
   victoryPills: {
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 10,
     width: '100%',
-  },
-  victoryPill: {
-    flex: 1,
-    maxWidth: 160,
   },
   victoryActions: {
     width: '100%',
@@ -2083,38 +2065,6 @@ const styles = StyleSheet.create({
   },
   victoryBtn: {
     alignSelf: 'stretch',
-  },
-  victoryCard: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: kidBackdrops.cream,
-    borderRadius: 30,
-    borderWidth: 2,
-    borderColor: kidPalette.softBorder,
-    borderBottomWidth: 8,
-    borderBottomColor: '#F2D7A6',
-    padding: 24,
-    alignItems: 'center',
-    gap: 10,
-    overflow: 'hidden',
-  },
-  victoryBadge: {
-    width: 116,
-    height: 116,
-    borderRadius: 58,
-    borderWidth: 3,
-    borderBottomWidth: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  victoryTrophy: {
-    fontSize: 62,
-  },
-  victoryTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: kidPalette.ink,
-    textAlign: 'center',
   },
   victoryStars: {
     flexDirection: 'row',
@@ -2126,40 +2076,20 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   victoryStarsOff: {
-    opacity: 0.25,
+    opacity: 0.22,
   },
   victorySub: {
-    fontSize: 18,
-    lineHeight: 26,
-    fontWeight: '900',
-    color: clayInk.ink,
+    fontSize: 15,
+    lineHeight: 22,
+    ...cloudFont('medium'),
+    color: cloudColors.grey,
     textAlign: 'center',
-  },
-  victoryCoins: {
-    backgroundColor: clayTones.button.c,
-    borderRadius: 24,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.button.hi,
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.button.d,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 12,
-    alignSelf: 'center',
-  },
-  victoryCoinsText: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: clayTones.button.ink,
   },
   victoryHint: {
     fontSize: 15,
     lineHeight: 21,
-    fontWeight: '800',
-    color: clayTones.coral.d,
+    ...cloudFont('semibold'),
+    color: '#D94862',
     textAlign: 'center',
   },
   container: {
@@ -2198,13 +2128,13 @@ const styles = StyleSheet.create({
   },
   scoreText: {
     fontSize: 16,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    ...cloudFont('semibold'),
+    color: cloudColors.navy,
   },
   questionText: {
     fontSize: 14,
-    fontWeight: '600',
-    color: colors.textSecondary,
+    ...cloudFont('semibold'),
+    color: cloudColors.grey,
   },
   gameContent: {
     width: '100%',
@@ -2251,10 +2181,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: '#F4F0FF',
+    backgroundColor: cloudColors.lav,
     borderRadius: 20,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E2D8F7',
     paddingHorizontal: 16,
     paddingVertical: 8,
     maxWidth: '100%',
@@ -2267,8 +2195,8 @@ const styles = StyleSheet.create({
   },
   fillBlankChar: {
     fontSize: 28,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     lineHeight: 38,
   },
   fillBlankCharCompact: {
@@ -2276,14 +2204,14 @@ const styles = StyleSheet.create({
     lineHeight: 30,
   },
   fillBlankSlot: {
-    minWidth: 44,
-    height: 44,
+    minWidth: 48,
+    height: 48,
     paddingHorizontal: 8,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: '#FFFFFF',
     borderWidth: 2.5,
     borderStyle: 'dashed',
-    borderColor: clayTones.purple.c,
+    borderColor: cloudColors.indigo,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2293,19 +2221,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   fillBlankSlotCorrect: {
-    backgroundColor: '#E9F9E4',
-    borderColor: clayTones.green.d,
+    backgroundColor: cloudColors.mint,
+    borderColor: cloudColors.success,
     borderStyle: 'solid',
   },
   fillBlankSlotWrong: {
-    backgroundColor: '#FFE4DF',
-    borderColor: clayTones.coral.d,
+    backgroundColor: cloudColors.rose,
+    borderColor: cloudColors.heart,
     borderStyle: 'solid',
   },
   fillBlankSlotText: {
     fontSize: 24,
-    fontWeight: '900',
-    color: clayTones.purple.d,
+    ...cloudFont('extrabold'),
+    color: cloudColors.indigo,
   },
   quizImageBox: {
     width: 128,
@@ -2360,31 +2288,29 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   balloonSkyBanner: {
-    backgroundColor: clayTones.sky.c,
+    backgroundColor: cloudColors.indigo,
     paddingHorizontal: 14,
     paddingVertical: 3,
     borderRadius: 14,
     marginBottom: 8,
-    borderBottomWidth: 3,
-    borderBottomColor: clayTones.sky.d,
   },
   balloonSkyBannerText: {
     fontSize: 15,
-    fontWeight: '900',
+    ...cloudFont('extrabold'),
     color: '#FFFFFF',
-    textShadowColor: clayTones.sky.d,
+    textShadowColor: cloudColors.indigo,
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 1,
   },
   balloonPromptRow: {
     alignSelf: 'stretch',
-    marginBottom: 6,
+    marginBottom: 12,
   },
   balloonPromptText: {
     fontSize: 21,
     lineHeight: 30,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     marginBottom: 0,
     flexShrink: 1,
     textAlign: 'left',
@@ -2434,15 +2360,10 @@ const styles = StyleSheet.create({
     height: 50,
     borderRadius: 25,
     borderWidth: 3,
-    borderBottomWidth: 5,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 1, height: 5 },
-    shadowOpacity: 0.18,
-    shadowRadius: 6,
-    elevation: 6,
+    ...cloudShadow.small,
   },
   balloonFeedbackBanner: {
     marginTop: 8,
@@ -2466,16 +2387,10 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 42,
     borderWidth: 3,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 5,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
     paddingHorizontal: 8,
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.16,
-    shadowRadius: 10,
-    elevation: 6,
   },
   balloonGlossShine: {
     position: 'absolute',
@@ -2489,7 +2404,7 @@ const styles = StyleSheet.create({
   },
   balloonText: {
     fontSize: 22,
-    fontWeight: '500',
+    ...cloudFont('medium'),
     color: '#FFFFFF',
     textAlign: 'center',
     textShadowColor: 'rgba(0, 0, 0, 0.35)',
@@ -2498,7 +2413,7 @@ const styles = StyleSheet.create({
   },
   balloonTextSmall: {
     fontSize: 16,
-    fontWeight: '600',
+    ...cloudFont('semibold'),
   },
   balloonBadge: {
     position: 'absolute',
@@ -2510,22 +2425,17 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     borderWidth: 1.5,
     borderColor: '#FCD34D',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    elevation: 4,
+    ...cloudShadow.small,
   },
   balloonBadgeText: {
     fontSize: 14,
-    fontWeight: '600',
+    ...cloudFont('semibold'),
   },
   balloonKnot: {
     width: 0,
     height: 0,
     borderLeftWidth: 8,
     borderRightWidth: 8,
-    borderBottomWidth: 10,
     borderStyle: 'solid',
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
@@ -2548,8 +2458,8 @@ const styles = StyleSheet.create({
   promptText: {
     fontSize: 21,
     lineHeight: 30,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
     marginBottom: spacing.md,
   },
@@ -2559,13 +2469,12 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     overflow: 'hidden',
     backgroundColor: '#FFFFFF',
-    borderWidth: 5,
+    borderWidth: 4,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 9,
-    borderBottomColor: '#E3D9F5',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 0,
+    ...cloudShadow.card,
   },
   gameImage: {
     width: '100%',
@@ -2577,19 +2486,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 28,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#E3D9F5',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 10 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 5,
+    backgroundColor: 'rgba(255,255,255,0.82)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   visualText: {
     fontSize: 42,
@@ -2603,17 +2506,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
-    backgroundColor: '#FFFFFF',
     borderRadius: 28,
-    borderBottomWidth: 7,
-    borderBottomColor: '#E3D9F5',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 10 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 5,
+    backgroundColor: 'rgba(255,255,255,0.82)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   sequenceRow: {
     flexDirection: 'row',
@@ -2625,72 +2524,64 @@ const styles = StyleSheet.create({
     width: 64,
     height: 72,
     borderRadius: 20,
-    backgroundColor: clayTones.sky.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.sky.hi,
-    borderBottomWidth: 6,
-    borderBottomColor: clayTones.sky.d,
+    backgroundColor: cloudColors.lav,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sequenceTileText: {
     fontSize: 34,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
   },
   sequenceSlotCard: {
     width: 64,
     height: 72,
     borderRadius: 20,
-    backgroundColor: '#FBF8FF',
-    borderWidth: 3,
-    borderColor: clayTones.purple.c,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2.5,
+    borderColor: cloudColors.indigo,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
   },
   sequenceSlotText: {
     fontSize: 34,
-    fontWeight: '900',
-    color: clayTones.purple.d,
+    ...cloudFont('extrabold'),
+    color: cloudColors.indigo,
     textAlign: 'center',
   },
   sequenceSlotCorrect: {
-    backgroundColor: '#E9F9E4',
-    borderColor: clayTones.green.d,
+    backgroundColor: cloudColors.mint,
+    borderColor: cloudColors.success,
     borderStyle: 'solid',
   },
   sequenceSlotTextCorrect: {
-    color: clayTones.green.ink,
+    color: '#23935F',
   },
   sequenceSlotWrong: {
-    backgroundColor: '#FFE4DF',
-    borderColor: clayTones.coral.d,
+    backgroundColor: cloudColors.rose,
+    borderColor: cloudColors.heart,
     borderStyle: 'solid',
   },
   sequenceSlotTextWrong: {
-    color: clayTones.coral.d,
+    color: '#D94862',
   },
   counterRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: spacing.md,
+    gap: 12,
     maxWidth: 380,
     alignSelf: 'center',
-    backgroundColor: '#FFFFFF',
     borderRadius: 28,
-    borderBottomWidth: 7,
-    borderBottomColor: '#E3D9F5',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 10 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 5,
+    backgroundColor: 'rgba(255,255,255,0.82)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   counterItem: {
     fontSize: 42,
@@ -2705,7 +2596,7 @@ const styles = StyleSheet.create({
   optionCard: {
     width: '47%',
     minHeight: 84,
-    borderRadius: 26,
+    borderRadius: 24,
     alignItems: 'stretch',
     justifyContent: 'center',
   },
@@ -2745,7 +2636,6 @@ const styles = StyleSheet.create({
   },
   optionSelected: {
     borderColor: kidTones.sky.fill,
-    borderBottomColor: kidTones.sky.edge,
     backgroundColor: kidTones.sky.tint,
   },
   optionLabelShort: {
@@ -2759,25 +2649,19 @@ const styles = StyleSheet.create({
   optionLabel: {
     fontSize: 24,
     lineHeight: 34,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
   },
   feedbackBanner: {
-    marginTop: spacing.xl,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
+    marginTop: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     borderRadius: 26,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 6,
     alignItems: 'center',
     width: '100%',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.12,
-    shadowRadius: 10,
-    elevation: 4,
+    borderWidth: 1.5,
+    ...cloudShadow.small,
   },
   nextFeedbackBtn: {
     marginTop: spacing.md,
@@ -2789,17 +2673,17 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   feedbackText: {
-    fontSize: 20,
-    lineHeight: 28,
-    fontWeight: '900',
-    color: clayInk.ink,
+    fontSize: 18,
+    lineHeight: 25,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
   },
   hintText: {
     fontSize: 15,
     lineHeight: 21,
-    fontWeight: '700',
-    color: clayInk.sub,
+    ...cloudFont('bold'),
+    color: cloudColors.grey,
     marginTop: spacing.xs,
     textAlign: 'center',
   },
@@ -2824,36 +2708,30 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
   },
   memoryCardBack: {
-    backgroundColor: clayTones.purple.c,
-    borderColor: clayTones.purple.hi,
-    borderBottomColor: clayTones.purple.d,
+    backgroundColor: cloudColors.indigo,
+    borderColor: 'rgba(255,255,255,0.55)',
+    ...cloudShadow.small,
   },
   memoryCardFlipped: {
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: clayTones.sky.d,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 4,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    ...cloudShadow.small,
   },
   memoryCardMatched: {
-    backgroundColor: '#ECFBE6',
-    borderBottomColor: clayTones.green.d,
-    opacity: 0.92,
+    backgroundColor: cloudColors.mint,
+    borderColor: '#9EDFC0',
+    borderWidth: 2,
   },
   feedbackGood: {
-    backgroundColor: '#FFFFFF',
-    borderBottomColor: clayTones.green.d,
+    backgroundColor: cloudColors.mint,
+    borderColor: '#BFEBD6',
   },
   feedbackTry: {
-    backgroundColor: '#FFFFFF',
-    borderBottomColor: clayTones.orange.d,
+    backgroundColor: cloudColors.rose,
+    borderColor: '#FFC9D3',
   },
   memoryCardText: {
     fontSize: 28,
@@ -2879,13 +2757,13 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 24,
-    fontWeight: '600',
-    color: colors.textPrimary,
+    ...cloudFont('semibold'),
+    color: cloudColors.navy,
     textAlign: 'center',
   },
   modalSub: {
     fontSize: 15,
-    color: colors.textSecondary,
+    color: cloudColors.grey,
     textAlign: 'center',
     marginTop: spacing.sm,
     marginBottom: spacing.xl,
@@ -2907,9 +2785,9 @@ const styles = StyleSheet.create({
   },
   puzzleModeSelector: {
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 10,
     justifyContent: 'center',
+    gap: 8,
+    marginBottom: 12,
     flexWrap: 'wrap',
   },
   puzzleModePill: {
@@ -2926,60 +2804,61 @@ const styles = StyleSheet.create({
   },
   puzzleModePillText: {
     fontSize: 11.5,
-    fontWeight: '500',
-    color: colors.textSecondary,
+    ...cloudFont('medium'),
+    color: cloudColors.grey,
   },
   puzzleModePillTextActive: {
-    color: colors.textPrimary,
+    color: cloudColors.navy,
   },
   puzzleTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     width: '100%',
-    marginBottom: 6,
-    paddingVertical: 6,
-    paddingLeft: 16,
+    marginBottom: 10,
+    paddingVertical: 8,
+    paddingLeft: 18,
     paddingRight: 8,
-    gap: spacing.sm,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 26,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#DCE6F7',
+    gap: 8,
+    borderRadius: 28,
+    backgroundColor: 'rgba(255,255,255,0.82)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   puzzleTitleText: {
     fontSize: 20,
     lineHeight: 28,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     flex: 1,
     flexShrink: 1,
     marginRight: 6,
   },
   puzzlePeekBtn: {
     paddingVertical: 6,
-    paddingHorizontal: 14,
-    minHeight: 40,
-    flexShrink: 0,
-    flexDirection: 'row',
+    paddingHorizontal: 16,
+    minHeight: 44,
+    borderRadius: 22,
+    backgroundColor: cloudColors.lav,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 0,
   },
   puzzlePeekBtnText: {
     fontSize: 15,
+    lineHeight: 20,
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
   },
   puzzlePeekCard: {
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: spacing.md,
+    padding: 12,
     borderRadius: 26,
-    marginBottom: spacing.md,
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#E3D9F5',
+    marginBottom: 12,
+    backgroundColor: 'rgba(255,255,255,0.82)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
   },
   puzzlePeekImage: {
     width: 130,
@@ -2990,43 +2869,33 @@ const styles = StyleSheet.create({
   puzzlePeekHint: {
     fontSize: 15,
     lineHeight: 21,
-    color: clayInk.sub,
-    fontWeight: '800',
+    color: cloudColors.grey,
+    ...cloudFont('extrabold'),
     textAlign: 'center',
   },
   puzzleBoard: {
-    backgroundColor: '#FFF3E0',
+    backgroundColor: '#FFFFFF',
     borderRadius: 24,
     overflow: 'hidden',
-    position: 'relative',
     marginVertical: 6,
-    borderWidth: 6,
-    borderColor: clayTones.orange.c,
-    borderTopColor: clayTones.orange.hi,
-    borderBottomWidth: 12,
-    borderBottomColor: clayTones.orange.d,
+    borderWidth: 5,
+    borderColor: '#FFFFFF',
     alignSelf: 'center',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 12 },
-    shadowOpacity: 0.16,
-    shadowRadius: 14,
-    elevation: 6,
+    ...cloudShadow.card,
   },
   puzzleBoardSolved: {
-    borderColor: clayTones.green.c,
-    borderTopColor: clayTones.green.hi,
-    borderBottomColor: clayTones.green.d,
+    borderColor: '#BFEBD6',
   },
   puzzlePiece: {
     position: 'absolute',
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.9)',
+    borderColor: 'rgba(255,255,255,0.95)',
     overflow: 'hidden',
-    backgroundColor: '#FFE2B8',
+    backgroundColor: cloudColors.lav,
   },
   puzzlePieceSelected: {
     borderWidth: 4,
-    borderColor: clayTones.yellow.c,
+    borderColor: cloudColors.peach,
     zIndex: 10,
     transform: [{ scale: 0.94 }],
   },
@@ -3043,19 +2912,17 @@ const styles = StyleSheet.create({
   },
   pieceWatermarkText: {
     fontSize: 11,
-    fontWeight: '600',
+    ...cloudFont('semibold'),
     color: '#FFFFFF',
   },
   puzzleSuccessCard: {
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: clayTones.green.d,
+    alignItems: 'center',
+    backgroundColor: cloudColors.mint,
+    borderWidth: 1.5,
+    borderColor: '#BFEBD6',
     borderRadius: 26,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    alignItems: 'center',
     marginVertical: 8,
     width: '100%',
   },
@@ -3065,31 +2932,31 @@ const styles = StyleSheet.create({
   puzzleSuccessTitle: {
     fontSize: 20,
     lineHeight: 28,
-    fontWeight: '900',
-    color: clayTones.green.ink,
+    ...cloudFont('extrabold'),
+    color: '#23935F',
     textAlign: 'center',
   },
   puzzleSuccessSub: {
     fontSize: 15,
     lineHeight: 21,
-    fontWeight: '700',
-    color: clayTones.green.ink,
+    ...cloudFont('bold'),
+    color: '#23935F',
     textAlign: 'center',
     marginTop: 2,
   },
   puzzleActionRow: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    gap: 10,
     width: '100%',
-    marginTop: 8,
+    marginTop: 10,
   },
   puzzleActionBtn: {
     flex: 1,
   },
   puzzleActionBtnText: {
     fontSize: 16,
-    fontWeight: '500',
-    color: colors.textPrimary,
+    ...cloudFont('medium'),
+    color: cloudColors.navy,
   },
 
   // Find the Correct Object Styles
@@ -3108,19 +2975,13 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: clayTones.white.d,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 10 },
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    elevation: 5,
+    ...cloudShadow.small,
   },
   findObjectPromptText: {
     fontSize: 20,
     lineHeight: 28,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -3134,11 +2995,9 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#F4F0FF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E2D8F7',
+    backgroundColor: cloudColors.lav,
   },
   findObjectVisualEmoji: {
     fontSize: 32,
@@ -3152,7 +3011,7 @@ const styles = StyleSheet.create({
   findObjectCard: {
     width: '48.2%',
     minHeight: 124,
-    borderRadius: 26,
+    borderRadius: 24,
     alignItems: 'stretch',
     justifyContent: 'center',
   },
@@ -3162,9 +3021,7 @@ const styles = StyleSheet.create({
   memoryCardSeal: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.28)',
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.7)',
+    backgroundColor: 'rgba(255,255,255,0.18)',
   },
   findObjectCardEmoji: {
     fontSize: 34,
@@ -3173,9 +3030,61 @@ const styles = StyleSheet.create({
   findObjectCardLabel: {
     fontSize: 18,
     lineHeight: 25,
-    fontWeight: '900',
-    color: clayInk.ink,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
     textAlign: 'center',
     marginTop: 2,
+  },
+  emptyText: {
+    fontSize: 20,
+    lineHeight: 27,
+    ...cloudFont('bold'),
+    color: cloudColors.navy,
+    textAlign: 'center',
+  },
+  mathOp: {
+    ...cloudFont('extrabold'),
+    color: cloudColors.indigo,
+  },
+  balloonStage: {
+    width: '100%',
+    borderRadius: 32,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    overflow: 'hidden',
+    backgroundColor: '#EEF2FF',
+    ...cloudShadow.card,
+  },
+  optionsStage: {
+    width: '100%',
+  },
+  puzzlePeekBtnOn: {
+    backgroundColor: cloudColors.navy,
+  },
+  puzzlePeekBtnTextOn: {
+    color: '#FFFFFF',
+  },
+  victoryTile: {
+    flex: 1,
+    maxWidth: 150,
+    minHeight: 96,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+  },
+  victoryTileSun: {
+    backgroundColor: cloudColors.sun,
+  },
+  victoryTileLav: {
+    backgroundColor: cloudColors.lav,
+  },
+  victoryTileValue: {
+    fontSize: 18,
+    lineHeight: 24,
+    ...cloudFont('extrabold'),
+    color: cloudColors.navy,
   },
 });

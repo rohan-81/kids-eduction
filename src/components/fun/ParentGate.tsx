@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { clayInk, clayTones, type ClayToneName } from '../../theme/clayTheme';
-
-const KEY_LIP = 5;
-const KEY_FONT = Platform.OS === 'web' ? '"Baloo 2", "Noto Sans Gujarati", "Noto Sans Devanagari", "Shruti", sans-serif' : undefined;
+import type { ClayToneName } from '../../theme/clayTheme';
+import { cloudColors, cloudFont, cloudFontFor, cloudShadow } from '../../theme/cloudTheme';
 import { soundEffects } from '../../services/soundEffects';
 import {
   createGateChallenge,
@@ -25,7 +23,7 @@ const useNative = Platform.OS !== 'web';
 type Tri = { gu: string; hi: string; en: string };
 const tr = (lang: AppLanguage, s: Tri) => (lang === 'gu' ? s.gu : lang === 'hi' ? s.hi : s.en);
 
-/** One tactile clay keypad key: rim light on top, darker lip below, squashes when pressed. */
+/** One keypad key: white glass with navy digits; the check key is navy, delete is a quiet ghost key. */
 const Key: React.FC<{ label?: string; glyph?: 'backspace' | 'check'; tone: ClayToneName; onPress: () => void; a11y: string }> = ({
   label,
   glyph,
@@ -33,41 +31,32 @@ const Key: React.FC<{ label?: string; glyph?: 'backspace' | 'check'; tone: ClayT
   onPress,
   a11y,
 }) => {
-  const t = clayTones[tone];
   const press = useRef(new Animated.Value(0)).current;
-  const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, KEY_LIP - 1] });
-  const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] });
-  const dark = tone === 'white' || tone === 'yellow' || tone === 'sky' || tone === 'green' || tone === 'orange';
-  const ink = dark ? (tone === 'white' ? clayInk.ink : t.ink) : '#FFFFFF';
+  const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] });
+  // `tone` is kept for API compatibility; the look follows the key's role.
+  void tone;
+  const kind = glyph === 'check' ? 'navy' : glyph === 'backspace' ? 'ghost' : 'glass';
+  const ink = kind === 'navy' ? '#FFFFFF' : kind === 'ghost' ? cloudColors.grey : cloudColors.navy;
   return (
     <Pressable
       onPress={onPress}
-      onPressIn={() => Animated.timing(press, { toValue: 1, duration: 60, useNativeDriver: useNative }).start()}
-      onPressOut={() => Animated.spring(press, { toValue: 0, friction: 4, tension: 180, useNativeDriver: useNative }).start()}
+      onPressIn={() => Animated.timing(press, { toValue: 1, duration: 90, useNativeDriver: useNative }).start()}
+      onPressOut={() => Animated.spring(press, { toValue: 0, damping: 14, stiffness: 260, useNativeDriver: useNative }).start()}
       accessibilityRole="button"
       accessibilityLabel={a11y}
       style={[styles.keyWrap, webStyle({ cursor: 'pointer', userSelect: 'none' })]}
     >
-      <View style={[styles.keyLip, { backgroundColor: t.d }]} />
       <Animated.View
         style={[
           styles.keyFace,
-          { backgroundColor: t.c, borderTopColor: t.hi, transform: [{ translateY }, { scale }] },
+          kind === 'navy' ? styles.keyNavy : kind === 'ghost' ? styles.keyGhost : styles.keyGlass,
+          { transform: [{ scale }] },
         ]}
       >
-        <View pointerEvents="none" style={styles.keyGloss} />
         {glyph ? (
-          <Glyph name={glyph} size={24} color={ink} strokeWidth={2.8} />
+          <Glyph name={glyph} size={24} color={ink} strokeWidth={2.6} />
         ) : (
-          <Text
-            style={[
-              styles.keyText,
-              { color: ink },
-              !dark && { textShadowColor: t.d, textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
-            ]}
-          >
-            {label}
-          </Text>
+          <Text style={[styles.keyText, cloudFontFor(label, 'bold'), { color: ink }]}>{label}</Text>
         )}
       </Animated.View>
     </Pressable>
@@ -152,7 +141,7 @@ export const ParentGate: React.FC<ParentGateProps> = ({ language, onSuccess, onC
 
   return (
     <View style={styles.gate}>
-      <Text style={styles.reason}>
+      <Text style={[styles.reason, cloudFont('medium', language)]}>
         {reason ||
           tr(language, {
             gu: 'બાળકો આકસ્મિક ફેરફાર ન કરે તે માટે આ સવાલનો જવાબ આપો:',
@@ -163,7 +152,7 @@ export const ParentGate: React.FC<ParentGateProps> = ({ language, onSuccess, onC
 
       <Animated.View style={[styles.questionCard, { transform: [{ translateX }] }]}>
         <Text
-          style={styles.questionText}
+          style={[styles.questionText, cloudFont('extrabold', language)]}
           accessibilityLabel={`${challenge.a} ${challenge.op === '+' ? 'plus' : 'times'} ${challenge.b}`}
         >
           {formatNumberDigits(challenge.a, language)} {challenge.op === '+' ? '+' : '×'} {formatNumberDigits(challenge.b, language)} = ?
@@ -171,7 +160,7 @@ export const ParentGate: React.FC<ParentGateProps> = ({ language, onSuccess, onC
       </Animated.View>
 
       <View style={[styles.display, error && styles.displayError]}>
-        <Text style={[styles.displayText, !answer && styles.displayPlaceholder]}>
+        <Text style={[styles.displayText, cloudFont(answer ? 'extrabold' : 'semibold', language), !answer && styles.displayPlaceholder]}>
           {answer ? formatNumberDigits(parseInt(answer, 10), language) : tr(language, { gu: 'જવાબ', hi: 'उत्तर', en: 'Answer' })}
         </Text>
       </View>
@@ -204,9 +193,8 @@ export const ParentGate: React.FC<ParentGateProps> = ({ language, onSuccess, onC
           size="sm"
           onPress={onCancel}
           style={styles.cancel}
-          icon={<Glyph name="back" size={18} color={clayInk.sub} />}
+          icon={<Glyph name="back" size={18} color={cloudColors.navy} />}
           title={cancelLabel || tr(language, { gu: 'રદ કરો', hi: 'रद्द करें', en: 'Cancel' })}
-          textStyle={{ color: clayInk.sub }}
         />
       ) : null}
     </View>
@@ -230,128 +218,106 @@ const styles = StyleSheet.create({
   gate: {
     width: '100%',
     alignItems: 'center',
-    gap: 10,
+    gap: 12,
   },
   reason: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: clayInk.sub,
+    fontSize: 15,
+    color: cloudColors.grey,
     textAlign: 'center',
-    lineHeight: 23,
+    lineHeight: 22,
     paddingHorizontal: 4,
   },
+  // Big white glass question card
   questionCard: {
     width: '100%',
-    maxWidth: 260,
-    backgroundColor: clayTones.purple.c,
-    borderRadius: 22,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.purple.hi,
-    borderBottomWidth: 6,
-    borderBottomColor: clayTones.purple.d,
-    paddingVertical: 12,
+    maxWidth: 300,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    paddingVertical: 16,
     alignItems: 'center',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 2, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 4,
+    ...cloudShadow.small,
   },
   questionText: {
-    fontSize: 30,
-    fontWeight: '900',
-    fontFamily: KEY_FONT,
-    color: '#FFFFFF',
+    fontSize: 34,
+    color: cloudColors.navy,
     letterSpacing: 1,
-    textShadowColor: clayTones.purple.d,
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
   },
+  // Answer field: white, indigo focus ring
   display: {
     width: '60%',
     maxWidth: 196,
-    minHeight: 48,
-    borderRadius: 18,
+    minHeight: 58,
+    borderRadius: 20,
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 4,
-    borderTopColor: '#EDE4F7',
-    borderBottomWidth: 2,
-    borderBottomColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: cloudColors.indigo,
     alignItems: 'center',
     justifyContent: 'center',
+    boxShadow: '0px 0px 0px 4px rgba(124,121,230,0.18)',
   },
   displayError: {
-    backgroundColor: '#FFEDEA',
-    borderTopColor: '#FFC7BE',
+    backgroundColor: cloudColors.errorTint,
+    borderColor: cloudColors.heart,
+    boxShadow: '0px 0px 0px 4px rgba(255,107,129,0.18)',
   },
   displayText: {
-    fontSize: 24,
-    fontWeight: '900',
-    fontFamily: KEY_FONT,
-    color: clayInk.ink,
+    fontSize: 26,
+    color: cloudColors.navy,
     letterSpacing: 2,
   },
   displayPlaceholder: {
     fontSize: 16,
-    fontWeight: '700',
-    color: clayInk.faint,
+    color: cloudColors.hint,
     letterSpacing: 0,
   },
   errorText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: clayTones.coral.d,
+    color: '#D9435E',
     textAlign: 'center',
   },
   keypad: {
     width: '100%',
-    maxWidth: 252,
+    maxWidth: 300,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: 8,
+    rowGap: 10,
   },
   keypadLocked: {
     opacity: 0.4,
   },
   keyWrap: {
     width: '31%',
-    height: 48 + KEY_LIP,
-  },
-  keyLip: {
-    position: 'absolute',
-    top: KEY_LIP,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderRadius: 16,
+    height: 56,
   },
   keyFace: {
-    height: 48,
-    borderRadius: 16,
-    borderTopWidth: 2,
+    flex: 1,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
-  keyGloss: {
-    position: 'absolute',
-    top: 5,
-    left: 8,
-    width: 18,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: 'rgba(255,255,255,0.45)',
+  keyGlass: {
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.chip,
+  },
+  keyNavy: {
+    backgroundColor: cloudColors.navy,
+    ...cloudShadow.navy,
+  },
+  keyGhost: {
+    backgroundColor: 'transparent',
   },
   keyText: {
-    fontSize: 22,
-    fontWeight: '900',
-    fontFamily: KEY_FONT,
+    fontSize: 24,
   },
   cancel: {
     alignSelf: 'center',
     width: '100%',
-    maxWidth: 252,
+    maxWidth: 300,
     marginTop: 6,
   },
 });

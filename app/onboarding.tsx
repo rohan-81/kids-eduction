@@ -2,33 +2,32 @@ import { accessibilityText } from '../src/localization/accessibility';
 import React, { useRef, useState, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Animated,
   Platform,
   useWindowDimensions,
 } from 'react-native';
+import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
-import { ClayButton } from '../src/components/clay';
 import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
+import { useReduceMotion } from '../src/hooks/useReduceMotion';
+import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { CloudFloat, CloudIcon, CloudText, HighlightHeadline, PeachButton } from '../src/components/cloud';
+import { cloudColors, cloudFont, cloudShadow, cloudSpace } from '../src/theme/cloudTheme';
 
 export default function OnboardingScreen() {
   const router = useRouter();
   const { language, setLanguage, t, hasCompletedOnboarding, isAuthenticated, isGuest } = useApp();
-  const { width, height } = useWindowDimensions();
-  // The artwork is 402 x 720: anything much wider than that shape gets a centred portrait copy.
-  const portraitWidth = Math.round((height * 402) / 720);
-  const isWide = width > portraitWidth * 1.25;
+  const { height } = useWindowDimensions();
+  const reduceMotion = useReduceMotion();
+  const heroHeight = Math.max(260, Math.min(440, Math.round(height * 0.46)));
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(24)).current;
-  const jumpFloatAnim = useRef(new Animated.Value(0)).current;
-  const pulseLollipopAnim = useRef(new Animated.Value(1)).current;
+  const slideAnim = useRef(new Animated.Value(reduceMotion ? 0 : 16)).current;
 
   // 3-step pagination state (defaults to step 0 matching reference)
   const [activeStep, setActiveStep] = useState(0);
@@ -39,59 +38,19 @@ export default function OnboardingScreen() {
       return;
     }
 
-    // Screen entrance
+    // Screen entrance: rise + fade
     Animated.parallel([
       Animated.timing(fadeAnim, {
         toValue: 1,
-        duration: 600,
+        duration: 420,
         useNativeDriver: true,
       }),
       Animated.spring(slideAnim, {
         toValue: 0,
-        friction: 7,
-        tension: 45,
+        damping: 14,
         useNativeDriver: true,
       }),
     ]).start();
-
-    // Subtle playful jumping levitation
-    const floatLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(jumpFloatAnim, {
-          toValue: -12,
-          duration: 1600,
-          useNativeDriver: true,
-        }),
-        Animated.timing(jumpFloatAnim, {
-          toValue: 0,
-          duration: 1600,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    floatLoop.start();
-
-    // Soft candy sparkle pulse
-    const pulseLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseLollipopAnim, {
-          toValue: 1.08,
-          duration: 1100,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseLollipopAnim, {
-          toValue: 1,
-          duration: 1100,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    pulseLoop.start();
-
-    return () => {
-      floatLoop.stop();
-      pulseLoop.stop();
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -112,43 +71,17 @@ export default function OnboardingScreen() {
     setLanguage(next);
   };
 
+  const titleText =
+    language === 'gu'
+      ? 'તેજસ્વી અને\nહોશિયાર તમે!'
+      : language === 'hi'
+        ? 'उज्ज्वल और\nहोशियार आप!'
+        : 'A Brighter\nSmarter You!';
+  const [titleTop, titleHighlight] = titleText.split('\n');
+
   return (
     <SafeAreaView style={styles.safeContainer} edges={['top', 'bottom']}>
-      {/* Seamless full-screen illustration background */}
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        {isWide ? (
-          // Tablets: covering a landscape screen zoomed the portrait art until the title sat on the
-          // boy's face. Keep the phone composition in the middle, over a blurred copy of itself.
-          <Image
-            source={require('../assets/images/onboard_boy_jump.webp')}
-            style={[StyleSheet.absoluteFill, { opacity: 0.3 }]}
-            contentFit="cover"
-            blurRadius={40}
-          />
-        ) : null}
-        <Image
-          source={require('../assets/images/onboard_boy_jump.webp')}
-          style={[styles.fullBgImage, isWide && { width: portraitWidth, alignSelf: 'center' }]}
-          contentFit="cover"
-        />
-        {/* Soft subtle top/bottom scrims to ensure text & buttons are perfectly readable and blend into the clouds */}
-        <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-          <Defs>
-            <LinearGradient id="onboardTopScrim" x1="0" y1="0" x2="0" y2="0.3">
-              <Stop offset="0%" stopColor="#FFF8F0" stopOpacity="0.85" />
-              <Stop offset="60%" stopColor="#FFF8F0" stopOpacity="0.3" />
-              <Stop offset="100%" stopColor="#FFF8F0" stopOpacity="0" />
-            </LinearGradient>
-            <LinearGradient id="onboardBottomScrim" x1="0" y1="0.75" x2="0" y2="1">
-              <Stop offset="0%" stopColor="#FFEFE6" stopOpacity="0" />
-              <Stop offset="45%" stopColor="#FFEFE6" stopOpacity="0.6" />
-              <Stop offset="100%" stopColor="#FFEFE6" stopOpacity="0.95" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill="url(#onboardTopScrim)" />
-          <Rect width="100%" height="100%" fill="url(#onboardBottomScrim)" />
-        </Svg>
-      </View>
+      <AppGlobalBackground id="onboardBg" />
 
       <Animated.View
         style={[
@@ -159,63 +92,81 @@ export default function OnboardingScreen() {
           },
         ]}
       >
-        {/* Top Header: Title & Subtitle */}
-        <View style={styles.headerSection}>
-          {/* Subtle language switch badge for multilingual support */}
-          <View style={styles.topUtilityRow}>
-            <TouchableOpacity
-              onPress={cycleLanguage}
-              style={styles.langPill}
-              activeOpacity={0.7}
-              accessibilityLabel={accessibilityText(language, "Switch Language")}
-            >
-              <Text style={styles.langPillText}>
-                {language === 'gu' ? 'ગુજરાતી' : language === 'hi' ? 'हिन्दी' : 'EN'}
-              </Text>
-            </TouchableOpacity>
-          </View>
+        {/* Top bar: brand + language pill */}
+        <View style={styles.topUtilityRow}>
+          <Image
+            source={require('../assets/images/brand/clevo_wordmark.webp')}
+            style={styles.brand}
+            contentFit="contain"
+            accessibilityLabel="Clevo Kids"
+          />
+          <TouchableOpacity
+            onPress={cycleLanguage}
+            style={styles.langPill}
+            activeOpacity={0.7}
+            accessibilityLabel={accessibilityText(language, "Switch Language")}
+          >
+            <Text style={styles.langPillText}>
+              {language === 'gu' ? 'ગુજરાતી' : language === 'hi' ? 'हिन्दी' : 'EN'}
+            </Text>
+            <CloudIcon name="chevronRight" size={16} color={cloudColors.navy} />
+          </TouchableOpacity>
+        </View>
 
-          <Text style={styles.title}>
-            {language === 'gu'
-              ? 'તેજસ્વી અને\nહોશિયાર તમે!'
-              : language === 'hi'
-                ? 'उज्ज्वल और\nहोशियार आप!'
-                : 'A Brighter\nSmarter You!'}
-          </Text>
-          <View style={styles.subtitlePill}>
-          <Text style={styles.subtitle}>
+        {/* Framed 3D hero */}
+        <View style={styles.heroWrap}>
+          <CloudFloat>
+            <View style={[styles.heroFrame, { height: heroHeight }]}>
+              <Image
+                source={require('../assets/images/onboard_boy_jump.webp')}
+                style={styles.heroImage}
+                contentFit="cover"
+                contentPosition="top"
+              />
+            </View>
+          </CloudFloat>
+          <Image
+            source={require('../assets/images/home/abc_gu.webp')}
+            style={styles.decorBlocks}
+            contentFit="contain"
+            pointerEvents="none"
+          />
+          <Image
+            source={require('../assets/images/subjects/star.webp')}
+            style={styles.decorStar}
+            contentFit="contain"
+            pointerEvents="none"
+          />
+        </View>
+
+        {/* Title & subtitle */}
+        <View style={styles.headerSection}>
+          <HighlightHeadline before={titleTop} highlight={titleHighlight ?? ''} style={styles.title} />
+          <CloudText variant="body" align="center" style={styles.subtitle}>
             {language === 'gu'
               ? 'હોશિયાર આવતીકાલ માટે મજાનું શિક્ષણ'
               : language === 'hi'
                 ? 'होशियार कल के लिए मज़ेदार पढ़ाई'
                 : 'Fun learning for a smarter tomorrow'}
-          </Text>
-          </View>
+          </CloudText>
         </View>
 
-        {/* Flexible center space - the 3D jumping boy is seamlessly integrated into the full-bleed artwork! */}
-        <View style={styles.centerSpace} />
-
-        {/* Bottom Section: Pagination Dots + Purple Gradient Next Button + Parent Sign In Link */}
+        {/* Bottom: dots, primary CTA, parent sign in */}
         <View style={styles.bottomSection}>
-          {/* 3 Pagination Dots */}
           <View style={styles.paginationDotsRow}>
             <View style={[styles.dot, activeStep === 0 ? styles.dotActive : styles.dotInactive]} />
             <View style={[styles.dot, activeStep === 1 ? styles.dotActive : styles.dotInactive]} />
             <View style={[styles.dot, activeStep === 2 ? styles.dotActive : styles.dotInactive]} />
           </View>
 
-          {/* Rounded Purple Gradient Next Button */}
-          <ClayButton
-            title={language === 'gu' ? 'આગળ' : language === 'hi' ? 'आगे' : 'Next'}
+          <PeachButton
+            label={language === 'gu' ? 'આગળ' : language === 'hi' ? 'आगे' : 'Next'}
             onPress={handleNext}
-            tone="green"
-            size="lg"
+            trailingIcon="arrowRight"
+            fullWidth
             testID="onboarding-next-btn"
-            style={styles.nextBtn}
           />
 
-          {/* Parent Sign In / Register Link */}
           <TouchableOpacity
             style={styles.parentSignInBtn}
             onPress={handleParentLogin}
@@ -246,63 +197,87 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     alignSelf: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingTop: Platform.OS === 'ios' ? 12 : 16,
-    paddingBottom: Platform.OS === 'ios' ? 24 : 20,
-  },
-  headerSection: {
-    alignItems: 'center',
-    width: '100%',
+    paddingHorizontal: cloudSpace.screen,
+    paddingTop: Platform.OS === 'ios' ? 8 : 12,
+    paddingBottom: Platform.OS === 'ios' ? 20 : 16,
   },
   topUtilityRow: {
     width: '100%',
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginBottom: 6,
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
-  langPill: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#DCCFEF' },
-  langPillText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
-  title: { fontSize: 34, fontWeight: '900', color: '#2B2757', textAlign: 'center', lineHeight: 42, marginBottom: 10, textShadowColor: '#FFFFFF', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 1 },
-  subtitle: { fontSize: 16, fontWeight: '900', color: '#5F5A8E', textAlign: 'center' },
-  fullBgImage: {
+  brand: {
+    height: 34,
+    aspectRatio: 720 / 159,
+  },
+  langPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    minHeight: 48,
+    paddingLeft: 18,
+    paddingRight: 12,
+    borderRadius: 24,
+    backgroundColor: cloudColors.glassStrong,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    ...cloudShadow.small,
+  },
+  langPillText: { ...cloudFont('bold'), fontSize: 15, color: cloudColors.navy },
+  heroWrap: {
     width: '100%',
-    height: '104%',
-    top: 24,
-    position: 'absolute',
+    marginTop: 14,
+    paddingHorizontal: 12,
   },
-  centerSpace: {
-    flex: 1,
+  heroFrame: {
     width: '100%',
-    position: 'relative',
-    minHeight: 180,
+    borderRadius: 36,
+    overflow: 'hidden',
+    borderWidth: 5,
+    borderColor: '#FFFFFF',
+    backgroundColor: cloudColors.lav,
+    ...cloudShadow.card,
   },
-  floatingDecor: {
+  heroImage: {
+    width: '100%',
+    height: '100%',
+  },
+  decorBlocks: {
     position: 'absolute',
-    zIndex: 2,
+    left: -6,
+    bottom: -18,
+    width: 84,
+    height: 84,
   },
-  flowerTopLeft: {
-    top: 15,
-    left: 20,
+  decorStar: {
+    position: 'absolute',
+    right: -4,
+    bottom: -14,
+    width: 64,
+    height: 64,
   },
-  sparkleRight: {
-    top: '25%',
-    right: 18,
+  headerSection: {
+    alignItems: 'center',
+    width: '100%',
+    marginTop: 26,
+    gap: 10,
   },
-  flowerBottomRight: {
-    bottom: 25,
-    right: 22,
+  title: {
+    justifyContent: 'center',
+  },
+  subtitle: {
+    paddingHorizontal: 12,
   },
   bottomSection: {
     width: '100%',
     alignItems: 'center',
-    paddingBottom: 8,
+    marginTop: 16,
   },
   paginationDotsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 18, gap: 8 },
-  dot: { height: 14, borderRadius: 7, borderBottomWidth: 3 },
-  dotActive: { width: 34, backgroundColor: '#FFB547', borderBottomColor: '#D98318' },
-  dotInactive: { width: 14, backgroundColor: '#FFFFFF', borderBottomColor: '#DCCFEF' },
-  parentSignInBtn: { marginTop: 14, minHeight: 46, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.92)', borderBottomWidth: 4, borderBottomColor: '#DCCFEF' },
-  parentSignInText: { fontSize: 15, fontWeight: '900', color: '#2F7FC8' },
-  subtitlePill: { backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, borderBottomWidth: 4, borderBottomColor: '#EAD6B8' },
-  nextBtn: { width: '100%' },
+  dot: { height: 8, borderRadius: 4 },
+  dotActive: { width: 26, backgroundColor: cloudColors.navy },
+  dotInactive: { width: 8, backgroundColor: 'rgba(31,35,64,0.18)' },
+  parentSignInBtn: { marginTop: 10, minHeight: 48, justifyContent: 'center', paddingHorizontal: 18 },
+  parentSignInText: { ...cloudFont('bold'), fontSize: 15, color: cloudColors.indigoBottom },
 });
