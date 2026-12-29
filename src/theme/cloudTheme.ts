@@ -233,6 +233,9 @@ export const cloudType = {
 
 export type CloudTypeKey = keyof typeof cloudType;
 
+/** Line height / font size for Gujarati and Hindi. */
+export const INDIC_LINE_RATIO = 1.42;
+
 const WEIGHT_OF: Record<CloudTypeKey, CloudWeight> = {
   h1: 'extrabold',
   h2: 'extrabold',
@@ -257,7 +260,8 @@ export function cloudTextStyle(key: CloudTypeKey, lang?: AppLanguage | string): 
     ...cloudFont(WEIGHT_OF[key], lang),
     fontFamily: lang === 'hi' ? undefined : cloudFonts.gujarati[WEIGHT_OF[key]],
     fontSize: size,
-    lineHeight: Math.round(size * 1.3),
+    // Room for matras above and below the letters (Android crops anything outside the line).
+    lineHeight: Math.round(size * INDIC_LINE_RATIO),
     letterSpacing: key === 'label' ? 0.4 : 0,
   };
 }
@@ -370,3 +374,13 @@ export const cloudTheme = {
 } as const;
 
 export default cloudTheme;
+
+/** Cloud Glass values for the older `kidTones` keys (same shape), used by screens that colour parts by tone. */
+export const cloudTones = {
+  sky: { fill: '#7C79E6', edge: '#6E6AE0', text: '#5B57CC', onFill: '#FFFFFF', tint: '#DCEBFF', tintBorder: '#FFFFFF' },
+  sun: { fill: '#FFC23D', edge: '#F5B400', text: '#94590A', onFill: '#1F2340', tint: '#FFF0C7', tintBorder: '#FFFFFF' },
+  coral: { fill: '#F9A877', edge: '#F79A63', text: '#B4552A', onFill: '#1F2340', tint: '#FFE8DA', tintBorder: '#FFFFFF' },
+  mint: { fill: '#4CC38A', edge: '#3DAE79', text: '#1E7A50', onFill: '#FFFFFF', tint: '#DAF3E8', tintBorder: '#FFFFFF' },
+  lavender: { fill: '#7C79E6', edge: '#6E6AE0', text: '#5B57CC', onFill: '#FFFFFF', tint: '#E6E2FD', tintBorder: '#FFFFFF' },
+  white: { fill: '#FFFFFF', edge: '#FFFFFF', text: '#1F2340', onFill: '#1F2340', tint: '#FFFFFF', tintBorder: '#FFFFFF' },
+} as const;

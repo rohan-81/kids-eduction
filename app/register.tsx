@@ -6,7 +6,7 @@ import {
   AuthEyeOpenIcon,
   AuthEyeClosedIcon,
   AuthStarIcon,
-  AuthHero,
+  AuthHeadline,
   authCloudStyles,
 } from '../src/components/AuthIcons';
 import React, { useState, useRef, useEffect } from 'react';
@@ -136,7 +136,6 @@ export default function RegisterScreen() {
   // Entrance animations
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(20)).current;
-  const floatAnim = useRef(new Animated.Value(0)).current;
   const reduceMotion = useReduceMotion();
 
   useEffect(() => {
@@ -153,23 +152,6 @@ export default function RegisterScreen() {
         useNativeDriver: true,
       }),
     ]).start();
-
-    const floatLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(floatAnim, {
-          toValue: -8,
-          duration: 1800,
-          useNativeDriver: true,
-        }),
-        Animated.timing(floatAnim, {
-          toValue: 0,
-          duration: 1800,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    floatLoop.start();
-    return () => floatLoop.stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -384,25 +366,15 @@ export default function RegisterScreen() {
           <Animated.View
             style={[
               styles.headerSection,
+              styles.headerLeft,
               {
                 opacity: fadeAnim,
                 transform: [{ translateY: slideAnim }],
               },
             ]}
           >
-            <Animated.View
-              style={[
-                styles.badgeWrap,
-                {
-                  transform: reduceMotion ? [] : [{ translateY: floatAnim }],
-                },
-              ]}
-            >
-              <AuthHero size={128} />
-            </Animated.View>
-
-            <Text style={styles.title}>{t('auth.registerTitle')}</Text>
-            <Text style={styles.subtitle}>{t('auth.registerSubtitle')}</Text>
+            <AuthHeadline title={t('auth.registerTitle')} align="left" />
+            <Text style={[styles.subtitle, styles.subtitleLeft]}>{t('auth.registerSubtitle')}</Text>
           </Animated.View>
 
           {/* Main Registration Form Card */}
@@ -418,18 +390,12 @@ export default function RegisterScreen() {
             <WebForm testID="register-form">
             {/* Parent Full Name */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{t('auth.parentName')}</Text>
               <View style={styles.inputContainer}>
                 <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
-                  placeholder={
-                    language === 'gu'
-                      ? 'દા.ત. રમેશભાઈ પટેલ'
-                      : language === 'hi'
-                      ? 'उदा. रमेश शर्मा'
-                      : 'e.g. Sarah Jenkins'
-                  }
+                  placeholder={t('auth.parentName')}
+                  accessibilityLabel={t('auth.parentName')}
                   placeholderTextColor={cloudColors.hint}
                   value={parentName}
                   autoComplete="name"
@@ -442,20 +408,12 @@ export default function RegisterScreen() {
 
             {/* Username */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>
-                {t('auth.username')} <Text style={styles.requiredAsterisk}>*</Text>
-              </Text>
               <View style={[styles.inputContainer, errorField === 'username' && styles.inputContainerError]}>
                 <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={errorField === 'username' ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
-                  placeholder={
-                    language === 'gu'
-                      ? 'યુઝરનેમ (ઓછામાં ઓછા ૩ અક્ષરો)'
-                      : language === 'hi'
-                      ? 'उपयोगकर्ता नाम (कम से कम ३ अक्षर)'
-                      : 'e.g. sarah_parent'
-                  }
+                  placeholder={`${t('auth.username')} *`}
+                  accessibilityLabel={t('auth.username')}
                   placeholderTextColor={cloudColors.hint}
                   value={username}
                   autoComplete="username"
@@ -475,20 +433,12 @@ export default function RegisterScreen() {
 
             {/* Email Address */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>
-                {t('auth.email')} <Text style={styles.requiredAsterisk}>*</Text>
-              </Text>
               <View style={[styles.inputContainer, errorField === 'email' && styles.inputContainerError]}>
                 <View style={styles.fieldIconWrap}><AuthMailIcon size={20} color={errorField === 'email' ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
-                  placeholder={
-                    language === 'gu'
-                      ? 'તમારું ઈમેલ સરનામું'
-                      : language === 'hi'
-                      ? 'आपका ईमेल पता'
-                      : 'sarah@example.com'
-                  }
+                  placeholder={`${t('auth.email')} *`}
+                  accessibilityLabel={t('auth.email')}
                   placeholderTextColor={cloudColors.hint}
                   value={email}
                   autoComplete="email"
@@ -510,20 +460,12 @@ export default function RegisterScreen() {
 
             {/* Password */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>
-                {t('auth.password')} <Text style={styles.requiredAsterisk}>*</Text>
-              </Text>
               <View style={[styles.inputContainer, errorField === 'password' && styles.inputContainerError]}>
                 <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={errorField === 'password' ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
-                  placeholder={
-                    language === 'gu'
-                      ? 'ઓછામાં ઓછા ૬ અક્ષરો'
-                      : language === 'hi'
-                      ? 'कम से कम ६ अक्षर'
-                      : 'At least 6 characters'
-                  }
+                  placeholder={`${t('auth.password')} *`}
+                  accessibilityLabel={t('auth.password')}
                   placeholderTextColor={cloudColors.hint}
                   value={password}
                   autoComplete="new-password"
@@ -552,20 +494,12 @@ export default function RegisterScreen() {
 
             {/* Confirm Password */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>
-                {t('auth.confirmPassword')} <Text style={styles.requiredAsterisk}>*</Text>
-              </Text>
               <View style={[styles.inputContainer, errorField === 'confirmPassword' && styles.inputContainerError]}>
                 <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={errorField === 'confirmPassword' ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
                   style={styles.textInput}
-                  placeholder={
-                    language === 'gu'
-                      ? 'પાસવર્ડ ફરી લખો'
-                      : language === 'hi'
-                      ? 'पासवर्ड पुनः दर्ज करें'
-                      : 'Re-enter your password'
-                  }
+                  placeholder={`${t('auth.confirmPassword')} *`}
+                  accessibilityLabel={t('auth.confirmPassword')}
                   placeholderTextColor={cloudColors.hint}
                   value={confirmPassword}
                   autoComplete="new-password"
@@ -614,14 +548,12 @@ export default function RegisterScreen() {
 
               {/* Child Nickname */}
               <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>{t('auth.childNickname')}</Text>
-                <View style={styles.inputContainer}>
+                  <View style={styles.inputContainer}>
                   <View style={styles.fieldIconWrap}><AuthStarIcon size={20} /></View>
                   <TextInput
                     style={styles.textInput}
-                    placeholder={
-                      language === 'gu' ? 'દા.ત. આયાન' : language === 'hi' ? 'उदा. आरव' : 'e.g. Leo, Little Star'
-                    }
+                    placeholder={t('auth.childNickname')}
+                    accessibilityLabel={t('auth.childNickname')}
                     placeholderTextColor={cloudColors.hint}
                     value={childNickname}
                     autoComplete="off"
@@ -648,7 +580,6 @@ export default function RegisterScreen() {
                         }}
                         activeOpacity={0.8}
                       >
-                        <Text style={styles.chipIcon}>{item.icon}</Text>
                         <Text style={[styles.chipText, isSelected && styles.chipTextActive]}>
                           {label}
                         </Text>
@@ -689,8 +620,8 @@ export default function RegisterScreen() {
 
             {/* Email OTP Verification Step */}
             {otpStep && (
-              <View style={[styles.inputGroup, { backgroundColor: '#F0F9FF', padding: 14, borderRadius: 16, borderWidth: 1.5, borderColor: '#BAE6FD', marginBottom: 12 }]}>
-                <Text style={[styles.inputLabel, { color: '#0369A1', marginBottom: 4 }]}>
+              <View style={[styles.inputGroup, { backgroundColor: cloudColors.lav, padding: 14, borderRadius: 24, borderWidth: 1.5, borderColor: '#FFFFFF', marginBottom: 12 }]}>
+                <Text style={[styles.inputLabel, { color: cloudColors.navy, marginBottom: 4 }]}>
                   {language === 'gu'
                     ? 'ઈમેલ OTP ચકાસણી'
                     : language === 'hi'
@@ -698,7 +629,7 @@ export default function RegisterScreen() {
                     : 'Email OTP Verification'} <Text style={styles.requiredAsterisk}>*</Text>
                 </Text>
                 {!!otpInfoMsg && (
-                  <Text style={{ fontSize: 14.5, color: '#0C4A6E', marginBottom: 8 }}>{otpInfoMsg}</Text>
+                  <Text style={{ fontSize: 14.5, color: cloudColors.grey, marginBottom: 8 }}>{otpInfoMsg}</Text>
                 )}
                 <View style={styles.inputContainer}>
                   <TextInput
@@ -726,7 +657,7 @@ export default function RegisterScreen() {
                       setErrorMessage('');
                     }}
                   >
-                    <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#5F5A8E' }}>
+                    <Text style={{ fontSize: 14.5, fontWeight: '700', color: cloudColors.grey }}>
                       {language === 'gu' ? 'ઈમેલ બદલો' : language === 'hi' ? 'ईमेल बदलें' : 'Edit Email'}
                     </Text>
                   </TouchableOpacity>
@@ -780,7 +711,7 @@ export default function RegisterScreen() {
                       }
                     }}
                   >
-                    <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#0284C7' }}>
+                    <Text style={{ fontSize: 14.5, fontWeight: '700', color: cloudColors.indigoBottom }}>
                       {language === 'gu' ? 'OTP ફરી મોકલો' : language === 'hi' ? 'OTP पुनः भेजें' : 'Resend OTP'}
                     </Text>
                   </TouchableOpacity>
@@ -790,50 +721,6 @@ export default function RegisterScreen() {
 
             {/* Error Message Banner directly above Submit so it is never hidden off-screen */}
             <AuthErrorBanner message={localizedError} testID="register-error-banner" />
-
-            {/* Submit Button */}
-            <View style={styles.btnWrapper}>
-              {isLoading ? (
-                <View style={styles.loadingContainer}>
-                  <ActivityIndicator size="small" color={cloudColors.indigoBottom} />
-                  <Text style={styles.loadingText}>{t(pendingAction === 'sendOtp' ? 'auth.sendingOtp' : 'auth.registering')}</Text>
-                </View>
-              ) : (
-                <PeachButton
-                  fullWidth
-                  trailingIcon="arrowRight"
-                  label={
-                    otpStep
-                      ? language === 'gu'
-                        ? 'ચકાસો અને ખાતું બનાવો'
-                        : language === 'hi'
-                        ? 'सत्यापित करें और खाता बनाएं'
-                        : 'Verify OTP & Create Account'
-                      : language === 'gu'
-                      ? 'OTP મોકલો અને આગળ વધો'
-                      : language === 'hi'
-                      ? 'OTP भेजें और आगे बढ़ें'
-                      : 'Send Verification OTP'
-                  }
-                  onPress={handleRegister}
-                />
-              )}
-            </View>
-
-            {/* Login Link */}
-            <View style={styles.switchAuthRow}>
-              <Text style={styles.switchAuthPrompt}>{t('auth.alreadyHaveAccount')}</Text>
-              <TouchableOpacity
-                disabled={isLoading}
-                onPress={() => {
-                  soundEffects.playBubblePop();
-                  router.push('/login');
-                }}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.switchAuthLink}>{t('auth.loginBtn')}</Text>
-              </TouchableOpacity>
-            </View>
           </Animated.View>
 
           {/* Continue as Guest Button */}
@@ -869,6 +756,52 @@ export default function RegisterScreen() {
             </Text>
           </TouchableOpacity>
         </ScrollView>
+
+        <View style={styles.footer}>
+          {/* Submit Button */}
+          <View style={styles.btnWrapper}>
+            {isLoading ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="small" color={cloudColors.indigoBottom} />
+                <Text style={styles.loadingText}>{t(pendingAction === 'sendOtp' ? 'auth.sendingOtp' : 'auth.registering')}</Text>
+              </View>
+            ) : (
+              <PeachButton
+                fullWidth
+                trailingIcon="arrowRight"
+                label={
+                  otpStep
+                    ? language === 'gu'
+                      ? 'ચકાસો અને ખાતું બનાવો'
+                      : language === 'hi'
+                      ? 'सत्यापित करें और खाता बनाएं'
+                      : 'Verify OTP & Create Account'
+                    : language === 'gu'
+                    ? 'OTP મોકલો અને આગળ વધો'
+                    : language === 'hi'
+                    ? 'OTP भेजें और आगे बढ़ें'
+                    : 'Send Verification OTP'
+                }
+                onPress={handleRegister}
+              />
+            )}
+          </View>
+
+          {/* Login Link */}
+          <View style={styles.switchAuthRow}>
+            <Text style={styles.switchAuthPrompt}>{t('auth.alreadyHaveAccount')}</Text>
+            <TouchableOpacity
+              disabled={isLoading}
+              onPress={() => {
+                soundEffects.playBubblePop();
+                router.push('/login');
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.switchAuthLink}>{t('auth.loginBtn')}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
       </KeyboardAvoidingView>
 
       <GuestNameModal
@@ -884,10 +817,15 @@ export default function RegisterScreen() {
 
 const styles = StyleSheet.create({
   ...authCloudStyles,
+  headerLeft: { alignItems: 'flex-start', marginTop: 8 },
+  subtitleLeft: { textAlign: 'left' },
+  footer: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 6, paddingBottom: 8 },
+  switchAuthRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  btnWrapper: {},
   guestButton: {
-    marginTop: 16,
-    minHeight: 54,
-    borderRadius: 27,
+    marginTop: 14,
+    minHeight: 48,
+    borderRadius: 24,
     backgroundColor: 'rgba(255,255,255,0.8)',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
@@ -921,7 +859,6 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   chipBtnActive: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy },
-  chipIcon: { fontSize: 18 },
   chipText: { ...cloudFont('bold'), fontSize: 15, color: cloudColors.navy },
   chipTextActive: { color: '#FFFFFF' },
   carryOverBox: {

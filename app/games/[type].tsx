@@ -16,7 +16,7 @@ import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/theme/colors';
 import { spacing, radii, shadows } from '../../src/theme/spacing';
-import { kidTones } from '../../src/theme/kidTheme';
+import { cloudTones as kidTones } from '../../src/theme/cloudTheme';
 import { useApp } from '../../src/context/AppContext';
 import { Header } from '../../src/components/Header';
 import { AudioSpeakerButton } from '../../src/components/AudioSpeakerButton';
@@ -27,7 +27,7 @@ import { audioService } from '../../src/services/audioService';
 import { apiService } from '../../src/services/apiService';
 import { ClayButton } from '../../src/components/clay';
 import { Chip, CloudIcon, CoinIcon, GradientFill, GlassEdge, ProgressBar } from '../../src/components/cloud';
-import { cloudColors, cloudFont, cloudShadow } from '../../src/theme/cloudTheme';
+import { cloudColors, cloudFont, cloudShadow, cloudTints } from '../../src/theme/cloudTheme';
 import { useCloudStyles } from '../../src/components/games/useCloudStyles';
 import { GlossyBalloon } from '../../src/components/games/GlossyBalloon';
 import { GameHud } from '../../src/components/games/GameHud';
@@ -179,6 +179,10 @@ export default function GameRunnerScreen() {
   const isTabletViewport = width >= 700;
   /** Standard & tall phones plus tablets expand the play area so the lower screen is not left empty. */
   const isRoomyViewport = !isCompactViewport && (height >= 720 || isTabletViewport);
+  // Hero picture stage: big like the P3 boards, but never pushes the answers off a short screen.
+  const heroH = Math.round(Math.min(250, Math.max(112, height * 0.26)));
+  const heroArt = Math.round(heroH * 0.72);
+  const optionArt = isCompactViewport ? 40 : 62;
   const balloonCellW = isTabletViewport
     ? 148
     : isRoomyViewport
@@ -1549,7 +1553,7 @@ export default function GameRunnerScreen() {
 
                   {/* Display Real Image, Visual, or Repeated Counting Items */}
                   {currentQ.displayImageSource || currentQ.displayImage ? (
-                    <View style={[styles.gameImageBox, isQuizMode && styles.quizImageBox]}>
+                    <View style={[styles.gameImageBox, isQuizMode && { width: heroH, height: heroH }]}>
                       <Image
                         source={resolveOfflineMediaSource(
                           currentQ.displayImageSource || {
@@ -1561,13 +1565,14 @@ export default function GameRunnerScreen() {
                       />
                     </View>
                   ) : currentQ.countTarget ? (
-                    <View style={[styles.counterRow, isQuizMode && styles.quizCounterRow]}>
+                    <View style={[styles.counterRow, isQuizMode && styles.quizCounterRow, isQuizMode && { minHeight: heroH, width: '100%', alignContent: 'center' }]}>
+                      <GradientFill colors={cloudTints.blue} angle={160} radius={30} />
                       {Array.from({ length: currentQ.countTarget }).map((_, i) => {
                         const singleEmoji = currentQ.displayVisual
                           ? currentQ.displayVisual.trim().split(/\s+/)[0]
                           : '⭐';
                         return (
-                          <VisualArt key={i} value={singleEmoji} size={isQuizMode ? 42 : 52} textStyle={styles.counterItem} />
+                          <VisualArt key={i} value={singleEmoji} size={isQuizMode ? Math.round(heroH * ((currentQ.countTarget || 1) > 12 ? 0.17 : (currentQ.countTarget || 1) > 5 ? 0.24 : (currentQ.countTarget || 1) > 2 ? 0.34 : 0.55)) : 52} textStyle={styles.counterItem} />
                         );
                       })}
                     </View>
@@ -1621,6 +1626,7 @@ export default function GameRunnerScreen() {
                       const objEmoji = countEmojis[currentIndex % countEmojis.length];
                       if (eqMatch) {
                         const leftCount = Math.min(10, Math.max(0, parseInt(eqMatch[1], 10)));
+                        const mathArt = leftCount > 6 ? 34 : 42;
                         const op = eqMatch[2] === '+' ? '+' : '−';
                         const rightCount = Math.min(10, Math.max(0, parseInt(eqMatch[3], 10)));
                         return (
@@ -1628,34 +1634,33 @@ export default function GameRunnerScreen() {
                             style={[
                               styles.visualBox,
                               isQuizMode && styles.quizVisualBox,
-                              { paddingHorizontal: 14, paddingVertical: 10, minHeight: 84, maxWidth: '100%' },
+                              { paddingHorizontal: 14, paddingVertical: 14, minHeight: Math.round(heroH * 0.8) },
                             ]}
                           >
+                            <GradientFill colors={cloudTints.sun} angle={160} radius={30} />
                             {op === '+' ? (
                               <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-                                <Text style={{ fontSize: width >= 768 ? 28 : 22, letterSpacing: 2 }}>
-                                  {objEmoji.repeat(leftCount)}
-                                </Text>
+                                <View style={styles.mathGroup}>
+                                  {Array.from({ length: leftCount }, (_, k) => (
+                                    <VisualArt key={k} value={objEmoji} size={mathArt} textStyle={styles.counterItem} />
+                                  ))}
+                                </View>
                                 <Text style={[styles.mathOp, { fontSize: width >= 768 ? 26 : 22 }]}>+</Text>
-                                <Text style={{ fontSize: width >= 768 ? 28 : 22, letterSpacing: 2 }}>
-                                  {objEmoji.repeat(rightCount)}
-                                </Text>
+                                <View style={styles.mathGroup}>
+                                  {Array.from({ length: rightCount }, (_, k) => (
+                                    <VisualArt key={k} value={objEmoji} size={mathArt} textStyle={styles.counterItem} />
+                                  ))}
+                                </View>
                               </View>
                             ) : (
-                              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+                              <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, maxWidth: (mathArt + 14) * 5 }}>
                                 {Array.from({ length: leftCount }).map((_, idx) => {
                                   const isRemoved = idx >= leftCount - rightCount;
                                   return (
-                                    <Text
-                                      key={idx}
-                                      style={{
-                                        fontSize: width >= 768 ? 28 : 22,
-                                        opacity: isRemoved ? 0.28 : 1,
-                                        textDecorationLine: isRemoved ? 'line-through' : 'none',
-                                      }}
-                                    >
-                                      {objEmoji}
-                                    </Text>
+                                    <View key={idx} style={isRemoved ? styles.mathRemoved : null}>
+                                      <VisualArt value={objEmoji} size={mathArt} textStyle={styles.counterItem} />
+                                      {isRemoved ? <View style={styles.mathStrike} /> : null}
+                                    </View>
                                   );
                                 })}
                               </View>
@@ -1664,8 +1669,9 @@ export default function GameRunnerScreen() {
                         );
                       }
                       return currentQ.displayVisual ? (
-                        <View style={[styles.visualBox, isQuizMode && styles.quizVisualBox]}>
-                          <VisualArt value={currentQ.displayVisual} size={isQuizMode ? 60 : 68} textStyle={styles.visualText} />
+                        <View style={[styles.visualBox, isQuizMode && styles.quizVisualBox, isQuizMode && { height: heroH }]}>
+                          <GradientFill colors={cloudTints.sun} angle={160} radius={30} />
+                          <VisualArt value={currentQ.displayVisual} size={isQuizMode ? heroArt : 68} textStyle={styles.visualText} />
                         </View>
                       ) : null;
                     })()
@@ -1674,12 +1680,14 @@ export default function GameRunnerScreen() {
                       style={[
                         styles.visualBox,
                         isQuizMode && styles.quizVisualBox,
+                        isQuizMode && { height: heroH },
                         currentQ.displayVisualColor
                           ? { backgroundColor: currentQ.displayVisualColor }
                           : null,
                       ]}
                     >
-                      <VisualArt value={currentQ.displayVisual} size={isQuizMode ? 60 : 68} textStyle={styles.visualText} />
+                      {currentQ.displayVisualColor ? null : <GradientFill colors={cloudTints.sun} angle={160} radius={30} />}
+                      <VisualArt value={currentQ.displayVisual} size={isQuizMode ? heroArt : 68} textStyle={styles.visualText} />
                     </View>
                   ) : null}
 
@@ -1767,6 +1775,7 @@ export default function GameRunnerScreen() {
                 const showJoyBurst = isAnswered && isSelected && isCorrect;
 
                 const cleanOptionLabel = stripRedundantAlias(option.label || '');
+                const hasOptionArt = gameType !== 'counting' && Boolean(option.visual || splitEmojiLabel(option.label || '').emoji);
                 const accessibleOptionName =
                   (option.visual || splitEmojiLabel(cleanOptionLabel).emoji
                     ? splitEmojiLabel(cleanOptionLabel).label
@@ -1794,7 +1803,7 @@ export default function GameRunnerScreen() {
                       answerMotion,
                     ]}
                   >
-                    <View style={[answerPlate(tileState, 20), styles.optionContentRow]}>
+                    <View style={[answerPlate(tileState, 20), styles.optionContentRow, hasOptionArt && styles.optionContentCol]}>
                       {option.color && !/\p{Extended_Pictographic}/u.test(option.label || '') && !option.visual ? (
                         <View
                           style={[
@@ -1803,8 +1812,8 @@ export default function GameRunnerScreen() {
                           ]}
                         />
                       ) : null}
-                      {option.visual ? (
-                        <VisualArt value={option.visual} size={isQuizMode ? 30 : 36} textStyle={styles.optionVisual} />
+                      {gameType === 'counting' ? null : option.visual ? (
+                        <VisualArt value={option.visual} size={optionArt} textStyle={styles.optionVisual} />
                       ) : (
                         <EmojiArt
                           emoji={
@@ -1812,7 +1821,7 @@ export default function GameRunnerScreen() {
                               ? '🩷'
                               : splitEmojiLabel(option.label || '').emoji
                           }
-                          size={isQuizMode ? 30 : 36}
+                          size={optionArt}
                         />
                       )}
                       <Text
@@ -1820,7 +1829,8 @@ export default function GameRunnerScreen() {
                           styles.optionLabel,
                           isQuizMode && styles.quizOptionLabel,
                           isCompactViewport && styles.quizOptionLabelCompact,
-                          cleanOptionLabel.length <= 3 && styles.optionLabelShort,
+                          cleanOptionLabel.length <= 3 && !hasOptionArt && styles.optionLabelShort,
+                          hasOptionArt && styles.optionLabelUnderArt,
                           answerLabelColor(tileState),
                         ]}
                         maxFontSizeMultiplier={1.4}
@@ -2113,7 +2123,7 @@ const baseStyles = StyleSheet.create({
   },
   playAreaRoomy: {
     flexGrow: 1,
-    justifyContent: 'space-evenly',
+    justifyContent: 'flex-start',
   },
   centerBox: {
     flex: 1,
@@ -2143,8 +2153,8 @@ const baseStyles = StyleSheet.create({
   },
   gameContentRoomy: {
     flexGrow: 1,
-    justifyContent: 'space-evenly',
-    gap: 14,
+    justifyContent: 'flex-start',
+    gap: 4,
   },
   balloonContainer: {
     paddingHorizontal: 12,
@@ -2235,11 +2245,9 @@ const baseStyles = StyleSheet.create({
     ...cloudFont('extrabold'),
     color: cloudColors.indigo,
   },
-  quizImageBox: {
-    width: 128,
-    height: 128,
-  },
   quizVisualBox: {
+    width: '100%',
+    borderRadius: 30,
     minHeight: 96,
     paddingHorizontal: 22,
     paddingVertical: 10,
@@ -2264,12 +2272,12 @@ const baseStyles = StyleSheet.create({
     padding: 5,
   },
   quizOptionLabel: {
-    fontSize: 23,
-    lineHeight: 32,
+    fontSize: 20,
+    lineHeight: 29,
   },
   quizOptionLabelCompact: {
-    fontSize: 20,
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 26,
   },
   quizFeedbackBanner: {
     marginTop: 10,
@@ -2608,6 +2616,11 @@ const baseStyles = StyleSheet.create({
     gap: 6,
     flexWrap: 'wrap',
   },
+  optionContentCol: { flexDirection: 'column', flexWrap: 'nowrap', gap: 2 },
+  optionLabelUnderArt: { fontSize: 18, lineHeight: 26 },
+  mathGroup: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 4, flexShrink: 1 },
+  mathRemoved: { opacity: 0.35 },
+  mathStrike: { position: 'absolute', left: 0, right: 0, top: '48%', height: 3, borderRadius: 2, backgroundColor: cloudColors.heart, transform: [{ rotate: '-20deg' }] },
   optionColorDot: {
     width: 14,
     height: 14,
@@ -2647,8 +2660,8 @@ const baseStyles = StyleSheet.create({
     marginBottom: 4,
   },
   optionLabel: {
-    fontSize: 24,
-    lineHeight: 34,
+    fontSize: 20,
+    lineHeight: 29,
     ...cloudFont('extrabold'),
     color: cloudColors.navy,
     textAlign: 'center',

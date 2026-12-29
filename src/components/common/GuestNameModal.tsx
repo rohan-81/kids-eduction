@@ -20,6 +20,7 @@ import * as Art from '../art3d/Art3D';
 import { Glyph } from '../fun';
 import { Remote3DImage } from './Remote3DImage';
 import { cloudButtonFace, cloudButtonText, cloudColors, cloudFont, cloudModal, cloudShadow, type CloudWeight } from '../../theme/cloudTheme';
+import { CloudIcon } from '../cloud/CloudIcon';
 import { GradientFill } from '../cloud/primitives';
 
 interface GuestNameModalProps {
@@ -108,7 +109,9 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
     <Modal
       visible={visible}
       transparent
-      animationType="fade"
+      animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onCancel}
     >
       <KeyboardAvoidingView
@@ -142,15 +145,21 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
             </Svg>
           </TouchableOpacity>
 
+          <View style={styles.grab} />
           <ScrollView
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.scrollInside}
           >
-            {/* Header Badge */}
-            <View style={styles.headerIconWrapper}>
-              <Art.StarArt size={48} />
-            </View>
-
+            {/* Selected avatar + title (mockup 58) */}
+            <View style={styles.headRow}>
+              <View style={styles.headAvatar}>
+                <Remote3DImage
+                  source={(AVATAR_OPTIONS.find((a) => a.id === selectedAvatar) ?? AVATAR_OPTIONS[0]).image}
+                  style={styles.headAvatarImg}
+                />
+              </View>
+              <View style={styles.headText}>
             <Text style={[styles.modalTitle, f('extrabold')]}>
               {language === 'gu'
                 ? 'બાળકનું સ્વાગત છે!'
@@ -167,18 +176,14 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                   : 'Enter your child’s nickname to personalize their learning adventure:'}
             </Text>
 
+              </View>
+            </View>
+
             {/* Child's Name Input */}
             <View style={styles.inputContainer}>
-              <Text style={[styles.inputLabel, f('bold')]}>
-                {language === 'gu'
-                  ? 'બાળકનું નામ (Child’s Nickname)'
-                  : language === 'hi'
-                    ? 'बच्चे का नाम (Child’s Nickname)'
-                    : 'Child’s Nickname'}
-              </Text>
               <View style={styles.inputBoxRow}>
                 <View style={styles.inputEmoji}>
-                  <Glyph name="star" size={18} color="#F59E0B" strokeWidth={1.5} />
+                  <CloudIcon name="user" size={20} color={cloudColors.indigo} />
                 </View>
                 <TextInput
                   style={[styles.textInput, f('semibold')]}
@@ -231,7 +236,7 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                       }}
                       activeOpacity={0.8}
                     >
-                      <View style={{ marginBottom: 2 }}>{React.createElement(opt.icon, { size: 32 })}</View>
+                      {React.createElement(opt.icon, { size: 26 })}
                       <Text style={[styles.ageTitle, f('bold'), isSelected && styles.ageTitleActive]}>
                         {opt.label}
                       </Text>
@@ -259,21 +264,20 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
                   return (
                     <TouchableOpacity
                       key={av.id}
-                      style={[
-                        styles.avatarChip,
-                        isSelected && styles.avatarChipActive,
-                      ]}
+                      style={styles.avatarChip}
                       onPress={() => {
                         soundEffects.playBubblePop();
                         setSelectedAvatar(av.id);
                       }}
                       activeOpacity={0.8}
                     >
-                      <Remote3DImage
-                        source={av.image}
-                        style={{ width: 34, height: 34, borderRadius: 17 }}
-                        fallback={<Text style={{ fontSize: 24 }}>{av.id}</Text>}
-                      />
+                      <View style={[styles.avatarRing, isSelected && styles.avatarRingActive]}>
+                        <Remote3DImage
+                          source={av.image}
+                          style={styles.avatarImg}
+                          fallback={<Text style={{ fontSize: 24 }}>{av.id}</Text>}
+                        />
+                      </View>
                       <Text style={[styles.avatarLabel, f('semibold'), isSelected && styles.avatarLabelActive]}>
                         {language === 'gu' ? av.labelGu : language === 'hi' ? av.labelHi : av.labelEn}
                       </Text>
@@ -324,15 +328,17 @@ export const GuestNameModal: React.FC<GuestNameModalProps> = ({
 const styles = StyleSheet.create({
   modalOverlay: {
     ...cloudModal.overlay,
+    justifyContent: 'flex-end',
+    padding: 0,
   },
   modalCard: {
-    ...cloudModal.card,
+    ...cloudModal.sheet,
     width: '100%',
-    maxWidth: 460,
-    maxHeight: '90%',
+    maxWidth: 560,
+    maxHeight: '92%',
     paddingHorizontal: 22,
-    paddingTop: 24,
-    paddingBottom: 20,
+    paddingTop: 12,
+    paddingBottom: 34,
   },
   closeBtn: {
     position: 'absolute',
@@ -350,37 +356,37 @@ const styles = StyleSheet.create({
     ...cloudShadow.small,
   },
   scrollInside: {
-    alignItems: 'center',
-    paddingBottom: 8,
+    paddingTop: 14,
+    paddingBottom: 4,
   },
-  headerIconWrapper: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(255,255,255,0.9)',
+  grab: { width: 44, height: 5, borderRadius: 3, backgroundColor: '#D9D6F2', alignSelf: 'center' },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingRight: 46, marginBottom: 16 },
+  headAvatar: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
     ...cloudShadow.small,
   },
+  headAvatarImg: { width: 58, height: 58, borderRadius: 29 },
+  headText: { flex: 1 },
   modalTitle: {
     ...cloudModal.title,
-    fontSize: 24,
-    lineHeight: 31,
-    textAlign: 'center',
-    marginBottom: 6,
+    fontSize: 21,
+    lineHeight: 30,
   },
   modalSubtitle: {
     ...cloudModal.body,
-    textAlign: 'center',
-    marginBottom: 20,
-    paddingHorizontal: 8,
+    fontSize: 14,
+    lineHeight: 20,
   },
   inputContainer: {
     width: '100%',
-    marginBottom: 18,
+    marginBottom: 14,
   },
   inputLabel: {
     fontSize: 13,
@@ -415,7 +421,7 @@ const styles = StyleSheet.create({
   },
   sectionWrapper: {
     width: '100%',
-    marginBottom: 18,
+    marginBottom: 14,
   },
   ageRow: {
     flexDirection: 'row',
@@ -425,11 +431,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingVertical: 8,
     paddingHorizontal: 4,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.85)',
-    borderWidth: 2,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1.5,
     borderColor: '#FFFFFF',
     ...cloudShadow.chip,
   },
@@ -455,25 +461,27 @@ const styles = StyleSheet.create({
   },
   avatarRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
   },
   avatarChip: {
     alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 8,
     borderRadius: 20,
-    backgroundColor: 'rgba(255,255,255,0.85)',
-    borderWidth: 2,
+    width: 58,
+  },
+  avatarRing: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    borderWidth: 3,
     borderColor: '#FFFFFF',
-    minWidth: 66,
-    ...cloudShadow.chip,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...cloudShadow.small,
   },
-  avatarChipActive: {
-    backgroundColor: cloudColors.lav,
-    borderColor: cloudColors.indigo,
-  },
+  avatarRingActive: { borderColor: cloudColors.indigo },
+  avatarImg: { width: 48, height: 48, borderRadius: 24 },
+
   avatarLabel: {
     fontSize: 13,
     color: cloudColors.grey,
@@ -484,8 +492,8 @@ const styles = StyleSheet.create({
   },
   actionRow: {
     width: '100%',
-    marginTop: 10,
-    gap: 8,
+    marginTop: 4,
+    gap: 2,
   },
   startBtn: {
     ...cloudButtonFace('peach'),
@@ -494,7 +502,7 @@ const styles = StyleSheet.create({
     ...cloudButtonText('peach'),
   },
   skipBtn: {
-    minHeight: 48,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
   },

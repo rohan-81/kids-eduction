@@ -968,38 +968,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   noPrintArea: {},
-  scrollContent: {
-    paddingVertical: 20,
-    alignItems: 'center',
-  },
-  container: {
-    width: '100%',
-    maxWidth: 960,
-    paddingHorizontal: 12,
-  },
+  scrollContent: { paddingTop: 6, paddingBottom: 24, alignItems: 'center' },
+  container: { width: '100%', maxWidth: 960, paddingHorizontal: 22 },
 
   /* CONTROLS CARD */
-  controlsCard: { backgroundColor: cloudColors.glassStrong, borderRadius: 28, padding: 16, marginBottom: 20, borderWidth: 2, borderColor: '#FFFFFF', },
-  verifiedProfileBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 10,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  verifiedProfileLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
-    minWidth: 200,
-  },
+  controlsCard: { marginBottom: 20 },
+  verifiedProfileBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: cloudColors.glassStrong, borderRadius: 24, borderWidth: 1.5, borderColor: '#FFFFFF', padding: 12, ...cloudShadow.small },
+  verifiedProfileLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },
   verifiedAvatarCircle: {
     width: 42,
     height: 42,
@@ -1010,48 +985,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  verifiedProfileTextCol: {
-    flex: 1,
-    gap: 2,
-  },
+  verifiedProfileTextCol: { flex: 1, minWidth: 0 },
   verifiedBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
-  verifiedBadgeLabel: {
-    fontSize: 15,
-    ...cloudFont('bold'),
-    color: '#2A8A5F',
-  },
-  verifiedStudentNameText: {
-    fontSize: 18,
-    ...cloudFont('extrabold'),
-    color: cloudColors.navy,
-  },
-  earnedSummaryPill: {
-    backgroundColor: cloudColors.sun,
-    borderWidth: 2,
-    borderColor: '#FDE68A',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
-  earnedSummaryText: {
-    fontSize: 15,
-    ...cloudFont('bold'),
-    color: cloudColors.goldInk,
-  },
+  verifiedBadgeLabel: { flexShrink: 1, fontSize: 12, lineHeight: 17, ...cloudFont('medium'), color: '#2A8A5F' },
+  verifiedStudentNameText: { fontSize: 16.5, lineHeight: 24, ...cloudFont('extrabold'), color: cloudColors.navy },
+  earnedSummaryPill: { backgroundColor: cloudColors.navy, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  earnedSummaryText: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: '#FFFFFF' },
 
-  inputGroup: {
-    gap: 10,
-  },
-  controlLabel: {
-    fontSize: 15,
-    ...cloudFont('bold'),
-    color: cloudColors.navy,
-    flex: 1,
-  },
+  inputGroup: { gap: 10, marginTop: 14, marginBottom: 12 },
+  controlLabel: { fontSize: 14, lineHeight: 21, ...cloudFont('bold'), color: cloudColors.navy, flex: 1 },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1062,11 +1008,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 10,
   },
-  milestoneCard: { flexGrow: 1, flexBasis: 220, minWidth: 155, borderRadius: 22, borderWidth: 2, padding: 12, gap: 8, },
+  milestoneCard: { flexGrow: 1, flexBasis: '45%', minWidth: 0, borderRadius: 24, borderWidth: 1.5, padding: 12, gap: 6 },
   milestoneCardUnlocked: { backgroundColor: cloudColors.sun, borderColor: '#FFF9E2', },
-  milestoneCardLocked: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', },
+  milestoneCardLocked: { backgroundColor: cloudColors.glassStrong, borderColor: '#FFFFFF' },
   milestoneCardActive: { backgroundColor: '#8ED7FF', borderColor: '#C2E9FF', borderWidth: 3, },
-  milestoneCardLockedActive: { backgroundColor: cloudColors.sun, borderColor: '#FFF2C2', borderWidth: 3, },
+  milestoneCardLockedActive: { backgroundColor: cloudColors.sun, borderColor: '#FFFFFF' },
   milestoneCardTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1100,7 +1046,7 @@ const styles = StyleSheet.create({
   statusTagTextLocked: {
     color: cloudColors.grey,
   },
-  milestoneTitle: { fontSize: 16, lineHeight: 21, ...cloudFont('extrabold'), color: cloudColors.navy },
+  milestoneTitle: { fontSize: 14, lineHeight: 20, ...cloudFont('bold'), color: cloudColors.navy },
   milestoneTitleLocked: { color: cloudColors.grey, ...cloudFont('extrabold') },
   milestoneTitleActive: { color: cloudColors.navy },
 

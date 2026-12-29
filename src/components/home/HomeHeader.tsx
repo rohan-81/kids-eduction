@@ -204,14 +204,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 
   return (
     <View style={styles.headerContainer}>
-      {!isWideHeader && (
-        <Image
-          source={require('../../../assets/images/brand/clevo_wordmark.webp')}
-          style={styles.brandLogo}
-          resizeMode="contain"
-          accessibilityLabel="Clevo Kids"
-        />
-      )}
       {/* Top Header Row: Profile Icon, Child Greeting, Class Badge, Centered Brand Logo (wide), Language Selection, and Notification Bell */}
       <View style={styles.topUtilitiesRow}>
         {isWideHeader && (
@@ -256,10 +248,10 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
           <View style={styles.userNameBlock}>
             <Text style={styles.userGreetingText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
               {language === 'gu'
-                ? `નમસ્તે, ${childName || 'દોસ્ત'}! 👋`
+                ? `નમસ્તે, ${childName || 'દોસ્ત'}!`
                 : language === 'hi'
-                ? `नमस्ते, ${childName || 'दोस्त'}! 👋`
-                : `Hello, ${childName || 'Friend'}! 👋`}
+                ? `नमस्ते, ${childName || 'दोस्त'}!`
+                : `Hello, ${childName || 'Friend'}!`}
             </Text>
             <TouchableOpacity
               style={styles.classBadgePill}
@@ -369,7 +361,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                   group: '2-4' as AgeGroup,
                   icon: Art.AppleArt,
                   badge: language === 'gu' ? '૨-૪ વર્ષ' : language === 'hi' ? '२-४ वर्ष' : '2-4 yrs',
-                  title: language === 'gu' ? '🎒 પ્રી-સ્કૂલ' : language === 'hi' ? '🎒 प्री-स्कूल' : '🎒 Pre-School',
+                  title: language === 'gu' ? 'પ્રી-સ્કૂલ' : language === 'hi' ? 'प्री-स्कूल' : 'Pre-School',
                   sub:
                     language === 'gu'
                       ? 'ચિત્રો, અવાજ અને રમૂજી ઓળખ'
@@ -384,7 +376,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                   group: '4-6' as AgeGroup,
                   icon: Art.WordTilesArt,
                   badge: language === 'gu' ? '૪-૬ વર્ષ' : language === 'hi' ? '४-६ वर्ष' : '4-6 yrs',
-                  title: language === 'gu' ? '📘 વર્ગ ૧-૨' : language === 'hi' ? '📘 कक्षा १-२' : '📘 Class 1-2',
+                  title: language === 'gu' ? 'વર્ગ ૧-૨' : language === 'hi' ? 'कक्षा १-२' : 'Class 1-2',
                   sub:
                     language === 'gu'
                       ? 'મૂળાક્ષરો, સરવાળા-બાદબાકી અને વાંચન'
@@ -399,7 +391,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                   group: '6-8' as AgeGroup,
                   icon: Art.TrophyArt,
                   badge: language === 'gu' ? '૬-૮ વર્ષ' : language === 'hi' ? '६-८ वर्ष' : '6-8 yrs',
-                  title: language === 'gu' ? '🏆 વર્ગ ૩-૫' : language === 'hi' ? '🏆 कक्षा ३-५' : '🏆 Class 3-5',
+                  title: language === 'gu' ? 'વર્ગ ૩-૫' : language === 'hi' ? 'कक्षा ३-५' : 'Class 3-5',
                   sub:
                     language === 'gu'
                       ? 'ઘડિયા, વ્યાકરણ, વિજ્ઞાન અને કોયડા'
@@ -584,14 +576,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
 const styles = StyleSheet.create({
   headerContainer: {
     width: '100%',
-    marginTop: 4,
-    marginBottom: 6,
-  },
-  brandLogo: {
-    alignSelf: 'center',
-    height: 34,
-    aspectRatio: 720 / 159,
-    marginBottom: 10,
+    marginTop: 0,
   },
   brandLogoCenterWrap: {
     position: 'absolute',
@@ -622,12 +607,12 @@ const styles = StyleSheet.create({
   userNameBlock: {
     justifyContent: 'center',
     flexShrink: 1,
-    gap: 4,
+    gap: 2,
   },
   userGreetingText: {
     ...cloudFont('extrabold'),
-    fontSize: 19,
-    lineHeight: 25,
+    fontSize: 17,
+    lineHeight: 23,
     color: cloudColors.navy,
   },
   classBadgePill: {
@@ -637,12 +622,13 @@ const styles = StyleSheet.create({
     gap: 4,
     backgroundColor: 'rgba(124,121,230,0.14)',
     borderRadius: 999,
-    paddingHorizontal: 12,
-    minHeight: 30,
+    paddingHorizontal: 10,
+    minHeight: 24,
   },
   classBadgeText: {
     ...cloudFont('bold'),
-    fontSize: 14,
+    fontSize: 13,
+    lineHeight: 18,
     color: cloudColors.indigoBottom,
   },
   topProfileBtn: {
@@ -672,7 +658,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     height: 48,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     borderRadius: 24,
     backgroundColor: cloudColors.glassStrong,
     borderWidth: 1.5,

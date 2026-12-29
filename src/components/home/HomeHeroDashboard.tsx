@@ -67,9 +67,9 @@ export const HomeHeroDashboard: React.FC<Props> = React.memo(({ language, progre
 
   return (
     <IndigoBanner
-      tag={`🔥 ${streakText}`}
-      title={`⭐ ${starsText}`}
-      subtitle={`🪙 ${coinsText}`}
+      tag={streakText}
+      title={`${starsText} · ${coinsText}`}
+      style={styles.banner}
       progress={stepValue / STAR_STEP}
       progressLabel={`${formatNumberDigits(stepValue, language)}/${formatNumberDigits(STAR_STEP, language)}`}
       accessibilityLabel={`${starsText}, ${coinsText}, ${streakText}`}
@@ -162,9 +162,10 @@ export const HomeResumeCard: React.FC<Props> = React.memo(({ language, progress 
 });
 
 const styles = StyleSheet.create({
+  banner: { marginTop: 10 },
   trophy: {
-    width: 112,
-    height: 112,
+    width: 128,
+    height: 128,
   },
   resumeCard: {
     flexDirection: 'row',

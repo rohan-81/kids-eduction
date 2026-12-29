@@ -21,7 +21,7 @@ import { colors } from '../../src/theme/colors';
 import { spacing, radii, shadows } from '../../src/theme/spacing';
 import { kidRadii } from '../../src/theme/kidTheme';
 import { cloudColors, cloudFont, cloudShadow, cloudSpace, cloudTints, type CloudTint } from '../../src/theme/cloudTheme';
-import { CloudIcon, GlassEdge, GradientFill } from '../../src/components/cloud';
+import { CloudIcon, GlassEdge, GradientFill, HighlightHeadline } from '../../src/components/cloud';
 import { useCloudStyles } from '../../src/components/games/useCloudStyles';
 import { useApp } from '../../src/context/AppContext';
 import { Header } from '../../src/components/Header';
@@ -337,8 +337,8 @@ export const GAMES_LIST: GameItemConfig[] = [
   },
 ];
 
-const ART = 104;
-const VECTOR_ART = 84;
+const ART = 112;
+const VECTOR_ART = 92;
 const pickLang = <T,>(art: { en: T; gu: T; hi: T }, lang?: AppLanguage): T =>
   lang === 'gu' ? art.gu : lang === 'hi' ? art.hi : art.en;
 
@@ -526,6 +526,8 @@ export default function GamesHubScreen() {
     return true;
   });
 
+  const anyScore = Object.values(progress.gameStats ?? {}).some((g) => (g?.highScore ?? 0) > 0);
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="gamesIndexBgGrad" />
@@ -540,37 +542,12 @@ export default function GamesHubScreen() {
         contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
         showsVerticalScrollIndicator={false}
       >
-        {/* P3 headline (29_games_hub): game-zone tag + count, then the big title with a peach word block */}
-        <View style={styles.heroBlock}>
-          <View style={styles.heroBadgeRow}>
-            <View style={styles.heroEmojiPill}>
-              <CloudIcon name="games" size={16} color={cloudColors.navy} />
-              <Text style={styles.heroEmojiPillText}>
-                {language === 'gu' ? 'ગેમ ઝોન' : language === 'hi' ? 'गेम ज़ोन' : 'Game Zone'}
-              </Text>
-            </View>
-            <View style={styles.heroCountPill}>
-              <Text style={styles.heroCountText}>
-                {formatNumberDigits(filteredGames.length, language)}{' '}
-                {language === 'gu' ? 'શાનદાર રમતો' : language === 'hi' ? 'शानदार खेल' : 'Fun Games'}
-              </Text>
-            </View>
-          </View>
-          <Text style={styles.heroTitle}>
-            {language === 'gu'
-              ? 'રમતા રમતા હોંશિયાર બનો!'
-              : language === 'hi'
-                ? 'खेलते-खेलते होशियार बनें!'
-                : 'Play, Learn & Level Up!'}
-          </Text>
-          <Text style={styles.heroSub}>
-            {language === 'gu'
-              ? 'રંગબેરંગી પઝલ, ક્વિઝ અને ગણતરીથી તમારું મગજ તેજ બનાવો!'
-              : language === 'hi'
-                ? 'रंग-बिरंगी पहेली, क्विज़ और गिनती से अपना दिमाग तेज बनाएं!'
-                : 'Boost your brainpower with vibrant puzzles, quizzes and counting!'}
-          </Text>
-        </View>
+        {/* P3 headline (29_games_hub) */}
+        <HighlightHeadline
+          before={language === 'gu' ? 'ચાલો ' : language === 'hi' ? 'चलो ' : "Let's "}
+          highlight={language === 'gu' ? 'રમીએ!' : language === 'hi' ? 'खेलें!' : 'play!'}
+          style={styles.headline}
+        />
 
         {/* Mistake Practice Card: Encouraging, compact & rewarding */}
         {wrongAnswers.length > 0 && (
@@ -687,8 +664,6 @@ export default function GamesHubScreen() {
           {filteredGames.map((game) => {
             const title =
               language === 'gu' ? game.titleGu : language === 'hi' ? game.titleHi : game.titleEn;
-            const desc =
-              language === 'gu' ? game.descGu : language === 'hi' ? game.descHi : game.descEn;
             const badge =
               language === 'gu' ? game.badgeGu : language === 'hi' ? game.badgeHi : game.badgeEn;
             const stats = game.type ? progress.gameStats[game.type] : undefined;
@@ -725,9 +700,9 @@ export default function GamesHubScreen() {
                 <>
                   <GradientFill colors={cloudTints[tint]} angle={160} radius={28} />
                   <GlassEdge radius={28} />
-                  {/* 3D art floats on the tint (29_games_hub); "new" tag until the first score */}
+                  {/* 3D art floats on the tint (29_games_hub); "new" tag until the first score (hidden while nothing has been played) */}
                   <View style={styles.artStage}>{renderGame3DIcon(game.id, language)}</View>
-                  {!best ? (
+                  {!best && anyScore ? (
                     <View style={styles.newTag}>
                       <Text style={styles.newTagText} numberOfLines={1}>
                         {language === 'gu' ? 'નવી' : language === 'hi' ? 'नया' : 'NEW'}
@@ -752,9 +727,6 @@ export default function GamesHubScreen() {
                         </>
                       ) : null}
                     </View>
-                    <Text style={styles.cardDesc} numberOfLines={1}>
-                      {desc}
-                    </Text>
                   </View>
                 </>
                 )}
@@ -791,62 +763,9 @@ const baseStyles = StyleSheet.create({
     gap: cloudSpace.card,
   },
   containerMobile: {
-    paddingHorizontal: 18,
+    paddingHorizontal: cloudSpace.screen,
   },
-  heroBlock: {
-    gap: 8,
-    marginBottom: 4,
-  },
-  heroBadgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  heroEmojiPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 34,
-    paddingHorizontal: 14,
-    borderRadius: 17,
-    backgroundColor: cloudColors.peachHighlight,
-    transform: [{ rotate: '-2deg' }],
-  },
-  heroEmojiPillText: {
-    ...cloudFont('extrabold'),
-    fontSize: 14,
-    lineHeight: 19,
-    color: cloudColors.navy,
-  },
-  heroCountPill: {
-    height: 34,
-    paddingHorizontal: 14,
-    borderRadius: 17,
-    justifyContent: 'center',
-    backgroundColor: cloudColors.glassStrong,
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-  },
-  heroCountText: {
-    ...cloudFont('bold'),
-    fontSize: 14,
-    lineHeight: 19,
-    color: cloudColors.grey,
-  },
-  heroTitle: {
-    ...cloudFont('extrabold'),
-    fontSize: 28,
-    lineHeight: 35,
-    letterSpacing: -0.5,
-    color: cloudColors.navy,
-  },
-  heroSub: {
-    ...cloudFont('medium'),
-    fontSize: 15,
-    lineHeight: 22,
-    color: cloudColors.grey,
-  },
+  headline: { marginBottom: 2 },
   mistakeCard: {
     borderRadius: 28,
     padding: 16,
@@ -974,7 +893,7 @@ const baseStyles = StyleSheet.create({
     rowGap: 14,
   },
   gameCard: {
-    minHeight: 196,
+    minHeight: 186,
     borderRadius: 28,
     padding: 14,
     justifyContent: 'space-between',
@@ -983,7 +902,9 @@ const baseStyles = StyleSheet.create({
     ...cloudShadow.card,
   },
   artStage: {
-    height: 112,
+    height: 108,
+    marginTop: -4,
+    marginBottom: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1036,12 +957,5 @@ const baseStyles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 18,
     color: cloudColors.navy,
-  },
-  cardDesc: {
-    ...cloudFont('medium'),
-    fontSize: 13,
-    lineHeight: 18,
-    color: cloudColors.hint,
-    overflow: 'hidden',
   },
 });

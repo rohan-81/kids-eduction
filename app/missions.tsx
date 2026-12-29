@@ -19,7 +19,8 @@ import { getScopedStorageKey } from '../src/utils/dailyLocks';
 import { getDailyMissionActivity, type DailyMissionActivity } from '../src/utils/dailyMissionTracker';
 import { Glyph, KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
-import { kidTones, kidPalette } from '../src/theme/kidTheme';
+import { kidPalette } from '../src/theme/kidTheme';
+import { cloudTones as kidTones } from '../src/theme/cloudTheme';
 import { formatNumberDigits } from '../src/utils/languageData';
 import { GoldCoinIcon, GoldCoinStack, CoinLabel } from '../src/components/common/GoldCoinIcon';
 import * as Art from '../src/components/art3d/Art3D';
@@ -237,7 +238,7 @@ export default function MissionsScreen() {
             <View style={styles.chestHalo} />
             <Image source={REWARD_ART.gift} style={styles.gift} contentFit="contain" />
             <View style={styles.chestKey}>
-              {canOpenChest || chestOpened ? <Art.StarArt size={50} /> : <Art.KeyArt size={50} />}
+              {canOpenChest || chestOpened ? <Art.StarArt size={36} /> : <Art.KeyArt size={36} />}
             </View>
           </View>
           <View style={[styles.chestCopy, wide && styles.chestCopyWide]}>
@@ -414,34 +415,34 @@ export default function MissionsScreen() {
 const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: 'transparent' },
   header: { width: '100%', maxWidth: 1080, alignSelf: 'center' },
-  container: { width: '100%', maxWidth: 1080, alignSelf: 'center', paddingHorizontal: 14, paddingBottom: 34 },
+  container: { width: '100%', maxWidth: 1080, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 6, paddingBottom: 34 },
   chestTokens: { flexDirection: 'row', gap: 10, width: '100%' },
   chestToken: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 22 },
   chestTokenValue: { fontSize: 20, ...cloudFont('extrabold') },
   chestTokenLabel: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.grey },
-  chestHeroCard: { backgroundColor: cloudColors.sun, borderRadius: 32, padding: 18, alignItems: 'center', gap: 12, marginBottom: 22, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.card },
+  chestHeroCard: { backgroundColor: cloudColors.sun, borderRadius: 30, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 18, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.card },
   chestHeroWide: { flexDirection: 'row', minHeight: 244, padding: 24, gap: 34 },
-  chestArt: { width: 144, height: 116, justifyContent: 'center', alignItems: 'center' },
+  chestArt: { width: 108, height: 116, justifyContent: 'center', alignItems: 'center' },
   chestArtWide: { width: 229, height: 200 },
   chestHalo: { position: 'absolute', width: '82%', aspectRatio: 1, borderRadius: 130, backgroundColor: 'rgba(255,255,255,0.55)' },
   gift: { width: '89%', height: '100%' },
   chestKey: { position: 'absolute', bottom: 0, right: 0, padding: 1, borderRadius: 30, backgroundColor: '#FFE7AA' },
-  chestCopy: { alignItems: 'center', gap: 10, minWidth: 0, alignSelf: 'stretch' },
+  chestCopy: { flex: 1, alignItems: 'flex-start', gap: 6, minWidth: 0 },
   chestCopyWide: { flex: 1, alignSelf: 'center', alignItems: 'flex-start' },
-  chestTitle: { fontSize: 24, lineHeight: 31, ...cloudFont('extrabold'), color: cloudColors.navy },
+  chestTitle: { fontSize: 18, lineHeight: 26, ...cloudFont('extrabold'), color: cloudColors.navy },
   chestTitleWide: { fontSize: 34 },
-  chestSubtitle: { fontSize: 15, lineHeight: 21, ...cloudFont('medium'), color: cloudColors.grey },
+  chestSubtitle: { fontSize: 13, lineHeight: 19, ...cloudFont('medium'), color: cloudColors.grey },
   unlockProgress: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  unlockSegment: { width: 48, height: 12, borderRadius: 6, backgroundColor: 'rgba(255,255,255,0.85)' },
+  unlockSegment: { width: 38, height: 9, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.85)' },
   unlockSegmentFilled: { backgroundColor: cloudColors.peach },
-  unlockCount: { fontSize: 15, color: cloudColors.navy, ...cloudFont('extrabold') },
-  openChestBtn: { backgroundColor: cloudColors.peach, paddingHorizontal: 22, minHeight: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', gap: 8, ...cloudShadow.peach },
+  unlockCount: { fontSize: 13, lineHeight: 19, color: cloudColors.navy, ...cloudFont('extrabold') },
+  openChestBtn: { backgroundColor: cloudColors.peach, paddingHorizontal: 16, minHeight: 42, borderRadius: 21, flexDirection: 'row', alignItems: 'center', gap: 7, ...cloudShadow.peach },
   openChestBtnDisabled: { backgroundColor: 'rgba(255,255,255,0.9)', boxShadow: 'none' },
   openChestBtnCompleted: { backgroundColor: cloudColors.mint, boxShadow: 'none' },
   openChestBtnText: { color: '#1F2340', fontSize: 17, ...cloudFont('extrabold') },
   openChestBtnTextLocked: { color: '#1F2340' },
   progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
-  progressTitle: { fontSize: 22, ...cloudFont('extrabold'), color: '#1F2340' },
+  progressTitle: { fontSize: 19, lineHeight: 28, ...cloudFont('extrabold'), color: '#1F2340' },
   progressCounter: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF', backgroundColor: cloudColors.navy, borderRadius: 16, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 5 },
   missionsList: { gap: 12 },
   missionsGrid: { flexDirection: 'row', flexWrap: 'wrap' },

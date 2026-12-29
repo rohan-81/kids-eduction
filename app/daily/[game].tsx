@@ -23,14 +23,15 @@ import { formatNumberDigits } from '../../src/utils/languageData';
 import { dailyGameTheme, goldenGameTheme } from '../../src/theme/dailyGameTheme';
 import { ICON_3D_STAR, REWARD_ART } from '../../src/utils/imageHelper';
 import { DailyVisual3D } from '../../src/components/daily/DailyVisual3D';
-import { cloudColors, cloudFont, cloudShadow } from '../../src/theme/cloudTheme';
-import { CloudIcon } from '../../src/components/cloud';
+import { cloudColors, cloudFont, cloudGradients, cloudShadow, cloudTints } from '../../src/theme/cloudTheme';
+import { CloudIcon, GradientFill } from '../../src/components/cloud';
+import { BalanceScale } from '../../src/components/daily/BalanceScale';
 import { useCloudStyles } from '../../src/components/games/useCloudStyles';
 import { answerTileFace, answerPlate } from '../../src/components/games/gameTiles';
 import { FestivalSeekBoard } from '../../src/components/daily/FestivalSeekBoard';
 import { AppleArt, BallArt, BananaArt, BearCubArt, CarArt, FishArt, FlowerArt, StarArt, SunArt } from '../../src/components/art3d/Art3D';
 
-const BULB_3D = require('../../assets/images/3d_style/new_icon_bulb.webp');
+const BULB_3D = require('../../assets/images/cloud/new_icon_bulb.webp');
 const CROWN_3D = require('../../assets/images/magic/ui_crown.webp');
 
 const countArt = {
@@ -65,7 +66,7 @@ export default function DailyGameRoute() {
 function Game({ game, scope }: { game: DailyGame; scope: string }) {
   const router = useRouter();
   const styles = useCloudStyles(baseStyles);
-  const { width } = useWindowDimensions();
+  const { width, height: windowHeight } = useWindowDimensions();
   const compact = width < 380;
   const ultraCompact = width < 330;
   const wide = width >= 680;
@@ -428,10 +429,9 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                 </View>
               )}
 
-              <View style={[styles.questionCard, golden && styles.questionCardGolden, wide && styles.questionCardWide]}>
-                <View style={styles.questionOrb}>
-                  <Image source={golden ? ICON_3D_STAR : BULB_3D} style={styles.questionOrbImg} contentFit="contain" />
-                </View>
+              <View style={[styles.questionCard, wide && styles.questionCardWide]}>
+                <GradientFill colors={cloudGradients.indigo} angle={135} radius={30} />
+                <View style={styles.questionCopy}>
                 {(() => {
                   const rawPrompt = question.storyTitle ?? question.prompt;
                   const dotIdx = !question.storyTitle ? rawPrompt.indexOf(' · ') : -1;
@@ -461,20 +461,20 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                 })()}
                 {question.storyTitle && <Text style={styles.questionInstruction}>{copy.storyPrompt}</Text>}
                 {question.scene && <Text style={styles.questionInstruction}>{question.scene}</Text>}
+                </View>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={copy.listen}
                   onPress={readQuestion}
                   style={({ pressed }) => [styles.listenPill, pressed && styles.highlight]}
                 >
-                  <CloudIcon name="volume" size={20} color={cloudColors.navy} />
-                  <Text style={styles.listenPillText}>{copy.listen}</Text>
+                  <CloudIcon name="volume" size={22} color={cloudColors.navy} />
                 </Pressable>
               </View>
             </View>
 
             {question.image && (
-              <Image source={question.image} style={styles.picture} contentFit="contain"
+              <Image source={question.image} style={styles.picture} contentFit="cover"
                 blurRadius={stars === undefined ? Math.max(0, 8 - reveal - hints * 4) : 0} />
             )}
 
@@ -494,6 +494,21 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                 </View>
               </View>
             ) : null}
+
+            {game === 'scale' && (
+              <View aria-hidden pointerEvents="none" style={[styles.scaleScene, { height: Math.round(Math.min(230, Math.max(130, windowHeight * 0.24))) }]}>
+                <GradientFill colors={cloudTints.lav} angle={160} radius={30} />
+                {question.options.length === 2 ? (
+                  <BalanceScale
+                    left={question.options[0]?.visual}
+                    right={question.options[1]?.visual}
+                    tilt={hints > 0 && !question.sequence ? (question.options[0]?.id === question.answer ? 'left' : 'right') : null}
+                  />
+                ) : (
+                  <Image source={dailyGameTheme.scale.art} contentFit="contain" style={styles.scaleArt} />
+                )}
+              </View>
+            )}
 
             {game !== 'story' && <Text style={styles.answerHeading}>{answerHeading[language]}</Text>}
 
@@ -521,15 +536,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                 ))}
               </View>
             ) : (
-              <View style={[styles.gridOptions, game === 'scale' && styles.scaleScene]}>
-                {game === 'scale' && (
-                  <View aria-hidden pointerEvents="none" style={styles.scaleStand}>
-                    <View style={[styles.scaleBeam, hints > 0 && !question.sequence && {
-                      transform: [{ rotate: question.options[0]?.id === question.answer ? '-5deg' : '5deg' }],
-                    }]} />
-                    <View style={styles.scaleFulcrum} />
-                  </View>
-                )}
+              <View style={styles.gridOptions}>
                 {question.options.map((option, index) => {
                   const isPicked = selected.includes(option.id);
                   return (
@@ -548,7 +555,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
                       {'image' in option && option.image ? <Image source={option.image} style={styles.scene} contentFit="cover" /> : null}
                       {option.visual ? (
                         <View style={styles.option3dWrap}>
-                          <DailyVisual3D visual={option.visual} size={compact ? 52 : 64} />
+                          <DailyVisual3D visual={option.visual} size={compact ? 60 : 84} />
                         </View>
                       ) : null}
                       {option.label ? (
@@ -570,7 +577,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
 
             {!!hints && !!question.hints?.length && (
               <View style={styles.hintBubble}>
-                <Text accessibilityLiveRegion="polite" style={styles.hintBubbleText}>💡 {question.hints[hints - 1]}</Text>
+                <Text accessibilityLiveRegion="polite" style={styles.hintBubbleText}>{question.hints[hints - 1]}</Text>
               </View>
             )}
 
@@ -764,21 +771,21 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
 const baseStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: 'transparent' },
   header: { width: '100%', maxWidth: 844, alignSelf: 'center' },
-  content: { paddingHorizontal: 14, paddingBottom: 28, width: '100%', maxWidth: 844, alignSelf: 'center' },
-  board: { padding: 2, paddingBottom: 18, gap: 14 },
+  content: { flexGrow: 1, paddingHorizontal: 22, paddingBottom: 14, width: '100%', maxWidth: 844, alignSelf: 'center' },
+  board: { flexGrow: 1, gap: 12 },
   boardWide: { padding: 6, paddingBottom: 24, gap: 18 },
   raceHud: { backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 26, padding: 10, gap: 8, ...cloudShadow.card },
   raceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
   raceLeaderBox: { flex: 1, minWidth: 120, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: cloudColors.peachTint, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6, overflow: 'hidden' },
   raceAvatarImg: { width: 32, height: 32, borderRadius: 16 },
   raceLeaderMeta: { flex: 1, minWidth: 0 },
-  raceLeaderLabel: { fontSize: 13, ...cloudFont('extrabold'), color: cloudColors.grey },
-  raceLeaderName: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy },
+  raceLeaderLabel: { fontSize: 12, lineHeight: 17, ...cloudFont('semibold'), color: cloudColors.grey },
+  raceLeaderName: { fontSize: 14, lineHeight: 20, ...cloudFont('extrabold'), color: cloudColors.navy },
   raceTimerPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: cloudColors.navy, borderRadius: 22, paddingHorizontal: 12, minHeight: 44 },
-  raceTimerCaption: { color: '#FFFFFF', fontSize: 13, ...cloudFont('extrabold') },
-  raceTimerValue: { color: '#FFFFFF', fontSize: 17, ...cloudFont('extrabold'), fontVariant: ['tabular-nums'] },
+  raceTimerCaption: { color: '#FFFFFF', fontSize: 12, lineHeight: 17, ...cloudFont('semibold') },
+  raceTimerValue: { color: '#FFFFFF', fontSize: 15, lineHeight: 20, ...cloudFont('extrabold'), fontVariant: ['tabular-nums'] },
   racePlaceBox: { alignItems: 'center', paddingHorizontal: 8 },
-  racePlaceLabel: { fontSize: 13, ...cloudFont('extrabold'), color: cloudColors.grey },
+  racePlaceLabel: { fontSize: 12, lineHeight: 17, ...cloudFont('semibold'), color: cloudColors.grey },
   racePlaceVal: { fontSize: 17, ...cloudFont('extrabold'), color: cloudColors.navy },
   raceBarWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   raceTrack: { flex: 1, height: 12, borderRadius: 99, backgroundColor: cloudColors.track, overflow: 'hidden' },
@@ -787,22 +794,19 @@ const baseStyles = StyleSheet.create({
   aheadText: { color: '#23935F', fontSize: 13, ...cloudFont('extrabold') },
   questionSection: { alignItems: 'center', gap: 6, paddingTop: 2 },
   golden: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 99, backgroundColor: cloudColors.navy },
-  goldenText: { fontSize: 15, ...cloudFont('extrabold'), color: '#FFE08A' },
-  questionCard: { width: '100%', marginTop: 14, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', paddingHorizontal: 16, paddingTop: 32, paddingBottom: 16, alignItems: 'center', gap: 10, ...cloudShadow.card },
-  questionCardGolden: { backgroundColor: cloudColors.sun },
-  questionCardWide: { paddingHorizontal: 28, paddingTop: 30 },
-  questionOrb: { position: 'absolute', top: -26, width: 54, height: 54, borderRadius: 27, backgroundColor: cloudColors.peach, borderWidth: 3, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...cloudShadow.peach },
-  questionOrbImg: { width: 32, height: 32 },
-  questionText: { fontSize: 22, ...cloudFont('extrabold'), color: cloudColors.navy, textAlign: 'center', lineHeight: 31 },
+  goldenText: { fontSize: 14, lineHeight: 20, ...cloudFont('extrabold'), color: '#FFE08A' },
+  questionCopy: { flex: 1, minWidth: 0, gap: 4 },
+  questionCard: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 30, backgroundColor: cloudColors.indigo, paddingVertical: 16, paddingLeft: 20, paddingRight: 14, ...cloudShadow.banner },
+  questionCardWide: { paddingLeft: 28, paddingVertical: 24 },
+  questionText: { fontSize: 19, ...cloudFont('extrabold'), color: '#FFFFFF', lineHeight: 28 },
   questionTextWide: { fontSize: 28, lineHeight: 38 },
-  questionSplitWrap: { alignItems: 'center', gap: 6, width: '100%' },
-  targetWordPill: { backgroundColor: cloudColors.lav, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 5, maxWidth: '100%', transform: [{ rotate: '-1.5deg' }] },
+  questionSplitWrap: { alignItems: 'flex-start', gap: 6, width: '100%' },
+  targetWordPill: { backgroundColor: cloudColors.peachHighlight, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 3, maxWidth: '100%', transform: [{ rotate: '-1.5deg' }] },
   targetWordText: { fontSize: 21, ...cloudFont('extrabold'), color: cloudColors.navy, textAlign: 'center', lineHeight: 29 },
   targetWordTextWide: { fontSize: 24, lineHeight: 34 },
-  questionInstruction: { color: cloudColors.grey, fontSize: 15, ...cloudFont('bold'), textAlign: 'center' },
-  listenPill: { marginTop: 2, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: cloudColors.peach, borderRadius: 99, paddingHorizontal: 18, minHeight: 48, ...cloudShadow.peach },
-  listenPillText: { color: cloudColors.navy, fontSize: 15, ...cloudFont('extrabold') },
-  buttonText: { fontSize: 17, color: cloudColors.navy, ...cloudFont('extrabold'), textAlign: 'center' },
+  questionInstruction: { color: 'rgba(255,255,255,0.85)', fontSize: 14, lineHeight: 20, ...cloudFont('medium') },
+  listenPill: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: cloudColors.peach, ...cloudShadow.peach },
+  buttonText: { fontSize: 17, lineHeight: 25, color: cloudColors.navy, ...cloudFont('extrabold'), textAlign: 'center' },
   picture: { width: '100%', height: 230, borderRadius: 26 },
   scene: { width: 108, height: 80, borderRadius: 10 },
   items: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
@@ -814,7 +818,7 @@ const baseStyles = StyleSheet.create({
   countItem: { width: 57, height: 65, alignItems: 'center', justifyContent: 'center', borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1.5, borderColor: '#FFFFFF' },
   countItemWide: { width: 91, height: 98, borderRadius: 21 },
   item: { fontSize: 35 },
-  answerHeading: { textAlign: 'center', ...cloudFont('extrabold'), color: cloudColors.grey, fontSize: 16 },
+  answerHeading: { ...cloudFont('bold'), color: cloudColors.grey, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   gridOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
   optionGridCard: { flexBasis: '46%', flexGrow: 1, minHeight: 100, alignItems: 'stretch', justifyContent: 'center' },
   optionGridCardFull: { flexBasis: '100%' },
@@ -824,7 +828,7 @@ const baseStyles = StyleSheet.create({
   disabled: { opacity: 0.5 },
   hintBubble: { backgroundColor: cloudColors.sun, borderRadius: 22, padding: 14 },
   hintBubbleText: { color: cloudColors.navy, ...cloudFont('extrabold'), fontSize: 15, textAlign: 'center' },
-  toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 4 },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 'auto', paddingTop: 8 },
   hintCta: { flex: 1, minWidth: 180, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 56, borderRadius: 99, paddingHorizontal: 18, backgroundColor: cloudColors.peach, ...cloudShadow.peach },
   hintCtaImg: { width: 22, height: 22 },
   hintCtaText: { color: cloudColors.navy, fontSize: 15, ...cloudFont('extrabold') },
@@ -924,25 +928,8 @@ const baseStyles = StyleSheet.create({
   optionPlate: { gap: 4, paddingVertical: 8 },
   optionPressed: { transform: [{ scale: 0.96 }] },
   option3dWrap: { alignItems: 'center', justifyContent: 'center' },
-  scaleScene: { paddingBottom: 34 },
-  scaleStand: { position: 'absolute', bottom: 0, left: 0, right: 0, alignItems: 'center' },
-  scaleBeam: {
-    width: '72%',
-    height: 8,
-    borderRadius: 6,
-    backgroundColor: '#E2A93B',
-    borderBottomWidth: 2,
-    borderBottomColor: '#A16207',
-  },
-  scaleFulcrum: {
-    width: 0,
-    height: 0,
-    marginTop: -1,
-    borderLeftWidth: 14,
-    borderRightWidth: 14,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-  },
+  scaleArt: { width: '100%', height: '100%' },
+  scaleScene: { width: '100%', borderRadius: 30, padding: 12, backgroundColor: cloudColors.lav, ...cloudShadow.card },
   map: { width: '100%', height: 300, backgroundColor: '#DDF3FF', borderRadius: 26, overflow: 'hidden' },
   mapCompact: { height: 240 },
   mapWide: { height: 360 },

@@ -93,7 +93,7 @@ export const IndigoBanner: React.FC<IndigoBannerProps> = ({
             </CloudText>
           </View>
         ) : null}
-        <CloudText variant="h2" color={cloudColors.white} numberOfLines={2}>
+        <CloudText variant="h2" size={20} color={cloudColors.white} numberOfLines={2}>
           {title}
         </CloudText>
         {subtitle ? (
@@ -103,10 +103,10 @@ export const IndigoBanner: React.FC<IndigoBannerProps> = ({
         ) : null}
       </View>
       {typeof progress === 'number' ? (
-        <View style={styles.progressRow}>
+        <View style={[styles.progressRow, art ? styles.progressWithArt : null]}>
           <ProgressBar value={progress} tone="banner" style={styles.bar} />
           {progressLabel ? (
-            <CloudText variant="number" color={cloudColors.white} size={15}>
+            <CloudText variant="number" color={cloudColors.white} size={13}>
               {progressLabel}
             </CloudText>
           ) : null}
@@ -146,22 +146,23 @@ const styles = StyleSheet.create({
     backgroundColor: cloudColors.indigo,
     paddingHorizontal: 20,
     paddingVertical: 18,
-    minHeight: 132,
+    minHeight: 124,
     ...cloudShadow.banner,
   },
-  textCol: { gap: 6 },
+  textCol: { gap: 4 },
   textColWithArt: { paddingRight: 108 },
   tag: {
     alignSelf: 'flex-start',
-    height: 30,
-    paddingHorizontal: 12,
-    borderRadius: 15,
+    height: 28,
+    paddingHorizontal: 11,
+    borderRadius: 14,
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.22)',
     marginBottom: 4,
   },
   subtitle: { marginTop: -2 },
-  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 14 },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
+  progressWithArt: { paddingRight: 116 },
   bar: { flex: 1 },
-  art: { position: 'absolute', right: 6, top: -18, width: 116, height: 116, alignItems: 'center', justifyContent: 'center' },
+  art: { position: 'absolute', right: 4, top: -24, width: 128, height: 128, alignItems: 'center', justifyContent: 'center' },
 });

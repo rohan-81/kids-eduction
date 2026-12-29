@@ -148,7 +148,9 @@ export const Header: React.FC<HeaderProps> = React.memo(({
         {title ? (
           <Text
             style={[styles.title, cloudFontFor(title, 'bold'), (isNarrow || isLongTitle) && styles.titleNarrow]}
-            numberOfLines={3}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
             ellipsizeMode="tail"
             accessibilityRole="header"
           >

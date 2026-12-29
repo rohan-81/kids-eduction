@@ -25,15 +25,15 @@ export const AVATAR_3D_GIRL = require('../../assets/images/3d_style/avatar_3d_gi
 export const ICON_3D_STAR = require('../../assets/images/subjects/star.webp');
 
 export const ICONS_3D = {
-  math: require('../../assets/images/3d_style/new_icon_math.webp'),
-  science: require('../../assets/images/3d_style/new_icon_science.webp'),
-  globe: require('../../assets/images/3d_style/new_icon_globe.webp'),
-  bulb: require('../../assets/images/3d_style/new_icon_bulb.webp'),
-  words: require('../../assets/images/3d_style/new_icon_words.webp'),
-  book: require('../../assets/images/3d_style/new_icon_book.webp'),
-  palette: require('../../assets/images/3d_style/new_icon_creativity.webp'),
-  brain: require('../../assets/images/3d_style/new_icon_brain.webp'),
-  trophy: require('../../assets/images/3d_style/new_icon_trophy.webp'),
+  math: require('../../assets/images/cloud/new_icon_math.webp'),
+  science: require('../../assets/images/cloud/new_icon_science.webp'),
+  globe: require('../../assets/images/cloud/new_icon_globe.webp'),
+  bulb: require('../../assets/images/cloud/new_icon_bulb.webp'),
+  words: require('../../assets/images/cloud/new_icon_words.webp'),
+  book: require('../../assets/images/cloud/new_icon_book.webp'),
+  palette: require('../../assets/images/cloud/new_icon_creativity.webp'),
+  brain: require('../../assets/images/cloud/new_icon_brain.webp'),
+  trophy: require('../../assets/images/cloud/new_icon_trophy.webp'),
 };
 
 /**
@@ -206,14 +206,14 @@ export const REWARD_ART = {
 
 /** 3D high-resolution icons for Game Zone cards (assets/images/3d_style/). */
 export const GAME_3D_ART = {
-  balloonPop: require('../../assets/images/3d_style/game_3d_balloon_pop.webp'),
-  colorsShapes: require('../../assets/images/3d_style/game_3d_colors_shapes.webp'),
-  counting: require('../../assets/images/3d_style/game_3d_counting.webp'),
-  picturePuzzle: require('../../assets/images/3d_style/game_3d_picture_puzzle.webp'),
-  shopgame: require('../../assets/images/3d_style/game_3d_shopgame.webp'),
-  findObject: require('../../assets/images/3d_style/game_3d_find_object.webp'),
+  balloonPop: require('../../assets/images/cloud/game_3d_balloon_pop.webp'),
+  colorsShapes: require('../../assets/images/cloud/game_3d_colors_shapes.webp'),
+  counting: require('../../assets/images/cloud/game_3d_counting.webp'),
+  picturePuzzle: require('../../assets/images/cloud/game_3d_picture_puzzle.webp'),
+  shopgame: require('../../assets/images/cloud/game_3d_shopgame.webp'),
+  findObject: require('../../assets/images/cloud/game_3d_find_object.webp'),
   pictureMatching: require('../../assets/images/3d_style/avatar_3d_lion.webp'),
-  wordbuilder: require('../../assets/images/3d_style/new_icon_words.webp'),
+  wordbuilder: require('../../assets/images/cloud/new_icon_words.webp'),
 };
 
 /** 3D high-resolution icons for Patterns & Sequences lessons (assets/images/3d_style/). */

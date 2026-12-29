@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     maxWidth: 1080,
     width: '100%',
     alignSelf: 'center',
-    gap: cloudSpace.section,
+    gap: 18,
   },
   containerMobile: {
     paddingHorizontal: cloudSpace.screen,

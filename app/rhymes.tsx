@@ -147,7 +147,7 @@ export default function RhymesScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ lang?: string; subjectId?: string }>();
   const { addCoins, speak, language, completeLesson, progress, soundEnabled } = useApp();
-  const { width, fontScale } = useWindowDimensions();
+  const { width, height: windowHeight, fontScale } = useWindowDimensions();
   const isCompactPlayBtn = width < 360 || width / Math.max(1, fontScale) < 320;
   const isNarrowLangBar = width < 400 || width / Math.max(1, fontScale) < 360;
   const shouldWrapLangTabs = width < 300 || width / Math.max(1, fontScale) < 280;
@@ -504,8 +504,6 @@ export default function RhymesScreen() {
   const langTab = LANG_TABS.find((l) => l.id === selectedLang) || LANG_TABS[0];
   const stageSpec = CLOUD_STAGE;
   const currentLine = activeRhyme.lines[currentLineIndex];
-  const prevLine = activeRhyme.lines[currentLineIndex - 1];
-  const nextLine = activeRhyme.lines[currentLineIndex + 1];
   // Screen UI labels follow the selected rhyme language tab so header, banner, counters,
   // and Play/Pause button always match the active rhyme language (en / gu / hi).
   const tr = (s: { gu: string; hi: string; en: string }) =>
@@ -514,6 +512,8 @@ export default function RhymesScreen() {
   const playPauseLabel = isPlaying
     ? tr({ gu: 'રોકો', hi: 'रोकें', en: 'Pause' })
     : hasStudioAudio ? tr({ gu: 'ગીત વગાડો', hi: 'गीत बजाएं', en: 'Play Song' }) : readAloudLabel;
+
+  const stageH = Math.round(Math.min(330, Math.max(150, windowHeight * 0.29)));
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -532,39 +532,6 @@ export default function RhymesScreen() {
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
       >
-        {/* Bedtime Eye-Comfort Mode Toggle */}
-        <View style={styles.eyeComfortBar}>
-          <Pressable
-            style={[
-              styles.eyeComfortPill,
-              eyeComfort && styles.eyeComfortPillActive,
-              webStyle({ cursor: 'pointer' }),
-            ]}
-            onPress={handleToggleEyeComfort}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: eyeComfort }}
-            accessibilityLabel={tr({
-              gu: 'રાત્રે વાંચન માટે આંખ-આરામ મોડ',
-              hi: 'रात में पढ़ने के लिए आई-कम्फर्ट मोड',
-              en: 'Bedtime Eye-Comfort Mode',
-            })}
-          >
-            <CText style={[styles.eyeComfortPillText, eyeComfort && styles.eyeComfortPillTextActive]}>
-              {eyeComfort
-                ? tr({
-                    gu: '🌙 નાઇટ આરામ મોડ: ચાલુ',
-                    hi: '🌙 नाइट आई-कम्फर्ट: चालू',
-                    en: '🌙 Bedtime Mode: ON',
-                  })
-                : tr({
-                    gu: '☀️ નાઇટ આરામ મોડ',
-                    hi: '☀️ नाइट आई-कम्फर्ट',
-                    en: '☀️ Bedtime Eye-Comfort',
-                  })}
-            </CText>
-          </Pressable>
-        </View>
-
         {/* Language chips (27_rhymes_list) */}
         <View
           style={[
@@ -586,12 +553,6 @@ export default function RhymesScreen() {
               >
                 <View style={styles.langTabContent}>
                   <CText
-                    style={[styles.langTabEmoji, isNarrowLangBar && styles.langTabEmojiNarrow]}
-                    maxFontSizeMultiplier={1.25}
-                  >
-                    {tab.emoji}
-                  </CText>
-                  <CText
                     style={[styles.langTabText, isNarrowLangBar && styles.langTabTextNarrow, { color: active ? '#FFFFFF' : cloudColors.navy }]}
                     numberOfLines={1}
                     adjustsFontSizeToFit
@@ -604,6 +565,24 @@ export default function RhymesScreen() {
               </TouchableOpacity>
             );
           })}
+          {/* Bedtime Eye-Comfort Mode Toggle */}
+          <Pressable
+            style={[
+              styles.eyeComfortPill,
+              eyeComfort && styles.eyeComfortPillActive,
+              webStyle({ cursor: 'pointer' }),
+            ]}
+            onPress={handleToggleEyeComfort}
+            accessibilityRole="switch"
+            accessibilityState={{ checked: eyeComfort }}
+            accessibilityLabel={tr({
+              gu: 'રાત્રે વાંચન માટે આંખ-આરામ મોડ',
+              hi: 'रात में पढ़ने के लिए आई-कम्फर्ट मोड',
+              en: 'Bedtime Eye-Comfort Mode',
+            })}
+          >
+            {eyeComfort ? <Art.MoonArt size={26} /> : <Art.SunArt size={26} />}
+          </Pressable>
         </View>
 
         {/* ===== Now playing (09_rhymes) ===== */}
@@ -622,7 +601,7 @@ export default function RhymesScreen() {
           </CText>
 
           {/* Album art stage */}
-          <View style={styles.stage}>
+          <View style={[styles.stage, { height: stageH }]}>
             <GradientFill colors={cloudGradients.indigo} angle={150} radius={28} />
             <FloatingSparkles emojis={['🎵', '🎶', '✨', '⭐']} count={8} seed={activeRhymeIndex + 7} size={20} opacity={0.9} />
             <View style={styles.spotlight} />
@@ -650,22 +629,12 @@ export default function RhymesScreen() {
           <Animated.View style={[styles.karaokePill, { transform: [{ scale: linePop }] }, eyeComfort && { backgroundColor: BEDTIME_THEME.paperBg }]}>
             <RhythmBars playing={isPlaying} color={cloudColors.peach} />
             <View style={styles.karaokeTextCol}>
-              {prevLine ? (
-                <CText style={[styles.fadedLine, eyeComfort && { color: BEDTIME_THEME.textMuted }]} numberOfLines={1} ellipsizeMode="tail">
-                  {prevLine.main}
-                </CText>
-              ) : null}
               <CText style={[styles.karaokeLine, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>{currentLine?.main}</CText>
               {Boolean(currentLine && getRhymeDisplaySubtitle(currentLine, activeRhyme.categoryLang, appLang)) && (
                 <CText style={[styles.karaokeSub, eyeComfort && { color: BEDTIME_THEME.textMuted }]} numberOfLines={2} ellipsizeMode="tail">
                   {getRhymeDisplaySubtitle(currentLine!, activeRhyme.categoryLang, appLang)}
                 </CText>
               )}
-              {nextLine ? (
-                <CText style={[styles.fadedLine, eyeComfort && { color: BEDTIME_THEME.textMuted }]} numberOfLines={1} ellipsizeMode="tail">
-                  {nextLine.main}
-                </CText>
-              ) : null}
             </View>
           </Animated.View>
 
@@ -890,10 +859,10 @@ const styles = StyleSheet.create({
     maxWidth: 760,
     width: '100%',
     alignSelf: 'center',
-    gap: 16,
+    gap: 12,
   },
   containerNarrow: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 22,
   },
   playbackBanner: {
     flexDirection: 'row',
@@ -926,8 +895,8 @@ const styles = StyleSheet.create({
   langTabBtn: {
     flex: 1,
     minWidth: 0,
-    minHeight: 48,
-    borderRadius: 24,
+    minHeight: 44,
+    borderRadius: 22,
     paddingHorizontal: 8,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1094,24 +1063,8 @@ const styles = StyleSheet.create({
     backgroundColor: cloudColors.peach,
     ...cloudShadow.peach,
   },
-  stageCard: {
-    backgroundColor: cloudColors.glass,
-    borderRadius: 34,
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    padding: 14,
-    gap: 14,
-    ...cloudShadow.card,
-  },
-  stage: {
-    height: 250,
-    borderRadius: 28,
-    borderWidth: 4,
-    borderColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
+  stageCard: { borderRadius: 34, borderWidth: 1.5, borderColor: 'transparent', gap: 12 },
+  stage: { borderRadius: 34, borderWidth: 5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...cloudShadow.card },
   curtain: {
     position: 'absolute',
     top: -14,
@@ -1150,23 +1103,12 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 4,
   },
-  stageTitle: {
-    fontSize: 24,
-    lineHeight: 31,
-    fontWeight: '800',
-    color: cloudColors.navy,
-  },
+  stageTitle: { fontSize: 22, lineHeight: 32, fontWeight: '800', color: cloudColors.navy },
   stageTitleNarrow: {
     fontSize: 19,
     lineHeight: 24,
   },
-  stageSubtitle: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '500',
-    color: cloudColors.grey,
-    marginTop: 2,
-  },
+  stageSubtitle: { fontSize: 14, lineHeight: 20, fontWeight: '500', color: cloudColors.grey },
   karaoke: {
     padding: 16,
     gap: 10,
@@ -1199,12 +1141,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: cloudColors.hint,
   },
-  karaokeLine: {
-    fontSize: 20,
-    fontWeight: '700',
-    lineHeight: 28,
-    color: cloudColors.navy,
-  },
+  karaokeLine: { fontSize: 18, fontWeight: '700', lineHeight: 26, color: cloudColors.navy },
   karaokeSub: {
     fontSize: 14,
     fontWeight: '500',
@@ -1240,16 +1177,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  playCtrl: {
-    backgroundColor: cloudColors.peach,
-    width: 84,
-    height: 84,
-    borderRadius: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-    ...cloudShadow.peach,
-  },
+  playCtrl: { backgroundColor: cloudColors.peach, width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', ...cloudShadow.peach },
   playCtrlCompact: {
     width: 72,
     height: 72,
@@ -1337,16 +1265,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     alignItems: 'center',
   },
-  eyeComfortPill: {
-    backgroundColor: cloudColors.glassStrong,
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    minHeight: 48,
-    justifyContent: 'center',
-    ...cloudShadow.chip,
-  },
+  eyeComfortPill: { width: 44, height: 44, borderRadius: 22, backgroundColor: cloudColors.glassStrong, borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...cloudShadow.chip },
   eyeComfortPillActive: {
     backgroundColor: BEDTIME_THEME.barBg,
     borderColor: '#FBBF24',

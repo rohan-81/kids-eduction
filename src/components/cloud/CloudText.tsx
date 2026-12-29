@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, type TextProps, type TextStyle } from 'react-native';
-import { cloudFont, cloudTextStyle, type CloudTypeKey, type CloudWeight } from '../../theme/cloudTheme';
+import { INDIC_LINE_RATIO, cloudFont, cloudTextStyle, type CloudTypeKey, type CloudWeight } from '../../theme/cloudTheme';
 
 /** Guess the script of plain-string children: Gujarati -> 'gu', Devanagari -> 'hi', else 'en'. */
 export function scriptOf(children: React.ReactNode): 'gu' | 'hi' | 'en' {
@@ -42,7 +42,7 @@ export const CloudText: React.FC<CloudTextProps> = ({
   if (color) extra.color = color;
   if (size) {
     extra.fontSize = l === 'gu' ? size + 1 : size;
-    extra.lineHeight = Math.round(extra.fontSize * 1.3);
+    extra.lineHeight = Math.round(extra.fontSize * (l === 'en' ? 1.3 : INDIC_LINE_RATIO));
   }
   if (align) extra.textAlign = align;
   return (

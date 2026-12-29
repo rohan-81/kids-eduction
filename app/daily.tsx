@@ -27,12 +27,13 @@ import { DailyVisual3D } from '../src/components/daily/DailyVisual3D';
 import { SunArt } from '../src/components/art3d/Art3D';
 import { useScreenActive } from '../src/hooks/useScreenActive';
 import { useReduceMotion } from '../src/hooks/useReduceMotion';
-import { cloudColors, cloudFont, cloudShadow, cloudSpace } from '../src/theme/cloudTheme';
+import { cloudColors, cloudFont, cloudGradients, cloudShadow, cloudSpace } from '../src/theme/cloudTheme';
+import { CloudIcon, GradientFill } from '../src/components/cloud';
 import { useCloudStyles } from '../src/components/games/useCloudStyles';
 
 const DISPLAY_ORDER: DailyGame[] = ['scale', 'count', 'picture', 'riddle', 'story', 'map', 'festival'];
 const LION_MASCOT = require('../assets/images/3d_style/avatar_3d_lion.webp');
-const GLOBE_3D = require('../assets/images/3d_style/new_icon_globe.webp');
+const GLOBE_3D = require('../assets/images/cloud/new_icon_globe.webp');
 const CROWN_3D = require('../assets/images/magic/ui_crown.webp');
 
 const extraLabels = {
@@ -55,7 +56,7 @@ function sumWeek(results: DailyResults, start: number) {
   return total;
 }
 
-const DailyCountdownClock = memo(function DailyCountdownClock({ language, compact }: { language: 'gu' | 'hi' | 'en'; compact: boolean }) {
+const DailyCountdownClock = memo(function DailyCountdownClock({ language }: { language: 'gu' | 'hi' | 'en' }) {
   const styles = useCloudStyles(baseStyles);
   const [remainingSeconds, setRemainingSeconds] = useState(() => dailyClock().remainingSeconds);
   useFocusEffect(useCallback(() => {
@@ -67,16 +68,7 @@ const DailyCountdownClock = memo(function DailyCountdownClock({ language, compac
   const minutes = String(Math.floor(remainingSeconds / 60) % 60).padStart(2, '0');
   const seconds = String(remainingSeconds % 60).padStart(2, '0');
   return (
-    <View style={styles.timerRow}>
-      {[hours, minutes, seconds].map((part, idx) => (
-        <View key={idx} style={styles.timerGroup}>
-          <View style={[styles.timerBox, compact && styles.timerBoxCompact]}>
-            <Text style={[styles.timerDigit, compact && styles.timerDigitCompact]}>{formatNumberDigits(part, language)}</Text>
-          </View>
-          {idx < 2 && <Text style={styles.timerColon}>:</Text>}
-        </View>
-      ))}
-    </View>
+    <Text style={styles.timerText}>{formatNumberDigits(`${hours}:${minutes}:${seconds}`, language)}</Text>
   );
 });
 
@@ -248,64 +240,56 @@ export default function DailyScreen() {
   return (
     <SafeAreaView style={styles.screen}>
       <AppGlobalBackground id="dailyBgGrad" />
-      <View style={styles.header}><Header backHref="/home" showStars /></View>
+      <View style={styles.header}><Header title={copy.title} backHref="/home" showStars /></View>
       <ScrollView contentContainerStyle={[styles.content, compact && styles.contentCompact]}>
-        {/* Explorer Greeting + Age Quest Pill */}
-        <View style={styles.questStrip}>
-          <View style={styles.questLeft}>
-            <Text style={styles.questWave}>🌟</Text>
-            <Text style={[styles.questHello, compact && styles.questHelloCompact]} numberOfLines={2}>{ui.helloExplorer}</Text>
-          </View>
-          <View style={styles.questAgeBadge}>
-            <Text style={styles.questAgeText} numberOfLines={1}>🎓 {ui.ageLabels[ageGroup] ?? ui.ageLabels['2-4']}</Text>
-          </View>
+        {/* Week strip (07_daily): one glass pill per day, today in navy */}
+        <View style={styles.week}>
+          {copy.week.map((label, index) => {
+            const targetDay = start + index;
+            const isPlayed = !!(results?.[targetDay] && Object.keys(results[targetDay] ?? {}).length > 0);
+            const isLeave = leaveDays.includes(targetDay);
+            const isToday = index === clock.weekday;
+            return (
+              <View key={index} style={[styles.dayCol, isToday && styles.dayColToday]}>
+                <Text style={[styles.dayLabel, isToday && styles.dayLabelToday]}>{label}</Text>
+                <View style={[
+                  styles.dayCircle,
+                  isToday && styles.dayToday,
+                  isLeave && styles.dayLeave,
+                  isPlayed && styles.dayPlayed,
+                ]}>
+                  {isPlayed ? <Glyph name="check" size={13} color="#FFFFFF" strokeWidth={3} />
+                    : isLeave ? <Glyph name="page" size={13} color={cloudColors.indigoBottom} strokeWidth={2.3} />
+                      : isToday ? <Glyph name="star" size={13} color={cloudColors.navy} strokeWidth={2.4} />
+                        : <Text style={styles.dayNumber}>{formatNumberDigits(index + 1, language)}</Text>}
+                </View>
+              </View>
+            );
+          })}
         </View>
 
         {/* P3 indigo featured banner (07_daily): soft gradient + two light circles in one static SVG */}
-        <View style={[styles.hero, wide && styles.heroWide, compact && styles.heroCompact]}>
-          <View style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 400 230">
-              <Defs>
-                <LinearGradient id="dailyHeroGrad" x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0" stopColor={cloudColors.indigoTop} />
-                  <Stop offset="1" stopColor={cloudColors.indigoBottom} />
-                </LinearGradient>
-              </Defs>
-              <Rect x="0" y="0" width="400" height="230" fill="url(#dailyHeroGrad)" />
-              <Circle cx="352" cy="40" r="78" fill="#FFFFFF" opacity="0.1" />
-              <Circle cx="40" cy="214" r="46" fill="#FFFFFF" opacity="0.07" />
-            </Svg>
+        <View style={[styles.hero, wide && styles.heroWide]}>
+          <GradientFill colors={cloudGradients.indigo} angle={135} radius={30} />
+          <View style={styles.heroTag}>
+            <CloudIcon name="clock" size={15} color="#FFFFFF" />
+            <DailyCountdownClock language={language} />
           </View>
-
-          <View style={styles.heroTop}>
-            <View style={[styles.heroCopy, wide && styles.heroCopyWide]}>
-              <View style={styles.hubTagPill}>
-                <Image source={ICON_3D_STAR} style={styles.hubTagStar} contentFit="contain" />
-                <Text style={styles.hubTagText}>{ui.hubTag}</Text>
-              </View>
-              <Text accessibilityRole="header" style={[styles.title, compact && styles.titleCompact, wide && styles.titleWide]}>
-                {copy.title}
-              </Text>
-              <Text style={styles.heroSub}>{formatNumberDigits(games.length, language)} {ui.hubSub}</Text>
-              <Text style={styles.clockHeading}>⏳ {ui.newGamesIn}</Text>
-              <DailyCountdownClock language={language} compact={compact} />
-            </View>
-
-            <Animated.View style={[styles.heroMascotCol, { transform: [{ translateY: mascotFloat }] }]} pointerEvents="none">
-              <View style={[styles.heroOuterHalo, compact && styles.heroOuterHaloCompact, wide && styles.heroOuterHaloWide]}>
-                <View style={[styles.heroArtWell, compact && styles.heroArtWellCompact, wide && styles.heroArtWellWide]}>
-                  <Image source={LION_MASCOT} style={styles.heroArt} contentFit="contain" />
-                </View>
-              </View>
-            </Animated.View>
-          </View>
+          <Text accessibilityRole="header" style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+            {copy.title}
+          </Text>
+          <Text style={styles.heroSub} numberOfLines={2}>
+            {formatNumberDigits(games.length, language)} {ui.hubSub}
+          </Text>
+          <Animated.View style={[styles.heroArtWrap, { transform: [{ translateY: mascotFloat }] }]} pointerEvents="none">
+            <Image source={dailyGameTheme.scale.art} style={styles.heroArt} contentFit="contain" />
+          </Animated.View>
 
           {/* Evenly Spaced Stepping-Stone Treasure Trail */}
           <View style={styles.trailWrap}>
             <View style={styles.trailSteps}>
               {games.map((g, idx) => {
                 const finished = today[g] !== undefined;
-                const isLast = idx === games.length - 1;
                 const nextFinished = idx < games.length - 1 && today[games[idx + 1]] !== undefined;
                 return (
                   <View key={g} style={[styles.trailSegment, idx < games.length - 1 && styles.trailSegmentFlex]}>
@@ -316,7 +300,7 @@ export default function DailyScreen() {
                       g === golden && !finished && styles.trailStepGold,
                     ]}>
                       <Text style={styles.trailStepText}>
-                        {finished ? '✓' : isLast ? '🏆' : formatNumberDigits(idx + 1, language)}
+                        {finished ? '✓' : formatNumberDigits(idx + 1, language)}
                       </Text>
                     </View>
                     {idx < games.length - 1 && (
@@ -349,62 +333,20 @@ export default function DailyScreen() {
           </ClayPressCard>
         )}
 
-        {/* Connected Weekly Streak Chain */}
-        <View style={styles.streak}>
-          <View style={styles.streakHeader}>
-            <View style={styles.streakTitleRow}>
-              <View style={styles.flameCircle}><DailyVisual3D visual="🔥" size={22} /></View>
-              <Text style={[styles.streakTitle, compact && styles.streakTitleCompact]}>{ui.streakTitle}</Text>
-            </View>
-            <View style={styles.streakCountPill}>
-              <Text style={styles.streakCountText}>
-                {formatNumberDigits(weekDoneDays, language)} {dayUnit}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.weekWrap}>
-            <View style={styles.weekConnector} pointerEvents="none" />
-            <View style={styles.week}>
-              {copy.week.map((label, index) => {
-                const targetDay = start + index;
-                const isPlayed = !!(results?.[targetDay] && Object.keys(results[targetDay] ?? {}).length > 0);
-                const isLeave = leaveDays.includes(targetDay);
-                const isToday = index === clock.weekday;
-                return (
-                  <View key={index} style={styles.dayCol}>
-                    <View style={[
-                      styles.dayCircle,
-                      compact && styles.dayCircleCompact,
-                      isPlayed && styles.dayPlayed,
-                      isToday && !isPlayed && styles.dayToday,
-                      isLeave && styles.dayLeave,
-                    ]}>
-                      {isPlayed ? <Glyph name="check" size={compact ? 13 : 16} color="#FFFFFF" strokeWidth={3} />
-                        : isToday ? <Glyph name="star" size={compact ? 14 : 17} color="#FFFFFF" strokeWidth={2.4} />
-                          : isLeave ? <Glyph name="page" size={compact ? 13 : 15} color="#5C3D99" strokeWidth={2.3} />
-                            : <View style={styles.emptyDot} />}
-                    </View>
-                    <Text style={[styles.dayLabel, isToday && styles.dayLabelToday]}>{label}</Text>
-                  </View>
-                );
-              })}
-            </View>
-          </View>
-
-          <View style={styles.streakBottomRow}>
-            <View style={styles.streakFooter}>
-              <Image source={REWARD_ART.gift} style={styles.footerGiftImg} contentFit="contain" />
-              <Text style={styles.streakFooterText}>{ui.streakHint}</Text>
-            </View>
+        {/* Streak reward + best week */}
+        <View style={styles.streakFooter}>
+          <Image source={REWARD_ART.gift} style={styles.footerGiftImg} contentFit="contain" />
+          <View style={styles.flexOne}>
+            <Text style={styles.streakFooterText}>{ui.streakHint}</Text>
             {!familyBoard.length && results && (
-              <View style={styles.bestPill}>
-                <Image source={REWARD_ART.medal} style={styles.medal} contentFit="contain" />
-                <Text style={styles.bestText}>
-                  {extraLabels[language].best}: {formatNumberDigits(Math.max(0, ...weeklyStars.values()), language)} ⭐
-                </Text>
-              </View>
+              <Text style={styles.bestText}>
+                {extraLabels[language].best}: {formatNumberDigits(Math.max(0, ...weeklyStars.values()), language)} ★
+              </Text>
             )}
+          </View>
+          <View style={styles.streakCountPill}>
+            <CloudIcon name="star" size={15} color={cloudColors.peach} />
+            <Text style={styles.streakCountText}>{formatNumberDigits(weekDoneDays, language)} {dayUnit}</Text>
           </View>
         </View>
 
@@ -414,7 +356,7 @@ export default function DailyScreen() {
               if (days) setProgress(previous => previous?.scope === scope ? { ...previous, leaveDays: days } : previous);
             }).catch(() => setFailed(true));
           }}>
-            <Text style={styles.leaveBtnText}>🛡️ {extraLabels[language].leave}</Text>
+            <Text style={styles.leaveBtnText}>{extraLabels[language].leave}</Text>
           </Pressable>
         )}
 
@@ -549,8 +491,8 @@ export default function DailyScreen() {
                   ]}>
                     <Text style={[styles.cardCtaText, done && styles.cardCtaDoneText]} numberOfLines={1}>
                       {done
-                        ? `✓ ${formatNumberDigits(stars, language)} ${starLabel}`
-                        : `▶ ${ui.play}`}
+                        ? `${formatNumberDigits(stars, language)} ${starLabel}`
+                        : ui.play}
                     </Text>
                   </View>
                 </View>
@@ -605,11 +547,11 @@ export default function DailyScreen() {
                       <View style={[styles.familyBarFill, { width: `${barPct}%`, backgroundColor: idx === 0 ? cloudColors.peach : cloudColors.indigo }]} />
                     </View>
                   </View>
-                  <Text style={styles.familyStarCount}>⭐ {formatNumberDigits(child.stars, language)}</Text>
+                  <Text style={styles.familyStarCount}>★ {formatNumberDigits(child.stars, language)}</Text>
                 </View>
               );
             })}
-            <Text style={styles.familyPrivacy}>🔒 {ui.familyPrivateNote}</Text>
+            <Text style={styles.familyPrivacy}>{ui.familyPrivateNote}</Text>
           </View>
         )}
 
@@ -634,66 +576,47 @@ const baseStyles = StyleSheet.create({
   flexOne: { flex: 1, minWidth: 0 },
   header: { width: '100%', maxWidth: 980, alignSelf: 'center' },
   back: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingRight: 12 },
-  content: { gap: 16, paddingHorizontal: cloudSpace.screen, paddingBottom: 132, width: '100%', maxWidth: 980, alignSelf: 'center' },
-  contentCompact: { gap: 12, paddingHorizontal: 14 },
-  questStrip: {
-    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8,
-    backgroundColor: cloudColors.glass, borderRadius: 24, paddingHorizontal: 14, paddingVertical: 10,
-    borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small,
-  },
-  questLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 180 },
-  questWave: { fontSize: 18 },
-  questHello: { flex: 1, fontSize: 15, lineHeight: 20, ...cloudFont('bold'), color: cloudColors.navy },
-  questHelloCompact: { fontSize: 15 },
-  questAgeBadge: {
-    backgroundColor: cloudColors.navy, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6,
-    flexShrink: 0, minWidth: 72, alignItems: 'center',
-  },
-  questAgeText: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, ...cloudFont('bold') },
+  content: { gap: 14, paddingTop: 6, paddingHorizontal: cloudSpace.screen, paddingBottom: 132, width: '100%', maxWidth: 980, alignSelf: 'center' },
+  contentCompact: { gap: 12, paddingHorizontal: 18 },
   hero: {
-    backgroundColor: cloudColors.indigo, borderRadius: 32, padding: 20, gap: 14, overflow: 'hidden', position: 'relative',
-    ...cloudShadow.banner,
+    minHeight: 150, borderRadius: 30, paddingHorizontal: 20, paddingVertical: 16, marginTop: 8,
+    backgroundColor: cloudColors.indigo, ...cloudShadow.banner,
   },
-  heroCompact: { padding: 15, borderRadius: 28, gap: 11 },
-  heroWide: { padding: 26, borderRadius: 36 },
-  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  heroCopy: { flex: 1, gap: 5, minWidth: 0 },
-  heroCopyWide: { gap: 7 },
-  hubTagPill: {
-    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5,
+  heroWide: { padding: 26 },
+  heroTag: {
+    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 28,
+    paddingHorizontal: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.22)',
   },
-  hubTagStar: { width: 16, height: 16 },
-  hubTagText: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, ...cloudFont('bold') },
-  title: { fontSize: 28, lineHeight: 35, color: '#FFFFFF', ...cloudFont('extrabold'), letterSpacing: -0.4 },
-  titleCompact: { fontSize: 24, lineHeight: 30 },
-  titleWide: { fontSize: 36, lineHeight: 44 },
-  heroSub: { color: 'rgba(255,255,255,0.88)', fontSize: 15, lineHeight: 21, ...cloudFont('semibold') },
-  clockHeading: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, ...cloudFont('bold'), marginTop: 6 },
-  timerRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  timerGroup: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  timerBox: {
-    minWidth: 44, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center',
-  },
-  timerBoxCompact: { minWidth: 36, paddingVertical: 5, paddingHorizontal: 6, borderRadius: 12 },
-  timerDigit: { color: cloudColors.navy, fontSize: 19, lineHeight: 24, ...cloudFont('extrabold'), fontVariant: ['tabular-nums'] },
-  timerDigitCompact: { fontSize: 16, lineHeight: 21 },
-  timerColon: { color: '#FFFFFF', fontSize: 18, ...cloudFont('extrabold') },
-  heroMascotCol: { alignItems: 'center', justifyContent: 'center' },
-  heroOuterHalo: {
-    width: 112, height: 112, borderRadius: 56, backgroundColor: 'rgba(255,255,255,0.16)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  heroOuterHaloCompact: { width: 84, height: 84, borderRadius: 42 },
-  heroOuterHaloWide: { width: 148, height: 148, borderRadius: 74 },
-  heroArtWell: {
-    width: 94, height: 94, borderRadius: 47, backgroundColor: 'rgba(255,255,255,0.9)',
-    padding: 8, alignItems: 'center', justifyContent: 'center',
-  },
-  heroArtWellCompact: { width: 70, height: 70, borderRadius: 35, padding: 5 },
-  heroArtWellWide: { width: 130, height: 130, borderRadius: 65 },
+  timerText: { color: '#FFFFFF', fontSize: 14, lineHeight: 20, ...cloudFont('bold'), fontVariant: ['tabular-nums'] },
+  title: { marginTop: 8, paddingRight: 140, fontSize: 23, lineHeight: 33, color: '#FFFFFF', ...cloudFont('extrabold') },
+  heroSub: { paddingRight: 140, marginBottom: 12, color: 'rgba(255,255,255,0.85)', fontSize: 14, lineHeight: 20, ...cloudFont('medium') },
+  heroArtWrap: { position: 'absolute', right: 4, top: -24, width: 148, height: 126 },
   heroArt: { width: '100%', height: '100%' },
+  week: { flexDirection: 'row', gap: 6 },
+  dayCol: {
+    flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5, paddingVertical: 9, borderRadius: 22,
+    backgroundColor: cloudColors.glassStrong,
+  },
+  dayColToday: { backgroundColor: cloudColors.navy, ...cloudShadow.navy },
+  dayLabel: { fontSize: 13, lineHeight: 19, ...cloudFont('semibold'), color: cloudColors.grey },
+  dayLabelToday: { color: '#FFFFFF' },
+  dayCircle: { width: 26, height: 26, borderRadius: 13, backgroundColor: cloudColors.lav, alignItems: 'center', justifyContent: 'center' },
+  dayPlayed: { backgroundColor: cloudColors.success },
+  dayToday: { backgroundColor: cloudColors.peach },
+  dayLeave: { backgroundColor: '#FFFFFF' },
+  dayNumber: { fontSize: 13, lineHeight: 18, ...cloudFont('bold'), color: cloudColors.hint },
+  streakFooter: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: cloudColors.sun, borderRadius: 24,
+    paddingVertical: 10, paddingHorizontal: 14, borderWidth: 1.5, borderColor: '#FFFFFF',
+  },
+  footerGiftImg: { width: 38, height: 38 },
+  streakFooterText: { color: cloudColors.navy, fontSize: 14, lineHeight: 20, ...cloudFont('bold') },
+  bestText: { color: cloudColors.grey, fontSize: 13, lineHeight: 18, ...cloudFont('medium') },
+  streakCountPill: {
+    flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: cloudColors.navy, borderRadius: 99,
+    paddingHorizontal: 12, paddingVertical: 6,
+  },
+  streakCountText: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, ...cloudFont('bold') },
   trailWrap: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   trailSteps: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   trailSegment: { flexDirection: 'row', alignItems: 'center' },
@@ -713,60 +636,13 @@ const baseStyles = StyleSheet.create({
     backgroundColor: cloudColors.peach, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 5,
   },
   heroProgressLabel: { color: cloudColors.navy, fontSize: 14, lineHeight: 19, ...cloudFont('extrabold') },
-  streak: {
-    padding: 16, gap: 12, borderRadius: 28, backgroundColor: cloudColors.glass, borderColor: '#FFFFFF', borderWidth: 1.5,
-    ...cloudShadow.card,
-  },
-  streakHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  streakTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
-  flameCircle: {
-    width: 34, height: 34, borderRadius: 17, backgroundColor: cloudColors.peachTint,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  streakTitle: { fontSize: 19, lineHeight: 25, ...cloudFont('extrabold'), color: cloudColors.navy, flexShrink: 1 },
-  streakTitleCompact: { fontSize: 16, lineHeight: 22 },
-  streakCountPill: {
-    backgroundColor: cloudColors.navy, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6,
-  },
-  streakCountText: { color: '#FFFFFF', fontSize: 14, lineHeight: 18, ...cloudFont('bold') },
-  weekWrap: { position: 'relative', justifyContent: 'center' },
-  weekConnector: {
-    position: 'absolute', top: 18, left: '7%', right: '7%', height: 4,
-    borderRadius: 2, backgroundColor: cloudColors.track,
-  },
-  week: { flexDirection: 'row', gap: 4, justifyContent: 'space-between' },
-  dayCol: { flex: 1, alignItems: 'center', gap: 6 },
-  dayCircle: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF',
-    borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
-  },
-  dayCircleCompact: { width: 30, height: 30, borderRadius: 15 },
-  dayPlayed: { backgroundColor: cloudColors.success, borderColor: cloudColors.success },
-  dayToday: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy },
-  dayLeave: { backgroundColor: cloudColors.lav, borderColor: cloudColors.indigo },
-  emptyDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: cloudColors.track },
-  dayLabel: { fontSize: 13, lineHeight: 17, ...cloudFont('semibold'), color: cloudColors.hint },
-  dayLabelToday: { color: cloudColors.navy, ...cloudFont('extrabold') },
-  streakBottomRow: { gap: 8 },
-  streakFooter: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    backgroundColor: cloudColors.sun, borderRadius: 18, paddingVertical: 9, paddingHorizontal: 12,
-  },
-  footerGiftImg: { width: 22, height: 22 },
-  streakFooterText: { color: cloudColors.navy, fontSize: 14, lineHeight: 19, ...cloudFont('semibold'), textAlign: 'center', flexShrink: 1 },
-  bestPill: {
-    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: cloudColors.lav, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6,
-  },
-  bestText: { color: cloudColors.navy, fontSize: 14, lineHeight: 19, ...cloudFont('bold') },
-  medal: { width: 20, height: 20 },
   leaveBtn: {
     alignSelf: 'flex-start', backgroundColor: cloudColors.indigo, borderRadius: 24, paddingHorizontal: 18, minHeight: 48,
     justifyContent: 'center', ...cloudShadow.banner,
   },
   leaveBtnText: { color: '#FFFFFF', ...cloudFont('bold'), fontSize: 15 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 2, marginTop: 4 },
-  sectionTitle: { fontSize: 22, lineHeight: 28, ...cloudFont('extrabold'), color: cloudColors.navy, letterSpacing: -0.3 },
+  sectionTitle: { fontSize: 20, lineHeight: 29, ...cloudFont('extrabold'), color: cloudColors.navy, letterSpacing: -0.3 },
   sectionTitleCompact: { fontSize: 19, lineHeight: 25 },
   sectionBadge: {
     backgroundColor: cloudColors.navy, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 6,
@@ -780,11 +656,11 @@ const baseStyles = StyleSheet.create({
   gridCardThreeWide: { flexBasis: '30.5%', maxWidth: '33.3%' },
   gridCardFull: { flexBasis: '100%', maxWidth: '100%' },
   gameFace: {
-    padding: 12, paddingTop: 16, gap: 8, alignItems: 'center', minHeight: 214,
+    padding: 12, paddingTop: 16, gap: 8, alignItems: 'center', minHeight: 184,
     justifyContent: 'space-between', overflow: 'hidden', position: 'relative',
     borderWidth: 1.5, ...cloudShadow.card,
   },
-  gameFaceCompact: { padding: 10, paddingTop: 12, minHeight: 194, gap: 6 },
+  gameFaceCompact: { padding: 10, paddingTop: 12, minHeight: 176, gap: 6 },
   goldenCardFace: { paddingTop: 34 },
   festivalFace: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start',

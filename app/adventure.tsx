@@ -338,63 +338,10 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
         styles.nodeColumnWrapper,
         styles.mapTrackRow,
         isMobile && styles.mapTrackMobile,
-        { backgroundColor: biome.oceanBot },
         index === 0 && styles.mapTrackRowFirst,
         index === 49 && styles.mapTrackRowLast,
       ]}
     >
-      {/* Sparkling Ocean Lagoon / Cloud Sea Backdrop with gentle wave crests & clouds */}
-      <View style={styles.terrainHillBand} pointerEvents="none">
-        <Svg width="100%" height="100%" viewBox="0 0 400 190" preserveAspectRatio="none">
-          <Defs>
-            <LinearGradient id={`oceanGrad-${lvl.level}`} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0%" stopColor={biome.oceanTop} stopOpacity="1" />
-              <Stop offset="100%" stopColor={biome.oceanBot} stopOpacity="1" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="400" height="190" fill={`url(#oceanGrad-${lvl.level})`} />
-          {/* Gentle white sea-foam wave ribbons */}
-          <Path
-            d="M 18 46 Q 55 34 92 46 T 166 46"
-            stroke="#FFFFFF"
-            strokeWidth={3}
-            strokeLinecap="round"
-            fill="none"
-            opacity={0.32}
-          />
-          <Path
-            d="M 244 134 Q 284 122 324 134 T 388 134"
-            stroke="#FFFFFF"
-            strokeWidth={3}
-            strokeLinecap="round"
-            fill="none"
-            opacity={0.32}
-          />
-          <Path
-            d={
-              index % 2 === 0
-                ? 'M 250 38 Q 290 26 330 38'
-                : 'M 32 144 Q 72 132 112 144'
-            }
-            stroke={biome.wave}
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            fill="none"
-            opacity={0.5}
-          />
-          {/* Drifting soft clouds on margins */}
-          <Circle cx={index % 2 === 0 ? 36 : 364} cy={28} r={14} fill="#FFFFFF" opacity={0.22} />
-          <Circle cx={index % 2 === 0 ? 52 : 348} cy={26} r={10} fill="#FFFFFF" opacity={0.18} />
-          {/* Starlight / water glints */}
-          <Circle cx={index % 2 === 0 ? 320 : 80} cy={78} r={4} fill={biome.accent} opacity={0.7} />
-          <Circle cx={index % 2 === 0 ? 96 : 308} cy={164} r={3.5} fill="#FFFFFF" opacity={0.55} />
-        </Svg>
-        <View style={[styles.terrainFleckRow, { top: 18 }]}>
-          <Text style={styles.terrainFleckEmoji}>✨</Text>
-          <Text style={styles.terrainFleckEmoji}>🌿</Text>
-        </View>
-      </View>
-
       {/* Festive Bunting Treasure World Gateway Card */}
       {gateConfig && (
         <View
@@ -405,18 +352,6 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
         >
           {/* Decorative Festive Pennant Bunting Strip */}
           <View style={styles.worldGateTopBar}>
-            <View style={styles.worldBuntingSvgWrap} pointerEvents="none">
-              <Svg width="100%" height="12" viewBox="0 0 360 12" preserveAspectRatio="none">
-                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((idx) => (
-                  <Polygon
-                    key={idx}
-                    points={`${idx * 30},0 ${idx * 30 + 15},11 ${(idx + 1) * 30},0`}
-                    fill={['#F43F5E', '#F59E0B', '#10B981', '#3B82F6'][idx % 4]}
-                    opacity={0.78}
-                  />
-                ))}
-              </Svg>
-            </View>
             <View
               style={[
                 styles.worldPillTag,
@@ -1261,9 +1196,9 @@ export default function AdventureMapScreen() {
             <Svg width="100%" height="100%" preserveAspectRatio="none">
               <Defs>
                 <LinearGradient id="advHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0%" stopColor="#2D93D6" stopOpacity="0" />
-                  <Stop offset="45%" stopColor="#2D93D6" stopOpacity="0.25" />
-                  <Stop offset="100%" stopColor="#1F6FA8" stopOpacity="0.78" />
+                  <Stop offset="0%" stopColor="#1F2340" stopOpacity="0.15" />
+                  <Stop offset="45%" stopColor="#1F2340" stopOpacity="0.45" />
+                  <Stop offset="100%" stopColor="#1F2340" stopOpacity="0.7" />
                 </LinearGradient>
               </Defs>
               <Rect width="100%" height="100%" fill="url(#advHeroGrad)" />
@@ -1415,6 +1350,8 @@ export default function AdventureMapScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="adventureBgGrad" />
+      {/* Jungle map scene behind the level path (42_adventure_map) */}
+      <Image source={require('../assets/images/adventure_map_bg.webp')} style={StyleSheet.absoluteFill} contentFit="cover" />
       <Header title={headerTitle} showBack={true} backHref="/home" />
 
       {!isMapReady ? (
@@ -1636,9 +1573,9 @@ const baseStyles = StyleSheet.create({
   mapTrackRowLast: { paddingBottom: 34, borderBottomLeftRadius: 34, borderBottomRightRadius: 34 },
 
   /* 1. HERO POSTER BANNER */
-  heroPosterCard: { width: '100%', maxWidth: 880, minHeight: 236, overflow: 'hidden', marginBottom: 12, position: 'relative', borderRadius: 30, backgroundColor: cloudColors.indigo, ...cloudShadow.banner },
-  heroPosterImage: { width: '100%', height: '100%' },
-  heroPosterOverlay: { ...StyleSheet.absoluteFill, padding: 16, justifyContent: 'space-between' },
+  heroPosterCard: { width: '100%', maxWidth: 880, minHeight: 190, overflow: 'hidden', marginBottom: 12, position: 'relative', borderRadius: 30, backgroundColor: cloudColors.indigo, ...cloudShadow.banner },
+  heroPosterImage: { ...StyleSheet.absoluteFill },
+  heroPosterOverlay: { padding: 14, gap: 8 },
   heroBadgeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   heroBadgePill: { paddingHorizontal: 12, paddingVertical: 5, backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 16 },
   heroBadgePillText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },

@@ -28,7 +28,7 @@ import { TracingCanvas } from '../../src/components/TracingCanvas';
 import { PastelButton } from '../../src/components/PastelButton';
 import { getLessonsByCategory, getLessonCardUpdate, getLessonDisplayLabels } from '../../src/data/lessons';
 import { AgeGroup, AppLanguage, LessonItem } from '../../src/types';
-import { getLessonImageSource } from '../../src/utils/imageHelper';
+import { GAME_3D_ART, getLessonImageSource, ICONS_3D } from '../../src/utils/imageHelper';
 import { Remote3DImage } from '../../src/components/common/Remote3DImage';
 import { renderGKCardVisual } from '../../src/components/GKCardVisuals';
 import { renderMathCardVisual, getMissingNumberPuzzleOptions } from '../../src/components/MathCardVisuals';
@@ -42,6 +42,7 @@ import { getTodayDateKey } from '../../src/services/storageService';
 import { getScopedStorageKey } from '../../src/utils/dailyLocks';
 import { ClayButton, ImageFrame } from '../../src/components/clay';
 import { ProgressBar } from '../../src/components/cloud/IndigoBanner';
+import { GradientFill } from '../../src/components/cloud/primitives';
 import { useReduceMotion } from '../../src/hooks/useReduceMotion';
 import { KidModal, Glyph, TargetIcon } from '../../src/components/fun';
 import { ConfettiCelebration } from '../../src/components/common/ConfettiCelebration';
@@ -67,7 +68,7 @@ import {
 import { webStyle } from '../../src/utils/webStyle';
 import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
 import { scriptOf as cloudScriptOf } from '../../src/components/cloud/CloudText';
-import { cloudFont, cloudColors, cloudShadow, cloudTints, type CloudWeight } from '../../src/theme/cloudTheme';
+import { cloudFont, cloudColors, cloudGradients, cloudShadow, cloudTints, type CloudWeight } from '../../src/theme/cloudTheme';
 
 // Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
 // (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
@@ -115,6 +116,8 @@ const LETTER_EMOJI_FALLBACK: Record<string, string> = {
   'hi-vyan-tra': '🔱',
   'hi-vyan-shra': '👷',
 };
+
+const COUNT_ART = require('../../assets/images/daily/lesson-mango.webp');
 
 /** Coins awarded for a lesson result (shared by the reward and the popup so they can't drift). */
 const coinsForStars = (stars: number) => (stars >= 3 ? 15 : stars === 2 ? 10 : 5);
@@ -185,19 +188,11 @@ const CoinCounter: React.FC<{ amount: number; active: boolean; language: string 
 };
 
 /**
- * Big 3D clay letter + its picture. The letter pops in whenever it changes and the
- * picture bobs gently (idle loop stops with Reduce Motion).
+ * Big hero letter on a white glow; it pops in whenever it changes (static with Reduce Motion).
  */
-const ClayLetterHero: React.FC<{
-  symbol: string;
-  fontSize: number;
-  lineHeight: number;
-  art?: React.ReactNode;
-  artSize: number;
-}> = ({ symbol, fontSize, lineHeight, art, artSize }) => {
+const ClayLetterHero: React.FC<{ symbol: string; fontSize: number; lineHeight: number }> = ({ symbol, fontSize, lineHeight }) => {
   const reduceMotion = useReduceMotion();
   const pop = useRef(new Animated.Value(0)).current;
-  const bob = useRef(new Animated.Value(0)).current;
   const native = Platform.OS !== 'web';
 
   useEffect(() => {
@@ -207,42 +202,17 @@ const ClayLetterHero: React.FC<{
     }
   }, [symbol, pop, reduceMotion, native]);
 
-  useEffect(() => {
-    if (reduceMotion || !art) {
-      bob.setValue(0);
-      return undefined;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(bob, { toValue: 1, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-        Animated.timing(bob, { toValue: 0, duration: 1200, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [bob, reduceMotion, art, native]);
-
   const scale = pop.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0.55, 1.08, 1] });
-  const rotate = pop.interpolate({ inputRange: [0, 1], outputRange: ['-8deg', '0deg'] });
-  const bobY = bob.interpolate({ inputRange: [0, 1], outputRange: [0, -7] });
-  const glowSize = Math.round(fontSize * 1.5);
+  const glowSize = Math.round(fontSize * 1.6);
 
   return (
-    <View style={styles.heroRow}>
-      <View style={styles.heroLetterCol}>
-        <SoftGlow size={glowSize} color={LETTER_GLOW} style={{ top: (lineHeight - glowSize) / 2 }} />
-        <Animated.View style={{ opacity: pop, transform: [{ scale }, { rotate }] }}>
-          <ClayText3D depth={Math.max(5, Math.round(fontSize / 18))} style={[styles.hugeSymbol, { fontSize, lineHeight }]}>
-            {symbol}
-          </ClayText3D>
-        </Animated.View>
-      </View>
-      {art ? (
-        <Animated.View style={[styles.heroArt, { width: artSize + 28, height: artSize + 28, transform: [{ translateY: bobY }] }]}>
-          <SoftGlow size={artSize + 28} color={LETTER_GLOW} style={{ top: 0 }} />
-          {art}
-        </Animated.View>
-      ) : null}
+    <View style={styles.heroLetterCol}>
+      <SoftGlow size={glowSize} color={LETTER_GLOW} style={{ top: (lineHeight - glowSize) / 2 }} />
+      <Animated.View style={{ opacity: pop, transform: [{ scale }] }}>
+        <ClayText3D depth={Math.max(5, Math.round(fontSize / 18))} style={[styles.hugeSymbol, { fontSize, lineHeight }]}>
+          {symbol}
+        </ClayText3D>
+      </Animated.View>
     </View>
   );
 };
@@ -300,7 +270,8 @@ export default function LessonDetailScreen() {
   const { width, height: windowHeight } = useWindowDimensions();
   const isNarrow = width < 360;
   // Hero card fills roughly half the screen like the A2 mockup (visual only).
-  const cardMinHeight = isNarrow ? 0 : Math.round(Math.min(500, Math.max(340, windowHeight * 0.46)));
+  const cardMinHeight = Math.round(Math.min(468, Math.max(270, windowHeight * 0.47)));
+  const heroArtSize = Math.round(Math.min(190, Math.max(130, windowHeight * 0.2)));
   const { speak, completeLesson, claimLocalCoinReward, t, language, ageGroup } = useApp();
   const cardSlideX = useRef(
     new Animated.Value(dir === 'prev' ? -70 : dir === 'next' ? 70 : 0)
@@ -511,7 +482,8 @@ export default function LessonDetailScreen() {
   if (!currentLesson) {
     return (
       <SafeAreaView style={styles.lookupContainer}>
-        <CText style={styles.lookupEmoji}>{lookupState === 'missing' ? '🔍' : '📚'}</CText>
+        <AppGlobalBackground id="lessonLookupBg" />
+        <Image source={lookupState === 'missing' ? GAME_3D_ART.findObject : ICONS_3D.book} resizeMode="contain" style={styles.lookupArt} />
         <CText style={styles.lookupText}>
           {lookupState === 'missing'
             ? language === 'gu'
@@ -767,6 +739,8 @@ export default function LessonDetailScreen() {
   // and removed from English Phonics (Aa, Bb...), Gujarati Kakko (ક ખ ગ), and Hindi Vyanjan (क ख ग)
   const isEnglishAlphabetCategory = currentLesson.categoryId === 'en-alphabet';
 
+  const countedItems = Number(currentLesson.id.match(/^num-(\d+)$/)?.[1] ?? 0);
+
   const canShowTracing =
     (isEnglishAlphabetCategory || isNumberCategory) &&
     currentLesson.categoryId !== 'animals' &&
@@ -919,14 +893,9 @@ export default function LessonDetailScreen() {
           ) : null}
         </View>
       </View>
-      {headerTitle ? (
-        <CText style={[styles.topTitle, isNarrow && styles.topBarNarrow]} numberOfLines={1}>
-          {headerTitle}
-        </CText>
-      ) : null}
-
       <ScrollView
         ref={scrollViewRef}
+        style={styles.scroll}
         contentContainerStyle={[styles.container, isNarrow && styles.containerNarrow]}
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
@@ -968,41 +937,20 @@ export default function LessonDetailScreen() {
             { transform: [{ translateX: cardSlideX }] },
           ]}
         >
+          <GradientFill colors={cloudTints[isLetterCategory ? 'lav' : 'sun']} angle={160} radius={isNarrow ? 28 : 32} />
           {/* Real Photo Image or Large Readable Symbol */}
           <TouchableOpacity style={styles.imageTouchable} onPress={handleSpeak} activeOpacity={0.85}>
             {(() => {
               // For Alphabet / Varnamala / Phonics lessons: show BIG letter + 3D example visual when available.
               if (isLetterCategory) {
-                const letterImgSrc = getLessonImageSource(currentLesson);
-                const artSize = isNarrow ? 100 : Math.min(140, Math.round(width * 0.32));
                 // ~1.36x keeps tall matras (કી, कि) and descenders (કુ, कृ) inside the line box.
-                const letterSize = isNarrow ? Math.max(96, Math.round(width * 0.36)) : Math.min(196, Math.round(width * 0.44));
+                const letterSize = Math.min(168, Math.round(width * 0.4), Math.round(windowHeight * 0.19));
                 return (
-                  <ClayLetterHero
-                    symbol={displayedSymbol}
-                    fontSize={letterSize}
-                    lineHeight={Math.round(letterSize * 1.36)}
-                    artSize={artSize}
-                    art={
-                      letterImgSrc ? (
-                        <Remote3DImage
-                          source={letterImgSrc}
-                          style={{ width: artSize, height: artSize, borderRadius: 20 }}
-                          fallback={
-                            LETTER_EMOJI_FALLBACK[currentLesson.id] ? (
-                              <CText style={{ fontSize: isNarrow ? 64 : 80, lineHeight: isNarrow ? 84 : 104 }}>
-                                {LETTER_EMOJI_FALLBACK[currentLesson.id]}
-                              </CText>
-                            ) : null
-                          }
-                        />
-                      ) : undefined
-                    }
-                  />
+                  <ClayLetterHero symbol={displayedSymbol} fontSize={letterSize} lineHeight={Math.round(letterSize * 1.36)} />
                 );
               }
 
-              const visual3D = renderLesson3DVisual(currentLesson, isNarrow ? 140 : 176, language);
+              const visual3D = renderLesson3DVisual(currentLesson, heroArtSize, language);
               if (visual3D) {
                 return (
                   <View style={styles.mathDetailVisualBox}>
@@ -1039,7 +987,8 @@ export default function LessonDetailScreen() {
                   <ImageFrame
                     source={imgSource}
                     emoji={displayedSymbol}
-                    variant="detail"
+                    width={Math.min(340, width - 76)}
+                    height={Math.max(180, cardMinHeight - 130)}
                     tone="sky"
                     resizeMode="contain"
                     accessibilityLabel={currentLesson.title}
@@ -1054,14 +1003,22 @@ export default function LessonDetailScreen() {
                     depth={isNarrow ? 5 : 7}
                     style={[
                       styles.hugeSymbol,
-                      isNarrow && {
-                        fontSize: Math.max(76, Math.round(width * 0.28)),
-                        lineHeight: Math.max(104, Math.round(width * 0.38)),
+                      displayedSymbol.length <= 3 && {
+                        fontSize: Math.min(150, Math.round(width * 0.36), Math.round(windowHeight * 0.17)),
+                        lineHeight: Math.round(Math.min(150, Math.round(width * 0.36), Math.round(windowHeight * 0.17)) * 1.36),
                       },
+                      displayedSymbol.length > 8 && { fontSize: Math.round(width * 0.12), lineHeight: Math.round(width * 0.18) },
                     ]}
                   >
                     {displayedSymbol}
                   </ClayText3D>
+                  {isNumberCategory && countedItems > 0 && countedItems <= 10 ? (
+                    <View style={styles.countRow}>
+                      {Array.from({ length: countedItems }, (_, i) => (
+                        <Image key={i} source={COUNT_ART} resizeMode="contain" style={styles.countArt} />
+                      ))}
+                    </View>
+                  ) : null}
                 </View>
               );
             })()}
@@ -1070,10 +1027,39 @@ export default function LessonDetailScreen() {
           {/* Example Word & Meaning Bubble */}
           {primaryWord ? (
             <View style={[styles.wordBox, isNarrow && styles.wordBoxNarrow]}>
-              <CText style={[styles.exampleWord, isNarrow && styles.exampleWordNarrow]}>{primaryWord}</CText>
-              {secondaryTranslation ? (
-                <CText style={styles.exampleMeaning}>{secondaryTranslation}</CText>
-              ) : null}
+              <View style={styles.wordRow}>
+                {isLetterCategory && getLessonImageSource(currentLesson) ? (
+                  <View style={styles.wordArtTile}>
+                    <Remote3DImage
+                      source={getLessonImageSource(currentLesson)}
+                      style={styles.wordArt}
+                      fallback={
+                        LETTER_EMOJI_FALLBACK[currentLesson.id] ? (
+                          <CText style={{ fontSize: 44, lineHeight: 60 }}>{LETTER_EMOJI_FALLBACK[currentLesson.id]}</CText>
+                        ) : null
+                      }
+                    />
+                  </View>
+                ) : null}
+                <View style={styles.wordTextCol}>
+                  <CText style={[styles.exampleWord, isNarrow && styles.exampleWordNarrow]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.7}>
+                    {primaryWord}
+                  </CText>
+                  {secondaryTranslation ? (
+                    <CText style={styles.exampleMeaning}>{secondaryTranslation}</CText>
+                  ) : null}
+                </View>
+                <TouchableOpacity
+                  onPress={handleSpeak}
+                  activeOpacity={0.85}
+                  style={styles.wordSpeaker}
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                >
+                  <GradientFill colors={cloudGradients.peach} angle={180} radius={26} />
+                  <Glyph name="volume" size={22} color={cloudColors.navy} strokeWidth={2.6} />
+                </TouchableOpacity>
+              </View>
               {currentLesson.categoryId === 'math-word-problems' ? (() => {
                 const prompt = storyPrompt || (
                   language === 'gu'
@@ -1170,6 +1156,8 @@ export default function LessonDetailScreen() {
             );
           })() : null}
 
+        </Animated.View>
+
           {/* Class 3-5: In-Depth Educational Fun Fact Card (hidden for interactive missing-number puzzles) */}
           {knowledge && currentLesson.categoryId !== 'math-missing' && (!storyPrompt || revealedStoryId === currentLesson.id) ? (
             <View style={[styles.funFactCard, isNarrow && styles.funFactCardNarrow]}>
@@ -1211,8 +1199,33 @@ export default function LessonDetailScreen() {
             </View>
           ) : null}
 
-        </Animated.View>
+        {/* Finger Tracing Canvas (Opened on demand beneath main card) */}
+        {canShowTracing && showTracing && (
+          <View
+            style={styles.tracingSection}
+            onLayout={(e) => {
+              const y = e.nativeEvent.layout.y;
+              tracingSectionYRef.current = y;
+              if (scrollToTracingPendingRef.current) {
+                scrollToTracingPendingRef.current = false;
+                scrollToTracingPad(y);
+              }
+            }}
+          >
+            <TracingCanvas
+              key={tracingKey}
+              symbol={displayedSymbol}
+              language={language}
+              onTraceComplete={async (result) => {
+                await handleFinish(result);
+              }}
+            />
+          </View>
+        )}
+      </ScrollView>
 
+      {/* Pinned dock (04_letter): always visible, never below the fold */}
+      <View style={[styles.dock, isNarrow && styles.dockNarrow]}>
         {/* Unified Action Controls Section: Audio, Phonics, Finger Tracing & Bottom Nav */}
         <LessonActionSection
           language={language}
@@ -1244,31 +1257,7 @@ export default function LessonDetailScreen() {
           onComplete={() => handleFinish()}
           onNext={handleNext}
         />
-
-        {/* Finger Tracing Canvas (Opened on demand beneath main card) */}
-        {canShowTracing && showTracing && (
-          <View
-            style={styles.tracingSection}
-            onLayout={(e) => {
-              const y = e.nativeEvent.layout.y;
-              tracingSectionYRef.current = y;
-              if (scrollToTracingPendingRef.current) {
-                scrollToTracingPendingRef.current = false;
-                scrollToTracingPad(y);
-              }
-            }}
-          >
-            <TracingCanvas
-              key={tracingKey}
-              symbol={displayedSymbol}
-              language={language}
-              onTraceComplete={async (result) => {
-                await handleFinish(result);
-              }}
-            />
-          </View>
-        )}
-      </ScrollView>
+      </View>
 
       {/* Celebration popup when the lesson is completed */}
       <ConfettiCelebration visible={showCelebration && (traceResult?.stars ?? 3) >= 2} language={language} speakPraise={false} />
@@ -1391,15 +1380,6 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     ...cloudShadow.round,
   },
-  topTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: cloudColors.grey,
-    textAlign: 'center',
-    paddingHorizontal: 22,
-    marginTop: 2,
-    marginBottom: 4,
-  },
   progressRow: {
     flex: 1,
     flexDirection: 'row',
@@ -1414,16 +1394,8 @@ const styles = StyleSheet.create({
     minWidth: 44,
     textAlign: 'right',
   },
-  heroRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 10,
-    flexWrap: 'wrap',
-    width: '100%',
-    minHeight: 220,
-  },
   heroLetterCol: {
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1437,10 +1409,6 @@ const styles = StyleSheet.create({
   softGlow: {
     position: 'absolute',
     left: '50%',
-  },
-  heroArt: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   visualStage: {
     width: '100%',
@@ -1624,10 +1592,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     padding: 24,
   },
-  lookupEmoji: {
-    fontSize: 64,
-    marginBottom: 12,
-  },
+  lookupArt: { width: 132, height: 132 },
   lookupText: {
     fontSize: 20,
     fontWeight: '800',
@@ -1645,7 +1610,7 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 22,
     paddingTop: spacing.sm,
-    paddingBottom: spacing.xxxl + 32,
+    paddingBottom: 16,
     alignItems: 'center',
     maxWidth: 540,
     width: '100%',
@@ -1662,22 +1627,20 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     borderRadius: 32,
-    padding: spacing.xl,
+    padding: 16,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.62)',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
-    minHeight: 340,
     ...cloudShadow.card,
   },
   cardNarrow: {
     borderRadius: 28,
-    paddingHorizontal: 14,
-    paddingVertical: 16,
-    minHeight: 0,
+    padding: 14,
   },
   imageTouchable: {
+    flexGrow: 1,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1706,14 +1669,31 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     includeFontPadding: true,
   },
+  scroll: { flex: 1 },
+  dock: { width: '100%', maxWidth: 540, alignSelf: 'center', paddingHorizontal: 22, paddingBottom: 14 },
+  dockNarrow: { paddingHorizontal: 14, paddingBottom: 8 },
+  countRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 270 },
+  countArt: { width: 44, height: 44 },
+  wordRow: { flexDirection: 'row', alignItems: 'center', gap: 14, width: '100%' },
+  wordArtTile: {
+    width: 84,
+    height: 84,
+    borderRadius: 22,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: cloudColors.sun,
+  },
+  wordArt: { width: 84, height: 84 },
+  wordTextCol: { flex: 1, minWidth: 0 },
+  wordSpeaker: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', ...cloudShadow.peach },
   wordBox: {
     alignItems: 'center',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: 14,
-    marginTop: 14,
-    marginBottom: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginTop: 10,
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.92)',
     borderRadius: 24,
     ...cloudShadow.small,
   },
@@ -1722,26 +1702,22 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   exampleWord: {
-    fontSize: 36,
+    fontSize: 28,
     fontWeight: '800',
     color: cloudColors.navy,
-    textAlign: 'center',
-    lineHeight: 48,
+    lineHeight: 40,
     paddingVertical: 2,
     includeFontPadding: true,
   },
   exampleWordNarrow: {
-    fontSize: 28,
-    lineHeight: 40,
+    fontSize: 24,
+    lineHeight: 35,
   },
   exampleMeaning: {
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: '600',
     color: cloudColors.grey,
-    marginTop: 2,
-    textAlign: 'center',
-    lineHeight: 26,
-    paddingVertical: 2,
+    lineHeight: 22,
     includeFontPadding: true,
   },
   sentenceBox: {
@@ -1770,7 +1746,7 @@ const styles = StyleSheet.create({
   },
   funFactCard: {
     width: '100%',
-    backgroundColor: cloudTints.sun[0],
+    backgroundColor: cloudColors.glass,
     borderRadius: 24,
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
@@ -1834,10 +1810,7 @@ const styles = StyleSheet.create({
   },
   detailFrame: {
     maxWidth: '100%',
-    marginVertical: spacing.md,
     alignSelf: 'center',
-    borderColor: '#FFFFFF',
     borderRadius: 28,
-    backgroundColor: cloudColors.sun,
   },
 });

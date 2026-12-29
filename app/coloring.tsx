@@ -1,3 +1,4 @@
+import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
@@ -1480,6 +1481,7 @@ export default function TapToFillColoringScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <AppGlobalBackground id="coloringBgGrad" />
       <Header
         title={language === 'gu' ? 'મનપસંદ રંગ પૂરો!' : language === 'hi' ? 'मनपसंद रंग भरो!' : 'Coloring Studio!'}
         onBack={handleBack}
@@ -1779,10 +1781,7 @@ export default function TapToFillColoringScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#FDFBF7',
-  },
+  safeArea: { flex: 1, backgroundColor: 'transparent' },
   toolRow: {
     flexDirection: 'row',
     alignItems: 'center',

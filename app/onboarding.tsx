@@ -16,7 +16,7 @@ import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
 import { useReduceMotion } from '../src/hooks/useReduceMotion';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
-import { CloudFloat, CloudIcon, CloudText, HighlightHeadline, PeachButton } from '../src/components/cloud';
+import { CloudFloat, CloudIcon, CloudText, GhostButton, HighlightHeadline, PeachButton } from '../src/components/cloud';
 import { cloudColors, cloudFont, cloudShadow, cloudSpace } from '../src/theme/cloudTheme';
 
 export default function OnboardingScreen() {
@@ -24,7 +24,7 @@ export default function OnboardingScreen() {
   const { language, setLanguage, t, hasCompletedOnboarding, isAuthenticated, isGuest } = useApp();
   const { height } = useWindowDimensions();
   const reduceMotion = useReduceMotion();
-  const heroHeight = Math.max(260, Math.min(440, Math.round(height * 0.46)));
+  const heroHeight = Math.max(220, Math.min(440, Math.round(height * 0.46)));
 
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(reduceMotion ? 0 : 16)).current;
@@ -104,6 +104,7 @@ export default function OnboardingScreen() {
             onPress={cycleLanguage}
             style={styles.langPill}
             activeOpacity={0.7}
+            hitSlop={6}
             accessibilityLabel={accessibilityText(language, "Switch Language")}
           >
             <Text style={styles.langPillText}>
@@ -121,13 +122,19 @@ export default function OnboardingScreen() {
                 source={require('../assets/images/onboard_boy_jump.webp')}
                 style={styles.heroImage}
                 contentFit="cover"
-                contentPosition="top"
+                contentPosition={{ left: '50%', top: '34%' }}
               />
             </View>
           </CloudFloat>
           <Image
             source={require('../assets/images/home/abc_gu.webp')}
             style={styles.decorBlocks}
+            contentFit="contain"
+            pointerEvents="none"
+          />
+          <Image
+            source={require('../assets/images/home/123_en.webp')}
+            style={styles.decorNumbers}
             contentFit="contain"
             pointerEvents="none"
           />
@@ -141,7 +148,7 @@ export default function OnboardingScreen() {
 
         {/* Title & subtitle */}
         <View style={styles.headerSection}>
-          <HighlightHeadline before={titleTop} highlight={titleHighlight ?? ''} style={styles.title} />
+          <HighlightHeadline before={titleTop} highlight={titleHighlight ?? ''} style={styles.title} textStyle={styles.titleText} />
           <CloudText variant="body" align="center" style={styles.subtitle}>
             {language === 'gu'
               ? 'હોશિયાર આવતીકાલ માટે મજાનું શિક્ષણ'
@@ -159,27 +166,30 @@ export default function OnboardingScreen() {
             <View style={[styles.dot, activeStep === 2 ? styles.dotActive : styles.dotInactive]} />
           </View>
 
-          <PeachButton
-            label={language === 'gu' ? 'આગળ' : language === 'hi' ? 'आगे' : 'Next'}
-            onPress={handleNext}
-            trailingIcon="arrowRight"
-            fullWidth
-            testID="onboarding-next-btn"
-          />
-
-          <TouchableOpacity
-            style={styles.parentSignInBtn}
-            onPress={handleParentLogin}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.parentSignInText}>
-              {language === 'gu'
-                ? 'વાલી એકાઉન્ટ છે? લૉગ ઇન કરો'
-                : language === 'hi'
-                ? 'अभिभावक खाता है? लॉगिन करें'
-                : 'Have a Parent Account? Sign In'}
-            </Text>
-          </TouchableOpacity>
+          <View style={styles.ctaRow}>
+            <GhostButton
+              label={language === 'gu' ? 'લૉગ ઇન' : language === 'hi' ? 'लॉगिन' : 'Sign In'}
+              accessibilityLabel={
+                language === 'gu'
+                  ? 'વાલી એકાઉન્ટ છે? લૉગ ઇન કરો'
+                  : language === 'hi'
+                    ? 'अभिभावक खाता है? लॉगिन करें'
+                    : 'Have a Parent Account? Sign In'
+              }
+              onPress={handleParentLogin}
+              style={styles.ghostCta}
+            />
+            <View style={styles.mainCta}>
+              <PeachButton
+                label={language === 'gu' ? 'આગળ' : language === 'hi' ? 'आगे' : 'Next'}
+                onPress={handleNext}
+                trailingIcon="arrowRight"
+                trailingCircle
+                fullWidth
+                testID="onboarding-next-btn"
+              />
+            </View>
+          </View>
         </View>
       </Animated.View>
     </SafeAreaView>
@@ -199,7 +209,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: cloudSpace.screen,
     paddingTop: Platform.OS === 'ios' ? 8 : 12,
-    paddingBottom: Platform.OS === 'ios' ? 20 : 16,
+    paddingBottom: Platform.OS === 'ios' ? 20 : 24,
   },
   topUtilityRow: {
     width: '100%',
@@ -215,10 +225,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 48,
+    minHeight: 40,
     paddingLeft: 18,
     paddingRight: 12,
-    borderRadius: 24,
+    borderRadius: 20,
     backgroundColor: cloudColors.glassStrong,
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
@@ -232,7 +242,7 @@ const styles = StyleSheet.create({
   },
   heroFrame: {
     width: '100%',
-    borderRadius: 36,
+    borderRadius: 40,
     overflow: 'hidden',
     borderWidth: 5,
     borderColor: '#FFFFFF',
@@ -245,17 +255,26 @@ const styles = StyleSheet.create({
   },
   decorBlocks: {
     position: 'absolute',
-    left: -6,
-    bottom: -18,
-    width: 84,
-    height: 84,
+    left: -18,
+    bottom: -14,
+    width: 112,
+    height: 112,
+    transform: [{ rotate: '-8deg' }],
+  },
+  decorNumbers: {
+    position: 'absolute',
+    right: -20,
+    top: -6,
+    width: 100,
+    height: 100,
+    transform: [{ rotate: '10deg' }],
   },
   decorStar: {
     position: 'absolute',
-    right: -4,
+    right: 4,
     bottom: -14,
-    width: 64,
-    height: 64,
+    width: 70,
+    height: 70,
   },
   headerSection: {
     alignItems: 'center',
@@ -264,8 +283,10 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   title: {
+    flexDirection: 'column',
     justifyContent: 'center',
   },
+  titleText: { fontSize: 33, lineHeight: 46 },
   subtitle: {
     paddingHorizontal: 12,
   },
@@ -278,6 +299,7 @@ const styles = StyleSheet.create({
   dot: { height: 8, borderRadius: 4 },
   dotActive: { width: 26, backgroundColor: cloudColors.navy },
   dotInactive: { width: 8, backgroundColor: 'rgba(31,35,64,0.18)' },
-  parentSignInBtn: { marginTop: 10, minHeight: 48, justifyContent: 'center', paddingHorizontal: 18 },
-  parentSignInText: { ...cloudFont('bold'), fontSize: 15, color: cloudColors.indigoBottom },
+  ctaRow: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
+  ghostCta: { minWidth: 120, paddingHorizontal: 18 },
+  mainCta: { flex: 1 },
 });

@@ -12,7 +12,7 @@ import { cloudColors, cloudFont, cloudShadow } from '../../theme/cloudTheme';
 import { useCloudStyles } from '../games/useCloudStyles';
 
 const CROWN_3D = require('../../../assets/images/magic/ui_crown.webp');
-const BULB_3D = require('../../../assets/images/3d_style/new_icon_bulb.webp');
+const BULB_3D = require('../../../assets/images/cloud/new_icon_bulb.webp');
 
 interface Props {
   language: AppLanguage;

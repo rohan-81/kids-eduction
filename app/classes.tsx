@@ -11,7 +11,9 @@ import {
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient as SvgGradient, Stop, Rect, Path } from 'react-native-svg';
-import { ClayButton } from '../src/components/clay';
+import { Image } from 'expo-image';
+import { HighlightHeadline } from '../src/components/cloud/Badges';
+import { PeachButton } from '../src/components/cloud/CloudButtons';
 import { CloudEntrance, GradientFill } from '../src/components/cloud/primitives';
 import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
 import { scriptOf as cloudScriptOf } from '../src/components/cloud/CloudText';
@@ -37,14 +39,13 @@ const cloudNoWeight = { fontWeight: 'normal' as const };
 
 /** Clay colour per class card (visual only). */
 /** Cloud Glass tint per class card (pre-school peach, class 1-2 lav, class 3-5 mint like mockup 14). */
-const CLASS_CARD_TINT: Record<string, CloudTint> = { peach: 'peach', sky: 'lav', gold: 'mint' };
+const CLASS_CARD_TINT: Record<string, CloudTint> = { peach: 'mint', sky: 'lav', gold: 'peach' };
 import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
 import { AgeGroup } from '../src/types';
 import { storageService } from '../src/services/storageService';
 import { backendService } from '../src/services/backendService';
-import { ClayBadgeToken, TokenTone } from '../src/components/SubjectBadgeIcons';
-import * as Art from '../src/components/art3d/Art3D';
+import type { TokenTone } from '../src/components/SubjectBadgeIcons';
 import { GlobeIcon } from '../src/components/fun';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 
@@ -63,7 +64,7 @@ export interface ClassOption {
   titleHi: string;
   ageGroup: AgeGroup;
   /** 3D clay token art (no emoji). */
-  art: React.FC<{ size?: number }>;
+  art: number;
   tone: TokenTone;
   themeBg: string;
 }
@@ -81,7 +82,7 @@ export const CLASS_OPTIONS: ClassOption[] = [
     titleGu: 'પ્રી-સ્કૂલ (૨-૪ વર્ષ)',
     titleHi: 'प्री-स्कूल (२-४ वर्ष)',
     ageGroup: '2-4',
-    art: Art.AppleArt,
+    art: require('../assets/images/magic/3d_elephant.webp'),
     tone: 'peach',
     themeBg: '#FEF2F2',
   },
@@ -97,7 +98,7 @@ export const CLASS_OPTIONS: ClassOption[] = [
     titleGu: 'વર્ગ ૧-૨ (૪-૬ વર્ષ)',
     titleHi: 'कक्षा १-२ (४-६ वर्ष)',
     ageGroup: '4-6',
-    art: Art.WordTilesArt,
+    art: require('../assets/images/home/abc_gu.webp'),
     tone: 'sky',
     themeBg: '#EFF6FF',
   },
@@ -113,7 +114,7 @@ export const CLASS_OPTIONS: ClassOption[] = [
     titleGu: 'વર્ગ ૩-૫ (૬-૮ વર્ષ)',
     titleHi: 'कक्षा ३-५ (६-८ वर्ष)',
     ageGroup: '6-8',
-    art: Art.TrophyArt,
+    art: require('../assets/images/subjects/brain.webp'),
     tone: 'gold',
     themeBg: '#FFFBEB',
   },
@@ -228,6 +229,10 @@ export default function ChooseClassScreen() {
       ? 'अपनी कक्षा चुनें'
       : 'Choose Your Class';
 
+  // The class word sits in the peach block, wherever it falls in the sentence.
+  const headHl = language === 'gu' ? 'વર્ગ' : language === 'hi' ? 'कक्षा' : 'Class';
+  const [headA = '', headB = ''] = tHeading.split(headHl);
+
   const tSubtitle =
     language === 'gu'
       ? 'તમારા બાળકની યોગ્ય શીખવાની સફર પસંદ કરો'
@@ -306,7 +311,7 @@ export default function ChooseClassScreen() {
 
         {/* Center Title and Subtitle */}
         <View style={styles.headerSection}>
-          <CText style={styles.headerHeading}>{tHeading}</CText>
+          <HighlightHeadline before={headA} highlight={headHl} after={headB} style={styles.headerHeading} textStyle={styles.headingText} />
           <CText style={styles.headerSubtitle}>{tSubtitle}</CText>
         </View>
 
@@ -344,10 +349,8 @@ export default function ChooseClassScreen() {
                 accessibilityLabel={label}
               >
                 <GradientFill colors={cloudTints[cardTint]} angle={160} radius={28} />
-                {/* Left: 3D art on a white pad */}
-                <View style={styles.cardIconWrapper}>
-                  <ClayBadgeToken art={opt.art} tone={opt.tone} size={50} />
-                </View>
+                {/* Left: 3D art */}
+                <Image source={opt.art} contentFit="contain" style={styles.cardArt} />
                 {/* Class & Age Group Title + Subtitle */}
                 <View style={styles.cardTextWrapper}>
                   <CText style={styles.cardTitle}>
@@ -385,13 +388,12 @@ export default function ChooseClassScreen() {
 
         {/* Bottom Full-width Rounded Purple Gradient Continue Button */}
         <View style={styles.bottomContainer}>
-          <ClayButton
-            title={tContinueBtn}
+          <PeachButton
+            label={tContinueBtn}
             onPress={handleContinue}
-            tone="sun"
-            size="lg"
             testID="choose-class-continue-btn"
-            icon={<Svg width={22} height={22} viewBox="0 0 24 24" fill="none"><Path d="M5 12h14M13 5l7 7-7 7" stroke={cloudColors.navy} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" /></Svg>}
+            trailingIcon="arrowRight"
+            fullWidth
           />
         </View>
       </Animated.View>
@@ -453,12 +455,9 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   headerHeading: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: cloudColors.navy,
-    lineHeight: 38,
     marginBottom: 6,
   },
+  headingText: { fontSize: 27, lineHeight: 38 },
   headerSubtitle: {
     fontSize: 15,
     fontWeight: '500',
@@ -481,11 +480,11 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   cardFace: {
-    minHeight: 96,
+    minHeight: 124,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderRadius: 28,
     borderWidth: 2,
     borderColor: '#FFFFFF',
@@ -495,14 +494,11 @@ const styles = StyleSheet.create({
   cardFaceSelected: {
     borderColor: cloudColors.indigo,
   },
-  cardIconWrapper: {
-    width: 68,
-    height: 68,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
-    backgroundColor: 'rgba(255,255,255,0.8)',
+  cardArt: {
+    width: 96,
+    height: 96,
+    marginLeft: -4,
+    marginRight: 12,
   },
   cardTextWrapper: {
     flex: 1,

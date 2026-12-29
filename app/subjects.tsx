@@ -25,10 +25,7 @@ import { ProgressRing } from '../src/components/cloud/Badges';
 import { CloudEntrance, GradientFill } from '../src/components/cloud/primitives';
 import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
 import { scriptOf as cloudScriptOf } from '../src/components/cloud/CloudText';
-import { cloudFont, cloudColors, cloudGradients, cloudShadow, cloudTints, type CloudTint, type CloudWeight } from '../src/theme/cloudTheme';
-
-/** Soft tint pads behind each topic icon. */
-const TOPIC_TINTS: CloudTint[] = ['mint', 'rose', 'peach', 'blue', 'sun', 'lav'];
+import { cloudFont, cloudColors, cloudGradients, cloudShadow, type CloudWeight } from '../src/theme/cloudTheme';
 
 // Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
 // (Hindi keeps the system face), so text never gets a fake-bold weight on top of a Cloud font.
@@ -946,7 +943,7 @@ export default function SubjectsScreen() {
               <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
                 <Path
                   d="M19 12H5M12 19L5 12L12 5"
-                  stroke="#6B6F8E"
+                  stroke={cloudColors.navy}
                   strokeWidth={2.4}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -974,14 +971,14 @@ export default function SubjectsScreen() {
             <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
               <Path
                 d="M18 8C18 6.4 17.3 4.8 16.2 3.7C15.1 2.6 13.6 2 12 2C10.4 2 8.8 2.6 7.7 3.7C6.6 4.8 6 6.4 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z"
-                stroke="#6B6F8E"
+                stroke={cloudColors.navy}
                 strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <Path
                 d="M13.7 21C13.5 21.3 13.3 21.6 13 21.7C12.7 21.9 12.3 22 12 22C11.6 22 11.3 21.9 11 21.7C10.7 21.6 10.4 21.3 10.3 21"
-                stroke="#6B6F8E"
+                stroke={cloudColors.navy}
                 strokeWidth={2.2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -993,6 +990,7 @@ export default function SubjectsScreen() {
         {/* Subject Navigation Tabs with full localization */}
         <HorizontalScrollRow
           showsHorizontalScrollIndicator={false}
+          style={styles.pillsBleed}
           contentContainerStyle={styles.subjectPillsRow}
           nestedScrollEnabled={true}
           directionalLockEnabled={true}
@@ -1064,7 +1062,7 @@ export default function SubjectsScreen() {
                 accessibilityLabel={`${topic.name}, ${stats.done} of ${stats.total} lessons`}
               >
                 {/* 3D clay topic token (embossed circular candy base + 3D art) */}
-                <View style={[styles.topicBadgeWrapper, { backgroundColor: cloudTints[TOPIC_TINTS[topicIndex % TOPIC_TINTS.length]][1] }]}>{topic.icon}</View>
+                <View style={styles.topicBadgeWrapper}>{topic.icon}</View>
 
                 {/* Title, Subtitle and Progress Row */}
                 <View style={styles.topicInfoCol}>
@@ -1072,24 +1070,6 @@ export default function SubjectsScreen() {
                   {topic.subtitle ? (
                     <CText style={styles.topicSubtitle} numberOfLines={2}>{topic.subtitle}</CText>
                   ) : null}
-
-                  <View style={styles.topicProgressRow}>
-                    <View style={styles.topicProgressTrack}>
-                      <View
-                        style={[
-                          styles.topicProgressFill,
-                          {
-                            width: stats.percent > 0 ? `${Math.min(100, Math.max(stats.percent, 0))}%` : '0%',
-                            opacity: stats.percent > 0 ? 1 : 0,
-                            backgroundColor: isMastered ? cloudColors.success : cloudColors.indigo,
-                          },
-                        ]}
-                      />
-                    </View>
-                    <CText style={styles.topicProgressFraction}>
-                      {formatNumberDigits(stats.done, language)} / {formatNumberDigits(stats.total, language)}
-                    </CText>
-                  </View>
                 </View>
 
                 {/* Progress ring (live completion from the child's progress) */}
@@ -1120,9 +1100,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   scrollContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 22,
     paddingTop: Platform.OS === 'ios' ? 8 : 12,
-    paddingBottom: 120,
+    paddingBottom: 130,
     maxWidth: 520,
     width: '100%',
     alignSelf: 'center',
@@ -1164,16 +1144,17 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     ...cloudShadow.small,
   },
+  pillsBleed: { marginHorizontal: -22 },
   subjectPillsRow: {
     paddingVertical: 6,
-    paddingRight: 22,
-    gap: 8,
-    marginBottom: 14,
+    paddingHorizontal: 22,
+    gap: 10,
+    marginBottom: 12,
   },
   subjPill: {
     paddingHorizontal: 20,
-    minHeight: 48,
-    borderRadius: 24,
+    minHeight: 44,
+    borderRadius: 22,
     backgroundColor: cloudColors.glassChip,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1199,11 +1180,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    padding: 20,
-    paddingRight: 12,
-    minHeight: 120,
+    paddingLeft: 20,
+    paddingRight: 8,
+    minHeight: 124,
     borderRadius: 30,
-    overflow: 'hidden',
     backgroundColor: cloudColors.indigo,
     ...cloudShadow.banner,
   },
@@ -1211,20 +1191,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   subjectArtBubble: {
-    width: 96,
-    height: 96,
+    width: 124,
+    height: 116,
     alignItems: 'center',
     justifyContent: 'center',
   },
   subjectArt: {
-    width: 96,
-    height: 96,
+    width: 132,
+    height: 132,
   },
   subjectHeading: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: '800',
     color: '#FFFFFF',
-    lineHeight: 38,
+    lineHeight: 34,
     marginBottom: 2,
   },
   subjectSub: {
@@ -1260,7 +1240,6 @@ const styles = StyleSheet.create({
   topicBadgeWrapper: {
     width: 56,
     height: 56,
-    borderRadius: 18,
     flexShrink: 0,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1285,53 +1264,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontWeight: '500',
     color: cloudColors.grey,
-    marginBottom: 6,
     flexShrink: 1,
-  },
-  topicProgressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  topicProgressTrack: {
-    flex: 1,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: cloudColors.track,
-    overflow: 'hidden',
-  },
-  topicProgressFill: {
-    height: '100%',
-    borderRadius: 6,
-  },
-  topicProgressFraction: {
-    marginLeft: 10,
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#6B6F8E',
-  },
-  circularActionButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    flexShrink: 0,
-    backgroundColor: '#0284C7',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...(Platform.OS === 'web' ? {
-      boxShadow: '0 4px 14px rgba(128, 98, 245, 0.4)',
-      cursor: 'pointer',
-    } : {
-      elevation: 4,
-      shadowColor: '#0284C7',
-      shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.35,
-      shadowRadius: 6,
-    }),
-  },
-  circularActionButtonMastered: {
-    backgroundColor: '#10B981',
-    ...(webStyle({
-      boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)',
-    })),
   },
 });

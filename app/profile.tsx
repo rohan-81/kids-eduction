@@ -21,7 +21,8 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
-import { kidRadii, kidPalette, kidTones, clayShadow } from '../src/theme/kidTheme';
+import { kidRadii, kidPalette, clayShadow } from '../src/theme/kidTheme';
+import { cloudTones as kidTones } from '../src/theme/cloudTheme';
 import { KidModal, IconBadge, Glyph } from '../src/components/fun';
 import { CloudIcon, GhostButton, GlassCard, PeachButton } from '../src/components/cloud';
 import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
@@ -161,9 +162,11 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           </View>
 
-          <Text style={styles.childNameText}>{displayedChildName}</Text>
-          <View style={styles.classChip}>
-            <Text style={styles.classChipText}>{classLabel}</Text>
+          <View style={styles.profileCopy}>
+            <Text style={styles.childNameText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{displayedChildName}</Text>
+            <View style={styles.classChip}>
+              <Text style={styles.classChipText}>{classLabel}</Text>
+            </View>
           </View>
 
           <View style={styles.editRow}>
@@ -558,46 +561,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 22,
     paddingTop: 8,
   },
-  containerCompact: {
-    paddingHorizontal: 12,
-  },
-  profileCard: { padding: 22, alignItems: 'center' },
-  avatarWrap: { position: 'relative', marginBottom: 12, borderRadius: 64, padding: 4, backgroundColor: cloudColors.peachHighlight, ...cloudShadow.small },
-  avatarImg: { width: 112, height: 112, borderRadius: 56, borderWidth: 5, borderColor: '#FFFFFF', backgroundColor: cloudColors.blue },
-  avatarEditBadge: { position: 'absolute', bottom: 4, right: 0, backgroundColor: cloudColors.peach, width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFFFFF', },
+  containerCompact: { paddingHorizontal: 18 },
+  profileCopy: { flex: 1, minWidth: 0, gap: 4 },
+  profileCard: { padding: 16, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 14 },
+  avatarWrap: { position: 'relative', borderRadius: 50, padding: 3, backgroundColor: cloudColors.peachHighlight, ...cloudShadow.small },
+  avatarImg: { width: 86, height: 86, borderRadius: 43, borderWidth: 4, borderColor: '#FFFFFF', backgroundColor: cloudColors.blue },
+  avatarEditBadge: { position: 'absolute', bottom: -2, right: -4, backgroundColor: cloudColors.peach, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFFFFF' },
   avatarEditIcon: {
     fontSize: 15,
   },
-  childNameText: { fontSize: 28, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 8, letterSpacing: -0.3 },
-  classChip: { backgroundColor: 'rgba(124,121,230,0.16)', paddingVertical: 6, paddingHorizontal: 16, borderRadius: 999, marginBottom: 16, },
-  classChipText: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.indigoBottom },
-  editRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    width: '100%',
-    justifyContent: 'center',
-  },
-  editBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 20, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
+  childNameText: { fontSize: 23, lineHeight: 33, ...cloudFont('extrabold'), color: cloudColors.navy },
+  classChip: { alignSelf: 'flex-start', backgroundColor: 'rgba(124,121,230,0.16)', paddingVertical: 3, paddingHorizontal: 12, borderRadius: 999 },
+  classChipText: { fontSize: 14, lineHeight: 20, ...cloudFont('bold'), color: cloudColors.indigoBottom },
+  editRow: { flexDirection: 'row', gap: 10, width: '100%' },
+  editBtn: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
   editBtnText: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.navy },
-  sectionHeader: { fontSize: 21, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 12, marginTop: 4, paddingHorizontal: 4 },
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 18 },
-  statBox: { padding: 16, alignItems: 'center' },
-  statIconBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  statBoxCompact: {
-    padding: 12,
-  },
+  sectionHeader: { fontSize: 19, lineHeight: 28, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 10, marginTop: 2, paddingHorizontal: 2 },
+  statsGrid: { flexDirection: 'row', gap: 8, marginBottom: 18 },
+  statBox: { paddingVertical: 10, paddingHorizontal: 4, alignItems: 'center' },
+  statIconBubble: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
+  statBoxCompact: { paddingVertical: 8 },
   statEmoji: {
     fontSize: 24,
     marginBottom: 4,
   },
-  statValue: { fontSize: 30, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 2, textAlign: 'center' },
-  statLabel: {
-    fontSize: 15,
-    ...cloudFont('extrabold'),
-    color: cloudColors.grey,
-    textAlign: 'center',
-  },
+  statValue: { fontSize: 20, lineHeight: 28, ...cloudFont('extrabold'), color: cloudColors.navy, textAlign: 'center' },
+  statLabel: { fontSize: 12, lineHeight: 17, ...cloudFont('semibold'), color: cloudColors.grey, textAlign: 'center' },
   parentSessionCard: { padding: 18 },
   sessionHeaderRow: {
     flexDirection: 'row',
@@ -739,5 +728,5 @@ const styles = StyleSheet.create({
   sparkB: { position: 'absolute', top: 70, right: '26%' },
   sparkC: { position: 'absolute', top: 112, left: '24%' },
   editBtnSky: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy },
-  statOuter: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 125 },
+  statOuter: { flex: 1, minWidth: 0 },
 });

@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
   actionContainer: {
     width: '100%',
     alignItems: 'center',
-    marginTop: 18,
+    marginTop: 10,
   },
   pillRow: {
     flexDirection: 'row',
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     width: '100%',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   audioRow: {
     flex: 1,

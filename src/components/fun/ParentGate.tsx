@@ -220,25 +220,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  reason: {
-    fontSize: 15,
-    color: cloudColors.grey,
-    textAlign: 'center',
-    lineHeight: 22,
-    paddingHorizontal: 4,
-  },
+  reason: { fontSize: 13.5, color: cloudColors.grey, textAlign: 'center', lineHeight: 20, paddingHorizontal: 4 },
   // Big white glass question card
-  questionCard: {
-    width: '100%',
-    maxWidth: 300,
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    borderRadius: 24,
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    paddingVertical: 16,
-    alignItems: 'center',
-    ...cloudShadow.small,
-  },
+  questionCard: { width: '100%', backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 24, borderWidth: 1.5, borderColor: '#FFFFFF', paddingVertical: 8, alignItems: 'center', ...cloudShadow.small },
   questionText: {
     fontSize: 34,
     color: cloudColors.navy,

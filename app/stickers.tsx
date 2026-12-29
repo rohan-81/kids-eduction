@@ -31,7 +31,8 @@ import {
 import { getSceneCoinPrice, getStickerCoinPrice } from '../src/utils/stickerSceneStory';
 import { GoldCoinIcon } from '../src/components/common/GoldCoinIcon';
 import { formatNumberDigits } from '../src/utils/languageData';
-import { kidTones, kidPalette, kidRadii, clayShadow, toneAt, CLAY_DEPTH, KidTone } from '../src/theme/kidTheme';
+import { kidPalette, kidRadii, clayShadow, toneAt, CLAY_DEPTH, KidTone } from '../src/theme/kidTheme';
+import { cloudTones as kidTones } from '../src/theme/cloudTheme';
 import { Glyph } from '../src/components/fun/KidIcons';
 import { AppLanguage } from '../src/types';
 import { HOME_CARD_ART, STICKER_IMAGE_MAP, getStickerImage } from '../src/utils/imageHelper';
@@ -93,13 +94,12 @@ const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unl
   }, [isNew, wiggle]);
 
   const scale = enter.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] });
-  const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, CLAY_DEPTH - 1] });
+  const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, 2] });
   const rotate = wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-8deg', '8deg'] });
   const stickerImg = getStickerImage(sticker.id) || getStickerImage(sticker.emoji);
 
   const faceBg = unlocked ? (selected ? spec.tint : kidPalette.surface) : '#F6F1FF';
   const borderColor = selected ? spec.fill : unlocked ? '#FFFFFF' : '#FFFFFF';
-  const lipColor = unlocked ? (selected ? spec.edge : spec.tintBorder) : '#D9CCEC';
 
   return (
     <Pressable
@@ -108,10 +108,9 @@ const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unl
       onPressOut={() => Animated.spring(press, { toValue: 0, friction: 4, tension: 160, useNativeDriver: useNative }).start()}
       accessibilityRole="button"
       accessibilityLabel={`${name}${unlocked ? '' : ' (locked)'}`}
-      style={[{ width, height: width + CLAY_DEPTH + 26 }, webStyle({ cursor: 'pointer' })]}
+      style={[{ width, height: width + 34 }, webStyle({ cursor: 'pointer' })]}
     >
       <Animated.View style={{ flex: 1, opacity: enter, transform: [{ scale }] }}>
-        <View style={[styles.cardLip, { top: CLAY_DEPTH, backgroundColor: lipColor }]} />
         <Animated.View
           style={[
             styles.cardFace,
@@ -132,13 +131,13 @@ const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unl
               </Text>
             </View>
           )}
-          <View style={[styles.corner, unlocked ? styles.cornerUnlocked : styles.cornerLocked]}>
+          <View style={[styles.corner, unlocked ? styles.cornerUnlocked : { display: 'none' }]}>
             <Glyph name={unlocked ? 'star' : 'lock'} size={12} color={unlocked ? kidTones.sun.onFill : '#FFFFFF'} strokeWidth={2.6} />
           </View>
           {!unlocked && (
             <View pointerEvents="none" style={styles.lockOverlay}>
               <View style={styles.lockOverlayBadge}>
-                <Glyph name="lock" size={Math.max(18, Math.round(width * 0.17))} color="#5F5A8E" strokeWidth={2.6} />
+                <Glyph name="lock" size={16} color="#5F5A8E" strokeWidth={2.6} />
               </View>
             </View>
           )}
@@ -152,7 +151,7 @@ const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unl
             >
               <Remote3DImage
                 source={stickerImg}
-                style={{ width: Math.round(width * 0.42), height: Math.round(width * 0.42) }}
+                style={{ width: Math.round(width * 0.6), height: Math.round(width * 0.6) }}
                 contentFit="contain"
                 fallback={
                   <Text
@@ -301,9 +300,9 @@ export default function StickerAlbumScreen() {
 
   // Responsive grid: 3 columns on phones, scaling smoothly up to 6 columns on PC.
   const maxColW = screenW >= 1024 ? 1040 : screenW >= 768 ? 720 : 560;
-  const contentW = Math.min(screenW, maxColW) - 32;
-  const cols = contentW >= 880 ? 6 : contentW >= 660 ? 5 : contentW >= 480 ? 4 : 3;
-  const gap = 12;
+  const contentW = Math.min(screenW, maxColW) - 44;
+  const cols = contentW >= 880 ? 6 : contentW >= 660 ? 5 : contentW >= 480 ? 5 : 4;
+  const gap = 10;
   const cardW = Math.floor((contentW - gap * (cols - 1)) / cols);
 
   const handleSelect = useCallback((sticker: StickerItem) => {
@@ -687,7 +686,7 @@ export default function StickerAlbumScreen() {
                   style={[
                     styles.tab,
                     active
-                      ? [styles.tabActive, { backgroundColor: spec.fill, borderBottomColor: spec.edge }]
+                      ? [styles.tabActive, { backgroundColor: cloudColors.navy }]
                       : styles.tabInactive,
                     webStyle({ cursor: 'pointer' }),
                   ]}
@@ -695,11 +694,10 @@ export default function StickerAlbumScreen() {
                   accessibilityLabel={meta.label}
                   accessibilityState={{ selected: active }}
                 >
-                  <Text style={styles.tabIcon}>{meta.icon}</Text>
                   <Text
                     style={[
                       styles.tabText,
-                      { color: active ? spec.onFill : kidTones[tone].text },
+                      { color: active ? '#FFFFFF' : cloudColors.navy },
                     ]}
                   >
                     {meta.label}
@@ -762,11 +760,11 @@ const styles = StyleSheet.create({
     gap: 10,
     width: '100%',
   },
-  modePill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 54, paddingHorizontal: 14, borderRadius: 27, borderWidth: 1.5 },
+  modePill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 46, paddingHorizontal: 12, borderRadius: 23, borderWidth: 1.5 },
   modePillInactive: { backgroundColor: cloudColors.glassStrong, borderColor: '#FFFFFF', ...cloudShadow.chip },
   modePillActiveAlbum: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy, ...cloudShadow.navy },
   modePillActiveScene: { backgroundColor: cloudColors.navy, borderColor: cloudColors.navy, ...cloudShadow.navy },
-  modePillText: { flexShrink: 1, fontSize: 16, ...cloudFont('bold'), color: cloudColors.navy },
+  modePillText: { flexShrink: 1, fontSize: 14.5, lineHeight: 21, ...cloudFont('bold'), color: cloudColors.navy },
   modePillTextActiveScene: { color: '#FFFFFF' },
   modePillTextActive: { color: '#FFFFFF' },
   modeCountBadge: {
@@ -791,17 +789,17 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: 14,
   },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   heroRingEmoji: {
     fontSize: 30,
   },
   heroText: {
     flex: 1,
   },
-  heroTitle: { fontSize: 19, ...cloudFont('extrabold'), color: '#FFFFFF',},
-  heroCount: { fontSize: 26, ...cloudFont('extrabold'), color: '#FFFFFF', marginTop: 2 },
-  heroCountSub: { fontSize: 15, ...cloudFont('semibold'), color: 'rgba(255,255,255,0.85)' },
-  heroTip: { flexShrink: 1, minWidth: 0, lineHeight: 21, fontSize: 15, ...cloudFont('medium'), color: 'rgba(255,255,255,0.88)', marginTop: 4 },
+  heroTitle: { fontSize: 16, lineHeight: 23, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  heroCount: { fontSize: 22, lineHeight: 30, ...cloudFont('extrabold'), color: '#FFFFFF', marginTop: 2 },
+  heroCountSub: { fontSize: 13, ...cloudFont('semibold'), color: 'rgba(255,255,255,0.85)' },
+  heroTip: { flexShrink: 1, minWidth: 0, lineHeight: 18, fontSize: 13, ...cloudFont('medium'), color: 'rgba(255,255,255,0.88)', marginTop: 2 },
   cheerBtn: {
     width: 56,
   },
@@ -833,14 +831,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  showcaseTitle: {
-    flexShrink: 1,
-    minWidth: 0,
-    fontSize: 18,
-    lineHeight: 26,
-    ...cloudFont('extrabold'),
-    color: kidPalette.ink,
-  },
+  showcaseTitle: { flexShrink: 1, minWidth: 0, fontSize: 16.5, lineHeight: 24, ...cloudFont('extrabold'), color: cloudColors.navy },
   showcaseStateBadge: {
     width: 24,
     height: 24,
@@ -848,12 +839,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  showcaseStatus: {
-    fontSize: 15,
-    ...cloudFont('bold'),
-    color: kidPalette.inkMuted,
-    marginTop: 2,
-  },
+  showcaseStatus: { fontSize: 13, lineHeight: 19, ...cloudFont('medium'), color: cloudColors.grey, marginTop: 1 },
   tabsScroll: {
     width: '100%',
     flexGrow: 0,
@@ -865,13 +851,13 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 4,
   },
-  tab: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, minWidth: 116, height: 52, flexShrink: 0 },
+  tab: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18, borderRadius: 20, height: 42, flexShrink: 0 },
   tabActive: { },
   tabInactive: { backgroundColor: cloudColors.glassStrong, borderWidth: 1.5, borderColor: '#FFFFFF' },
   tabIcon: {
     fontSize: 18,
   },
-  tabText: { fontSize: 15, ...cloudFont('extrabold'), marginLeft: 6, textAlign: 'center' },
+  tabText: { fontSize: 14, lineHeight: 20, ...cloudFont('bold'), textAlign: 'center' },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -883,27 +869,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     borderRadius: kidRadii.card,
   },
-  cardFace: {
-    flex: 1,
-    marginBottom: CLAY_DEPTH,
-    borderRadius: kidRadii.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-    overflow: 'hidden',
-  },
+  cardFace: { flex: 1, borderRadius: 22, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, overflow: 'hidden', ...cloudShadow.small },
   cardFaceLocked: { borderStyle: 'solid' },
-  corner: {
-    position: 'absolute',
-    top: 7,
-    right: 7,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 2,
-  },
+  corner: { position: 'absolute', top: 5, right: 5, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', zIndex: 2 },
   cornerUnlocked: {
     backgroundColor: kidTones.sun.fill,
     borderWidth: 1.5,
@@ -923,7 +891,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 1,
   },
-  lockOverlayBadge: { padding: 9, borderRadius: 999, backgroundColor: '#FFFFFF', },
+  lockOverlayBadge: { padding: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.8)' },
   newBadge: {
     position: 'absolute',
     top: 7,
@@ -938,7 +906,7 @@ const styles = StyleSheet.create({
     ...cloudFont('medium'),
     color: '#FFFFFF',
   },
-  coinPriceBadge: { position: 'absolute', top: 6, left: 6, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: cloudColors.peachHighlight, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1, borderBottomWidth: 2, zIndex: 2, borderBottomColor: cloudColors.divider },
+  coinPriceBadge: { position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, height: 0, opacity: 0, zIndex: 2 },
   coinPriceBadgeText: {
     fontSize: 15,
     ...cloudFont('bold'),
@@ -980,22 +948,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  cardImageWrap: {
-    maxWidth: '100%',
-    marginBottom: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
+  cardImageWrap: { maxWidth: '100%', marginBottom: 2, alignItems: 'center', justifyContent: 'center' },
   showcaseImage: {
     width: 44,
     height: 44,
   },
-  cardEmojiLocked: {
-    opacity: 0.62,
-  },
-  cardName: { fontSize: 15, lineHeight: 20, ...cloudFont('extrabold'), color: cloudColors.navy, textAlign: 'center' },
-  cardNameLocked: { color: cloudColors.hint, ...cloudFont('extrabold') },
+  cardEmojiLocked: { opacity: 0.3 },
+  cardName: { fontSize: 12.5, lineHeight: 17, ...cloudFont('bold'), color: cloudColors.navy, textAlign: 'center' },
+  cardNameLocked: { color: cloudColors.hint },
   heroOuter: { width: '100%' },
   heroRingBubble: { width: 90, height: 90, borderRadius: 45, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', },
 });

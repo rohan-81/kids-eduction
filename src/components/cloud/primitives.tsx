@@ -29,6 +29,12 @@ export interface GradientFillProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/** react-native-svg ignores alpha inside `rgba()` stops on Android, so pass it as stopOpacity. */
+const stopOf = (c: string) => {
+  const m = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/.exec(c);
+  return m ? { stopColor: `rgb(${m[1]},${m[2]},${m[3]})`, stopOpacity: Number(m[4]) } : { stopColor: c, stopOpacity: 1 };
+};
+
 export const GradientFill = React.memo<GradientFillProps>(({ colors, angle = 180, radius = 0, locations, style }) => {
   const id = `cg_${useId().replace(/[^a-zA-Z0-9_]/g, '')}`;
   const rad = (angle * Math.PI) / 180;
@@ -43,8 +49,7 @@ export const GradientFill = React.memo<GradientFillProps>(({ colors, angle = 180
               <Stop
                 key={`${c}-${i}`}
                 offset={locations?.[i] ?? (colors.length === 1 ? 0 : i / (colors.length - 1))}
-                stopColor={c}
-                stopOpacity={1}
+                {...stopOf(c)}
               />
             ))}
           </LinearGradient>

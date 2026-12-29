@@ -30,6 +30,7 @@ import { ClayButton } from '../src/components/clay/ClayButton';
 import { ANSWER_TONES } from '../src/components/games/gameTiles';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
 import { kidTones, kidPalette, claySurface, clayShadow, kidRadii } from '../src/theme/kidTheme';
+import { cloudTones } from '../src/theme/cloudTheme';
 import { formatNumberDigits, formatMathExpression } from '../src/utils/languageData';
 import { resolveChildName } from '../src/utils/childName';
 import { formatChildName } from '../src/utils/nameTransliterator';
@@ -51,7 +52,7 @@ import { useCloudStyles } from '../src/components/games/useCloudStyles';
 export { TestQuestion, TEST_QUESTIONS };
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
-const OPTION_TONES: (keyof typeof kidTones)[] = ['sky', 'sun', 'lavender', 'coral'];
+const OPTION_TONES: (keyof typeof cloudTones)[] = ['sky', 'sun', 'lavender', 'coral'];
 
 export default function ChallengeCertificateScreen() {
   const styles = useCloudStyles(baseStyles);
@@ -490,7 +491,7 @@ export default function ChallengeCertificateScreen() {
                   const isSelected = selectedOption === opt;
                   const isCorrectOpt = opt === currentCorrectAnswer;
                   const toneKey = OPTION_TONES[idx % OPTION_TONES.length];
-                  const tone = kidTones[toneKey];
+                  const tone = cloudTones[toneKey];
                   const clay = ANSWER_TONES[idx % ANSWER_TONES.length];
 
                   let optCardStyle: StyleProp<ViewStyle> = styles.optClayDefault;

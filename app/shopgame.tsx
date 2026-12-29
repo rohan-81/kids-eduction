@@ -25,6 +25,7 @@ import { AppGlobalBackground } from '../src/components/common/AppGlobalBackgroun
 import { Remote3DImage } from '../src/components/common/Remote3DImage';
 import { characterAsset } from '../src/utils/remoteAssets';
 import { CloudIcon, GlassEdge, GradientFill } from '../src/components/cloud';
+import { RupeeCoinVisual } from '../src/components/MathCardVisuals';
 import * as Art from '../src/components/art3d/Art3D';
 import { cloudColors, cloudFont, cloudShadow } from '../src/theme/cloudTheme';
 import { useCloudStyles } from '../src/components/games/useCloudStyles';
@@ -264,7 +265,6 @@ export default function ShopGameScreen() {
                 <Text style={styles.itemPriceBadge}>₹{formatPrice(item.price)}</Text>
               </View>
               <View style={styles.addBtn}>
-                <CloudIcon name="plus" size={16} color={cloudColors.navy} strokeWidth={3} />
                 <Text style={styles.addBtnText}>{tUI.addBtn}</Text>
               </View>
             </TouchableOpacity>
@@ -326,7 +326,7 @@ export default function ShopGameScreen() {
                   onPress={() => addCoin(cVal)}
                   activeOpacity={0.8}
                 >
-                  <GoldCoinIcon size={36} />
+                  <RupeeCoinVisual value={cVal as 1 | 2 | 5 | 10} size={52} language={language} />
                   <Text style={styles.coinText}>₹{formatPrice(cVal)}</Text>
                 </TouchableOpacity>
               ))}
@@ -344,17 +344,24 @@ export default function ShopGameScreen() {
               )}
             </View>
           </View>
-
-          {/* Pay Button */}
-          <TouchableOpacity
-            style={[styles.payButton, cartTotal === 0 && styles.payButtonDisabled]}
-            onPress={handlePay}
-            activeOpacity={0.8}
-          >
-            <CoinLabel align="center" size={22} textStyle={styles.payButtonText}>{tUI.checkout}</CoinLabel>
-          </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Pinned bill + pay bar (40_shop_game) */}
+      <View style={styles.payDock}>
+        <View>
+          <Text style={styles.payDockLabel}>{tUI.totalBill}</Text>
+          <Text style={styles.payDockTotal}>₹{formatPrice(cartTotal)}</Text>
+        </View>
+        {/* Pay Button */}
+        <TouchableOpacity
+          style={[styles.payButton, cartTotal === 0 && styles.payButtonDisabled]}
+          onPress={handlePay}
+          activeOpacity={0.8}
+        >
+          <CoinLabel align="center" size={22} textStyle={styles.payButtonText}>{tUI.checkout}</CoinLabel>
+        </TouchableOpacity>
+      </View>
 
       {/* Success Modal */}
       <Modal visible={successModal} transparent animationType="fade">
@@ -383,16 +390,16 @@ export default function ShopGameScreen() {
 
 const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: 'transparent' },
-  container: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 150 },
+  container: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 20 },
   missionBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF',
     borderRadius: 28,
-    paddingVertical: 16,
+    paddingVertical: 12,
     paddingLeft: 18,
-    paddingRight: 14,
-    marginBottom: 20,
+    paddingRight: 12,
+    marginBottom: 14,
     gap: 12,
     ...cloudShadow.card,
   },
@@ -406,33 +413,33 @@ const baseStyles = StyleSheet.create({
   },
   missionEmoji: { fontSize: 36 },
   missionTextCol: { flex: 1, minWidth: 0 },
-  missionTitle: { fontSize: 20, lineHeight: 27, ...cloudFont('extrabold'), color: cloudColors.navy },
-  missionSubtitle: { fontSize: 15, lineHeight: 21, ...cloudFont('medium'), color: cloudColors.grey, marginTop: 3 },
+  missionTitle: { fontSize: 18, lineHeight: 26, ...cloudFont('extrabold'), color: cloudColors.navy },
+  missionSubtitle: { fontSize: 14, lineHeight: 20, ...cloudFont('medium'), color: cloudColors.grey, marginTop: 3 },
   sectionHeading: { fontSize: 15, letterSpacing: 0.4, ...cloudFont('bold'), color: cloudColors.grey, marginBottom: 10, marginLeft: 4 },
-  shelfGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginBottom: 22 },
+  shelfGrid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: '2.2%', rowGap: 10, marginBottom: 22 },
   itemCard: {
-    width: '48%',
-    borderRadius: 28,
-    paddingVertical: 14,
-    paddingHorizontal: 10,
+    width: '31.7%',
+    borderRadius: 24,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
     alignItems: 'center',
     overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
     ...cloudShadow.small,
   },
-  item3DImage: { width: 76, height: 76, marginBottom: 6 },
+  item3DImage: { width: 62, height: 62, marginBottom: 2 },
   itemEmoji: { fontSize: 46, marginBottom: 6 },
-  itemName: { fontSize: 17, lineHeight: 24, textAlign: 'center', ...cloudFont('extrabold'), color: cloudColors.navy },
+  itemName: { fontSize: 15, lineHeight: 22, textAlign: 'center', ...cloudFont('extrabold'), color: cloudColors.navy },
   itemPricePill: {
     backgroundColor: cloudColors.navy,
     borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 3,
-    marginTop: 6,
-    marginBottom: 10,
+    marginTop: 2,
+    marginBottom: 6,
   },
-  itemPriceBadge: { fontSize: 16, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  itemPriceBadge: { fontSize: 14, ...cloudFont('extrabold'), color: '#FFFFFF' },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -440,10 +447,10 @@ const baseStyles = StyleSheet.create({
     gap: 4,
     alignSelf: 'stretch',
     backgroundColor: 'rgba(255,255,255,0.92)',
-    minHeight: 48,
-    borderRadius: 24,
+    minHeight: 36,
+    borderRadius: 18,
   },
-  addBtnText: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy },
+  addBtnText: { fontSize: 14, ...cloudFont('extrabold'), color: cloudColors.navy },
   checkoutCard: { gap: 14 },
   cartTray: {
     borderRadius: 26,
@@ -513,8 +520,8 @@ const baseStyles = StyleSheet.create({
   drawerTitle: { fontSize: 15, letterSpacing: 0.4, ...cloudFont('bold'), color: cloudColors.grey, marginBottom: 10, marginLeft: 4 },
   coinsRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginBottom: 12 },
   coinButton: {
-    width: '31.5%',
-    minHeight: 78,
+    width: '23%',
+    minHeight: 92,
     backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF',
     borderRadius: 22,
     alignItems: 'center',
@@ -537,7 +544,13 @@ const baseStyles = StyleSheet.create({
   paidAmount: { fontSize: 19, ...cloudFont('extrabold'), color: cloudColors.success },
   clearCoinsBtn: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 22, backgroundColor: cloudColors.lav },
   clearCoinsText: { fontSize: 15, color: cloudColors.navy, ...cloudFont('bold') },
-  payButton: { backgroundColor: cloudColors.peach, borderRadius: 30, minHeight: 60, ...cloudShadow.peach, justifyContent: 'center', alignItems: 'center' },
+  payDock: {
+    flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 22, paddingTop: 10, paddingBottom: 14,
+    width: '100%', maxWidth: 880, alignSelf: 'center',
+  },
+  payDockLabel: { fontSize: 13, lineHeight: 19, ...cloudFont('semibold'), color: cloudColors.grey },
+  payDockTotal: { fontSize: 22, lineHeight: 30, ...cloudFont('extrabold'), color: cloudColors.navy },
+  payButton: { flex: 1, backgroundColor: cloudColors.peach, borderRadius: 30, minHeight: 60, ...cloudShadow.peach, justifyContent: 'center', alignItems: 'center' },
   payButtonDisabled: { opacity: 0.5 },
   payButtonText: { color: cloudColors.navy, fontSize: 18, ...cloudFont('extrabold') },
   modalOverlay: {

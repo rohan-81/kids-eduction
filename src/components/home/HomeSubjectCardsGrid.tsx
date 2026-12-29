@@ -43,7 +43,7 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
   const router = useSafeRouter();
   const { width } = useWindowDimensions();
   const cardWidth: DimensionValue = width < 310 ? '100%' : width >= 768 ? '31.8%' : '48.2%';
-  const artSize = width < 360 ? 64 : width < 768 ? 76 : 88;
+  const artSize = width < 360 ? 88 : width < 768 ? 104 : 116;
 
   const subjects: { id: string; art: ImageAsset; title: string; route: AppRoute }[] = [
     { id: 'math', art: SUBJECT_CARD_ART.math, title: tr(language, { gu: 'ગણિત', hi: 'गणित', en: 'Math' }), route: '/subjects?subjectId=math' },
@@ -74,8 +74,8 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
                 <View style={[styles.arrowDot, styles.arrowDotLift]}>
                   <CloudIcon name="arrowRight" size={20} color={cloudColors.white} />
                 </View>
-                <Image source={item.art} contentFit="contain" style={{ width: artSize, height: artSize }} />
               </View>
+              <Image source={item.art} contentFit="contain" style={[styles.cardArt, { width: artSize, height: artSize }]} />
             </GlassCard>
           </CloudEntrance>
         ))}
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     rowGap: 14,
   },
   card: {
-    minHeight: 150,
+    minHeight: 146,
     justifyContent: 'space-between',
   },
   cardTitle: {
@@ -176,9 +176,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     marginTop: 6,
-    marginRight: -6,
-    marginBottom: -6,
   },
+  cardArt: { position: 'absolute', right: 6, bottom: 6 },
   arrowDot: {
     width: 44,
     height: 44,
@@ -189,7 +188,7 @@ const styles = StyleSheet.create({
     ...cloudShadow.round,
   },
   arrowDotLift: {
-    marginBottom: 6,
+    marginBottom: -2,
   },
   challengeCard: {
     width: '100%',

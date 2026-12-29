@@ -5,11 +5,9 @@ import { AppLanguage } from '../../types';
 import { HOME_CARD_ART, SUBJECT_CARD_ART } from '../../utils/imageHelper';
 import { useSafeRouter, type AppRoute } from '../../utils/navigationHelper';
 import { formatNumberDigits } from '../../utils/languageData';
-import { soundEffects } from '../../services/soundEffects';
 import { CategoryBubble, CloudEntrance } from '../cloud';
 import { cloudSpace } from '../../theme/cloudTheme';
 import type { ImageAsset } from '../../utils/remoteAssets';
-import { HomeSectionHeader } from './HomeSectionHeader';
 
 type Tri = { gu: string; hi: string; en: string };
 const tr = (lang: AppLanguage, s: Tri) => (lang === 'gu' ? s.gu : lang === 'hi' ? s.hi : s.en);
@@ -98,14 +96,6 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
 
   return (
     <View style={styles.section}>
-      <HomeSectionHeader
-        title={tr(language, { gu: 'વિષયો', hi: 'विषय', en: 'Subjects' })}
-        actionLabel={tr(language, { gu: 'બધું જુઓ', hi: 'सब देखें', en: 'See all' })}
-        onAction={() => {
-          soundEffects.playBubblePop();
-          router.push('/subjects');
-        }}
-      />
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -140,7 +130,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   art: {
-    width: 56,
-    height: 56,
+    width: 54,
+    height: 54,
   },
 });

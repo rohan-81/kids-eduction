@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
+import { StyleSheet, View, Platform, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { cloudColors, cloudHighlight, cloudShadow, cloudSizes, type CloudHighlight } from '../../theme/cloudTheme';
 import { CloudIcon } from './CloudIcon';
@@ -119,6 +119,9 @@ export interface HighlightHeadlineProps {
   numberOfLines?: number;
 }
 
+/** One Text per word: Android can mis-measure a multi-word Text in a row and drop its last word. */
+const words = (s?: string) => (s ?? '').split(/\s+/).filter(Boolean);
+
 /** H1 with one word in a tilted (-2deg) peach / lav / mint / sun block. */
 export const HighlightHeadline: React.FC<HighlightHeadlineProps> = ({
   before,
@@ -132,21 +135,21 @@ export const HighlightHeadline: React.FC<HighlightHeadlineProps> = ({
   const lang = scriptOf(`${before ?? ''}${highlight}${after ?? ''}`);
   return (
     <View style={[styles.hlRow, style]} accessibilityRole="header" accessibilityLabel={`${before ?? ''}${highlight}${after ?? ''}`.trim()}>
-      {before ? (
-        <CloudText variant={size} lang={lang} style={textStyle}>
-          {before.trimEnd()}
+      {words(before).map((w, i) => (
+        <CloudText key={`b${i}`} variant={size} lang={lang} style={textStyle} numberOfLines={1} ellipsizeMode="clip">
+          {w}
         </CloudText>
-      ) : null}
+      ))}
       <View style={[styles.hlBlock, { backgroundColor: cloudHighlight[color] }]}>
-        <CloudText variant={size} lang={lang} style={textStyle}>
+        <CloudText variant={size} lang={lang} style={textStyle} numberOfLines={1} ellipsizeMode="clip">
           {highlight}
         </CloudText>
       </View>
-      {after ? (
-        <CloudText variant={size} lang={lang} style={textStyle}>
-          {after.trimStart()}
+      {words(after).map((w, i) => (
+        <CloudText key={`a${i}`} variant={size} lang={lang} style={textStyle} numberOfLines={1} ellipsizeMode="clip">
+          {w}
         </CloudText>
-      ) : null}
+      ))}
     </View>
   );
 };
@@ -224,10 +227,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  hlRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 8, rowGap: 4 },
+  hlRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: Platform.OS === 'android' ? 4 : 8, rowGap: 2 },
   hlBlock: {
-    paddingHorizontal: 10,
-    paddingBottom: 2,
+    paddingHorizontal: 11,
+    // The line height already leaves room for matras; pull the block in a little so it hugs the word.
+    marginVertical: -2,
     borderRadius: 12,
     transform: [{ rotate: '-2deg' }],
   },

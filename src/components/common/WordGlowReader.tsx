@@ -244,6 +244,9 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
               accessibilityLabel={`Word: ${w}`}
             >
               <Text
+                // One word per pill: never let Android wrap (and hide) its last letter on a rounding error.
+                numberOfLines={1}
+                ellipsizeMode="clip"
                 style={[
                   styles.wordText,
                   cloudFont('bold', language),
@@ -282,17 +285,17 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 4,
+    gap: 2,
+    paddingVertical: 2,
   },
   wordPill: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: 30,
+    minHeight: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 14,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+    borderRadius: 12,
     backgroundColor: 'transparent',
   },
   // Word being read aloud: peach highlight block, gently tilted and lifted (P3 headline style).

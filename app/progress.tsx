@@ -916,7 +916,7 @@ const styles = StyleSheet.create({
     ...cloudFont('medium'),
   },
   metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
-  metricCard: { padding: 16, alignItems: 'center' },
+  metricCard: { padding: 12, alignItems: 'center' },
   metricCardCompact: {
     padding: 12,
   },
@@ -924,8 +924,8 @@ const styles = StyleSheet.create({
     fontSize: 24,
     marginBottom: 4,
   },
-  metricVal: { fontSize: 26, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 2, textAlign: 'center' },
-  metricIconBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  metricVal: { fontSize: 21, lineHeight: 30, ...cloudFont('extrabold'), color: cloudColors.navy, textAlign: 'center' },
+  metricIconBubble: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
   metricLabel: {
     fontSize: 15,
     ...cloudFont('extrabold'),
@@ -936,7 +936,7 @@ const styles = StyleSheet.create({
   cardSectionCompact: {
     padding: 14,
   },
-  sectionTitle: { fontSize: 22, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 4 },
+  sectionTitle: { fontSize: 19, lineHeight: 28, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 2 },
   sectionSub: {
     fontSize: 15,
     color: cloudColors.grey,
@@ -1373,32 +1373,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     ...cloudFont('medium'),
   },
-  guestProgressBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: cloudColors.sun,
-    borderWidth: 2,
-    borderColor: '#FDE68A',
-    borderRadius: 18,
-    padding: 14,
-    marginBottom: spacing.md,
-  },
+  guestProgressBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: cloudColors.sun, borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 24, padding: 12, marginBottom: 12 },
   guestProgressIcon: {
     fontSize: 24,
     marginRight: 10,
   },
-  guestProgressTitle: {
-    fontSize: 15,
-    ...cloudFont('bold'),
-    color: '#78350F',
-    marginBottom: 2,
-  },
-  guestProgressSub: {
-    fontSize: 15,
-    color: cloudColors.goldInk,
-    lineHeight: 18,
-    ...cloudFont('bold'),
-  },
+  guestProgressTitle: { fontSize: 14, lineHeight: 20, ...cloudFont('bold'), color: cloudColors.navy },
+  guestProgressSub: { fontSize: 12.5, lineHeight: 18, ...cloudFont('medium'), color: cloudColors.grey },
   guestProgressBtn: {
     backgroundColor: cloudColors.indigo,
     paddingHorizontal: 12,

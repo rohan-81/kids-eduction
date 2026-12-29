@@ -2,7 +2,6 @@ import { accessibilityText } from '../../localization/accessibility';
 import React, { useEffect, useRef, useState, type ComponentRef } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   Modal,
   Pressable,
@@ -14,6 +13,8 @@ import {
 import { ClaySquash as TouchableOpacity } from '../stickers/ClaySquash';
 import Svg, { Defs, Mask, Rect, Circle, RadialGradient, Stop } from 'react-native-svg';
 import type { AppLanguage } from '../../types';
+import { ScriptText as Text } from './ScriptText';
+import { cloudButtonFace, cloudButtonText, cloudColors, cloudFont, cloudModal } from '../../theme/cloudTheme';
 import { GlobeIcon } from '../fun';
 
 export interface SpotlightRect {
@@ -181,15 +182,15 @@ export const LanguageSpotlightTutorial: React.FC<LanguageSpotlightTutorialProps>
               <Circle cx={cx} cy={cy} r={spotRadius} fill="black" />
             </Mask>
             <RadialGradient id="langSpotAura" cx="50%" cy="50%" r="50%">
-              <Stop offset="62%" stopColor="#38BDF8" stopOpacity="0" />
-              <Stop offset="82%" stopColor="#38BDF8" stopOpacity="0.34" />
+              <Stop offset="62%" stopColor="#F9A877" stopOpacity="0" />
+              <Stop offset="82%" stopColor="#F9A877" stopOpacity="0.34" />
               <Stop offset="100%" stopColor="#2B2757" stopOpacity="0" />
             </RadialGradient>
           </Defs>
           <Rect
             width="100%"
             height="100%"
-            fill="rgba(15, 23, 42, 0.66)"
+            fill="rgba(31, 35, 64, 0.62)"
             mask="url(#langSpotMask)"
           />
           <Circle cx={cx} cy={cy} r={spotRadius + 16} fill="url(#langSpotAura)" />
@@ -240,7 +241,7 @@ export const LanguageSpotlightTutorial: React.FC<LanguageSpotlightTutorialProps>
           ]}
         >
           <View style={styles.livePillMirror}>
-            <GlobeIcon size={13} color="#0284C7" />
+            <GlobeIcon size={13} color="#6E6AE0" />
             <Text style={styles.livePillMirrorText}>{currentLangMeta.short}</Text>
           </View>
         </TouchableOpacity>
@@ -274,7 +275,7 @@ export const LanguageSpotlightTutorial: React.FC<LanguageSpotlightTutorialProps>
         >
           <View style={styles.cardTopRow}>
             <View style={styles.badgePill}>
-              <GlobeIcon size={13} color="#0284C7" />
+              <GlobeIcon size={13} color="#6E6AE0" />
               <Text style={styles.badgeText}>
                 {language === 'gu' ? 'ઝડપી ટિપ' : language === 'hi' ? 'त्वरित सुझाव' : 'Quick Tip'}
               </Text>
@@ -332,44 +333,31 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   webBlurLayer: {
-    backgroundColor: 'rgba(15, 23, 42, 0.16)',
+    backgroundColor: 'rgba(31, 35, 64, 0.16)',
   },
   pulseRing: {
     position: 'absolute',
     borderWidth: 3,
-    borderColor: '#FACC15',
+    borderColor: cloudColors.peach,
   },
   spotCircleHitbox: {
     position: 'absolute',
     borderWidth: 3,
-    borderColor: '#FACC15',
+    borderColor: cloudColors.peach,
     backgroundColor: 'rgba(255, 255, 255, 0.14)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FACC15',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7,
-    shadowRadius: 12,
-    elevation: 10,
   },
   livePillMirror: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: 6,
+    height: 48,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
+    paddingHorizontal: 14,
+    borderRadius: 24,
   },
-  livePillMirrorText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#2B2757',
-  },
+  livePillMirrorText: { ...cloudFont('extrabold'), fontSize: 15, color: cloudColors.navy },
   pointerWrap: {
     position: 'absolute',
   },
@@ -377,127 +365,50 @@ const styles = StyleSheet.create({
     fontSize: 24,
   },
   tooltipCard: {
+    ...cloudModal.card,
     position: 'absolute',
-    backgroundColor: '#FFF9F0',
-    borderRadius: 26,
-    padding: 16,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.28,
-    shadowRadius: 18,
-    elevation: 12,
-    borderBottomWidth: 7,
-    borderBottomColor: '#E8D3B4',
+    borderRadius: 30,
+    padding: 18,
   },
   cardTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 10,
   },
   badgePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: '#E0F2FE',
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderBottomWidth: 4,
-    borderBottomColor: '#65C0FD',
-  },
-  badgeText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
-  },
-  skipText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
-  },
-  titleText: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: '#2B2757',
-    marginBottom: 5,
-  },
-  descText: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: '#5F5A8E',
-    fontWeight: '500',
-    marginBottom: 12,
-  },
-  livePreviewBox: {
-    backgroundColor: '#FFFFFF',
+    gap: 6,
+    height: 28,
+    backgroundColor: cloudColors.lav,
+    paddingHorizontal: 11,
     borderRadius: 14,
-    padding: 10,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    marginBottom: 12,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
   },
-  livePreviewLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0284C7',
-    textAlign: 'center',
-    marginBottom: 8,
-  },
+  badgeText: { ...cloudFont('bold'), fontSize: 13, color: cloudColors.indigoBottom },
+  skipText: { ...cloudFont('bold'), fontSize: 14, color: cloudColors.grey },
+  titleText: { ...cloudFont('extrabold'), fontSize: 19, lineHeight: 27, color: cloudColors.navy, marginBottom: 4 },
+  descText: { ...cloudFont('medium'), fontSize: 14, lineHeight: 20, color: cloudColors.grey, marginBottom: 14 },
+  livePreviewBox: { marginBottom: 14 },
+  livePreviewLabel: { ...cloudFont('bold'), fontSize: 14, color: cloudColors.indigoBottom, textAlign: 'center', marginBottom: 8 },
   chipsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 6,
+    gap: 4,
+    padding: 4,
+    borderRadius: 22,
+    backgroundColor: cloudColors.lav,
   },
   langChip: {
     flex: 1,
-    paddingVertical: 9,
-    paddingHorizontal: 6,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#E3D8F1',
+    height: 42,
+    borderRadius: 18,
     alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E3D8F1',
+    justifyContent: 'center',
   },
-  langChipActive: {
-    backgroundColor: '#5CC6FF',
-    borderColor: '#8ED7FF',
-    borderBottomColor: '#2D93D6',
-  },
-  langChipText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#3D3870',
-  },
-  langChipTextActive: {
-    color: '#0B4A75',
-  },
-  switchedNotice: {
-    marginTop: 8,
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#059669',
-    textAlign: 'center',
-  },
-  doneBtn: {
-    backgroundColor: '#7FD86C',
-    borderRadius: 20,
-    paddingVertical: 13,
-    alignItems: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A835',
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-  },
-  doneBtnText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#1F5A14',
-  },
+  langChipActive: { backgroundColor: cloudColors.navy },
+  langChipText: { ...cloudFont('bold'), fontSize: 14, color: cloudColors.grey },
+  langChipTextActive: { color: '#FFFFFF' },
+  switchedNotice: { ...cloudFont('bold'), marginTop: 8, fontSize: 14, color: '#2FA472', textAlign: 'center' },
+  doneBtn: { ...cloudButtonFace('peach', 50) },
+  doneBtnText: { ...cloudButtonText('peach') },
 });

@@ -4,7 +4,9 @@ import {
   AuthLockIcon,
   AuthEyeOpenIcon,
   AuthEyeClosedIcon,
+  AuthHeadline,
   AuthHero,
+  AuthTabs,
   authCloudStyles,
 } from '../src/components/AuthIcons';
 import React, { useState, useRef, useEffect } from 'react';
@@ -18,6 +20,7 @@ import {
   Animated,
   ActivityIndicator,
   Modal,
+  useWindowDimensions,
 } from 'react-native';
 import { ScriptText as Text } from '../src/components/home/ScriptText';
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
@@ -129,6 +132,7 @@ export default function LoginScreen() {
   const slideAnim = useRef(new Animated.Value(20)).current;
   const floatAnim = useRef(new Animated.Value(0)).current;
   const reduceMotion = useReduceMotion();
+  const { height: windowHeight } = useWindowDimensions();
 
   useEffect(() => {
     Animated.parallel([
@@ -286,6 +290,9 @@ export default function LoginScreen() {
     router.replace('/home');
   };
 
+  // Badge shrinks on short phones so every button stays on the first screen.
+  const heroSize = Math.round(Math.max(96, Math.min(164, windowHeight * 0.18)));
+
   if (!isAppLoading && isAuthenticated) {
     return null;
   }
@@ -347,10 +354,10 @@ export default function LoginScreen() {
                 },
               ]}
             >
-              <AuthHero size={140} />
+              <AuthHero size={heroSize} />
             </Animated.View>
 
-            <Text style={styles.title}>{t('auth.loginTitle')}</Text>
+            <AuthHeadline title={t('auth.loginTitle')} />
             <Text style={styles.subtitle}>{t('auth.loginSubtitle')}</Text>
           </Animated.View>
 
@@ -364,6 +371,17 @@ export default function LoginScreen() {
               },
             ]}
           >
+            <AuthTabs
+              active="login"
+              loginLabel={t('auth.loginBtn')}
+              registerLabel={t('auth.registerBtn')}
+              disabled={isLoading}
+              onSwitch={() => {
+                soundEffects.playBubblePop();
+                router.push('/register');
+              }}
+            />
+
             {/* Already Logged In Notice */}
             {isAuthenticated && (
               <View style={styles.alreadyLoggedInBanner}>
@@ -393,7 +411,6 @@ export default function LoginScreen() {
             <WebForm testID="login-form">
             {/* Username or Email Input */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{t('auth.usernameOrEmail')}</Text>
               <View style={[styles.inputContainer, isUserFieldError && styles.inputContainerError]}>
                 <View style={styles.fieldIconWrap}><AuthUserIcon size={20} color={isUserFieldError ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
@@ -406,6 +423,7 @@ export default function LoginScreen() {
                       : 'e.g. sarah_parent or sarah@email.com'
                   }
                   placeholderTextColor={cloudColors.hint}
+                  accessibilityLabel={t('auth.usernameOrEmail')}
                   value={username}
                   autoComplete="username"
                   textContentType="username"
@@ -422,7 +440,6 @@ export default function LoginScreen() {
 
             {/* Password Input */}
             <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>{t('auth.password')}</Text>
               <View style={[styles.inputContainer, isPasswordFieldError && styles.inputContainerError]}>
                 <View style={styles.fieldIconWrap}><AuthLockIcon size={20} color={isPasswordFieldError ? cloudColors.heart : cloudColors.hint} /></View>
                 <TextInput
@@ -435,6 +452,7 @@ export default function LoginScreen() {
                       : 'Enter your password'
                   }
                   placeholderTextColor={cloudColors.hint}
+                  accessibilityLabel={t('auth.password')}
                   value={password}
                   autoComplete="current-password"
                   textContentType="password"
@@ -501,55 +519,51 @@ export default function LoginScreen() {
               )}
             </View>
 
-            {GOOGLE_WEB_CLIENT_ID ? (
-            <TouchableOpacity
-              disabled={isLoading}
-              onPress={handleGoogleSignIn}
-              activeOpacity={0.85}
-              style={styles.googleButton}
-            >
-              <Text style={styles.googleBadge}>G</Text>
-              <Text style={styles.googleButtonText}>
-                {language === 'gu'
-                  ? 'Google સાથે આગળ વધો'
-                  : language === 'hi'
-                  ? 'Google से जारी रखें'
-                  : 'Continue with Google'}
-              </Text>
-            </TouchableOpacity>
-            ) : null}
+            <View style={styles.orRow}>
+              <View style={styles.orLine} />
+              <Text style={styles.orText}>{language === 'gu' ? 'અથવા' : language === 'hi' ? 'या' : 'or continue with'}</Text>
+              <View style={styles.orLine} />
+            </View>
 
-            {/* Register Link */}
-            <View style={styles.switchAuthRow}>
-              <Text style={styles.switchAuthPrompt}>{t('auth.dontHaveAccount')}</Text>
-              <TouchableOpacity
-                disabled={isLoading}
-                onPress={() => {
-                  soundEffects.playBubblePop();
-                  router.push('/register');
-                }}
-                activeOpacity={0.7}
-              >
-                <Text style={styles.switchAuthLink}>{t('auth.registerBtn')}</Text>
-              </TouchableOpacity>
+            {/* Google + Continue as Guest */}
+            <View style={styles.altRow}>
+              {GOOGLE_WEB_CLIENT_ID ? (
+                <TouchableOpacity
+                    disabled={isLoading}
+                    onPress={handleGoogleSignIn}
+                    activeOpacity={0.85}
+                    accessibilityRole="button"
+                    style={[styles.altHalf, styles.googleButton]}
+                    accessibilityLabel={
+                      language === 'gu'
+                        ? 'Google સાથે આગળ વધો'
+                        : language === 'hi'
+                        ? 'Google से जारी रखें'
+                        : 'Continue with Google'
+                    }
+                >
+                  <Text style={styles.googleBadge}>G</Text>
+                  <Text style={styles.googleButtonText}>Google</Text>
+                </TouchableOpacity>
+              ) : null}
+              <View style={styles.altHalf}>
+                <GhostButton
+                  disabled={isLoading}
+                  style={styles.guestButton}
+                  onPress={handleContinueAsGuest}
+                  icon={<UserIcon size={18} color={cloudColors.navy} />}
+                  fullWidth
+                  label={
+                    language === 'gu'
+                      ? 'હમણાં માટે મહેમાન તરીકે રમો'
+                      : language === 'hi'
+                      ? 'अभी के लिए अतिथि के रूप में खेलें'
+                      : 'Play as Guest for Now'
+                  }
+                />
+              </View>
             </View>
           </Animated.View>
-
-          {/* Continue as Guest Button */}
-          <GhostButton
-            disabled={isLoading}
-            style={styles.guestButton}
-            onPress={handleContinueAsGuest}
-            icon={<UserIcon size={18} color={cloudColors.navy} />}
-            fullWidth
-            label={
-              language === 'gu'
-                ? 'હમણાં માટે મહેમાન તરીકે રમો'
-                : language === 'hi'
-                ? 'अभी के लिए अतिथि के रूप में खेलें'
-                : 'Play as Guest for Now'
-            }
-          />
 
           <TouchableOpacity
             style={styles.privacyFooterBtn}

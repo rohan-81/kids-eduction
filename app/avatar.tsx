@@ -17,7 +17,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
-import { kidRadii, kidPalette, kidTones, clayShadow } from '../src/theme/kidTheme';
+import { kidRadii, kidPalette, clayShadow } from '../src/theme/kidTheme';
+import { cloudTones as kidTones } from '../src/theme/cloudTheme';
 import { KidModal } from '../src/components/fun';
 import { ClayButton } from '../src/components/clay';
 import { useApp } from '../src/context/AppContext';
@@ -128,7 +129,7 @@ export default function AvatarScreen() {
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
   const itemCardWidth: `${number}%` =
-    width >= 900 ? '23.8%' : width >= 640 ? '31.8%' : width < 310 ? '100%' : '48.2%';
+    width >= 900 ? '23.8%' : width >= 640 ? '31.8%' : width < 310 ? '48%' : '31%';
 
   const { progress, updateProgress, spendCoins, speak, language, ageGroup, setAgeGroup, activeProfileId } = useApp();
 
@@ -319,100 +320,8 @@ export default function AvatarScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        {/* 1. EDITABLE KID IDENTITY CARD WITH 3D BORDER */}
-        <ClayPanel tone={clayCream} radius={28} lip={7} style={styles.profileOuter} faceStyle={styles.profileCard}>
-          <View style={styles.profileCardHeader}>
-            <View style={styles.profileBadgePill}>
-              <Text style={styles.profileBadgePillText}>{standardBadgeLabel}</Text>
-            </View>
-
-            <TouchableOpacity
-              style={[styles.editProfileBtn, cloudShadow.small]}
-              onPress={handleOpenEditModal}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.editProfileBtnText}>
-                {language === 'gu' ? 'પ્રોફાઇલ એડિટ કરો' : language === 'hi' ? 'प्रोफ़ाइल एडिट करें' : 'Edit Profile'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <Text style={styles.childNameTitle} numberOfLines={1}>{fullName}</Text>
-          <Text style={styles.childNameSub}>
-            {language === 'gu' ? 'સુપર સ્ટાર શીખનાર' : language === 'hi' ? 'सुपर स्टार विद्यार्थी' : 'Super Star Learning Explorer'}
-          </Text>
-
-          {/* Date of Birth (DOB) & Age Badge - Tapping opens visual Date Picker directly */}
-          <TouchableOpacity
-            style={[styles.dobPillRow, cloudShadow.small]}
-            onPress={() => {
-              soundEffects.playBubblePop();
-              setIsDatePickerOpen(true);
-            }}
-            activeOpacity={0.85}
-          >
-            <Art.GiftArt size={23} />
-            <View style={styles.dobPillTextCol}>
-              {dob ? (
-                <Text style={styles.dobPillTitle}>
-                  {language === 'gu' ? 'જન્મ તારીખ: ' : language === 'hi' ? 'जन्म तिथि: ' : 'Birthday: '}
-                  <Text style={styles.dobPillHighlight}>{formatNumberDigits(dob, language)}</Text>
-                  {childAge !== null ? (
-                    language === 'gu'
-                      ? ` • ${formatNumberDigits(childAge, language)} વર્ષ`
-                      : language === 'hi'
-                        ? ` • ${formatNumberDigits(childAge, language)} वर्ष`
-                        : ` • ${childAge} Yrs Old`
-                  ) : ''}
-                </Text>
-              ) : (
-                <Text style={styles.dobPillPlaceholder}>
-                  {language === 'gu' ? 'જન્મ તારીખ પસંદ કરો' : language === 'hi' ? 'जन्म तिथि चुनें' : 'Select Date of Birth'}
-                </Text>
-              )}
-            </View>
-            <Art.CalendarArt size={18} />
-          </TouchableOpacity>
-
-          {/* Favorite Theme Color Dots */}
-          <View style={styles.colorPickerRow}>
-            <Text style={styles.colorPickerLabel}>
-              {language === 'gu' ? 'મનગમતો રંગ:' : language === 'hi' ? 'पसंदीदा रंग:' : 'Favorite Theme:'}
-            </Text>
-            <View style={styles.colorDotsContainer}>
-              {THEME_COLORS.map((c) => {
-                const isSelected = favColor === c.color;
-                return (
-                  <TouchableOpacity hitSlop={{ top: 11, bottom: 11, left: 5, right: 5 }}
-                    key={c.id}
-                    style={[
-                      styles.colorDot,
-                      { backgroundColor: c.color },
-                      isSelected && styles.colorDotSelected,
-                    ]}
-                    onPress={() => handleSelectColor(c.color)}
-                    activeOpacity={0.8}
-                  >
-                    {isSelected && <Glyph name="check" size={14} color={'#FFFFFF'} strokeWidth={3} />}
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
-        </ClayPanel>
-
         {/* 2. 3D CARTOON AVATAR HERO STAGE */}
         <ClayPanel radius={30} lip={8} style={styles.stageOuter} faceStyle={styles.avatarStage} >
-          {/* Top Bar: Centered Studio Badge */}
-          <View style={styles.stageHeaderRow}>
-            <View style={styles.stageHeaderPill}>
-              <Glyph name="sparkle" size={13} color="#7457DA" strokeWidth={2.8} />
-              <Text style={styles.stageHeaderPillText}>
-                {language === 'gu' ? 'સાથીદાર સ્ટુડિયો' : language === 'hi' ? 'साथीदार स्टूडियो' : 'Buddy Studio'}
-              </Text>
-            </View>
-          </View>
-
           {/* Interactive Speech Bubble with down-pointing tail */}
           <TouchableOpacity
             style={[styles.speechBubble, cloudShadow.small]}
@@ -424,7 +333,7 @@ export default function AvatarScreen() {
             <View style={styles.speechBubbleContent}>
               <Text style={styles.speechBubbleText}>{greetingSpeech}</Text>
               <View style={styles.speechBubbleSoundBadge}>
-                <Glyph name="volume" size={13} color="#0284C7" strokeWidth={2.8} />
+                <Glyph name="volume" size={13} color={cloudColors.indigo} strokeWidth={2.8} />
               </View>
             </View>
             <View style={styles.speechBubbleTail} />
@@ -445,13 +354,13 @@ export default function AvatarScreen() {
             <View style={styles.pedestalHalo}>
               {/* Crisp Vector Sparkle Accents */}
               <View style={styles.haloSparkleTL} pointerEvents="none">
-                <Glyph name="sparkle" size={16} color="#F59E0B" strokeWidth={2.5} />
+                <Glyph name="sparkle" size={16} color={cloudColors.gold} strokeWidth={2.5} />
               </View>
               <View style={styles.haloSparkleTR} pointerEvents="none">
                 <Art.StarArt size={18} />
               </View>
               <View style={styles.haloSparkleBL} pointerEvents="none">
-                <Glyph name="sparkle" size={14} color="#38BDF8" strokeWidth={2.5} />
+                <Glyph name="sparkle" size={14} color={cloudColors.indigo} strokeWidth={2.5} />
               </View>
 
               {/* 3D Golden Podium Ring */}
@@ -515,68 +424,7 @@ export default function AvatarScreen() {
             </View>
           </TouchableOpacity>
 
-          <Text style={styles.stageTitle}>
-            {language === 'gu' ? 'તમારો ક્યૂટ સાથીદાર' : language === 'hi' ? 'आपका प्यारा साथीदार' : 'Your Cute Learning Companion'}
-          </Text>
-
-          <View style={styles.stageHintPill}>
-            <Glyph name="volume" size={12} color="#0284C7" strokeWidth={2.6} />
-            <Text style={styles.stageHint}>
-              {language === 'gu' ? 'અવાજ સાંભળવા સાથી પર ટચ કરો!' : language === 'hi' ? 'आवाज़ सुनने के लिए साथी पर टैप करें!' : 'Tap buddy to hear friendly greeting!'}
-            </Text>
-          </View>
         </ClayPanel>
-
-        {/* 3. 4 BIG 3D METRIC ACHIEVEMENTS BLOCKS */}
-        <View style={styles.statsGrid}>
-          <CloudBlock tone="yellow" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
-            <View style={styles.statIconWrap}>
-              <Art.StarArt size={30} />
-            </View>
-            <Text style={styles.statNumber}>
-              {formatNumberDigits(progress.stars || 0, language)}
-            </Text>
-            <Text style={styles.statLabel}>
-              {language === 'gu' ? 'કુલ તારા' : language === 'hi' ? 'कुल सितारे' : 'Stars'}
-            </Text>
-          </CloudBlock>
-
-          <CloudBlock tone="orange" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
-            <View style={styles.statIconWrap}>
-              <GoldCoinIcon size={30} />
-            </View>
-            <Text style={styles.statNumber}>
-              {formatNumberDigits(progress.coins || 0, language)}
-            </Text>
-            <Text style={styles.statLabel}>
-              {language === 'gu' ? 'સોનાના સિક્કા' : language === 'hi' ? 'सोने के सिक्के' : 'Coins'}
-            </Text>
-          </CloudBlock>
-
-          <CloudBlock tone="green" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
-            <View style={styles.statIconWrap}>
-              <Art.TreasureMapArt size={30} />
-            </View>
-            <Text style={styles.statNumber}>
-              {formatNumberDigits(progress.adventureLevel || 1, language)}
-            </Text>
-            <Text style={styles.statLabel}>
-              {language === 'gu' ? 'લેવલ પાર' : language === 'hi' ? 'स्तर पार' : 'Level'}
-            </Text>
-          </CloudBlock>
-
-          <CloudBlock tone="pink" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
-            <View style={styles.statIconWrap}>
-              <Art.BookArt size={30} />
-            </View>
-            <Text style={[styles.statNumber, { color: '#9D174D' }]}>
-              {formatNumberDigits(progress.completedLessons?.length || 0, language)}
-            </Text>
-            <Text style={styles.statLabel}>
-              {language === 'gu' ? 'પાઠ પૂરા' : language === 'hi' ? 'पाठ पूर्ण' : 'Lessons'}
-            </Text>
-          </CloudBlock>
-        </View>
 
         {/* 4. DRESS-UP CLOSET TABS */}
         <View style={styles.sectionHeaderRow}>
@@ -715,7 +563,7 @@ export default function AvatarScreen() {
         {/* 5. QUICK REWARD ACTIONS */}
         <View style={styles.quickActionsContainer}>
           <TouchableOpacity
-            style={[styles.actionCardBtn, { backgroundColor: '#FEF9C3', borderColor: '#FACC15', borderBottomColor: '#CA8A04' }]}
+            style={[styles.actionCardBtn, { backgroundColor: cloudColors.sun, borderColor: '#FFFFFF' }]}
             onPress={() => {
               soundEffects.playLevelUp();
               router.push('/certificate');
@@ -732,10 +580,143 @@ export default function AvatarScreen() {
               </Text>
             </View>
             <View style={styles.actionCardArrow}>
-              <Glyph name="next" size={18} color="#A16207" strokeWidth={2.8} />
+              <Glyph name="next" size={18} color={cloudColors.navy} strokeWidth={2.8} />
             </View>
           </TouchableOpacity>
         </View>
+        {/* 1. EDITABLE KID IDENTITY CARD WITH 3D BORDER */}
+        <ClayPanel tone={clayCream} radius={28} lip={7} style={styles.profileOuter} faceStyle={styles.profileCard}>
+          <View style={styles.profileCardHeader}>
+            <View style={styles.profileBadgePill}>
+              <Text style={styles.profileBadgePillText}>{standardBadgeLabel}</Text>
+            </View>
+
+            <TouchableOpacity
+              style={[styles.editProfileBtn, cloudShadow.small]}
+              onPress={handleOpenEditModal}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.editProfileBtnText}>
+                {language === 'gu' ? 'પ્રોફાઇલ એડિટ કરો' : language === 'hi' ? 'प्रोफ़ाइल एडिट करें' : 'Edit Profile'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <Text style={styles.childNameTitle} numberOfLines={1}>{fullName}</Text>
+          <Text style={styles.childNameSub}>
+            {language === 'gu' ? 'સુપર સ્ટાર શીખનાર' : language === 'hi' ? 'सुपर स्टार विद्यार्थी' : 'Super Star Learning Explorer'}
+          </Text>
+
+          {/* Date of Birth (DOB) & Age Badge - Tapping opens visual Date Picker directly */}
+          <TouchableOpacity
+            style={[styles.dobPillRow, cloudShadow.small]}
+            onPress={() => {
+              soundEffects.playBubblePop();
+              setIsDatePickerOpen(true);
+            }}
+            activeOpacity={0.85}
+          >
+            <Art.GiftArt size={23} />
+            <View style={styles.dobPillTextCol}>
+              {dob ? (
+                <Text style={styles.dobPillTitle}>
+                  {language === 'gu' ? 'જન્મ તારીખ: ' : language === 'hi' ? 'जन्म तिथि: ' : 'Birthday: '}
+                  <Text style={styles.dobPillHighlight}>{formatNumberDigits(dob, language)}</Text>
+                  {childAge !== null ? (
+                    language === 'gu'
+                      ? ` • ${formatNumberDigits(childAge, language)} વર્ષ`
+                      : language === 'hi'
+                        ? ` • ${formatNumberDigits(childAge, language)} वर्ष`
+                        : ` • ${childAge} Yrs Old`
+                  ) : ''}
+                </Text>
+              ) : (
+                <Text style={styles.dobPillPlaceholder}>
+                  {language === 'gu' ? 'જન્મ તારીખ પસંદ કરો' : language === 'hi' ? 'जन्म तिथि चुनें' : 'Select Date of Birth'}
+                </Text>
+              )}
+            </View>
+            <Art.CalendarArt size={18} />
+          </TouchableOpacity>
+
+          {/* Favorite Theme Color Dots */}
+          <View style={styles.colorPickerRow}>
+            <Text style={styles.colorPickerLabel}>
+              {language === 'gu' ? 'મનગમતો રંગ:' : language === 'hi' ? 'पसंदीदा रंग:' : 'Favorite Theme:'}
+            </Text>
+            <View style={styles.colorDotsContainer}>
+              {THEME_COLORS.map((c) => {
+                const isSelected = favColor === c.color;
+                return (
+                  <TouchableOpacity hitSlop={{ top: 11, bottom: 11, left: 5, right: 5 }}
+                    key={c.id}
+                    style={[
+                      styles.colorDot,
+                      { backgroundColor: c.color },
+                      isSelected && styles.colorDotSelected,
+                    ]}
+                    onPress={() => handleSelectColor(c.color)}
+                    activeOpacity={0.8}
+                  >
+                    {isSelected && <Glyph name="check" size={14} color={'#FFFFFF'} strokeWidth={3} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+        </ClayPanel>
+
+        {/* 3. 4 BIG 3D METRIC ACHIEVEMENTS BLOCKS */}
+        <View style={styles.statsGrid}>
+          <CloudBlock tone="yellow" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+            <View style={styles.statIconWrap}>
+              <Art.StarArt size={30} />
+            </View>
+            <Text style={styles.statNumber}>
+              {formatNumberDigits(progress.stars || 0, language)}
+            </Text>
+            <Text style={styles.statLabel}>
+              {language === 'gu' ? 'કુલ તારા' : language === 'hi' ? 'कुल सितारे' : 'Stars'}
+            </Text>
+          </CloudBlock>
+
+          <CloudBlock tone="orange" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+            <View style={styles.statIconWrap}>
+              <GoldCoinIcon size={30} />
+            </View>
+            <Text style={styles.statNumber}>
+              {formatNumberDigits(progress.coins || 0, language)}
+            </Text>
+            <Text style={styles.statLabel}>
+              {language === 'gu' ? 'સોનાના સિક્કા' : language === 'hi' ? 'सोने के सिक्के' : 'Coins'}
+            </Text>
+          </CloudBlock>
+
+          <CloudBlock tone="green" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+            <View style={styles.statIconWrap}>
+              <Art.TreasureMapArt size={30} />
+            </View>
+            <Text style={styles.statNumber}>
+              {formatNumberDigits(progress.adventureLevel || 1, language)}
+            </Text>
+            <Text style={styles.statLabel}>
+              {language === 'gu' ? 'લેવલ પાર' : language === 'hi' ? 'स्तर पार' : 'Level'}
+            </Text>
+          </CloudBlock>
+
+          <CloudBlock tone="pink" radius={22} lip={5} style={styles.statOuter} faceStyle={styles.statBox}>
+            <View style={styles.statIconWrap}>
+              <Art.BookArt size={30} />
+            </View>
+            <Text style={[styles.statNumber, { color: cloudColors.navy }]}>
+              {formatNumberDigits(progress.completedLessons?.length || 0, language)}
+            </Text>
+            <Text style={styles.statLabel}>
+              {language === 'gu' ? 'પાઠ પૂરા' : language === 'hi' ? 'पाठ पूर्ण' : 'Lessons'}
+            </Text>
+          </CloudBlock>
+        </View>
+
       </ScrollView>
 
       {/* EDIT PROFILE (NAME & DOB) MODAL */}
@@ -936,14 +917,9 @@ const styles = StyleSheet.create({
   profileBadgePillText: { fontSize: 14, ...cloudFont('bold'), color: cloudColors.indigoBottom },
   editProfileBtn: { backgroundColor: cloudColors.navy, paddingHorizontal: 16, minHeight: 44, justifyContent: 'center', borderRadius: 999, },
   editProfileBtnText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },
-  childNameTitle: { fontSize: 28, ...cloudFont('extrabold'), color: cloudColors.navy, marginBottom: 2 },
-  childNameSub: {
-    fontSize: 15,
-    ...cloudFont('bold'),
-    color: cloudColors.grey,
-    marginBottom: 8,
-  },
-  dobPillRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#FFFFFF', borderRadius: 18, paddingHorizontal: 12, paddingVertical: 10, marginBottom: 12, gap: 8, },
+  childNameTitle: { fontSize: 22, lineHeight: 32, ...cloudFont('extrabold'), color: cloudColors.navy },
+  childNameSub: { fontSize: 13.5, lineHeight: 20, ...cloudFont('medium'), color: cloudColors.grey, marginBottom: 8 },
+  dobPillRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8, marginBottom: 6, gap: 8 },
   dobPillIcon: {
     fontSize: 18,
   },
@@ -1005,7 +981,7 @@ const styles = StyleSheet.create({
   },
 
   /* 2. AVATAR STAGE */
-  avatarStage: { padding: 18, paddingBottom: 20, alignItems: 'center', position: 'relative', overflow: 'hidden' },
+  avatarStage: { padding: 14, alignItems: 'center', position: 'relative', overflow: 'hidden' },
   stageHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'center',
@@ -1030,7 +1006,7 @@ const styles = StyleSheet.create({
     color: cloudColors.indigoBottom,
     letterSpacing: 0.3,
   },
-  speechBubble: { backgroundColor: '#FFFFFF', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 22, borderWidth: 2, borderColor: '#FFFFFF', marginBottom: 16, maxWidth: '96%', position: 'relative', alignItems: 'center' },
+  speechBubble: { backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 7, borderRadius: 20, marginBottom: 8, maxWidth: '96%', position: 'relative', alignItems: 'center' },
   speechBubbleContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1063,12 +1039,7 @@ const styles = StyleSheet.create({
     borderColor: cloudColors.indigo,
     transform: [{ rotate: '45deg' }],
   },
-  avatarFigure: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 18,
-    marginBottom: 10,
-  },
+  avatarFigure: { alignItems: 'center', justifyContent: 'center', marginTop: 14 },
   pedestalHalo: { width: 168, height: 168, borderRadius: 84, backgroundColor: 'rgba(124,121,230,0.16)', borderWidth: 0, alignItems: 'center', justifyContent: 'center', position: 'relative' },
   haloSparkleTL: {
     position: 'absolute',
@@ -1095,17 +1066,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#BAE6FD',
   },
-  avatarCirclePedestal: {
-    width: 136,
-    height: 136,
-    borderRadius: 68,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 4,
-    borderColor: '#FBBF24',
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
+  avatarCirclePedestal: { width: 136, height: 136, borderRadius: 68, backgroundColor: '#FFFFFF', borderWidth: 4, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', position: 'relative', ...cloudShadow.small },
   pedestalSkyBackdrop: {
     width: 124,
     height: 124,
@@ -1124,12 +1085,7 @@ const styles = StyleSheet.create({
     height: 124,
     borderRadius: 62,
   },
-  closet3DThumb: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    marginBottom: 4,
-  },
+  closet3DThumb: { width: 68, height: 68 },
   hatContainer: {
     position: 'absolute',
     top: -22,
@@ -1186,7 +1142,7 @@ const styles = StyleSheet.create({
 
   /* 3. METRIC STATS BLOCKS */
   statsGrid: { flexDirection: 'row', gap: 8, marginBottom: 14 },
-  statBox: { paddingVertical: 12, alignItems: 'center' },
+  statBox: { paddingVertical: 10, paddingHorizontal: 3, alignItems: 'center' },
   statBoxStars: {
     backgroundColor: cloudColors.sun,
     borderColor: '#FCD34D',
@@ -1203,19 +1159,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#FDF2F8',
     borderColor: '#F472B6',
   },
-  statIconWrap: { marginBottom: 4, width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
-  statNumber: { fontSize: 22, ...cloudFont('extrabold'), color: cloudColors.navy },
-  statLabel: { fontSize: 15, ...cloudFont('extrabold'), color: cloudColors.navy, marginTop: 1 },
+  statIconWrap: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  statNumber: { fontSize: 20, lineHeight: 28, ...cloudFont('extrabold'), color: cloudColors.navy },
+  statLabel: { fontSize: 12, lineHeight: 17, ...cloudFont('semibold'), color: cloudColors.navy, textAlign: 'center' },
 
   /* 4. DRESS-UP TABS & GRID */
   sectionHeaderRow: {
     marginBottom: 8,
   },
-  sectionHeading: {
-    fontSize: 15,
-    ...cloudFont('bold'),
-    color: cloudColors.navy,
-  },
+  sectionHeading: { fontSize: 17, lineHeight: 25, ...cloudFont('extrabold'), color: cloudColors.navy },
   tabsRow: {
     flexDirection: 'row',
     gap: 4,
@@ -1226,9 +1178,9 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     marginBottom: spacing.md,
   },
-  tabBtn: { flex: 1, backgroundColor: 'transparent', alignItems: 'center', minHeight: 52, borderRadius: 26, justifyContent: 'center' },
+  tabBtn: { flex: 1, backgroundColor: 'transparent', alignItems: 'center', minHeight: 42, borderRadius: 21, justifyContent: 'center' },
   tabBtnActive: { backgroundColor: cloudColors.navy, ...cloudShadow.navy },
-  tabBtnText: { fontSize: 16, ...cloudFont('bold'), color: cloudColors.grey },
+  tabBtnText: { fontSize: 14.5, lineHeight: 21, ...cloudFont('bold'), color: cloudColors.grey },
   tabBtnTextActive: { color: '#FFFFFF' },
   itemsGrid: {
     flexDirection: 'row',
@@ -1236,25 +1188,19 @@ const styles = StyleSheet.create({
     gap: 10,
     marginBottom: spacing.lg,
   },
-  itemCard: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 120, backgroundColor: cloudColors.glassStrong, padding: 12, alignItems: 'center', borderRadius: 26, borderWidth: 2, borderColor: '#FFFFFF', gap: 6, ...cloudShadow.small },
+  itemCard: { backgroundColor: cloudColors.glassStrong, padding: 8, alignItems: 'center', borderRadius: 24, borderWidth: 2, borderColor: '#FFFFFF', gap: 4, ...cloudShadow.small },
   itemCardEquipped: { borderColor: cloudColors.peach, borderWidth: 2.5, backgroundColor: '#FFFFFF' },
   itemEmoji: {
     fontSize: 40,
     marginVertical: 4,
   },
-  itemName: {
-    fontSize: 15,
-    ...cloudFont('bold'),
-    color: cloudColors.navy,
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  equippedBadge: { backgroundColor: cloudColors.navy, minHeight: 44, justifyContent: 'center', borderRadius: 22, width: '100%', alignItems: 'center', },
-  equippedText: { fontSize: 15, ...cloudFont('bold'), color: '#FFFFFF' },
-  equipBtn: { backgroundColor: cloudColors.mint, width: '100%', alignItems: 'center', minHeight: 44, borderRadius: 22, justifyContent: 'center', },
-  equipBtnText: { color: cloudColors.navy, ...cloudFont('extrabold'), fontSize: 16 },
-  buyBtn: { backgroundColor: cloudColors.peach, width: '100%', alignItems: 'center', minHeight: 44, borderRadius: 22, justifyContent: 'center', },
-  buyBtnText: { color: cloudColors.navy, ...cloudFont('extrabold'), fontSize: 16 },
+  itemName: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: cloudColors.navy, textAlign: 'center' },
+  equippedBadge: { backgroundColor: cloudColors.navy, minHeight: 34, justifyContent: 'center', borderRadius: 17, width: '100%', alignItems: 'center' },
+  equippedText: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: '#FFFFFF' },
+  equipBtn: { backgroundColor: cloudColors.mint, width: '100%', alignItems: 'center', minHeight: 34, borderRadius: 17, justifyContent: 'center' },
+  equipBtnText: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: cloudColors.navy },
+  buyBtn: { backgroundColor: cloudColors.peach, width: '100%', alignItems: 'center', minHeight: 34, borderRadius: 17, justifyContent: 'center' },
+  buyBtnText: { fontSize: 13, lineHeight: 19, ...cloudFont('bold'), color: cloudColors.navy },
 
   /* 5. QUICK ACTIONS */
   quickActionsContainer: {
@@ -1492,5 +1438,5 @@ const styles = StyleSheet.create({
   },
   profileOuter: { marginBottom: 14 },
   stageOuter: { marginBottom: 14 },
-  statOuter: { flex: 1 },
+  statOuter: { flex: 1, minWidth: 0 },
 });

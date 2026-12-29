@@ -18,20 +18,27 @@ interface BadgeIconProps {
   size?: number;
 }
 
+import { cloudTints, type CloudTint } from '../theme/cloudTheme';
+import { GradientFill } from './cloud/primitives';
+
 export type TokenTone = 'peach' | 'mint' | 'sky' | 'lavender' | 'pink' | 'gold';
 
-const TOKEN_TONES: Record<TokenTone, { tint: string; border: string; lip: string }> = {
-  peach: { tint: '#FFF7ED', border: '#FED7AA', lip: '#FDBA74' }, // math
-  mint: { tint: '#F0FDF4', border: '#BBF7D0', lip: '#86EFAC' }, // science
-  sky: { tint: '#EFF6FF', border: '#BFDBFE', lip: '#93C5FD' }, // english
-  lavender: { tint: '#FAF5FF', border: '#E9D5FF', lip: '#D8B4FE' }, // gk
-  pink: { tint: '#FDF2F8', border: '#FBCFE8', lip: '#F472B6' }, // logic
-  gold: { tint: '#FFFBEB', border: '#FDE68A', lip: '#FCD34D' }, // brain games
+/** 160deg card tints behind each icon (Cloud Glass icon tile). */
+const TOKEN_TONES: Record<TokenTone, CloudTint> = {
+  peach: 'peach', // math
+  mint: 'mint', // science
+  sky: 'blue', // english
+  lavender: 'lav', // gk
+  pink: 'rose', // logic
+  gold: 'sun', // brain games
 };
 
 type VectorArt = React.FC<{ size?: number }>;
 export type BadgeArt = ImageAsset | VectorArt;
 const isVector = (a: BadgeArt): a is VectorArt => typeof a === 'function';
+
+/** Inside this provider badges show only their 3D art (no tinted tile), e.g. on the indigo banner. */
+export const BareBadgeContext = React.createContext(false);
 
 /**
  * The clay token itself (exported for reuse with any 3D artwork: bundled image, remote render
@@ -44,37 +51,22 @@ export const ClayBadgeToken: React.FC<{ art: BadgeArt; tone: TokenTone; size?: n
   size = 48,
   fallback = Art.StarArt,
 }) => {
-  const t = TOKEN_TONES[tone];
-  const lip = Math.max(3, Math.round(size * 0.08));
+  const bare = React.useContext(BareBadgeContext);
+  const artSize = bare ? size : Math.round(size * 0.78);
   return (
-    <View style={{ width: size, height: size }}>
-      <View
-        style={[
-          styles.base,
-          {
-            borderRadius: size / 2,
-            backgroundColor: t.tint,
-            borderColor: t.border,
-            borderBottomColor: t.lip,
-            borderBottomWidth: lip,
-          },
-        ]}
-      />
-      <View style={styles.artWrap} pointerEvents="none">
-        {isVector(art) ? (
-          <View style={{ marginTop: -lip }}>
-            {React.createElement(art, { size: Math.round(size * 0.84) })}
-          </View>
-        ) : isRemoteImageSource(art) ? (
-          <Remote3DImage
-            source={art}
-            style={{ width: size * 0.86, height: size * 0.86, marginTop: -lip }}
-            fallback={React.createElement(fallback, { size: Math.round(size * 0.84) })}
-          />
-        ) : (
-          <Image source={art} contentFit="contain" style={{ width: size * 0.86, height: size * 0.86, marginTop: -lip }} />
-        )}
-      </View>
+    <View style={[styles.tile, { width: size, height: size, borderRadius: Math.round(size * 0.34) }]}>
+      {bare ? null : <GradientFill colors={cloudTints[TOKEN_TONES[tone]]} angle={160} radius={Math.round(size * 0.34)} />}
+      {isVector(art) ? (
+        React.createElement(art, { size: artSize })
+      ) : isRemoteImageSource(art) ? (
+        <Remote3DImage
+          source={art}
+          style={{ width: artSize, height: artSize }}
+          fallback={React.createElement(fallback, { size: artSize })}
+        />
+      ) : (
+        <Image source={art} contentFit="contain" style={{ width: artSize, height: artSize }} />
+      )}
     </View>
   );
 };
@@ -201,21 +193,5 @@ export const TopicCodingDecodingBadge = remoteBadge('3d_computer', 'pink', 48); 
 export const TopicCriticalThinkingBadge = remoteBadge('3d_bulb', 'pink', 48); // 3D Pixar lightbulb mascot
 
 const styles = StyleSheet.create({
-  base: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderWidth: 2,
-  },
-  artWrap: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  tile: { alignItems: 'center', justifyContent: 'center' },
 });

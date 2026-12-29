@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { REWARD_ART } from '../../utils/imageHelper';
 
-const GLOBE_3D = require('../../../assets/images/3d_style/new_icon_globe.webp');
+const GLOBE_3D = require('../../../assets/images/cloud/new_icon_globe.webp');
 import { countryDisplay, dailyAlias, dailyBoardCopy, dailyUiCopy, stateDisplay } from '../../data/dailyBoardCopy';
 import type { BoardTab, DailyBoard } from '../../services/dailyGameApi';
 import type { AgeGroup, AppLanguage } from '../../types';

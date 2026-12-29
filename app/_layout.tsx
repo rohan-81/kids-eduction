@@ -1,3 +1,5 @@
+// First: caps font scaling and fixes Gujarati / Hindi line heights for every Text in the app.
+import '../src/theme/cloudTextGuard';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, AppState, AppStateStatus, BackHandler, ToastAndroid, View, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { Stack, usePathname, useRouter } from 'expo-router';

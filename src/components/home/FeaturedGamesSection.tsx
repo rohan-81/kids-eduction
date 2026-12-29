@@ -17,7 +17,7 @@ import { ClayBadgeToken } from '../SubjectBadgeIcons';
 import * as Art from '../art3d/Art3D';
 import { HorizontalScrollRow } from '../common/HorizontalScrollRow';
 import { CloudIcon, CloudText } from '../cloud';
-import { cloudColors, cloudFont, cloudShadow, cloudTints, type CloudTint } from '../../theme/cloudTheme';
+import { cloudColors, cloudFont, cloudShadow, cloudSpace, cloudTints, type CloudTint } from '../../theme/cloudTheme';
 import { GradientFill } from '../cloud';
 import { HomeSectionHeader } from './HomeSectionHeader';
 import type { ArtProps } from '../art3d/Art3D';
@@ -258,6 +258,7 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
       {/* Horizontal Carousel of Games */}
       <HorizontalScrollRow
         showsHorizontalScrollIndicator={false}
+        style={styles.gamesScroller}
         contentContainerStyle={styles.gamesScroll}
         nestedScrollEnabled={true}
         directionalLockEnabled={true}
@@ -355,8 +356,10 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     paddingHorizontal: 2,
   },
+  gamesScroller: { marginHorizontal: -cloudSpace.screen },
   gamesScroll: {
     gap: 12,
+    paddingHorizontal: cloudSpace.screen,
     paddingVertical: 4,
     paddingBottom: 14,
   },

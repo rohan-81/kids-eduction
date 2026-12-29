@@ -46,7 +46,8 @@ import { getStickerImage } from '../../utils/imageHelper';
 import type { ImageAsset } from '../../utils/remoteAssets';
 import { audioService } from '../../services/audioService';
 import { soundEffects } from '../../services/soundEffects';
-import { kidPalette, kidRadii, kidTones, clayShadow } from '../../theme/kidTheme';
+import { kidPalette, kidRadii, clayShadow } from '../../theme/kidTheme';
+import { cloudTones as kidTones } from '../../theme/cloudTheme';
 import type { AgeGroup, AppLanguage, UserProgress } from '../../types';
 import { webStyle } from '../../utils/webStyle';
 import {
@@ -510,7 +511,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         ? 4
         : 3;
   const trayCardW = Math.floor((Math.max(240, trayPanelW) - trayGap * (trayCols - 1)) / trayCols);
-  const stageHeight = isWideStudio ? 316 : screenW >= 540 ? 280 : 226;
+  const stageHeight = isWideStudio ? 316 : screenW >= 540 ? 300 : 290;
 
   const commitList = useCallback(
     (next: PlacedSceneSticker[]) => {
@@ -987,11 +988,9 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
       }}
     >
       {/* Standard-tailored studio banner */}
-      <CloudBlock tone="lav" radius={28} faceStyle={styles.studioHeaderCard}>
+      <View style={styles.studioHeaderCard}>
         <View style={styles.studioHeaderTop}>
-          <View style={styles.studioBadge}>
-            <Text style={styles.studioBadgeText}>{standardInfo.badge}</Text>
-          </View>
+          <Text style={styles.studioTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{standardInfo.title}</Text>
           <View style={styles.sceneCountChip}>
             <Art.StarArt size={15} />
             <Text style={styles.sceneCountChipText}>
@@ -999,9 +998,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
             </Text>
           </View>
         </View>
-        <Text style={styles.studioTitle}>{standardInfo.title}</Text>
-        <Text style={styles.studioSub}>{standardInfo.subtitle}</Text>
-      </CloudBlock>
+      </View>
 
       <View style={isWideStudio ? styles.studioSplitRow : styles.studioStackCol}>
         <View style={isWideStudio ? styles.studioStageCol : styles.studioFullCol}>
@@ -1084,7 +1081,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
           <View
             style={[
               styles.stageFrame,
-              { height: stageHeight, borderColor: activeTheme.accent },
+              { height: stageHeight, borderColor: '#FFFFFF' },
               clayShadow(2),
             ]}
             onLayout={handleCanvasLayout}
@@ -1648,7 +1645,7 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 12,
   },
-  studioHeaderCard: { paddingHorizontal: 16, paddingVertical: 14 },
+  studioHeaderCard: { paddingHorizontal: 2 },
   studioHeaderTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1673,7 +1670,7 @@ const styles = StyleSheet.create({
     ...cloudFont('medium'),
     color: cloudColors.goldInk,
   },
-  studioTitle: { fontSize: 21, ...cloudFont('extrabold'), color: cloudColors.navy },
+  studioTitle: { flex: 1, fontSize: 18, lineHeight: 26, ...cloudFont('extrabold'), color: cloudColors.navy },
   studioSub: { fontSize: 15, lineHeight: 21, color: cloudColors.grey, ...cloudFont('medium'), marginTop: 2 },
   studioSplitRow: {
     flexDirection: 'row',

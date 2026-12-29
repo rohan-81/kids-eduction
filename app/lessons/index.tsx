@@ -89,6 +89,7 @@ import {
   TopicInventionsBadge,
   TopicNationalSymbolsBadge,
   TopicSportsBadge,
+  BareBadgeContext,
 } from '../../src/components/SubjectBadgeIcons';
 import {
   toGujDigits,
@@ -473,7 +474,17 @@ const LessonGridCard = React.memo<LessonGridCardProps>(({
 
     return (
       <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 64, marginVertical: 2 }}>
-        <CText style={styles.symbolText3D}>{displaySymbol}</CText>
+        <CText
+          style={[
+            styles.symbolText3D,
+            displaySymbol.length > 3 && styles.symbolTextLong,
+          ]}
+          numberOfLines={displaySymbol.length > 3 ? 1 : undefined}
+          adjustsFontSizeToFit={displaySymbol.length > 3}
+          minimumFontScale={0.5}
+        >
+          {displaySymbol}
+        </CText>
       </View>
     );
   };
@@ -572,7 +583,7 @@ export default function CategoryLessonsScreen() {
   const { width } = useWindowDimensions();
   const isMobile = width < 680;
   const isCompact = width < 360;
-  const containerPadding = isMobile ? (isCompact ? 16 : 24) : 32;
+  const containerPadding = 44;
   const gridGap = isCompact ? 8 : 12;
 
   const { categoryId, subcategoryId, op } = useLocalSearchParams<{
@@ -1642,53 +1653,39 @@ export default function CategoryLessonsScreen() {
     <>
         <HighlightHeadline
           before={language === 'gu' ? 'ચાલો ' : language === 'hi' ? 'चलो ' : "Let's "}
-          highlight={language === 'gu' ? 'શીખીએ' : language === 'hi' ? 'सीखें' : 'learn'}
-          after="!"
+          highlight={language === 'gu' ? 'શીખીએ!' : language === 'hi' ? 'सीखें!' : 'learn!'}
           color="lav"
           style={styles.pageHeadline}
         />
         {/* 3D Vibrant Gamified Hero Banner Matching Screenshot 1 Design */}
         <View
-          style={[
-            styles.heroBanner,
-            isMobile && styles.heroBannerMobile,
-          ]}
+          style={styles.heroBanner}
         >
           <GradientFill colors={cloudGradients.indigo} angle={135} radius={30} />
           {/* Left Column: Title, Subtitle & Gamified Progress */}
           <View style={styles.heroContentCol}>
-            <CText style={styles.heroTitle}>{categoryHeaderTitle}</CText>
-            <CText style={styles.heroSubtitle}>{categorySubtitle}</CText>
+            <CText style={styles.heroTitle} numberOfLines={2}>{categoryHeaderTitle}</CText>
+            <CText style={styles.heroSubtitle} numberOfLines={1}>{categorySubtitle}</CText>
 
-            {/* Visual Progress Bar Track with Stars */}
+            {/* Progress bar with the lesson count */}
             <View style={styles.progressSection}>
               <ProgressBar
                 tone="banner"
                 height={12}
                 value={Math.min(100, Math.max(0, activePercent)) / 100}
+                style={styles.progressBar}
               />
-              <View style={styles.progressInfoRow}>
-                <CText style={styles.progressText}>
-                  {language === 'gu'
-                    ? `${toGujDigits(activeCompletedCount)} / ${toGujDigits(activeTotalCount)} પાઠ પૂર્ણ`
-                    : language === 'hi'
-                      ? `${toHiDigits(activeCompletedCount)} / ${toHiDigits(activeTotalCount)} पाठ पूरे`
-                      : `${activeCompletedCount} / ${activeTotalCount} lessons completed`}
-                </CText>
-              </View>
+              <CText style={styles.progressText}>
+                {formatNumberDigits(activeCompletedCount, language)}/{formatNumberDigits(activeTotalCount, language)}
+              </CText>
             </View>
           </View>
 
-          {/* Right Column: 3D Illustration & Percentage Ring */}
-          <View style={styles.heroRightBadge}>
-            <View style={styles.emojiCircle}>
-              {renderCategoryBadgeIcon(currentCategory.id, 46, subcategoryId || activeTopicTab, mathOperation)}
-            </View>
-            <View style={styles.percentPill}>
-              <CText style={styles.percentText}>
-                {formatNumberDigits(activePercent, language)}%
-              </CText>
-            </View>
+          {/* Right: 3D art overlapping the top edge */}
+          <View style={styles.heroArt} pointerEvents="none">
+            <BareBadgeContext.Provider value={true}>
+              {renderCategoryBadgeIcon(currentCategory.id, 112, subcategoryId || activeTopicTab, mathOperation)}
+            </BareBadgeContext.Provider>
           </View>
         </View>
 
@@ -1707,6 +1704,7 @@ export default function CategoryLessonsScreen() {
               <View style={styles.mathOpsContainer}>
                 <HorizontalScrollRow
                   showsHorizontalScrollIndicator={false}
+                  style={styles.mathOpsBleed}
                   contentContainerStyle={styles.mathOpsScroll}
                   nestedScrollEnabled={true}
                   directionalLockEnabled={true}
@@ -1771,6 +1769,7 @@ export default function CategoryLessonsScreen() {
               <View style={styles.mathOpsContainer}>
                 <HorizontalScrollRow
                   showsHorizontalScrollIndicator={false}
+                  style={styles.mathOpsBleed}
                   contentContainerStyle={styles.mathOpsScroll}
                   nestedScrollEnabled={true}
                   directionalLockEnabled={true}
@@ -2017,82 +2016,52 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   containerMobile: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
+    paddingHorizontal: 22,
+    paddingTop: 4,
     paddingBottom: 130,
   },
   heroBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    minHeight: 116,
     borderRadius: 30,
-    overflow: 'hidden',
     backgroundColor: cloudColors.indigo,
-    marginBottom: 16,
+    marginTop: 6,
+    marginBottom: 14,
     ...cloudShadow.banner,
-  },
-  heroBannerMobile: {
-    padding: 18,
   },
   heroContentCol: {
     flex: 1,
-    paddingRight: spacing.sm,
+    paddingRight: 118,
     minWidth: 0,
   },
   heroTitle: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '800',
     color: '#FFFFFF',
-    lineHeight: 30,
+    lineHeight: 28,
   },
   heroSubtitle: {
-    fontSize: 15,
+    fontSize: 14,
     color: 'rgba(255,255,255,0.88)',
     fontWeight: '500',
-    marginTop: 2,
-    lineHeight: 21,
-    marginBottom: 12,
+    lineHeight: 20,
+    marginBottom: 10,
   },
   progressSection: {
-    width: '100%',
-  },
-  progressInfoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 6,
+    gap: 10,
   },
+  progressBar: { flex: 1 },
+  heroArt: { position: 'absolute', right: 8, top: -14 },
   progressText: {
     fontSize: 14,
     fontWeight: '700',
     color: 'rgba(255,255,255,0.92)',
-  },
-  heroRightBadge: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    flexShrink: 0,
-  },
-  emojiCircle: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.9)',
-    ...cloudShadow.small,
-  },
-  percentPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 3,
-    borderRadius: 999,
-    backgroundColor: cloudColors.peach,
-  },
-  percentText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: cloudColors.navy,
   },
   filterRow: {
     flexDirection: 'row',
@@ -2104,7 +2073,7 @@ const styles = StyleSheet.create({
   filterChip: {
     paddingHorizontal: 18,
     backgroundColor: cloudColors.glassChip,
-    minHeight: 48,
+    minHeight: 44,
     borderRadius: 999,
     justifyContent: 'center',
     borderWidth: 1.5,
@@ -2154,11 +2123,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    minHeight: 96,
-    paddingVertical: 12,
+    minHeight: 84,
+    paddingVertical: 8,
     paddingLeft: 12,
     paddingRight: 12,
-    borderRadius: 28,
+    borderRadius: 26,
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
     backgroundColor: cloudColors.glass,
@@ -2217,17 +2186,16 @@ const styles = StyleSheet.create({
     color: cloudColors.indigoBottom,
   },
   cardImageContainer: {
-    width: 60,
-    height: 60,
-    borderRadius: 18,
+    width: 76,
+    height: 76,
+    borderRadius: 22,
     overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.75)',
-    borderColor: '#FFFFFF',
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 0,
   },
+  symbolTextLong: { width: 80, fontSize: 24, lineHeight: 34 },
   symbolText3D: {
     fontSize: 36,
     fontWeight: '800',
@@ -2276,14 +2244,15 @@ const styles = StyleSheet.create({
     ...cloudShadow.chip,
   },
   mathOpsContainer: {
-    marginBottom: 12,
+    marginBottom: 6,
   },
+  mathOpsBleed: { marginHorizontal: -22 },
   mathOpsScroll: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingVertical: 6,
-    paddingRight: 22,
+    paddingHorizontal: 22,
   },
   mathOpButton: {
     flexDirection: 'row',

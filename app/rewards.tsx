@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
   },
 
   // 1. HERO CARD
-  heroCard: { padding: 18, minHeight: 132, justifyContent: 'center' },
+  heroCard: { padding: 14, minHeight: 112, justifyContent: 'center' },
   heroTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -595,19 +595,15 @@ const styles = StyleSheet.create({
   },
   superStarPill: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.22)', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, marginBottom: 6, },
   superStarPillText: { fontSize: 13, ...cloudFont('bold'), color: '#FFFFFF' },
-  heroTitleText: { fontSize: 24, ...cloudFont('extrabold'), color: '#FFFFFF', marginBottom: 2,},
-  heroSubtitleText: { fontSize: 15, color: 'rgba(255,255,255,0.9)', lineHeight: 21, ...cloudFont('medium') },
+  heroTitleText: { fontSize: 21, lineHeight: 30, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  heroSubtitleText: { fontSize: 14, color: 'rgba(255,255,255,0.9)', lineHeight: 20, ...cloudFont('medium') },
 
   // 2. STATS GRID
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
-  statCard: { padding: 14, paddingVertical: 16, alignItems: 'center' },
-  statIconCircle: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', marginBottom: 6, backgroundColor: 'rgba(255,255,255,0.92)', },
-  statNumber: { fontSize: 30, ...cloudFont('extrabold') },
-  statLabelText: {
-    fontSize: 15,
-    ...cloudFont('extrabold'),
-    marginTop: 2,
-  },
+  statsGrid: { flexDirection: 'row', gap: 8, marginBottom: 18 },
+  statCard: { paddingVertical: 10, paddingHorizontal: 3, alignItems: 'center' },
+  statIconCircle: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
+  statNumber: { fontSize: 20, lineHeight: 28, ...cloudFont('extrabold') },
+  statLabelText: { fontSize: 12, lineHeight: 17, ...cloudFont('semibold'), textAlign: 'center' },
 
   // 3. SECTION HEADERS
   sectionHeaderRow: {
@@ -620,9 +616,9 @@ const styles = StyleSheet.create({
     marginTop: 22,
     marginBottom: 14,
   },
-  sectionHeading: { fontSize: 21, ...cloudFont('extrabold'), color: cloudColors.navy },
-  unlockedCountPill: { backgroundColor: cloudColors.navy, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16, },
-  unlockedCountText: { fontSize: 15, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  sectionHeading: { fontSize: 19, lineHeight: 28, ...cloudFont('extrabold'), color: cloudColors.navy },
+  unlockedCountPill: { backgroundColor: cloudColors.navy, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14 },
+  unlockedCountText: { fontSize: 13.5, lineHeight: 20, ...cloudFont('bold'), color: '#FFFFFF' },
 
   // BADGES LIST
   badgeListContainer: {
@@ -645,12 +641,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
   },
-  badgeNameText: {
-    fontSize: 17,
-    ...cloudFont('extrabold'),
-    color: cloudColors.navy,
-  },
-  badgeDescText: { fontSize: 15, color: cloudColors.grey, marginTop: 2, lineHeight: 21, ...cloudFont('semibold') },
+  badgeNameText: { fontSize: 15.5, lineHeight: 23, ...cloudFont('extrabold'), color: cloudColors.navy },
+  badgeDescText: { fontSize: 13, color: cloudColors.grey, lineHeight: 19, ...cloudFont('medium') },
   badgeReqRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -730,6 +722,6 @@ const styles = StyleSheet.create({
   footerIconBox: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', flexShrink: 0, },
   footerText: { flex: 1, minWidth: 0, fontSize: 15, color: cloudColors.navy, ...cloudFont('semibold'), lineHeight: 21 },
   heroOuter: { marginBottom: 18 },
-  statOuter: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 125 },
+  statOuter: { flex: 1, minWidth: 0 },
   featureOuter: { marginBottom: 12 },
 });

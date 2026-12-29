@@ -16,6 +16,8 @@ export interface CloudButtonProps {
   trailingIcon?: CloudIconName;
   /** Put the leading icon in a 36px navy circle (primary buttons). */
   iconCircle?: boolean;
+  /** Put the trailing icon in a 36px navy circle (primary buttons). */
+  trailingCircle?: boolean;
   size?: 'md' | 'sm';
   fullWidth?: boolean;
   disabled?: boolean;
@@ -40,6 +42,7 @@ const CloudButton: React.FC<CloudButtonProps & { variant: CloudButtonVariant }> 
   icon,
   trailingIcon,
   iconCircle,
+  trailingCircle,
   size = 'md',
   fullWidth,
   disabled,
@@ -82,7 +85,7 @@ const CloudButton: React.FC<CloudButtonProps & { variant: CloudButtonVariant }> 
           height: h,
           minHeight: h,
           borderRadius: h / 2,
-          paddingHorizontal: size === 'sm' ? 18 : 26,
+          paddingHorizontal: size === 'sm' ? 16 : 22,
           paddingLeft: iconCircle ? 10 : undefined,
           backgroundColor: look.bg,
           opacity: disabled ? 0.5 : 1,
@@ -103,11 +106,19 @@ const CloudButton: React.FC<CloudButtonProps & { variant: CloudButtonVariant }> 
             variant={size === 'sm' ? 'buttonSm' : 'button'}
             color={look.text}
             numberOfLines={numberOfLines}
+            adjustsFontSizeToFit={numberOfLines === 1}
+            minimumFontScale={0.75}
             style={styles.label}
           >
             {label}
           </CloudText>
-          {trailingIcon ? <CloudIcon name={trailingIcon} size={iconSize} color={look.text} /> : null}
+          {trailingIcon && trailingCircle ? (
+            <View style={styles.iconCircle}>
+              <CloudIcon name={trailingIcon} size={18} color={cloudColors.white} />
+            </View>
+          ) : trailingIcon ? (
+            <CloudIcon name={trailingIcon} size={iconSize} color={look.text} />
+          ) : null}
         </>
       )}
     </CloudPressable>

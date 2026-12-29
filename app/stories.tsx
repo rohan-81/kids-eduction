@@ -53,6 +53,8 @@ import { useEyeComfortMode, BEDTIME_THEME } from '../src/utils/eyeComfortMode';
 import type { ImageAsset } from '../src/utils/remoteAssets';
 import { Text as CloudBaseText, StyleSheet as CloudSheet, type TextProps as CloudTextBaseProps } from 'react-native';
 import { scriptOf as cloudScriptOf } from '../src/components/cloud/CloudText';
+import { GradientFill } from '../src/components/cloud/primitives';
+import { HighlightHeadline } from '../src/components/cloud';
 import { cloudFont, cloudColors, cloudShadow, cloudTints, cloudGradients, type CloudWeight } from '../src/theme/cloudTheme';
 
 // Cloud Glass type: maps each style's fontWeight onto the bundled Montserrat / Anek Gujarati face
@@ -159,17 +161,19 @@ const BookCover = React.memo<{
   lang: AppLanguage;
   isRead: boolean;
   width: DimensionValue;
+  /** Wide story-of-the-day banner (08_stories) instead of a shelf card. */
+  hero?: boolean;
   onOpen: () => void;
-}>(({ story, index, lang, isRead, width, onOpen }) => {
-  const tone: KidTone = toneAt(index);
-  const spec = kidTones[tone];
+}>(({ story, index, lang, isRead, width, hero = false, onOpen }) => {
   const cat = getStoryCategoryMeta(story.category, lang);
   const mins = getStoryReadingMinutes(story, lang);
   const level = getStoryDifficulty(story, lang);
   const press = useRef(new Animated.Value(0)).current;
   const scale = press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.96] });
   const translateY = press.interpolate({ inputRange: [0, 1], outputRange: [0, 4] });
-  const pillSink = press.interpolate({ inputRange: [0, 1], outputRange: [0, 2] });
+  const { height: windowH } = useWindowDimensions();
+  const heroH = Math.round(Math.min(230, Math.max(170, windowH * 0.24)));
+  const meta = `${formatNumberDigits(mins, lang)} ${tr(lang, { gu: 'મિનિટ', hi: 'मिनट', en: 'min' })} · ${formatNumberDigits(story.scenes.length, lang)} ${tr(lang, { gu: 'પાનાં', hi: 'पृष्ठ', en: 'pages' })}`;
 
   return (
     <Pressable
@@ -180,79 +184,57 @@ const BookCover = React.memo<{
       accessibilityLabel={`${getStoryTitle(story, lang)}, ${mins} min`}
       style={[{ width, display: 'flex', flexDirection: 'column' }, webStyle({ cursor: 'pointer' })]}
     >
-      <Animated.View style={[styles.book, { borderBottomColor: spec.edge }, { transform: [{ scale }, { translateY }] }]}>
-        {/* Spine */}
-        <View style={[styles.bookSpine, { backgroundColor: spec.edge }]} />
+      <Animated.View style={[styles.book, hero && styles.bookHero, { transform: [{ scale }, { translateY }] }]}>
         {/* Illustrated cover art: real artwork when available, otherwise a drawn storybook scene */}
         <StoryIllustration
           image={resolveStoryCover(story, STORY_IMAGE_MAP)}
           composition={composeCover(story)}
           artId={`cover-${story.id}`}
-          height={185}
-          radius={0}
-          actorSize={88}
+          height={hero ? heroH : 128}
+          radius={hero ? 27 : 18}
+          actorSize={hero ? 96 : 66}
           hero={story.coverEmoji}
-          style={styles.bookHeader}
           accessibilityLabel={getStoryTitle(story, lang)}
         />
-        {isRead && <CornerRibbon label={tr(lang, { gu: 'વાંચી', hi: 'पढ़ी', en: 'Read' })} tone="mint" />}
+        {isRead && !hero && <CornerRibbon label={tr(lang, { gu: 'વાંચી', hi: 'पढ़ी', en: 'Read' })} tone="mint" />}
 
-        <View style={styles.bookBody}>
-          <View style={styles.badgeRow}>
-            <View style={[styles.badge, { backgroundColor: kidTones[cat.tone].tint, borderColor: kidTones[cat.tone].tintBorder }]}>
-              <CText style={[styles.badgeText, { color: kidTones[cat.tone].text }]}>
-                {cat.label}
-              </CText>
+        {hero ? (
+          <>
+            <GradientFill colors={['rgba(25,28,58,0)', 'rgba(25,28,58,0.82)']} angle={180} radius={27} />
+            <View style={styles.heroTag}>
+              <CText style={styles.heroTagText}>{cat.label}</CText>
             </View>
-            <View style={[styles.badge, styles.badgeNeutral]}>
-              <Glyph name="clock" size={13} color="#B86E00" strokeWidth={2.8} />
-              <CText style={styles.badgeTextNeutral}>
-                {formatNumberDigits(mins, lang)} {tr(lang, { gu: 'મિનિટ', hi: 'मिनट', en: 'min' })}
-              </CText>
+            <View style={styles.heroCopy}>
+              <View style={styles.heroCopyText}>
+                <CText style={styles.heroTitle} numberOfLines={2}>{getStoryTitle(story, lang)}</CText>
+                <CText style={styles.heroMeta} numberOfLines={1}>{meta}</CText>
+              </View>
+              <View style={styles.readPill}>
+                <VolumeIcon size={18} color={cloudColors.navy} strokeWidth={2.6} />
+                <CText style={styles.readPillText} numberOfLines={1}>
+                  {tr(lang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
+                </CText>
+              </View>
+            </View>
+          </>
+        ) : (
+          <View style={styles.bookBody}>
+            <CText style={styles.bookTitle} numberOfLines={2}>{getStoryTitle(story, lang)}</CText>
+            <View style={styles.bookFooter}>
+              <View style={styles.bookFooterText}>
+                <CText style={styles.pagesText} numberOfLines={1}>{meta}</CText>
+                <View style={styles.difficultyStarsRow} accessibilityLabel={`Difficulty ${level} of 3`}>
+                  {[1, 2, 3].map((starIdx) => (
+                    <Glyph key={starIdx} name="star" size={13} color={starIdx <= level ? '#F5B400' : '#D9D6F2'} strokeWidth={2.4} />
+                  ))}
+                </View>
+              </View>
+              <View style={styles.playDot}>
+                <Glyph name="play" size={14} color={cloudColors.navy} strokeWidth={2.6} />
+              </View>
             </View>
           </View>
-
-          <CText style={styles.bookTitle} numberOfLines={2}>
-            {getStoryTitle(story, lang)}
-          </CText>
-
-          <View style={styles.bookFooter}>
-            <View style={styles.difficultyStarsRow} accessibilityLabel={`Difficulty ${level} of 3`}>
-              {[1, 2, 3].map((starIdx) => (
-                <Svg key={starIdx} width={16} height={16} viewBox="0 0 24 24" fill="none">
-                  <Path
-                    d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"
-                    fill={starIdx <= level ? '#FFC23D' : '#FFFFFF'}
-                    stroke={starIdx <= level ? '#D97706' : '#FFFFFF'}
-                    strokeWidth={1}
-                    strokeLinejoin="round"
-                  />
-                </Svg>
-              ))}
-            </View>
-            <View style={styles.pagesBadge}>
-              <Glyph name="page" size={13} color={kidPalette.inkMuted} strokeWidth={2.6} />
-              <CText style={styles.pagesText}>
-                {formatNumberDigits(story.scenes.length, lang)} {tr(lang, { gu: 'પાનાં', hi: 'पृष्ठ', en: 'pages' })}
-              </CText>
-            </View>
-          </View>
-
-          {/* Visual 3D button only: the whole card is the pressable. It sinks onto its lip while pressed. */}
-          <Animated.View
-            style={[
-              styles.readPill,
-              { transform: [{ translateY: pillSink }] },
-            ]}
-          >
-            <View style={styles.readPillContent}>
-              <VolumeIcon size={20} color={cloudColors.navy} strokeWidth={2.6} />
-              <CText style={styles.readPillText}>
-                {tr(lang, { gu: 'વાર્તા સાંભળો', hi: 'कहानी सुनें', en: 'Listen to Story' })}
-              </CText>
-            </View>
-          </Animated.View>
-        </View>
+        )}
       </Animated.View>
     </Pressable>
   );
@@ -843,8 +825,8 @@ export default function StoryModeScreen() {
   const completed = new Set(progress.completedLessons || []);
 
   // Catalogue grid: 1 column on phones, 2 on tablets, 3 on wide desktop.
-  const shelfCols = screenW >= 1000 ? 3 : screenW >= 640 ? 2 : 1;
-  const coverWidth: DimensionValue = shelfCols === 1 ? '100%' : shelfCols === 2 ? '48%' : '31.8%';
+  const shelfCols = screenW >= 1000 ? 3 : 2;
+  const coverWidth: DimensionValue = shelfCols === 2 ? '48%' : '31.8%';
 
   const pillScale = pillAnim.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1] });
   const speakerScale = pulseAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
@@ -874,11 +856,11 @@ export default function StoryModeScreen() {
       {!selectedStory ? (
         <FlatList
           key={`story-shelf-${shelfCols}`}
-          data={isLoadingStories && stories.length === 0 ? [] : stories}
+          data={isLoadingStories && stories.length === 0 ? [] : stories.slice(1)}
           keyExtractor={(item) => item.id}
           numColumns={shelfCols}
-          columnWrapperStyle={shelfCols > 1 ? { gap: 18 } : undefined}
-          contentContainerStyle={[styles.container, { maxWidth: 1040, paddingBottom: 130, gap: 18 }]}
+          columnWrapperStyle={shelfCols > 1 ? { justifyContent: 'space-between' } : undefined}
+          contentContainerStyle={[styles.container, { maxWidth: 1040, paddingHorizontal: 22, paddingTop: 4, paddingBottom: 130, gap: 14 }]}
           showsVerticalScrollIndicator={false}
           initialNumToRender={4}
           maxToRenderPerBatch={4}
@@ -888,6 +870,11 @@ export default function StoryModeScreen() {
             <View style={styles.shelfContainer}>
               {/* Bedtime Eye-Comfort Mode Toggle */}
               <View style={styles.eyeComfortBar}>
+                <HighlightHeadline
+                  before={tr(activeLang, { gu: 'આજે કઈ ', hi: 'आज कौन सी ', en: 'Which ' })}
+                  highlight={tr(activeLang, { gu: 'વાર્તા?', hi: 'कहानी?', en: 'story?' })}
+                  style={styles.headline}
+                />
                 <TouchableOpacity
                   style={[
                     styles.eyeComfortPill,
@@ -904,19 +891,7 @@ export default function StoryModeScreen() {
                     en: 'Bedtime Eye-Comfort Mode',
                   })}
                 >
-                  <CText style={[styles.eyeComfortPillText, eyeComfort && styles.eyeComfortPillTextActive]}>
-                    {eyeComfort
-                      ? tr(activeLang, {
-                          gu: '🌙 નાઇટ આરામ મોડ: ચાલુ',
-                          hi: '🌙 नाइट आई-कम्फर्ट: चालू',
-                          en: '🌙 Bedtime Mode: ON',
-                        })
-                      : tr(activeLang, {
-                          gu: '☀️ નાઇટ આરામ મોડ',
-                          hi: '☀️ नाइट आई-कम्फर्ट',
-                          en: '☀️ Bedtime Eye-Comfort',
-                        })}
-                  </CText>
+                  {eyeComfort ? <Art.MoonArt size={28} /> : <Art.SunArt size={28} />}
                 </TouchableOpacity>
               </View>
 
@@ -965,6 +940,18 @@ export default function StoryModeScreen() {
                 </View>
               )}
 
+              {stories.length > 0 && !(isLoadingStories && stories.length === 0) ? (
+                <BookCover
+                  hero
+                  story={stories[0]}
+                  index={0}
+                  lang={activeLang}
+                  isRead={completed.has(stories[0].id) || completed.has('story-' + stories[0].id)}
+                  width="100%"
+                  onOpen={() => startStory(stories[0])}
+                />
+              ) : null}
+
               {/* 3. Standard Library Stories */}
               <CText style={[styles.shelfHeading, eyeComfort && { color: BEDTIME_THEME.textWarm }]}>
                 {activeLang === 'en'
@@ -983,7 +970,7 @@ export default function StoryModeScreen() {
           renderItem={({ item: s, index: i }) => (
             <BookCover
               story={s}
-              index={i}
+              index={i + 1}
               lang={activeLang}
               isRead={completed.has(s.id) || completed.has('story-' + s.id)}
               width={coverWidth}
@@ -1340,6 +1327,16 @@ export default function StoryModeScreen() {
 }
 
 const styles = StyleSheet.create({
+  headline: { flex: 1 },
+  bookHero: { padding: 0, borderWidth: 3, borderRadius: 30 },
+  heroTag: { position: 'absolute', left: 14, top: 14, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.92)' },
+  heroTagText: { fontSize: 13, lineHeight: 19, fontWeight: '700', color: cloudColors.navy },
+  heroCopy: { position: 'absolute', left: 16, right: 14, bottom: 14, flexDirection: 'row', alignItems: 'flex-end', gap: 10 },
+  heroCopyText: { flex: 1, minWidth: 0 },
+  heroTitle: { fontSize: 23, lineHeight: 33, fontWeight: '800', color: '#FFFFFF' },
+  heroMeta: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: 'rgba(255,255,255,0.9)' },
+  bookFooterText: { flex: 1, minWidth: 0, gap: 2 },
+  playDot: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: cloudColors.peach, ...cloudShadow.peach },
   safeArea: {
     flex: 1,
     backgroundColor: 'transparent',
@@ -1385,15 +1382,7 @@ const styles = StyleSheet.create({
     gap: 18,
     alignItems: 'stretch',
   },
-  book: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    overflow: 'hidden',
-    flex: 1,
-    ...cloudShadow.card,
-  },
+  book: { backgroundColor: cloudColors.glassStrong, borderRadius: 26, borderWidth: 1.5, borderColor: '#FFFFFF', padding: 7, flex: 1, ...cloudShadow.card },
   bookSpine: {
     position: 'absolute',
     left: 0,
@@ -1406,13 +1395,7 @@ const styles = StyleSheet.create({
     borderWidth: 0,
     borderBottomWidth: 2,
   },
-  bookBody: {
-    padding: 16,
-    paddingLeft: 22,
-    gap: 10,
-    flex: 1,
-    justifyContent: 'space-between',
-  },
+  bookBody: { paddingHorizontal: 6, paddingTop: 8, paddingBottom: 5, gap: 6, flex: 1, justifyContent: 'space-between' },
   badgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1442,19 +1425,8 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: '#B86E00',
   },
-  bookTitle: {
-    fontSize: 21,
-    fontWeight: '900',
-    color: '#1F2340',
-    lineHeight: 29,
-    minHeight: 58,
-  },
-  bookFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 2,
-  },
+  bookTitle: { fontSize: 16, lineHeight: 23, fontWeight: '800', color: cloudColors.navy },
+  bookFooter: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   difficultyStarsRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1466,19 +1438,11 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   pagesText: {
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '700',
     color: kidPalette.inkMuted,
   },
-  readPill: {
-    minHeight: 54,
-    borderRadius: 27,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: cloudColors.peach,
-    paddingHorizontal: 18,
-    ...cloudShadow.peach,
-  },
+  readPill: { flexDirection: 'row', gap: 6, minHeight: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: cloudColors.peach, paddingHorizontal: 16, ...cloudShadow.peach },
   readPillContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1486,7 +1450,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   readPillText: {
-    fontSize: 17,
+    fontSize: 15,
     fontWeight: '700',
     color: cloudColors.navy,
   },
@@ -1520,7 +1484,7 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   bookOpen: {
-    backgroundColor: '#FFF9F0',
+    backgroundColor: cloudColors.glassStrong,
     borderRadius: 32,
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
@@ -1817,11 +1781,7 @@ const styles = StyleSheet.create({
   shelfContainer: {
     gap: 18,
   },
-  shelfHeading: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#1F2340',
-  },
+  shelfHeading: { fontSize: 19, lineHeight: 28, fontWeight: '800', color: cloudColors.navy },
   /* AI Magic Story Banner */
   magicBannerCard: {
     backgroundColor: '#7C79E6',
@@ -2199,21 +2159,8 @@ const styles = StyleSheet.create({
     height: 64,
     marginBottom: 6,
   },
-  eyeComfortBar: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-  },
-  eyeComfortPill: {
-    backgroundColor: cloudColors.glassStrong,
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    minHeight: 48,
-    justifyContent: 'center',
-    ...cloudShadow.chip,
-  },
+  eyeComfortBar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  eyeComfortPill: { width: 48, height: 48, borderRadius: 24, backgroundColor: cloudColors.glassStrong, borderWidth: 1.5, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', ...cloudShadow.chip },
   eyeComfortPillActive: {
     backgroundColor: BEDTIME_THEME.barBg,
     borderColor: '#FBBF24',
