@@ -53,8 +53,6 @@ export const LessonActionSection: React.FC<LessonActionSectionProps> = ({
   hasRealVoice = false,
   realVoiceInfo,
   characterImage,
-  phonicsPrompt,
-  onPlayPhonics,
   canTrace = false,
   isTracingOpen = false,
   onToggleTracing,
@@ -112,14 +110,6 @@ export const LessonActionSection: React.FC<LessonActionSectionProps> = ({
       : language === 'hi'
       ? 'असली आवाज़'
       : 'Real Voice';
-
-  // Localized phonics label
-  const phonicsLabel =
-    language === 'gu'
-      ? 'ફોનિક્સ અવાજ'
-      : language === 'hi'
-      ? 'फोनिक्स ध्वनि'
-      : 'Phonics Sound';
 
   // Localized tracing button label
   const traceButtonLabel = isTracingOpen
@@ -189,37 +179,19 @@ export const LessonActionSection: React.FC<LessonActionSectionProps> = ({
 
   return (
     <View style={styles.actionContainer}>
-      {/* 1. HELPER PILLS: phonics sound + finger tracing ("lakho") */}
-      {(phonicsPrompt && onPlayPhonics) || (canTrace && onToggleTracing) ? (
+      {/* 1. HELPER PILL: finger tracing ("lakho") */}
+      {canTrace && onToggleTracing ? (
         <View style={styles.pillRow}>
-          {phonicsPrompt && onPlayPhonics ? (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={`${phonicsLabel} ${phonicsPrompt.phoneme.replace(/\//g, '')}`}
-              onPress={onPlayPhonics}
-              activeOpacity={0.8}
-              style={styles.phonicsBtn}
-            >
-              <Glyph name="volume" size={18} color="#FFFFFF" strokeWidth={2.6} />
-              <Text style={styles.phonicsText} numberOfLines={2}>{phonicsLabel}</Text>
-              <View style={styles.phonemeBadge}>
-                <Text style={styles.phonemeText}>{phonicsPrompt.phoneme}</Text>
-              </View>
-            </TouchableOpacity>
-          ) : null}
-
-          {canTrace && onToggleTracing ? (
-            <TouchableOpacity
-              onPress={onToggleTracing}
-              style={[styles.traceBtn, isTracingOpen && styles.traceBtnOpen]}
-              activeOpacity={0.8}
-              accessibilityRole="button"
-              accessibilityLabel={traceButtonLabel}
-            >
-              {!isTracingOpen ? <Glyph name="pencil" size={18} color={clayInk.ink} strokeWidth={2.6} /> : null}
-              <Text style={styles.traceBtnText} numberOfLines={2}>{traceButtonLabel}</Text>
-            </TouchableOpacity>
-          ) : null}
+          <TouchableOpacity
+            onPress={onToggleTracing}
+            style={[styles.traceBtn, isTracingOpen && styles.traceBtnOpen]}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel={traceButtonLabel}
+          >
+            {!isTracingOpen ? <Glyph name="pencil" size={18} color={clayInk.ink} strokeWidth={2.6} /> : null}
+            <Text style={styles.traceBtnText} numberOfLines={2}>{traceButtonLabel}</Text>
+          </TouchableOpacity>
         </View>
       ) : null}
 
@@ -455,39 +427,6 @@ const styles = StyleSheet.create({
     color: clayInk.sub,
     textAlign: 'center',
     maxWidth: 90,
-  },
-  phonicsBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 46,
-    backgroundColor: clayTones.purple.c,
-    borderTopWidth: 2,
-    borderTopColor: clayTones.purple.hi,
-    borderBottomWidth: 5,
-    borderBottomColor: clayTones.purple.d,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 23,
-    gap: 8,
-    maxWidth: '100%',
-  },
-  phonemeBadge: {
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 9,
-    paddingVertical: 2,
-    borderRadius: 10,
-  },
-  phonemeText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: clayTones.purple.ink,
-  },
-  phonicsText: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    flexShrink: 1,
   },
   speechBubble: {
     marginTop: 6,

@@ -56,10 +56,10 @@ describe('BUG 1: Unified Learning Module Action Buttons Consistency', () => {
     expect(actionCode).toContain("'असली आवाज़'");
     expect(actionCode).toContain("'Real Voice'");
 
-    // Consistent phonics labels
-    expect(actionCode).toContain("'ફોનિક્સ અવાજ'");
-    expect(actionCode).toContain("'फोनिक्स ध्वनि'");
-    expect(actionCode).toContain("'Phonics Sound'");
+    // Phonics sound button intentionally removed across lesson pages
+    expect(actionCode).not.toContain("'ફોનિક્સ અવાજ'");
+    expect(actionCode).not.toContain("'फोनिक्स ध्वनि'");
+    expect(actionCode).not.toContain("'Phonics Sound'");
 
     // Consistent tracing labels (emoji-free: icons are SVG / 3D art, never raw emoji)
     expect(actionCode).toContain("'આંગળીથી ટ્રેસ કરો'");
