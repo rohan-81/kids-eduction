@@ -266,7 +266,8 @@ describe('screen-level reward and race guards', () => {
     // Correct pop and out-of-lives still use the quick balloon delay instead of 7s / 1.8s.
     expect(ms('BALLOON_ADVANCE_MS')).toBeGreaterThanOrEqual(1200);
     expect(ms('BALLOON_ADVANCE_MS')).toBeLessThanOrEqual(1500);
-    expect(src).toMatch(/setTimeout\(advanceSafely, isBalloonPop \? BALLOON_ADVANCE_MS : 7000\)/);
+    expect(ms('BALLOON_SPEECH_FALLBACK_MS')).toBeGreaterThanOrEqual(4000);
+    expect(src).toMatch(/soundEnabled \? BALLOON_SPEECH_FALLBACK_MS : BALLOON_ADVANCE_MS/);
     expect(src).toMatch(/\}, isBalloonPop \? BALLOON_ADVANCE_MS : 1800\);/);
   });
 

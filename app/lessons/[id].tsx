@@ -59,7 +59,7 @@ import {
   HINDI_TABLE_RECITATION,
   GUJARATI_TABLE_RECITATION,
 } from '../../src/utils/languageData';
-import { getAnimalSoundInfo, getPhonicsPrompt } from '../../src/utils/phonicsData';
+import { getAnimalSoundInfo } from '../../src/utils/phonicsData';
 import {
   filterLessonsForClass,
   getLessonAgeAdaptation,
@@ -766,10 +766,6 @@ export default function LessonDetailScreen() {
     )
     : null;
 
-  const phonicsPrompt = isLetterCategory
-    ? getPhonicsPrompt(currentLesson.symbol, language)
-    : null;
-
   const displayedSymbol = (() => {
     if (currentLesson.categoryId === 'numbers') {
       const match = currentLesson.id.match(/^num-(\d+)$/);
@@ -793,18 +789,6 @@ export default function LessonDetailScreen() {
     }
     return currentLesson.symbol;
   })();
-
-  const handlePlayPhonicsSound = () => {
-    clearKnowledgePauseTimer();
-    soundEffects.playBubblePop();
-    if (phonicsPrompt) {
-      setSpeechFeedback({
-        status: 'success',
-        msg: `${phonicsPrompt.emoji} ${phonicsPrompt.text}`,
-      });
-      speak(phonicsPrompt.text, language);
-    }
-  };
 
   const headerTitle = (() => {
     if (currentLesson.categoryId === 'numbers') {
@@ -1195,8 +1179,6 @@ export default function LessonDetailScreen() {
           hasRealVoice={Boolean(animalSoundInfo)}
           realVoiceInfo={animalSoundInfo ? { emoji: animalSoundInfo.emoji, soundKey: animalSoundInfo.soundKey } : null}
           characterImage={getLessonImageSource(currentLesson) ?? undefined}
-          phonicsPrompt={phonicsPrompt}
-          onPlayPhonics={handlePlayPhonicsSound}
           canTrace={canShowTracing}
           isTracingOpen={showTracing}
           onToggleTracing={() => {

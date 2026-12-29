@@ -15,12 +15,14 @@ from .models import DailyCompetitionAward, DailyGameAttempt, DailyGameStart, Dai
 class DailyGameTests(APITestCase):
     def setUp(self):
         _ROLLED_DAYS.clear()
-        # Use the real IST date: played_at is stamped with the real clock, so a fixed date breaks once it passes.
-        self.day = today_ist()
+        # Freeze the clock on a Tuesday so "yesterday" is in the same week, whatever day the tests run.
+        # timezone.now is patched too, so played_at and self.day always agree.
+        now = datetime(2026, 12, 15, 10, 0, tzinfo=IST)
+        self.day = now.date()
         patcher = patch('progress.daily_games.today_ist', return_value=self.day)
         patcher.start()
         self.addCleanup(patcher.stop)
-        now_patcher = patch('django.utils.timezone.now', return_value=datetime(2026, 12, 15, 10, 0, tzinfo=IST))
+        now_patcher = patch('django.utils.timezone.now', return_value=now)
         now_patcher.start()
         self.addCleanup(now_patcher.stop)
         self.parent = User.objects.create_user('daily-parent')
