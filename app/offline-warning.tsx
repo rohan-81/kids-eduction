@@ -18,6 +18,7 @@ import { kidPalette, kidTones, claySurface } from '../src/theme/kidTheme';
 import { soundEffects } from '../src/services/soundEffects';
 import { checkInternetAvailable } from '../src/utils/networkCheck';
 import { AgeGroup } from '../src/types';
+import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
 
 export default function OfflineWarningScreen() {
   const router = useRouter();
@@ -92,7 +93,7 @@ export default function OfflineWarningScreen() {
           },
           {
             icon: '👨‍👩‍👧',
-            bg: '#EDE9FE',
+            bg: '#EEE6FA',
             title: 'Parent Login અને નવા અપડેટ્સ નહીં મળે',
             desc: 'એકાઉન્ટ લોગિન અને નવા પાઠ/કવિતાઓ મેળવવા માટે ઇન્ટરનેટ ચાલુ કરવું પડશે.',
           },
@@ -119,7 +120,7 @@ export default function OfflineWarningScreen() {
           },
           {
             icon: '👨‍👩‍👧',
-            bg: '#EDE9FE',
+            bg: '#EEE6FA',
             title: 'Parent Login और नए अपडेट नहीं मिलेंगे',
             desc: 'अकाउंट लॉगिन और नए पाठ पाने के लिए इंटरनेट चालू करना होगा।',
           },
@@ -145,7 +146,7 @@ export default function OfflineWarningScreen() {
           },
           {
             icon: '👨‍👩‍👧',
-            bg: '#EDE9FE',
+            bg: '#EEE6FA',
             title: 'Parent Login & Updates Unavailable',
             desc: 'Connect to the internet anytime to sign in to your parent account or get new lessons.',
           },
@@ -192,7 +193,7 @@ export default function OfflineWarningScreen() {
           </TouchableOpacity>
         </View>
 
-        <View style={[styles.card, claySurface('plain', 2)]}>
+        <ClayPanel tone={clayCream} radius={30} lip={8} style={styles.cardOuter} faceStyle={styles.card}>
           <Image source={require('../assets/icon.webp')} style={styles.logo} contentFit="contain" />
 
           <Text style={styles.title}>
@@ -236,8 +237,8 @@ export default function OfflineWarningScreen() {
           )}
 
           <ClayButton
-            tone="sun"
-            size="md"
+            tone="green"
+            size="lg"
             style={styles.primaryBtn}
             onPress={handleEnterOfflineMode}
             title={
@@ -269,7 +270,7 @@ export default function OfflineWarningScreen() {
                 : 'Back Online? Go to Login'
             }
           />
-        </View>
+        </ClayPanel>
       </ScrollView>
 
       <GuestNameModal
@@ -302,19 +303,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
-  offlineBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: '#FCD34D',
-    borderBottomWidth: 4,
-    borderBottomColor: '#F7BD00',
-  },
+  offlineBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFD24A', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderTopWidth: 1.5, borderTopColor: '#FFE68C', borderBottomWidth: 4, borderBottomColor: '#D99A00' },
   offlineBadgeText: {
     fontSize: 15,
     fontWeight: '700',
@@ -338,12 +327,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#0369A1',
   },
-  card: {
-    width: '100%',
-    borderRadius: 28,
-    padding: 20,
-    alignItems: 'center',
-  },
+  card: { padding: 20, alignItems: 'center' },
   logo: {
     width: 78,
     height: 78,
@@ -357,56 +341,22 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 6,
   },
-  subtitle: {
-    fontSize: 15,
-    lineHeight: 20,
-    color: '#5F5A8E',
-    textAlign: 'center',
-    fontWeight: '700',
-    marginBottom: 16,
-  },
+  subtitle: { fontSize: 15, lineHeight: 22, color: '#5F5A8E', textAlign: 'center', fontWeight: '700', marginBottom: 16 },
   pointsList: {
     width: '100%',
     gap: 10,
     marginBottom: 16,
   },
-  pointRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 14,
-    borderWidth: 2,
-    borderColor: '#F3EDFA',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
-  pointIconWrap: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  pointRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: '#FFFFFF', borderRadius: 22, padding: 14, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#EAD6B8' },
+  pointIconWrap: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'rgba(0,0,0,0.10)' },
   pointIcon: {
     fontSize: 18,
   },
   pointTextCol: {
     flex: 1,
   },
-  pointTitle: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 2,
-  },
-  pointDesc: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: '#5F5A8E',
-    fontWeight: '500',
-  },
+  pointTitle: { fontSize: 16, fontWeight: '900', color: '#2B2757', marginBottom: 2 },
+  pointDesc: { fontSize: 15, lineHeight: 21, color: '#5F5A8E', fontWeight: '600' },
   stillOfflineText: {
     fontSize: 15,
     color: '#DC2626',
@@ -421,5 +371,6 @@ const styles = StyleSheet.create({
   secondaryBtn: {
     width: '100%',
   },
+  cardOuter: { width: '100%' },
 });
 

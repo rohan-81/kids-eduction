@@ -8,6 +8,7 @@ import { AppGlobalBackground } from '../src/components/common/AppGlobalBackgroun
 import { safeGetApiBaseUrl } from '../src/services/apiConfig';
 import { shadows } from '../src/theme/spacing';
 import { ShieldIcon } from '../src/components/fun';
+import { ClayPanel } from '../src/components/home/ClayKit';
 
 // Official support address, set per build (release builds refuse to build without it; see app.config.js).
 const SUPPORT_EMAIL = (process.env.EXPO_PUBLIC_SUPPORT_EMAIL || '').trim();
@@ -119,9 +120,9 @@ export default function PrivacyPolicyScreen() {
         contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.card, shadows.card]}>
+        <ClayPanel radius={28} lip={7} faceStyle={styles.card}>
           <View style={styles.badge}>
-            <ShieldIcon size={16} color="#1D4ED8" />
+            <ShieldIcon size={16} color="#2F7FC8" />
             <Text style={styles.badgeText}>{badgeText}</Text>
           </View>
 
@@ -181,7 +182,7 @@ export default function PrivacyPolicyScreen() {
                 : `Support Contact: ${SUPPORT_EMAIL}`}
             </Text>
           ) : null}
-        </View>
+        </ClayPanel>
 
         <View style={{ height: 40 }} />
       </ScrollView>
@@ -206,16 +207,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
   },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 20,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    gap: 14,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  card: { padding: 20, gap: 14 },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -233,7 +225,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     fontWeight: '700',
-    color: '#1D4ED8',
+    color: '#2F7FC8',
   },
   section: {
     gap: 4,

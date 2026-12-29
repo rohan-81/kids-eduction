@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
+import { webStyle } from '../src/utils/webStyle';
 import { useApp } from '../src/context/AppContext';
 import { AppLanguage } from '../src/types';
 import { Header } from '../src/components/Header';
@@ -80,21 +81,23 @@ export default function LanguageScreen() {
                 activeOpacity={0.8}
                 style={[
                   styles.card,
-                  { backgroundColor: item.bgColor },
+                  { backgroundColor: LANG_CLAY[item.code].c, borderColor: LANG_CLAY[item.code].hi, borderBottomColor: LANG_CLAY[item.code].d },
                   isSelected && styles.selectedBorder,
-                  shadows.card,
                 ]}
               >
+                <View style={styles.letterBubble}>
+                  <Text style={[styles.letterText, { color: LANG_CLAY[item.code].d }]}>{item.scriptSample.charAt(0)}</Text>
+                </View>
                 <View style={styles.textCol}>
-                  <Text style={styles.nativeTitle}>{item.native}</Text>
-                  <Text style={styles.englishTitle}>{item.english}</Text>
-                  <Text style={styles.sampleScript}>{item.scriptSample}</Text>
+                  <Text style={[styles.nativeTitle, { color: LANG_CLAY[item.code].ink }]}>{item.native}</Text>
+                  <Text style={[styles.englishTitle, { color: LANG_CLAY[item.code].ink }]}>{item.english}</Text>
+                  <Text style={[styles.sampleScript, { color: LANG_CLAY[item.code].ink }]}>{item.scriptSample}</Text>
                 </View>
 
                 <View
                   style={[
                     styles.radioCircle,
-                    isSelected && { backgroundColor: colors.accent, borderColor: colors.accent },
+                    isSelected && { backgroundColor: '#7FD86C', borderColor: '#FFFFFF', borderBottomColor: '#46A835' },
                   ]}
                 >
                   {isSelected && <Glyph name="check" size={17} color={'#FFFFFF'} strokeWidth={3} />}
@@ -108,6 +111,13 @@ export default function LanguageScreen() {
   );
 }
 
+/** Each language gets its own clay colour. */
+const LANG_CLAY: Record<string, { c: string; hi: string; d: string; ink: string }> = {
+  gu: { c: '#FFB547', hi: '#FFCE85', d: '#D98318', ink: '#6B3300' },
+  en: { c: '#5CC6FF', hi: '#8ED7FF', d: '#2D93D6', ink: '#0B4A75' },
+  hi: { c: '#FF8DB0', hi: '#FFB1C9', d: '#D95C86', ink: '#7A1840' },
+};
+
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -119,66 +129,24 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  introText: {
-    fontSize: 15,
-    color: colors.textSecondary,
-    marginBottom: spacing.xl,
-    lineHeight: 20,
-  },
+  introText: { fontSize: 16, color: '#5F5A8E', marginBottom: 20, lineHeight: 23, fontWeight: '700' },
   list: {
     gap: spacing.lg,
   },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: spacing.xl,
-    borderRadius: 26,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    minHeight: 96,
-    borderBottomWidth: 7,
-    borderBottomColor: 'rgba(43, 39, 87, 0.12)',
-  },
-  selectedBorder: {
-    borderColor: '#7FD86C',
-    borderWidth: 3,
-    borderBottomColor: '#46A835',
-  },
+  card: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16, borderRadius: 28, borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 1, minHeight: 104, borderBottomWidth: 8, ...webStyle({ boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.35), 4px 14px 16px rgba(50,35,90,0.15)' }) },
+  selectedBorder: { borderWidth: 3, borderTopWidth: 3, borderColor: '#FFFFFF' },
   textCol: {
     flex: 1,
   },
-  nativeTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: colors.textPrimary,
-  },
-  englishTitle: {
-    fontSize: 15,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  sampleScript: {
-    fontSize: 15,
-    color: colors.accent,
-    fontWeight: '700',
-    marginTop: spacing.xs,
-  },
-  radioCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 2.5,
-    borderColor: '#D9CCEC',
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: spacing.md,
-    borderBottomWidth: 4,
-  },
+  nativeTitle: { fontSize: 24, fontWeight: '900' },
+  englishTitle: { fontSize: 15, marginTop: 2, fontWeight: '800' },
+  sampleScript: { fontSize: 15, fontWeight: '900', marginTop: 4, opacity: 0.85 },
+  radioCircle: { width: 38, height: 38, borderRadius: 19, borderWidth: 3, borderColor: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center', marginLeft: 12, borderBottomWidth: 5, borderBottomColor: 'rgba(0,0,0,0.12)' },
   radioCheck: {
     color: colors.white,
     fontSize: 16,
     fontWeight: '700',
   },
+  letterBubble: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', marginRight: 14, borderBottomWidth: 5, borderBottomColor: 'rgba(0,0,0,0.12)' },
+  letterText: { fontSize: 30, fontWeight: '900' },
 });

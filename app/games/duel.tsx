@@ -665,7 +665,7 @@ export default function DuelGameScreen() {
             </Text>
 
             <View style={styles.scoreRow}>
-              <View style={[styles.scoreCol, { backgroundColor: '#FFEBCB', borderBottomColor: clayTones.orange.d }]}>
+              <View style={[styles.scoreCol, { backgroundColor: '#FFFFFF', borderBottomColor: clayTones.green.d }]}>
                 <View style={styles.scoreValRow}>
                   <EmojiArt emoji="🐻" size={30} />
                   <Text style={styles.scoreVal}>{formatNumberDigits(p1Score, language)}</Text>
@@ -675,7 +675,7 @@ export default function DuelGameScreen() {
               <Text style={styles.vsText}>
                 {language === 'gu' ? 'વિરુદ્ધ' : language === 'hi' ? 'बनाम' : 'VS'}
               </Text>
-              <View style={[styles.scoreCol, { backgroundColor: '#DDF3FF', borderBottomColor: clayTones.sky.d }]}>
+              <View style={[styles.scoreCol, { backgroundColor: '#FFFFFF', borderBottomColor: clayTones.sky.d }]}>
                 <View style={styles.scoreValRow}>
                   <EmojiArt emoji="🐯" size={30} />
                   <Text style={styles.scoreVal}>{formatNumberDigits(p2Score, language)}</Text>
@@ -843,21 +843,25 @@ const styles = StyleSheet.create({
     transform: [{ rotate: '180deg' }],
   },
   p2Zone: {
-    backgroundColor: '#DDF3FF',
-    borderBottomWidth: 7,
-    borderBottomColor: clayTones.sky.c,
+    backgroundColor: clayTones.sky.c,
+    borderColor: clayTones.sky.hi,
+    borderBottomWidth: 8,
+    borderBottomColor: clayTones.sky.d,
   },
   p1Zone: {
-    backgroundColor: '#E3F7DE',
-    borderBottomWidth: 7,
-    borderBottomColor: clayTones.green.c,
+    backgroundColor: clayTones.green.c,
+    borderColor: clayTones.green.hi,
+    borderBottomWidth: 8,
+    borderBottomColor: clayTones.green.d,
   },
   zoneCorrect: {
-    backgroundColor: clayTones.green.hi,
+    backgroundColor: clayTones.yellow.c,
+    borderColor: clayTones.yellow.hi,
     borderBottomColor: clayTones.green.d,
   },
   zoneWrong: {
-    backgroundColor: '#FFD9D3',
+    backgroundColor: clayTones.coral.hi,
+    borderColor: clayTones.coral.hi,
     borderBottomColor: clayTones.coral.d,
   },
   playerHeader: {
@@ -887,13 +891,13 @@ const styles = StyleSheet.create({
     fontSize: 22,
   },
   playerName: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '900',
     color: clayInk.ink,
   },
   playerScoreText: {
-    fontSize: 15,
-    color: clayTones.orange.d,
+    fontSize: 16,
+    color: clayInk.ink,
     fontWeight: '900',
   },
   feedbackEmoji: {
@@ -932,11 +936,11 @@ const styles = StyleSheet.create({
   },
   p2OptionBtn: {
     backgroundColor: '#FFFFFF',
-    borderBottomColor: clayTones.sky.c,
+    borderBottomColor: clayTones.sky.d,
   },
   p1OptionBtn: {
     backgroundColor: '#FFFFFF',
-    borderBottomColor: clayTones.green.c,
+    borderBottomColor: clayTones.green.d,
   },
   correctOptionBtn: {
     backgroundColor: clayTones.green.hi,
@@ -971,8 +975,8 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     marginHorizontal: 10,
     marginVertical: 4,
-    borderWidth: 3,
-    borderColor: clayTones.button.c,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 7,
     borderBottomColor: clayTones.button.d,
     shadowColor: '#32235A',

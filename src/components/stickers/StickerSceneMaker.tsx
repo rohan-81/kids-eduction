@@ -63,6 +63,7 @@ import {
   PlacedSceneSticker,
   playStickerEffect,
 } from '../../utils/stickerSceneStory';
+import { ClayBlock } from '../clay/ClayBlock';
 
 /** 38px round tool buttons + slop = 52px touch target (gap 14 keeps neighbours from overlapping) (kid-sized) without enlarging the toolbar. */
 const TOOL_CIRCLE_HIT_SLOP = { top: 7, bottom: 7, left: 7, right: 7 };
@@ -186,13 +187,13 @@ const SceneBackdropSvg: React.FC<{ sceneId: string; uid: string }> = ({ sceneId,
       {sceneId === 'castle' && (
         <>
           <Circle cx="328" cy="52" r="20" fill="#FEF08A" opacity={0.85} />
-          <Rect x="160" y="96" width="80" height="86" rx="4" fill="#E9D5FF" />
-          <Rect x="142" y="110" width="24" height="72" rx="3" fill="#D8B4FE" />
-          <Rect x="234" y="110" width="24" height="72" rx="3" fill="#D8B4FE" />
+          <Rect x="160" y="96" width="80" height="86" rx="4" fill="#E6DCF2" />
+          <Rect x="142" y="110" width="24" height="72" rx="3" fill="#C3B0FF" />
+          <Rect x="234" y="110" width="24" height="72" rx="3" fill="#C3B0FF" />
           <Polygon points="140,110 154,84 168,110" fill="#EC4899" />
           <Polygon points="232,110 246,84 260,110" fill="#EC4899" />
           <Polygon points="184,96 200,62 216,96" fill="#F43F5E" />
-          <Path d="M188,182 L188,148 Q200,136 212,148 L212,182 Z" fill="#7C3AED" />
+          <Path d="M188,182 L188,148 Q200,136 212,148 L212,182 Z" fill="#7457DA" />
           <Path d="M0,182 Q115,152 215,180 T400,174 L400,250 L0,250 Z" fill="#86EFAC" />
           <Path d="M0,200 Q150,176 280,202 T400,196 L400,250 L0,250 Z" fill="#4ADE80" />
         </>
@@ -756,9 +757,9 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         ctx.stroke();
       } else if (activeScene.id === 'castle') {
         // Fairy castle silhouette behind green meadow
-        ctx.fillStyle = '#E9D5FF';
+        ctx.fillStyle = '#E6DCF2';
         ctx.fillRect(380, 235, 200, 220);
-        ctx.fillStyle = '#D8B4FE';
+        ctx.fillStyle = '#C3B0FF';
         ctx.fillRect(338, 270, 58, 185);
         ctx.fillRect(564, 270, 58, 185);
         ctx.fillStyle = '#EC4899';
@@ -985,7 +986,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
       }}
     >
       {/* Standard-tailored studio banner */}
-      <ClayCard tone="sky" elevation={2} style={styles.studioHeaderCard}>
+      <ClayBlock tone="sky" radius={26} lip={7} faceStyle={styles.studioHeaderCard}>
         <View style={styles.studioHeaderTop}>
           <View style={styles.studioBadge}>
             <Text style={styles.studioBadgeText}>{standardInfo.badge}</Text>
@@ -999,7 +1000,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
         </View>
         <Text style={styles.studioTitle}>{standardInfo.title}</Text>
         <Text style={styles.studioSub}>{standardInfo.subtitle}</Text>
-      </ClayCard>
+      </ClayBlock>
 
       <View style={isWideStudio ? styles.studioSplitRow : styles.studioStackCol}>
         <View style={isWideStudio ? styles.studioStageCol : styles.studioFullCol}>
@@ -1032,7 +1033,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                     style={[
                       styles.scenePill,
                       active
-                        ? { backgroundColor: theme.badgeBg, borderColor: theme.accent, borderBottomWidth: 3 }
+                        ? { backgroundColor: '#FFB547', borderColor: '#FFCE85', borderBottomWidth: 5, borderBottomColor: '#D98318' }
                         : styles.scenePillInactive,
                       webStyle({ cursor: 'pointer' }),
                     ]}
@@ -1043,7 +1044,7 @@ export const StickerSceneMaker: React.FC<StickerSceneMakerProps> = ({
                     <Text
                       style={[
                         styles.scenePillText,
-                        active && { color: theme.badgeText, fontWeight: '700' },
+                        active && { color: '#6B3300', fontWeight: '900' },
                       ]}
                       numberOfLines={1}
                     >
@@ -1646,30 +1647,15 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 12,
   },
-  studioHeaderCard: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-  },
+  studioHeaderCard: { paddingHorizontal: 16, paddingVertical: 14 },
   studioHeaderTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 6,
   },
-  studioBadge: {
-    backgroundColor: '#E0F2FE',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: kidRadii.pill,
-    borderWidth: 1,
-    borderColor: '#7DD3FC',
-  },
-  studioBadgeText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#0369A1',
-    letterSpacing: 0.4,
-  },
+  studioBadge: { backgroundColor: '#FFFFFF', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, borderBottomWidth: 3, borderBottomColor: '#2D93D6' },
+  studioBadgeText: { fontSize: 15, fontWeight: '900', color: '#0B4A75' },
   sceneCountChip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1686,17 +1672,8 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#B45309',
   },
-  studioTitle: {
-    fontSize: 19,
-    fontWeight: '800',
-    color: kidPalette.ink,
-  },
-  studioSub: {
-    fontSize: 15,
-    lineHeight: 21,
-    color: kidPalette.inkMuted,
-    marginTop: 2,
-  },
+  studioTitle: { fontSize: 21, fontWeight: '900', color: '#FFFFFF', textShadowColor: '#2D93D6', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
+  studioSub: { fontSize: 15, lineHeight: 21, color: '#0B4A75', fontWeight: '800', marginTop: 2 },
   studioSplitRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -1720,15 +1697,7 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: 8,
   },
-  studioTrayCol: {
-    flex: 1,
-    minWidth: 0,
-    backgroundColor: 'rgba(255,255,255,0.88)',
-    borderRadius: 24,
-    padding: 14,
-    borderWidth: 2,
-    borderColor: '#EFE7F8',
-  },
+  studioTrayCol: { flex: 1, minWidth: 0, backgroundColor: '#FFFBF4', borderRadius: 26, padding: 14, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 7, borderBottomColor: '#EAD6B8' },
   scenesScroll: {
     width: '100%',
     flexGrow: 0,
@@ -1746,27 +1715,9 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 4,
   },
-  scenePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    minHeight: 42,
-    borderRadius: kidRadii.pill,
-    borderWidth: 2,
-  },
-  scenePillInactive: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 3,
-    borderBottomColor: '#E3D8F1',
-  },
-  scenePillText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: kidPalette.inkSoft,
-  },
+  scenePill: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14, minHeight: 46, borderRadius: 23, borderWidth: 2, borderTopWidth: 2 },
+  scenePillInactive: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#DCCFEF' },
+  scenePillText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
   sceneMiniCount: {
     minWidth: 20,
     height: 20,
@@ -1777,22 +1728,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   },
   sceneMiniCountText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: '#FFFFFF',
   },
-  stageFrame: {
-    width: '100%',
-    height: 264,
-    borderRadius: 24,
-    borderWidth: 2,
-    overflow: 'hidden',
-    position: 'relative',
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  stageFrame: { width: '100%', height: 264, borderRadius: 28, borderWidth: 4, overflow: 'hidden', position: 'relative', backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomWidth: 9, borderBottomColor: '#EAD6B8' },
   stageTopChip: {
     position: 'absolute',
     top: 10,
@@ -1802,10 +1742,7 @@ const styles = StyleSheet.create({
     borderRadius: kidRadii.pill,
     zIndex: 5,
   },
-  stageTopChipText: {
-    fontSize: 15,
-    fontWeight: '500',
-  },
+  stageTopChipText: { fontSize: 15, fontWeight: '900' },
   emptyStageHint: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
@@ -1927,11 +1864,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
   },
-  btnLightLabel: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#FFFFFF',
-  },
+  btnLightLabel: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
   clearBtn: {
     width: 46,
     height: 46,
@@ -1947,67 +1880,27 @@ const styles = StyleSheet.create({
   trayHeader: {
     marginTop: 2,
   },
-  trayTitle: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: kidPalette.inkSoft,
-  },
+  trayTitle: { fontSize: 17, fontWeight: '900', color: '#2B2757' },
   trayCatsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingVertical: 2,
   },
-  trayCatChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: kidRadii.pill,
-    borderWidth: 1.5,
-  },
-  trayCatChipActive: {
-    backgroundColor: '#0369A1', // white label 5.9:1 (#0EA5E9 was 2.8:1)
-    borderColor: '#075985',
-  },
-  trayCatChipInactive: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#E3D8F1',
-  },
-  trayCatText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: kidPalette.inkSoft,
-  },
-  trayCatTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '500',
-  },
+  trayCatChip: { paddingHorizontal: 14, minHeight: 42, justifyContent: 'center', borderRadius: 21, borderWidth: 2, borderBottomWidth: 5 },
+  trayCatChipActive: { backgroundColor: '#FFB547', borderColor: '#FFCE85', borderBottomColor: '#D98318' },
+  trayCatChipInactive: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#DCCFEF' },
+  trayCatText: { fontSize: 15, fontWeight: '900', color: '#5F5A8E' },
+  trayCatTextActive: { color: '#6B3300', fontWeight: '900' },
   trayGrid: {
     width: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingVertical: 4,
   },
-  trayCard: {
-    minHeight: 112,
-    paddingVertical: 8,
-    paddingHorizontal: 6,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1.5,
-    borderBottomWidth: 3.5,
-    position: 'relative',
-  },
-  trayCardUnlocked: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#7DD3FC',
-    borderBottomColor: '#38BDF8',
-  },
-  trayCardLocked: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EFE7F8',
-    borderBottomColor: '#E3D8F1',
-  },
+  trayCard: { minHeight: 116, paddingVertical: 8, paddingHorizontal: 6, borderRadius: 22, alignItems: 'center', justifyContent: 'space-between', borderWidth: 2, borderBottomWidth: 6, position: 'relative' },
+  trayCardUnlocked: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#8ED7FF' },
+  trayCardLocked: { backgroundColor: '#F6F1FF', borderColor: '#FFFFFF', borderBottomColor: '#D9CCEC' },
   trayCardLockDot: {
     position: 'absolute',
     top: 6,
@@ -2022,18 +1915,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 2,
   },
-  trayImgBox: {
-    width: 54,
-    height: 54,
-    borderRadius: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  trayImgBoxUnlocked: {
-    backgroundColor: '#F0F9FF',
-  },
+  trayImgBox: { width: 58, height: 58, borderRadius: 29, alignItems: 'center', justifyContent: 'center' },
+  trayImgBoxUnlocked: { backgroundColor: '#E8F7FF' },
   trayImgBoxLocked: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
   },
   trayImg: {
     width: 44,
@@ -2045,34 +1930,12 @@ const styles = StyleSheet.create({
   trayEmoji: {
     fontSize: 30,
   },
-  trayLabel: {
-    marginTop: 4,
-    width: '100%',
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '700',
-    color: kidPalette.ink,
-    textAlign: 'center',
-  },
+  trayLabel: { marginTop: 4, width: '100%', fontSize: 15, lineHeight: 20, fontWeight: '900', color: '#2B2757', textAlign: 'center' },
   trayLabelLocked: {
     color: kidPalette.inkSoft,
   },
-  trayAddPill: {
-    marginTop: 4,
-    backgroundColor: '#ECFDF5',
-    borderWidth: 2,
-    borderColor: '#6EE7B7',
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderBottomWidth: 4,
-    borderBottomColor: '#23DF95',
-  },
-  trayAddPillText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#047857',
-  },
+  trayAddPill: { marginTop: 4, backgroundColor: '#7FD86C', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2, borderTopWidth: 1.5, borderTopColor: '#A5E496', borderBottomWidth: 4, borderBottomColor: '#46A835' },
+  trayAddPillText: { fontSize: 15, fontWeight: '900', color: '#1F5A14' },
   keepsakePreviewFrame: {
     width: '100%',
     height: 190,
@@ -2097,7 +1960,7 @@ const styles = StyleSheet.create({
     borderRadius: kidRadii.pill,
   },
   keepsakeWatermarkText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '800',
     color: '#2B2757',
   },
@@ -2137,7 +2000,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#AB6C02',
   },
   scenePriceChipText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: '#B45309',
   },
@@ -2155,11 +2018,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 4,
     borderBottomColor: '#AB6C02',
   },
-  trayCoinText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#92400E',
-  },
+  trayCoinText: { fontSize: 15, fontWeight: '900', color: '#6B3300' },
   unlockPreviewBox: {
     alignItems: 'center',
     justifyContent: 'center',

@@ -513,7 +513,7 @@ export default function CertificateScreen() {
             {/* Milestone Certificates Selector (Earned + Locked Progress) */}
             <View style={styles.inputGroup}>
               <View style={styles.labelRow}>
-                <ClayBadgeToken art={Art.TrophyArt} tone="gold" size={24} />
+                <ClayBadgeToken art={Art.TrophyArt} tone="gold" size={34} />
                 <Text style={styles.controlLabel}>
                   {language === 'gu'
                     ? 'તમારા એકાઉન્ટના પ્રમાણપત્રો (અભ્યાસ મુજબ અનલોક થાય છે):'
@@ -554,7 +554,7 @@ export default function CertificateScreen() {
                     >
                       <View style={styles.milestoneCardTop}>
                         <View style={!unlocked && { opacity: 0.55 }}>
-                          <ClayBadgeToken art={visual.art} tone={visual.tone} size={28} />
+                          <ClayBadgeToken art={visual.art} tone={visual.tone} size={40} />
                         </View>
                         <View
                           style={[
@@ -978,22 +978,7 @@ const styles = StyleSheet.create({
   },
 
   /* CONTROLS CARD */
-  controlsCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.06,
-    shadowRadius: 10,
-    elevation: 3,
-    gap: 14,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  controlsCard: { backgroundColor: '#FFFBF4', borderRadius: 28, padding: 16, marginBottom: 20, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 8, borderBottomColor: '#EAD6B8', shadowColor: '#32235A', shadowOffset: { width: 4, height: 10 }, shadowOpacity: 0.12, shadowRadius: 12, elevation: 4 },
   verifiedProfileBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1080,39 +1065,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 10,
   },
-  milestoneCard: {
-    flexGrow: 1,
-    flexBasis: 220,
-    minWidth: 155,
-    borderRadius: 20,
-    borderWidth: 2,
-    padding: 12,
-    gap: 8,
-    borderBottomWidth: 5,
-  },
-  milestoneCardUnlocked: {
-    backgroundColor: '#FFFBEA',
-    borderColor: '#FFE28A',
-    borderBottomColor: '#EDBE45',
-  },
-  milestoneCardLocked: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#F3EDFA',
-    opacity: 1,
-    borderBottomColor: '#E6DCF2',
-  },
-  milestoneCardActive: {
-    backgroundColor: '#E8F7FF',
-    borderColor: '#8ED7FF',
-    borderWidth: 2.5,
-    borderBottomColor: '#2D93D6',
-  },
-  milestoneCardLockedActive: {
-    backgroundColor: '#FFF4CF',
-    borderColor: '#FFD84A',
-    borderWidth: 2.5,
-    borderBottomColor: '#D9A000',
-  },
+  milestoneCard: { flexGrow: 1, flexBasis: 220, minWidth: 155, borderRadius: 22, borderWidth: 2, padding: 12, gap: 8, borderBottomWidth: 6 },
+  milestoneCardUnlocked: { backgroundColor: '#FFF3C4', borderColor: '#FFF9E2', borderBottomColor: '#E3A70C', shadowColor: '#FFB800', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  milestoneCardLocked: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#E2D6F0' },
+  milestoneCardActive: { backgroundColor: '#8ED7FF', borderColor: '#C2E9FF', borderWidth: 3, borderBottomColor: '#2D93D6' },
+  milestoneCardLockedActive: { backgroundColor: '#FFE68C', borderColor: '#FFF2C2', borderWidth: 3, borderBottomColor: '#D99A00' },
   milestoneCardTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1133,7 +1090,7 @@ const styles = StyleSheet.create({
     borderColor: '#A7F3D0',
   },
   statusTagLocked: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F1FF',
     borderColor: '#E3D8F1',
   },
   statusTagText: {
@@ -1146,18 +1103,9 @@ const styles = StyleSheet.create({
   statusTagTextLocked: {
     color: '#5F5A8E',
   },
-  milestoneTitle: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '500',
-    color: '#2B2757',
-  },
-  milestoneTitleLocked: {
-    color: '#5F5A8E',
-  },
-  milestoneTitleActive: {
-    color: '#1D4ED8',
-  },
+  milestoneTitle: { fontSize: 16, lineHeight: 21, fontWeight: '900', color: '#2B2757' },
+  milestoneTitleLocked: { color: '#5F5A8E', fontWeight: '800' },
+  milestoneTitleActive: { color: '#0B4A75' },
 
   actionButtonsRow: {
     flexDirection: 'row',
@@ -1282,7 +1230,7 @@ const styles = StyleSheet.create({
   lockedProgressBarBg: {
     height: 12,
     borderRadius: 999,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#EEE6FA',
     overflow: 'hidden',
     borderBottomWidth: 4,
     borderBottomColor: '#90A7C7',
@@ -1419,7 +1367,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   academySubtitle: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#5F5A8E',
     letterSpacing: 0.5,
@@ -1436,10 +1384,10 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#D9CCEC',
   },
   dividerDiamond: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#D97706',
     fontWeight: '700',
   },
@@ -1449,7 +1397,7 @@ const styles = StyleSheet.create({
     marginVertical: 6,
   },
   classicHonorific: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#7C77A8',
     letterSpacing: 2.5,
@@ -1506,7 +1454,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#B45309',
   },
   flourishStar: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#D97706',
   },
 
@@ -1550,14 +1498,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   achievementBadgeSub: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#B45309',
     marginTop: 1,
   },
 
   evaluationNote: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#5F5A8E',
     textAlign: 'center',
     fontStyle: 'italic',
@@ -1612,14 +1560,14 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   authLabel: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#5F5A8E',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   serialNumber: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#7C77A8',
     marginTop: 4,
@@ -1686,7 +1634,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#7C3703',
   },
   rosetteStars: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#B45309',
     fontWeight: '700',
     letterSpacing: 1,
@@ -1695,13 +1643,13 @@ const styles = StyleSheet.create({
     marginVertical: -1,
   },
   rosetteTextTop: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#78350F',
     letterSpacing: 0.5,
   },
   rosetteTextBottom: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#92400E',
     letterSpacing: 0.5,

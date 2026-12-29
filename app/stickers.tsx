@@ -12,7 +12,7 @@ import { soundEffects } from '../src/services/soundEffects';
 import { audioService } from '../src/services/audioService';
 import { apiService } from '../src/services/apiService';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
-import { ClayButton, ClayCard, ProgressRing } from '../src/components/clay';
+import { ClayButton, ClayCard, ClayBlock, ProgressRing } from '../src/components/clay';
 import { StickerSceneMaker } from '../src/components/stickers/StickerSceneMaker';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import {
@@ -94,9 +94,9 @@ const StickerCard: React.FC<StickerCardProps> = React.memo(({ sticker, name, unl
   const rotate = wiggle.interpolate({ inputRange: [-1, 1], outputRange: ['-8deg', '8deg'] });
   const stickerImg = getStickerImage(sticker.id) || getStickerImage(sticker.emoji);
 
-  const faceBg = unlocked ? (selected ? spec.tint : kidPalette.surface) : '#F1F5F9';
-  const borderColor = selected ? spec.fill : unlocked ? spec.tintBorder : kidPalette.border;
-  const lipColor = unlocked ? (selected ? spec.edge : spec.tintBorder) : '#CBD5E1';
+  const faceBg = unlocked ? (selected ? spec.tint : kidPalette.surface) : '#F6F1FF';
+  const borderColor = selected ? spec.fill : unlocked ? '#FFFFFF' : '#FFFFFF';
+  const lipColor = unlocked ? (selected ? spec.edge : spec.tintBorder) : '#D9CCEC';
 
   return (
     <Pressable
@@ -439,10 +439,12 @@ export default function StickerAlbumScreen() {
       >
         <View style={[styles.column, { maxWidth: maxColW }]}>
           {/* Hero: collection progress */}
-          <ClayCard tone="lavender" elevation={3} style={styles.hero}>
-            <ProgressRing value={ratio} size={78} stroke={9} tone="lavender">
-              <Image source={HOME_CARD_ART.storybook} contentFit="contain" style={{ width: 46, height: 46 }} />
-            </ProgressRing>
+          <ClayBlock tone="purple" radius={28} lip={7} style={styles.heroOuter} faceStyle={styles.hero}>
+            <View style={styles.heroRingBubble}>
+              <ProgressRing value={ratio} size={78} stroke={9} tone="sun">
+                <Image source={HOME_CARD_ART.storybook} contentFit="contain" style={{ width: 46, height: 46 }} />
+              </ProgressRing>
+            </View>
             <View style={styles.heroText}>
               <Text style={styles.heroTitle}>
                 {tr(language, { gu: 'તમારો સ્ટીકર ખજાનો', hi: 'आपका स्टिकर खजाना', en: 'My Sticker Collection' })}
@@ -471,10 +473,10 @@ export default function StickerAlbumScreen() {
                 </Text>
               </View>
             </View>
-            <ClayButton tone="lavender" size="sm" onPress={handleCheer} sound={false} accessibilityLabel={accessibilityText(language, "Cheer")} style={styles.cheerBtn}>
+            <ClayButton tone="yellow" size="sm" onPress={handleCheer} sound={false} accessibilityLabel={accessibilityText(language, "Cheer")} style={styles.cheerBtn}>
               <Art.StarArt size={29} />
             </ClayButton>
-          </ClayCard>
+          </ClayBlock>
 
           {/* Mode Switcher: Sticker Album vs Interactive Scene Maker */}
           <View style={styles.modeSwitchBar}>
@@ -757,46 +759,13 @@ const styles = StyleSheet.create({
     gap: 10,
     width: '100%',
   },
-  modePill: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 12,
-    minHeight: 52,
-    paddingHorizontal: 14,
-    borderRadius: kidRadii.pill,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-  },
-  modePillInactive: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EFE7F8',
-    borderBottomColor: '#E3D8F1',
-  },
-  modePillActiveAlbum: {
-    backgroundColor: kidTones.lavender.fill,
-    borderColor: kidTones.lavender.edge,
-    borderBottomColor: '#5B21B6',
-  },
-  modePillActiveScene: {
-    backgroundColor: kidTones.sky.fill,
-    borderColor: kidTones.sky.edge,
-    borderBottomColor: '#0369A1',
-  },
-  modePillText: {
-    flexShrink: 1,
-    fontSize: 15,
-    fontWeight: '500',
-    color: kidPalette.inkSoft,
-  },
-  modePillTextActiveScene: {
-    color: kidTones.sky.onFill, // 5.0:1 on the sky fill; white is 2.8:1
-  },
-  modePillTextActive: {
-    color: '#FFFFFF',
-  },
+  modePill: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 54, paddingHorizontal: 14, borderRadius: 22, borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 1.5, borderBottomWidth: 6 },
+  modePillInactive: { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#DCCFEF' },
+  modePillActiveAlbum: { backgroundColor: '#FFB547', borderColor: '#FFCE85', borderBottomColor: '#D98318' },
+  modePillActiveScene: { backgroundColor: '#5CC6FF', borderColor: '#8ED7FF', borderBottomColor: '#2D93D6' },
+  modePillText: { flexShrink: 1, fontSize: 16, fontWeight: '900', color: '#5F5A8E' },
+  modePillTextActiveScene: { color: '#0B4A75' },
+  modePillTextActive: { color: '#6B3300' },
   modeCountBadge: {
     backgroundColor: '#FEF3C7',
     borderRadius: 10,
@@ -804,7 +773,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   modeCountText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: '#B45309',
   },
@@ -818,42 +787,17 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     gap: 14,
   },
-  hero: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
   heroRingEmoji: {
     fontSize: 30,
   },
   heroText: {
     flex: 1,
   },
-  heroTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: kidPalette.ink,
-  },
-  heroCount: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: kidTones.lavender.text,
-    marginTop: 2,
-  },
-  heroCountSub: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: kidPalette.inkMuted,
-  },
-  heroTip: {
-    flexShrink: 1,
-    minWidth: 0,
-    lineHeight: 21,
-    fontSize: 15,
-    fontWeight: '700',
-    color: kidPalette.inkMuted,
-    marginTop: 4,
-  },
+  heroTitle: { fontSize: 19, fontWeight: '900', color: '#FFFFFF', textShadowColor: '#5B3FC4', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
+  heroCount: { fontSize: 26, fontWeight: '900', color: '#FFFFFF', marginTop: 2 },
+  heroCountSub: { fontSize: 15, fontWeight: '800', color: '#F1EDFF' },
+  heroTip: { flexShrink: 1, minWidth: 0, lineHeight: 21, fontSize: 15, fontWeight: '800', color: '#F1EDFF', marginTop: 4 },
   cheerBtn: {
     width: 56,
   },
@@ -862,15 +806,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  showcaseBubble: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
+  showcaseBubble: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderBottomWidth: 6 },
   showcaseEmoji: {
     fontSize: 40,
     textAlign: 'center',
@@ -925,41 +861,13 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 4,
   },
-  tab: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: kidRadii.pill,
-    minWidth: 116,
-    height: 52,
-    flexShrink: 0,
-  },
-  tabActive: {
-    borderBottomWidth: 3,
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    elevation: 3,
-  },
-  tabInactive: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 3,
-    borderBottomColor: '#E3D8F1',
-  },
+  tab: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, borderRadius: 22, minWidth: 116, height: 52, flexShrink: 0 },
+  tabActive: { borderTopWidth: 1.5, borderTopColor: 'rgba(255,255,255,0.6)', borderBottomWidth: 5 },
+  tabInactive: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#E2D6F0' },
   tabIcon: {
     fontSize: 18,
   },
-  tabText: {
-    fontSize: 15,
-    fontWeight: '500',
-    marginLeft: 6,
-    textAlign: 'center',
-  },
+  tabText: { fontSize: 15, fontWeight: '900', marginLeft: 6, textAlign: 'center' },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -980,9 +888,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     overflow: 'hidden',
   },
-  cardFaceLocked: {
-    borderStyle: 'dashed',
-  },
+  cardFaceLocked: { borderStyle: 'solid' },
   corner: {
     position: 'absolute',
     top: 7,
@@ -1002,9 +908,7 @@ const styles = StyleSheet.create({
   cornerUnlockedDone: {
     backgroundColor: kidTones.mint.edge,
   },
-  cornerLocked: {
-    backgroundColor: '#7C77A8',
-  },
+  cornerLocked: { backgroundColor: '#A99FD0' },
   lockOverlay: {
     position: 'absolute',
     top: 0,
@@ -1015,13 +919,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     zIndex: 1,
   },
-  lockOverlayBadge: {
-    padding: 8,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.88)',
-    borderWidth: 1.5,
-    borderColor: '#E3D8F1',
-  },
+  lockOverlayBadge: { padding: 9, borderRadius: 999, backgroundColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#D9CCEC' },
   newBadge: {
     position: 'absolute',
     top: 7,
@@ -1032,27 +930,13 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
   },
   newBadgeText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: '#FFFFFF',
   },
-  coinPriceBadge: {
-    position: 'absolute',
-    top: 6,
-    left: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1,
-    borderColor: '#F59E0B',
-    borderRadius: 10,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    zIndex: 2,
-  },
+  coinPriceBadge: { position: 'absolute', top: 6, left: 6, flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFD24A', borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1, borderBottomWidth: 2, borderBottomColor: '#D99A00', zIndex: 2 },
   coinPriceBadgeText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: '#B45309',
   },
@@ -1063,24 +947,8 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 4,
   },
-  heroCoinPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#FEF3C7',
-    borderWidth: 2,
-    borderColor: '#FCD34D',
-    borderRadius: 999,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderBottomWidth: 4,
-    borderBottomColor: '#F7BD00',
-  },
-  heroCoinText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#92400E',
-  },
+  heroCoinPill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFD24A', borderTopWidth: 1.5, borderTopColor: '#FFE68C', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, borderBottomWidth: 4, borderBottomColor: '#D99A00', alignSelf: 'flex-start' },
+  heroCoinText: { fontSize: 15, fontWeight: '900', color: '#6B3300' },
   showcaseBuyBtn: {
     width: 82,
     flexShrink: 0,
@@ -1122,15 +990,8 @@ const styles = StyleSheet.create({
   cardEmojiLocked: {
     opacity: 0.62,
   },
-  cardName: {
-    fontSize: 15,
-    lineHeight: 21,
-    fontWeight: '700',
-    color: kidPalette.inkSoft,
-    textAlign: 'center',
-  },
-  cardNameLocked: {
-    color: kidPalette.inkFaint,
-    fontWeight: '700',
-  },
+  cardName: { fontSize: 15, lineHeight: 20, fontWeight: '900', color: '#2B2757', textAlign: 'center' },
+  cardNameLocked: { color: '#7C77A8', fontWeight: '800' },
+  heroOuter: { width: '100%' },
+  heroRingBubble: { width: 90, height: 90, borderRadius: 45, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderBottomWidth: 5, borderBottomColor: '#7457DA' },
 });

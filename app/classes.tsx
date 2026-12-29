@@ -11,8 +11,11 @@ import {
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient as SvgGradient, Stop, Rect, Path } from 'react-native-svg';
-import { ClayButton } from '../src/components/clay';
-import { clayTones, clayInk } from '../src/theme/clayTheme';
+import { ClayButton, ClayBlock, ClayEntrance } from '../src/components/clay';
+import { clayTones, clayInk, type ClayToneName } from '../src/theme/clayTheme';
+
+/** Clay colour per class card (visual only). */
+const CLASS_CARD_TONE: Record<string, ClayToneName> = { peach: 'orange', sky: 'sky', gold: 'yellow' };
 import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
 import { AgeGroup } from '../src/types';
@@ -308,34 +311,39 @@ export default function ChooseClassScreen() {
                 ? opt.subHi
                 : opt.subEn;
 
+            const cardTone = CLASS_CARD_TONE[opt.tone] ?? 'purple';
+            const toneSpec = clayTones[cardTone];
             return (
-              <TouchableOpacity
-                key={opt.id}
+              <ClayEntrance key={opt.id} index={CLASS_OPTIONS.indexOf(opt)}>
+              <ClayBlock
+                tone={isSelected ? cardTone : 'white'}
+                radius={26}
+                lip={7}
+                sound="none"
                 onPress={() => handleSelectClass(opt)}
-                activeOpacity={0.85}
-                style={[
-                  styles.card,
-                  isSelected ? styles.cardSelected : styles.cardUnselected,
-                ]}
+                faceStyle={styles.cardFace}
                 accessibilityRole="button"
                 accessibilityLabel={label}
               >
-                {/* Left Icon with Soft Themed Background */}
-                <View style={styles.cardIconWrapper}>
-                  <ClayBadgeToken art={opt.art} tone={opt.tone} size={48} />
+                {/* Left: 3D art on a clay pad in the class colour */}
+                <View
+                  style={[
+                    styles.cardIconWrapper,
+                    {
+                      backgroundColor: isSelected ? 'rgba(255,255,255,0.55)' : toneSpec.hi,
+                      borderBottomColor: isSelected ? 'rgba(0,0,0,0.10)' : toneSpec.d,
+                    },
+                  ]}
+                >
+                  <ClayBadgeToken art={opt.art} tone={opt.tone} size={50} />
                 </View>
 
                 {/* Class & Age Group Title + Subtitle */}
                 <View style={styles.cardTextWrapper}>
-                  <Text
-                    style={[
-                      styles.cardTitle,
-                      isSelected ? styles.cardTitleSelected : styles.cardTitleUnselected,
-                    ]}
-                  >
+                  <Text style={[styles.cardTitle, { color: isSelected ? toneSpec.ink : clayInk.ink }]}>
                     {label}
                   </Text>
-                  <Text style={styles.cardSubText}>{subLabel}</Text>
+                  <Text style={[styles.cardSubText, isSelected && { color: toneSpec.ink, opacity: 0.85 }]}>{subLabel}</Text>
                 </View>
 
                 {/* Right Selection Radio / Checkmark */}
@@ -346,18 +354,19 @@ export default function ChooseClassScreen() {
                   ]}
                 >
                   {isSelected ? (
-                    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+                    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
                       <Path
                         d="M20 6L9 17L4 12"
                         stroke="#FFFFFF"
-                        strokeWidth={3}
+                        strokeWidth={3.4}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
                     </Svg>
                   ) : null}
                 </View>
-              </TouchableOpacity>
+              </ClayBlock>
+              </ClayEntrance>
             );
           })}
         </View>
@@ -473,60 +482,35 @@ const styles = StyleSheet.create({
     color: clayInk.ink,
   },
   cardsContainer: {
-    gap: 14,
+    gap: 10,
   },
-  card: {
-    minHeight: 84,
-    borderRadius: 24,
+  cardFace: {
+    minHeight: 92,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 12,
-    borderTopWidth: 2,
-    borderBottomWidth: 7,
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 10,
-    elevation: 4,
-  },
-  cardUnselected: {
-    backgroundColor: '#FFFFFF',
-    borderTopColor: '#FFFFFF',
-    borderBottomColor: '#E6DCF2',
-  },
-  cardSelected: {
-    backgroundColor: '#F3EEFF',
-    borderTopColor: '#FFFFFF',
-    borderBottomColor: clayTones.purple.d,
-    borderLeftWidth: 2,
-    borderRightWidth: 2,
-    borderLeftColor: clayTones.purple.c,
-    borderRightColor: clayTones.purple.c,
   },
   cardIconWrapper: {
-    width: 56,
-    height: 56,
+    width: 66,
+    height: 66,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
+    borderTopWidth: 2,
+    borderTopColor: 'rgba(255,255,255,0.8)',
+    borderBottomWidth: 4,
   },
   cardTextWrapper: {
     flex: 1,
     justifyContent: 'center',
   },
   cardTitle: {
-    fontSize: 18,
-    lineHeight: 25,
+    fontSize: 19,
+    lineHeight: 26,
+    fontWeight: '900',
     marginBottom: 2,
-  },
-  cardTitleSelected: {
-    color: clayTones.purple.ink,
-    fontWeight: '900',
-  },
-  cardTitleUnselected: {
-    color: clayInk.ink,
-    fontWeight: '900',
   },
   cardSubText: {
     fontSize: 15,
@@ -535,9 +519,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   checkCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 10,

@@ -32,10 +32,10 @@ interface HomeStickerSceneBannerProps {
 const PREVIEW_STICKER_IDS = ['stk-lion', 'stk-rocket', 'stk-unicorn'] as const;
 
 const WORLD_CHIP_TONES: Record<string, { bg: string; border: string; text: string }> = {
-  park: { bg: '#ECFDF5', border: '#6EE7B7', text: '#047857' },
-  space: { bg: '#EEF2FF', border: '#A5B4FC', text: '#3730A3' },
-  ocean: { bg: '#ECFEFF', border: '#67E8F9', text: '#0E7490' },
-  castle: { bg: '#FDF4FF', border: '#F0ABFC', text: '#86198F' },
+  park: { bg: '#7FD86C', border: '#46A835', text: '#1F5A14' },
+  space: { bg: '#A88BFF', border: '#7457DA', text: '#FFFFFF' },
+  ocean: { bg: '#5CC6FF', border: '#2D93D6', text: '#0B4A75' },
+  castle: { bg: '#FF8DB0', border: '#D95C86', text: '#FFFFFF' },
 };
 
 /**
@@ -73,7 +73,7 @@ export const HomeStickerSceneBanner: React.FC<HomeStickerSceneBannerProps> = ({
       style={[
         styles.bannerCard,
         webStyle({
-          boxShadow: '0 8px 24px rgba(109, 40, 217, 0.14), 0 2px 8px rgba(120, 72, 32, 0.05)',
+          boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.6), 4px 14px 16px rgba(50,35,90,0.14)',
         }),
       ]}
     >
@@ -83,16 +83,16 @@ export const HomeStickerSceneBanner: React.FC<HomeStickerSceneBannerProps> = ({
           <Svg width="100%" height="100%" viewBox="0 0 400 120" preserveAspectRatio="none">
             <Defs>
               <LinearGradient id="homeSceneSky" x1="0%" y1="0%" x2="100%" y2="100%">
-                <Stop offset="0%" stopColor="#E0F2FE" />
-                <Stop offset="55%" stopColor="#EDE9FE" />
-                <Stop offset="100%" stopColor="#FCE7F3" />
+                <Stop offset="0%" stopColor="#B9E6FF" />
+                <Stop offset="60%" stopColor="#E8F7FF" />
+                <Stop offset="100%" stopColor="#FFF3E4" />
               </LinearGradient>
             </Defs>
             <Rect x="0" y="0" width="400" height="120" fill="url(#homeSceneSky)" />
             <Circle cx="352" cy="28" r="18" fill="#FDE047" opacity={0.85} />
             <Circle cx="352" cy="28" r="26" fill="#FEF08A" opacity={0.35} />
-            <Path d="M0,92 Q110,66 230,90 T400,84 L400,120 L0,120 Z" fill="#A7F3D0" opacity={0.75} />
-            <Path d="M0,104 Q150,82 280,104 T400,98 L400,120 L0,120 Z" fill="#6EE7B7" opacity={0.85} />
+            <Path d="M0,92 Q110,66 230,90 T400,84 L400,120 L0,120 Z" fill="#A5E496" />
+            <Path d="M0,104 Q150,82 280,104 T400,98 L400,120 L0,120 Z" fill="#7FD86C" />
           </Svg>
         </View>
 
@@ -173,7 +173,7 @@ export const HomeStickerSceneBanner: React.FC<HomeStickerSceneBannerProps> = ({
                 style={[
                   styles.worldChip,
                   isWide ? styles.worldChipWide : styles.worldChipMobile,
-                  { backgroundColor: chipTone.bg, borderColor: '#FFFFFF', borderBottomColor: chipTone.border },
+                  { backgroundColor: chipTone.bg, borderColor: 'rgba(255,255,255,0.55)', borderBottomColor: chipTone.border },
                 ]}
               >
                 <Text
@@ -191,7 +191,7 @@ export const HomeStickerSceneBanner: React.FC<HomeStickerSceneBannerProps> = ({
 
         <View style={styles.ctaPill}>
           <Text style={styles.ctaText}>{copy.cta}</Text>
-          <Glyph name="next" size={16} color="#FFFFFF" strokeWidth={3} />
+          <Glyph name="next" size={16} color="#6B3300" strokeWidth={3} />
         </View>
       </View>
     </Bouncy3DButton>
@@ -199,31 +199,8 @@ export const HomeStickerSceneBanner: React.FC<HomeStickerSceneBannerProps> = ({
 };
 
 const styles = StyleSheet.create({
-  bannerCard: {
-    width: '100%',
-    borderRadius: 26,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#C9B7F5',
-    overflow: 'hidden',
-    marginBottom: 18,
-    backgroundColor: '#FFFFFF',
-    ...Platform.select({
-      ios: { shadowColor: '#7C3AED', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.14, shadowRadius: 12 },
-      android: { elevation: 4 },
-    }),
-  },
-  stageHero: {
-    width: '100%',
-    paddingHorizontal: 14,
-    paddingTop: 12,
-    paddingBottom: 10,
-    gap: 10,
-    borderBottomWidth: 1.5,
-    borderBottomColor: '#EFE7F8',
-    position: 'relative',
-  },
+  bannerCard: { width: '100%', borderRadius: 28, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 8, borderBottomColor: '#EAD6B8', overflow: 'hidden', marginBottom: 18, backgroundColor: '#FFFBF4', ...Platform.select({ ios: { shadowColor: '#32235A', shadowOffset: { width: 4, height: 10 }, shadowOpacity: 0.14, shadowRadius: 12 }, android: { elevation: 4 } }) },
+  stageHero: { width: '100%', paddingHorizontal: 14, paddingTop: 12, paddingBottom: 12, gap: 10, position: 'relative' },
   stageHeroWide: {
     paddingHorizontal: 18,
   },
@@ -234,51 +211,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 6,
   },
-  standardBadge: {
-    backgroundColor: '#2D93D6',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    borderBottomWidth: 3,
-    borderBottomColor: '#1E6FA8',
-  },
-  standardBadgeText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 0.3,
-  },
+  standardBadge: { backgroundColor: '#5CC6FF', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, borderTopWidth: 1.5, borderTopColor: '#8ED7FF', borderBottomWidth: 3, borderBottomColor: '#2D93D6' },
+  standardBadgeText: { fontSize: 14, fontWeight: '900', color: '#0B4A75' },
   statsCluster: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     flexWrap: 'wrap',
   },
-  statChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderWidth: 1.5,
-    borderColor: '#EFE7F8',
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: 999,
-  },
-  statChipText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#3D3870',
-  },
-  statChipSaved: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#FDE68A',
-  },
-  statChipSavedText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#B45309',
-  },
+  statChip: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFFFFF', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, borderBottomWidth: 3, borderBottomColor: '#E2D6F0' },
+  statChipText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
+  statChipSaved: { backgroundColor: '#FFD24A', borderBottomColor: '#D99A00' },
+  statChipSavedText: { fontSize: 15, fontWeight: '900', color: '#6B3300' },
   trioStageRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -286,48 +230,17 @@ const styles = StyleSheet.create({
     gap: 14,
     paddingTop: 2,
   },
-  previewOrb: {
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.95)',
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Platform.select({
-      ios: { shadowColor: '#2B2757', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 6 },
-      android: { elevation: 3 },
-    }),
-  },
-  previewOrbSide: {
-    width: 54,
-    height: 54,
-    borderColor: '#BAE6FD',
-  },
-  previewOrbCenter: {
-    width: 66,
-    height: 66,
-    borderColor: '#FACC15',
-    backgroundColor: '#FFFBEB',
-    marginBottom: 4,
-  },
-  body: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 10,
-    backgroundColor: '#FFFFFF',
-  },
+  previewOrb: { borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 3, borderColor: '#FFFFFF', borderBottomWidth: 6, alignItems: 'center', justifyContent: 'center' },
+  previewOrbSide: { width: 58, height: 60, borderBottomColor: '#C9E7F8' },
+  previewOrbCenter: { width: 72, height: 74, borderColor: '#FFE68C', backgroundColor: '#FFF6D6', borderBottomColor: '#E3A70C', marginBottom: 4 },
+  body: { paddingHorizontal: 16, paddingVertical: 14, gap: 10, backgroundColor: '#FFFBF4' },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     width: '100%',
   },
-  titleText: {
-    flex: 1,
-    fontSize: 20,
-    lineHeight: 25,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
+  titleText: { flex: 1, fontSize: 21, lineHeight: 26, fontWeight: '900', color: '#2B2757' },
   subtitleText: {
     fontSize: 15,
     lineHeight: 21,
@@ -340,46 +253,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     rowGap: 8,
   },
-  worldChip: {
-    borderWidth: 2,
-    borderRadius: 16,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 4,
-  },
+  worldChip: { borderTopWidth: 1.5, borderRadius: 18, paddingHorizontal: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 5 },
   worldChipMobile: {
     width: '48%',
   },
   worldChipWide: {
     width: '23.6%',
   },
-  worldChipText: {
-    fontSize: 15,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
-  ctaPill: {
-    width: '100%',
-    flexDirection: 'row',
-    gap: 6,
-    marginTop: 2,
-    backgroundColor: '#7C3AED', // white CTA text 5.7:1 (WCAG AA); #8B5CF6 was 4.23:1
-    paddingHorizontal: 18,
-    paddingVertical: 11,
-    borderRadius: 999,
-    borderBottomWidth: 5,
-    borderBottomColor: '#5B21B6',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderTopWidth: 2,
-    borderTopColor: '#9A7CF5',
-  },
-  ctaText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    textAlign: 'center',
-  },
+  worldChipText: { fontSize: 15, fontWeight: '900', textAlign: 'center' },
+  ctaPill: { width: '100%', flexDirection: 'row', gap: 6, marginTop: 4, backgroundColor: '#FFD84A', paddingHorizontal: 18, minHeight: 54, borderRadius: 999, borderTopWidth: 2, borderTopColor: '#FFE88A', borderBottomWidth: 6, borderBottomColor: '#D9A000', alignItems: 'center', justifyContent: 'center' },
+  ctaText: { fontSize: 17, fontWeight: '900', color: '#6B3300', textAlign: 'center' },
 });

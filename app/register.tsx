@@ -24,7 +24,7 @@ import {
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { useRouter, Href } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Stop, Rect, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
 import { authService } from '../src/services/authService';
 import { PurpleGradientButton } from '../src/components/PurpleGradientButton';
@@ -352,11 +352,6 @@ export default function RegisterScreen() {
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#regBgGrad)" />
-
-          <Circle cx="8%" cy="10%" r="52" fill="#E0E7FF" fillOpacity="0.4" />
-          <Circle cx="90%" cy="14%" r="68" fill="#FED7AA" fillOpacity="0.35" />
-          <Circle cx="94%" cy="75%" r="60" fill="#DDD6FE" fillOpacity="0.35" />
-          <Circle cx="6%" cy="85%" r="48" fill="#BAE6FD" fillOpacity="0.4" />
         </Svg>
       </View>
 
@@ -568,7 +563,7 @@ export default function RegisterScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
                   accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <AuthEyeOpenIcon size={20} color="#7C3AED" /> : <AuthEyeClosedIcon size={20} color="#7C77A8" />}
+                  {showPassword ? <AuthEyeOpenIcon size={20} color="#7457DA" /> : <AuthEyeClosedIcon size={20} color="#7C77A8" />}
                 </TouchableOpacity>
               </View>
               {errorField === 'password' && !!localizedError && (
@@ -610,7 +605,7 @@ export default function RegisterScreen() {
                   hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
                   accessibilityLabel={showConfirmPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showConfirmPassword ? <AuthEyeOpenIcon size={20} color="#7C3AED" /> : <AuthEyeClosedIcon size={20} color="#7C77A8" />}
+                  {showConfirmPassword ? <AuthEyeOpenIcon size={20} color="#7457DA" /> : <AuthEyeClosedIcon size={20} color="#7C77A8" />}
                 </TouchableOpacity>
               </View>
               {errorField === 'confirmPassword' && !!localizedError && (
@@ -707,7 +702,7 @@ export default function RegisterScreen() {
                 <Switch
                   value={keepGuestProgress}
                   onValueChange={setKeepGuestProgress}
-                  trackColor={{ false: '#CBD5E1', true: '#8B5CF6' }}
+                  trackColor={{ false: '#D9CCEC', true: '#A88BFF' }}
                   thumbColor="#FFFFFF"
                 />
               </View>
@@ -724,7 +719,7 @@ export default function RegisterScreen() {
                     : 'Email OTP Verification'} <Text style={styles.requiredAsterisk}>*</Text>
                 </Text>
                 {!!otpInfoMsg && (
-                  <Text style={{ fontSize: 12.5, color: '#0C4A6E', marginBottom: 8 }}>{otpInfoMsg}</Text>
+                  <Text style={{ fontSize: 14.5, color: '#0C4A6E', marginBottom: 8 }}>{otpInfoMsg}</Text>
                 )}
                 <View style={styles.inputContainer}>
                   <TextInput
@@ -752,7 +747,7 @@ export default function RegisterScreen() {
                       setErrorMessage('');
                     }}
                   >
-                    <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#5F5A8E' }}>
+                    <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#5F5A8E' }}>
                       {language === 'gu' ? 'ઈમેલ બદલો' : language === 'hi' ? 'ईमेल बदलें' : 'Edit Email'}
                     </Text>
                   </TouchableOpacity>
@@ -806,7 +801,7 @@ export default function RegisterScreen() {
                       }
                     }}
                   >
-                    <Text style={{ fontSize: 12.5, fontWeight: '700', color: '#0284C7' }}>
+                    <Text style={{ fontSize: 14.5, fontWeight: '700', color: '#0284C7' }}>
                       {language === 'gu' ? 'OTP ફરી મોકલો' : language === 'hi' ? 'OTP पुनः भेजें' : 'Resend OTP'}
                     </Text>
                   </TouchableOpacity>
@@ -821,7 +816,7 @@ export default function RegisterScreen() {
             <View style={styles.btnWrapper}>
               {isLoading ? (
                 <View style={styles.loadingContainer}>
-                  <ActivityIndicator size="small" color="#7C3AED" />
+                  <ActivityIndicator size="small" color="#7457DA" />
                   <Text style={styles.loadingText}>{t(pendingAction === 'sendOtp' ? 'auth.sendingOtp' : 'auth.registering')}</Text>
                 </View>
               ) : (
@@ -974,7 +969,7 @@ const styles = StyleSheet.create({
   langPillText: {
     fontSize: 15,
     fontWeight: '500',
-    color: '#6D28D9',
+    color: '#7457DA',
   },
   headerSection: {
     alignItems: 'center',
@@ -983,42 +978,12 @@ const styles = StyleSheet.create({
   badgeWrap: {
     marginBottom: 10,
   },
-  badgeInner: {
-    width: 68,
-    height: 68,
-    borderRadius: 34,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    shadowColor: '#6D28D9',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    elevation: 4,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  badgeInner: { width: 88, height: 88, borderRadius: 44, backgroundColor: '#FF8DB0', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFB1C9', borderBottomWidth: 7, borderBottomColor: '#D95C86', shadowColor: '#32235A', shadowOffset: { width: 3, height: 8 }, shadowOpacity: 0.16, shadowRadius: 10, elevation: 4 },
   badgeIcon: {
     fontSize: 32,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: '#2B2757',
-    textAlign: 'center',
-    letterSpacing: -0.5,
-    marginBottom: 6,
-  },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
-    textAlign: 'center',
-    lineHeight: 20,
-    paddingHorizontal: 12,
-  },
+  title: { fontSize: 30, fontWeight: '900', color: '#2B2757', textAlign: 'center', marginBottom: 6 },
+  subtitle: { fontSize: 16, fontWeight: '700', color: '#5F5A8E', textAlign: 'center', lineHeight: 23, paddingHorizontal: 12 },
   formCard: {
     backgroundColor: '#FFF9F0',
     borderRadius: 30,
@@ -1062,30 +1027,11 @@ const styles = StyleSheet.create({
   inputGroup: {
     marginBottom: 16,
   },
-  inputLabel: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 6,
-    marginLeft: 2,
-  },
+  inputLabel: { fontSize: 16, fontWeight: '900', color: '#2B2757', marginBottom: 7, marginLeft: 4 },
   requiredAsterisk: {
     color: '#EF4444',
   },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 2.5,
-    borderColor: '#E6DCF2',
-    paddingLeft: 14,
-    paddingRight: 8,
-    height: 56,
-    overflow: 'hidden',
-    borderBottomWidth: 5,
-    borderBottomColor: '#CFC0E8',
-  },
+  inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 2, borderColor: '#EEE6FA', borderBottomWidth: 5, borderBottomColor: '#DCCFEF', paddingLeft: 14, paddingRight: 8, height: 58, overflow: 'hidden' },
   inputContainerError: {
     borderColor: '#FF7563',
     backgroundColor: '#FFF1F2',
@@ -1137,7 +1083,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     padding: 16,
     borderWidth: 2,
-    borderColor: '#E9D5FF',
+    borderColor: '#E6DCF2',
     marginVertical: 12,
     borderBottomWidth: 6,
     borderBottomColor: '#BE83FF',
@@ -1154,7 +1100,7 @@ const styles = StyleSheet.create({
   childSectionSubtitle: {
     fontSize: 15,
     fontWeight: '500',
-    color: '#7E22CE',
+    color: '#5B3FC4',
   },
   ageSelectorGroup: {
     marginTop: 4,
@@ -1176,8 +1122,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E6DCF2',
   },
   chipBtnActive: {
-    backgroundColor: '#F3E8FF',
-    borderColor: '#7C3AED',
+    backgroundColor: '#F6F1FF',
+    borderColor: '#7457DA',
   },
   chipIcon: {
     fontSize: 18,
@@ -1188,7 +1134,7 @@ const styles = StyleSheet.create({
     color: '#5F5A8E',
   },
   chipTextActive: {
-    color: '#6D28D9',
+    color: '#7457DA',
     fontWeight: '500',
   },
   btnWrapper: {
@@ -1198,7 +1144,7 @@ const styles = StyleSheet.create({
   loadingContainer: {
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#F5F3FF',
+    backgroundColor: '#F6F1FF',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1209,7 +1155,7 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#6D28D9',
+    color: '#7457DA',
   },
   switchAuthRow: {
     flexDirection: 'row',
@@ -1226,7 +1172,7 @@ const styles = StyleSheet.create({
   switchAuthLink: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#6D28D9',
+    color: '#7457DA',
     textDecorationLine: 'underline',
   },
   guestButton: {
@@ -1242,11 +1188,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 5,
     borderBottomColor: '#E6DCF2',
   },
-  guestButtonText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
-  },  alreadyLoggedInBanner: {
+  guestButtonText: { fontSize: 16, fontWeight: '900', color: '#2B2757' },  alreadyLoggedInBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1291,7 +1233,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#F5F3FF',
+    backgroundColor: '#F6F1FF',
     borderWidth: 2,
     borderColor: '#DDD6FE',
     borderRadius: 14,
@@ -1314,7 +1256,9 @@ const styles = StyleSheet.create({
   carryOverDesc: {
     fontSize: 15,
     lineHeight: 21,
-    color: '#5B21B6',
+    color: '#5B3FC4',
     fontWeight: '500',
   },
+  modalBackdrop: { backgroundColor: 'rgba(40, 30, 90, 0.62)', flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  modalCard: { width: '100%', maxWidth: 400, backgroundColor: '#FFF9F0', borderRadius: 30, padding: 22, gap: 12, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 8, borderBottomColor: '#E8D3B4' },
 });

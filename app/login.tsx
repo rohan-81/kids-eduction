@@ -23,7 +23,7 @@ import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClayS
 import { useRouter, Href } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Stop, Rect, Path } from 'react-native-svg';
 import { useApp } from '../src/context/AppContext';
 import { PurpleGradientButton } from '../src/components/PurpleGradientButton';
 import { ClayButton } from '../src/components/clay/ClayButton';
@@ -305,10 +305,6 @@ export default function LoginScreen() {
           <Rect width="100%" height="100%" fill="url(#loginBgGrad)" />
 
           {/* Playful floating bubbles in the approved palette */}
-          <Circle cx="12%" cy="15%" r="48" fill={kidPalette.sky} fillOpacity="0.18" />
-          <Circle cx="88%" cy="12%" r="64" fill={kidPalette.sun} fillOpacity="0.2" />
-          <Circle cx="92%" cy="80%" r="56" fill={kidPalette.lavender} fillOpacity="0.18" />
-          <Circle cx="10%" cy="88%" r="44" fill={kidPalette.mint} fillOpacity="0.2" />
         </Svg>
       </View>
 
@@ -951,42 +947,12 @@ const styles = StyleSheet.create({
   badgeWrap: {
     marginBottom: 12,
   },
-  badgeInner: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    shadowColor: kidTones.sun.edge,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    elevation: 4,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  badgeInner: { width: 88, height: 88, borderRadius: 44, backgroundColor: '#FFD24A', alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: '#FFE68C', borderBottomWidth: 7, borderBottomColor: '#D99A00', shadowColor: '#32235A', shadowOffset: { width: 3, height: 8 }, shadowOpacity: 0.16, shadowRadius: 10, elevation: 4 },
   badgeIcon: {
     fontSize: 34,
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: '#2B2757',
-    textAlign: 'center',
-    letterSpacing: -0.5,
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
-    textAlign: 'center',
-    lineHeight: 22,
-    paddingHorizontal: 16,
-  },
+  title: { fontSize: 30, fontWeight: '900', color: '#2B2757', textAlign: 'center', marginBottom: 6 },
+  subtitle: { fontSize: 16, fontWeight: '700', color: '#5F5A8E', textAlign: 'center', lineHeight: 23, paddingHorizontal: 12 },
   formCard: {
     ...claySurface('plain', 3),
     paddingHorizontal: 22,
@@ -1022,27 +988,8 @@ const styles = StyleSheet.create({
   inputGroup: {
     marginBottom: 18,
   },
-  inputLabel: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 7,
-    marginLeft: 2,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
-    borderWidth: 2.5,
-    borderColor: '#E6DCF2',
-    paddingLeft: 14,
-    paddingRight: 8,
-    height: 56,
-    overflow: 'hidden',
-    borderBottomWidth: 5,
-    borderBottomColor: '#CFC0E8',
-  },
+  inputLabel: { fontSize: 16, fontWeight: '900', color: '#2B2757', marginBottom: 7, marginLeft: 4 },
+  inputContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 2, borderColor: '#EEE6FA', borderBottomWidth: 5, borderBottomColor: '#DCCFEF', paddingLeft: 14, paddingRight: 8, height: 58, overflow: 'hidden' },
   inputContainerError: {
     borderColor: '#FF7563',
     backgroundColor: '#FFF1F2',
@@ -1146,11 +1093,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 340,
   },
-  guestButtonText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: kidPalette.inkSoft,
-  },  alreadyLoggedInBanner: {
+  guestButtonText: { fontSize: 16, fontWeight: '900', color: '#2B2757' },  alreadyLoggedInBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -1204,25 +1147,8 @@ const styles = StyleSheet.create({
     color: '#0369A1',
     textDecorationLine: 'underline',
   },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.55)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 22,
-    gap: 12,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  modalBackdrop: { backgroundColor: 'rgba(40, 30, 90, 0.62)', flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
+  modalCard: { width: '100%', maxWidth: 400, backgroundColor: '#FFF9F0', borderRadius: 30, padding: 22, gap: 12, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 8, borderBottomColor: '#E8D3B4' },
   modalTitle: {
     fontSize: 19,
     fontWeight: '900',
@@ -1236,7 +1162,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   modalInput: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
     borderColor: '#E3D8F1',
     borderRadius: 14,

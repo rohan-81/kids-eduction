@@ -1,3 +1,4 @@
+import { clayTones } from '../../theme/clayTheme';
 import React, { useState } from 'react';
 import {
   View,
@@ -210,6 +211,16 @@ export const FEATURED_GAMES: GameCardItem[] = [
   },
 ];
 
+/** Featured game card clay colours, keyed by the card's art tone. */
+const GAME_CLAY = {
+  gold: clayTones.orange,
+  sky: clayTones.sky,
+  lavender: clayTones.purple,
+  pink: clayTones.pink,
+  peach: clayTones.coral,
+  mint: clayTones.green,
+} as const;
+
 export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
   language,
 }) => {
@@ -293,10 +304,12 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
                 {
                   width: cardWidth,
                   flexShrink: 0,
-                  backgroundColor: game.cardBg,
+                  backgroundColor: GAME_CLAY[game.tone].c,
+                  borderColor: GAME_CLAY[game.tone].hi,
+                  borderBottomColor: GAME_CLAY[game.tone].d,
                 },
                 webStyle({
-                  boxShadow: '0 4px 16px rgba(120, 72, 32, 0.04)',
+                  boxShadow: `inset 2px 3px 0 rgba(255,255,255,0.35), 4px 12px 14px rgba(50,35,90,0.14)`,
                 }),
               ]}
               onPress={async () => {
@@ -317,14 +330,17 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
               activeOpacity={0.85}
             >
               <View style={styles.gameCardHeader}>
-                <ClayBadgeToken art={game.art3d} tone={game.tone} size={44} />
-                <View style={[styles.gameBadge, { backgroundColor: game.badgeBg }]}>
-                  <Text style={[styles.gameBadgeText, { color: game.badgeColor }]}>
+                <View style={styles.gameArtBubble}>
+                  <ClayBadgeToken art={game.art3d} tone={game.tone} size={48} />
+                </View>
+                <View style={styles.gameBadge}>
+                  <Text style={[styles.gameBadgeText, { color: GAME_CLAY[game.tone].d }]}>
                     {language === 'gu' ? game.badgeGu || game.badge : language === 'hi' ? game.badgeHi || game.badge : game.badge}
                   </Text>
                 </View>
               </View>
 
+              <View style={styles.gamePlate}>
               <Text style={styles.gameTitle} numberOfLines={1}>
                 {title}
               </Text>
@@ -338,6 +354,7 @@ export const FeaturedGamesSection: React.FC<FeaturedGamesSectionProps> = ({
                 <Text style={styles.gamePlayBtnText}>
                   ▶ {language === 'gu' ? 'રમો' : language === 'hi' ? 'खेलें' : 'Play Now'}
                 </Text>
+              </View>
               </View>
             </TouchableOpacity>
           );
@@ -374,32 +391,9 @@ const styles = StyleSheet.create({
   headerIcon: {
     fontSize: 20,
   },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#2B2757',
-    letterSpacing: -0.2,
-  },
-  sectionSubtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#5F5A8E',
-  },
-  seeAllBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    minHeight: 36,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 18,
-    backgroundColor: '#FFFFFF',
-    flexShrink: 0,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-  },
+  sectionTitle: { fontSize: 22, fontWeight: '900', color: '#2B2757' },
+  sectionSubtitle: { fontSize: 15, fontWeight: '700', color: '#5F5A8E' },
+  seeAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 38, paddingHorizontal: 12, borderRadius: 19, backgroundColor: '#FFFFFF', flexShrink: 0, borderBottomWidth: 4, borderBottomColor: '#DCCFEF', borderWidth: 2, borderColor: '#FFFFFF' },
   seeAllText: {
     fontSize: 15,
     lineHeight: 21,
@@ -410,63 +404,14 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 4,
   },
-  gameCard: {
-    width: 215,
-    borderRadius: 24,
-    padding: 16,
-    borderWidth: 2,
-    justifyContent: 'space-between',
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
-  gameCardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  gameBadge: {
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 14,
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(0,0,0,0.08)',
-  },
-  gameBadgeText: {
-    fontSize: 13,
-    fontWeight: '900',
-  },
-  gameTitle: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 3,
-    letterSpacing: -0.2,
-  },
-  gameSub: {
-    fontSize: 15,
-    color: '#5F5A8E',
-    lineHeight: 21,
-    marginBottom: 14,
-    fontWeight: '500',
-  },
-  gamePlayBtn: {
-    borderRadius: 18,
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowOffset: { width: 0, height: 1 },
-    backgroundColor: '#FFD84A',
-    borderTopWidth: 2,
-    borderTopColor: '#FFE88A',
-    borderBottomWidth: 5,
-    borderBottomColor: '#D9A000',
-  },
-  gamePlayBtnText: {
-    color: '#6B3300',
-    fontSize: 16,
-    fontWeight: '900',
-    letterSpacing: 0.3,
-  },
+  gameCard: { width: 215, borderRadius: 26, padding: 10, paddingTop: 12, borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 1, justifyContent: 'space-between', borderBottomWidth: 7 },
+  gameCardHeader: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 4 },
+  gameBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 14, backgroundColor: '#FFFFFF', borderBottomWidth: 3, borderBottomColor: 'rgba(0,0,0,0.12)' },
+  gameBadgeText: { fontSize: 14, fontWeight: '900' },
+  gameTitle: { fontSize: 18, fontWeight: '900', color: '#2B2757', marginBottom: 2 },
+  gameSub: { fontSize: 15, color: '#5F5A8E', lineHeight: 20, marginBottom: 10, fontWeight: '700' },
+  gamePlayBtn: { borderRadius: 18, minHeight: 46, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFD84A', borderTopWidth: 2, borderTopColor: '#FFE88A', borderBottomWidth: 5, borderBottomColor: '#D9A000' },
+  gamePlayBtnText: { color: '#6B3300', fontSize: 17, fontWeight: '900' },
+  gameArtBubble: { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center' },
+  gamePlate: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 12, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.10)' },
 });

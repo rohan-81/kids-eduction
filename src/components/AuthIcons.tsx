@@ -7,7 +7,7 @@ interface IconProps {
   color?: string;
 }
 
-export const AuthUserIcon: React.FC<IconProps> = ({ size = 20, color = '#64748B' }) => (
+export const AuthUserIcon: React.FC<IconProps> = ({ size = 20, color = '#7C77A8' }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path
       d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
@@ -28,7 +28,7 @@ export const AuthUserIcon: React.FC<IconProps> = ({ size = 20, color = '#64748B'
   </Svg>
 );
 
-export const AuthMailIcon: React.FC<IconProps> = ({ size = 20, color = '#64748B' }) => (
+export const AuthMailIcon: React.FC<IconProps> = ({ size = 20, color = '#7C77A8' }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Rect
       x="3"
@@ -51,7 +51,7 @@ export const AuthMailIcon: React.FC<IconProps> = ({ size = 20, color = '#64748B'
   </Svg>
 );
 
-export const AuthLockIcon: React.FC<IconProps> = ({ size = 20, color = '#64748B' }) => (
+export const AuthLockIcon: React.FC<IconProps> = ({ size = 20, color = '#7C77A8' }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Rect
       x="4"
@@ -75,7 +75,7 @@ export const AuthLockIcon: React.FC<IconProps> = ({ size = 20, color = '#64748B'
   </Svg>
 );
 
-export const AuthEyeOpenIcon: React.FC<IconProps> = ({ size = 20, color = '#7C3AED' }) => (
+export const AuthEyeOpenIcon: React.FC<IconProps> = ({ size = 20, color = '#7457DA' }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path
       d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
@@ -96,7 +96,7 @@ export const AuthEyeOpenIcon: React.FC<IconProps> = ({ size = 20, color = '#7C3A
   </Svg>
 );
 
-export const AuthEyeClosedIcon: React.FC<IconProps> = ({ size = 20, color = '#94A3B8' }) => (
+export const AuthEyeClosedIcon: React.FC<IconProps> = ({ size = 20, color = '#ADA6D6' }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path
       d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
@@ -132,14 +132,14 @@ export const AuthBadgeLockIcon: React.FC<{ size?: number }> = ({ size = 36 }) =>
   <Svg width={size} height={size} viewBox="0 0 36 36" fill="none">
     <Defs>
       <LinearGradient id="badgeLockGrad" x1="0" y1="0" x2="1" y2="1">
-        <Stop offset="0%" stopColor="#8B5CF6" />
-        <Stop offset="100%" stopColor="#6D28D9" />
+        <Stop offset="0%" stopColor="#A88BFF" />
+        <Stop offset="100%" stopColor="#7457DA" />
       </LinearGradient>
     </Defs>
     <Rect x="8" y="14" width="20" height="15" rx="4" fill="url(#badgeLockGrad)" />
     <Path
       d="M12 14v-4a6 6 0 1 1 12 0v4"
-      stroke="#7C3AED"
+      stroke="#7457DA"
       strokeWidth={3}
       strokeLinecap="round"
     />

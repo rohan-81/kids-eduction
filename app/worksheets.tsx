@@ -12,7 +12,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Circle, Polygon } from 'react-native-svg';
 import { colors } from '../src/theme/colors';
-import { spacing, radii, shadows } from '../src/theme/spacing';
+import { spacing, radii } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
 import { soundEffects } from '../src/services/soundEffects';
@@ -21,6 +21,8 @@ import { GuestLimitationModal } from '../src/components/common/GuestLimitationMo
 import { toHiDigits, toGujDigits, formatNumberDigits } from '../src/utils/languageData';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { useKidDialog } from '../src/components/fun';
+import * as Art from '../src/components/art3d/Art3D';
+import { ClayEntrance, ClaySparkle } from '../src/components/clay';
 import { buildWorksheetPdfHtml, printPdfHtml, shareGeneratedPdf } from '../src/utils/pdfExport';
 
 type WorksheetType = 'kakko' | 'numbers' | 'ghadiya' | 'coloring';
@@ -215,6 +217,14 @@ function ElephantOutline({ size = 96 }: { size?: number }) {
     </Svg>
   );
 }
+
+/** Clay colour + 3D art of each worksheet tab (visual only). */
+const SHEET_TAB_LOOK: Record<string, { art: React.FC<{ size?: number }>; c: string; hi: string; d: string; ink: string; tint: string }> = {
+  kakko: { art: Art.WordTilesArt, c: '#FFB547', hi: '#FFCE85', d: '#D98318', ink: '#6B3300', tint: '#FFF0D9' },
+  numbers: { art: Art.MathJellyArt, c: '#5CC6FF', hi: '#8ED7FF', d: '#2D93D6', ink: '#0B4A75', tint: '#E3F5FF' },
+  ghadiya: { art: Art.StarArt, c: '#7FD86C', hi: '#A5E496', d: '#46A835', ink: '#1F5A14', tint: '#E8F8E3' },
+  coloring: { art: Art.PaletteArt, c: '#FF8DB0', hi: '#FFB1C9', d: '#D95C86', ink: '#7A1840', tint: '#FFE8EF' },
+};
 
 export default function WorksheetsScreen() {
   const router = useRouter();
@@ -457,7 +467,17 @@ export default function WorksheetsScreen() {
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
         {/* Top Description & Action Bar */}
-        <View style={[styles.headerBanner, shadows.soft]}>
+        <View style={styles.headerBanner}>
+          <View pointerEvents="none" style={styles.bannerSparkleA}>
+            <ClaySparkle size={18} color="#FFFFFF" />
+          </View>
+          <View pointerEvents="none" style={styles.bannerSparkleB}>
+            <ClaySparkle size={12} color="#FFDE80" />
+          </View>
+          <View style={styles.bannerTopRow}>
+          <View style={styles.bannerArtBubble}>
+            <Art.PencilArt size={58} />
+          </View>
           <View style={styles.headerBannerTextCol}>
             <Text style={styles.headerBannerTitle}>
               {language === 'gu'
@@ -474,14 +494,18 @@ export default function WorksheetsScreen() {
                   : 'Parents can print on A4 paper, save as PDF, or share the worksheet PDF in 1 click.'}
             </Text>
           </View>
+          </View>
           <View style={styles.bannerActionsRow}>
             <TouchableOpacity
-              style={[styles.printBtn, shadows.card]}
+              style={[styles.printBtn, isExportingPdf && styles.btnBusy]}
               onPress={handlePrint}
               disabled={isExportingPdf}
               activeOpacity={0.85}
               accessibilityRole="button"
             >
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+                <Path d="M7 9V3h10v6M7 17H5a2 2 0 01-2-2v-4a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2h-2M7 14h10v7H7z" stroke="#6B3300" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
               <Text style={styles.printBtnText}>
                 {language === 'gu'
                   ? 'પ્રિન્ટ / PDF ડાઉનલોડ'
@@ -492,13 +516,16 @@ export default function WorksheetsScreen() {
             </TouchableOpacity>
             {Platform.OS !== 'web' ? (
               <TouchableOpacity
-                style={[styles.sharePdfBtn, shadows.card]}
+                style={[styles.sharePdfBtn, isExportingPdf && styles.btnBusy]}
                 onPress={handleSharePdf}
                 disabled={isExportingPdf}
                 activeOpacity={0.85}
                 accessibilityRole="button"
               >
-                <Text style={styles.printBtnText}>
+                <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+                  <Path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v13" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+                </Svg>
+                <Text style={[styles.printBtnText, styles.shareBtnText]}>
                   {language === 'gu'
                     ? 'PDF શેર કરો'
                     : language === 'hi'
@@ -512,6 +539,10 @@ export default function WorksheetsScreen() {
 
         {/* Class Filter & Difficulty Level Indicator */}
         <View style={styles.classInfoBar}>
+          <View style={styles.classInfoIcon}>
+            <Art.BookArt size={34} />
+          </View>
+          <View style={styles.classInfoTextCol}>
           <View style={styles.classChipRow}>
             <Text style={styles.classChipLabel}>
               {ageGroup === '2-4'
@@ -537,6 +568,7 @@ export default function WorksheetsScreen() {
               ? 'स्थिति: प्रिंट करने योग्य और पेंसिल अभ्यास हेतु तैयार'
               : 'Status: Printable & Ready for Pen/Pencil Practice'}
           </Text>
+          </View>
         </View>
 
         {/* Worksheet Selector Tabs */}
@@ -578,22 +610,36 @@ export default function WorksheetsScreen() {
                   ? 'रंग भरो पेज'
                   : 'Coloring Pages',
             },
-          ].map((tab) => {
+          ].map((tab, tabIndex) => {
             const isSelected = selectedSheet === tab.id;
+            const look = SHEET_TAB_LOOK[tab.id];
+            const TabArt = look.art;
             return (
+              <ClayEntrance key={tab.id} index={tabIndex} style={styles.sheetTabWrap}>
               <TouchableOpacity
-                key={tab.id}
-                style={[styles.sheetTabBtn, isSelected && styles.sheetTabBtnActive]}
+                style={[
+                  styles.sheetTabBtn,
+                  isSelected && { backgroundColor: look.c, borderTopColor: look.hi, borderBottomColor: look.d },
+                ]}
                 onPress={() => {
                   soundEffects.playBubblePop();
                   setSelectedSheet(tab.id);
                 }}
                 activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isSelected }}
               >
-                <Text style={[styles.sheetTabText, isSelected && styles.sheetTabTextActive]}>
+                <View style={[styles.sheetTabArt, { backgroundColor: isSelected ? 'rgba(255,255,255,0.6)' : look.tint }]}>
+                  <TabArt size={34} />
+                </View>
+                <Text
+                  style={[styles.sheetTabText, isSelected && { color: look.ink }]}
+                  numberOfLines={2}
+                >
                   {tab.label}
                 </Text>
               </TouchableOpacity>
+              </ClayEntrance>
             );
           })}
         </View>
@@ -601,6 +647,7 @@ export default function WorksheetsScreen() {
         {/* Ghadiya Mode Toggle: Blank Practice Worksheet vs Answer Key Chart */}
         {selectedSheet === 'ghadiya' && (
           <View style={styles.ghadiyaModeToggleRow}>
+            {/* Segmented clay switch: tray with two pills */}
             <TouchableOpacity
               style={[
                 styles.ghadiyaModeBtn,
@@ -654,7 +701,7 @@ export default function WorksheetsScreen() {
         )}
 
         {/* Printable Paper Canvas (Styled as actual A4 sheet) */}
-        <View style={[styles.printablePaper, { padding: width < 420 ? 12 : spacing.xl }, shadows.card]}>
+        <View style={[styles.printablePaper, { padding: width < 420 ? 12 : spacing.xl }]}>
           {/* Paper Header */}
           <View style={styles.paperHeader}>
             <View style={styles.paperTitleCol}>
@@ -885,48 +932,56 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   classInfoBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 14,
-    marginBottom: 14,
+    borderRadius: 24,
+    padding: 12,
+    marginBottom: 16,
     borderTopWidth: 2,
     borderTopColor: '#FFFFFF',
     borderBottomWidth: 6,
     borderBottomColor: '#E6DCF2',
     shadowColor: '#32235A',
     shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
+    shadowOpacity: 0.12,
     shadowRadius: 10,
-    elevation: 4,
+    elevation: 3,
   },
   classChipRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 6,
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 4,
   },
   classChipLabel: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '900',
     color: '#2B2757',
+    flexShrink: 1,
   },
   difficultyBadge: {
     backgroundColor: '#FFCF45',
     paddingVertical: 3,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     borderRadius: radii.full,
-    borderBottomWidth: 3,
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFDE80',
+    borderBottomWidth: 4,
     borderBottomColor: '#D49F00',
   },
   difficultyBadgeText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '900',
     color: '#6B3B00',
   },
   completionStatusText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#16A34A',
+    fontWeight: '800',
+    color: '#1F5A14',
   },
   container: {
     padding: spacing.md,
@@ -936,108 +991,178 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   headerBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#DDF3FF',
-    borderRadius: 26,
+    backgroundColor: '#5CC6FF',
+    borderRadius: 28,
     padding: spacing.lg,
     borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
+    borderTopColor: '#8ED7FF',
+    borderLeftWidth: 1.5,
+    borderLeftColor: '#8ED7FF',
     borderBottomWidth: 7,
-    borderBottomColor: '#8ED7FF',
+    borderBottomColor: '#2D93D6',
     shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 10,
+    shadowOffset: { width: 3, height: 10 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
     elevation: 4,
     marginBottom: spacing.md,
-    gap: spacing.md,
-    flexWrap: 'wrap',
+    gap: 14,
+    overflow: 'hidden',
   },
   headerBannerTextCol: {
     flex: 1,
-    minWidth: 260,
+    minWidth: 0,
   },
   headerBannerTitle: {
-    fontSize: 20,
-    lineHeight: 28,
+    fontSize: 21,
+    lineHeight: 29,
     fontWeight: '900',
     color: '#0B4A75',
   },
   headerBannerSub: {
     fontSize: 15,
     lineHeight: 22,
-    fontWeight: '700',
-    color: '#2D6E9E',
+    fontWeight: '800',
+    color: '#0B4A75',
+    opacity: 0.85,
     marginTop: 2,
   },
   printBtn: {
-    backgroundColor: '#A88BFF',
-    paddingHorizontal: spacing.lg,
-    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexGrow: 1,
     justifyContent: 'center',
-    borderRadius: 24,
+    backgroundColor: '#FFD84A',
+    paddingHorizontal: spacing.lg,
+    minHeight: 54,
+    borderRadius: 27,
     borderTopWidth: 2,
-    borderTopColor: '#C3B0FF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#7457DA',
+    borderTopColor: '#FFE88A',
+    borderBottomWidth: 6,
+    borderBottomColor: '#D9A000',
   },
   bannerActionsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
     alignItems: 'center',
   },
   sharePdfBtn: {
-    backgroundColor: '#5CC6FF',
-    paddingHorizontal: spacing.lg,
-    minHeight: 48,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexGrow: 1,
     justifyContent: 'center',
-    borderRadius: 24,
+    backgroundColor: '#A88BFF',
+    paddingHorizontal: spacing.lg,
+    minHeight: 54,
+    borderRadius: 27,
     borderTopWidth: 2,
-    borderTopColor: '#8ED7FF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#2D93D6',
+    borderTopColor: '#C3B0FF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#7457DA',
   },
   printBtnText: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '900',
-    color: '#FFFFFF',
+    color: '#6B3300',
   },
   sheetSelectorRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: spacing.sm,
+    gap: 10,
     marginBottom: spacing.lg,
   },
   sheetTabBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    minHeight: 46,
-    justifyContent: 'center',
-    borderRadius: 23,
-    borderTopWidth: 1.5,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    minHeight: 64,
+    borderRadius: 22,
+    borderTopWidth: 2,
     borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
+    borderBottomWidth: 6,
     borderBottomColor: '#E6DCF2',
-  },
-  sheetTabBtnActive: {
-    backgroundColor: '#A88BFF',
-    borderTopColor: '#C3B0FF',
-    borderBottomColor: '#7457DA',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 6 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
   },
   sheetTabText: {
+    flex: 1,
     fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
-  },
-  sheetTabTextActive: {
-    color: '#FFFFFF',
+    lineHeight: 20,
     fontWeight: '900',
+    color: '#2B2757',
   },
 
   /* White A4 Paper Simulation */
+  bannerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  bannerArtBubble: {
+    width: 76,
+    height: 76,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: 'rgba(11,74,117,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bannerSparkleA: {
+    position: 'absolute',
+    top: 12,
+    right: 16,
+  },
+  bannerSparkleB: {
+    position: 'absolute',
+    top: 64,
+    right: 44,
+  },
+  btnBusy: {
+    opacity: 0.6,
+  },
+  shareBtnText: {
+    color: '#FFFFFF',
+    textShadowColor: '#7457DA',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
+  },
+  classInfoIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 18,
+    backgroundColor: '#EEE8FF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#C3B0FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  classInfoTextCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  sheetTabWrap: {
+    flexGrow: 1,
+    flexBasis: '46%',
+  },
+  sheetTabArt: {
+    width: 46,
+    height: 46,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   printablePaper: {
     backgroundColor: '#FFFFFF',
     borderRadius: 16,
@@ -1174,7 +1299,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   moreText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#5F5A8E',
   },
@@ -1182,34 +1307,41 @@ const styles = StyleSheet.create({
   /* Ghadiya Mode Toggle Bar */
   ghadiyaModeToggleRow: {
     flexDirection: 'row',
-    gap: 10,
-    marginBottom: 14,
-    alignSelf: 'flex-start',
-    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 16,
+    padding: 6,
+    borderRadius: 26,
+    backgroundColor: '#EEE8F7',
+    borderTopWidth: 3,
+    borderTopColor: 'rgba(43,39,87,0.08)',
+    borderBottomWidth: 2,
+    borderBottomColor: '#FFFFFF',
   },
   ghadiyaModeBtn: {
-    paddingHorizontal: 16,
-    minHeight: 46,
+    flex: 1,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    minHeight: 50,
+    alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 23,
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 1.5,
-    borderTopColor: '#FFFFFF',
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
+    borderRadius: 21,
   },
   ghadiyaModeBtnActive: {
-    backgroundColor: '#A88BFF',
-    borderTopColor: '#C3B0FF',
-    borderBottomColor: '#7457DA',
+    backgroundColor: '#7FD86C',
+    borderTopWidth: 2,
+    borderTopColor: '#A5E496',
+    borderBottomWidth: 5,
+    borderBottomColor: '#46A835',
   },
   ghadiyaModeBtnText: {
     fontSize: 15,
+    lineHeight: 20,
     fontWeight: '800',
     color: '#5F5A8E',
+    textAlign: 'center',
   },
   ghadiyaModeBtnTextActive: {
-    color: '#FFFFFF',
+    color: '#1F5A14',
     fontWeight: '900',
   },
   worksheetInstructionBox: {

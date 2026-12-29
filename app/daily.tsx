@@ -20,7 +20,8 @@ import { readDailyResults, readLeaveDays, redeemDailyLeaveCard, type DailyResult
 import { availableDailyGames, completedDailyWeeks, COINS_PER_DAILY_STAR, DAILY_COIN_LEDGER, dailyClock, DAILY_GAMES, eligibleLeaveDay, goldenGame, questionIndex, type DailyGame, weekStart } from '../src/utils/dailyGames';
 import { getDailyFamilyStars, syncDailyResults } from '../src/services/dailyGameApi';
 import { formatNumberDigits } from '../src/utils/languageData';
-import { dailyGameTheme, goldenGameTheme } from '../src/theme/dailyGameTheme';
+import { dailyGameTheme } from '../src/theme/dailyGameTheme';
+import { dailyClayTheme, goldenClayTheme } from '../src/components/daily/dailyClayTheme';
 import { ICON_3D_STAR, REWARD_ART } from '../src/utils/imageHelper';
 import { DailyVisual3D } from '../src/components/daily/DailyVisual3D';
 import { SunArt } from '../src/components/art3d/Art3D';
@@ -233,10 +234,10 @@ export default function DailyScreen() {
 
   const topFamilyStars = Math.max(1, familyBoard[0]?.stars ?? 1);
   const boardLinks = [
-    { view: 'podium', icon: <Image source={REWARD_ART.trophy} style={styles.boardChipImg} contentFit="contain" />, title: ui.podiumTitle, sub: ui.thisWeekTab, tone: '#FFF6D8', border: '#F5C451', lip: '#D99E1F', ink: '#6F4004' },
-    { view: 'world', icon: <Image source={GLOBE_3D} style={styles.boardChipImg} contentFit="contain" />, title: ui.worldTitle, sub: ui.countryRace, tone: '#E8F4FF', border: '#93C5FD', lip: '#3B82F6', ink: '#174878' },
-    { view: 'winners', icon: <Image source={CROWN_3D} style={styles.boardChipImg} contentFit="contain" />, title: ui.winnersTitle, sub: ui.todayWinners, tone: '#F3EAFF', border: '#C4B5FD', lip: '#8B5CF6', ink: '#4C2582' },
-    { view: 'league', icon: <SunArt size={26} />, title: ui.leagueSuffix, sub: ui.promoZone, tone: '#E6FAEF', border: '#86EFAC', lip: '#16A34A', ink: '#155B41' },
+    { view: 'podium', icon: <Image source={REWARD_ART.trophy} style={styles.boardChipImg} contentFit="contain" />, title: ui.podiumTitle, sub: ui.thisWeekTab, tone: clayTones.yellow.c, border: clayTones.yellow.hi, lip: clayTones.yellow.d, ink: clayTones.yellow.ink },
+    { view: 'world', icon: <Image source={GLOBE_3D} style={styles.boardChipImg} contentFit="contain" />, title: ui.worldTitle, sub: ui.countryRace, tone: clayTones.sky.c, border: clayTones.sky.hi, lip: clayTones.sky.d, ink: clayTones.sky.ink },
+    { view: 'winners', icon: <Image source={CROWN_3D} style={styles.boardChipImg} contentFit="contain" />, title: ui.winnersTitle, sub: ui.todayWinners, tone: clayTones.purple.c, border: clayTones.purple.hi, lip: clayTones.purple.d, ink: '#FFFFFF' },
+    { view: 'league', icon: <SunArt size={26} />, title: ui.leagueSuffix, sub: ui.promoZone, tone: clayTones.green.c, border: clayTones.green.hi, lip: clayTones.green.d, ink: clayTones.green.ink },
   ] as const;
 
   const dayUnit = weekDoneDays === 1 ? ui.streakDayOne : ui.streakDays;
@@ -257,17 +258,16 @@ export default function DailyScreen() {
           </View>
         </View>
 
-        {/* Royal Plum-Indigo Aurora Hero Banner (Explicit dark theme background + safe layered SVG shapes) */}
+        {/* Coral clay hero (A2 home 'Today\'s game' banner): stripes + sparkles in one static SVG */}
         <View style={[styles.hero, wide && styles.heroWide, compact && styles.heroCompact]}>
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
             <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 400 230">
-              <Path d="M0,120 Q120,70 250,145 T400,115 L400,230 L0,230 Z" fill="#2A125E" opacity="0.65" />
-              <Path d="M180,0 L400,0 L400,140 Q310,120 265,65 Q235,28 180,0 Z" fill="#6D28D9" opacity="0.52" />
-              <Circle cx="352" cy="40" r="88" fill="#A855F7" opacity="0.28" />
-              <Circle cx="34" cy="196" r="66" fill="#0EA5E9" opacity="0.2" />
-              <Circle cx="234" cy="26" r="10" fill="#FDE047" opacity="0.35" />
-              <Circle cx="272" cy="148" r="6" fill="#FFFFFF" opacity="0.3" />
-              <Polygon points="212,48 215,55 222,56 217,61 218,68 212,64 206,68 207,61 202,56 209,55" fill="#FDE047" opacity="0.65" />
+              <Path d="M0,0 L400,0 L400,96 Q300,40 180,70 Q80,96 0,60 Z" fill="#FFFFFF" opacity="0.12" />
+              <Path d="M-20,230 L60,0 L90,0 L10,230 Z M90,230 L170,0 L188,0 L108,230 Z M250,230 L330,0 L346,0 L266,230 Z" fill="#FFFFFF" opacity="0.07" />
+              <Circle cx="352" cy="46" r="70" fill="#FFD36E" opacity="0.32" />
+              <Polygon points="232,30 235,38 243,39 237,44 239,52 232,48 225,52 227,44 221,39 229,38" fill="#FFFFFF" opacity="0.85" />
+              <Polygon points="300,168 302,173 307,174 303,177 304,182 300,179 296,182 297,177 293,174 298,173" fill="#FFFFFF" opacity="0.75" />
+              <Circle cx="190" cy="196" r="4" fill="#FFFFFF" opacity="0.6" />
             </Svg>
           </View>
 
@@ -330,7 +330,7 @@ export default function DailyScreen() {
 
         {/* Weekly Sticker Reward Banner */}
         {sticker && (
-          <ClayPressCard accessibilityLabel={extraLabels[language].sticker} colors={goldenGameTheme} lip={5}
+          <ClayPressCard accessibilityLabel={extraLabels[language].sticker} colors={goldenClayTheme} lip={5}
             faceStyle={styles.mission} onPress={() => {
               void unlockDailyStreakSticker(sticker.id).then(granted => { if (granted) router.push('/stickers'); });
             }}>
@@ -339,7 +339,7 @@ export default function DailyScreen() {
               <Text style={styles.label}>{extraLabels[language].sticker}</Text>
               <Text style={styles.stickerName}>{getStickerName(sticker, language)}</Text>
             </View>
-            <Glyph name="next" size={21} color={goldenGameTheme.ink} />
+            <Glyph name="next" size={21} color={goldenClayTheme.ink} />
           </ClayPressCard>
         )}
 
@@ -422,7 +422,7 @@ export default function DailyScreen() {
               <Text style={styles.label}>{copy.retry}</Text>
             </Pressable>
           </View>
-        ) : !results && <ActivityIndicator color="#6743a1" />}
+        ) : !results && <ActivityIndicator color={clayTones.coral.d} />}
 
         {/* Responsive Symmetrical Diorama Game Cards */}
         <View style={styles.sectionHeader}>
@@ -440,7 +440,7 @@ export default function DailyScreen() {
           {games.map(game => {
             const isGolden = game === golden;
             const isFestival = game === 'festival';
-            const tone = isGolden ? goldenGameTheme : dailyGameTheme[game];
+            const tone = isGolden ? goldenClayTheme : dailyClayTheme[game];
             const stars = today[game];
             const done = stars !== undefined;
             const starLabel = stars === 1 ? ui.starOneSuffix : ui.starsSuffix;
@@ -472,15 +472,14 @@ export default function DailyScreen() {
                 <View style={StyleSheet.absoluteFill} pointerEvents="none">
                   {isGolden ? (
                     <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 200 200">
-                      <Circle cx="100" cy="64" r="56" fill="#FDE047" opacity="0.28" />
-                      <Polygon points="100,8 122,64 78,64" fill="#FEF08A" opacity="0.35" />
-                      <Polygon points="100,120 122,64 78,64" fill="#FEF08A" opacity="0.25" />
-                      <Polygon points="36,64 100,48 100,80" fill="#FEF08A" opacity="0.25" />
-                      <Polygon points="164,64 100,48 100,80" fill="#FEF08A" opacity="0.25" />
+                      <Circle cx="100" cy="64" r="56" fill="#FFFFFF" opacity="0.3" />
+                      <Polygon points="100,8 122,64 78,64" fill="#FFFFFF" opacity="0.3" />
+                      <Polygon points="36,64 100,48 100,80" fill="#FFFFFF" opacity="0.22" />
+                      <Polygon points="164,64 100,48 100,80" fill="#FFFFFF" opacity="0.22" />
                     </Svg>
                   ) : isFestival ? (
                     <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 400 110">
-                      <Path d="M0,0 Q50,24 100,0 Q150,24 200,0 Q250,24 300,0 Q350,24 400,0" fill="none" stroke="#F472B6" strokeWidth="2.5" opacity="0.45" />
+                      <Path d="M0,0 Q50,24 100,0 Q150,24 200,0 Q250,24 300,0 Q350,24 400,0" fill="none" stroke="#FFFFFF" strokeWidth="2.5" opacity="0.7" />
                       <Polygon points="24,6 34,6 29,20" fill="#F59E0B" opacity="0.7" />
                       <Polygon points="70,8 80,8 75,22" fill="#EC4899" opacity="0.7" />
                       <Polygon points="120,6 130,6 125,20" fill="#10B981" opacity="0.7" />
@@ -490,8 +489,8 @@ export default function DailyScreen() {
                     </Svg>
                   ) : (
                     <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 200 200">
-                      <Circle cx="165" cy="28" r="34" fill="#FFFFFF" opacity="0.45" />
-                      <Circle cx="28" cy="168" r="24" fill="#FFFFFF" opacity="0.35" />
+                      <Circle cx="165" cy="28" r="34" fill="#FFFFFF" opacity="0.22" />
+                      <Circle cx="28" cy="150" r="24" fill="#FFFFFF" opacity="0.16" />
                     </Svg>
                   )}
                 </View>
@@ -526,8 +525,8 @@ export default function DailyScreen() {
                 </View>
 
                 <View style={[styles.gameCopy, isFestival && styles.festivalCopy]}>
-                  <Text style={[styles.gameTitle, isFestival && styles.festivalTextLeft, { color: tone.ink }]} numberOfLines={1}>{dailyGameTitle(game, language)}</Text>
-                  <Text style={[styles.gameSubtitle, isFestival && styles.festivalTextLeft, { color: tone.ink }]} numberOfLines={2}>{subtitles[game]}</Text>
+                  <Text style={[styles.gameTitle, isFestival && styles.festivalTextLeft]} numberOfLines={1}>{dailyGameTitle(game, language)}</Text>
+                  <Text style={[styles.gameSubtitle, isFestival && styles.festivalTextLeft]} numberOfLines={2}>{subtitles[game]}</Text>
                   {done && (
                     <View style={styles.earnedStarsRow}>
                       {[1, 2, 3].map(n => (
@@ -541,11 +540,12 @@ export default function DailyScreen() {
                     done
                       ? styles.cardCtaDone
                       : {
-                        backgroundColor: isGolden ? goldenGameTheme.cta : dailyGameTheme[game].cta,
-                        borderBottomColor: isGolden ? goldenGameTheme.ctaLip : dailyGameTheme[game].ctaLip,
+                        backgroundColor: tone.tone.c,
+                        borderTopColor: tone.tone.hi,
+                        borderBottomColor: tone.tone.d,
                       },
                   ]}>
-                    <Text style={[styles.cardCtaText, done && styles.cardCtaDoneText]} numberOfLines={1}>
+                    <Text style={[styles.cardCtaText, !done && { textShadowColor: tone.tone.d }, done && styles.cardCtaDoneText]} numberOfLines={1}>
                       {done
                         ? `✓ ${formatNumberDigits(stars, language)} ${starLabel}`
                         : `▶ ${ui.play}`}
@@ -568,7 +568,7 @@ export default function DailyScreen() {
                 styles.boardChipCard,
                 ultraCompact && styles.boardChipCardFull,
                 desktop && styles.boardChipCardWide,
-                { backgroundColor: item.tone, borderColor: item.border, borderBottomColor: item.lip },
+                { backgroundColor: item.tone, borderColor: item.tone, borderTopColor: item.border, borderBottomColor: item.lip },
               ]}
             >
               <View style={styles.boardEmojiOrb}>
@@ -600,7 +600,7 @@ export default function DailyScreen() {
                   <View style={styles.familyBarWrap}>
                     <Text style={styles.familyChildName} numberOfLines={1}>{child.nickname}</Text>
                     <View style={styles.familyBarTrack}>
-                      <View style={[styles.familyBarFill, { width: `${barPct}%`, backgroundColor: idx === 0 ? '#F5A623' : '#7C3AED' }]} />
+                      <View style={[styles.familyBarFill, { width: `${barPct}%`, backgroundColor: idx === 0 ? clayTones.orange.c : clayTones.purple.c }]} />
                     </View>
                   </View>
                   <Text style={styles.familyStarCount}>⭐ {formatNumberDigits(child.stars, language)}</Text>
@@ -612,13 +612,13 @@ export default function DailyScreen() {
         )}
 
         <DailyChallengeCard language={language} />
-        <ClayPressCard accessibilityLabel={copy.missions} colors={dailyGameTheme.story} lip={5}
+        <ClayPressCard accessibilityLabel={copy.missions} colors={dailyClayTheme.story} lip={5}
           faceStyle={styles.mission} onPress={() => router.push('/missions')}>
           <View style={styles.stickerBadge}>
             <Image source={REWARD_ART.trophy} style={styles.missionArt} contentFit="contain" />
           </View>
           <Text style={[styles.label, styles.missionTitle]}>{copy.missions}</Text>
-          <Glyph name="next" size={21} color={dailyGameTheme.story.ink} strokeWidth={2.5} />
+          <Glyph name="next" size={21} color="#FFFFFF" strokeWidth={2.5} />
         </ClayPressCard>
         <DailyMysteryBox language={language} />
       </ScrollView>
@@ -647,11 +647,11 @@ const styles = StyleSheet.create({
     backgroundColor: clayTones.green.c, borderBottomColor: clayTones.green.d, borderBottomWidth: 3,
     borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, flexShrink: 0, minWidth: 72, alignItems: 'center',
   },
-  questAgeText: { color: clayTones.green.ink, fontSize: 13, fontWeight: '900' },
+  questAgeText: { color: clayTones.green.ink, fontSize: 14, fontWeight: '900' },
   hero: {
-    backgroundColor: clayTones.purple.d, borderRadius: 28, padding: 18, gap: 14, overflow: 'hidden', position: 'relative',
-    borderWidth: 2, borderColor: clayTones.purple.c, borderBottomWidth: 9, borderBottomColor: '#5539B8',
-    shadowColor: '#32235A', shadowOffset: { width: 4, height: 14 }, shadowOpacity: 0.2, shadowRadius: 18, elevation: 8,
+    backgroundColor: clayTones.coral.c, borderRadius: 28, padding: 18, gap: 14, overflow: 'hidden', position: 'relative',
+    borderTopWidth: 2, borderTopColor: clayTones.coral.hi, borderBottomWidth: 9, borderBottomColor: clayTones.coral.d,
+    shadowColor: '#32235A', shadowOffset: { width: 4, height: 14 }, shadowOpacity: 0.18, shadowRadius: 18, elevation: 8,
   },
   heroCompact: { padding: 14, borderRadius: 24, gap: 11 },
   heroWide: { padding: 24, borderRadius: 32 },
@@ -660,30 +660,30 @@ const styles = StyleSheet.create({
   heroCopyWide: { gap: 7 },
   hubTagPill: {
     alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5,
-    backgroundColor: '#FFFFFF2E', borderBottomWidth: 3, borderBottomColor: '#00000022',
+    backgroundColor: '#FFFFFF', borderBottomWidth: 3, borderBottomColor: 'rgba(43,39,87,0.14)',
     borderRadius: 99, paddingHorizontal: 11, paddingVertical: 4,
   },
   hubTagStar: { width: 15, height: 15 },
-  hubTagText: { color: '#FEF08A', fontSize: 13, fontWeight: '900', letterSpacing: 0.3 },
-  title: { fontSize: 27, color: '#FFFFFF', fontWeight: '900' },
-  titleCompact: { fontSize: 22 },
+  hubTagText: { color: clayTones.coral.d, fontSize: 15, fontWeight: '900', letterSpacing: 0.3 },
+  title: { fontSize: 30, color: '#FFFFFF', fontWeight: '900', textShadowColor: clayTones.coral.d, textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 1 },
+  titleCompact: { fontSize: 25 },
   titleWide: { fontSize: 38 },
-  heroSub: { color: '#F1EBFF', fontSize: 15, fontWeight: '800' },
-  clockHeading: { color: '#FDE047', fontSize: 14, fontWeight: '900', marginTop: 4 },
+  heroSub: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  clockHeading: { color: '#FFF3C4', fontSize: 15, fontWeight: '900', marginTop: 4 },
   timerRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
   timerGroup: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   timerBox: {
     minWidth: 44, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 13,
     backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
-    borderBottomWidth: 5, borderBottomColor: clayTones.white.d,
+    borderBottomWidth: 5, borderBottomColor: '#E8C9B8',
   },
   timerBoxCompact: { minWidth: 36, paddingVertical: 5, paddingHorizontal: 6, borderRadius: 10 },
   timerDigit: { color: clayInk.ink, fontSize: 20, fontWeight: '900', fontVariant: ['tabular-nums'] },
   timerDigitCompact: { fontSize: 16 },
-  timerColon: { color: '#FDE047', fontSize: 19, fontWeight: '900' },
+  timerColon: { color: '#FFFFFF', fontSize: 19, fontWeight: '900' },
   heroMascotCol: { alignItems: 'center', justifyContent: 'center' },
   heroOuterHalo: {
-    width: 110, height: 110, borderRadius: 55, backgroundColor: '#FDE0472E',
+    width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center', justifyContent: 'center',
   },
   heroOuterHaloCompact: { width: 82, height: 82, borderRadius: 41 },
@@ -699,22 +699,22 @@ const styles = StyleSheet.create({
   trailSteps: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   trailSegment: { flexDirection: 'row', alignItems: 'center' },
   trailSegmentFlex: { flex: 1 },
-  trailBridge: { flex: 1, height: 4, backgroundColor: '#FFFFFF33', borderRadius: 2, marginHorizontal: 2 },
-  trailBridgeHalf: { backgroundColor: '#FACC1590' },
+  trailBridge: { flex: 1, height: 5, backgroundColor: 'rgba(255,255,255,0.4)', borderRadius: 3, marginHorizontal: 2 },
+  trailBridgeHalf: { backgroundColor: '#FFE08A' },
   trailBridgeDone: { backgroundColor: clayTones.button.c },
   trailStepDot: {
-    width: 24, height: 24, borderRadius: 12, backgroundColor: '#5539B8',
-    borderWidth: 1.5, borderColor: '#FFFFFF66', alignItems: 'center', justifyContent: 'center',
+    width: 28, height: 28, borderRadius: 14, backgroundColor: '#FFFFFF',
+    borderBottomWidth: 3, borderBottomColor: '#E8C9B8', alignItems: 'center', justifyContent: 'center',
   },
-  trailStepDotCompact: { width: 21, height: 21, borderRadius: 11 },
-  trailStepDone: { backgroundColor: clayTones.green.c, borderColor: clayTones.green.hi },
-  trailStepGold: { backgroundColor: clayTones.button.c, borderColor: clayTones.button.hi },
-  trailStepText: { color: '#FFFFFF', fontSize: 11, fontWeight: '900' },
+  trailStepDotCompact: { width: 24, height: 24, borderRadius: 12 },
+  trailStepDone: { backgroundColor: clayTones.green.c, borderBottomColor: clayTones.green.d },
+  trailStepGold: { backgroundColor: clayTones.button.c, borderBottomColor: clayTones.button.d },
+  trailStepText: { color: clayTones.coral.d, fontSize: 13, fontWeight: '900' },
   heroProgressPill: {
-    backgroundColor: '#3E2A9AB0', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4,
-    borderWidth: 1, borderColor: '#FFFFFF38',
+    backgroundColor: '#FFFFFF', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4,
+    borderBottomWidth: 3, borderBottomColor: '#E8C9B8',
   },
-  heroProgressLabel: { color: '#FEF08A', fontSize: 13, fontWeight: '900' },
+  heroProgressLabel: { color: clayTones.coral.d, fontSize: 14, fontWeight: '900' },
   streak: {
     padding: 14, gap: 12, borderColor: '#FFFFFF', borderWidth: 2, borderBottomWidth: 7,
     borderBottomColor: clayTones.white.d, borderRadius: 28, backgroundColor: '#FFFFFF',
@@ -785,27 +785,28 @@ const styles = StyleSheet.create({
   gridCardThreeWide: { flexBasis: '30.5%', maxWidth: '33.3%' },
   gridCardFull: { flexBasis: '100%', maxWidth: '100%' },
   gameFace: {
-    padding: 12, paddingTop: 15, gap: 8, alignItems: 'center', minHeight: 206,
+    padding: 9, paddingTop: 14, gap: 8, alignItems: 'center', minHeight: 214,
     justifyContent: 'space-between', overflow: 'hidden', position: 'relative',
   },
-  gameFaceCompact: { padding: 10, paddingTop: 14, minHeight: 186, gap: 6 },
+  gameFaceCompact: { padding: 8, paddingTop: 12, minHeight: 194, gap: 6 },
   goldenCardFace: { paddingTop: 32 },
   festivalFace: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start',
     minHeight: 114, gap: 14, paddingTop: 18, paddingHorizontal: 16,
   },
   goldenRibbon: {
-    position: 'absolute', top: 0, left: 8, right: 8, backgroundColor: clayTones.button.d,
-    borderBottomLeftRadius: 11, borderBottomRightRadius: 11, paddingVertical: 3.5, paddingHorizontal: 6, alignItems: 'center',
+    position: 'absolute', top: 0, left: 8, right: 8, backgroundColor: '#FFFFFF',
+    borderBottomLeftRadius: 12, borderBottomRightRadius: 12, paddingVertical: 3, paddingHorizontal: 6, alignItems: 'center',
+    borderBottomWidth: 3, borderBottomColor: clayTones.yellow.d,
   },
-  goldenRibbonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  goldenRibbonText: { color: clayTones.yellow.ink, fontSize: 13, fontWeight: '900' },
   familyRibbon: {
-    position: 'absolute', top: 10, right: 12, backgroundColor: clayTones.coral.d,
-    borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3,
+    position: 'absolute', top: 10, right: 12, backgroundColor: '#FFFFFF',
+    borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3, borderBottomWidth: 3, borderBottomColor: clayTones.coral.d,
   },
   familyRibbonBelowGold: { top: 30 },
   familyRibbonWithCheck: { right: 40 },
-  familyRibbonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  familyRibbonText: { color: clayTones.coral.d, fontSize: 13, fontWeight: '900' },
   doneCheck: {
     position: 'absolute', top: 9, right: 9, width: 24, height: 24, borderRadius: 12,
     backgroundColor: clayTones.green.d, alignItems: 'center', justifyContent: 'center',
@@ -813,49 +814,53 @@ const styles = StyleSheet.create({
   },
   doneCheckBelowGold: { top: 29 },
   gameArtPedestal: {
-    width: 78, height: 74, borderRadius: 22, backgroundColor: '#FFFFFF',
-    borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: 'rgba(43,39,87,0.12)', alignItems: 'center', justifyContent: 'center',
+    width: 84, height: 80, borderRadius: 24, backgroundColor: '#FFFFFF',
+    borderTopWidth: 2, borderTopColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: 'rgba(43,39,87,0.16)', alignItems: 'center', justifyContent: 'center',
     padding: 7,
   },
   gameArtPedestalCompact: { width: 64, height: 60, borderRadius: 18, padding: 5 },
-  goldenArtPedestal: { borderColor: '#FCD34D', backgroundColor: '#FFFDF5' },
+  goldenArtPedestal: { backgroundColor: '#FFFDF5' },
   festivalArtBox: { width: 78, height: 78, borderRadius: 22 },
   gameImage: { width: '100%', height: '100%' },
-  gameCopy: { width: '100%', alignItems: 'center', gap: 4 },
+  gameCopy: {
+    width: '100%', alignItems: 'center', gap: 4, backgroundColor: '#FFFFFF', borderRadius: 20,
+    paddingHorizontal: 8, paddingTop: 8, paddingBottom: 9, borderBottomWidth: 3, borderBottomColor: 'rgba(43,39,87,0.08)',
+  },
   festivalCopy: { flex: 1, alignItems: 'flex-start', gap: 5 },
   festivalTextLeft: { textAlign: 'left' },
-  gameTitle: { fontSize: 18, fontWeight: '900', textAlign: 'center' },
-  gameSubtitle: { fontSize: 14, fontWeight: '700', opacity: 0.85, textAlign: 'center', lineHeight: 16 },
+  gameTitle: { fontSize: 18, fontWeight: '900', textAlign: 'center', color: clayInk.ink },
+  gameSubtitle: { fontSize: 15, fontWeight: '700', textAlign: 'center', lineHeight: 20, color: clayInk.sub },
   earnedStarsRow: { flexDirection: 'row', gap: 3, alignItems: 'center' },
-  miniStarPip: { fontSize: 14, color: '#F59E0B' },
+  miniStarPip: { fontSize: 16, color: '#F5A623' },
   miniStarMuted: { color: '#CBD5E1' },
   cardCta: {
-    marginTop: 2, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8,
+    marginTop: 2, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 8, borderTopWidth: 2,
     alignSelf: 'stretch', alignItems: 'center', borderBottomWidth: 5, minHeight: 44, justifyContent: 'center',
   },
   festivalCta: {
     alignSelf: 'flex-start', minWidth: 136, paddingHorizontal: 22,
   },
   cardCtaDone: {
-    backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: clayTones.green.hi, borderBottomWidth: 5, borderBottomColor: clayTones.green.c,
+    backgroundColor: '#ECFBE6', borderBottomWidth: 5, borderBottomColor: clayTones.green.c,
   },
-  cardCtaText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
+  cardCtaText: { color: '#FFFFFF', fontSize: 16, fontWeight: '900', textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 1 },
   cardCtaDoneText: { color: clayTones.green.ink },
   boardGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   boardChipCard: {
     flexBasis: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: 10,
-    paddingHorizontal: 12, paddingVertical: 11, borderRadius: 18,
-    borderWidth: 2, borderBottomWidth: 6, minWidth: 140,
+    paddingHorizontal: 12, paddingVertical: 11, borderRadius: 22,
+    borderWidth: 0, borderTopWidth: 2, borderBottomWidth: 6, minWidth: 140,
+    shadowColor: '#32235A', shadowOffset: { width: 2, height: 8 }, shadowOpacity: 0.12, shadowRadius: 10, elevation: 4,
   },
   boardChipCardFull: { flexBasis: '100%' },
   boardChipCardWide: { flexBasis: '22.5%' },
   boardEmojiOrb: {
-    width: 38, height: 38, borderRadius: 19, backgroundColor: '#FFFFFFD8',
-    alignItems: 'center', justifyContent: 'center',
+    width: 42, height: 42, borderRadius: 21, backgroundColor: '#FFFFFF',
+    alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'rgba(43,39,87,0.14)',
   },
   boardChipImg: { width: 26, height: 26 },
   boardChipTitle: { fontSize: 16, fontWeight: '900' },
-  boardChipSub: { fontSize: 13, fontWeight: '700', opacity: 0.78 },
+  boardChipSub: { fontSize: 13, fontWeight: '800', opacity: 0.85 },
   familyCard: {
     backgroundColor: '#FFFFFF', borderRadius: 28, borderWidth: 2, borderBottomWidth: 7,
     borderColor: '#FFFFFF', borderBottomColor: clayTones.white.d, padding: 14, gap: 10,
@@ -864,28 +869,29 @@ const styles = StyleSheet.create({
   familyTrophy: { width: 28, height: 28 },
   familyHeaderTitle: { fontSize: 18, fontWeight: '900', color: clayInk.ink },
   familyRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 18, backgroundColor: '#F8F5FF',
+    flexDirection: 'row', alignItems: 'center', gap: 10, padding: 8, borderRadius: 18, backgroundColor: '#FBF8FF',
+    borderBottomWidth: 3, borderBottomColor: '#ECE4F7',
   },
-  familyRowActive: { backgroundColor: '#F1E8FF', borderWidth: 1, borderColor: '#C4B5FD' },
+  familyRowActive: { backgroundColor: '#FFF6DC', borderBottomColor: clayTones.yellow.d },
   familyRankBadge: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   rankGold: { backgroundColor: clayTones.button.d },
   rankSilver: { backgroundColor: '#94A3B8' },
   familyRankText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
   familyBarWrap: { flex: 1, gap: 4 },
   familyChildName: { fontSize: 15, fontWeight: '800', color: clayInk.ink },
-  familyBarTrack: { height: 10, borderRadius: 99, backgroundColor: '#E9DFF7', overflow: 'hidden' },
+  familyBarTrack: { height: 12, borderRadius: 99, backgroundColor: '#EFEAF8', overflow: 'hidden' },
   familyBarFill: { height: '100%', borderRadius: 99 },
   familyStarCount: { fontSize: 15, fontWeight: '900', color: clayTones.purple.d },
   familyPrivacy: { fontSize: 13, fontWeight: '700', color: clayInk.sub, textAlign: 'center', marginTop: 2 },
-  label: { fontSize: 16, color: '#40236c', fontWeight: '800' },
+  label: { fontSize: 16, color: clayInk.ink, fontWeight: '800' },
   stickerBadge: {
-    width: 44, height: 44, borderRadius: 14, backgroundColor: '#FFFFFFD8',
-    alignItems: 'center', justifyContent: 'center',
+    width: 46, height: 46, borderRadius: 16, backgroundColor: '#FFFFFF',
+    alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'rgba(43,39,87,0.14)',
   },
   stickerEmoji: { fontSize: 26 },
   stickerName: { fontSize: 14, color: '#6E450A', fontWeight: '700' },
   mission: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, minHeight: 66 },
   missionArt: { width: 34, height: 34 },
-  missionTitle: { flex: 1, color: dailyGameTheme.story.ink },
+  missionTitle: { flex: 1, color: '#FFFFFF', fontWeight: '900', textShadowColor: clayTones.sky.d, textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 1 },
   card: { padding: 16, backgroundColor: '#fff', borderRadius: 24, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: clayTones.white.d, gap: 8 },
 });

@@ -53,7 +53,7 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
       style={[
         styles.bannerCard,
         webStyle({
-          boxShadow: '0 8px 24px rgba(234, 88, 12, 0.15), 0 2px 8px rgba(120, 72, 32, 0.04)',
+          boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.35), 4px 14px 16px rgba(50,35,90,0.16)',
         }),
       ]}
       onPress={handleOpenAdventure}
@@ -71,9 +71,9 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
         <Svg width="100%" height="100%">
           <Defs>
             <LinearGradient id="advOverlayGrad" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0%" stopColor="#5B3FC4" stopOpacity="0.9" />
-              <Stop offset="50%" stopColor="#7457DA" stopOpacity="0.66" />
-              <Stop offset="100%" stopColor="#A88BFF" stopOpacity="0.2" />
+              <Stop offset="0%" stopColor="#1C82C9" stopOpacity="0.94" />
+              <Stop offset="55%" stopColor="#2D93D6" stopOpacity="0.62" />
+              <Stop offset="100%" stopColor="#5CC6FF" stopOpacity="0.05" />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#advOverlayGrad)" />
@@ -132,11 +132,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     position: 'relative',
     marginBottom: 14,
-    backgroundColor: '#7457DA',
+    backgroundColor: '#2D93D6',
     borderWidth: 2,
-    borderColor: '#C3B0FF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#5B3FC4',
+    borderColor: '#8ED7FF',
+    borderBottomWidth: 8,
+    borderBottomColor: '#1E6FA8',
   },
   bannerImage: {
     width: '100%',
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 14,
     borderBottomWidth: 3,
-    borderBottomColor: '#E6DCF2',
+    borderBottomColor: '#2D93D6',
   },
   levelPillText: {
     color: '#2B2757',
@@ -182,10 +182,10 @@ const styles = StyleSheet.create({
   },
   bannerTitle: {
     color: '#FFFFFF',
-    fontSize: 23,
+    fontSize: 25,
     fontWeight: '900',
-    letterSpacing: -0.3,
-    textShadowColor: 'rgba(58, 42, 133, 0.6)',
+    letterSpacing: 0.2,
+    textShadowColor: 'rgba(14, 74, 120, 0.7)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 2,
   },
@@ -194,16 +194,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
     lineHeight: 21,
-    textShadowColor: 'rgba(58, 42, 133, 0.5)',
+    textShadowColor: 'rgba(14, 74, 120, 0.6)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   actionBtn: {
     alignSelf: 'flex-start',
     backgroundColor: '#FFD84A',
-    paddingVertical: 9,
-    paddingHorizontal: 18,
-    borderRadius: 18,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 20,
     shadowColor: '#784820',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,

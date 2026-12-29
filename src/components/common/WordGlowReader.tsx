@@ -11,6 +11,7 @@ import {
 import { AppLanguage } from '../../types';
 import { soundEffects } from '../../services/soundEffects';
 import { audioService, WordBoundaryEvent } from '../../services/audioService';
+import { clayInk, clayTints, clayTones } from '../../theme/clayTheme';
 import { webStyle } from '../../utils/webStyle';
 
 interface WordGlowReaderProps {
@@ -237,7 +238,7 @@ export const WordGlowReader: React.FC<WordGlowReaderProps> = ({
                 styles.wordPill,
                 isGlowing && styles.glowingPill,
                 isTapped && styles.tappedPill,
-                isGlowing && webStyle({ boxShadow: '0 4px 14px rgba(128, 98, 245, 0.45)' }),
+                isGlowing && webStyle({ boxShadow: '0 5px 12px rgba(207, 66, 50, 0.30)' }),
               ]}
               accessibilityRole="button"
               accessibilityLabel={`Word: ${w}`}
@@ -288,42 +289,53 @@ const styles = StyleSheet.create({
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    borderRadius: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 14,
+    borderTopWidth: 2,
+    borderBottomWidth: 4,
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
     backgroundColor: 'transparent',
   },
+  // Word being read aloud: coral clay pill (rim light + darker lip), slightly lifted.
   glowingPill: {
-    backgroundColor: '#8062F5',
+    backgroundColor: clayTones.coral.c,
+    borderTopColor: clayTones.coral.hi,
+    borderBottomColor: clayTones.coral.d,
     transform: [{ scale: 1.08 }],
-    shadowColor: '#8062F5',
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.4,
+    shadowColor: '#CF4232',
+    shadowOffset: { width: 1, height: 4 },
+    shadowOpacity: 0.28,
     shadowRadius: 6,
     elevation: 3,
   },
+  // Word the child tapped: soft sunshine clay pill.
   tappedPill: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1,
-    borderColor: '#FDE68A',
+    backgroundColor: clayTints.yellow,
+    borderTopColor: '#FFFFFF',
+    borderBottomColor: clayTones.yellow.hi,
     transform: [{ scale: 1.05 }],
   },
   wordText: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1E293B',
+    fontSize: 19,
+    fontWeight: '800',
+    color: clayInk.ink,
     lineHeight: 28,
   },
   glowingWordText: {
     color: '#FFFFFF',
-    fontWeight: '700',
+    fontWeight: '900',
+    textShadowColor: clayTones.coral.d,
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
   },
   tappedWordText: {
-    color: '#92400E',
-    fontWeight: '700',
+    color: clayTones.yellow.ink,
+    fontWeight: '900',
   },
   spokenWordText: {
-    color: '#64748B',
+    color: clayInk.muted,
   },
   eyeComfortWordText: {
     color: '#FEF3C7',
@@ -332,22 +344,22 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
   },
   hintContainer: {
-    marginTop: 8,
+    marginTop: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   hintLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#8B5CF6',
-    backgroundColor: '#F5F3FF',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
+    fontSize: 15,
+    fontWeight: '800',
+    color: clayTones.purple.d,
+    backgroundColor: clayTints.purple,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 14,
+    overflow: 'hidden',
   },
   eyeComfortHintLabel: {
     color: '#FDE68A',
     backgroundColor: '#334155',
   },
 });
-

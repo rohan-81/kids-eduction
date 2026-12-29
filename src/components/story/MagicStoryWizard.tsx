@@ -75,7 +75,7 @@ interface HeroOption {
 // ---------------------------------------------------------------- small pieces
 
 /** Simple speaker glyph (no emoji). */
-const SpeakerIcon: React.FC<{ size?: number; color?: string }> = ({ size = 24, color = '#6D28D9' }) => (
+const SpeakerIcon: React.FC<{ size?: number; color?: string }> = ({ size = 24, color = '#7457DA' }) => (
   <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
     <Path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill={color} />
     <Path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" stroke={color} strokeWidth={2.4} strokeLinecap="round" />
@@ -503,9 +503,11 @@ export const MagicStoryWizard: React.FC<MagicStoryWizardProps> = ({
             <View pointerEvents="none" style={StyleSheet.absoluteFill}>
               <Svg width="100%" height="100%">
                 <Defs>
-                  <LinearGradient id="magic-wizard-twilight" x1="0" y1="0" x2="1" y2="1">
-                    <Stop offset="0%" stopColor="#6D28D9" />
-                    <Stop offset="100%" stopColor="#8B5CF6" />
+                  {/* Clay purple: soft top-left light fading into the base, no indigo night gradient */}
+                  <LinearGradient id="magic-wizard-twilight" x1="0" y1="0" x2="0.55" y2="1">
+                    <Stop offset="0%" stopColor="#C3B0FF" />
+                    <Stop offset="45%" stopColor="#A88BFF" />
+                    <Stop offset="100%" stopColor="#9A7CF5" />
                   </LinearGradient>
                 </Defs>
                 <Rect width="100%" height="100%" fill="url(#magic-wizard-twilight)" />
@@ -841,6 +843,8 @@ const styles = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 14,
     overflow: 'hidden',
+    borderBottomWidth: 6,
+    borderBottomColor: '#7457DA',
   },
   headerRow: {
     flexDirection: 'row',
@@ -857,6 +861,9 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: '#FFFFFF',
     lineHeight: 30,
+    textShadowColor: '#7457DA',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 1,
   },
   speakerBtn: {
     width: 56,

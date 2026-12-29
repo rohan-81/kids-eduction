@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Path, Circle, Rect, Ellipse } from 'react-native-svg';
 import { colors } from '../src/theme/colors';
-import { spacing, radii, shadows } from '../src/theme/spacing';
+import { spacing, radii } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
@@ -22,6 +22,7 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { pointsToSmoothSvgPath } from '../src/utils/shapeTracingEngine';
 import { recordDailyMissionEvent } from '../src/utils/dailyMissionTracker';
 import * as Art from '../src/components/art3d/Art3D';
+import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { Glyph, EraserIcon, UndoIcon, TrashIcon, PencilIcon, TargetIcon } from '../src/components/fun';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getTodayDateKey, storageService } from '../src/services/storageService';
@@ -2126,6 +2127,7 @@ export default function CreativeDrawingScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <AppGlobalBackground id="drawingBgGrad" />
       <Header
         title={
           activeLang === 'gu'
@@ -2140,7 +2142,7 @@ export default function CreativeDrawingScreen() {
 
       <View style={styles.container}>
         {/* ==================== 1. TOP CONTROLS ==================== */}
-        <View style={[styles.controlBar, shadows.soft]}>
+        <View style={styles.controlBar}>
           {/* Row A: Shape Selector with Friendly Labels */}
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.controlSectionLabel}>
@@ -2186,7 +2188,7 @@ export default function CreativeDrawingScreen() {
                   onPress={() => handleSelectShape(shape)}
                   activeOpacity={0.8}
                 >
-                  <View style={styles.shapePillEmoji}>{React.createElement(SHAPE_ART[shape.id] ?? Art.PencilArt, { size: 24 })}</View>
+                  <View style={[styles.shapePillEmoji, isSelected && styles.shapePillEmojiActive]}>{React.createElement(SHAPE_ART[shape.id] ?? Art.PencilArt, { size: 28 })}</View>
                   <Text
                     style={[styles.shapePillText, isSelected && styles.shapePillTextActive]}
                   >
@@ -2217,7 +2219,10 @@ export default function CreativeDrawingScreen() {
                       soundEffects.playBubblePop();
                     }}
                     activeOpacity={0.8}
-                  />
+                  >
+                    {/* Glossy clay highlight (top-left light) */}
+                    <View pointerEvents="none" style={styles.colorCircleShine} />
+                  </TouchableOpacity>
                 );
               })}
             </View>
@@ -2233,7 +2238,7 @@ export default function CreativeDrawingScreen() {
                   setIsEraser(!isEraser);
                 }}
               >
-                <EraserIcon size={14} color="#2B2757" />
+                <EraserIcon size={18} color="#2B2757" />
                 <Text style={styles.toolBtnText}>
                   {activeLang === 'gu' ? 'રબર' : activeLang === 'hi' ? 'रबर' : 'Eraser'}
                 </Text>
@@ -2247,7 +2252,7 @@ export default function CreativeDrawingScreen() {
                 disabled={strokes.length === 0}
               >
                 <View style={[styles.toolInner, strokes.length === 0 && { opacity: 0.4 }]}>
-                  <UndoIcon size={14} color="#2B2757" />
+                  <UndoIcon size={18} color="#2B2757" />
                   <Text style={styles.toolBtnText}>
                     {activeLang === 'gu' ? 'પાછા' : activeLang === 'hi' ? 'वापस' : 'Undo'}
                   </Text>
@@ -2256,7 +2261,7 @@ export default function CreativeDrawingScreen() {
 
               {/* Clear */}
               <TouchableOpacity hitSlop={TOOL_HIT_SLOP} style={styles.toolBtn} onPress={handleClear}>
-                <TrashIcon size={14} color="#2B2757" />
+                <TrashIcon size={18} color="#2B2757" />
                 <Text style={styles.toolBtnText}>
                   {activeLang === 'gu' ? 'સાફ' : activeLang === 'hi' ? 'साफ' : 'Clear'}
                 </Text>
@@ -2264,7 +2269,7 @@ export default function CreativeDrawingScreen() {
 
               {/* Done / Rate */}
               <TouchableOpacity hitSlop={TOOL_HIT_SLOP} style={[styles.toolBtn, styles.doneBtn]} onPress={handleEvaluateAndRate}>
-                <Glyph name="sparkle" size={13} color="#FFFFFF" strokeWidth={2} />
+                <Glyph name="sparkle" size={17} color="#1F5A14" strokeWidth={2.2} />
                 <Text style={styles.doneBtnText}>
                   {activeLang === 'gu' ? 'પૂરું!' : activeLang === 'hi' ? 'पूर्ण!' : 'Done!'}
                 </Text>
@@ -2277,7 +2282,7 @@ export default function CreativeDrawingScreen() {
         {selectedShape !== 'blank' && (
           <View style={styles.canvasGuidePromptRow}>
             <View style={[styles.canvasGuidePrompt, styles.rowCenter]}>
-              <PencilIcon size={13} color="#3D3870" />
+              <PencilIcon size={17} color="#3A2A85" />
               <Text style={styles.canvasGuidePromptText}>
                 {activeLang === 'gu'
                   ? 'લીલા ટપકાથી શરૂ કરી ટપકાં (dots) જોડો!'
@@ -2298,16 +2303,16 @@ export default function CreativeDrawingScreen() {
                         width: `${progressPct}%`,
                         backgroundColor:
                           progressPct >= 75
-                            ? '#10B981'
+                            ? '#7FD86C'
                             : progressPct >= 45
-                            ? '#F59E0B'
-                            : '#3B82F6',
+                            ? '#FFB547'
+                            : '#5CC6FF',
                       },
                     ]}
                   />
                 </View>
                 <View style={styles.rowCenter}>
-                  <Glyph name="star" size={12} color="#F59E0B" strokeWidth={1.5} />
+                  <Glyph name="star" size={15} color="#D49F00" strokeWidth={1.8} />
                   <Text style={styles.liveProgressText}>
                     {coveredCount}/{targetDots.length} ({progressPct}%)
                   </Text>
@@ -2317,7 +2322,7 @@ export default function CreativeDrawingScreen() {
           </View>
         )}
 
-        <View style={[styles.canvasCard, shadows.card]}>
+        <View style={styles.canvasCard}>
 
           {/* Svg Layer: Background Dotted Guide + User Drawn Vector Strokes */}
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
@@ -2378,7 +2383,7 @@ export default function CreativeDrawingScreen() {
         {/* ==================== 3. 3-STAR RATING CELEBRATION MODAL ==================== */}
         {ratingResult && (
           <View style={styles.modalOverlay}>
-            <View style={[styles.ratingCard, shadows.card]}>
+            <View style={styles.ratingCard}>
               {/* Celebration Emojis */}
               <View style={[styles.ratingEmojiBanner, styles.rowCenter]}>
                 <Art.PaletteArt size={52} />
@@ -2402,7 +2407,7 @@ export default function CreativeDrawingScreen() {
                       ]}
                     >
                       <View style={!isFilled && styles.starEmojiEmpty}>
-                        {isFilled ? <Art.StarArt size={48} /> : <Glyph name="star" size={34} color="#CBD5E1" strokeWidth={1.5} />}
+                        {isFilled ? <Art.StarArt size={48} /> : <Glyph name="star" size={34} color="#D9CBEA" strokeWidth={1.5} />}
                       </View>
                     </View>
                   );
@@ -2412,7 +2417,7 @@ export default function CreativeDrawingScreen() {
               {/* Rating Label */}
               <View style={styles.ratingStatsBox}>
                 <View style={[styles.ratingScorePill, styles.rowCenter]}>
-                <TargetIcon size={14} color="#059669" />
+                <TargetIcon size={18} color="#1F5A14" />
                 <Text style={[styles.ratingScorePill, styles.pillTextReset]}>
                   {activeLang === 'gu'
                     ? `${ratingResult.coveredCount} / ${ratingResult.totalCount} ટપકાં જોડાયા (${ratingResult.percentage}%)`
@@ -2424,7 +2429,7 @@ export default function CreativeDrawingScreen() {
 
                 {ratingResult.earnedStars > 0 && (
                   <View style={styles.rowCenter}>
-                    <Glyph name="star" size={14} color="#F59E0B" strokeWidth={1.5} />
+                    <Glyph name="star" size={18} color="#D49F00" strokeWidth={1.8} />
                     <Text style={styles.ratingRewardText}>
                       +{ratingResult.earnedStars}{' '}
                       {activeLang === 'gu'
@@ -2489,7 +2494,7 @@ export default function CreativeDrawingScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#FFF6EA',
+    backgroundColor: 'transparent',
   },
   container: {
     flex: 1,
@@ -2499,15 +2504,20 @@ const styles = StyleSheet.create({
   /* 1. TOP CONTROL BAR */
   controlBar: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 20,
+    borderRadius: 26,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: spacing.sm,
+    paddingVertical: 12,
+    marginBottom: spacing.sm + 2,
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    gap: 8,
-    borderBottomWidth: 6,
+    gap: 10,
+    borderBottomWidth: 7,
     borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 4,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
@@ -2516,20 +2526,23 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   controlSectionLabel: {
-    fontSize: 15,
+    fontSize: 17,
     fontWeight: '900',
     color: '#2B2757',
+    flexShrink: 1,
   },
   startHintBadge: {
     backgroundColor: '#7FD86C',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 12,
-    borderBottomWidth: 3,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 16,
+    borderTopWidth: 1.5,
+    borderTopColor: '#A5E496',
+    borderBottomWidth: 4,
     borderBottomColor: '#46A835',
   },
   startHintText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '900',
     color: '#1F5A14',
   },
@@ -2538,39 +2551,53 @@ const styles = StyleSheet.create({
   shapeScrollContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 2,
-    gap: 6,
+    paddingVertical: 4,
+    paddingRight: 8,
+    gap: 8,
   },
   shapePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    minHeight: 44,
-    borderRadius: 22,
+    paddingLeft: 6,
+    paddingRight: 14,
+    minHeight: 52,
+    borderRadius: 26,
     backgroundColor: '#FFFFFF',
-    borderTopWidth: 1.5,
+    borderTopWidth: 2,
     borderTopColor: '#FFFFFF',
     borderBottomWidth: 5,
     borderBottomColor: '#E6DCF2',
-    gap: 4,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+    gap: 6,
   },
   shapePillActive: {
     backgroundColor: '#5CC6FF',
     borderTopColor: '#8ED7FF',
     borderBottomColor: '#2D93D6',
+    transform: [{ translateY: -2 }],
   },
   shapePillEmoji: {
-    width: 24,
-    height: 24,
-    marginRight: 4,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#F4EFFA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shapePillEmojiActive: {
+    backgroundColor: 'rgba(255,255,255,0.7)',
   },
   shapePillText: {
     fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
+    fontWeight: '900',
+    color: '#2B2757',
   },
   shapePillTextActive: {
-    color: '#FFFFFF',
+    color: '#0B4A75',
     fontWeight: '900',
   },
 
@@ -2579,30 +2606,48 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 8,
-    borderTopWidth: 1,
+    paddingTop: 10,
+    borderTopWidth: 2,
     borderTopColor: '#F3EDFA',
+    borderStyle: 'dashed',
     flexWrap: 'wrap',
-    gap: 8,
+    gap: 10,
   },
   paletteRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    flexWrap: 'wrap',
+    gap: 9,
+    paddingVertical: 4,
   },
   colorCircle: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    borderWidth: 2.5,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 3,
     borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
+    borderBottomWidth: 5,
     borderBottomColor: 'rgba(43,39,87,0.25)',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 1, height: 4 },
+    shadowOpacity: 0.14,
+    shadowRadius: 5,
+    elevation: 2,
+  },
+  colorCircleShine: {
+    position: 'absolute',
+    top: 4,
+    left: 5,
+    width: 10,
+    height: 7,
+    borderRadius: 5,
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    transform: [{ rotate: '-25deg' }],
   },
   colorCircleSelected: {
     borderColor: '#2B2757',
-    transform: [{ scale: 1.25 }],
-    borderWidth: 2.5,
+    borderBottomColor: '#2B2757',
+    transform: [{ translateY: -2 }, { scale: 1.18 }],
   },
 
   actionToolsRow: {
@@ -2636,7 +2681,7 @@ const styles = StyleSheet.create({
   },
   toolBtnText: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '900',
     color: '#2B2757',
   },
   doneBtn: {
@@ -2654,13 +2699,18 @@ const styles = StyleSheet.create({
   canvasCard: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    borderWidth: 2,
+    borderRadius: 28,
+    borderWidth: 2.5,
     borderColor: '#FFFFFF',
     overflow: 'hidden',
     position: 'relative',
     borderBottomWidth: 6,
     borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 10 },
+    shadowOpacity: 0.13,
+    shadowRadius: 14,
+    elevation: 4,
   },
   canvasGuidePromptRow: {
     width: '100%',
@@ -2670,34 +2720,40 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   canvasGuidePrompt: {
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E3D8F1',
+    backgroundColor: '#EEE8FF',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 18,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#C3B0FF',
   },
   canvasGuidePromptText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
+    fontWeight: '900',
+    color: '#3A2A85',
   },
   liveProgressBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#EFE7F8',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 16,
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#E6DCF2',
     gap: 8,
   },
   liveProgressBarTrack: {
-    width: 70,
-    height: 10,
+    width: 80,
+    height: 12,
     backgroundColor: '#EEE8F7',
-    borderRadius: 5,
+    borderTopWidth: 2,
+    borderTopColor: 'rgba(43,39,87,0.08)',
+    borderRadius: 6,
     overflow: 'hidden',
   },
   liveProgressBarFill: {
@@ -2705,7 +2761,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   liveProgressText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#3D3870',
   },
@@ -2717,7 +2773,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(15, 23, 42, 0.65)',
+    backgroundColor: 'rgba(40, 30, 90, 0.62)',
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 9999,
@@ -2726,20 +2782,20 @@ const styles = StyleSheet.create({
   ratingCard: {
     width: '100%',
     maxWidth: 340,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
+    backgroundColor: '#FFF9F0',
+    borderRadius: 30,
     paddingVertical: 24,
     paddingHorizontal: 20,
     alignItems: 'center',
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    shadowColor: '#784820',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 16,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 4, height: 14 },
+    shadowOpacity: 0.22,
+    shadowRadius: 22,
     elevation: 12,
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
+    borderBottomWidth: 8,
+    borderBottomColor: '#E8D3B4',
   },
   ratingEmojiBanner: {
     marginBottom: 8,
@@ -2761,7 +2817,7 @@ const styles = StyleSheet.create({
     paddingVertical: 0,
   },
   ratingTitle: {
-    fontSize: 19,
+    fontSize: 22,
     fontWeight: '900',
     color: '#2B2757',
     textAlign: 'center',
@@ -2784,9 +2840,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   starBadge: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 70,
+    height: 70,
+    borderRadius: 35,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
@@ -2816,19 +2872,21 @@ const styles = StyleSheet.create({
   },
   ratingScorePill: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#059669',
-    backgroundColor: '#ECFDF5',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#A7F3D0',
+    fontWeight: '900',
+    color: '#1F5A14',
+    backgroundColor: '#E8F8E3',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 18,
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 4,
+    borderBottomColor: '#A5E496',
   },
   ratingRewardText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#D97706',
+    fontSize: 16,
+    fontWeight: '900',
+    color: '#8A4B00',
   },
 
   /* Action Buttons */
@@ -2839,9 +2897,9 @@ const styles = StyleSheet.create({
   },
   modalBtn: {
     width: '100%',
-    minHeight: 52,
+    minHeight: 56,
     paddingVertical: 12,
-    borderRadius: 26,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -2870,11 +2928,20 @@ const styles = StyleSheet.create({
     color: '#0B4A75',
   },
   modalTextBtn: {
-    paddingVertical: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    minHeight: 46,
+    justifyContent: 'center',
+    borderRadius: 23,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#E6DCF2',
   },
   modalTextBtnLabel: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '900',
     color: '#5F5A8E',
   },
 });

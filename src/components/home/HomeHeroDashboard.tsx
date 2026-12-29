@@ -181,7 +181,7 @@ export const HomeResumeCard: React.FC<Props> = React.memo(({ language, progress 
 
   return (
     <ClayBlock
-      tone="white"
+      tone="teal"
       radius={clayRadii.card}
       lip={clayLip.md}
       onPress={() => router.push((resume ? `/lessons/${resume.id}` : '/subjects'))}
@@ -191,6 +191,9 @@ export const HomeResumeCard: React.FC<Props> = React.memo(({ language, progress 
     >
       {(press) => (
         <>
+          <View style={styles.resumeIcon}>
+            <AppIcon name="adventure" size={30} />
+          </View>
           <View style={styles.resumeTextCol}>
             {/* Without a resume title this line stands alone, so let it wrap instead of cutting off the Gujarati text. */}
             <Text style={styles.resumeKicker} numberOfLines={resume ? 1 : 2}>
@@ -214,7 +217,7 @@ export const HomeResumeCard: React.FC<Props> = React.memo(({ language, progress 
                 { transform: [{ translateY: press.interpolate({ inputRange: [0, 1], outputRange: [0, 3] }) }] },
               ]}
             >
-              <Glyph name="play" size={16} color="#FFFFFF" />
+              <Glyph name="play" size={16} color={clayTones.button.ink} />
               <Text style={styles.ctaText} numberOfLines={1}>{ctaTitle}</Text>
             </Animated.View>
           </View>
@@ -261,15 +264,29 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
   },
+  resumeIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    borderBottomWidth: 4,
+    borderBottomColor: clayTones.teal.d,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  },
   resumeKicker: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: clayTones.sky.d,
+    fontSize: 17,
+    fontWeight: '900',
+    color: '#FFFFFF',
+    textShadowColor: clayTones.teal.d,
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 1,
   },
   resumeTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: clayInk.ink,
+    color: clayTones.teal.ink,
     marginTop: 2,
     flexShrink: 1,
   },
@@ -285,7 +302,7 @@ const styles = StyleSheet.create({
     top: 4,
     height: 46,
     borderRadius: 23,
-    backgroundColor: clayTones.sky.d,
+    backgroundColor: clayTones.button.d,
   },
   ctaFace: {
     height: 46,
@@ -295,13 +312,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: clayTones.sky.c,
+    backgroundColor: clayTones.button.c,
     borderTopWidth: 2,
-    borderTopColor: 'rgba(255,255,255,0.45)',
+    borderTopColor: clayTones.button.hi,
   },
   ctaText: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '900',
+    color: clayTones.button.ink,
   },
 });

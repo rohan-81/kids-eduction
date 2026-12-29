@@ -6,6 +6,7 @@ import type { AppLanguage } from '../../types';
 import { ClayButton } from '../clay';
 import { Glyph } from '../fun/KidIcons';
 import { formatNumberDigits } from '../../utils/languageData';
+import { clayInk, clayTones } from '../../theme/clayTheme';
 import { webStyle } from '../../utils/webStyle';
 
 type Frame = { id: string; image?: number };
@@ -177,9 +178,9 @@ export function StoryOrderBoard({ frames, language, highlightedId, disabled, onS
 }
 
 const styles = StyleSheet.create({
-  board: { gap: 6, padding: 8, borderRadius: 18, backgroundColor: '#EAF7EF' },
-  instruction: { color: '#315E4B', fontSize: 15, fontWeight: '700', textAlign: 'center' },
-  title: { color: '#215B45', fontSize: 15, fontWeight: '900', textAlign: 'center' },
+  board: { gap: 8, padding: 10, borderRadius: 26, backgroundColor: '#FFFFFF', borderTopWidth: 2, borderTopColor: '#FFFFFF', borderBottomWidth: 7, borderBottomColor: clayTones.green.c, shadowColor: '#32235A', shadowOffset: { width: 2, height: 8 }, shadowOpacity: 0.12, shadowRadius: 10, elevation: 4 },
+  instruction: { color: clayInk.sub, fontSize: 15, fontWeight: '800', textAlign: 'center' },
+  title: { color: clayInk.ink, fontSize: 16, fontWeight: '900', textAlign: 'center' },
   row: { flexDirection: 'row', gap: 6, alignItems: 'stretch' },
   gridRow: { flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 6 },
   sourceRow: { zIndex: 2 },
@@ -187,11 +188,11 @@ const styles = StyleSheet.create({
   tileGrid: { flexBasis: '48.5%', flexGrow: 0, minHeight: 56, aspectRatio: 1.75 },
   tileInSlot: { flex: 1, width: '100%', height: '100%' },
   dragging: { zIndex: 8, elevation: 6 },
-  frame: { flex: 1, borderRadius: 14, borderWidth: 2, borderColor: '#FFFFFF', overflow: 'hidden' },
-  highlighted: { borderColor: '#D99A2A', borderWidth: 3 },
+  frame: { flex: 1, borderRadius: 16, borderWidth: 3, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: clayTones.white.d, overflow: 'hidden' },
+  highlighted: { borderColor: clayTones.yellow.c, borderBottomColor: clayTones.yellow.d, borderWidth: 3 },
   image: { width: '100%', height: '100%' },
   sourcePlaceholder: { opacity: 0 },
-  slot: { borderWidth: 1, borderColor: '#85BAA0', borderStyle: 'dashed', borderRadius: 15, backgroundColor: '#D9F0E3' },
-  number: { position: 'absolute', left: 3, bottom: 3, borderRadius: 16, minWidth: 22, height: 22, backgroundColor: '#215B45', alignItems: 'center', justifyContent: 'center' },
+  slot: { borderWidth: 2.5, borderColor: clayTones.green.c, borderStyle: 'dashed', borderRadius: 16, backgroundColor: '#F2FBEE' },
+  number: { position: 'absolute', left: 3, bottom: 3, borderRadius: 16, minWidth: 22, height: 22, backgroundColor: clayTones.green.d, borderWidth: 2, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   numberText: { fontSize: 14, color: '#FFFFFF', fontWeight: '900' },
 });

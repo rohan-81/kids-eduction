@@ -429,25 +429,11 @@ const toneFor = (gameId: string): ClayToneName => {
   const idx = Math.max(0, GAMES_LIST.findIndex((g) => g.id === gameId));
   return CARD_TONES[idx % CARD_TONES.length];
 };
-/** Pastel face tint for a clay tone (mix of its highlight with white). */
-const PASTEL: Record<ClayToneName, string> = {
-  orange: '#FFEBCB',
-  pink: '#FFE1EA',
-  sky: '#DDF3FF',
-  green: '#E3F7DE',
-  purple: '#ECE5FF',
-  teal: '#D8F6F1',
-  yellow: '#FFF3C6',
-  coral: '#FFE0DA',
-  button: '#FFF3C6',
-  white: '#FFFFFF',
-};
-
 export default function GamesHubScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
   const isMobile = width < 768;
-  const cols = width < 540 ? 1 : isMobile ? 2 : 3;
+  const cols = isMobile ? 2 : 3;
 
   const { type } = useLocalSearchParams<{ type?: string }>();
   const { progress, ageGroup, clearWrongAnswer, language, isGuest, speak } = useApp();
@@ -733,11 +719,12 @@ export default function GamesHubScreen() {
                 key={game.id}
                 accessibilityLabel={title}
                 style={{
-                  width: cols === 1 ? '100%' : cols === 2 ? '48%' : '31.8%',
+                  width: cols === 2 ? '48%' : '31.8%',
                   card: [
                     styles.gameCard,
                     {
-                      backgroundColor: PASTEL[toneName],
+                      backgroundColor: tone.c,
+                      borderTopColor: tone.hi,
                       borderBottomColor: tone.d,
                     },
                   ],
@@ -765,37 +752,34 @@ export default function GamesHubScreen() {
                 {stats && stats.highScore > 0 ? (
                   <CornerRibbon label={formatNumberDigits(stats.highScore, language)} tone="sun" />
                 ) : null}
-                {/* Top Row: 3D Icon Squircle + Category Pill */}
+                {/* Tone body: category chip + 3D art on a white clay stage (A2 home tile) */}
                 <View style={styles.cardTopRow}>
-                  <View style={[styles.artStage, { borderBottomColor: tone.hi }]}>
-                    {renderGame3DIcon(game.id, language)}
-                  </View>
-
                   <View
                     style={[
                       styles.countBadge,
-                      { backgroundColor: tone.c, borderBottomColor: tone.d },
                       // leave room for the high-score corner ribbon
-                      stats && stats.highScore > 0 ? { marginRight: 44 } : null,
+                      stats && stats.highScore > 0 ? { marginRight: 40 } : null,
                     ]}
                   >
-                    <Text
-                      style={[styles.countBadgeText, clayButtonText(toneName)]}
-                      numberOfLines={1}
-                      ellipsizeMode="tail"
-                    >
+                    <Text style={[styles.countBadgeText, { color: tone.d }]} numberOfLines={1} ellipsizeMode="tail">
                       {badge}
                     </Text>
                   </View>
+                  <View style={[styles.artStage, { borderBottomColor: tone.d }]}>
+                    {renderGame3DIcon(game.id, language)}
+                  </View>
                 </View>
 
-                {/* Game Title & Description */}
-                <Text style={styles.cardTitle} numberOfLines={1}>
+                {/* White label plate: title, description, score + Play */}
+                <View style={styles.cardPlate}>
+                <Text style={styles.cardTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                   {title}
                 </Text>
-                <Text style={styles.cardSubtitle} numberOfLines={2}>
-                  {desc}
-                </Text>
+                <View style={styles.cardSubtitleClip}>
+                  <Text style={styles.cardSubtitle} numberOfLines={2}>
+                    {desc}
+                  </Text>
+                </View>
 
                 {/* Footer: Score / Level Badge + Vibrant 3D Play Button */}
                 <View style={styles.cardFooter}>
@@ -842,6 +826,7 @@ export default function GamesHubScreen() {
                     </Animated.View>
 
                   </View>
+                </View>
                 </View>
               </>
                 )}
@@ -891,11 +876,11 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     padding: 18,
     marginBottom: 18,
-    backgroundColor: clayTones.purple.c,
-    borderWidth: 2,
-    borderColor: clayTones.purple.hi,
+    backgroundColor: clayTones.coral.c,
+    borderTopWidth: 2,
+    borderTopColor: clayTones.coral.hi,
     borderBottomWidth: 8,
-    borderBottomColor: clayTones.purple.d,
+    borderBottomColor: clayTones.coral.d,
     shadowColor: '#32235A',
     shadowOffset: { width: 4, height: 12 },
     shadowOpacity: 0.16,
@@ -924,7 +909,7 @@ const styles = StyleSheet.create({
   heroEmojiPillText: {
     fontSize: 15,
     fontWeight: '900',
-    color: clayTones.purple.d,
+    color: clayTones.coral.d,
   },
   heroCountPill: {
     backgroundColor: clayTones.button.c,
@@ -940,18 +925,18 @@ const styles = StyleSheet.create({
     color: clayTones.button.ink,
   },
   heroTitle: {
-    fontSize: 22,
-    lineHeight: 30,
+    fontSize: 24,
+    lineHeight: 32,
     fontWeight: '900',
     color: '#FFFFFF',
     marginBottom: 4,
-    textShadowColor: clayTones.purple.d,
+    textShadowColor: clayTones.coral.d,
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 1,
   },
   heroSub: {
     fontSize: 15,
-    color: '#F4F0FF',
+    color: '#FFFFFF',
     lineHeight: 21,
     fontWeight: '700',
   },
@@ -960,14 +945,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heroTrophyCircle: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
-    backgroundColor: '#FFFFFF',
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: '#FFF6EA',
     alignItems: 'center',
     justifyContent: 'center',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 6,
-    borderBottomColor: clayTones.purple.hi,
+    borderBottomColor: clayTones.coral.d,
   },
   mistakeCard: {
     backgroundColor: '#E9F9E4',
@@ -1105,45 +1092,63 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 16,
-    justifyContent: 'flex-start',
+    rowGap: 16,
+    justifyContent: 'space-between',
     alignItems: 'stretch',
   },
   gameCard: {
-    borderRadius: 28,
-    padding: 16,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    // Clay lip in the card's tone + one soft drop shadow
+    borderRadius: 26,
+    padding: 8,
+    borderTopWidth: 2,
+    // Saturated tone body, darker clay lip + one soft drop shadow
     borderBottomWidth: 8,
     justifyContent: 'space-between',
-    minHeight: 196,
+    minHeight: 236,
     overflow: 'hidden',
     shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 12 },
+    shadowOffset: { width: 3, height: 10 },
     shadowOpacity: 0.14,
-    shadowRadius: 14,
+    shadowRadius: 12,
     elevation: 5,
   },
   artStage: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     backgroundColor: '#FFFFFF',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 5,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
+    alignSelf: 'center',
+  },
+  cardSubtitleClip: {
+    height: 42,
+    overflow: 'hidden',
+    marginTop: 2,
+    marginBottom: 8,
+  },
+  cardPlate: {
+    flexGrow: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(43,39,87,0.08)',
+    paddingHorizontal: 8,
+    paddingTop: 8,
+    paddingBottom: 10,
   },
   playOuter: {
     borderRadius: kidRadii.pill,
     paddingBottom: 5,
   },
   cardTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
+    paddingTop: 2,
+    paddingBottom: 10,
+    gap: 8,
   },
   iconSquircle: {
     width: 56,
@@ -1153,45 +1158,45 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   countBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 2,
     borderRadius: radii.full,
+    backgroundColor: '#FFFFFF',
     borderBottomWidth: 3,
-    maxWidth: '65%',
+    borderBottomColor: 'rgba(43,39,87,0.12)',
+    maxWidth: '100%',
     flexShrink: 1,
   },
   countBadgeText: {
     fontSize: 15,
+    fontWeight: '900',
   },
   cardTitle: {
-    fontSize: 21,
+    fontSize: 18,
     fontWeight: '900',
     color: clayInk.ink,
-    marginBottom: 4,
-    lineHeight: 29,
+    textAlign: 'center',
+    lineHeight: 25,
   },
   cardSubtitle: {
     fontSize: 15,
     color: clayInk.sub,
-    lineHeight: 21,
-    marginBottom: 14,
-    flex: 1,
+    lineHeight: 20,
+    textAlign: 'center',
     fontWeight: '600',
   },
   cardFooter: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     alignItems: 'center',
-    marginTop: 4,
-    gap: 8,
+    marginTop: 'auto',
+    gap: 6,
   },
   scorePill: {
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: radii.full,
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 3,
-    borderBottomColor: clayTones.white.d,
+    paddingVertical: 2,
+    paddingHorizontal: 4,
     flexShrink: 1,
   },
   highScoreText: {
@@ -1203,18 +1208,18 @@ const styles = StyleSheet.create({
     fontWeight: '900',
   },
   playBtn: {
-    minHeight: 50,
-    paddingHorizontal: 20,
+    minHeight: 42,
+    paddingHorizontal: 14,
     borderRadius: kidRadii.pill,
     borderTopWidth: 2,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 4,
     // the darker lip is the playOuter wrapper peeking out underneath
   },
   playBtnText: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '900',
     color: clayTones.button.ink,
   },

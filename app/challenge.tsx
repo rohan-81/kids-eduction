@@ -27,6 +27,8 @@ import { getTodayDateKey, getRemainingTimeToMidnight, storageService } from '../
 import { saveDailyLockDate, useDailyLock } from '../src/utils/dailyLocks';
 import { evaluateBadgeUnlocksAndBonuses } from '../src/data/badgesData';
 import { ClayButton } from '../src/components/clay/ClayButton';
+import { ANSWER_TONES } from '../src/components/games/gameTiles';
+import { clayTones } from '../src/theme/clayTheme';
 import { ConfettiCelebration } from '../src/components/common/ConfettiCelebration';
 import { kidTones, kidPalette, claySurface, clayShadow, kidRadii } from '../src/theme/kidTheme';
 import { formatNumberDigits, formatMathExpression } from '../src/utils/languageData';
@@ -486,6 +488,7 @@ export default function ChallengeCertificateScreen() {
                   const isCorrectOpt = opt === currentCorrectAnswer;
                   const toneKey = OPTION_TONES[idx % OPTION_TONES.length];
                   const tone = kidTones[toneKey];
+                  const clay = ANSWER_TONES[idx % ANSWER_TONES.length];
 
                   let optCardStyle: StyleProp<ViewStyle> = styles.optClayDefault;
                   let optTextStyle: StyleProp<TextStyle> = styles.optTextDefault;
@@ -496,31 +499,31 @@ export default function ChallengeCertificateScreen() {
                       if (isCorrectOpt) {
                         optCardStyle = styles.optClayCorrect;
                         optTextStyle = styles.optTextCorrect;
-                        statusBadge = <Glyph name="check" size={21} color={'#475569'} strokeWidth={3} />;
+                        statusBadge = <Glyph name="check" size={21} color={clayTones.green.d} strokeWidth={3.4} />;
                       } else {
                         optCardStyle = styles.optClayWrong;
                         optTextStyle = styles.optTextWrong;
-                        statusBadge = <Glyph name="close" size={21} color={'#475569'} strokeWidth={3} />;
+                        statusBadge = <Glyph name="close" size={21} color={clayTones.coral.d} strokeWidth={3.4} />;
                       }
                     } else if (isCorrectOpt) {
                       // Reveal correct answer in gentle green
                       optCardStyle = styles.optClayReveal;
                       optTextStyle = styles.optTextReveal;
-                      statusBadge = <Glyph name="check" size={21} color={'#475569'} strokeWidth={3} />;
+                      statusBadge = <Glyph name="check" size={21} color={clayTones.green.d} strokeWidth={3.4} />;
                     }
                   }
 
                   return (
                     <TouchableOpacity
                       key={`opt-${idx}`}
-                      style={[styles.optClayBtn, optCardStyle, shadows.soft]}
+                      style={[styles.optClayBtn, optCardStyle, optCardStyle === styles.optClayDefault && { borderBottomColor: clay.hi }]}
                       onPress={() => handleSelectOption(opt)}
                       activeOpacity={0.8}
                       disabled={isAnswered}
                     >
                       {/* Left Badge: A, B, C, D in colored bubble */}
-                      <View style={[styles.optLetterBubble, { backgroundColor: tone.tint, borderColor: tone.tintBorder }]}>
-                        <Text style={[styles.optLetterText, { color: tone.text }]}>
+                      <View style={[styles.optLetterBubble, { backgroundColor: clay.c, borderTopColor: clay.hi, borderBottomColor: clay.d }]}>
+                        <Text style={[styles.optLetterText, { color: '#FFFFFF', textShadowColor: clay.d, textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 1 }]}>
                           {OPTION_LETTERS[idx]}
                         </Text>
                       </View>
@@ -801,11 +804,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
     marginBottom: 10,
-    backgroundColor: '#A88BFF',
-    borderWidth: 2,
-    borderColor: '#C3B0FF',
+    backgroundColor: '#FFB547',
+    borderTopWidth: 2,
+    borderTopColor: '#FFCE85',
     borderBottomWidth: 8,
-    borderBottomColor: '#7457DA',
+    borderBottomColor: '#D98318',
     shadowColor: '#32235A',
     shadowOffset: { width: 3, height: 10 },
     shadowOpacity: 0.14,
@@ -832,7 +835,7 @@ const styles = StyleSheet.create({
     lineHeight: 25,
     fontWeight: '900',
     color: '#FFFFFF',
-    textShadowColor: '#7457DA',
+    textShadowColor: '#D98318',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 1,
   },
@@ -841,7 +844,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     lineHeight: 21,
     fontWeight: '800',
-    color: '#F4F0FF',
+    color: '#6B3300',
   },
   rewardBadge: {
     borderRadius: 18,
@@ -877,7 +880,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFFFFF',
     borderBottomWidth: 5,
-    borderBottomColor: '#DCD2F7',
+    borderBottomColor: '#E8C08A',
   },
   progressStepDone: {
     backgroundColor: '#7FD86C',
@@ -893,7 +896,7 @@ const styles = StyleSheet.create({
   progressStepText: {
     fontSize: 15,
     fontWeight: '900',
-    color: '#7457DA',
+    color: '#D98318',
   },
   progressStepTextDone: {
     color: '#1F5A14',
@@ -929,9 +932,10 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     paddingHorizontal: 12,
     paddingVertical: 4,
-    backgroundColor: '#A88BFF',
+    backgroundColor: '#5CC6FF',
+    borderColor: '#8ED7FF',
     borderBottomWidth: 3,
-    borderBottomColor: '#7457DA',
+    borderBottomColor: '#2D93D6',
   },
   subjectPillText: {
     fontSize: 15,
@@ -990,18 +994,19 @@ const styles = StyleSheet.create({
 
   // 3. Options
   optionsCol: {
-    gap: 7,
+    gap: 10,
     width: '100%',
   },
   optClayBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    minHeight: 60,
     paddingVertical: 8,
-    paddingHorizontal: 12,
+    paddingHorizontal: 10,
     borderRadius: 24,
     borderWidth: 2,
-    borderBottomWidth: 7,
+    borderBottomWidth: 6,
     shadowColor: '#32235A',
     shadowOffset: { width: 1, height: 6 },
     shadowOpacity: 0.1,
@@ -1009,7 +1014,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   optClayDefault: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FBF8FF',
     borderColor: '#FFFFFF',
     borderBottomColor: '#E6DCF2',
   },
@@ -1033,14 +1038,14 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    borderWidth: 2,
+    borderTopWidth: 2,
     borderBottomWidth: 4,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: 6,
   },
   optLetterText: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: '900',
   },
   optLabelText: {
@@ -1083,12 +1088,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 5,
   },
   feedbackPillCorrect: {
-    borderColor: '#22C55E',
+    borderColor: '#FFFFFF',
     backgroundColor: '#A5E496',
     borderBottomColor: '#46A835',
   },
   feedbackPillWrong: {
-    borderColor: '#EF4444',
+    borderColor: '#FFFFFF',
     backgroundColor: '#FFDE80',
     borderBottomColor: '#D49F00',
   },

@@ -5,7 +5,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useApp } from '../src/context/AppContext';
 import { Header } from '../src/components/Header';
 import { BottomNav } from '../src/components/BottomNav';
-import { ClayBlock, ClayEntrance } from '../src/components/clay';
+import { ClayRow } from '../src/components/home/ClayKit';
+import type { ClayToneName } from '../src/theme/clayTheme';
 import { clayInk, clayTones } from '../src/theme/clayTheme';
 import { HOME_CARD_ART, SUBJECT_CARD_ART, REWARD_ART } from '../src/utils/imageHelper';
 import { ClayBadgeToken, TokenTone, type BadgeArt } from '../src/components/SubjectBadgeIcons';
@@ -15,6 +16,16 @@ import { AppGlobalBackground } from '../src/components/common/AppGlobalBackgroun
 import type { AppRoute } from '../src/utils/navigationHelper';
 
 /** 3D clay token art for every menu row: crisp vector art or real 3D renders (no emojis). */
+/** Round clay icon colour per token tone. */
+const ICON_TONE: Record<TokenTone, ClayToneName> = {
+  peach: 'orange',
+  sky: 'sky',
+  mint: 'green',
+  gold: 'yellow',
+  pink: 'pink',
+  lavender: 'purple',
+} as Record<TokenTone, ClayToneName>;
+
 const MENU_ART: Record<string, { art: BadgeArt; tone: TokenTone }> = {
   games: { art: Art.GamepadArt, tone: 'peach' },
   classes: { art: Art.BackpackArt, tone: 'sky' },
@@ -243,33 +254,18 @@ export default function MenuScreen() {
                 : item.descEn;
 
             return (
-              <ClayEntrance key={item.id} index={Math.min(index, 8)}>
-                <ClayBlock
-                  tone="white"
-                  radius={22}
-                  lip={5}
-                  gradient={false}
-                  onPress={() => {
-                    router.push(item.route);
-                  }}
-                  faceStyle={styles.menuRow}
-                >
-                  <View style={styles.iconCircle}>
-                    <ClayBadgeToken art={MENU_ART[item.id].art} tone={MENU_ART[item.id].tone} size={50} />
-                  </View>
-
-                  <View style={styles.textCol}>
-                    <Text style={styles.itemTitle}>{title}</Text>
-                    <Text style={styles.itemDesc} numberOfLines={2}>
-                      {desc}
-                    </Text>
-                  </View>
-
-                  <View style={styles.chevronWrap}>
-                    <Glyph name="next" size={15} color={clayTones.sky.ink} strokeWidth={3} />
-                  </View>
-                </ClayBlock>
-              </ClayEntrance>
+              <ClayRow
+                key={item.id}
+                index={Math.min(index, 8)}
+                icon={<ClayBadgeToken art={MENU_ART[item.id].art} tone={MENU_ART[item.id].tone} size={36} />}
+                iconTone={ICON_TONE[MENU_ART[item.id].tone]}
+                title={title}
+                subtitle={desc}
+                onPress={() => {
+                  router.push(item.route);
+                }}
+                style={styles.menuRowOuter}
+              />
             );
           })}
         </View>
@@ -300,14 +296,17 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   sectionHeader: {
-    fontSize: 22,
+    fontSize: 24,
     fontWeight: '900',
     color: clayInk.ink,
     marginBottom: 14,
     paddingHorizontal: 4,
   },
+  menuRowOuter: {
+    marginBottom: 2,
+  },
   menuList: {
-    gap: 6,
+    gap: 8,
   },
   menuRow: {
     flexDirection: 'row',
@@ -319,9 +318,11 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#F6F0FF',
+    backgroundColor: '#FFF4E2',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     borderBottomWidth: 4,
-    borderBottomColor: clayTones.white.d,
+    borderBottomColor: '#F0DDBD',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
@@ -348,8 +349,10 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: clayTones.sky.hi,
-    borderBottomWidth: 3,
+    backgroundColor: clayTones.sky.c,
+    borderTopWidth: 1.5,
+    borderTopColor: clayTones.sky.hi,
+    borderBottomWidth: 4,
     borderBottomColor: clayTones.sky.d,
     alignItems: 'center',
     justifyContent: 'center',

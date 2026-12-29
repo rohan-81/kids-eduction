@@ -25,6 +25,8 @@ import { BottomNav } from '../src/components/BottomNav';
 import { soundEffects } from '../src/services/soundEffects';
 import { AppLanguage } from '../src/types';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { ClayPanel, ClayIconBadge } from '../src/components/home/ClayKit';
+import { clayModal, clayTones, type ClayToneName } from '../src/theme/clayTheme';
 import { getDailyConsent, setDailyConsent } from '../src/services/dailyGameApi';
 import { dailyBoardCopy } from '../src/data/dailyBoardCopy';
 
@@ -231,11 +233,11 @@ export default function SettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Parent Account & Session Card */}
-        <View style={[styles.sectionCard, shadows.card]}>
+        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
           <View style={styles.sessionHeaderRow}>
-            <Text style={styles.sectionTitle}>
+            <SectionTitle emoji="🔐" tone="sky">
               {language === 'gu' ? 'સેશન અને ખાતું' : language === 'hi' ? 'सत्र एवं खाता' : 'Session & Account'}
-            </Text>
+            </SectionTitle>
             <View
               style={[
                 styles.sessionBadge,
@@ -404,13 +406,13 @@ export default function SettingsScreen() {
               </TouchableOpacity>
             </View>
           )}
-        </View>
+        </ClayPanel>
 
         {/* Language Selection */}
-        <View style={[styles.sectionCard, shadows.card]}>
-          <Text style={styles.sectionTitle}>
+        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
+          <SectionTitle emoji="🌍" tone="teal">
             {language === 'gu' ? 'એપની ભાષા' : language === 'hi' ? 'ऐप की भाषा' : 'App Language'}
-          </Text>
+          </SectionTitle>
           <Text style={styles.sectionDesc}>
             {language === 'gu'
               ? 'પાઠ અને અવાજ માટે મનપસંદ ભાષા પસંદ કરો'
@@ -453,9 +455,9 @@ export default function SettingsScreen() {
               );
             })}
           </View>
-        </View>
+        </ClayPanel>
 
-        {leaderboardChild && boardConsent?.child === leaderboardChild && <View style={[styles.sectionCard, shadows.card]}>
+        {leaderboardChild && boardConsent?.child === leaderboardChild && <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
           <View style={styles.settingRow}>
             <View style={styles.settingTextCol}>
               <Text style={styles.settingLabel}>{showOnBoard[language]}</Text>
@@ -465,13 +467,13 @@ export default function SettingsScreen() {
               onValueChange={value => setPendingChange({ kind: 'leaderboard', child: leaderboardChild, value })} />
           </View>
           {boardError && <Text accessibilityRole="alert" style={styles.settingSub}>{dailyBoardCopy[language].unavailable}</Text>}
-        </View>}
+        </ClayPanel>}
 
         {/* Audio Controls */}
-        <View style={[styles.sectionCard, shadows.card]}>
-          <Text style={styles.sectionTitle}>
+        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
+          <SectionTitle emoji="🔊" tone="orange">
             {language === 'gu' ? 'ધ્વનિ અને સંગીત' : language === 'hi' ? 'ध्वनि और संगीत' : 'Sound & Audio'}
-          </Text>
+          </SectionTitle>
 
           <View style={styles.settingRow}>
             <View style={styles.settingTextCol}>
@@ -485,8 +487,8 @@ export default function SettingsScreen() {
             <Switch
               value={soundEnabled}
               onValueChange={toggleSound}
-              trackColor={{ false: '#E2E8F0', true: '#DDD6FE' }}
-              thumbColor={soundEnabled ? '#7C3AED' : '#7C77A8'}
+              trackColor={{ false: '#E6DCF2', true: clayTones.green.hi }}
+              thumbColor={soundEnabled ? clayTones.green.d : '#FFFFFF'}
             />
           </View>
 
@@ -502,8 +504,8 @@ export default function SettingsScreen() {
             <Switch
               value={eyeCare}
               onValueChange={handleEyeCareToggle}
-              trackColor={{ false: '#E2E8F0', true: '#DDD6FE' }}
-              thumbColor={eyeCare ? '#7C3AED' : '#7C77A8'}
+              trackColor={{ false: '#E6DCF2', true: clayTones.green.hi }}
+              thumbColor={eyeCare ? clayTones.green.d : '#FFFFFF'}
             />
           </View>
 
@@ -561,13 +563,13 @@ export default function SettingsScreen() {
               </Text>
             </TouchableOpacity>
           </View>
-        </View>
+        </ClayPanel>
 
         {/* Screen Time Limit */}
-        <View style={[styles.sectionCard, shadows.card]}>
-          <Text style={styles.sectionTitle}>
+        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
+          <SectionTitle emoji="⏰" tone="green">
             {language === 'gu' ? 'દૈનિક સ્ક્રીન ટાઈમ' : language === 'hi' ? 'दैनिक स्क्रीन समय' : 'Daily Screen Time Limit'}
-          </Text>
+          </SectionTitle>
           <Text style={styles.sectionDesc}>
             {language === 'gu' ? 'સમય પૂર્ણ થતાં બાળકને બ્રેક લેવાની સલાહ આપવામાં આવશે' : language === 'hi' ? 'समय पूरा होने पर बच्चे को ब्रेक लेने का सुझाव दिया जाएगा' : 'Prompts healthy breaks after daily learning target'}
           </Text>
@@ -600,13 +602,13 @@ export default function SettingsScreen() {
               );
             })}
           </View>
-        </View>
+        </ClayPanel>
 
         {/* Reset Progress */}
-        <View style={[styles.sectionCard, shadows.card]}>
-          <Text style={styles.sectionTitle}>
+        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
+          <SectionTitle emoji="🗂️" tone="coral">
             {language === 'gu' ? 'ડેટા મેનેજમેન્ટ' : language === 'hi' ? 'डेटा प्रबंधन' : 'Data Management'}
-          </Text>
+          </SectionTitle>
           <Text style={styles.sectionDesc}>
             {language === 'gu' ? 'તમામ પૂર્ણ પાઠ અને સ્કોર ફરીથી શરૂ કરો' : language === 'hi' ? 'सभी पूरे किए गए पाठ और स्कोर रीसेट करें' : 'Reset all completed lessons, scores, and start fresh'}
           </Text>
@@ -639,13 +641,13 @@ export default function SettingsScreen() {
               </Text>
             </TouchableOpacity>
           )}
-        </View>
+        </ClayPanel>
 
         {/* Privacy Policy */}
-        <View style={[styles.sectionCard, shadows.card]}>
-          <Text style={styles.sectionTitle}>
+        <ClayPanel style={styles.sectionOuter} faceStyle={styles.sectionFace}>
+          <SectionTitle emoji="🛡️" tone="purple">
             {language === 'gu' ? 'પ્રાઇવસી અને સુરક્ષા' : language === 'hi' ? 'गोपनीयता और सुरक्षा' : 'Privacy & Legal'}
-          </Text>
+          </SectionTitle>
           <Text style={styles.sectionDesc}>
             {language === 'gu'
               ? 'બાળકોની સુરક્ષા અને ડેટા નીતિ વિશે વાંચો'
@@ -665,7 +667,7 @@ export default function SettingsScreen() {
               {language === 'gu' ? 'પ્રાઇવસી પોલિસી જુઓ' : language === 'hi' ? 'गोपनीयता नीति देखें' : 'View Privacy Policy'}
             </Text>
           </TouchableOpacity>
-        </View>
+        </ClayPanel>
 
         <View style={{ height: 90 }} />
       </ScrollView>
@@ -955,6 +957,18 @@ export default function SettingsScreen() {
   );
 }
 
+/** Section heading: round clay icon + bold title. */
+const SectionTitle: React.FC<{ emoji: string; tone: ClayToneName; children?: React.ReactNode }> = ({ emoji, tone, children }) => (
+  <View style={styles.sectionTitleRow}>
+    <ClayIconBadge tone={tone} size={42}>
+      <Text style={styles.sectionEmoji}>{emoji}</Text>
+    </ClayIconBadge>
+    <Text style={styles.sectionTitle} numberOfLines={2}>
+      {children}
+    </Text>
+  </View>
+);
+
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -972,148 +986,40 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
   },
-  sectionCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 26,
-    padding: 20,
-    marginBottom: 16,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#E6DCF2',
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 4,
-    letterSpacing: -0.3,
-  },
-  sectionDesc: {
-    fontSize: 15,
-    color: '#5F5A8E',
-    lineHeight: 21,
-    marginBottom: 16,
-    fontWeight: '500',
-  },
+  sectionCard: { marginBottom: 16 },
+  sectionTitle: { flex: 1, fontSize: 21, fontWeight: '900', color: '#2B2757', letterSpacing: 0.1 },
+  sectionDesc: { fontSize: 15, color: '#5F5A8E', lineHeight: 22, marginBottom: 14, fontWeight: '600' },
   authButtonsRow: {
     flexDirection: 'row',
     gap: 12,
   },
-  signInBtn: {
-    flex: 1,
-    backgroundColor: '#7FD86C',
-    paddingVertical: 13,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A835',
-    borderTopWidth: 2,
-    borderTopColor: '#A5E496',
-  },
-  signInBtnText: {
-    color: '#1F5A14',
-    fontSize: 16,
-    fontWeight: '900',
-  },
-  createAccountBtn: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#E6DCF2',
-    paddingVertical: 12,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#CFC0E8',
-  },
-  createAccountBtnText: {
-    color: '#3A2A85',
-    fontSize: 16,
-    fontWeight: '900',
-  },
-  logoutBtn: {
-    backgroundColor: '#FF7563',
-    borderWidth: 2,
-    borderColor: '#FF9F91',
-    paddingVertical: 12,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#CF4232',
-  },
-  logoutBtnText: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '900',
-  },
-  langGrid: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  langBtn: {
-    flex: 1,
-    borderRadius: 22,
-    paddingVertical: 14,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderBottomWidth: 5,
-  },
-  langBtnSelected: {
-    backgroundColor: '#5CC6FF',
-    borderColor: '#8ED7FF',
-    borderBottomColor: '#2D93D6',
-  },
-  langBtnUnselected: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EFE7F8',
-    borderBottomColor: '#E6DCF2',
-  },
-  langFlag: {
-    fontSize: 22,
-    marginBottom: 4,
-  },
-  langNative: {
-    fontSize: 17,
-    fontWeight: '900',
-    marginBottom: 2,
-  },
-  langEng: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  langTextSelected: {
-    color: '#0B4A75',
-  },
+  signInBtn: { flex: 1, backgroundColor: '#7FD86C', minHeight: 54, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#A5E496', borderBottomWidth: 6, borderBottomColor: '#46A835' },
+  signInBtnText: { color: '#1F5A14', fontSize: 17, fontWeight: '900' },
+  createAccountBtn: { flex: 1, backgroundColor: '#FFFFFF', minHeight: 54, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F1EAFB', borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
+  createAccountBtnText: { color: '#2B2757', fontSize: 17, fontWeight: '900' },
+  logoutBtn: { backgroundColor: '#FF7563', borderTopWidth: 2, borderColor: '#FF9F91', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 5, borderBottomColor: '#CF4232' },
+  logoutBtnText: { color: '#FFFFFF', fontSize: 16, fontWeight: '900' },
+  langGrid: { flexDirection: 'row', gap: 10 },
+  langBtn: { flex: 1, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 6, alignItems: 'center', borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 1.5, borderBottomWidth: 6 },
+  langBtnSelected: { backgroundColor: '#FFB547', borderColor: '#FFCE85', borderBottomColor: '#D98318' },
+  langBtnUnselected: { backgroundColor: '#FFFFFF', borderColor: '#F3EEFB', borderBottomColor: '#E2D6F0' },
+  langFlag: { fontSize: 15, fontWeight: '900', color: '#7C77A8', marginBottom: 4 },
+  langNative: { fontSize: 18, fontWeight: '900', marginBottom: 2 },
+  langEng: { fontSize: 15, fontWeight: '700' },
+  langTextSelected: { color: '#6B3300' },
   langTextUnselected: {
     color: '#2B2757',
   },
-  langSubSelected: {
-    color: '#0B4A75',
-  },
+  langSubSelected: { color: '#8A4A06' },
   langSubUnselected: {
     color: '#5F5A8E',
   },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 14,
-  },
+  settingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12, paddingHorizontal: 14, marginTop: 8, backgroundColor: '#FBF8FF', borderRadius: 18, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#EAE1F6' },
   settingTextCol: {
     flex: 1,
     paddingRight: 14,
   },
-  settingLabel: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 2,
-  },
+  settingLabel: { fontSize: 17, fontWeight: '900', color: '#2B2757', marginBottom: 2 },
   settingSub: {
     fontSize: 15,
     color: '#5F5A8E',
@@ -1124,108 +1030,39 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  limitBtn: {
-    paddingVertical: 9,
-    paddingHorizontal: 16,
-    borderRadius: 18,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-  },
-  limitBtnActive: {
-    backgroundColor: '#A88BFF',
-    borderColor: '#C3B0FF',
-    borderBottomColor: '#7457DA',
-  },
-  limitBtnInactive: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#EFE7F8',
-    borderBottomColor: '#E6DCF2',
-  },
-  limitText: {
-    fontSize: 15,
-    fontWeight: '900',
-  },
-  limitTextActive: {
-    color: '#FFFFFF',
-  },
+  limitBtn: { paddingVertical: 11, paddingHorizontal: 18, borderRadius: 20, borderTopWidth: 2, borderBottomWidth: 5 },
+  limitBtnActive: { backgroundColor: '#7FD86C', borderColor: '#A5E496', borderBottomColor: '#46A835' },
+  limitBtnInactive: { backgroundColor: '#FFFFFF', borderColor: '#F3EEFB', borderBottomColor: '#E2D6F0' },
+  limitText: { fontSize: 16, fontWeight: '900' },
+  limitTextActive: { color: '#1F5A14' },
   limitTextInactive: {
     color: '#5F5A8E',
   },
-  resetBtn: {
-    backgroundColor: '#FEF2F2',
-    borderRadius: 20,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#FECACA',
-    borderBottomWidth: 4,
-    borderBottomColor: '#FE7777',
-  },
-  resetBtnText: {
-    color: '#B91C1C',
-    fontSize: 15,
-    fontWeight: '900',
-  },
+  resetBtn: { backgroundColor: '#FFE3DE', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderColor: '#FFF1EE', borderBottomWidth: 5, borderBottomColor: '#F2A497' },
+  resetBtnText: { color: '#B4321F', fontSize: 16, fontWeight: '900' },
   sessionHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: 6,
   },
-  sessionBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
-    gap: 6,
-    borderBottomWidth: 3,
-  },
-  sessionBadgeActive: {
-    backgroundColor: '#DCFCE7',
-    borderWidth: 1,
-    borderColor: '#86EFAC',
-    borderBottomColor: '#46A835',
-  },
-  sessionBadgeGuest: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1,
-    borderColor: '#FDE68A',
-    borderBottomColor: '#E8B130',
-  },
+  sessionBadge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11, paddingVertical: 5, borderRadius: 20, gap: 6, borderTopWidth: 1.5, borderBottomWidth: 4 },
+  sessionBadgeActive: { backgroundColor: '#A5E496', borderColor: '#D3F2CB', borderBottomColor: '#46A835' },
+  sessionBadgeGuest: { backgroundColor: '#FFDE80', borderColor: '#FFEDB8', borderBottomColor: '#D49F00' },
   sessionDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
   },
-  sessionDotActive: {
-    backgroundColor: '#16A34A',
-  },
-  sessionDotGuest: {
-    backgroundColor: '#D97706',
-  },
+  sessionDotActive: { backgroundColor: '#2F8A22' },
+  sessionDotGuest: { backgroundColor: '#B36B00' },
   sessionBadgeText: {
     fontSize: 15,
     fontWeight: '900',
   },
-  sessionBadgeTextActive: {
-    color: '#15803D',
-  },
-  sessionBadgeTextGuest: {
-    color: '#B45309',
-  },
-  sessionMetaBox: {
-    backgroundColor: '#F7F3FF',
-    borderRadius: 16,
-    padding: 10,
-    marginTop: 8,
-    marginBottom: 12,
-    borderWidth: 2,
-    borderColor: '#EFE7F8',
-    gap: 4,
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
+  sessionBadgeTextActive: { color: '#1F5A14' },
+  sessionBadgeTextGuest: { color: '#6B3B00' },
+  sessionMetaBox: { backgroundColor: '#EDFBE8', borderRadius: 18, padding: 12, marginTop: 4, marginBottom: 12, borderWidth: 2, borderColor: '#FFFFFF', gap: 4, borderBottomWidth: 4, borderBottomColor: '#B5E3A7' },
   sessionMetaText: {
     fontSize: 15,
     color: '#3D3870',
@@ -1234,240 +1071,46 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#5F5A8E',
   },
-  sessionMetaBoxGuest: {
-    backgroundColor: '#FFF4CF',
-    borderRadius: 18,
-    padding: 12,
-    marginTop: 8,
-    marginBottom: 12,
-    borderWidth: 2,
-    borderColor: '#FFE28A',
-    gap: 4,
-    borderBottomWidth: 4,
-    borderBottomColor: '#EDBE45',
-  },
-  sessionMetaTextGuest: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#92400E',
-    marginBottom: 2,
-  },
-  sessionMetaSubGuest: {
-    fontSize: 15,
-    color: '#78350F',
-    lineHeight: 21,
-    fontWeight: '500',
-  },
-  testVoiceBtn: {
-    backgroundColor: '#A88BFF',
-    borderWidth: 2,
-    borderColor: '#C3B0FF',
-    borderRadius: 20,
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#7457DA',
-  },
-  testVoiceBtnText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
+  sessionMetaBoxGuest: { backgroundColor: '#FFF4E2', borderRadius: 18, padding: 12, marginTop: 4, marginBottom: 12, borderWidth: 2, borderColor: '#FFFFFF', gap: 4, borderBottomWidth: 4, borderBottomColor: '#F0DDBD' },
+  sessionMetaTextGuest: { fontSize: 16, fontWeight: '900', color: '#7A4A00', marginBottom: 2 },
+  sessionMetaSubGuest: { fontSize: 15, color: '#6B4A1E', lineHeight: 21, fontWeight: '700' },
+  testVoiceBtn: { backgroundColor: '#FF8DB0', borderTopWidth: 2, borderColor: '#FFB1C9', borderRadius: 22, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 5, borderBottomColor: '#D95C86' },
+  testVoiceBtnText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
   speedRow: {
     flexDirection: 'row',
     gap: 8,
   },
-  speedBtn: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    paddingVertical: 9,
-    paddingHorizontal: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
-  speedBtnSelected: {
-    backgroundColor: '#5CC6FF',
-    borderColor: '#8ED7FF',
-    borderBottomColor: '#2D93D6',
-  },
-  speedBtnText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#5F5A8E',
-  },
+  speedBtn: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 18, paddingVertical: 11, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F3EEFB', borderBottomWidth: 5, borderBottomColor: '#E2D6F0' },
+  speedBtnSelected: { backgroundColor: '#5CC6FF', borderColor: '#8ED7FF', borderBottomColor: '#2D93D6' },
+  speedBtnText: { fontSize: 15, fontWeight: '900', color: '#5F5A8E' },
   speedBtnTextSelected: {
     color: '#0B4A75',
     fontWeight: '900',
   },
-  deleteAccountBtn: {
-    marginTop: 10,
-    backgroundColor: '#FEF2F2',
-    borderWidth: 2,
-    borderColor: '#FECACA',
-    borderRadius: 20,
-    paddingVertical: 13,
-    alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#FE7777',
-  },
-  deleteAccountBtnText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#DC2626',
-  },
-  privacyLinkBtn: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#EFE7F8',
-    borderRadius: 20,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#CFC0E8',
-  },
-  privacyLinkBtnText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#2F7FC8',
-  },
-  deleteModalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.55)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  deleteModalCard: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 22,
-    gap: 12,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
-  deleteModalTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#991B1B',
-    textAlign: 'center',
-  },
-  deleteModalDesc: {
-    fontSize: 15,
-    lineHeight: 20,
-    color: '#5F5A8E',
-    textAlign: 'center',
-  },
-  deleteErrorBox: {
-    backgroundColor: '#FEF2F2',
-    borderRadius: 10,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: '#FECACA',
-  },
-  deleteErrorText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#DC2626',
-    textAlign: 'center',
-  },
-  deletePasswordInput: {
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1.5,
-    borderColor: '#E3D8F1',
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    fontSize: 15,
-    color: '#2B2757',
-  },
-  deleteModalActions: {
-    flexDirection: 'row',
-    gap: 10,
-    marginTop: 4,
-  },
-  deleteCancelBtn: {
-    flex: 1,
-    backgroundColor: '#F1F5F9',
-    borderRadius: 14,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#99B7D5',
-  },
-  deleteCancelBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#5F5A8E',
-  },
-  deleteConfirmBtn: {
-    flex: 1,
-    backgroundColor: '#DC2626',
-    borderRadius: 14,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#771010',
-  },
-  deleteConfirmBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  changePwBtn: {
-    backgroundColor: '#EFF6FF',
-    borderWidth: 2,
-    borderColor: '#BFDBFE',
-    borderRadius: 14,
-    paddingVertical: 12,
-    alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#6CADFE',
-  },
-  changePwBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#1D4ED8',
-  },
-  logoutAllBtn: {
-    backgroundColor: '#FFF7ED',
-    borderWidth: 2,
-    borderColor: '#FED7AA',
-    borderRadius: 14,
-    paddingVertical: 11,
-    alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#FFB157',
-  },
-  logoutAllBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#C2410C',
-  },
-  changePwModalTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
-    textAlign: 'center',
-  },
-  changePwConfirmBtn: {
-    flex: 1,
-    backgroundColor: '#0284C7',
-    borderRadius: 14,
-    paddingVertical: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#00547F',
-  },
+  deleteAccountBtn: { marginTop: 10, backgroundColor: '#FF7563', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderColor: '#FF9F91', borderBottomWidth: 5, borderBottomColor: '#CF4232' },
+  deleteAccountBtnText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
+  privacyLinkBtn: { backgroundColor: '#5CC6FF', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderTopWidth: 2, borderColor: '#8ED7FF', borderBottomWidth: 5, borderBottomColor: '#2D93D6' },
+  privacyLinkBtnText: { fontSize: 16, fontWeight: '900', color: '#0B4A75' },
+  deleteModalBackdrop: { ...clayModal.overlay },
+  deleteModalCard: { ...clayModal.card, width: '100%', maxWidth: 420, padding: 22, gap: 14 },
+  deleteModalTitle: { fontSize: 22, fontWeight: '900', color: '#B4321F', textAlign: 'center' },
+  deleteModalDesc: { fontSize: 16, lineHeight: 23, fontWeight: '700', color: '#5F5A8E', textAlign: 'center' },
+  deleteErrorBox: { backgroundColor: '#FFE3DE', borderRadius: 18, padding: 12, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#F2A497' },
+  deleteErrorText: { fontSize: 15, fontWeight: '800', color: '#B4321F', textAlign: 'center' },
+  deletePasswordInput: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#EEE6FA', borderBottomWidth: 5, borderBottomColor: '#DCCFEF', borderRadius: 20, paddingHorizontal: 16, minHeight: 56, fontSize: 17, fontWeight: '700', color: '#2B2757' },
+  deleteModalActions: { flexDirection: 'row', gap: 12, marginTop: 6 },
+  deleteCancelBtn: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 22, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#F3EEFB', borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
+  deleteCancelBtnText: { fontSize: 16, fontWeight: '900', color: '#2B2757' },
+  deleteConfirmBtn: { flex: 1, backgroundColor: '#FF7563', borderRadius: 22, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#FF9F91', borderBottomWidth: 6, borderBottomColor: '#CF4232' },
+  deleteConfirmBtnText: { fontSize: 16, fontWeight: '900', color: '#FFFFFF' },
+  changePwBtn: { backgroundColor: '#5CC6FF', borderTopWidth: 2, borderColor: '#8ED7FF', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 5, borderBottomColor: '#2D93D6' },
+  changePwBtnText: { fontSize: 16, fontWeight: '900', color: '#0B4A75' },
+  logoutAllBtn: { backgroundColor: '#FFE3DE', borderTopWidth: 2, borderColor: '#FFF1EE', borderRadius: 22, minHeight: 52, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 5, borderBottomColor: '#F2A497' },
+  logoutAllBtnText: { fontSize: 16, fontWeight: '900', color: '#B4321F' },
+  changePwModalTitle: { fontSize: 22, fontWeight: '900', color: '#2B2757', textAlign: 'center' },
+  changePwConfirmBtn: { flex: 1, backgroundColor: '#7FD86C', borderRadius: 22, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#A5E496', borderBottomWidth: 6, borderBottomColor: '#46A835' },
+  sectionOuter: { marginBottom: 14 },
+  sectionFace: { padding: 18 },
+  sectionTitleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
+  sectionEmoji: { fontSize: 20 },
 });

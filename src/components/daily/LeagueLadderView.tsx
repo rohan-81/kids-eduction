@@ -299,8 +299,8 @@ const styles = StyleSheet.create({
   promoHintText: { color: '#2F7F22', fontSize: 14, fontWeight: '900' },
   optInCard: { backgroundColor: '#FFFFFF', borderRadius: 20, padding: 16, alignItems: 'center', gap: 10, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2', },
   optInText: { fontSize: 15, fontWeight: '800', color: '#2B2757', textAlign: 'center' },
-  optInBtn: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', borderRadius: 18, paddingHorizontal: 18, paddingVertical: 10},
-  optInBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
+  optInBtn: { backgroundColor: '#7FD86C', borderTopWidth: 2, borderTopColor: '#A5E496', borderBottomWidth: 4, borderBottomColor: '#46A835', borderRadius: 18, paddingHorizontal: 18, paddingVertical: 10},
+  optInBtnText: { color: '#1F5A14', fontSize: 15, fontWeight: '900' },
   promoZoneBox: {
     borderRadius: 22, borderWidth: 2, borderStyle: 'dashed', borderColor: '#7FD86C',
     backgroundColor: '#E3F7DE99', padding: 10, paddingTop: 18, gap: 6, position: 'relative',

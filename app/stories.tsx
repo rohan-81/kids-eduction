@@ -1104,9 +1104,6 @@ export default function StoryModeScreen() {
                         },
                       ]}
                     >
-                      {/* Page fold down the middle of the open book */}
-                      <View pointerEvents="none" style={styles.bookFold} />
-
                       {/* Illustrated picture-book stage (fixed 240px, radius 24, cover) */}
                       <View style={styles.stage}>
                         <StoryIllustration
@@ -1474,20 +1471,25 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingLeft: 8,
     paddingRight: 10,
-    backgroundColor: kidPalette.surface,
-    borderRadius: kidRadii.card,
-    borderWidth: 2,
-    borderColor: kidPalette.softBorder,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 26,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 6,
+    borderBottomColor: '#E6DCF2',
   },
   pagePill: {
-    borderRadius: kidRadii.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderBottomWidth: 4,
+    borderRadius: 22,
+    paddingHorizontal: 16,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderTopWidth: 2,
+    borderTopColor: 'rgba(255,255,255,0.55)',
+    borderBottomWidth: 5,
   },
   pagePillText: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '900',
   },
   bookOpen: {
     backgroundColor: '#FFF9F0',
@@ -1503,15 +1505,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.16,
     shadowRadius: 16,
     elevation: 6,
-  },
-  bookFold: {
-    position: 'absolute',
-    top: 10,
-    bottom: 10,
-    left: '50%',
-    width: 2,
-    marginLeft: -1,
-    backgroundColor: 'rgba(0,0,0,0.03)',
   },
   stage: {
     height: 240,
@@ -1739,16 +1732,16 @@ const styles = StyleSheet.create({
   },
   scroll: {
     width: '100%',
-    backgroundColor: '#FFF4D6',
-    borderRadius: 18,
+    backgroundColor: '#FFF6DE',
+    borderRadius: 26,
     borderWidth: 2,
-    borderColor: '#F2C46D',
+    borderColor: '#FFFFFF',
     paddingVertical: 28,
     paddingHorizontal: 22,
     alignItems: 'center',
     marginVertical: 8,
-    borderBottomWidth: 6,
-    borderBottomColor: '#F0A71D',
+    borderBottomWidth: 7,
+    borderBottomColor: '#F5C236',
   },
   scrollRoll: {
     position: 'absolute',
@@ -1756,9 +1749,11 @@ const styles = StyleSheet.create({
     right: -6,
     height: 16,
     borderRadius: 8,
-    backgroundColor: '#F2C46D',
-    borderBottomWidth: 3,
-    borderBottomColor: '#D99A2B',
+    backgroundColor: '#FFCF45',
+    borderTopWidth: 2,
+    borderTopColor: '#FFDE80',
+    borderBottomWidth: 4,
+    borderBottomColor: '#D49F00',
   },
   scrollRollTop: {
     top: -8,
@@ -1863,7 +1858,7 @@ const styles = StyleSheet.create({
   },
   magicAiTagText: {
     color: '#6D28D9',
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
@@ -2095,7 +2090,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   savedMagicPillText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '800',
     color: '#6D28D9',
   },
@@ -2148,7 +2143,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   savedBadgeText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
   },
   savedPagesBadge: {
@@ -2157,7 +2152,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   savedPagesText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: kidPalette.inkMuted,
   },
@@ -2239,14 +2234,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   eyeComfortPill: {
-    backgroundColor: '#FFFBEB',
-    borderWidth: 2,
-    borderColor: '#FDE68A',
-    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 5,
+    borderBottomColor: '#FFCF45',
+    borderRadius: 22,
     paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderBottomWidth: 6,
-    borderBottomColor: '#FED636',
+    minHeight: 42,
+    justifyContent: 'center',
   },
   eyeComfortPillActive: {
     backgroundColor: BEDTIME_THEME.barBg,
@@ -2254,8 +2250,8 @@ const styles = StyleSheet.create({
   },
   eyeComfortPillText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#92400E',
+    fontWeight: '900',
+    color: '#8A4B00',
   },
   eyeComfortPillTextActive: {
     color: '#FDE68A',

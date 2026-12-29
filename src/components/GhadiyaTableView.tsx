@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from '../theme/colors';
-import { spacing, radii, shadows } from '../theme/spacing';
+import { spacing, radii } from '../theme/spacing';
 import { LessonItem } from '../types';
 import { audioService } from '../services/audioService';
 import { soundEffects } from '../services/soundEffects';
@@ -337,26 +337,6 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
 
         {/* Structured Playful Table */}
         <View style={styles.tableContainer}>
-          {/* Playful Table Column Headers */}
-          <View style={styles.tableHeadRow}>
-            <View style={styles.colIndex}>
-              <Text style={styles.colHeadText}>#</Text>
-            </View>
-            <View style={styles.colEquation}>
-              <Text style={styles.colHeadText}>
-                {language === 'gu' ? '🔢 ગણતરી' : language === 'hi' ? '🔢 गणना' : '🔢 Equation'}
-              </Text>
-            </View>
-            <View style={styles.colRecite}>
-              <Text style={styles.colHeadText}>
-                {language === 'gu' ? '🗣️ ઉચ્ચાર' : language === 'hi' ? '🗣️ उच्चारण' : '🗣️ Chant'}
-              </Text>
-            </View>
-            <View style={styles.colSound}>
-              <Glyph name="volume" size={14} color="#5F5A8E" strokeWidth={2.8} />
-            </View>
-          </View>
-
           {/* Interactive Tactile Rows */}
           <View style={styles.rowsWrapper}>
             {tableRows.map((rowItem, rIndex) => {
@@ -371,96 +351,65 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                   key={rowItem.id}
                   style={[
                     styles.tactileRowCard,
-                    isActive && [styles.rowActiveGlow, { borderLeftColor: theme.accent, borderBottomColor: theme.border, backgroundColor: '#FFF4D6' }],
+                    isActive && [styles.rowActiveGlow, { borderBottomColor: theme.accent, backgroundColor: theme.bg }],
                   ]}
                   onPress={() => playSingleRow(rowItem, tNum, rIndex)}
                   activeOpacity={0.75}
                 >
-                  {/* 1. Row Index Circle Badge */}
-                  <View style={styles.colIndex}>
-                    <View
-                      style={[
-                        styles.indexCircle,
-                        isActive
-                          ? { backgroundColor: theme.accent }
-                          : { backgroundColor: '#F1F5F9' },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.indexCircleText,
-                          isActive && { color: '#FFFFFF', fontWeight: '600' },
-                        ]}
-                      >
-                        {formatNumberDigits(rNum, language)}
-                      </Text>
-                    </View>
+                  {/* 1. Row number pill */}
+                  <View
+                    style={[
+                      styles.indexCircle,
+                      isActive
+                        ? { backgroundColor: theme.accent, borderBottomColor: theme.text }
+                        : { backgroundColor: theme.badgeBg, borderBottomColor: theme.border },
+                    ]}
+                  >
+                    <Text style={[styles.indexCircleText, { color: isActive ? '#FFFFFF' : theme.text }]}>
+                      {formatNumberDigits(rNum, language)}
+                    </Text>
                   </View>
 
-                  {/* 2. Playful Equation Blocks [ 2 ] ✖️ [ 1 ] 🟰 [ 2 ] */}
-                  <View style={styles.colEquation}>
+                  {/* 2. Big equation on top, the chant underneath */}
+                  <View style={styles.rowMainCol}>
                     <View style={styles.equationBlocksRow}>
-                      <View style={[styles.equationNumBox, { backgroundColor: theme.badgeBg, borderBottomColor: theme.border }]}>
-                        <Text style={[styles.equationNumText, { color: theme.text }]}>
-                          {formatNumberDigits(tNum, language)}
-                        </Text>
-                      </View>
+                      <Text style={[styles.equationNumText, { color: theme.text }]}>
+                        {formatNumberDigits(tNum, language)}
+                      </Text>
                       <Text style={styles.equationOperator}>×</Text>
-                      <View style={[styles.equationNumBox, { backgroundColor: '#F3EEFA', borderBottomColor: '#E3D8F1' }]}>
-                        <Text style={styles.equationNumText}>
-                          {formatNumberDigits(rNum, language)}
-                        </Text>
-                      </View>
+                      <Text style={styles.equationNumText}>
+                        {formatNumberDigits(rNum, language)}
+                      </Text>
                       <Text style={styles.equationOperator}>=</Text>
-                      <View style={[styles.equationResultBox, { backgroundColor: theme.accent }]}>
+                      <View style={[styles.equationResultBox, { backgroundColor: theme.accent, borderBottomColor: theme.text }]}>
                         <Text style={styles.equationResultText}>
                           {formatNumberDigits(tNum * rNum, language)}
                         </Text>
                       </View>
-                    </View>
-                  </View>
-
-                  {/* 3. Recitation Bubble */}
-                  <View style={styles.colRecite}>
-                    <View
-                      style={[
-                        styles.reciteBubble,
-                        isActive && { backgroundColor: '#FFFFFF', borderColor: '#F59E0B' },
-                      ]}
-                    >
-                      <View style={styles.reciteBubbleQuote}>
-                        <Glyph name="volume" size={10} color="#F59E0B" strokeWidth={2.8} />
-                      </View>
-                      <Text
-                        style={[
-                          styles.reciteText,
-                          isActive && { color: '#B45309', fontWeight: '600' },
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {promptInfo.text}
-                      </Text>
                       {isCompleted && (
                         <View style={styles.starBadge}>
-                          <Glyph name="star" size={11} color="#F59E0B" strokeWidth={2.4} />
+                          <Glyph name="star" size={14} color="#D49F00" strokeWidth={2.4} />
                         </View>
                       )}
                     </View>
+                    <Text
+                      style={[styles.reciteText, isActive && { color: theme.text }]}
+                      numberOfLines={1}
+                    >
+                      {promptInfo.text}
+                    </Text>
                   </View>
 
-                  {/* 4. Speaker Audio Indicator */}
-                  <View style={styles.colSound}>
-                    <View
-                      style={[
-                        styles.speakerMiniBtn,
-                        isActive
-                          ? { backgroundColor: theme.accent }
-                          : { backgroundColor: '#FFE6E2' },
-                        shadows.soft,
-                      ]}
-                    >
-                      <Glyph name="volume" size={14} color={isActive ? '#FFFFFF' : '#CF4232'} strokeWidth={2.8} />
-                    </View>
+                  {/* 3. Speaker */}
+                  <View
+                    style={[
+                      styles.speakerMiniBtn,
+                      isActive
+                        ? { backgroundColor: theme.accent, borderBottomColor: theme.text }
+                        : { backgroundColor: '#FF7563', borderBottomColor: '#CF4232' },
+                    ]}
+                  >
+                    <Glyph name="volume" size={18} color="#FFFFFF" strokeWidth={2.8} />
                   </View>
                 </TouchableOpacity>
               );
@@ -536,10 +485,10 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
                 key={`tab-${tNum}`}
                 style={[
                   styles.tabPill,
-                  { borderBottomColor: theme.border, backgroundColor: theme.bg },
+                  { borderBottomColor: '#E6DCF2', backgroundColor: '#FFFFFF' },
                   isSelected && [
                     styles.tabPillSelected,
-                    { backgroundColor: theme.accent, borderBottomColor: 'rgba(43,39,87,0.35)' },
+                    { backgroundColor: theme.accent, borderTopColor: theme.border, borderBottomColor: theme.text },
                   ],
                 ]}
                 onPress={() => {
@@ -567,10 +516,10 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
           <TouchableOpacity
             style={[
               styles.tabPill,
-              { backgroundColor: '#EEE8FF', borderBottomColor: '#C3B0FF' },
+              { backgroundColor: '#FFFFFF', borderBottomColor: '#E6DCF2' },
               activeTable === 'all' && [
                 styles.tabPillSelected,
-                { backgroundColor: '#A88BFF', borderBottomColor: '#7457DA' },
+                { backgroundColor: '#A88BFF', borderTopColor: '#C3B0FF', borderBottomColor: '#7457DA' },
               ],
             ]}
             onPress={() => {
@@ -583,7 +532,7 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
             <Text
               style={[
                 styles.tabPillText,
-                { color: '#6B21A8' },
+                { color: '#3A2A85' },
                 activeTable === 'all' && styles.tabPillTextSelected,
               ]}
             >
@@ -594,9 +543,9 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
       </View>
 
       {/* Cheerful Audio Chanting Tip Box */}
-      <View style={[styles.tipCard, shadows.soft]}>
+      <View style={styles.tipCard}>
         <View style={styles.tipIcon}>
-          <Glyph name="info" size={18} color="#F59E0B" strokeWidth={2.8} />
+          <Glyph name="info" size={18} color="#D49F00" strokeWidth={2.8} />
         </View>
         <Text style={styles.tipText}>
           {language === 'gu'
@@ -648,12 +597,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    minHeight: 46,
-    borderRadius: 23,
-    borderTopWidth: 1.5,
-    borderTopColor: 'rgba(255,255,255,0.7)',
+    minHeight: 48,
+    borderRadius: 24,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 5,
     marginRight: 4,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
   },
   tabPillSelected: {
     transform: [{ translateY: -2 }],
@@ -664,11 +618,14 @@ const styles = StyleSheet.create({
   },
   tabPillText: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '900',
   },
   tabPillTextSelected: {
     color: '#FFFFFF',
     fontWeight: '900',
+    textShadowColor: 'rgba(43,39,87,0.25)',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
   },
   tipCard: {
     flexDirection: 'row',
@@ -689,8 +646,8 @@ const styles = StyleSheet.create({
   tipText: {
     flex: 1,
     fontSize: 15,
-    fontWeight: '700',
-    color: '#92400E',
+    fontWeight: '800',
+    color: '#8A4B00',
     lineHeight: 21,
   },
   tablesContainer: {
@@ -714,11 +671,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.sm + 4,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1.5,
-    borderBottomColor: '#EFE7F8',
-    gap: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    gap: 8,
   },
   headerLeftCol: {
     flexDirection: 'row',
@@ -727,9 +682,9 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tableNumBadge: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
     borderTopWidth: 2,
@@ -739,7 +694,7 @@ const styles = StyleSheet.create({
   },
   tableNumBadgeText: {
     color: '#FFFFFF',
-    fontSize: 18,
+    fontSize: 22,
     fontWeight: '900',
   },
   tableTitleRow: {
@@ -748,7 +703,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   tableTitle: {
-    fontSize: 17,
+    fontSize: 20,
     fontWeight: '900',
   },
   tableSubBadge: {
@@ -757,10 +712,10 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   tableSubBadgeText: {
-    fontSize: 13,
+    fontSize: 15,
   },
   tableSubtitle: {
-    fontSize: 13,
+    fontSize: 15,
     color: colors.textSecondary,
     fontWeight: '700',
     marginTop: 1,
@@ -791,7 +746,7 @@ const styles = StyleSheet.create({
   },
   tableContainer: {
     width: '100%',
-    padding: 4,
+    padding: 10,
   },
   tableHeadRow: {
     flexDirection: 'row',
@@ -833,43 +788,53 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rowsWrapper: {
-    gap: 4,
+    gap: 8,
   },
   tactileRowCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 2,
+    gap: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderTopWidth: 1.5,
+    borderRadius: 20,
+    borderTopWidth: 2,
     borderTopColor: '#FFFFFF',
-    borderBottomWidth: 4,
+    borderBottomWidth: 5,
     borderBottomColor: '#ECE4F7',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
   },
   rowActiveGlow: {
-    borderLeftWidth: 5,
-    transform: [{ scale: 1.01 }],
+    transform: [{ scale: 1.015 }],
+  },
+  rowMainCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
   },
   indexCircle: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'rgba(43,39,87,0.15)',
+    borderTopWidth: 1.5,
+    borderTopColor: 'rgba(255,255,255,0.7)',
+    borderBottomWidth: 4,
   },
   indexCircleText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '900',
     color: '#5F5A8E',
   },
   equationBlocksRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
+    gap: 6,
   },
   equationNumBox: {
     minWidth: 24,
@@ -881,61 +846,69 @@ const styles = StyleSheet.create({
     borderBottomWidth: 3,
   },
   equationNumText: {
-    fontSize: 15,
+    fontSize: 24,
+    lineHeight: 32,
     fontWeight: '900',
     color: '#2B2757',
   },
   equationOperator: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#7C77A8',
-    marginHorizontal: 1,
+    fontSize: 22,
+    lineHeight: 32,
+    fontWeight: '900',
+    color: '#ADA6D6',
   },
   equationResultBox: {
-    minWidth: 28,
-    height: 28,
-    borderRadius: 8,
+    minWidth: 42,
+    height: 38,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 4,
-    borderTopWidth: 1.5,
+    paddingHorizontal: 8,
+    borderTopWidth: 2,
     borderTopColor: 'rgba(255,255,255,0.45)',
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(43,39,87,0.3)',
+    borderBottomWidth: 4,
   },
   equationResultText: {
-    fontSize: 15,
+    fontSize: 22,
+    lineHeight: 30,
     fontWeight: '900',
     color: '#FFFFFF',
+    textShadowColor: 'rgba(43,39,87,0.25)',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
   },
   reciteBubble: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F6F2FC',
-    borderRadius: radii.full,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
   },
   reciteBubbleQuote: {
     marginRight: 3,
   },
   reciteText: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: '#3D3870',
+    fontSize: 15,
+    lineHeight: 21,
+    fontWeight: '800',
+    color: '#5F5A8E',
     flexShrink: 1,
   },
   starBadge: {
-    marginLeft: 3,
-  },
-  speakerMiniBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    marginLeft: 2,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: '#FFF4D6',
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(43,39,87,0.15)',
+  },
+  speakerMiniBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderTopWidth: 2,
+    borderTopColor: 'rgba(255,255,255,0.45)',
+    borderBottomWidth: 4,
   },
   tableFooterBar: {
     flexDirection: 'row',

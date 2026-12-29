@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     color: clayInk.ink,
   },
   plateSub: {
-    fontSize: 14,
+    fontSize: 15,
     lineHeight: 18,
     fontWeight: '700',
     color: clayInk.sub,

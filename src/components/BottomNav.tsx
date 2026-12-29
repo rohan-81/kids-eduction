@@ -28,7 +28,9 @@ interface BottomNavProps {
   backdrop?: 'sunshine' | 'sky';
 }
 
-const MUTED = clayInk.faint;
+/** Inactive icons: soft filled lilac clay shapes (A2 dock) with white detail lines. */
+const MUTED = '#C3BBE6';
+const MUTED_DETAIL = '#FFFFFF';
 /** Detail strokes drawn on top of a white (active) icon. */
 const ACTIVE_DETAIL = clayTones.orange.d;
 const useNative = Platform.OS !== 'web';
@@ -114,7 +116,7 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home', backd
         <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
           <Path
             d="M3 10.5L12 3L21 10.5V20C21 20.6 20.6 21 20 21H15V14H9V21H4C3.4 21 3 20.6 3 20V10.5Z"
-            fill={active ? c : 'none'}
+            fill={active ? c : MUTED}
             stroke={active ? c : MUTED}
             strokeWidth={active ? 2.4 : 2.2}
             strokeLinecap="round"
@@ -131,7 +133,7 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home', backd
         <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
           <Path
             d="M12 4L3 8.5L12 13L21 8.5L12 4Z"
-            fill={active ? c : 'none'}
+            fill={active ? c : MUTED}
             stroke={active ? c : MUTED}
             strokeWidth={active ? 2.4 : 2.2}
             strokeLinecap="round"
@@ -160,18 +162,18 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home', backd
             width="18"
             height="13"
             rx="5"
-            fill={active ? c : 'none'}
+            fill={active ? c : MUTED}
             stroke={active ? c : MUTED}
             strokeWidth={2.2}
           />
           <Path
             d="M7 12.5H11M9 10.5V14.5"
-            stroke={active ? ACTIVE_DETAIL : MUTED}
+            stroke={active ? ACTIVE_DETAIL : MUTED_DETAIL}
             strokeWidth={2}
             strokeLinecap="round"
           />
-          <Circle cx="16" cy="11.5" r="1.3" fill={active ? ACTIVE_DETAIL : MUTED} />
-          <Circle cx="18" cy="13.5" r="1.3" fill={active ? ACTIVE_DETAIL : MUTED} />
+          <Circle cx="16" cy="11.5" r="1.3" fill={active ? ACTIVE_DETAIL : MUTED_DETAIL} />
+          <Circle cx="18" cy="13.5" r="1.3" fill={active ? ACTIVE_DETAIL : MUTED_DETAIL} />
         </Svg>
       ),
     },
@@ -184,15 +186,15 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home', backd
           {/* Open picture book */}
           <Path
             d="M12 6.5C10 5 7 4.5 3.5 5V18.5C7 18 10 18.5 12 20C14 18.5 17 18 20.5 18.5V5C17 4.5 14 5 12 6.5Z"
-            fill={active ? c : 'none'}
+            fill={active ? c : MUTED}
             stroke={active ? c : MUTED}
             strokeWidth={2.2}
             strokeLinejoin="round"
           />
-          <Path d="M12 6.5V20" stroke={active ? ACTIVE_DETAIL : MUTED} strokeWidth={2} strokeLinecap="round" />
+          <Path d="M12 6.5V20" stroke={active ? ACTIVE_DETAIL : MUTED_DETAIL} strokeWidth={2} strokeLinecap="round" />
           {/* Gentle page lines to clearly look like an open book */}
-          <Path d="M6 9.5H9.5M6 13H9.5M6 16.5H9" stroke={active ? ACTIVE_DETAIL : MUTED} strokeWidth={1.5} strokeLinecap="round" />
-          <Path d="M14.5 9.5H18M14.5 13H18M15 16.5H18" stroke={active ? ACTIVE_DETAIL : MUTED} strokeWidth={1.5} strokeLinecap="round" />
+          <Path d="M6 9.5H9.5M6 13H9.5M6 16.5H9" stroke={active ? ACTIVE_DETAIL : MUTED_DETAIL} strokeWidth={1.5} strokeLinecap="round" />
+          <Path d="M14.5 9.5H18M14.5 13H18M15 16.5H18" stroke={active ? ACTIVE_DETAIL : MUTED_DETAIL} strokeWidth={1.5} strokeLinecap="round" />
         </Svg>
       ),
     },
@@ -206,7 +208,7 @@ export const BottomNav = React.memo<BottomNavProps>(({ activeTab = 'home', backd
             cx="12"
             cy="8"
             r="4.5"
-            fill={active ? c : 'none'}
+            fill={active ? c : MUTED}
             stroke={active ? c : MUTED}
             strokeWidth={active ? 2.4 : 2.2}
           />
@@ -351,8 +353,8 @@ const styles = StyleSheet.create({
     borderBottomColor: clayTones.orange.d,
   },
   tabLabel: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 13.5,
+    fontWeight: '800',
     color: clayInk.muted,
     marginTop: 1,
   },

@@ -13,7 +13,7 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Stop, Rect, Circle, Path } from 'react-native-svg';
-import { PurpleGradientButton } from '../src/components/PurpleGradientButton';
+import { ClayButton } from '../src/components/clay';
 import { soundEffects } from '../src/services/soundEffects';
 import { useApp } from '../src/context/AppContext';
 
@@ -182,6 +182,7 @@ export default function OnboardingScreen() {
                 ? 'उज्ज्वल और\nहोशियार आप!'
                 : 'A Brighter\nSmarter You!'}
           </Text>
+          <View style={styles.subtitlePill}>
           <Text style={styles.subtitle}>
             {language === 'gu'
               ? 'હોશિયાર આવતીકાલ માટે મજાનું શિક્ષણ'
@@ -189,6 +190,7 @@ export default function OnboardingScreen() {
                 ? 'होशियार कल के लिए मज़ेदार पढ़ाई'
                 : 'Fun learning for a smarter tomorrow'}
           </Text>
+          </View>
         </View>
 
         {/* Flexible center space - the 3D jumping boy is seamlessly integrated into the full-bleed artwork! */}
@@ -204,13 +206,13 @@ export default function OnboardingScreen() {
           </View>
 
           {/* Rounded Purple Gradient Next Button */}
-          <PurpleGradientButton
+          <ClayButton
             title={language === 'gu' ? 'આગળ' : language === 'hi' ? 'आगे' : 'Next'}
             onPress={handleNext}
-            height={56}
-            borderRadius={28}
-            id="onboarding-next-btn"
-            tone="mint"
+            tone="green"
+            size="lg"
+            testID="onboarding-next-btn"
+            style={styles.nextBtn}
           />
 
           {/* Parent Sign In / Register Link */}
@@ -258,43 +260,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginBottom: 6,
   },
-  langPill: {
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 3,
-    borderBottomColor: '#E6DCF2',
-  },
-  langPillText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#4338CA',
-  },
-  title: {
-    fontSize: 29,
-    fontWeight: '900',
-    color: '#2B2757',
-    textAlign: 'center',
-    letterSpacing: -0.5,
-    lineHeight: 35,
-    marginBottom: 6,
-    textShadowColor: 'rgba(255, 255, 255, 0.95)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
-  },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#3D3870',
-    textAlign: 'center',
-    letterSpacing: 0.1,
-    textShadowColor: 'rgba(255, 255, 255, 0.95)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
-  },
+  langPill: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 18, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#DCCFEF' },
+  langPillText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
+  title: { fontSize: 34, fontWeight: '900', color: '#2B2757', textAlign: 'center', lineHeight: 42, marginBottom: 10, textShadowColor: '#FFFFFF', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 1 },
+  subtitle: { fontSize: 16, fontWeight: '900', color: '#5F5A8E', textAlign: 'center' },
   fullBgImage: {
     width: '100%',
     height: '104%',
@@ -328,33 +297,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 8,
   },
-  paginationDotsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-    gap: 8,
-  },
-  dot: {
-    height: 8,
-    borderRadius: 4,
-  },
-  dotActive: {
-    width: 22,
-    backgroundColor: '#7C3AED', // Active purple pill
-  },
-  dotInactive: {
-    width: 8,
-    backgroundColor: '#D8B4FE', // Inactive soft lavender
-  },
-  parentSignInBtn: {
-    marginTop: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-  },
-  parentSignInText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#3A2A85',
-  },
+  paginationDotsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 18, gap: 8 },
+  dot: { height: 14, borderRadius: 7, borderBottomWidth: 3 },
+  dotActive: { width: 34, backgroundColor: '#FFB547', borderBottomColor: '#D98318' },
+  dotInactive: { width: 14, backgroundColor: '#FFFFFF', borderBottomColor: '#DCCFEF' },
+  parentSignInBtn: { marginTop: 14, minHeight: 46, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.92)', borderBottomWidth: 4, borderBottomColor: '#DCCFEF' },
+  parentSignInText: { fontSize: 15, fontWeight: '900', color: '#2F7FC8' },
+  subtitlePill: { backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 7, borderRadius: 999, borderBottomWidth: 4, borderBottomColor: '#EAD6B8' },
+  nextBtn: { width: '100%' },
 });

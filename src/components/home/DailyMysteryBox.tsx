@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   claimedBadgeText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#15803D',
   },

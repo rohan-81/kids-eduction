@@ -7,6 +7,7 @@ import { useApp } from '../src/context/AppContext';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
 import { colors } from '../src/theme/colors';
 import { shadows } from '../src/theme/spacing';
+import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
 
 export default function NotFoundScreen() {
   const router = useRouter();
@@ -37,7 +38,7 @@ export default function NotFoundScreen() {
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="notFoundGrad" />
       <View style={styles.container}>
-        <View style={[styles.card, shadows.card]}>
+        <ClayPanel tone={clayCream} radius={30} lip={8} style={styles.cardOuter} faceStyle={styles.card}>
           <Text style={styles.emoji}>🧭</Text>
           <Text style={styles.title}>{title}</Text>
           <Text style={styles.subtitle}>{subtitle}</Text>
@@ -50,54 +51,27 @@ export default function NotFoundScreen() {
           >
             <Text style={styles.buttonText}>{btnText}</Text>
           </TouchableOpacity>
-        </View>
+        </ClayPanel>
       </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#FAF9F6',
-  },
+  safeArea: { flex: 1, backgroundColor: 'transparent' },
   container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
   },
-  card: {
-    width: '100%',
-    maxWidth: 420,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 28,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  card: { padding: 28, alignItems: 'center' },
   emoji: {
     fontSize: 56,
     marginBottom: 12,
   },
-  title: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: colors.textPrimary,
-    textAlign: 'center',
-    marginBottom: 8,
-  },
-  subtitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: 24,
-  },
+  title: { fontSize: 24, fontWeight: '900', color: '#2B2757', textAlign: 'center', marginBottom: 8 },
+  subtitle: { fontSize: 16, fontWeight: '700', color: '#5F5A8E', textAlign: 'center', lineHeight: 23, marginBottom: 24 },
   button: {
     minHeight: 54,
     paddingHorizontal: 28,
@@ -116,5 +90,6 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '900',
   },
+  cardOuter: { width: '100%', maxWidth: 420 },
 });
 

@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import { colors } from '../src/theme/colors';
-import { spacing, radii, shadows } from '../src/theme/spacing';
+import { spacing, radii } from '../src/theme/spacing';
 import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
 import { soundEffects } from '../src/services/soundEffects';
@@ -336,16 +336,20 @@ export default function WordBuilderScreen() {
 
       <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false} nestedScrollEnabled={true}>
         {/* Puzzle Picture Card */}
-        <View style={[styles.pictureCard, shadows.card]}>
-          {PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon] ? (
-            <Remote3DImage
-              source={characterAsset(PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon])}
-              style={[styles.picture3DImage, isTablet && styles.picture3DImageTablet]}
-              fallback={<Text style={styles.pictureEmoji}>{currentPuzzle.icon}</Text>}
-            />
-          ) : (
-            <Text style={styles.pictureEmoji}>{currentPuzzle.icon}</Text>
-          )}
+        <View style={styles.pictureCard}>
+          <Text style={[styles.cardSparkle, styles.cardSparkleA]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">✦</Text>
+          <Text style={[styles.cardSparkle, styles.cardSparkleB]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">✦</Text>
+          <View style={[styles.picturePlate, isTablet && styles.picturePlateTablet]}>
+            {PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon] ? (
+              <Remote3DImage
+                source={characterAsset(PUZZLE_3D_KEY_BY_ICON[currentPuzzle.icon])}
+                style={[styles.picture3DImage, isTablet && styles.picture3DImageTablet]}
+                fallback={<Text style={styles.pictureEmoji}>{currentPuzzle.icon}</Text>}
+              />
+            ) : (
+              <Text style={styles.pictureEmoji}>{currentPuzzle.icon}</Text>
+            )}
+          </View>
           <Text style={[styles.pictureTitle, isTablet && styles.pictureTitleTablet]}>{currentPuzzle.displayTitle}</Text>
           <Text style={styles.pictureSubtitle}>{tUI.subtitle}</Text>
         </View>
@@ -364,7 +368,6 @@ export default function WordBuilderScreen() {
                   letter && styles.slotBoxFilled,
                   isSuccess && styles.slotBoxSuccess,
                   isWrong && styles.slotBoxWrong,
-                  shadows.soft,
                 ]}
                 onPress={() => letter && handleRemoveLetter(idx)}
                 activeOpacity={0.8}
@@ -381,7 +384,7 @@ export default function WordBuilderScreen() {
           {availableLetters.map((char, lIdx) => (
             <TouchableOpacity
               key={`letter-${lIdx}-${char}`}
-              style={[styles.letterTile, isTablet && styles.tileTablet, shadows.soft]}
+              style={[styles.letterTile, isTablet && styles.tileTablet]}
               onPress={() => handleSelectLetter(char, lIdx)}
               activeOpacity={0.7}
             >
@@ -444,10 +447,43 @@ const styles = StyleSheet.create({
     elevation: 4,
     marginBottom: spacing.xl,
   },
+  picturePlate: {
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: '#E3F5FF',
+    borderTopWidth: 3,
+    borderTopColor: 'rgba(43,39,87,0.06)',
+    borderBottomWidth: 3,
+    borderBottomColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
+  },
+  picturePlateTablet: {
+    width: 270,
+    height: 270,
+    borderRadius: 135,
+  },
+  cardSparkle: {
+    position: 'absolute',
+    fontWeight: '900',
+  },
+  cardSparkleA: {
+    top: 18,
+    right: 22,
+    fontSize: 24,
+    color: '#FFCF45',
+  },
+  cardSparkleB: {
+    top: 120,
+    left: 26,
+    fontSize: 16,
+    color: '#5CC6FF',
+  },
   picture3DImage: {
-    width: 112,
-    height: 112,
-    marginBottom: spacing.sm,
+    width: 120,
+    height: 120,
   },
   picture3DImageTablet: {
     width: 240,
@@ -464,8 +500,7 @@ const styles = StyleSheet.create({
     fontSize: 50,
   },
   pictureEmoji: {
-    fontSize: 72,
-    marginBottom: spacing.sm,
+    fontSize: 76,
   },
   pictureTitle: {
     fontSize: 28,
@@ -492,21 +527,26 @@ const styles = StyleSheet.create({
     width: 68,
     height: 72,
     borderRadius: 20,
-    backgroundColor: '#FFF9F0',
-    borderWidth: 2.5,
-    borderColor: '#D9CBEA',
-    borderStyle: 'dashed',
+    // Empty slot = pressed-in clay well (dark inner top edge, light bottom rim)
+    backgroundColor: '#EFE9F8',
+    borderTopWidth: 5,
+    borderTopColor: 'rgba(43,39,87,0.10)',
+    borderBottomWidth: 2,
+    borderBottomColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   slotBoxFilled: {
-    borderStyle: 'solid',
-    borderWidth: 0,
     borderTopWidth: 2,
     borderTopColor: '#8ED7FF',
     borderBottomWidth: 6,
     borderBottomColor: '#2D93D6',
     backgroundColor: '#5CC6FF',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 6 },
+    shadowOpacity: 0.13,
+    shadowRadius: 8,
+    elevation: 3,
   },
   slotBoxSuccess: {
     borderTopColor: '#A5E496',

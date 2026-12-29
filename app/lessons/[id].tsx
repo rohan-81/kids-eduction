@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef, type ComponentRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, useId, type ComponentRef } from 'react';
 import {
   View,
   Text,
@@ -11,7 +11,10 @@ import {
   Animated,
   Easing,
   useWindowDimensions,
+  type StyleProp,
+  type TextStyle,
 } from 'react-native';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { useLocalSearchParams, useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../../src/theme/colors';
@@ -202,15 +205,21 @@ const ClayLetterHero: React.FC<{
   const scale = pop.interpolate({ inputRange: [0, 0.7, 1], outputRange: [0.55, 1.08, 1] });
   const rotate = pop.interpolate({ inputRange: [0, 1], outputRange: ['-8deg', '0deg'] });
   const bobY = bob.interpolate({ inputRange: [0, 1], outputRange: [0, -7] });
+  const glowSize = Math.round(fontSize * 1.5);
 
   return (
     <View style={styles.heroRow}>
-      <Animated.View style={{ opacity: pop, transform: [{ scale }, { rotate }] }}>
-        <Text style={[styles.hugeSymbol, styles.clayLetter, { fontSize, lineHeight }]}>{symbol}</Text>
-      </Animated.View>
+      <View style={styles.heroLetterCol}>
+        <SoftGlow size={glowSize} color={clayTones.coral.c} style={{ top: (lineHeight - glowSize) / 2 }} />
+        <Animated.View style={{ opacity: pop, transform: [{ scale }, { rotate }] }}>
+          <ClayText3D tone="coral" depth={Math.max(5, Math.round(fontSize / 18))} style={[styles.hugeSymbol, { fontSize, lineHeight }]}>
+            {symbol}
+          </ClayText3D>
+        </Animated.View>
+      </View>
       {art ? (
-        <Animated.View style={[styles.heroArt, { width: artSize + 16, height: artSize + 16, transform: [{ translateY: bobY }] }]}>
-          <View pointerEvents="none" style={[styles.heroArtGlow, { width: artSize + 16, height: artSize + 16, borderRadius: (artSize + 16) / 2 }]} />
+        <Animated.View style={[styles.heroArt, { width: artSize + 28, height: artSize + 28, transform: [{ translateY: bobY }] }]}>
+          <SoftGlow size={artSize + 28} color={clayTones.yellow.c} style={{ top: 0 }} />
           {art}
         </Animated.View>
       ) : null}
@@ -218,11 +227,66 @@ const ClayLetterHero: React.FC<{
   );
 };
 
+/** Soft radial halo (single SVG circle, no blur) placed behind hero art. */
+const SoftGlow: React.FC<{ size: number; color: string; style?: object }> = ({ size, color, style }) => {
+  const id = `glow_${useId().replace(/[^a-zA-Z0-9_]/g, '')}`;
+  return (
+    <View pointerEvents="none" style={[styles.softGlow, { width: size, height: size, marginLeft: -size / 2 }, style]}>
+      <Svg width={size} height={size}>
+        <Defs>
+          <RadialGradient id={id} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={color} stopOpacity={0.26} />
+            <Stop offset="0.6" stopColor={color} stopOpacity={0.08} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={size / 2} cy={size / 2} r={size / 2} fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+};
+
+/**
+ * Chunky extruded clay text: two darker copies stacked down-right make the
+ * side wall, the front face sits on top with a bright rim. Back copies are
+ * hidden from screen readers so the symbol is announced once.
+ */
+const ClayText3D: React.FC<{
+  children: React.ReactNode;
+  tone?: keyof typeof clayTones;
+  depth?: number;
+  style?: StyleProp<TextStyle>;
+}> = ({ children, tone = 'coral', depth = 6, style }) => {
+  const t = clayTones[tone];
+  const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true };
+  return (
+    <View>
+      <Text
+        {...hidden}
+        style={[style, styles.clayTextBack, { color: t.d, transform: [{ translateX: depth * 0.45 }, { translateY: depth }] }]}
+      >
+        {children}
+      </Text>
+      <Text
+        {...hidden}
+        style={[style, styles.clayTextBack, { color: t.lo, transform: [{ translateX: depth * 0.22 }, { translateY: depth * 0.5 }] }]}
+      >
+        {children}
+      </Text>
+      <Text style={[style, { color: t.c, textShadowColor: t.hi, textShadowOffset: { width: -1.5, height: -1.5 }, textShadowRadius: 0 }]}>
+        {children}
+      </Text>
+    </View>
+  );
+};
+
 export default function LessonDetailScreen() {
   const router = useRouter();
   const { id, dir, scope } = useLocalSearchParams<{ id: string; dir?: string; scope?: string }>();
-  const { width } = useWindowDimensions();
+  const { width, height: windowHeight } = useWindowDimensions();
   const isNarrow = width < 360;
+  // Hero card fills roughly half the screen like the A2 mockup (visual only).
+  const cardMinHeight = isNarrow ? 0 : Math.round(Math.min(500, Math.max(340, windowHeight * 0.46)));
   const { speak, completeLesson, claimLocalCoinReward, t, language, ageGroup } = useApp();
   const cardSlideX = useRef(
     new Animated.Value(dir === 'prev' ? -70 : dir === 'next' ? 70 : 0)
@@ -864,6 +928,7 @@ export default function LessonDetailScreen() {
           style={[
             styles.card,
             isNarrow && styles.cardNarrow,
+            { minHeight: cardMinHeight },
             { transform: [{ translateX: cardSlideX }] },
             webStyle({
               boxShadow: clayWebShadow(8, '#E6DCF2'),
@@ -882,9 +947,9 @@ export default function LessonDetailScreen() {
               // For Alphabet / Varnamala / Phonics lessons: show BIG letter + 3D example visual when available.
               if (isLetterCategory) {
                 const letterImgSrc = getLessonImageSource(currentLesson);
-                const artSize = isNarrow ? 96 : 124;
+                const artSize = isNarrow ? 100 : Math.min(140, Math.round(width * 0.32));
                 // ~1.36x keeps tall matras (કી, कि) and descenders (કુ, कृ) inside the line box.
-                const letterSize = isNarrow ? Math.max(84, Math.round(width * 0.3)) : 128;
+                const letterSize = isNarrow ? Math.max(96, Math.round(width * 0.36)) : Math.min(196, Math.round(width * 0.44));
                 return (
                   <ClayLetterHero
                     symbol={displayedSymbol}
@@ -910,10 +975,11 @@ export default function LessonDetailScreen() {
                 );
               }
 
-              const visual3D = renderLesson3DVisual(currentLesson, isNarrow ? 130 : 160, language);
+              const visual3D = renderLesson3DVisual(currentLesson, isNarrow ? 140 : 176, language);
               if (visual3D) {
                 return (
                   <View style={styles.mathDetailVisualBox}>
+                    <SoftGlow size={isNarrow ? 210 : 250} color={clayTones.yellow.c} style={{ top: '50%', marginTop: isNarrow ? -105 : -125 }} />
                     {visual3D}
                   </View>
                 );
@@ -926,7 +992,8 @@ export default function LessonDetailScreen() {
               if (isGKCategory) {
                 return (
                   <View style={styles.gkDetailVisualBox}>
-                    {renderGKCardVisual(currentLesson, isNarrow ? 120 : 140)}
+                    <SoftGlow size={isNarrow ? 200 : 230} color={clayTones.sky.c} style={{ top: '50%', marginTop: isNarrow ? -100 : -115 }} />
+                    {renderGKCardVisual(currentLesson, isNarrow ? 130 : 150)}
                   </View>
                 );
               }
@@ -954,17 +1021,22 @@ export default function LessonDetailScreen() {
                 );
               }
               return (
-                <Text
-                  style={[
-                    styles.hugeSymbol,
-                    isNarrow && {
-                      fontSize: Math.max(76, Math.round(width * 0.28)),
-                      lineHeight: Math.max(104, Math.round(width * 0.38)),
-                    },
-                  ]}
-                >
-                  {displayedSymbol}
-                </Text>
+                <View style={styles.visualStage}>
+                  <SoftGlow size={isNarrow ? 200 : 240} color={clayTones.purple.c} style={{ top: '50%', marginTop: isNarrow ? -100 : -120 }} />
+                  <ClayText3D
+                    tone="purple"
+                    depth={isNarrow ? 5 : 7}
+                    style={[
+                      styles.hugeSymbol,
+                      isNarrow && {
+                        fontSize: Math.max(76, Math.round(width * 0.28)),
+                        lineHeight: Math.max(104, Math.round(width * 0.38)),
+                      },
+                    ]}
+                  >
+                    {displayedSymbol}
+                  </ClayText3D>
+                </View>
               );
             })()}
           </TouchableOpacity>
@@ -1238,7 +1310,7 @@ export default function LessonDetailScreen() {
             <View style={styles.celebrateStatsRow}>
               {finishedViaTracing && traceResult ? (
                 <View style={[styles.celebratePct, { flexDirection: 'row', alignItems: 'center', gap: 6 }]}>
-                  <TargetIcon size={20} color="#0077B6" strokeWidth={2.2} />
+                  <TargetIcon size={20} color={clayTones.sky.ink} strokeWidth={2.4} />
                   <Text style={styles.celebratePctText}>
                     {language === 'gu'
                       ? `${toGujDigits(traceResult.pct)}%`
@@ -1322,21 +1394,29 @@ const styles = StyleSheet.create({
     width: '100%',
     minHeight: 220,
   },
-  clayLetter: {
-    color: clayTones.coral.c,
-    textShadowColor: clayTones.coral.d,
-    textShadowOffset: { width: 3, height: 6 },
+  heroLetterCol: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clayTextBack: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     textShadowRadius: 0,
+  },
+  softGlow: {
+    position: 'absolute',
+    left: '50%',
   },
   heroArt: {
     alignItems: 'center',
     justifyContent: 'center',
   },
-  heroArtGlow: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    backgroundColor: 'rgba(255, 207, 69, 0.10)',
+  visualStage: {
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cardSparkleTop: {
     position: 'absolute',
@@ -1415,19 +1495,19 @@ const styles = StyleSheet.create({
     borderRadius: 46,
   },
   celebrateStarEarned: {
-    backgroundColor: '#FFF6D6',
-    borderColor: '#FFB703',
-    borderBottomColor: '#FB8500',
-    shadowColor: '#FFB703',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.7,
-    shadowRadius: 12,
-    elevation: 6,
+    backgroundColor: clayTones.yellow.c,
+    borderColor: clayTones.yellow.hi,
+    borderBottomColor: clayTones.yellow.d,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 8 },
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
+    elevation: 4,
   },
   celebrateStarEmpty: {
-    backgroundColor: '#F1F5F9',
-    borderColor: '#EFE7F8',
-    borderBottomColor: '#E3D8F1',
+    backgroundColor: '#F4EFFA',
+    borderColor: '#FFFFFF',
+    borderBottomColor: '#E6DCF2',
   },
   celebrateStarGlyph: {
     fontSize: 36,
@@ -1440,27 +1520,29 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   celebratePct: {
-    backgroundColor: '#E3F8FF',
+    backgroundColor: clayTones.sky.c,
     borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderWidth: 2,
-    borderColor: '#B5EAF7',
-    borderBottomWidth: 6,
-    borderBottomColor: '#68D7F2',
+    borderTopWidth: 2,
+    borderTopColor: clayTones.sky.hi,
+    borderBottomWidth: 5,
+    borderBottomColor: clayTones.sky.d,
   },
   celebratePctText: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: '#0077B6',
+    fontSize: 18,
+    fontWeight: '900',
+    color: clayTones.sky.ink,
   },
   celebrateCoins: {
-    backgroundColor: '#FFB703',
+    backgroundColor: clayTones.orange.c,
     borderRadius: 22,
     paddingHorizontal: 18,
     paddingVertical: 7,
+    borderTopWidth: 2,
+    borderTopColor: clayTones.orange.hi,
     borderBottomWidth: 5,
-    borderBottomColor: '#FB8500',
+    borderBottomColor: clayTones.orange.d,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -1468,7 +1550,7 @@ const styles = StyleSheet.create({
   celebrateCoinsText: {
     fontSize: 20,
     fontWeight: '900',
-    color: '#4A2500',
+    color: clayTones.orange.ink,
   },
   celebrateActions: {
     flexDirection: 'row',
@@ -1594,7 +1676,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#FFFFFF',
     borderBottomWidth: 8,
     borderBottomColor: '#E6DCF2',
-    minHeight: 300,
+    minHeight: 340,
     shadowColor: '#32235A',
     shadowOffset: { width: 4, height: 12 },
     shadowOpacity: 0.14,
@@ -1666,13 +1748,13 @@ const styles = StyleSheet.create({
   wordBox: {
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: 14,
-    paddingBottom: 6,
-    marginTop: 6,
-    marginBottom: 6,
+    paddingTop: 16,
+    paddingBottom: 4,
+    marginTop: 10,
+    marginBottom: 4,
     width: '100%',
-    borderTopWidth: 2,
-    borderTopColor: '#ECE6F6',
+    borderTopWidth: 2.5,
+    borderTopColor: '#E9E2F4',
     borderStyle: 'dashed',
   },
   wordBoxNarrow: {
@@ -1680,7 +1762,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   exampleWord: {
-    fontSize: 36,
+    fontSize: 40,
     fontWeight: '900',
     color: clayInk.ink,
     textAlign: 'center',
@@ -1689,8 +1771,8 @@ const styles = StyleSheet.create({
     includeFontPadding: true,
   },
   exampleWordNarrow: {
-    fontSize: 28,
-    lineHeight: 40,
+    fontSize: 30,
+    lineHeight: 42,
   },
   exampleMeaning: {
     fontSize: 18,

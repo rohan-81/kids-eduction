@@ -158,7 +158,7 @@ export const Remote3DImage: React.FC<Remote3DImageProps> = ({
   if (!loaded) {
     return (
       <View style={[style, styles.center, styles.clip]} testID="remote-image-loading">
-        {showStandIn ? fallback ?? <ActivityIndicator size="small" color="#94A3B8" /> : null}
+        {showStandIn ? fallback ?? <ActivityIndicator size="small" color="#A88BFF" /> : null}
         <ExpoImage
           source={resolvedSource as never}
           style={StyleSheet.absoluteFill}

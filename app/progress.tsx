@@ -8,14 +8,9 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
-import { clayTones, type ClayToneName } from '../src/theme/clayTheme';
+import { clayTones } from '../src/theme/clayTheme';
 
 /** Clay metric tile colours: face, rim light and the darker bottom lip. */
-const metricTile = (tone: ClayToneName) => ({
-  backgroundColor: clayTones[tone].c,
-  borderColor: clayTones[tone].hi,
-  borderBottomColor: clayTones[tone].d,
-});
 import { ClaySquash as TouchableOpacity } from '../src/components/stickers/ClaySquash';
 import { Image } from 'expo-image';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -44,6 +39,8 @@ import { webStyle } from '../src/utils/webStyle';
 import { formatChildName } from '../src/utils/nameTransliterator';
 import { shareWeeklyProgress } from '../src/utils/weeklyProgressShare';
 import type { AppRoute } from '../src/utils/navigationHelper';
+import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
+import { ClayBlock } from '../src/components/clay/ClayBlock';
 
 export default function ProgressScreen() {
   const router = useRouter();
@@ -86,7 +83,7 @@ export default function ProgressScreen() {
           backHref="/home"
         />
         <View style={styles.authLockContainer}>
-          <View style={[styles.authLockCard, shadows.card]}>
+          <ClayPanel tone={clayCream} radius={30} lip={8} style={styles.authLockOuter} faceStyle={styles.authLockCard}>
             <View style={styles.authLockIconWrap}>
               <Art.ChartArt size={62} />
             </View>
@@ -128,7 +125,7 @@ export default function ProgressScreen() {
                 {language === 'gu' ? 'નવું ખાતું બનાવો' : language === 'hi' ? 'नया खाता बनाएं' : 'Create Free Account'}
               </Text>
             </TouchableOpacity>
-          </View>
+          </ClayPanel>
         </View>
         <BottomNav activeTab="progress" />
       </SafeAreaView>
@@ -269,7 +266,7 @@ export default function ProgressScreen() {
           key: 'abc_en',
           done: englishDone,
           total: Math.max(englishLessons.length, 1),
-          color: '#3B82F6',
+          color: '#2D93D6',
           route: '/lessons?categoryId=en-alphabet',
         },
       ] satisfies SubjectProgressItem[]
@@ -301,7 +298,7 @@ export default function ProgressScreen() {
       key: 'gk',
       done: gkDone,
       total: Math.max(gkLessons.length, 1),
-      color: '#8B5CF6',
+      color: '#A88BFF',
       route: '/lessons?categoryId=gk',
     },
     {
@@ -389,7 +386,7 @@ export default function ProgressScreen() {
     { day: 'Mon', color: '#F59E0B', fill: '#FBBF24', track: '#FEF3C7', border: '#FDE68A' },
     { day: 'Tue', color: '#10B981', fill: '#34D399', track: '#D1FAE5', border: '#A7F3D0' },
     { day: 'Wed', color: '#06B6D4', fill: '#22D3EE', track: '#CFFAFE', border: '#A5F3FC' },
-    { day: 'Thu', color: '#8B5CF6', fill: '#A78BFA', track: '#EDE9FE', border: '#DDD6FE' },
+    { day: 'Thu', color: '#A88BFF', fill: '#A78BFA', track: '#EEE6FA', border: '#DDD6FE' },
     { day: 'Fri', color: '#EC4899', fill: '#F472B6', track: '#FCE7F3', border: '#FBCFE8' },
     { day: 'Sat', color: '#0284C7', fill: '#38BDF8', track: '#E0F2FE', border: '#BAE6FD' },
     { day: 'Sun', color: '#F97316', fill: '#FB923C', track: '#FFEDD5', border: '#FED7AA' },
@@ -497,7 +494,7 @@ export default function ProgressScreen() {
         )}
 
         {/* Child Header banner */}
-        <View style={[styles.summaryBanner, shadows.card]}>
+        <ClayPanel tone="yellow" radius={26} lip={7} style={styles.summaryOuter} faceStyle={styles.summaryBanner}>
           <View style={styles.bannerIconCircle}>
             <AppIcon name="certificate" size={38} />
           </View>
@@ -513,17 +510,11 @@ export default function ProgressScreen() {
                   : `You have completed ${completedCount} lessons and collected ${starsCount} stars!`}
             </Text>
           </View>
-        </View>
+        </ClayPanel>
 
         {/* 4 Stat Metric Cards (Screenshot 1 Clean White Card Style) */}
         <View style={styles.metricsGrid}>
-          <View
-            style={[
-              styles.metricCard,
-              isCompactPhone && styles.metricCardCompact,
-              metricTile('green'),
-            ]}
-          >
+          <ClayBlock tone="green" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
             <View style={styles.metricIconBubble}>
               <AppIcon name="counting" size={32} language={language} />
             </View>
@@ -531,15 +522,9 @@ export default function ProgressScreen() {
             <Text style={[styles.metricLabel, { color: clayTones.green.ink }]}>
               {language === 'gu' ? 'પૂર્ણ પાઠ' : language === 'hi' ? 'पूरे पाठ' : 'Lessons Done'}
             </Text>
-          </View>
+          </ClayBlock>
 
-          <View
-            style={[
-              styles.metricCard,
-              isCompactPhone && styles.metricCardCompact,
-              metricTile('yellow'),
-            ]}
-          >
+          <ClayBlock tone="yellow" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
             <View style={styles.metricIconBubble}>
               <AppIcon name="star" size={32} />
             </View>
@@ -547,15 +532,9 @@ export default function ProgressScreen() {
             <Text style={[styles.metricLabel, { color: clayTones.yellow.ink }]}>
               {language === 'gu' ? 'કુલ તારા' : language === 'hi' ? 'कुल सितारे' : 'Stars Won'}
             </Text>
-          </View>
+          </ClayBlock>
 
-          <View
-            style={[
-              styles.metricCard,
-              isCompactPhone && styles.metricCardCompact,
-              metricTile('orange'),
-            ]}
-          >
+          <ClayBlock tone="orange" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
             <View style={styles.metricIconBubble}>
               <AppIcon name="fire" size={32} />
             </View>
@@ -565,15 +544,9 @@ export default function ProgressScreen() {
             <Text style={[styles.metricLabel, { color: clayTones.orange.ink }]}>
               {language === 'gu' ? 'દૈનિક સ્ટ્રીક' : language === 'hi' ? 'दैनिक स्ट्रीक' : 'Active Streak'}
             </Text>
-          </View>
+          </ClayBlock>
 
-          <View
-            style={[
-              styles.metricCard,
-              isCompactPhone && styles.metricCardCompact,
-              metricTile('sky'),
-            ]}
-          >
+          <ClayBlock tone="sky" radius={24} lip={6} style={styles.metricOuter} faceStyle={[styles.metricCard, isCompactPhone && styles.metricCardCompact]}>
             <View style={styles.metricIconBubble}>
               <AppIcon name="brain" size={32} />
             </View>
@@ -587,11 +560,11 @@ export default function ProgressScreen() {
             <Text style={[styles.metricLabel, { color: clayTones.sky.ink }]}>
               {language === 'gu' ? 'કુલ શીખવાનો સમય' : language === 'hi' ? 'कुल सीखने का समय' : 'Total Learning Time'}
             </Text>
-          </View>
+          </ClayBlock>
         </View>
 
         {/* Weekly Activity Tracker - Unique Kids-Friendly 3D Design */}
-        <View style={[styles.cardSection, isCompactPhone && styles.cardSectionCompact, styles.weeklyCardSection, shadows.card]}>
+        <ClayPanel radius={28} lip={7} style={styles.sectionOuter} faceStyle={[styles.cardSection, isCompactPhone && styles.cardSectionCompact]}>
           <View style={styles.weeklyHeaderRow}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <View style={styles.weeklyTitleBadgeRow}>
@@ -622,7 +595,7 @@ export default function ProgressScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={accessibilityText(language, "Share weekly progress summary")}
               >
-                <ShareIcon size={15} color="#6D28D9" strokeWidth={2.2} />
+                <ShareIcon size={15} color="#7457DA" strokeWidth={2.2} />
                 <Text style={[styles.todayPillText, styles.weeklyShareChipText]}>
                   {shareFeedback || (language === 'gu' ? 'શેર' : language === 'hi' ? 'शेयर' : 'Share')}
                 </Text>
@@ -682,8 +655,8 @@ export default function ProgressScreen() {
                         styles.barTrack,
                         isNarrow && styles.barTrackNarrow,
                         {
-                          backgroundColor: d.isFuture ? '#F8FAFC' : d.theme.track,
-                          borderColor: d.isFuture ? '#E2E8F0' : d.theme.border,
+                          backgroundColor: d.isFuture ? '#FFFFFF' : d.theme.track,
+                          borderColor: d.isFuture ? '#EEE6FA' : d.theme.border,
                         },
                         d.isFuture && styles.barTrackFuture,
                         d.isToday && styles.barTrackToday,
@@ -695,7 +668,7 @@ export default function ProgressScreen() {
                             styles.barFill,
                             {
                               height: `${fillPercent}%`,
-                              backgroundColor: d.isToday ? '#0284C7' : d.active ? d.theme.fill : '#CBD5E1',
+                              backgroundColor: d.isToday ? '#0284C7' : d.active ? d.theme.fill : '#D9CCEC',
                               borderTopColor: d.isToday ? '#38BDF8' : d.theme.border,
                             },
                           ]}
@@ -776,10 +749,10 @@ export default function ProgressScreen() {
               </View>
             </View>
           </View>
-        </View>
+        </ClayPanel>
 
         {/* Subject-Wise Mastery Progress */}
-        <View style={[styles.cardSection, isCompactPhone && styles.cardSectionCompact, shadows.card]}>
+        <ClayPanel tone={clayCream} radius={28} lip={7} style={styles.sectionOuter} faceStyle={[styles.cardSection, isCompactPhone && styles.cardSectionCompact]}>
           <Text style={styles.sectionTitle}>
             {language === 'gu' ? 'વિષયવાર નિપુણતા' : language === 'hi' ? 'विषयवार दक्षता' : 'Subject-Wise Progress'}
           </Text>
@@ -795,7 +768,7 @@ export default function ProgressScreen() {
                     styles.subjectCardItem,
                     isCompactPhone && styles.subjectCardItemCompact,
                     webStyle({
-                      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
+                      boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.7), 3px 8px 12px rgba(50,35,90,0.10)',
                       cursor: 'pointer',
                     }),
                   ]}
@@ -860,7 +833,7 @@ export default function ProgressScreen() {
               );
             })}
           </View>
-        </View>
+        </ClayPanel>
 
         {/* Parents Dashboard Link */}
         <TouchableOpacity
@@ -879,7 +852,7 @@ export default function ProgressScreen() {
               {language === 'gu' ? 'સ્ક્રીન ટાઈમ મર્યાદા અને સિક્યોરિટી પિન' : language === 'hi' ? 'स्क्रीन समय सीमा और पिन नियंत्रण' : 'Screen time limits, eye care & detailed certificates'}
             </Text>
           </View>
-          <Glyph name="next" size={17} color={'#2563EB'} strokeWidth={3} />
+          <Glyph name="next" size={17} color={'#2F7FC8'} strokeWidth={3} />
         </TouchableOpacity>
 
         <View style={{ height: 90 }} />
@@ -910,23 +883,12 @@ const styles = StyleSheet.create({
   containerCompact: {
     paddingHorizontal: 12,
   },
-  summaryBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 18,
-    marginBottom: 18,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  summaryBanner: { flexDirection: 'row', alignItems: 'center', padding: 18 },
   bannerIconCircle: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#E8F7FF',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
@@ -954,32 +916,8 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     fontWeight: '500',
   },
-  metricsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: 20,
-  },
-  metricCard: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: '45%',
-    minWidth: 125,
-    padding: 16,
-    borderColor: '#EFE7F8',
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    shadowColor: '#2B2757',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    elevation: 3,
-    // design system: clay
-    borderRadius: 24,
-    borderWidth: 2,
-    ...clayShadow(2),
-    borderBottomWidth: 7,
-  },
+  metricsGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
+  metricCard: { padding: 16, alignItems: 'center' },
   metricCardCompact: {
     padding: 12,
   },
@@ -987,51 +925,19 @@ const styles = StyleSheet.create({
     fontSize: 24,
     marginBottom: 4,
   },
-  metricVal: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 2,
-    letterSpacing: -0.3,
-    textAlign: 'center',
-  },
-  metricIconBubble: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.88)',
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(0,0,0,0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
-  },
+  metricVal: { fontSize: 26, fontWeight: '900', color: '#2B2757', marginBottom: 2, textAlign: 'center' },
+  metricIconBubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.92)', borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.10)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   metricLabel: {
     fontSize: 15,
     fontWeight: '900',
     color: '#5F5A8E',
     textAlign: 'center',
   },
-  cardSection: {
-    backgroundColor: '#FFFFFF',
-    padding: 18,
-    marginBottom: 18,
-    borderColor: '#EFE7F8',
-    // design system: clay
-    borderRadius: kidRadii.card,
-    borderWidth: 1.5,
-    ...clayShadow(2),
-  },
+  cardSection: { padding: 18 },
   cardSectionCompact: {
     padding: 14,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 3,
-    letterSpacing: -0.2,
-  },
+  sectionTitle: { fontSize: 22, fontWeight: '900', color: '#2B2757', marginBottom: 4 },
   sectionSub: {
     fontSize: 15,
     color: '#5F5A8E',
@@ -1068,7 +974,7 @@ const styles = StyleSheet.create({
     borderColor: '#FDE68A',
   },
   targetGoalPillText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: '#92400E',
   },
@@ -1092,12 +998,12 @@ const styles = StyleSheet.create({
     borderBottomColor: '#67CAFE',
   },
   weeklyShareChip: {
-    backgroundColor: '#EDE9FE',
+    backgroundColor: '#EEE6FA',
     borderColor: '#C4B5FD',
     gap: 6,
   },
   weeklyShareChipText: {
-    color: '#6D28D9',
+    color: '#7457DA',
   },
   todayDot: {
     width: 7,
@@ -1152,7 +1058,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   todayStarBadgeGlyph: {
-    fontSize: 14,
+    fontSize: 15,
   },
   miniActiveDot: {
     width: 7,
@@ -1225,7 +1131,7 @@ const styles = StyleSheet.create({
     minWidth: 34,
     alignItems: 'center',
     borderRadius: 8,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F1FF',
   },
   timePillToday: {
     backgroundColor: '#0284C7',
@@ -1236,7 +1142,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   dayMins: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#5F5A8E',
     fontWeight: '700',
   },
@@ -1270,11 +1176,11 @@ const styles = StyleSheet.create({
   weeklyFooterDivider: {
     width: 1,
     height: 30,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: '#EEE6FA',
     marginHorizontal: 12,
   },
   weeklyFooterLabel: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#5F5A8E',
     marginBottom: 2,
@@ -1298,46 +1204,13 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#0284C7',
   },
-  subjectList: {
-    gap: 16,
-  },
-  subjectCardItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 16,
-    borderColor: '#F1EDFF',
-    marginBottom: 4,
-    overflow: 'hidden',
-    ...(webStyle({
-      boxShadow: '0 8px 24px rgba(128, 98, 245, 0.08), 0 2px 6px rgba(120, 72, 32, 0.03)',
-      cursor: 'pointer',
-    })),
-    // design system: clay
-    borderRadius: kidRadii.card,
-    borderWidth: 1.5,
-    ...clayShadow(2),
-  },
+  subjectList: { gap: 12 },
+  subjectCardItem: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', padding: 14, borderRadius: 24, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#EAD6B8', overflow: 'hidden' },
   subjectCardItemCompact: {
     padding: 12,
     borderRadius: 20,
   },
-  subjectIconBox: {
-    width: 60,
-    height: 60,
-    borderRadius: 20,
-    flexShrink: 0,
-    backgroundColor: '#F5F3FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#EAE6F8',
-    ...(webStyle({
-      boxShadow: 'inset 0 2px 4px rgba(255, 255, 255, 0.8), 0 2px 4px rgba(120, 72, 32, 0.03)',
-    })),
-    borderBottomWidth: 6,
-    borderBottomColor: '#B3A4E7',
-  },
+  subjectIconBox: { width: 58, height: 58, borderRadius: 29, flexShrink: 0, backgroundColor: '#FFF4E2', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#F0DDBD' },
   subjectIconBoxCompact: {
     width: 48,
     height: 48,
@@ -1353,14 +1226,7 @@ const styles = StyleSheet.create({
   subjectInfoColCompact: {
     marginHorizontal: 10,
   },
-  subjectTitleText: {
-    fontSize: 16.5,
-    fontWeight: '700',
-    color: '#2B2757',
-    marginBottom: 2,
-    letterSpacing: -0.2,
-    flexShrink: 1,
-  },
+  subjectTitleText: { fontSize: 17, fontWeight: '900', color: '#2B2757', marginBottom: 2, flexShrink: 1 },
   subjectTitleTextCompact: {
     fontSize: 15,
     lineHeight: 20,
@@ -1432,20 +1298,7 @@ const styles = StyleSheet.create({
       boxShadow: '0 4px 14px rgba(16, 185, 129, 0.4)',
     })),
   },
-  parentGateBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F8FAFC',
-    padding: 16,
-    borderWidth: 1.5,
-    borderColor: '#E3D8F1',
-    // design system: clay
-    minHeight: 52,
-    borderRadius: kidRadii.pill,
-    justifyContent: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
-  },
+  parentGateBtn: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', padding: 16, borderWidth: 2, borderColor: '#FFFFFF', minHeight: 56, borderRadius: 24, justifyContent: 'center', borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
   parentGateTextCol: {
     flex: 1,
     minWidth: 0,
@@ -1463,7 +1316,7 @@ const styles = StyleSheet.create({
   },
   parentGateArrow: {
     fontSize: 16,
-    color: '#2563EB',
+    color: '#2F7FC8',
     fontWeight: '700',
   },
   authLockContainer: {
@@ -1471,25 +1324,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
-    backgroundColor: '#F8FAFC',
-  },
-  authLockCard: {
     backgroundColor: '#FFFFFF',
-    padding: 28,
-    alignItems: 'center',
-    maxWidth: 420,
-    width: '100%',
-    borderColor: '#EFE7F8',
-    // design system: clay
-    borderRadius: kidRadii.card,
-    borderWidth: 1.5,
-    ...clayShadow(2),
   },
+  authLockCard: { padding: 28, alignItems: 'center' },
   authLockIconWrap: {
     width: 90,
     height: 90,
     borderRadius: 45,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: '#F1EDFF',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -1547,7 +1389,7 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(15, 23, 42, 0.22)',
   },
   authLockRegisterBtnText: {
-    color: '#7C3AED',
+    color: '#7457DA',
     fontSize: 15,
     fontWeight: '500',
   },
@@ -1574,7 +1416,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   guestProgressSub: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#92400E',
     lineHeight: 18,
     fontWeight: '700',
@@ -1597,4 +1439,8 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '900',
   },
+  summaryOuter: { marginBottom: 18 },
+  metricOuter: { flexGrow: 1, flexShrink: 1, flexBasis: '45%', minWidth: 125 },
+  sectionOuter: { marginBottom: 18 },
+  authLockOuter: { maxWidth: 420, width: '100%' },
 });

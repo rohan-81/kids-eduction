@@ -15,7 +15,7 @@ import { rhymeAudioService } from '../services/rhymeAudioService';
 import { useApp } from '../context/AppContext';
 import { KidModal, ParentGateModal, Glyph } from './fun';
 import { ClayButton } from './clay/ClayButton';
-import { kidTones, kidPalette } from '../theme/kidTheme';
+import { clayInk, clayTints, clayTones } from '../theme/clayTheme';
 import { formatNumberDigits } from '../utils/languageData';
 import { AppLanguage } from '../types';
 import * as Art from './art3d/Art3D';
@@ -149,7 +149,7 @@ export const ScreenWellnessOverlay: React.FC = () => {
         </View>
         <View style={styles.steps}>
           {STRETCHES.map((s, i) => (
-            <View key={i} style={[styles.step, { backgroundColor: i % 2 === 0 ? kidTones.lavender.tint : kidTones.sky.tint }]}>
+            <View key={i} style={[styles.step, i % 2 === 0 ? styles.stepPurple : styles.stepSky]}>
               <View style={styles.stepEmoji}>{React.createElement(STEP_ART[s.emoji] ?? Art.StarArt, { size: 36 })}</View>
               <Text style={styles.stepText}>{tr(lang, s.text)}</Text>
             </View>
@@ -195,9 +195,9 @@ export const ScreenWellnessOverlay: React.FC = () => {
           size="sm"
           style={styles.fullBtn}
           onPress={() => setShowParentGate(true)}
-          icon={<Glyph name="lock" size={18} color={kidPalette.inkSoft} />}
+          icon={<Glyph name="lock" size={18} color={clayInk.sub} />}
           title={tr(lang, { gu: 'વાલી: +૧૫ મિનિટ', hi: 'अभिभावक: +१५ मिनट', en: 'Grown-up: +15 min' })}
-          textStyle={{ color: kidPalette.inkSoft }}
+          textStyle={{ color: clayInk.sub }}
         />
       </KidModal>
 
@@ -219,20 +219,20 @@ export const ScreenWellnessOverlay: React.FC = () => {
             <Svg width="100%" height="100%">
               <Defs>
                 <LinearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0%" stopColor="#0B132B" stopOpacity="1" />
-                  <Stop offset="50%" stopColor="#1C2541" stopOpacity="1" />
-                  <Stop offset="100%" stopColor="#3A506B" stopOpacity="1" />
+                  <Stop offset="0%" stopColor="#231E52" stopOpacity="1" />
+                  <Stop offset="50%" stopColor="#3B3184" stopOpacity="1" />
+                  <Stop offset="100%" stopColor="#6B5BC0" stopOpacity="1" />
                 </LinearGradient>
               </Defs>
               <Rect width="100%" height="100%" fill="url(#nightSkyGrad)" />
               {/* Twinkling ambient stars */}
-              <Circle cx="15%" cy="18%" r="3.5" fill="#FEF08A" fillOpacity="0.85" />
-              <Circle cx="85%" cy="14%" r="4" fill="#FEF08A" fillOpacity="0.9" />
+              <Circle cx="15%" cy="18%" r="3.5" fill="#FFE48A" fillOpacity="0.85" />
+              <Circle cx="85%" cy="14%" r="4" fill="#FFE48A" fillOpacity="0.9" />
               <Circle cx="78%" cy="28%" r="2.5" fill="#FFFFFF" fillOpacity="0.75" />
               <Circle cx="22%" cy="42%" r="2" fill="#FFFFFF" fillOpacity="0.6" />
-              <Circle cx="90%" cy="56%" r="3" fill="#FEF08A" fillOpacity="0.7" />
+              <Circle cx="90%" cy="56%" r="3" fill="#FFE48A" fillOpacity="0.7" />
               <Circle cx="12%" cy="75%" r="3" fill="#FFFFFF" fillOpacity="0.65" />
-              <Circle cx="82%" cy="85%" r="2.5" fill="#FEF08A" fillOpacity="0.8" />
+              <Circle cx="82%" cy="85%" r="2.5" fill="#FFE48A" fillOpacity="0.8" />
             </Svg>
           </View>
 
@@ -288,9 +288,9 @@ export const ScreenWellnessOverlay: React.FC = () => {
                 size="sm"
                 style={styles.fullBtn}
                 onPress={() => setShowParentGate(true)}
-                icon={<Glyph name="lock" size={18} color={kidPalette.inkSoft} />}
+                icon={<Glyph name="lock" size={18} color={clayInk.sub} />}
                 title={tr(lang, { gu: 'વાલી: અનલોક કરો / +૧૫ મિનિટ', hi: 'अभिभावक: अनलॉक / +१५ मिनट', en: 'Grown-up: Unlock / +15 min' })}
-                textStyle={{ color: kidPalette.inkSoft }}
+                textStyle={{ color: clayInk.sub }}
               />
             </View>
           </View>
@@ -313,31 +313,46 @@ export const ScreenWellnessOverlay: React.FC = () => {
   );
 };
 
+const chip = (tone: 'green' | 'yellow') => ({
+  backgroundColor: clayTints[tone],
+  borderRadius: 18,
+  borderTopWidth: 1.5,
+  borderTopColor: '#FFFFFF',
+  borderBottomWidth: 4,
+  borderBottomColor: clayTones[tone].hi,
+  paddingHorizontal: 14,
+  paddingVertical: 5,
+});
+
 const styles = StyleSheet.create({
-  ruleChip: {
-    backgroundColor: kidTones.mint.tint,
-    borderColor: kidTones.mint.tintBorder,
-    borderWidth: 2,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
+  ruleChip: chip('green'),
   ruleChipText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: kidTones.mint.text,
+    fontWeight: '900',
+    color: clayTones.green.ink,
   },
   steps: {
     width: '100%',
-    gap: 8,
+    gap: 10,
   },
   step: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderRadius: 18,
+    borderRadius: 20,
     paddingHorizontal: 14,
     paddingVertical: 10,
+    borderTopWidth: 1.5,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 4,
+  },
+  stepPurple: {
+    backgroundColor: clayTints.purple,
+    borderBottomColor: clayTones.purple.hi,
+  },
+  stepSky: {
+    backgroundColor: clayTints.sky,
+    borderBottomColor: clayTones.sky.hi,
   },
   stepEmoji: {
     width: 36,
@@ -345,22 +360,15 @@ const styles = StyleSheet.create({
   },
   stepText: {
     flex: 1,
-    fontSize: 15.5,
-    fontWeight: '700',
-    color: kidPalette.ink,
+    fontSize: 16,
+    fontWeight: '800',
+    color: clayInk.ink,
   },
-  limitChip: {
-    backgroundColor: kidTones.sun.tint,
-    borderColor: kidTones.sun.tintBorder,
-    borderWidth: 2,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
+  limitChip: chip('yellow'),
   limitChipText: {
     fontSize: 15,
-    fontWeight: '500',
-    color: kidTones.sun.text,
+    fontWeight: '900',
+    color: clayTones.yellow.ink,
   },
   fullBtn: {
     width: '100%',
@@ -370,74 +378,69 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: '#0B132B',
+    backgroundColor: '#2B2757',
   },
   bedtimeCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFF9F0',
+    backgroundColor: '#FFF6E8',
     borderRadius: 32,
     padding: 28,
     alignItems: 'center',
     borderWidth: 2,
     borderColor: '#FFFFFF',
     borderBottomWidth: 8,
-    borderBottomColor: '#E8D3B4',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.22,
-    shadowRadius: 18,
+    borderBottomColor: '#E2C9A4',
+    shadowColor: '#140F33',
+    shadowOffset: { width: 4, height: 14 },
+    shadowOpacity: 0.3,
+    shadowRadius: 22,
     elevation: 12,
   },
   moonWrap: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: '#EFF6FF',
-    borderWidth: 3,
-    borderColor: '#BFDBFE',
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: clayTones.purple.hi,
+    borderWidth: 4,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 8,
+    borderBottomColor: clayTones.purple.d,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -48,
+    marginTop: -54,
     marginBottom: 16,
-    shadowColor: '#3B82F6',
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#140F33',
+    shadowOffset: { width: 2, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 10,
-    elevation: 6,
-    borderBottomWidth: 6,
-    borderBottomColor: '#6CADFE',
+    elevation: 8,
   },
   bedtimeTitle: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: '900',
-    color: '#2B2757',
+    color: clayInk.ink,
     textAlign: 'center',
     marginBottom: 10,
   },
   bedtimeDesc: {
-    fontSize: 15,
+    fontSize: 16,
     fontWeight: '700',
-    color: '#5F5A8E',
+    color: clayInk.sub,
     textAlign: 'center',
-    lineHeight: 22,
+    lineHeight: 24,
     marginBottom: 20,
   },
   bedtimeStatChip: {
-    backgroundColor: '#FEF3C7',
-    borderWidth: 2,
-    borderColor: '#FDE68A',
-    borderRadius: 20,
+    ...chip('yellow'),
     paddingHorizontal: 16,
     paddingVertical: 8,
     marginBottom: 24,
-    borderBottomWidth: 6,
-    borderBottomColor: '#FED636',
   },
   bedtimeStatText: {
     fontSize: 15,
-    fontWeight: '700',
-    color: '#B45309',
+    fontWeight: '900',
+    color: clayTones.yellow.ink,
   },
   bedtimeActions: {
     width: '100%',

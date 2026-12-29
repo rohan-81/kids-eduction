@@ -42,7 +42,7 @@ const CHEST_REWARD = { coins: 50, water: 5, stars: 3 };
 const MISSIONS_TO_UNLOCK = 2;
 const MISSION_COLORS = [
   { fill: '#DDF3FF', edge: '#5CC6FF', ink: '#0B4A75', btn: '#2D93D6', btnLip: '#1F6FA8' },
-  { fill: '#ECE5FF', edge: '#A88BFF', ink: '#3A2A85', btn: '#7457DA', btnLip: '#5539B8' },
+  { fill: '#FFE1EA', edge: '#FF8DB0', ink: '#7A1840', btn: '#F57FA3', btnLip: '#D95C86' },
   { fill: '#E3F7DE', edge: '#7FD86C', ink: '#1F5A14', btn: '#46A835', btnLip: '#2F7F22' },
   { fill: '#FFEBCB', edge: '#FFB547', ink: '#6B3300', btn: '#D98318', btnLip: '#A85F08' },
 ];
@@ -323,11 +323,11 @@ export default function MissionsScreen() {
 
             return (
               <View key={m.id} style={[styles.missionCard, wide && styles.missionCardWide,
-                { backgroundColor: tone.fill, borderBottomColor: tone.edge }, isDone && styles.missionCardDone]}>
+                { backgroundColor: '#FFFFFF', borderBottomColor: tone.edge }, isDone && styles.missionCardDone]}>
                 <View style={styles.missionLeftCol}>
-                  <View style={styles.missionIcon}>{React.createElement(MISSION_ART[m.icon] ?? Art.StarArt, { size: 44 })}</View>
+                  <View style={[styles.missionIcon, { backgroundColor: isDone ? '#ECFBE6' : tone.fill }]}>{React.createElement(MISSION_ART[m.icon] ?? Art.StarArt, { size: 44 })}</View>
                   <View style={styles.missionTexts}>
-                    <Text style={[styles.missionCardTitle, { color: tone.ink }]}>
+                    <Text style={[styles.missionCardTitle, { color: '#2B2757' }]}>
                       {getMissionTitle(m)}
                     </Text>
                     <CoinLabel size={16} iconAfter textStyle={styles.missionRewardText}>
@@ -389,9 +389,9 @@ export default function MissionsScreen() {
             { emoji: '💧', n: CHEST_REWARD.water, label: activeLang === 'en' ? 'Water' : activeLang === 'hi' ? 'पानी' : 'પાણી', tone: kidTones.sky },
             { emoji: '⭐', n: CHEST_REWARD.stars, label: activeLang === 'en' ? 'Stars' : activeLang === 'hi' ? 'सितारे' : 'તારા', tone: kidTones.lavender },
           ].map((r) => (
-            <View key={r.emoji} style={[styles.chestToken, { backgroundColor: r.tone.tint, borderColor: r.tone.tintBorder, borderBottomColor: r.tone.fill }]}>
+            <View key={r.emoji} style={[styles.chestToken, { backgroundColor: '#FFFFFF', borderTopColor: '#FFFFFF', borderBottomColor: r.tone.fill }]}>
               {r.emoji === 'coin' ? <GoldCoinIcon size={34} /> : React.createElement(MISSION_ART[r.emoji] ?? Art.StarArt, { size: 38 })}
-              <Text style={[styles.chestTokenValue, { color: r.tone.text }]}>+{formatNumberDigits(r.n, activeLang)}</Text>
+              <Text style={[styles.chestTokenValue, { color: '#2B2757' }]}>+{formatNumberDigits(r.n, activeLang)}</Text>
               <Text style={styles.chestTokenLabel}>{r.label}</Text>
             </View>
           ))}
@@ -427,29 +427,29 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     paddingVertical: 10,
-    borderRadius: 20,
-    borderWidth: 2,
+    borderRadius: 22,
+    borderTopWidth: 2,
     borderBottomWidth: 6,
   },
   chestTokenValue: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 20,
+    fontWeight: '900',
   },
   chestTokenLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '800',
     color: kidPalette.inkMuted,
   },
   chestHeroCard: {
-    backgroundColor: '#7457DA',
+    backgroundColor: '#5CC6FF',
     borderRadius: 32,
     padding: 17,
     alignItems: 'center',
     gap: 12,
-    borderWidth: 2,
-    borderColor: '#A88BFF',
+    borderTopWidth: 2,
+    borderTopColor: '#8ED7FF',
     borderBottomWidth: 9,
-    borderBottomColor: '#5539B8',
+    borderBottomColor: '#2D93D6',
     marginBottom: 22,
     shadowColor: '#32235A',
     shadowOffset: { width: 4, height: 14 },
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   chestHeroWide: { flexDirection: 'row', minHeight: 244, padding: 24, gap: 34 },
   chestArt: { width: 144, height: 116, justifyContent: 'center', alignItems: 'center' },
   chestArtWide: { width: 229, height: 200 },
-  chestHalo: { position: 'absolute', width: '82%', aspectRatio: 1, borderRadius: 130, borderWidth: 3, borderColor: '#C3B0FF', backgroundColor: '#8F73F0' },
+  chestHalo: { position: 'absolute', width: '82%', aspectRatio: 1, borderRadius: 130, borderWidth: 3, borderColor: 'rgba(255,255,255,0.7)', backgroundColor: 'rgba(255,255,255,0.28)' },
   gift: { width: '89%', height: '100%' },
   chestKey: { position: 'absolute', bottom: 0, right: 0, padding: 1, borderRadius: 30, backgroundColor: '#FFE7AA' },
   chestCopy: { alignItems: 'center', gap: 10, minWidth: 0, alignSelf: 'stretch' },
@@ -468,16 +468,19 @@ const styles = StyleSheet.create({
   chestTitle: {
     fontSize: 25,
     fontWeight: '900',
-    color: '#FFF7E3',
+    color: '#FFFFFF',
+    textShadowColor: '#2D93D6',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 1,
   },
   chestTitleWide: { fontSize: 34 },
   chestSubtitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#F2E6FF',
+    color: '#FFFFFF',
   },
   unlockProgress: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  unlockSegment: { width: 48, height: 12, borderRadius: 6, backgroundColor: '#5539B8' },
+  unlockSegment: { width: 48, height: 14, borderRadius: 7, backgroundColor: 'rgba(255,255,255,0.55)', borderBottomWidth: 3, borderBottomColor: 'rgba(11,74,117,0.18)' },
   unlockSegmentFilled: { backgroundColor: '#FFD84A' },
   unlockCount: { fontSize: 15, color: '#FFFFFF', fontWeight: '800' },
   openChestBtn: {
@@ -495,9 +498,9 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   openChestBtnDisabled: {
-    backgroundColor: '#5F45C8',
-    borderTopColor: '#8A70EE',
-    borderBottomColor: '#4A33A6',
+    backgroundColor: '#FFFFFF',
+    borderTopColor: '#FFFFFF',
+    borderBottomColor: '#B9DDF5',
   },
   openChestBtnCompleted: {
     backgroundColor: '#A5E496',
@@ -509,7 +512,7 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '900',
   },
-  openChestBtnTextLocked: { color: '#FFF1D6' },
+  openChestBtnTextLocked: { color: '#0B4A75' },
   progressHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -553,7 +556,7 @@ const styles = StyleSheet.create({
   },
   missionCardWide: { flexBasis: '47%', flexGrow: 1, minHeight: 105, padding: 15 },
   missionCardDone: {
-    backgroundColor: '#E3F7DE',
+    backgroundColor: '#F4FDF0',
     borderBottomColor: '#46A835',
   },
   missionLeftCol: {

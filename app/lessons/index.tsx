@@ -25,7 +25,8 @@ import { LESSONS, getLessonsByCategory, getLessonAudio, getLessonDisplayLabels }
 import { LessonItem } from '../../src/types';
 import { apiService } from '../../src/services/apiService';
 import { getLessonImageSource } from '../../src/utils/imageHelper';
-import { ImageFrame } from '../../src/components/clay';
+import { ImageFrame, ClayProgressBar, ClaySparkle } from '../../src/components/clay';
+import { clayTones, clayInk, clayButtonFace, clayButtonText, type ClayToneName } from '../../src/theme/clayTheme';
 import { claySurface, kidRadii, kidBackdrops } from '../../src/theme/kidTheme';
 import { renderGKCardVisual, formatGKCardTitle } from '../../src/components/GKCardVisuals';
 import { renderMathCardVisual } from '../../src/components/MathCardVisuals';
@@ -105,6 +106,20 @@ import type { ImageAsset } from '../../src/utils/remoteAssets';
 
 
 // A2 Toy-box Clay tile palette: coloured clay face (bg), darker lip (border), white name plate.
+/** Maps the old category accent hex codes onto the A2 clay palette (visual only). */
+const ACCENT_TO_CLAY: Record<string, ClayToneName> = {
+  '#059669': 'green', '#16A34A': 'green', '#0D9488': 'teal',
+  '#EA580C': 'orange', '#D97706': 'yellow', '#B45309': 'orange',
+  '#2563EB': 'sky', '#0284C7': 'sky',
+  '#7C3AED': 'purple', '#E11D48': 'pink', '#DC2626': 'coral',
+};
+const accentTone = (hex?: string): ClayToneName => (hex && ACCENT_TO_CLAY[hex.toUpperCase()]) || 'purple';
+/** Readable count-badge text for a clay tone (coral's own ink is white). */
+const badgeInk = (hex?: string): string => {
+  const t = accentTone(hex);
+  return t === 'coral' ? clayTones.coral.d : clayTones[t].ink;
+};
+
 export const CARD_PASTEL_THEMES = [
   { bg: '#5CC6FF', border: '#2D93D6', text: '#0B4A75', pillBg: 'rgba(255,255,255,0.9)', pillText: '#2D93D6', hi: '#8ED7FF' }, // Sky
   { bg: '#FFB547', border: '#D98318', text: '#6B3300', pillBg: 'rgba(255,255,255,0.9)', pillText: '#C26E0A', hi: '#FFCE85' }, // Orange
@@ -447,7 +462,7 @@ const LessonGridCard = React.memo<LessonGridCardProps>(({
 
     return (
       <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 64, marginVertical: 2 }}>
-        <Text style={styles.symbolText3D}>{displaySymbol}</Text>
+        <Text style={[styles.symbolText3D, { textShadowColor: cardTheme.border }]}>{displaySymbol}</Text>
       </View>
     );
   };
@@ -1627,17 +1642,11 @@ export default function CategoryLessonsScreen() {
 
             {/* Visual Progress Bar Track with Stars */}
             <View style={styles.progressSection}>
-              <View style={styles.progressTrack}>
-                <View
-                  style={[
-                    styles.progressFill,
-                    {
-                      width: `${Math.min(100, Math.max(0, activePercent))}%`,
-                      backgroundColor: catTheme.accent,
-                    },
-                  ]}
-                />
-              </View>
+              <ClayProgressBar
+                tone={accentTone(catTheme.accent)}
+                height={14}
+                progress={Math.min(100, Math.max(0, activePercent)) / 100}
+              />
               <View style={styles.progressInfoRow}>
                 <Text style={styles.progressText}>
                   {language === 'gu'
@@ -1652,17 +1661,23 @@ export default function CategoryLessonsScreen() {
 
           {/* Right Column: 3D Illustration & Percentage Ring */}
           <View style={styles.heroRightBadge}>
+            <View pointerEvents="none" style={styles.heroSparkle}>
+              <ClaySparkle size={16} color={clayTones.yellow.c} />
+            </View>
             <View
               style={[
                 styles.emojiCircle,
-                { backgroundColor: '#FFFFFF', borderColor: 'rgba(0,0,0,0.06)' },
-                shadows.soft,
+                {
+                  backgroundColor: clayTones[accentTone(catTheme.accent)].hi,
+                  borderColor: '#FFFFFF',
+                  borderBottomColor: clayTones[accentTone(catTheme.accent)].d,
+                },
               ]}
             >
               {renderCategoryBadgeIcon(currentCategory.id, 46, subcategoryId || activeTopicTab, mathOperation)}
             </View>
-            <View style={[styles.percentPill, { backgroundColor: catTheme.accent }, shadows.soft]}>
-              <Text style={styles.percentText}>
+            <View style={[styles.percentPill, clayButtonFace(accentTone(catTheme.accent), 14)]}>
+              <Text style={[styles.percentText, clayButtonText(accentTone(catTheme.accent))]}>
                 {formatNumberDigits(activePercent, language)}%
               </Text>
             </View>
@@ -1704,12 +1719,8 @@ export default function CategoryLessonsScreen() {
                         style={[
                           styles.mathOpButton,
                           isSelected
-                            ? [
-                              styles.mathOpButtonActive,
-                              { backgroundColor: op.accentColor, borderColor: op.accentColor },
-                            ]
-                            : { borderColor: op.accentColor + '55', backgroundColor: '#FFFFFF' },
-                          shadows.soft,
+                            ? clayButtonFace(accentTone(op.accentColor), 25)
+                            : styles.mathOpButtonIdle,
                         ]}
                         onPress={() => {
                           soundEffects.playBubblePop();
@@ -1721,7 +1732,7 @@ export default function CategoryLessonsScreen() {
                         <Text
                           style={[
                             styles.mathOpText,
-                            isSelected ? styles.mathOpTextActive : { color: '#2B2757' },
+                            isSelected ? clayButtonText(accentTone(op.accentColor)) : { color: clayInk.ink },
                           ]}
                         >
                           {opLabel}
@@ -1730,14 +1741,14 @@ export default function CategoryLessonsScreen() {
                           style={[
                             styles.mathOpBadge,
                             isSelected
-                              ? { backgroundColor: 'rgba(255,255,255,0.3)' }
-                              : { backgroundColor: op.badgeBg },
+                              ? { backgroundColor: 'rgba(255,255,255,0.55)' }
+                              : { backgroundColor: clayTones[accentTone(op.accentColor)].hi },
                           ]}
                         >
                           <Text
                             style={[
                               styles.mathOpBadgeText,
-                              isSelected ? { color: '#FFFFFF' } : { color: op.accentColor },
+                              { color: badgeInk(op.accentColor) },
                             ]}
                           >
                             {formatNumberDigits(op.count, language)}
@@ -1775,12 +1786,8 @@ export default function CategoryLessonsScreen() {
                         style={[
                           styles.mathOpButton,
                           isSelected
-                            ? [
-                              styles.mathOpButtonActive,
-                              { backgroundColor: tab.accentColor, borderColor: tab.accentColor },
-                            ]
-                            : { borderColor: tab.accentColor + '55', backgroundColor: '#FFFFFF' },
-                          shadows.soft,
+                            ? clayButtonFace(accentTone(tab.accentColor), 25)
+                            : styles.mathOpButtonIdle,
                         ]}
                         onPress={() => {
                           soundEffects.playBubblePop();
@@ -1793,7 +1800,7 @@ export default function CategoryLessonsScreen() {
                         <Text
                           style={[
                             styles.mathOpText,
-                            isSelected ? styles.mathOpTextActive : { color: '#2B2757' },
+                            isSelected ? clayButtonText(accentTone(tab.accentColor)) : { color: clayInk.ink },
                           ]}
                         >
                           {tabLabel}
@@ -1802,14 +1809,14 @@ export default function CategoryLessonsScreen() {
                           style={[
                             styles.mathOpBadge,
                             isSelected
-                              ? { backgroundColor: 'rgba(255,255,255,0.3)' }
-                              : { backgroundColor: tab.badgeBg },
+                              ? { backgroundColor: 'rgba(255,255,255,0.55)' }
+                              : { backgroundColor: clayTones[accentTone(tab.accentColor)].hi },
                           ]}
                         >
                           <Text
                             style={[
                               styles.mathOpBadgeText,
-                              isSelected ? { color: '#FFFFFF' } : { color: tab.accentColor },
+                              { color: badgeInk(tab.accentColor) },
                             ]}
                           >
                             {formatNumberDigits(tab.count, language)}
@@ -1905,7 +1912,7 @@ export default function CategoryLessonsScreen() {
                         : 'No lessons found'}
                 </Text>
                 <TouchableOpacity
-                  style={[styles.resetFilterBtn, { backgroundColor: catTheme.accent }]}
+                  style={[styles.resetFilterBtn, clayButtonFace(accentTone(catTheme.accent), 24)]}
                   onPress={() => {
                     soundEffects.playBubblePop();
                     setMathOperation('all');
@@ -1914,7 +1921,7 @@ export default function CategoryLessonsScreen() {
                   }}
                   activeOpacity={0.85}
                 >
-                  <Text style={styles.resetFilterBtnText}>
+                  <Text style={[styles.resetFilterBtnText, clayButtonText(accentTone(catTheme.accent))]}>
                     {currentCategory.id === 'math'
                       ? language === 'gu'
                         ? 'બધા દાખલા જુઓ'
@@ -2044,7 +2051,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   heroTitle: {
-    fontSize: 23,
+    fontSize: 24,
     fontWeight: '900',
     color: '#2B2757',
     lineHeight: 32,
@@ -2092,23 +2099,25 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   emojiCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+    width: 68,
+    height: 68,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderBottomWidth: 5,
+    borderBottomWidth: 6,
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 6 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 3,
   },
   emojiText: {
     fontSize: 26,
   },
   percentPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: radii.full,
-    borderBottomWidth: 3,
-    borderBottomColor: 'rgba(0,0,0,0.18)',
+    paddingHorizontal: 12,
+    paddingVertical: 2,
   },
   percentText: {
     fontSize: 15,
@@ -2302,13 +2311,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 7,
     paddingHorizontal: 14,
-    borderWidth: 1.5,
     gap: 6,
     minHeight: 50,
-    borderRadius: kidRadii.pill,
+    borderRadius: 25,
     justifyContent: 'center',
+  },
+  mathOpButtonIdle: {
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 5,
-    borderBottomColor: 'rgba(43, 39, 87, 0.20)',
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  heroSparkle: {
+    position: 'absolute',
+    top: -6,
+    right: -4,
   },
   mathOpButtonActive: {
     borderWidth: 1.5,
@@ -2324,22 +2347,30 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   mathOpBadge: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 1,
     borderRadius: radii.full,
   },
   mathOpBadgeText: {
     fontSize: 15,
-    fontWeight: '800',
+    fontWeight: '900',
   },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 48,
+    paddingVertical: 40,
+    paddingHorizontal: 16,
     backgroundColor: '#FFFFFF',
-    borderRadius: radii.card,
-    borderWidth: 1.5,
-    borderColor: '#EFE7F8',
+    borderRadius: 26,
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
+    borderBottomWidth: 7,
+    borderBottomColor: '#E6DCF2',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 4, height: 10 },
+    shadowOpacity: 0.12,
+    shadowRadius: 14,
+    elevation: 4,
     marginTop: 12,
   },
   emptyTitle: {
@@ -2349,11 +2380,10 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   resetFilterBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: radii.full,
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(0,0,0,0.18)',
+    paddingVertical: 12,
+    paddingHorizontal: 22,
+    minHeight: 50,
+    justifyContent: 'center',
   },
   resetFilterBtnText: {
     fontSize: 15,

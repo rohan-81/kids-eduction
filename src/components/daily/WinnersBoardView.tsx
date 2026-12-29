@@ -155,7 +155,7 @@ export function WinnersBoardView({
           )}
         </View>
       ) : winnersLoading ? (
-        <ActivityIndicator color="#6D28D9" style={styles.loaderPad} />
+        <ActivityIndicator color="#CF4232" style={styles.loaderPad} />
       ) : winnersError ? (
         <Pressable accessibilityRole="button" style={styles.errorCard} onPress={onRetryWinners}>
           <Text style={styles.errorCardText}>{ui.loadErrorHint} {ui.retryLoad}</Text>
@@ -235,7 +235,7 @@ export function WinnersBoardView({
 
                   <Pressable
                     accessibilityRole="button"
-                    style={[styles.actionBtn, { backgroundColor: entry?.is_mine ? '#F59E0B' : hasAttempt || subTab === 'yesterday' ? '#6D28D9' : dailyGameTheme[game].cta }]}
+                    style={[styles.actionBtn, { backgroundColor: entry?.is_mine ? '#F59E0B' : hasAttempt || subTab === 'yesterday' ? '#2D93D6' : dailyGameTheme[game].cta }]}
                     onPress={() => {
                       if (hasAttempt || subTab === 'yesterday') {
                         setExpandedGame(prev => (prev === game ? null : game));
@@ -333,14 +333,14 @@ const styles = StyleSheet.create({
   container: { gap: 12 },
   flexOne: { flex: 1 },
   heroCard: {
-    backgroundColor: '#7457DA', borderBottomWidth: 8, borderBottomColor: '#5539B8', borderRadius: 28, padding: 16, flexDirection: 'row', overflow: 'hidden', position: 'relative',
-    alignItems: 'center', gap: 12, borderWidth: 2, borderColor: '#A88BFF',
+    backgroundColor: '#FF7563', borderBottomWidth: 8, borderBottomColor: '#CF4232', borderRadius: 28, padding: 16, flexDirection: 'row', overflow: 'hidden', position: 'relative',
+    alignItems: 'center', gap: 12, borderTopWidth: 2, borderTopColor: '#FF9F91',
   },
   heroCardCompact: { padding: 12, gap: 8 },
   heroTrophy: { width: 58, height: 58 },
   heroTrophyCompact: { width: 44, height: 44 },
   heroCenter: { flex: 1, alignItems: 'center', gap: 6 },
-  heroLabel: { color: '#F3E8FF', fontSize: 15, fontWeight: '800' },
+  heroLabel: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
   timerRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   timerGroup: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   timerBox: { backgroundColor: '#FFFFFF', borderRadius: 16, paddingHorizontal: 9, paddingVertical: 5, borderBottomWidth: 4, borderBottomColor: '#E6DCF2' },
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   tomorrowBannerText: { color: '#6B3300', fontSize: 14, fontWeight: '900' },
   tabBar: { flexDirection: 'row', gap: 6, backgroundColor: '#FFFFFF', borderRadius: 20, padding: 5, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2', },
   tabPill: { flex: 1, borderRadius: 16, paddingVertical: 8, paddingHorizontal: 4, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: 'transparent' },
-  tabPillActive: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', },
+  tabPillActive: { backgroundColor: '#FF7563', borderBottomWidth: 4, borderBottomColor: '#CF4232' },
   tabText: { fontSize: 14, fontWeight: '800', color: '#2B2757' },
   tabTextActive: { color: '#FFFFFF' },
   list: { gap: 10 },
@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
   goldTag: { backgroundColor: '#F5A623', borderRadius: 99, paddingHorizontal: 6, paddingVertical: 2 },
   goldTagText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
   playersBadge: { marginLeft: 'auto', backgroundColor: '#F1ECFF', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
-  playersBadgeText: { color: '#7457DA', fontSize: 14, fontWeight: '800' },
+  playersBadgeText: { color: '#2D93D6', fontSize: 14, fontWeight: '800' },
   promptPreview: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
   winnerFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   winnerLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 },
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
     position: 'absolute', top: -18, left: -12, width: '65%', height: '140%',
     backgroundColor: '#FFFFFF24', transform: [{ rotate: '18deg' }],
   },
-  lockDot: { position: 'absolute', top: 6, right: 6, backgroundColor: '#0F172A55', borderRadius: 99, paddingHorizontal: 4 },
+  lockDot: { position: 'absolute', top: 6, right: 6, backgroundColor: 'rgba(43,39,87,0.35)', borderRadius: 99, paddingHorizontal: 4 },
   lockGlyph: { fontSize: 12 },
   questionMark: { color: '#FFFFFF', fontSize: 28, fontWeight: '900' },
   tomorrowGoldenLine: { fontSize: 15, fontWeight: '800', color: '#78350F', textAlign: 'center' },
@@ -433,10 +433,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#F1ECFF', borderRadius: 18, padding: 10, gap: 6,
     borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2',
   },
-  detailLine: { fontSize: 14, fontWeight: '900', color: '#7457DA' },
+  detailLine: { fontSize: 14, fontWeight: '900', color: '#2D93D6' },
   detailMeta: { fontSize: 14, fontWeight: '800', color: '#2B2757' },
-  drawerOpenBtn: { alignSelf: 'flex-start', backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6},
-  drawerOpenText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  drawerOpenBtn: { alignSelf: 'flex-start', backgroundColor: '#7FD86C', borderTopWidth: 2, borderTopColor: '#A5E496', borderBottomWidth: 4, borderBottomColor: '#46A835', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6},
+  drawerOpenText: { color: '#1F5A14', fontSize: 15, fontWeight: '900' },
   historyBlock: { gap: 8, marginTop: 4 },
   historyRow: {
     flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF',

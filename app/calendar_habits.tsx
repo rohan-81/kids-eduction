@@ -25,6 +25,7 @@ import { AppGlobalBackground } from '../src/components/common/AppGlobalBackgroun
 import { getTodayDateKey, storageService } from '../src/services/storageService';
 import { getScopedStorageKey } from '../src/utils/dailyLocks';
 import { formatNumberDigits } from '../src/utils/languageData';
+import { clayTones } from '../src/theme/clayTheme';
 
 type ActiveTab = 'seasons' | 'days' | 'habits';
 
@@ -65,7 +66,7 @@ const SEASONS: SeasonItem[] = [
     dressNameGu: 'સ્વેટર & મફલર',
     dressNameHi: 'स्वेटर & मफलर',
     dressNameEn: 'Sweater & Muffler',
-    bgColor: '#EFF6FF',
+    bgColor: '#E8F7FF',
     borderColor: '#93C5FD',
   },
   {
@@ -109,12 +110,12 @@ const SEASONS: SeasonItem[] = [
 ];
 
 const DAYS_OF_WEEK = [
-  { gu: 'સોમવાર', hi: 'सोमवार', en: 'Monday', icon: Art.MoonArt, color: '#EFF6FF' },
+  { gu: 'સોમવાર', hi: 'सोमवार', en: 'Monday', icon: Art.MoonArt, color: '#E8F7FF' },
   { gu: 'મંગળવાર', hi: 'मंगलवार', en: 'Tuesday', icon: Art.HeartArt, color: '#FEF2F2' },
   { gu: 'બુધવાર', hi: 'बुधवार', en: 'Wednesday', icon: Art.SproutArt, color: '#ECFDF5' },
   { gu: 'ગુરુવાર', hi: 'गुरुवार', en: 'Thursday', icon: Art.StarArt, color: '#FEF9C3' },
-  { gu: 'શુક્રવાર', hi: 'शुक्रवार', en: 'Friday', icon: Art.FlowerArt, color: '#F3E8FF' },
-  { gu: 'શનિવાર', hi: 'शनिवार', en: 'Saturday', icon: Art.DropArt, color: '#DBEAFE' },
+  { gu: 'શુક્રવાર', hi: 'शुक्रवार', en: 'Friday', icon: Art.FlowerArt, color: '#F6F1FF' },
+  { gu: 'શનિવાર', hi: 'शनिवार', en: 'Saturday', icon: Art.DropArt, color: '#D6F0FF' },
   { gu: 'રવિવાર', hi: 'रविवार', en: 'Sunday', icon: Art.SunArt, color: '#FFEDD5' },
 ];
 
@@ -473,15 +474,14 @@ export default function CalendarHabitsScreen() {
                     key={season.id}
                     style={[
                       styles.seasonCard,
-                      { backgroundColor: season.bgColor, borderColor: season.borderColor },
+                      seasonClay(season.bgColor),
                       isSelected && styles.seasonCardSelected,
-                      shadows.card,
                     ]}
                     onPress={() => handleSpeakSeason(season)}
                     activeOpacity={0.85}
                   >
                     <View style={styles.seasonTop}>
-                      <View style={styles.seasonBigIcon}>{React.createElement(season.icon, { size: 52 })}</View>
+                      <View style={styles.seasonBigIcon}>{React.createElement(season.icon, { size: 46 })}</View>
                       <View style={styles.seasonTitleCol}>
                         <Text style={styles.seasonTitleGu}>
                           {activeLang === 'en' ? season.nameEn : activeLang === 'hi' ? season.nameHi : season.nameGu}
@@ -672,6 +672,12 @@ export default function CalendarHabitsScreen() {
   );
 }
 
+/** Season card clay colours (winter sky, summer sun, monsoon green). */
+const seasonClay = (bg: string) => {
+  const t = bg === '#FEF3C7' ? clayTones.yellow : bg === '#ECFDF5' ? clayTones.green : clayTones.sky;
+  return { backgroundColor: t.hi, borderColor: '#FFFFFF', borderBottomColor: t.d };
+};
+
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -684,17 +690,7 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  tabBarRow: {
-    flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
-    borderRadius: radii.full,
-    padding: 5,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    marginBottom: spacing.lg,
-    borderBottomWidth: 5,
-    borderBottomColor: '#E6DCF2',
-  },
+  tabBarRow: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 26, padding: 6, borderWidth: 2, borderColor: '#FFFFFF', marginBottom: 16, borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
   tabBtn: {
     flex: 1,
     paddingVertical: 10,
@@ -707,23 +703,20 @@ const styles = StyleSheet.create({
     borderBottomColor: 'transparent',
   },
   tabBtnActive: {
-    backgroundColor: '#A88BFF',
+    backgroundColor: '#FFB547',
     borderTopWidth: 2,
-    borderTopColor: '#C3B0FF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#7457DA',
+    borderTopColor: '#FFCE85',
+    borderBottomWidth: 5,
+    borderBottomColor: '#D98318',
   },
   tabBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
+    fontSize: 16,
+    fontWeight: '900',
     color: '#5F5A8E',
   },
   tabBtnTextActive: {
-    color: '#FFFFFF',
+    color: '#6B3300',
     fontWeight: '900',
-    textShadowColor: '#7457DA',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
   },
   sectionCol: {
     gap: spacing.md,
@@ -741,47 +734,21 @@ const styles = StyleSheet.create({
   seasonsGrid: {
     gap: spacing.md,
   },
-  seasonCard: {
-    borderRadius: 24,
-    borderWidth: 2,
-    padding: spacing.md,
-    borderBottomWidth: 6,
-  },
-  seasonCardSelected: {
-    borderWidth: 3,
-  },
+  seasonCard: { borderRadius: 26, borderTopWidth: 2, borderLeftWidth: 1.5, borderRightWidth: 1, padding: 14, borderBottomWidth: 7 },
+  seasonCardSelected: { borderWidth: 3, borderTopWidth: 3 },
   seasonTop: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     marginBottom: spacing.xs,
   },
-  seasonBigIcon: {
-    width: 52,
-    height: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  seasonBigIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.12)' },
   seasonTitleCol: {
     flex: 1,
   },
-  seasonTitleGu: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#2B2757',
-  },
-  seasonMonths: {
-    fontSize: 15,
-    color: '#5F5A8E',
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  seasonFeatures: {
-    fontSize: 15,
-    color: '#3D3870',
-    fontWeight: '700',
-    marginVertical: 4,
-  },
+  seasonTitleGu: { fontSize: 21, fontWeight: '900', color: '#2B2757' },
+  seasonMonths: { fontSize: 15, color: '#3D3870', fontWeight: '800', marginTop: 2 },
+  seasonFeatures: { fontSize: 15, color: '#2B2757', fontWeight: '800', marginVertical: 4 },
   seasonBottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -821,7 +788,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
     borderWidth: 2,
     borderColor: '#EFE7F8',
-    shadowColor: '#6366F1',
+    shadowColor: '#7457DA',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0,
     shadowRadius: 3,
@@ -833,7 +800,7 @@ const styles = StyleSheet.create({
   listenPillText: {
     fontSize: 15,
     fontWeight: '500',
-    color: '#4F46E5',
+    color: '#5B3FC4',
     includeFontPadding: false,
   },
   daysRowGrid: {
@@ -842,16 +809,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     justifyContent: 'space-between',
   },
-  dayCard: {
-    width: '47.5%',
-    borderRadius: 20,
-    padding: spacing.sm,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#EFE7F8',
-    borderBottomWidth: 5,
-    borderBottomColor: 'rgba(43, 39, 87, 0.14)',
-  },
+  dayCard: { width: '47.5%', borderRadius: 22, padding: 10, alignItems: 'center', borderTopWidth: 2, borderColor: 'rgba(255,255,255,0.7)', borderBottomWidth: 6, borderBottomColor: 'rgba(43, 39, 87, 0.18)' },
   dayIcon: {
     marginBottom: 4,
   },
@@ -861,7 +819,7 @@ const styles = StyleSheet.create({
     color: '#2B2757',
   },
   dayEn: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#5F5A8E',
     marginTop: 2,
   },
@@ -871,28 +829,16 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     justifyContent: 'space-between',
   },
-  monthCard: {
-    width: '47.5%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 4,
-    borderBottomColor: '#E6DCF2',
-  },
+  monthCard: { width: '47.5%', backgroundColor: '#FFFFFF', borderRadius: 22, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 5, borderBottomColor: '#DCCFEF' },
   monthNumCircle: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#A88BFF',
+    backgroundColor: '#5CC6FF',
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: '#7457DA',
+    borderBottomWidth: 3,
+    borderBottomColor: '#2D93D6',
   },
   monthNumText: {
     fontSize: 15,
@@ -908,51 +854,21 @@ const styles = StyleSheet.create({
     color: '#2B2757',
   },
   monthEnText: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#5F5A8E',
   },
   habitsList: {
     gap: spacing.sm,
   },
-  habitCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: spacing.md,
-    gap: spacing.md,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
-  habitCardDone: {
-    backgroundColor: '#EDFBE8',
-    borderColor: '#A5E496',
-    borderBottomColor: '#46A835',
-  },
-  habitEmojiCircle: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  habitCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 24, padding: 14, gap: 12, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#DCCFEF' },
+  habitCardDone: { backgroundColor: '#A5E496', borderColor: '#D3F2CB', borderBottomColor: '#46A835' },
+  habitEmojiCircle: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#FFF4E2', alignItems: 'center', justifyContent: 'center', borderBottomWidth: 4, borderBottomColor: '#F0DDBD' },
   habitTextCol: {
     flex: 1,
   },
-  habitTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-  },
-  habitTitleDone: {
-    color: '#047857',
-  },
-  habitSub: {
-    fontSize: 13,
-    color: '#5F5A8E',
-    marginTop: 2,
-  },
+  habitTitle: { fontSize: 17, fontWeight: '900', color: '#2B2757' },
+  habitTitleDone: { color: '#1F5A14' },
+  habitSub: { fontSize: 15, color: '#5F5A8E', marginTop: 2, fontWeight: '700' },
   checkCircle: {
     width: 36,
     height: 36,

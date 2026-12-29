@@ -49,7 +49,7 @@ import { LESSONS } from '../src/data/lessons';
 import { formatNumberDigits, formatDurationMinutes, formatMathExpression } from '../src/utils/languageData';
 import { filterLessonsForClass } from '../src/utils/ageDetailHelper';
 import { ParentGate, KidModal, Glyph, ShareIcon, useKidDialog } from '../src/components/fun';
-import { ClayButton } from '../src/components/clay';
+import { ClayButton, ClayBlock } from '../src/components/clay';
 import { kidTones, kidPalette, kidBackdrops } from '../src/theme/kidTheme';
 import * as Art from '../src/components/art3d/Art3D';
 import { webStyle } from '../src/utils/webStyle';
@@ -730,7 +730,7 @@ export default function ParentsScreen() {
             <View style={[styles.authCard, isCompactPhone && styles.sectionCardCompact, shadows.card]}>
               <View style={styles.authHeaderRow}>
                 <View style={styles.authIconWrap}>
-                  {isAuthenticated ? <Glyph name="user" size={26} color="#4338CA" strokeWidth={2.4} /> : <Art.ShieldArt size={32} />}
+                  {isAuthenticated ? <Glyph name="user" size={26} color="#3A2A85" strokeWidth={2.4} /> : <Art.ShieldArt size={32} />}
                 </View>
                 <View style={styles.authInfoCol}>
                   <Text style={styles.authTitle}>
@@ -867,9 +867,9 @@ export default function ParentsScreen() {
                 <Svg width="100%" height="100%">
                   <Defs>
                     <LinearGradient id="heroCardGrad" x1="0" y1="0" x2="1" y2="1">
-                      <Stop offset="0%" stopColor="#C3B0FF" stopOpacity="1" />
-                      <Stop offset="45%" stopColor="#A88BFF" stopOpacity="1" />
-                      <Stop offset="100%" stopColor="#9A7CF5" stopOpacity="1" />
+                      <Stop offset="0%" stopColor="#8ED7FF" stopOpacity="1" />
+                      <Stop offset="45%" stopColor="#5CC6FF" stopOpacity="1" />
+                      <Stop offset="100%" stopColor="#4DB8F2" stopOpacity="1" />
                     </LinearGradient>
                   </Defs>
                   <Rect width="100%" height="100%" rx={28} ry={28} fill="url(#heroCardGrad)" />
@@ -1171,7 +1171,7 @@ export default function ParentsScreen() {
 
             {/* 3. QUICK METRICS DASHBOARD (4 PREMIUM CARDS) */}
             <View style={styles.statsGrid}>
-              <View style={[styles.statBox, { backgroundColor: '#FEF9C3', borderColor: '#FDE047' }, shadows.soft]}>
+              <ClayBlock tone="yellow" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statFace}>
                 <View style={styles.statIconCircle}>
                   <Art.StarArt size={36} />
                 </View>
@@ -1182,9 +1182,9 @@ export default function ParentsScreen() {
                 <Text style={styles.statSubText}>
                   {language === 'gu' ? 'લેસન અને ગેમ્સમાંથી' : language === 'hi' ? 'पाठ और खेलों से' : 'Earned in study'}
                 </Text>
-              </View>
+              </ClayBlock>
 
-              <View style={[styles.statBox, { backgroundColor: '#DCFCE7', borderColor: '#86EFAC' }, shadows.soft]}>
+              <ClayBlock tone="green" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statFace}>
                 <View style={styles.statIconCircle}>
                   <Art.BookArt size={36} />
                 </View>
@@ -1195,9 +1195,9 @@ export default function ParentsScreen() {
                 <Text style={styles.statSubText}>
                   {language === 'gu' ? `કુલ ${formatNumberDigits(totalSyllabusLessons, language)} માંથી` : language === 'hi' ? `कुल ${formatNumberDigits(totalSyllabusLessons, language)} में से` : `Out of ${totalSyllabusLessons}`}
                 </Text>
-              </View>
+              </ClayBlock>
 
-              <View style={[styles.statBox, { backgroundColor: '#E0F2FE', borderColor: '#7DD3FC' }, shadows.soft]}>
+              <ClayBlock tone="sky" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statFace}>
                 <View style={styles.statIconCircle}>
                   <Art.ClockArt size={36} />
                 </View>
@@ -1214,9 +1214,9 @@ export default function ParentsScreen() {
                 <Text style={styles.statSubText}>
                   {language === 'gu' ? 'સક્રિય શિક્ષણ' : language === 'hi' ? 'सक्रिय अध्ययन' : 'Active screen time'}
                 </Text>
-              </View>
+              </ClayBlock>
 
-              <View style={[styles.statBox, { backgroundColor: '#FFEDD5', borderColor: '#FDBA74' }, shadows.soft]}>
+              <ClayBlock tone="orange" radius={24} lip={6} style={styles.statOuter} faceStyle={styles.statFace}>
                 <View style={styles.statIconCircle}>
                   <Art.TrophyArt size={36} />
                 </View>
@@ -1227,7 +1227,7 @@ export default function ParentsScreen() {
                 <Text style={styles.statSubText}>
                   {language === 'gu' ? 'સિદ્ધિઓ પ્રાપ્ત' : language === 'hi' ? 'उपलब्धियां' : 'Achievements'}
                 </Text>
-              </View>
+              </ClayBlock>
             </View>
 
             {/* 4. SUBJECT MASTERY GROUPED IN 3 PILLARS */}
@@ -1249,12 +1249,12 @@ export default function ParentsScreen() {
 
               {/* PILLAR 1: LANGUAGES */}
               <View style={[styles.pillarHeaderPill, { backgroundColor: '#F1EDFF', borderColor: '#DDD6FE' }]}>
-                <Text style={[styles.pillarHeaderTitle, { color: '#6D28D9' }]}>
+                <Text style={[styles.pillarHeaderTitle, { color: '#7457DA' }]}>
                   {language === 'gu' ? '૧. ભાષા અને અક્ષરજ્ઞાન' : language === 'hi' ? '१. भाषा और अक्षर ज्ञान' : '1. Languages & Phonics'}
                 </Text>
               </View>
               <View style={[styles.subjectsGrid, isWideTablet && styles.subjectsGridWide]}>
-                {languageSubjects.map((item) => renderSubjectItemCard(item, '#F5F3FF'))}
+                {languageSubjects.map((item) => renderSubjectItemCard(item, '#F6F1FF'))}
               </View>
 
               {/* PILLAR 2: MATH & TABLES */}
@@ -1304,7 +1304,7 @@ export default function ParentsScreen() {
                           {language === 'gu' ? 'હાઈ સ્કોર' : language === 'hi' ? 'उच्च स्कोर' : 'High'}: {formatNumberDigits(st.highScore, language)}
                         </Text>
                       </View>
-                      <View style={[styles.gameScorePill, { backgroundColor: '#F1F5F9' }]}>
+                      <View style={[styles.gameScorePill, { backgroundColor: '#F6F1FF' }]}>
                         <Text style={[styles.gameScoreText, { color: '#5F5A8E' }]}>
                           {formatNumberDigits(st.timesPlayed, language)} {language === 'gu' ? 'વખત' : language === 'hi' ? 'बार' : 'times'}
                         </Text>
@@ -1458,7 +1458,7 @@ export default function ParentsScreen() {
                       ? 'निःशुल्क प्रिंटेबल वर्कशीट्स और कलरिंग पेज'
                       : 'Free Printable Worksheets & Coloring'}
                   </Text>
-                  <Text style={[styles.worksheetsBannerSub, isCompactPhone && { fontSize: 12 }]}>
+                  <Text style={[styles.worksheetsBannerSub, isCompactPhone && { fontSize: 14 }]}>
                     {language === 'gu'
                       ? 'ઘરે પેન્સિલથી કક્કો, અંગ્રેજી અને અંકો લખવાની પ્રેક્ટિસ માટે કલરફુલ PDF પ્રિન્ટ કરો'
                       : language === 'hi'
@@ -1876,7 +1876,7 @@ export default function ParentsScreen() {
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={[styles.reportCloseBtn, { flex: 1, backgroundColor: '#6366F1' }]}
+                style={[styles.reportCloseBtn, { flex: 1, backgroundColor: '#7457DA' }]}
                 onPress={() => {
                   soundEffects.playBubblePop();
                   setIsReportCardOpen(false);
@@ -1910,7 +1910,7 @@ export default function ParentsScreen() {
         <Modal visible transparent animationType="fade">
           <View style={styles.profileBusyOverlay}>
             <View style={styles.profileBusyCard}>
-              <ActivityIndicator size="large" color="#3B82F6" />
+              <ActivityIndicator size="large" color="#2D93D6" />
               <Text style={styles.profileBusyText}>
                 {language === 'gu'
                   ? 'પ્રોફાઇલ અપડેટ થઈ રહી છે...'
@@ -2085,7 +2085,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: '#F1EDFF',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.md,
@@ -2169,7 +2169,7 @@ const styles = StyleSheet.create({
     width: '30%',
     height: 54,
     borderRadius: 18,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F1FF',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -2211,7 +2211,7 @@ const styles = StyleSheet.create({
   gateCancelText: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#6366F1',
+    color: '#7457DA',
   },
 
   // 0. AUTH CARD (TOP BAR)
@@ -2237,7 +2237,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: '#F5F3FF',
+    backgroundColor: '#F6F1FF',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
@@ -2364,19 +2364,19 @@ const styles = StyleSheet.create({
 
   // 2. HERO CHILD OVERVIEW CARD (Modernized Kids Aesthetic)
   heroCard: {
-    backgroundColor: '#A88BFF',
+    backgroundColor: '#5CC6FF',
     borderRadius: 28,
     padding: 22,
     marginBottom: spacing.xl,
     borderWidth: 2,
-    borderColor: '#C3B0FF',
+    borderColor: '#8ED7FF',
     position: 'relative',
     overflow: 'hidden',
     ...(webStyle({
-      boxShadow: '0 18px 36px -8px rgba(128, 98, 245, 0.35), 0 8px 16px -4px rgba(128, 98, 245, 0.2)',
+      boxShadow: 'inset 2px 3px 0 rgba(255,255,255,0.4), 4px 14px 16px rgba(50,35,90,0.18)',
     })),
     borderBottomWidth: 8,
-    borderBottomColor: '#7457DA',
+    borderBottomColor: '#2D93D6',
   },
   heroTopRow: {
     flexDirection: 'row',
@@ -2484,34 +2484,10 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  heroNickname: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    letterSpacing: -0.5,
-    textShadowColor: 'rgba(58, 42, 133, 0.5)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
-  },
-  activePill: {
-    backgroundColor: 'rgba(52, 211, 153, 0.25)',
-    paddingHorizontal: 10,
-    paddingVertical: 3.5,
-    borderRadius: 14,
-    borderWidth: 1.2,
-    borderColor: '#34D399',
-  },
-  activePillText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '500',
-    letterSpacing: 0.2,
-  },
-  heroAgeSub: {
-    fontSize: 15,
-    color: '#FFFFFF',
-    fontWeight: '500',
-  },
+  heroNickname: { fontSize: 27, fontWeight: '900', color: '#FFFFFF', textShadowColor: '#1E6FA8', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 1 },
+  activePill: { backgroundColor: '#7FD86C', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 14, borderTopWidth: 1.5, borderTopColor: '#A5E496', borderBottomWidth: 3, borderBottomColor: '#46A835' },
+  activePillText: { color: '#1F5A14', fontSize: 15, fontWeight: '900' },
+  heroAgeSub: { fontSize: 15, color: '#FFFFFF', fontWeight: '800' },
   heroBadgesRow: {
     flexDirection: 'row',
     gap: 8,
@@ -2544,50 +2520,18 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
   },
-  heroProgressBox: {
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-    borderRadius: 22,
-    padding: 16,
-    marginTop: 18,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
-  },
+  heroProgressBox: { backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 22, padding: 16, marginTop: 18, borderWidth: 2, borderColor: 'rgba(255,255,255,0.4)' },
   heroProgressLabelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
   },
-  heroProgressTitle: {
-    fontSize: 15,
-    color: '#FFFFFF',
-    fontWeight: '700',
-    letterSpacing: 0.1,
-  },
-  heroProgressPercent: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#FDE047',
-    letterSpacing: -0.2,
-  },
-  heroProgressTrack: {
-    height: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
-    borderRadius: 5,
-    overflow: 'hidden',
-  },
-  heroProgressBar: {
-    height: '100%',
-    backgroundColor: '#FACC15',
-    borderRadius: 5,
-  },
-  heroEncourageText: {
-    fontSize: 15,
-    color: '#EDE9FE',
-    marginTop: 8,
-    fontWeight: '700',
-    lineHeight: 21,
-  },
+  heroProgressTitle: { fontSize: 15, color: '#FFFFFF', fontWeight: '900' },
+  heroProgressPercent: { fontSize: 19, fontWeight: '900', color: '#FFFFFF' },
+  heroProgressTrack: { height: 14, backgroundColor: 'rgba(255,255,255,0.4)', borderRadius: 7, overflow: 'hidden' },
+  heroProgressBar: { height: '100%', backgroundColor: '#FFD24A', borderRadius: 7 },
+  heroEncourageText: { fontSize: 15, color: '#FFFFFF', marginTop: 8, fontWeight: '800', lineHeight: 21 },
   heroActionsRow: {
     flexDirection: 'row',
     gap: 12,
@@ -2609,17 +2553,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 6,
     borderBottomColor: '#D9CCEC',
   },
-  heroActionBtnText: {
-    color: '#8062F5',
-    fontWeight: '500',
-    fontSize: 15,
-  },
-  heroActionBtnSecondary: {
-    backgroundColor: 'rgba(255, 255, 255, 0.24)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.45)',
-    borderBottomColor: 'rgba(58, 42, 133, 0.45)',
-  },
+  heroActionBtnText: { color: '#0B4A75', fontWeight: '900', fontSize: 15 },
+  heroActionBtnSecondary: { backgroundColor: '#FFD84A', borderWidth: 2, borderColor: '#FFE88A', borderBottomColor: '#D9A000' },
   heroActionBtnContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -2631,11 +2566,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     textAlign: 'center',
   },
-  heroActionBtnSecondaryText: {
-    color: '#FFFFFF',
-    fontWeight: '500',
-    fontSize: 15,
-  },
+  heroActionBtnSecondaryText: { color: '#6B3300', fontWeight: '900', fontSize: 15 },
 
   // 3. SECTIONS COMMON
   sectionCard: {
@@ -2719,7 +2650,7 @@ const styles = StyleSheet.create({
   },
   profileDeleteText: {
     color: '#DC2626',
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     lineHeight: 18,
   },
@@ -2766,7 +2697,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -3,
     right: -3,
-    backgroundColor: '#6366F1',
+    backgroundColor: '#7457DA',
     width: 20,
     height: 20,
     borderRadius: 10,
@@ -2782,10 +2713,10 @@ const styles = StyleSheet.create({
     maxWidth: 90,
   },
   activeProfileText: {
-    color: '#4F46E5',
+    color: '#5B3FC4',
   },
   profileAgeGroup: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#5F5A8E',
     marginTop: 3,
     fontWeight: '700',
@@ -2810,38 +2741,12 @@ const styles = StyleSheet.create({
     })),
     borderBottomWidth: 6,
   },
-  statIconCircle: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 10,
-    borderWidth: 2,
-    borderColor: 'rgba(0, 0, 0, 0.06)',
-    ...(webStyle({
-      boxShadow: '0 4px 12px rgba(120, 72, 32, 0.06)',
-    })),
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  statIconCircle: { width: 56, height: 56, borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center', marginBottom: 8, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.10)' },
   statEmoji: {
     fontSize: 28,
   },
-  statNumber: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: '#2B2757',
-    letterSpacing: -0.5,
-    textAlign: 'center',
-  },
-  statLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#3D3870',
-    marginTop: 3,
-  },
+  statNumber: { fontSize: 28, fontWeight: '900', color: '#2B2757', textAlign: 'center' },
+  statLabel: { fontSize: 15, fontWeight: '900', color: '#3D3870', marginTop: 3 },
   statSubText: {
     fontSize: 15,
     color: '#5F5A8E',
@@ -2851,7 +2756,7 @@ const styles = StyleSheet.create({
 
   // SUBJECT MASTERY
   pillarHeaderBox: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: '#F1EDFF',
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 16,
@@ -2864,7 +2769,7 @@ const styles = StyleSheet.create({
   pillarHeaderTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#4338CA',
+    color: '#3A2A85',
     letterSpacing: 0.1,
   },
   subjectsGrid: {
@@ -3042,7 +2947,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: '#EEF2FF',
+    backgroundColor: '#F1EDFF',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -3098,11 +3003,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   badgePending: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#6366F1',
+    backgroundColor: '#F1EDFF',
+    borderColor: '#7457DA',
   },
   badgePendingText: {
-    color: '#4338CA',
+    color: '#3A2A85',
     fontSize: 15,
     fontWeight: '700',
   },
@@ -3111,7 +3016,7 @@ const styles = StyleSheet.create({
   },
   progressTrack: {
     height: 9,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F1FF',
     borderRadius: 5,
     overflow: 'hidden',
   },
@@ -3311,7 +3216,7 @@ const styles = StyleSheet.create({
     height: 30,
     borderRadius: 15,
     flexShrink: 0,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: '#D9CCEC',
     padding: 3,
     justifyContent: 'center',
     borderBottomWidth: 4,
@@ -3543,7 +3448,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     fontSize: 15,
     color: '#2B2757',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
   },
   ageButtonGroup: {
     flexDirection: 'row',
@@ -3564,8 +3469,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E6DCF2',
   },
   ageBtnActive: {
-    backgroundColor: '#EEF2FF',
-    borderColor: '#6366F1',
+    backgroundColor: '#F1EDFF',
+    borderColor: '#7457DA',
     ...(webStyle({
       boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
     })),
@@ -3576,7 +3481,7 @@ const styles = StyleSheet.create({
     color: '#5F5A8E',
   },
   ageBtnTextActive: {
-    color: '#4F46E5',
+    color: '#5B3FC4',
     fontWeight: '700',
   },
   avatarsRow: {
@@ -3600,8 +3505,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E6DCF2',
   },
   avatarBtnActive: {
-    borderColor: '#6366F1',
-    backgroundColor: '#EEF2FF',
+    borderColor: '#7457DA',
+    backgroundColor: '#F1EDFF',
     ...(webStyle({
       boxShadow: '0 2px 8px rgba(99, 102, 241, 0.2)',
     })),
@@ -3619,7 +3524,7 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: 16,
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F1FF',
     borderWidth: 2,
     borderColor: '#EFE7F8',
     ...(webStyle({
@@ -3668,7 +3573,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E8D3B4',
   },
   reportRibbon: {
-    backgroundColor: '#4338CA',
+    backgroundColor: '#3A2A85',
     paddingVertical: 10,
     borderRadius: 16,
     alignItems: 'center',
@@ -3706,7 +3611,7 @@ const styles = StyleSheet.create({
   },
   reportStudentGrade: {
     fontSize: 15,
-    color: '#6366F1',
+    color: '#7457DA',
     fontWeight: '700',
     marginTop: 2,
   },
@@ -3737,7 +3642,7 @@ const styles = StyleSheet.create({
     color: '#2B2757',
   },
   reportScoreLabel: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#5F5A8E',
     marginTop: 4,
     fontWeight: '700',
@@ -3831,7 +3736,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   guestModePillText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
     color: '#FFFFFF',
     textTransform: 'uppercase',
@@ -3874,12 +3779,12 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#E8F7FF',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
     borderWidth: 2,
-    borderColor: '#BFDBFE',
+    borderColor: '#C2E9FF',
     borderBottomWidth: 6,
     borderBottomColor: '#6CADFE',
   },
@@ -3920,7 +3825,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   guestModalSecondaryBtn: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F1FF',
     paddingVertical: 12,
     borderRadius: 14,
     alignItems: 'center',
@@ -3966,4 +3871,6 @@ const styles = StyleSheet.create({
     color: '#1E3A8A',
     textAlign: 'center',
   },
+  statOuter: { flex: 1, minWidth: 145 },
+  statFace: { padding: 16, alignItems: 'center' },
 });

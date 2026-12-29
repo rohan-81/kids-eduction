@@ -120,7 +120,7 @@ const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     id: 'notif-3',
     icon: Art.TrophyArt,
     tone: 'lavender',
-    iconBg: '#F3E8FF',
+    iconBg: '#F6F1FF',
     titleGu: 'સુવર્ણ પ્રમાણપત્ર તૈયાર!',
     titleHi: 'स्वर्ण प्रमाणपत्र तैयार!',
     titleEn: 'Gold Certificate Ready!',
@@ -367,7 +367,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                 accessibilityLabel={accessibilityText(language, "Close")}
                 accessibilityRole="button"
               >
-                <Glyph name="close" size={20} color="#475569" strokeWidth={2.6} />
+                <Glyph name="close" size={20} color="#5F5A8E" strokeWidth={2.6} />
               </TouchableOpacity>
             </View>
 
@@ -400,8 +400,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                       : language === 'hi'
                       ? 'वर्णमाला, जोड़-घटाव और शुरुआती पठन'
                       : 'Alphabet, simple math & early reading',
-                  color: '#3B82F6',
-                  bg: '#EFF6FF',
+                  color: '#2D93D6',
+                  bg: '#E8F7FF',
                   border: '#93C5FD',
                 },
                 {
@@ -415,8 +415,8 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                       : language === 'hi'
                       ? 'पहाड़े, व्याकरण, विज्ञान और पहेलियां'
                       : 'Tables, grammar, science & puzzles',
-                  color: '#8B5CF6',
-                  bg: '#F5F3FF',
+                  color: '#A88BFF',
+                  bg: '#F6F1FF',
                   border: '#C4B5FD',
                 },
               ].map((opt) => {
@@ -509,7 +509,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                       <Text style={styles.markReadBtnText}>
                         {language === 'gu' ? 'બધું વાંચ્યું' : language === 'hi' ? 'सब पढ़ा' : 'Mark all read'}
                       </Text>
-                      <Glyph name="check" size={12} color="#2563EB" strokeWidth={3} />
+                      <Glyph name="check" size={12} color="#2F7FC8" strokeWidth={3} />
                     </View>
                   </TouchableOpacity>
                 )}
@@ -521,7 +521,7 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({
                   accessibilityRole="button"
                   accessibilityLabel={accessibilityText(language, "Close notifications")}
                 >
-                  <Glyph name="close" size={14} color="#475569" strokeWidth={3} />
+                  <Glyph name="close" size={14} color="#5F5A8E" strokeWidth={3} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   authPillBtn: {
-    backgroundColor: '#F5F3FF',
+    backgroundColor: '#F6F1FF',
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 16,
@@ -689,9 +689,9 @@ const styles = StyleSheet.create({
     borderColor: '#C4B5FD',
   },
   authPillText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '500',
-    color: '#6D28D9',
+    color: '#7457DA',
   },
   authLoggedInPillBtn: {
     backgroundColor: '#F0FDF4',
@@ -702,7 +702,7 @@ const styles = StyleSheet.create({
     borderColor: '#BBF7D0',
   },
   authLoggedInPillText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '500',
     color: '#15803D',
   },
@@ -764,7 +764,7 @@ const styles = StyleSheet.create({
   },
   bellBadgeText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '700',
     lineHeight: 13,
   },
@@ -779,12 +779,12 @@ const styles = StyleSheet.create({
     borderRadius: 31,
     borderWidth: 3,
     borderColor: '#60A5FA', // Sky blue ring matching Reference 1
-    backgroundColor: '#EFF6FF',
+    backgroundColor: '#E8F7FF',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     marginRight: 14,
-    shadowColor: '#3B82F6',
+    shadowColor: '#2D93D6',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -800,14 +800,14 @@ const styles = StyleSheet.create({
   greetingTitle: {
     fontSize: 22,
     fontWeight: '600',
-    color: '#1E293B', // Rich deep navy/purple
+    color: '#2B2757', // Rich deep navy/purple
     letterSpacing: -0.3,
     marginBottom: 3,
   },
   greetingSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#64748B', // Soft slate
+    color: '#7C77A8', // Soft slate
   },
   streakCard: {
     alignSelf: 'center',
@@ -818,7 +818,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: '#F6F1FF',
     shadowColor: '#784820',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.06,
@@ -836,13 +836,13 @@ const styles = StyleSheet.create({
   streakCount: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1E293B',
+    color: '#2B2757',
     lineHeight: 24,
   },
   streakLabel: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
-    color: '#64748B',
+    color: '#7C77A8',
   },
   classModalBackdrop: {
     flex: 1,
@@ -858,7 +858,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 20,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#EEE6FA',
     shadowColor: '#784820',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.18,
@@ -871,7 +871,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 14,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#F6F1FF',
     marginBottom: 14,
   },
   classModalTitleBox: {
@@ -883,18 +883,18 @@ const styles = StyleSheet.create({
   classModalTitle: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   classModalSubtitle: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 14,
+    color: '#7C77A8',
     marginTop: 2,
   },
   closeModalBtn: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F1FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -930,7 +930,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#EEE6FA',
   },
   classOptionTextCol: {
     flex: 1,
@@ -945,13 +945,13 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   classAgeBadgeText: {
-    fontSize: 10.5,
+    fontSize: 14.5,
     fontWeight: '500',
     color: '#FFFFFF',
   },
   classOptionSub: {
-    fontSize: 11.5,
-    color: '#64748B',
+    fontSize: 14.5,
+    color: '#7C77A8',
     marginTop: 3,
     lineHeight: 16,
   },
@@ -960,14 +960,14 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     borderWidth: 2,
-    borderColor: '#CBD5E1',
+    borderColor: '#D9CCEC',
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,
   },
   classRadioCheck: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
   },
   notifModalBackdrop: {
@@ -985,7 +985,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 20,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#EEE6FA',
     shadowColor: '#784820',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.18,
@@ -998,7 +998,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingBottom: 14,
     borderBottomWidth: 1.5,
-    borderBottomColor: '#F1F5F9',
+    borderBottomColor: '#F6F1FF',
     marginBottom: 12,
   },
   notifTitleBox: {
@@ -1009,7 +1009,7 @@ const styles = StyleSheet.create({
   notifHeaderTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   notifCountPill: {
     backgroundColor: '#FEE2E2',
@@ -1018,7 +1018,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   notifCountPillText: {
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '500',
     color: '#DC2626',
   },
@@ -1028,28 +1028,28 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   markReadBtn: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F1FF',
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 12,
   },
   markReadBtnText: {
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '500',
-    color: '#475569',
+    color: '#5F5A8E',
   },
   closeNotifBtn: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F6F1FF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeNotifBtnText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#64748B',
+    color: '#7C77A8',
   },
   notifScrollList: {
     maxHeight: 380,
@@ -1062,19 +1062,19 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   emptyNotifText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#64748B',
+    color: '#7C77A8',
     textAlign: 'center',
   },
   notifItemCard: {
     flexDirection: 'row',
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderRadius: 16,
     padding: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: '#E2E8F0',
+    borderColor: '#EEE6FA',
     gap: 12,
     alignItems: 'flex-start',
   },
@@ -1109,14 +1109,14 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   notifItemTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
-    color: '#334155',
+    color: '#3D3870',
     flex: 1,
   },
   notifItemTitleBold: {
     fontWeight: '600',
-    color: '#1E293B',
+    color: '#2B2757',
   },
   notifUnreadDot: {
     width: 8,
@@ -1126,8 +1126,8 @@ const styles = StyleSheet.create({
     marginLeft: 6,
   },
   notifItemBody: {
-    fontSize: 12,
-    color: '#64748B',
+    fontSize: 14,
+    color: '#7C77A8',
     lineHeight: 16,
     marginBottom: 6,
   },
@@ -1137,8 +1137,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   notifTimeText: {
-    fontSize: 10,
-    color: '#94A3B8',
+    fontSize: 14,
+    color: '#ADA6D6',
     fontWeight: '500',
   },
   notifAction: {
@@ -1147,7 +1147,7 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   notifActionText: {
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '600',
     color: '#F97316',
   },  modalBackdrop: {
@@ -1164,7 +1164,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 24,
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#EEE6FA',
     shadowColor: '#784820',
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.15,
@@ -1189,12 +1189,12 @@ const styles = StyleSheet.create({
   accountTitle: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#1E293B',
+    color: '#2B2757',
     marginBottom: 4,
   },
   accountEmailText: {
-    fontSize: 13,
-    color: '#64748B',
+    fontSize: 15,
+    color: '#7C77A8',
     marginBottom: 8,
   },
   accountStatusBadge: {
@@ -1204,7 +1204,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   accountStatusText: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '700',
     color: '#166534',
   },
@@ -1224,7 +1224,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   accountSwitchSecondaryBtn: {
-    backgroundColor: '#F5F3FF',
+    backgroundColor: '#F6F1FF',
     borderWidth: 1.5,
     borderColor: '#C4B5FD',
     paddingVertical: 12,
@@ -1233,32 +1233,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   accountSwitchSecondaryText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
-    color: '#7C3AED',
+    color: '#7457DA',
   },
   accountParentsBtn: {
-    backgroundColor: '#F8FAFC',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#E2E8F0',
+    borderColor: '#EEE6FA',
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 16,
     alignItems: 'center',
   },
   accountParentsBtnText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#334155',
+    color: '#3D3870',
   },
   accountDismissBtn: {
     paddingVertical: 10,
     alignItems: 'center',
   },
   accountDismissBtnText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#94A3B8',
+    color: '#ADA6D6',
   },
 
 });

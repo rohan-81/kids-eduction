@@ -102,15 +102,15 @@ export function TopPlayersPodiumView({
         ))}
       </View>
 
-      {/* Purple Top 3 Podium Card */}
+      {/* Sky clay Top 3 podium card */}
       <View style={styles.podiumCard}>
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 400 210">
-            <Path d="M0,125 Q130,85 260,140 T400,110 L400,210 L0,210 Z" fill="#2E1065" opacity="0.6" />
+            <Path d="M0,125 Q130,85 260,140 T400,110 L400,210 L0,210 Z" fill="#FFFFFF" opacity="0.16" />
             <Polygon points="200,72 130,0 165,0" fill="#FFFFFF" opacity="0.09" />
             <Polygon points="200,72 184,0 216,0" fill="#FDE047" opacity="0.18" />
             <Polygon points="200,72 235,0 270,0" fill="#FFFFFF" opacity="0.09" />
-            <Circle cx="200" cy="48" r="88" fill="#8B5CF6" opacity="0.28" />
+            <Circle cx="200" cy="48" r="88" fill="#FFE08A" opacity="0.35" />
             <Circle cx="52" cy="36" r="18" fill="#FDE047" opacity="0.18" />
             <Circle cx="348" cy="48" r="22" fill="#38BDF8" opacity="0.18" />
             <Rect x="72" y="24" width="8" height="4" rx="2" fill="#F472B6" opacity="0.85" />
@@ -277,12 +277,12 @@ const styles = StyleSheet.create({
   container: { gap: 12 },
   toggleRow: { flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 99, padding: 4, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2', },
   togglePill: { flex: 1, paddingVertical: 9, borderRadius: 99, alignItems: 'center', borderBottomWidth: 4, borderBottomColor: 'transparent' },
-  toggleActive: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', },
+  toggleActive: { backgroundColor: '#FF7563', borderBottomWidth: 4, borderBottomColor: '#CF4232' },
   toggleText: { fontSize: 15, fontWeight: '800', color: '#2B2757' },
   toggleTextActive: { color: '#FFFFFF' },
   podiumCard: {
-    backgroundColor: '#7457DA', borderRadius: 28, paddingTop: 18, paddingHorizontal: 10, paddingBottom: 0,
-    flexDirection: 'row', alignItems: 'flex-end', gap: 8, overflow: 'hidden', position: 'relative', borderWidth: 3, borderColor: '#A88BFF', borderBottomWidth: 0 },
+    backgroundColor: '#5CC6FF', borderRadius: 28, paddingTop: 18, paddingHorizontal: 10, paddingBottom: 0,
+    flexDirection: 'row', alignItems: 'flex-end', gap: 8, overflow: 'hidden', position: 'relative', borderWidth: 0, borderTopWidth: 2, borderTopColor: '#8ED7FF', borderBottomWidth: 0 },
   pillarCol: { flex: 1, alignItems: 'center', gap: 4 },
   centerPillar: { transform: [{ translateY: 0 }] },
   podiumAvatarWrap: { alignItems: 'center', position: 'relative' },
@@ -295,8 +295,8 @@ const styles = StyleSheet.create({
   podiumAvatarMine: { borderColor: '#FF7563', borderWidth: 3 },
   podiumAvatarImg: { width: '100%', height: '100%', borderRadius: 26 },
   podiumNameRow: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', justifyContent: 'center' },
-  podiumName: { color: '#FFFFFF', fontSize: 14, fontWeight: '800', textAlign: 'center', flexShrink: 1 },
-  podiumStars: { color: '#FDE047', fontSize: 14, fontWeight: '900' },
+  podiumName: { color: '#FFFFFF', textShadowColor: '#2D93D6', textShadowOffset: { width: 0, height: 1.5 }, textShadowRadius: 1, fontSize: 15, fontWeight: '900', textAlign: 'center', flexShrink: 1 },
+  podiumStars: { color: '#FFF3B0', fontSize: 15, fontWeight: '900' },
   pillarBox: { width: '100%', borderTopLeftRadius: 18, borderTopRightRadius: 18, alignItems: 'center', justifyContent: 'center' },
   pillar1: { height: 74 },
   pillar2: { height: 54 },
@@ -312,10 +312,10 @@ const styles = StyleSheet.create({
   myAvatarImg: { width: 32, height: 32, borderRadius: 20 },
   myInfoCol: { flex: 1, minWidth: 0, gap: 1 },
   myNameText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
-  myGapSub: { fontSize: 14, fontWeight: '800', color: '#6D28D9' },
+  myGapSub: { fontSize: 14, fontWeight: '800', color: '#CF4232' },
   myLocalSub: { fontSize: 12, fontWeight: '700', color: '#CF4232' },
-  joinBoardMiniBtn: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7},
-  joinBoardMiniText: { color: '#FFFFFF', fontSize: 14, fontWeight: '900' },
+  joinBoardMiniBtn: { backgroundColor: '#7FD86C', borderTopWidth: 2, borderTopColor: '#A5E496', borderBottomWidth: 4, borderBottomColor: '#46A835', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 7},
+  joinBoardMiniText: { color: '#1F5A14', fontSize: 15, fontWeight: '900' },
   joinPromptCard: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10,
     backgroundColor: '#FFFFFF', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10,
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center', marginTop: 4, backgroundColor: '#F1ECFF', borderRadius: 99,
     paddingHorizontal: 16, paddingVertical: 7, borderWidth: 1, borderColor: '#D8B4FE',
   },
-  loadMoreText: { fontSize: 14, fontWeight: '900', color: '#7457DA' },
+  loadMoreText: { fontSize: 14, fontWeight: '900', color: '#2D93D6' },
   myPointsPill: { backgroundColor: '#FF7563', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4, borderBottomWidth: 3, borderBottomColor: '#CF4232' },
   myPointsText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
   youTag: { backgroundColor: '#FF7563', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },

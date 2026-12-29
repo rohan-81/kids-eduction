@@ -23,6 +23,7 @@ import Svg, {
 import { colors } from '../src/theme/colors';
 import { spacing, radii, shadows } from '../src/theme/spacing';
 import { kidRadii, kidPalette, clayShadow } from '../src/theme/kidTheme';
+import { clayModal, clayTones } from '../src/theme/clayTheme';
 import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
 import { Header } from '../src/components/Header';
 import { useApp } from '../src/context/AppContext';
@@ -1641,6 +1642,8 @@ export default function TapToFillColoringScreen() {
                   }}
                   activeOpacity={0.85}
                 >
+                  {/* Glossy clay highlight (top-left light) */}
+                  <View pointerEvents="none" style={styles.colorBallShine} />
                   {isSelected && <View style={styles.colorBallCheck} />}
                 </TouchableOpacity>
               );
@@ -1681,7 +1684,7 @@ export default function TapToFillColoringScreen() {
       {/* 9. Celebration Modal */}
       <Modal visible={showCelebration} transparent animationType="fade">
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalCard, shadows.modal]}>
+          <View style={styles.modalCard}>
             <Text style={styles.modalEmoji}>🎉 🎨 ⭐</Text>
             <Text style={styles.modalTitle}>
               {language === 'gu'
@@ -1936,7 +1939,7 @@ const styles = StyleSheet.create({
     borderColor: '#DC2626',
   },
   eraserActiveText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#DC2626',
   },
@@ -2000,15 +2003,30 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   colorBall: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
     borderColor: '#FFFFFF',
     borderBottomWidth: 6,
     borderBottomColor: 'rgba(43,39,87,0.28)',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 2, height: 5 },
+    shadowOpacity: 0.14,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  colorBallShine: {
+    position: 'absolute',
+    top: 5,
+    left: 7,
+    width: 14,
+    height: 9,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.55)',
+    transform: [{ rotate: '-25deg' }],
   },
   colorBallSelected: {
     borderColor: '#2B2757',
@@ -2055,23 +2073,14 @@ const styles = StyleSheet.create({
 
   /* Modal */
   modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.7)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.lg,
+    ...clayModal.overlay,
   },
   modalCard: {
+    ...clayModal.card,
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#FFFFFF',
     padding: spacing.xl,
     alignItems: 'center',
-    borderColor: '#7457DA',
-    // design system: clay
-    borderRadius: kidRadii.card,
-    borderWidth: 1.5,
-    ...clayShadow(2),
   },
   modalEmoji: {
     fontSize: 48,
@@ -2091,20 +2100,20 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   modalStarPill: {
-    backgroundColor: '#FEF9C3',
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: '#FACC15',
+    backgroundColor: clayTones.yellow.c,
+    paddingHorizontal: 18,
+    paddingVertical: 7,
+    borderRadius: 22,
+    borderTopWidth: 2,
+    borderTopColor: clayTones.yellow.hi,
     marginVertical: 16,
     borderBottomWidth: 6,
-    borderBottomColor: '#BD9700',
+    borderBottomColor: clayTones.yellow.d,
   },
   modalStarText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#A16207',
+    fontSize: 17,
+    fontWeight: '900',
+    color: clayTones.yellow.ink,
   },
   modalBtnRow: {
     flexDirection: 'row',
@@ -2113,38 +2122,41 @@ const styles = StyleSheet.create({
   },
   modalRetryBtn: {
     flex: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#FFFFFF',
     paddingVertical: 12,
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: '#E3D8F1',
-    // design system: clay
     minHeight: 52,
-    borderRadius: kidRadii.pill,
+    borderRadius: 26,
     justifyContent: 'center',
+    borderTopWidth: 2,
+    borderTopColor: '#FFFFFF',
     borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
+    borderBottomColor: '#E6DCF2',
   },
   modalRetryText: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '900',
     color: '#5F5A8E',
   },
   modalHomeBtn: {
     flex: 1.2,
-    backgroundColor: '#A88BFF',
+    backgroundColor: clayTones.purple.c,
     paddingVertical: 12,
     alignItems: 'center',
-    // design system: clay
     minHeight: 52,
-    borderRadius: kidRadii.pill,
+    borderRadius: 26,
     justifyContent: 'center',
+    borderTopWidth: 2,
+    borderTopColor: clayTones.purple.hi,
     borderBottomWidth: 5,
-    borderBottomColor: 'rgba(15, 23, 42, 0.22)',
+    borderBottomColor: clayTones.purple.d,
   },
   modalHomeText: {
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: 16,
+    fontWeight: '900',
     color: '#FFFFFF',
+    textShadowColor: clayTones.purple.d,
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
   },
 });

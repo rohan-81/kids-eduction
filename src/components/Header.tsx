@@ -252,25 +252,24 @@ const styles = StyleSheet.create({
     height: 24,
   },
   title: {
-    fontSize: 20,
-    lineHeight: 26,
+    fontSize: 22,
+    lineHeight: 29,
     fontWeight: '900',
     color: clayInk.ink,
     letterSpacing: -0.2,
-    textAlign: 'center',
+    textAlign: 'left',
     width: '100%',
     overflow: 'hidden',
   },
   titleNarrow: {
-    fontSize: 16,
-    lineHeight: 21,
+    fontSize: 17,
+    lineHeight: 22,
   },
-  // Chunky tactile circle (back / sound) with a 3D lip
-  // White clay circle (back / sound): top-left rim light, thick lilac lip, one soft shadow
+  // White clay tile (back / sound), as in the A2 lesson header: top-left rim light, thick lilac lip, one soft shadow
   circleBtn: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 17,
     backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
@@ -283,7 +282,7 @@ const styles = StyleSheet.create({
   circleBtnNarrow: {
     width: 42,
     height: 42,
-    borderRadius: 21,
+    borderRadius: 15,
   },
   starBadge: {
     flexDirection: 'row',
@@ -321,8 +320,8 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
   },
   soundBtnMuted: {
-    backgroundColor: '#FFE4E1',
-    borderColor: '#FFE4E1',
-    borderBottomColor: '#F2B8B0',
+    backgroundColor: '#FFE9E5',
+    borderColor: '#FFFFFF',
+    borderBottomColor: '#F5C2BC',
   },
 });

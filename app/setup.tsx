@@ -17,8 +17,9 @@ import { contentPackService, FALLBACK_PACK_BYTES, type DownloadPackProgress } fr
 import { checkInternetAvailable } from '../src/utils/networkCheck';
 import { ClayButton } from '../src/components/clay/ClayButton';
 import { GlobeIcon, WarningIcon } from '../src/components/fun';
-import { kidPalette, kidTones, claySurface } from '../src/theme/kidTheme';
+import { kidPalette, kidTones } from '../src/theme/kidTheme';
 import { soundEffects } from '../src/services/soundEffects';
+import { ClayPanel, clayCream } from '../src/components/home/ClayKit';
 
 /** 12_400_000 -> "12.4" */
 const formatMegabytes = (bytes: number) => (Math.max(0, bytes) / 1_000_000).toFixed(1);
@@ -198,7 +199,7 @@ export default function SetupScreen() {
       </View>
 
       <View style={styles.centerWrap}>
-        <View style={[styles.card, claySurface('plain', 2)]}>
+        <ClayPanel tone={clayCream} radius={30} lip={8} style={styles.cardOuter} faceStyle={styles.card}>
           <Image source={require('../assets/icon.webp')} style={styles.logo} contentFit="contain" />
 
           <Text style={styles.title}>
@@ -321,7 +322,7 @@ export default function SetupScreen() {
               </TouchableOpacity>
             </View>
           )}
-        </View>
+        </ClayPanel>
       </View>
     </SafeAreaView>
   );
@@ -352,57 +353,22 @@ const styles = StyleSheet.create({
     borderBottomWidth: 6,
     borderBottomColor: '#E6DCF2',
   },
-  langPillText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#0369A1',
-  },
+  langPillText: { fontSize: 15, fontWeight: '900', color: '#2B2757' },
   centerWrap: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  card: {
-    width: '100%',
-    maxWidth: 420,
-    borderRadius: 28,
-    padding: 24,
-    alignItems: 'center',
-  },
-  logo: {
-    width: 104,
-    height: 104,
-    borderRadius: 24,
-    marginBottom: 14,
-  },
-  title: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: '#2B2757',
-    marginBottom: 12,
-    textAlign: 'center',
-  },
+  card: { padding: 24, alignItems: 'center' },
+  logo: { width: 112, height: 112, borderRadius: 30, marginBottom: 14 },
+  title: { fontSize: 28, fontWeight: '900', color: '#2B2757', marginBottom: 12, textAlign: 'center' },
   stateBox: {
     width: '100%',
     alignItems: 'center',
     gap: 12,
   },
-  warnBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: '#FEF3C7',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderBottomWidth: 6,
-    borderBottomColor: '#FFDB4B',
-  },
-  warnTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#B45309',
-    textAlign: 'center',
-  },
+  warnBadge: { width: 60, height: 60, borderRadius: 30, backgroundColor: '#FFD24A', alignItems: 'center', justifyContent: 'center', borderTopWidth: 2, borderTopColor: '#FFE68C', borderBottomWidth: 6, borderBottomColor: '#D99A00' },
+  warnTitle: { fontSize: 21, fontWeight: '900', color: '#7A4A00', textAlign: 'center' },
   desc: {
     fontSize: 15,
     lineHeight: 22,
@@ -410,26 +376,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '700',
   },
-  progressTrack: {
-    width: '100%',
-    height: 16,
-    backgroundColor: '#E2E8F0',
-    borderRadius: 10,
-    overflow: 'hidden',
-    marginTop: 4,
-  },
-  progressFill: {
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#0EA5E9',
-    borderRadius: 10,
-    transformOrigin: 'left',
-  },
-  percentText: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#0284C7',
-  },
+  progressTrack: { width: '100%', height: 22, backgroundColor: '#EEE6FA', borderRadius: 11, overflow: 'hidden', marginTop: 4, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#DCCFEF' },
+  progressFill: { width: '100%', height: '100%', backgroundColor: '#7FD86C', borderRadius: 10, transformOrigin: 'left' },
+  percentText: { fontSize: 24, fontWeight: '900', color: '#46A835' },
   bytesText: {
     fontSize: 15,
     fontWeight: '700',
@@ -445,17 +394,8 @@ const styles = StyleSheet.create({
     width: '100%',
     marginTop: 6,
   },
-  skipBtn: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginTop: 2,
-  },
-  skipBtnText: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#0369A1',
-    textDecorationLine: 'underline',
-    textAlign: 'center',
-  },
+  skipBtn: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 18, marginTop: 4, borderRadius: 999, backgroundColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#DCCFEF' },
+  skipBtnText: { fontSize: 15, fontWeight: '900', color: '#2F7FC8', textAlign: 'center' },
+  cardOuter: { width: '100%', maxWidth: 420 },
 });
 

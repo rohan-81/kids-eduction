@@ -21,7 +21,17 @@ import { useApp } from '../src/context/AppContext';
 import { BottomNav } from '../src/components/BottomNav';
 import { getLessonsByCategory } from '../src/data/lessons';
 import { STORIES_DATA } from '../src/data/storiesData';
-import { ProgressRing } from '../src/components/clay';
+import { ProgressRing, ClayBlock, ClayEntrance, ClaySparkle } from '../src/components/clay';
+import { clayTones, clayButtonFace, clayButtonText, type ClayToneName } from '../src/theme/clayTheme';
+
+/** Clay colour of each subject's hero banner and active tab (visual only). */
+const SUBJECT_TONE: Record<string, ClayToneName> = {
+  math: 'green',
+  science: 'teal',
+  english: 'sky',
+  gk: 'orange',
+  logic: 'purple',
+};
 import { HorizontalScrollRow } from '../src/components/common/HorizontalScrollRow';
 import { RHYMES_DATA } from '../src/data/rhymesData';
 import { kidTones, kidPalette, clayShadow, toneAt } from '../src/theme/kidTheme';
@@ -975,6 +985,7 @@ export default function SubjectsScreen() {
         >
           {subjectTabs.map((subj) => {
             const isActive = activeSubject === subj.id;
+            const pillTone = SUBJECT_TONE[subj.id] ?? 'purple';
             return (
               <TouchableOpacity
                 key={subj.id}
@@ -987,14 +998,14 @@ export default function SubjectsScreen() {
                 }}
                 style={[
                   styles.subjPill,
-                  isActive && styles.subjPillActive,
+                  isActive && clayButtonFace(pillTone, 23),
                 ]}
                 activeOpacity={0.75}
               >
                 <Text
                   style={[
                     styles.subjPillText,
-                    isActive && styles.subjPillTextActive,
+                    isActive && clayButtonText(pillTone),
                   ]}
                 >
                   {subj.label}
@@ -1005,15 +1016,31 @@ export default function SubjectsScreen() {
         </HorizontalScrollRow>
 
         {/* Large Subject Heading & Subtitle Matching Active Language */}
-        <View style={styles.titleSection}>
+        <ClayBlock
+          tone={SUBJECT_TONE[activeSubject] ?? 'purple'}
+          radius={28}
+          lip={7}
+          style={styles.titleBlock}
+          faceStyle={styles.titleSection}
+        >
+          <View pointerEvents="none" style={styles.heroSparkleA}>
+            <ClaySparkle size={18} color="#FFFFFF" />
+          </View>
+          <View pointerEvents="none" style={styles.heroSparkleB}>
+            <ClaySparkle size={12} color={clayTones.yellow.hi} />
+          </View>
           <View style={styles.subjectArtBubble}>
             <Image source={SUBJECT_CARD_ART[activeSubject]} contentFit="contain" style={styles.subjectArt} />
           </View>
           <View style={styles.titleTextCol}>
-            <Text style={styles.subjectHeading}>{currentSubjectMeta.title}</Text>
-            <Text style={styles.subjectSub}>{currentSubjectMeta.subtitle}</Text>
+            <Text style={[styles.subjectHeading, { color: clayTones[SUBJECT_TONE[activeSubject] ?? 'purple'].ink }]}>
+              {currentSubjectMeta.title}
+            </Text>
+            <Text style={[styles.subjectSub, { color: clayTones[SUBJECT_TONE[activeSubject] ?? 'purple'].ink }]}>
+              {currentSubjectMeta.subtitle}
+            </Text>
           </View>
-        </View>
+        </ClayBlock>
 
         {/* Rounded White Topic Cards with Distinct 3D Badges */}
         <View style={[styles.topicsList, !isMobile && styles.topicsGrid]}>
@@ -1023,14 +1050,12 @@ export default function SubjectsScreen() {
             const tone = isMastered ? 'mint' : toneAt(topicIndex);
             const toneSpec = kidTones[tone];
             return (
+              <ClayEntrance key={topic.id} index={topicIndex} style={!isMobile ? styles.topicCardHalfWrap : undefined}>
               <SpringTopicCard
-                key={topic.id}
-                wrapperStyle={!isMobile ? styles.topicCardHalfWrap : undefined}
                 style={[
                   styles.topicCard,
                   {
                     backgroundColor: '#FFFFFF',
-                    borderLeftColor: toneSpec.fill,
                     borderBottomColor: toneSpec.edge,
                   },
                   webStyle({ cursor: 'pointer' }),
@@ -1085,6 +1110,7 @@ export default function SubjectsScreen() {
                   ) : undefined}
                 </ProgressRing>
               </SpringTopicCard>
+              </ClayEntrance>
             );
           })}
         </View>
@@ -1175,43 +1201,43 @@ const styles = StyleSheet.create({
     borderBottomWidth: 5,
     borderBottomColor: '#E6DCF2',
   },
-  subjPillActive: {
-    backgroundColor: '#A88BFF',
-    borderTopColor: '#C3B0FF',
-    borderBottomColor: '#7457DA',
-  },
   subjPillText: {
     fontSize: 15,
     fontWeight: '800',
     color: '#5F5A8E',
   },
-  subjPillTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '900',
+  titleBlock: {
+    marginBottom: 18,
   },
   titleSection: {
-    marginBottom: 20,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
+    padding: 14,
+    paddingRight: 18,
+  },
+  heroSparkleA: {
+    position: 'absolute',
+    top: 12,
+    right: 16,
+  },
+  heroSparkleB: {
+    position: 'absolute',
+    bottom: 14,
+    right: 46,
   },
   titleTextCol: {
     flex: 1,
   },
   subjectArtBubble: {
-    width: 92,
-    height: 92,
-    borderRadius: 28,
-    backgroundColor: '#FFFFFF',
+    width: 88,
+    height: 88,
+    borderRadius: 26,
+    backgroundColor: 'rgba(255,255,255,0.92)',
     borderTopWidth: 2,
     borderTopColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#E6DCF2',
-    shadowColor: '#32235A',
-    shadowOffset: { width: 3, height: 8 },
-    shadowOpacity: 0.14,
-    shadowRadius: 10,
-    elevation: 4,
+    borderBottomWidth: 5,
+    borderBottomColor: 'rgba(43,39,87,0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1220,7 +1246,7 @@ const styles = StyleSheet.create({
     height: 76,
   },
   subjectHeading: {
-    fontSize: 32,
+    fontSize: 30,
     fontWeight: '900',
     color: '#2B2757',
     lineHeight: 42,
@@ -1253,7 +1279,6 @@ const styles = StyleSheet.create({
     gap: 10,
     borderTopWidth: 2,
     borderTopColor: '#FFFFFF',
-    borderLeftWidth: 5,
     // Clay lip (colour set per card tone) + one soft drop shadow
     borderBottomWidth: 7,
     marginBottom: 4,
@@ -1301,14 +1326,16 @@ const styles = StyleSheet.create({
   },
   topicProgressTrack: {
     flex: 1,
-    height: 10,
-    borderRadius: 5,
+    height: 12,
+    borderRadius: 6,
     backgroundColor: '#EEE8F7',
+    borderTopWidth: 2,
+    borderTopColor: 'rgba(43,39,87,0.08)',
     overflow: 'hidden',
   },
   topicProgressFill: {
-    height: 10,
-    borderRadius: 5,
+    height: '100%',
+    borderRadius: 6,
   },
   topicProgressFraction: {
     marginLeft: 10,

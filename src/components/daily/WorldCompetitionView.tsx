@@ -83,12 +83,12 @@ export function WorldCompetitionView({
         </View>
       </View>
 
-      {/* Galaxy World Map Hero (Solid deep midnight + layered SVG cosmos, safe across all platforms) */}
+      {/* Sky clay world map hero (one static SVG of soft shapes) */}
       <View style={styles.mapCard}>
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <Svg width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 400 240">
-            <Path d="M0,150 Q140,100 280,165 T400,130 L400,240 L0,240 Z" fill="#2A1F7A" opacity="0.7" />
-            <Circle cx="330" cy="48" r="76" fill="#4338CA" opacity="0.26" />
+            <Path d="M0,150 Q140,100 280,165 T400,130 L400,240 L0,240 Z" fill="#FFFFFF" opacity="0.14" />
+            <Circle cx="330" cy="48" r="76" fill="#FFFFFF" opacity="0.14" />
             <Circle cx="44" cy="30" r="2" fill="#FFFFFF" opacity="0.6" />
             <Circle cx="118" cy="24" r="1.5" fill="#FDE047" opacity="0.7" />
             <Circle cx="312" cy="28" r="2" fill="#FFFFFF" opacity="0.5" />
@@ -458,7 +458,7 @@ const styles = StyleSheet.create({
     borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#E6DCF2', alignItems: 'center',
   },
   scopeTabHalf: { flexBasis: '47%', flexGrow: 1 },
-  scopeTabActive: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', borderColor: '#A88BFF'},
+  scopeTabActive: { backgroundColor: '#FF7563', borderBottomWidth: 4, borderBottomColor: '#CF4232', borderColor: '#FF9F91'},
   scopeTabText: { fontSize: 14, fontWeight: '800', color: '#2B2757' },
   scopeTabTextActive: { color: '#FFFFFF' },
   listCard: { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 6, borderBottomColor: '#E6DCF2', padding: 10, gap: 6 },
@@ -497,8 +497,8 @@ const styles = StyleSheet.create({
   privacyBox: { alignItems: 'center', gap: 8, paddingVertical: 4 },
   privacyText: { fontSize: 14, fontWeight: '700', color: '#5F5A8E', textAlign: 'center' },
   consentActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
-  consentBtn: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 },
-  consentBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  consentBtn: { backgroundColor: '#7FD86C', borderTopWidth: 2, borderTopColor: '#A5E496', borderBottomWidth: 4, borderBottomColor: '#46A835', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 },
+  consentBtnText: { color: '#1F5A14', fontSize: 15, fontWeight: '900' },
   consentAltBtn: { backgroundColor: '#F1ECFF', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 4, borderBottomColor: '#DCD2F7' },
   consentAltText: { color: '#2B2757', fontSize: 14, fontWeight: '800' },
   errorText: { color: '#B91C1C', fontSize: 14, fontWeight: '800' },
@@ -507,7 +507,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6,
     borderWidth: 2, borderColor: '#FFFFFF', borderBottomWidth: 4, borderBottomColor: '#E6DCF2',
   },
-  filterChipActive: { backgroundColor: '#7457DA', borderBottomWidth: 4, borderBottomColor: '#5539B8', borderColor: '#A88BFF'},
+  filterChipActive: { backgroundColor: '#FF7563', borderBottomWidth: 4, borderBottomColor: '#CF4232', borderColor: '#FF9F91'},
   filterChipText: { fontSize: 14, fontWeight: '800', color: '#2B2757' },
   filterChipTextActive: { color: '#FFFFFF' },
   deltaTag: { fontSize: 14, fontWeight: '900' },
@@ -517,6 +517,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center', marginTop: 4, backgroundColor: '#F1ECFF', borderRadius: 99,
     paddingHorizontal: 16, paddingVertical: 7, borderWidth: 1, borderColor: '#D8B4FE',
   },
-  loadMoreText: { fontSize: 14, fontWeight: '900', color: '#7457DA' },
+  loadMoreText: { fontSize: 14, fontWeight: '900', color: '#2D93D6' },
 });
 

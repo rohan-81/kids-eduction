@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleProp, ViewStyle } from 'react-native';
 import Svg, { Path, Circle } from 'react-native-svg';
-import { kidTones, clayShadow, KidTone } from '../../theme/kidTheme';
+import type { KidTone } from '../../theme/kidTheme';
+import { clayTones, kidToClayTone } from '../../theme/clayTheme';
 
 export type GlyphName =
   | 'next'
@@ -234,7 +235,7 @@ export const Glyph: React.FC<{ name: GlyphName; size?: number; color?: string; s
 
 type NamedIconProps = { size?: number; color?: string; strokeWidth?: number };
 const named = (name: GlyphName) => {
-  const Icon: React.FC<NamedIconProps> = (p) => <Glyph name={name} size={p.size ?? 18} color={p.color ?? '#1E293B'} strokeWidth={p.strokeWidth ?? 2.4} />;
+  const Icon: React.FC<NamedIconProps> = (p) => <Glyph name={name} size={p.size ?? 18} color={p.color ?? '#2B2757'} strokeWidth={p.strokeWidth ?? 2.4} />;
   return Icon;
 };
 /** Crisp SVG replacements for system emojis in buttons, headers and banners. */
@@ -256,8 +257,8 @@ export const TargetIcon = named('target'); // 🎯
 export const ShareIcon = named('share'); // 📤
 
 /**
- * Collectible "game token" enclosure: a soft pastel bubble (44-54px) holding an emoji,
- * glyph or any icon node, with a thin rim and a tiny 3D lip.
+ * Collectible "game token": a round clay bubble (44-54px) holding an emoji, glyph or any icon node.
+ * Light from the top-left, darker bottom lip, one soft shadow. `filled` uses the full tone colour.
  */
 export const IconBadge: React.FC<{
   tone?: KidTone;
@@ -267,7 +268,7 @@ export const IconBadge: React.FC<{
   filled?: boolean;
   style?: StyleProp<ViewStyle>;
 }> = ({ tone = 'sky', size = 48, emoji, children, filled = false, style }) => {
-  const spec = kidTones[tone];
+  const t = clayTones[kidToClayTone[tone]];
   return (
     <View
       style={[
@@ -275,15 +276,19 @@ export const IconBadge: React.FC<{
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: filled ? spec.fill : spec.tint,
-          borderWidth: 2,
-          borderColor: filled ? spec.edge : spec.tintBorder,
+          backgroundColor: filled ? t.c : t.hi,
+          borderTopWidth: 2,
+          borderTopColor: filled ? t.hi : '#FFFFFF',
           borderBottomWidth: 4,
-          borderBottomColor: filled ? spec.edge : spec.tintBorder,
+          borderBottomColor: filled ? t.d : t.lo,
           alignItems: 'center',
           justifyContent: 'center',
+          shadowColor: '#32235A',
+          shadowOffset: { width: 1, height: 4 },
+          shadowOpacity: 0.12,
+          shadowRadius: 6,
+          elevation: 2,
         },
-        clayShadow(1),
         style,
       ]}
     >

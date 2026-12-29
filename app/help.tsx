@@ -19,6 +19,7 @@ import { ClayBadgeToken, TokenTone } from '../src/components/SubjectBadgeIcons';
 import * as Art from '../src/components/art3d/Art3D';
 import { SUBJECT_CARD_ART } from '../src/utils/imageHelper';
 import { AppGlobalBackground } from '../src/components/common/AppGlobalBackground';
+import { ClayPanel } from '../src/components/home/ClayKit';
 
 interface FaqItem {
   q: string;
@@ -73,7 +74,7 @@ export default function HelpScreen() {
         contentContainerStyle={[styles.container, isMobile && styles.containerMobile]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.heroCard, shadows.card]}>
+        <ClayPanel tone="yellow" radius={28} lip={7} style={styles.heroOuter} faceStyle={styles.heroCard}>
           <View style={styles.heroArt}>
             <ClayBadgeToken art={SUBJECT_CARD_ART.logic} tone="gold" size={64} />
           </View>
@@ -83,7 +84,7 @@ export default function HelpScreen() {
           <Text style={styles.heroSub}>
             {language === 'gu' ? 'Clevo Kids નો શ્રેષ્ઠ ઉપયોગ કરવા માટે નીચેના પ્રશ્નો વાંચો.' : language === 'hi' ? 'Clevo Kids का सर्वोत्तम उपयोग करने के लिए नीचे दिए गए प्रश्नों को पढ़ें।' : 'Find quick answers on classes, audio, printing, and child progress.'}
           </Text>
-        </View>
+        </ClayPanel>
 
         <Text style={styles.sectionHeader}>
           {language === 'gu' ? 'સામાન્ય પ્રશ્નોત્તરી' : language === 'hi' ? 'अक्सर पूछे जाने वाले सवाल' : 'Frequently Asked Questions'}
@@ -91,7 +92,7 @@ export default function HelpScreen() {
 
         <View style={styles.faqList}>
           {faqs.map((faq, idx) => (
-            <View key={idx} style={[styles.faqCard, shadows.soft]}>
+            <ClayPanel key={idx} index={Math.min(idx, 8)} radius={24} lip={6} style={styles.faqOuter} faceStyle={styles.faqCard}>
               <View style={styles.faqHeaderRow}>
                 <View style={styles.faqIcon}>
                   <ClayBadgeToken art={faq.art} tone={faq.tone} size={34} />
@@ -99,7 +100,7 @@ export default function HelpScreen() {
                 <Text style={styles.faqQuestion}>{faq.q}</Text>
               </View>
               <Text style={styles.faqAnswer}>{faq.a}</Text>
-            </View>
+            </ClayPanel>
           ))}
         </View>
 
@@ -128,52 +129,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
   },
-  heroCard: {
-    backgroundColor: '#E8F7FF',
-    borderRadius: 26,
-    padding: 20,
-    alignItems: 'center',
-    marginBottom: 20,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 7,
-    borderBottomColor: '#8ED7FF',
-  },
+  heroCard: { padding: 20, alignItems: 'center' },
   heroArt: {
     marginBottom: 8,
   },
-  heroTitle: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#1D4ED8',
-    marginBottom: 4,
-    textAlign: 'center',
-  },
-  heroSub: {
-    fontSize: 15,
-    color: '#5F5A8E',
-    textAlign: 'center',
-    lineHeight: 21,
-  },
-  sectionHeader: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#2B2757',
-    textTransform: 'none',
-    marginBottom: 12,
-  },
-  faqList: {
-    gap: 12,
-  },
-  faqCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 16,
-    borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomWidth: 6,
-    borderBottomColor: '#E6DCF2',
-  },
+  heroTitle: { fontSize: 22, fontWeight: '900', color: '#6B3B00', marginBottom: 4, textAlign: 'center' },
+  heroSub: { fontSize: 15, color: '#7A4A00', textAlign: 'center', lineHeight: 21, fontWeight: '700' },
+  sectionHeader: { fontSize: 22, fontWeight: '900', color: '#2B2757', marginBottom: 12 },
+  faqList: { gap: 4 },
+  faqCard: { padding: 16 },
   faqHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -182,16 +146,8 @@ const styles = StyleSheet.create({
   faqIcon: {
     marginRight: 10,
   },
-  faqQuestion: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: '#2B2757',
-    flex: 1,
-  },
-  faqAnswer: {
-    fontSize: 15,
-    color: '#5F5A8E',
-    lineHeight: 21,
-    paddingLeft: 44,
-  },
+  faqQuestion: { fontSize: 17, fontWeight: '900', color: '#2B2757', flex: 1 },
+  faqAnswer: { fontSize: 15, color: '#5F5A8E', lineHeight: 21, paddingLeft: 44, fontWeight: '600' },
+  heroOuter: { marginBottom: 20 },
+  faqOuter: { marginBottom: 8 },
 });

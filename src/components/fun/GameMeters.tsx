@@ -146,11 +146,13 @@ const styles = StyleSheet.create({
   },
   meterTrack: {
     flex: 1,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#EEF6FF',
+    height: 24,
+    borderRadius: 12,
+    // Recessed clay well: darker inner top edge, white rim below.
+    backgroundColor: '#F3EEFA',
     borderWidth: 2,
     borderColor: '#FFFFFF',
+    borderTopColor: '#E2D8F0',
     overflow: 'hidden',
     justifyContent: 'center',
   },
@@ -170,7 +172,7 @@ const styles = StyleSheet.create({
   },
   meterLabel: {
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '900',
     color: clayInk.ink,
     textShadowColor: 'rgba(255,255,255,0.9)',

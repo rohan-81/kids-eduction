@@ -1265,7 +1265,7 @@ export default function AdventureMapScreen() {
   const listHeader = (
     <View style={styles.listHeaderWrap}>
         {/* 1. 3D CARTOON HERO BANNER */}
-        <View style={[styles.heroPosterCard, shadows.card]}>
+        <View style={styles.heroPosterCard}>
           <Image
             source={resolveOfflineMediaSource(FANTASY_ADVENTURE_HEADER)}
             style={styles.heroPosterImage}
@@ -1275,9 +1275,9 @@ export default function AdventureMapScreen() {
             <Svg width="100%" height="100%" preserveAspectRatio="none">
               <Defs>
                 <LinearGradient id="advHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0%" stopColor="#0F172A" stopOpacity="0.15" />
-                  <Stop offset="45%" stopColor="#0F172A" stopOpacity="0.35" />
-                  <Stop offset="100%" stopColor="#0F172A" stopOpacity="0.82" />
+                  <Stop offset="0%" stopColor="#2D93D6" stopOpacity="0" />
+                  <Stop offset="45%" stopColor="#2D93D6" stopOpacity="0.25" />
+                  <Stop offset="100%" stopColor="#1F6FA8" stopOpacity="0.78" />
                 </LinearGradient>
               </Defs>
               <Rect width="100%" height="100%" fill="url(#advHeroGrad)" />
@@ -1361,33 +1361,33 @@ export default function AdventureMapScreen() {
         <View style={[styles.hudContainer, shadows.card]}>
           <View style={styles.hudTopRow}>
             {/* Level Badge */}
-            <View style={[styles.hudCard, { backgroundColor: '#EFF6FF', borderColor: '#3B82F6', borderBottomColor: '#1D4ED8' }]}>
+            <View style={[styles.hudCard, { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#5CC6FF' }]}>
               <Art.FlagArt size={28} />
               <View>
                 <Text style={styles.hudLabel}>{language === 'gu' ? 'લેવલ' : language === 'hi' ? 'लेवल' : 'Level'}</Text>
-                <Text style={[styles.hudVal, { color: '#1E40AF' }]}>
+                <Text style={[styles.hudVal, { color: '#0B4A75' }]}>
                   {formatNumberDigits(currentLevelUnlocked, language)} <Text style={styles.hudMaxVal}>/{formatNumberDigits(totalLevels, language)}</Text>
                 </Text>
               </View>
             </View>
 
             {/* Coins Badge */}
-            <View style={[styles.hudCard, { backgroundColor: '#FEF9C3', borderColor: '#FACC15', borderBottomColor: '#CA8A04' }]}>
+            <View style={[styles.hudCard, { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#FFCF45' }]}>
               <GoldCoinIcon size={28} />
               <View>
                 <Text style={styles.hudLabel}>{language === 'gu' ? 'સિક્કા' : language === 'hi' ? 'सिक्के' : 'Coins'}</Text>
-                <Text style={[styles.hudVal, { color: '#854D0E' }]}>
+                <Text style={[styles.hudVal, { color: '#6B3B00' }]}>
                   {formatNumberDigits(progress.coins || 0, language)}
                 </Text>
               </View>
             </View>
 
             {/* Stars Badge */}
-            <View style={[styles.hudCard, { backgroundColor: '#FEF3C7', borderColor: '#F59E0B', borderBottomColor: '#D97706' }]}>
+            <View style={[styles.hudCard, { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#FFB547' }]}>
               <Art.StarArt size={29} />
               <View>
                 <Text style={styles.hudLabel}>{language === 'gu' ? 'સ્ટાર્સ' : language === 'hi' ? 'सितारे' : 'Stars'}</Text>
-                <Text style={[styles.hudVal, { color: '#B45309' }]}>
+                <Text style={[styles.hudVal, { color: '#6B3300' }]}>
                   {formatNumberDigits(progress.stars || 0, language)}
                 </Text>
               </View>
@@ -1690,10 +1690,16 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     position: 'relative',
     borderRadius: 30,
+    backgroundColor: '#5CC6FF',
     borderWidth: 3,
     borderColor: '#FFFFFF',
     borderBottomWidth: 9,
     borderBottomColor: '#2D93D6',
+    shadowColor: '#32235A',
+    shadowOffset: { width: 3, height: 12 },
+    shadowOpacity: 0.16,
+    shadowRadius: 14,
+    elevation: 6,
   },
   heroPosterImage: {
     width: '100%',
@@ -1722,7 +1728,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.full,
   },
   heroBadgePillText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '900',
     color: '#6B3300',
   },
@@ -1735,27 +1741,27 @@ const styles = StyleSheet.create({
     borderBottomColor: '#E6DCF2',
   },
   worldPillText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '900',
     color: '#2B2757',
   },
   heroTitle: {
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 4,
+    textShadowColor: '#1F6FA8',
+    textShadowOffset: { width: 0, height: 2.5 },
+    textShadowRadius: 1,
     marginTop: 4,
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: '900',
     color: '#FFFFFF',
   },
   heroSub: {
-    textShadowColor: 'rgba(0,0,0,0.6)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
+    textShadowColor: '#1F6FA8',
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
     marginBottom: 4,
     fontSize: 15,
     fontWeight: '800',
-    color: '#FFF3C6',
+    color: '#FFFFFF',
   },
   heroActionRow: {
     flexDirection: 'row',

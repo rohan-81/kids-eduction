@@ -661,11 +661,14 @@ export default function RhymesScreen() {
             <View pointerEvents="none" style={StyleSheet.absoluteFill}>
               <Svg width="100%" height="100%">
                 <Defs>
-                  <LinearGradient id={`rhyme-stage-${activeRhyme.id}`} x1="0" y1="0" x2="0" y2="1">
-                    <Stop offset="0%" stopColor={stageSpec.fill} stopOpacity="1" />
-                    <Stop offset="100%" stopColor={stageSpec.edge} stopOpacity="1" />
+                  {/* Clay lighting: bright top-left sheen fading into the base colour */}
+                  <LinearGradient id={`rhyme-stage-${activeRhyme.id}`} x1="0" y1="0" x2="0.6" y2="1">
+                    <Stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.38" />
+                    <Stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.06" />
+                    <Stop offset="100%" stopColor="#000000" stopOpacity="0.06" />
                   </LinearGradient>
                 </Defs>
+                <Rect width="100%" height="100%" fill={stageSpec.fill} />
                 <Rect width="100%" height="100%" fill={`url(#rhyme-stage-${activeRhyme.id})`} />
               </Svg>
             </View>
@@ -888,11 +891,9 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: clayTones.coral.c,
-    borderTopWidth: 1.5,
-    borderTopColor: clayTones.coral.hi,
-    borderBottomWidth: 4,
-    borderBottomColor: clayTones.coral.d,
+    backgroundColor: 'rgba(255,255,255,0.25)',
+    borderBottomWidth: 3,
+    borderBottomColor: 'rgba(0,0,0,0.12)',
   },
   safeArea: {
     flex: 1,
@@ -912,15 +913,18 @@ const styles = StyleSheet.create({
   playbackBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#FFF4D6',
-    borderRadius: 24,
+    alignSelf: 'center',
+    gap: 10,
+    backgroundColor: clayTones.coral.c,
+    borderRadius: 28,
     borderTopWidth: 2,
-    borderTopColor: '#FFFFFF',
+    borderTopColor: clayTones.coral.hi,
     borderBottomWidth: 6,
-    borderBottomColor: clayTones.yellow.c,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderBottomColor: clayTones.coral.d,
+    paddingLeft: 8,
+    paddingRight: 22,
+    paddingVertical: 8,
+    minHeight: 56,
     shadowColor: '#32235A',
     shadowOffset: { width: 3, height: 8 },
     shadowOpacity: 0.14,
@@ -928,11 +932,14 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   playbackBannerTitle: {
-    flex: 1,
+    flexShrink: 1,
     fontSize: 17,
     lineHeight: 24,
     fontWeight: '900',
-    color: '#7A4300',
+    color: '#FFFFFF',
+    textShadowColor: clayTones.coral.d,
+    textShadowOffset: { width: 0, height: 1.5 },
+    textShadowRadius: 1,
   },
   langTabBar: {
     flexDirection: 'row',
@@ -1055,7 +1062,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 76,
-    backgroundColor: 'rgba(0,0,0,0.16)',
+    backgroundColor: 'rgba(43,39,87,0.12)',
+    borderTopWidth: 3,
+    borderTopColor: 'rgba(255,255,255,0.28)',
   },
   stageTitleWrap: {
     position: 'absolute',

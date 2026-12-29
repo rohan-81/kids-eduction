@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#65C0FD',
   },
   badgeText: {
-    fontSize: 13,
+    fontSize: 15,
     fontWeight: '700',
     color: '#0369A1',
   },
