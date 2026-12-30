@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { clayTones, type ClayTone, type ClayToneName } from '../../theme/clayTheme';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
+import { webStyle } from '../../utils/webStyle';
 
 export interface ClayProgressBarProps {
   /** 0 -> 1 */
@@ -14,7 +15,7 @@ export interface ClayProgressBarProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Sunken white track with a raised clay fill that eases to the new value. */
+/** Sunken white track with a raised clay fill that eases to the new value (GPU scaleX). */
 export const ClayProgressBar: React.FC<ClayProgressBarProps> = ({
   progress,
   tone = 'sky',
@@ -27,20 +28,36 @@ export const ClayProgressBar: React.FC<ClayProgressBarProps> = ({
   const reduceMotion = useReduceMotion();
   const clamped = Math.max(0, Math.min(1, progress || 0));
   const anim = useRef(new Animated.Value(clamped)).current;
+  const [measuredW, setMeasuredW] = useState(0);
 
   useEffect(() => {
     if (reduceMotion) {
       anim.setValue(clamped);
       return;
     }
-    // Width can't use the native driver; this runs only when progress changes.
-    Animated.timing(anim, { toValue: clamped, duration: 420, useNativeDriver: false }).start();
+    Animated.timing(anim, {
+      toValue: clamped,
+      duration: 360,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
   }, [clamped, anim, reduceMotion]);
 
-  const width = anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
+  const tx = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-(measuredW || 1) / 2, 0],
+  });
   const r = height / 2;
   return (
     <View
+      onLayout={
+        Platform.OS === 'web'
+          ? undefined
+          : (e) => {
+              const w = Math.round(e.nativeEvent.layout.width);
+              if (w > 0 && w !== measuredW) setMeasuredW(w);
+            }
+      }
       accessibilityRole="progressbar"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
@@ -50,14 +67,15 @@ export const ClayProgressBar: React.FC<ClayProgressBarProps> = ({
         style={[
           styles.fill,
           {
-            width,
+            width: '100%',
             borderRadius: r,
             backgroundColor: spec.c,
             borderTopColor: spec.hi,
             borderBottomColor: spec.d,
             borderBottomWidth: Math.max(2, Math.round(height * 0.22)),
-            minWidth: clamped > 0 ? height : 0,
+            transform: Platform.OS === 'web' ? [{ scaleX: anim }] : [{ translateX: tx }, { scaleX: anim }],
           },
+          Platform.OS === 'web' ? webStyle({ transformOrigin: 'left center' }) : null,
         ]}
       />
     </View>

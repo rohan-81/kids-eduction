@@ -134,7 +134,7 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
             >
               <GradientFill colors={cloudTints[tile.tint]} angle={155} radius={24} />
               <View style={styles.artBubble}>
-                <Image source={tile.art} contentFit="contain" style={styles.art} />
+                <Image source={tile.art} contentFit="contain" cachePolicy="memory-disk" style={styles.art} />
               </View>
               <CloudText
                 variant="bodyStrong"

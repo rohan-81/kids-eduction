@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef } from 'react';
 import {
   Animated,
   Easing,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -37,6 +38,25 @@ const stopOf = (c: string) => {
 
 export const GradientFill = React.memo<GradientFillProps>(({ colors, angle = 180, radius = 0, locations, style }) => {
   const id = `cg_${useId().replace(/[^a-zA-Z0-9_]/g, '')}`;
+  if (Platform.OS === 'web') {
+    const stops = colors
+      .map((c, i) => {
+        const pct = Math.round((locations?.[i] ?? (colors.length === 1 ? 0 : i / (colors.length - 1))) * 100);
+        return `${c} ${pct}%`;
+      })
+      .join(', ');
+    return (
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          { borderRadius: radius },
+          webStyle({ backgroundImage: `linear-gradient(${angle}deg, ${stops})` }),
+          style,
+        ]}
+      />
+    );
+  }
   const rad = (angle * Math.PI) / 180;
   const sx = Math.sin(rad) / 2;
   const sy = Math.cos(rad) / 2;

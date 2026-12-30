@@ -46,11 +46,15 @@ export const AppGlobalBackground: React.FC<AppGlobalBackgroundProps> = React.mem
       <View
         pointerEvents="none"
         style={[
-          StyleSheet.absoluteFill,
-          { zIndex: -1 },
           webStyle({
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: -1,
+            willChange: 'transform',
             backgroundImage: `linear-gradient(180deg, ${BG_COLORS.top} 0%, ${BG_COLORS.mid} 40%, ${BG_COLORS.warmSun} 75%, ${BG_COLORS.sunshine} 100%)`,
-            backgroundAttachment: 'fixed',
           }),
         ]}
       />

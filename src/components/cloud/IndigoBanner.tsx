@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
-import { cloudColors, cloudGradients, cloudRadii, cloudShadow } from '../../theme/cloudTheme';
+import { cloudColors, cloudGradients, cloudMotion, cloudRadii, cloudShadow } from '../../theme/cloudTheme';
+import { webStyle } from '../../utils/webStyle';
 import { CloudText } from './CloudText';
 import { CloudPressable, GradientFill } from './primitives';
 
@@ -23,14 +24,30 @@ export const ProgressBar = React.memo<ProgressBarProps>(({ value, tone = 'light'
   useEffect(() => {
     Animated.timing(anim, {
       toValue: clamped,
-      duration: reduceMotion ? 0 : 600,
+      duration: reduceMotion ? 0 : 420,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
+      useNativeDriver: cloudMotion.native,
     }).start();
   }, [anim, clamped, reduceMotion]);
-  const width = anim.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
+  const nativeTrackW = useRef(0);
+  const [measuredW, setMeasuredW] = React.useState(0);
+  const tx = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-(measuredW || 1) / 2, 0],
+  });
   return (
     <View
+      onLayout={
+        Platform.OS === 'web'
+          ? undefined
+          : (e) => {
+              const w = Math.round(e.nativeEvent.layout.width);
+              if (w > 0 && w !== nativeTrackW.current) {
+                nativeTrackW.current = w;
+                setMeasuredW(w);
+              }
+            }
+      }
       style={[
         styles.track,
         { height, borderRadius: height / 2, backgroundColor: tone === 'banner' ? cloudColors.trackOnBanner : cloudColors.track },
@@ -39,7 +56,18 @@ export const ProgressBar = React.memo<ProgressBarProps>(({ value, tone = 'light'
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
     >
-      <Animated.View style={{ width, height: '100%', borderRadius: height / 2, overflow: 'hidden' }}>
+      <Animated.View
+        style={[
+          {
+            width: '100%',
+            height: '100%',
+            borderRadius: height / 2,
+            overflow: 'hidden',
+            transform: Platform.OS === 'web' ? [{ scaleX: anim }] : [{ translateX: tx }, { scaleX: anim }],
+          },
+          Platform.OS === 'web' ? webStyle({ transformOrigin: 'left center' }) : null,
+        ]}
+      >
         <GradientFill
           colors={tone === 'banner' ? cloudGradients.barOnBanner : cloudGradients.barOnLight}
           angle={90}

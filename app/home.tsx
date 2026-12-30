@@ -73,7 +73,11 @@ export default function HomeScreen() {
     if (!isLoading && !isAuthenticated && !isGuest) {
       router.replace('/login');
     }
-    audioService.prewarmEngine();
+    // Defer speech/audio engine prewarm so initial Home render & first tap stay instant.
+    const timer = setTimeout(() => {
+      audioService.prewarmEngine();
+    }, 900);
+    return () => clearTimeout(timer);
   }, [isLoading, isAuthenticated, isGuest, router]);
 
   const canShowLangTutorial = !isLoading && (isAuthenticated || isGuest) &&

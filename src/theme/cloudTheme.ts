@@ -141,19 +141,19 @@ export const cloudSizes = {
   minTap: 48,
 } as const;
 
-/** One soft shadow per element. Uses RN `boxShadow` (new arch + web). */
+/** One soft shadow per element. Tightened blur radii keep scrolling locked at 60 FPS on low-end phones & web. */
 export const cloudShadow = {
-  card: { boxShadow: '0px 14px 34px -12px rgba(76,66,170,0.28)' },
-  small: { boxShadow: '0px 6px 18px -6px rgba(76,66,170,0.25)' },
-  chip: { boxShadow: '0px 4px 12px -6px rgba(76,66,170,0.25)' },
-  peach: { boxShadow: '0px 10px 22px -8px rgba(240,130,70,0.65)' },
-  navy: { boxShadow: '0px 10px 22px -8px rgba(31,35,64,0.6)' },
-  round: { boxShadow: '0px 8px 16px -6px rgba(31,35,64,0.55)' },
-  banner: { boxShadow: '0px 18px 36px -14px rgba(92,86,220,0.6)' },
-  nav: { boxShadow: '0px 18px 34px -10px rgba(31,35,64,0.6)' },
-  navActive: { boxShadow: '0px 6px 14px -4px rgba(249,168,119,0.8)' },
-  popup: { boxShadow: '0px 30px 60px -20px rgba(20,16,60,0.6)' },
-  sheet: { boxShadow: '0px -20px 50px -20px rgba(20,16,60,0.5)' },
+  card: { boxShadow: '0px 6px 14px -6px rgba(76,66,170,0.22)' },
+  small: { boxShadow: '0px 4px 10px -4px rgba(76,66,170,0.2)' },
+  chip: { boxShadow: '0px 2px 6px -3px rgba(76,66,170,0.2)' },
+  peach: { boxShadow: '0px 6px 12px -5px rgba(240,130,70,0.52)' },
+  navy: { boxShadow: '0px 6px 12px -5px rgba(31,35,64,0.48)' },
+  round: { boxShadow: '0px 5px 10px -4px rgba(31,35,64,0.45)' },
+  banner: { boxShadow: '0px 10px 18px -8px rgba(92,86,220,0.48)' },
+  nav: { boxShadow: '0px 10px 16px -6px rgba(31,35,64,0.48)' },
+  navActive: { boxShadow: '0px 4px 10px -3px rgba(249,168,119,0.7)' },
+  popup: { boxShadow: '0px 16px 24px -10px rgba(20,16,60,0.45)' },
+  sheet: { boxShadow: '0px -10px 22px -10px rgba(20,16,60,0.4)' },
   none: {},
 } as const;
 
@@ -348,13 +348,13 @@ export function cloudButtonText(look: CloudButtonLook = 'peach', lang?: AppLangu
 
 export const cloudMotion = {
   pressScale: 0.97,
-  pressIn: 120,
-  springDamping: 14,
-  enterDuration: 260,
-  enterStagger: 40,
-  enterRise: 12,
+  pressIn: 90,
+  springDamping: 16,
+  enterDuration: 180,
+  enterStagger: 20,
+  enterRise: 8,
   floatAmplitude: 4,
-  floatPeriod: 3000,
+  floatPeriod: 3200,
   /** Use the native driver everywhere except web (RN web has no native module). */
   native: Platform.OS !== 'web',
 } as const;

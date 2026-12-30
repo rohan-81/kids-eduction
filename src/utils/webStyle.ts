@@ -20,6 +20,13 @@ export interface WebOnlyStyle {
   scrollbarWidth?: 'auto' | 'thin' | 'none';
   msOverflowStyle?: 'auto' | 'none' | 'scrollbar';
   willChange?: string;
+  position?: 'fixed' | 'sticky' | 'absolute' | 'relative';
+  top?: number | string;
+  left?: number | string;
+  right?: number | string;
+  bottom?: number | string;
+  zIndex?: number;
+  transformOrigin?: string;
 }
 
 type AnyStyle = ViewStyle | TextStyle | ImageStyle;

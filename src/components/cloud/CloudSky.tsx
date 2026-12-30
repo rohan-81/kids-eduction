@@ -36,22 +36,28 @@ export const CloudSky = React.memo<{ id?: string; clouds?: boolean }>(({ id = 'c
       <View
         pointerEvents="none"
         style={[
-          StyleSheet.absoluteFill,
-          { zIndex: -1 },
           webStyle({
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            zIndex: -1,
+            willChange: 'transform',
             backgroundImage: [
               'radial-gradient(260px 200px at 50px 260px, rgba(255,255,255,0.75), rgba(255,255,255,0) 70%)',
               'radial-gradient(300px 240px at calc(100% - 30px) calc(100% - 290px), rgba(255,255,255,0.6), rgba(255,255,255,0) 70%)',
               `linear-gradient(170deg, ${cloudColors.bgTop} 0%, ${cloudColors.bgMid} 45%, ${cloudColors.bgBottom} 100%)`,
             ].join(', '),
-            backgroundAttachment: 'fixed',
           }),
         ]}
       >
         {clouds ? (
-          <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-            {puffs}
-          </Svg>
+          <>
+            <View style={{ position: 'absolute', left: '66%', top: '10%', width: 64, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.5)' }} />
+            <View style={{ position: 'absolute', left: -16, top: '48%', width: 58, height: 22, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.48)' }} />
+            <View style={{ position: 'absolute', left: '78%', top: '74%', width: 52, height: 20, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.45)' }} />
+          </>
         ) : null}
       </View>
     );

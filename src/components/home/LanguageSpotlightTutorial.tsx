@@ -68,14 +68,14 @@ export const LanguageSpotlightTutorial: React.FC<LanguageSpotlightTutorialProps>
 
     const pulseLoop = Animated.loop(
       Animated.sequence([
-        Animated.timing(pulseAnim, { toValue: 1, duration: 1100, useNativeDriver: true }),
-        Animated.timing(pulseAnim, { toValue: 0, duration: 0, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1, duration: 1100, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(pulseAnim, { toValue: 0, duration: 0, useNativeDriver: Platform.OS !== 'web' }),
       ])
     );
     const bounceLoop = Animated.loop(
       Animated.sequence([
-        Animated.timing(bounceAnim, { toValue: -7, duration: 550, useNativeDriver: true }),
-        Animated.timing(bounceAnim, { toValue: 0, duration: 550, useNativeDriver: true }),
+        Animated.timing(bounceAnim, { toValue: -7, duration: 550, useNativeDriver: Platform.OS !== 'web' }),
+        Animated.timing(bounceAnim, { toValue: 0, duration: 550, useNativeDriver: Platform.OS !== 'web' }),
       ])
     );
     pulseLoop.start();
@@ -117,8 +117,6 @@ export const LanguageSpotlightTutorial: React.FC<LanguageSpotlightTutorialProps>
   const webBlurBackdropStyle: ViewStyle | undefined =
     Platform.OS === 'web'
       ? ({
-          backdropFilter: 'blur(6px)',
-          WebkitBackdropFilter: 'blur(6px)',
           maskImage: `radial-gradient(circle ${spotRadius}px at ${cx}px ${cy}px, transparent 96%, black 100%)`,
           WebkitMaskImage: `radial-gradient(circle ${spotRadius}px at ${cx}px ${cy}px, transparent 96%, black 100%)`,
         } as unknown as ViewStyle)

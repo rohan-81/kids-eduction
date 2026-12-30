@@ -335,8 +335,7 @@ export default function RootLayout() {
         style.textContent = `
           html, body, #root {
             min-height: 100%;
-            background: linear-gradient(180deg, #E0F2FE 0%, #FFFDF5 40%, #FEF9C3 75%, #FDE68A 100%) !important;
-            background-attachment: fixed !important;
+            background: linear-gradient(180deg, #EEEBFD 0%, #E4E0FB 45%, #DAD5F7 100%);
           }
 
           /* Multilingual Typography System:
