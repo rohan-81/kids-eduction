@@ -117,6 +117,8 @@ export const LanguageSpotlightTutorial: React.FC<LanguageSpotlightTutorialProps>
   const webBlurBackdropStyle: ViewStyle | undefined =
     Platform.OS === 'web'
       ? ({
+          backdropFilter: 'blur(6px)',
+          WebkitBackdropFilter: 'blur(6px)',
           maskImage: `radial-gradient(circle ${spotRadius}px at ${cx}px ${cy}px, transparent 96%, black 100%)`,
           WebkitMaskImage: `radial-gradient(circle ${spotRadius}px at ${cx}px ${cy}px, transparent 96%, black 100%)`,
         } as unknown as ViewStyle)
