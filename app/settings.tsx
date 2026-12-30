@@ -302,13 +302,12 @@ export default function SettingsScreen() {
                 ? 'कहानी और पाठ के लिए बोलने की गति चुनें'
                 : 'Adjust narration speed for stories and lessons'}
             </CloudText>
-            <ChipRow
-              scroll={false}
+            <Segmented
               items={speedOptions.map((opt) => ({ key: String(opt.rate), label: opt.label }))}
-              selected={String(speedOptions.find((opt) => Math.abs(voiceRate - opt.rate) < 0.05)?.rate ?? '')}
+              selected={String(speedOptions.find((opt) => Math.abs(voiceRate - opt.rate) < 0.05)?.rate ?? '1')}
               onSelect={(key) => {
                 soundEffects.playBubblePop();
-                setVoiceRate(Number(key));
+                void setVoiceRate(Number(key));
               }}
             />
             <GhostButton
@@ -507,19 +506,19 @@ export default function SettingsScreen() {
               icon="shield"
               iconTint="blue"
               title={language === 'gu' ? 'પ્રાઇવસી પોલિસી જુઓ' : language === 'hi' ? 'गोपनीयता नीति देखें' : 'View Privacy Policy'}
+              subtitle={
+                language === 'gu'
+                  ? 'બાળકોની સુરક્ષા અને ડેટા નીતિ વિશે વાંચો'
+                  : language === 'hi'
+                  ? 'बच्चों की सुरक्षा और डेटा नीति के बारे में पढ़ें'
+                  : 'Read how Clevo Kids protects children’s privacy and family data'
+              }
               onPress={() => {
                 soundEffects.playBubblePop();
                 router.push('/privacy' as Href);
               }}
             />
           </ListGroup>
-          <CloudText variant="body" style={styles.hint}>
-            {language === 'gu'
-              ? 'બાળકોની સુરક્ષા અને ડેટા નીતિ વિશે વાંચો'
-              : language === 'hi'
-              ? 'बच्चों की सुरक्षा और डेटा नीति के बारे में पढ़ें'
-              : 'Read how Clevo Kids protects children’s privacy and family data'}
-          </CloudText>
         </View>
 
         <View style={styles.section}>
@@ -530,6 +529,13 @@ export default function SettingsScreen() {
               iconTint="peach"
               chevron={false}
               title={language === 'gu' ? 'બધો પ્રગતિ ડેટા રીસેટ કરો' : language === 'hi' ? 'प्रगति डेटा रीसेट करें' : 'Reset All Progress'}
+              subtitle={
+                language === 'gu'
+                  ? 'તમામ પૂર્ણ પાઠ અને સ્કોર ફરીથી શરૂ કરો'
+                  : language === 'hi'
+                  ? 'सभी पूरे किए गए पाठ और स्कोर रीसेट करें'
+                  : 'Reset all completed lessons, scores, and start fresh'
+              }
               onPress={handleResetData}
             />
             {isAuthenticated && (
@@ -551,9 +557,6 @@ export default function SettingsScreen() {
               />
             )}
           </ListGroup>
-          <CloudText variant="body" style={styles.hint}>
-            {language === 'gu' ? 'તમામ પૂર્ણ પાઠ અને સ્કોર ફરીથી શરૂ કરો' : language === 'hi' ? 'सभी पूरे किए गए पाठ और स्कोर रीसेट करें' : 'Reset all completed lessons, scores, and start fresh'}
-          </CloudText>
         </View>
 
         <CloudText variant="small" align="center" color={cloudColors.hint} style={styles.footer}>

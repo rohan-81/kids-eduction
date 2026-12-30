@@ -62,11 +62,13 @@ export const ListGroup: React.FC<{ title?: string; style?: StyleProp<ViewStyle>;
         </CloudText>
       ) : null}
       <GlassCard padding={0} style={styles.group}>
-        {rows.map((child, i) => (
-          <View key={i} style={i < rows.length - 1 ? styles.divider : null}>
-            {child}
-          </View>
-        ))}
+        <View style={styles.groupInner}>
+          {rows.map((child, i) => (
+            <View key={i} style={i < rows.length - 1 ? styles.divider : null}>
+              {child}
+            </View>
+          ))}
+        </View>
       </GlassCard>
     </View>
   );
@@ -230,7 +232,8 @@ const styles = StyleSheet.create({
   fieldOn: { borderColor: cloudColors.indigo, boxShadow: '0px 0px 0px 4px rgba(124,121,230,0.18)' },
   input: { flex: 1, fontSize: 16, color: cloudColors.navy, paddingVertical: 0, height: '100%' },
   groupTitle: { marginBottom: 8, marginLeft: 6 },
-  group: { paddingHorizontal: 16, paddingVertical: 4, borderRadius: 26 },
+  group: { borderRadius: 26, overflow: 'hidden' },
+  groupInner: { paddingHorizontal: 16, paddingVertical: 6 },
   divider: { borderBottomWidth: 1.5, borderBottomColor: cloudColors.divider },
   row: { minHeight: cloudSizes.listRow, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 },
   iconTile: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
