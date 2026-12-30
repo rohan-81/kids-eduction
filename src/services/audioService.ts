@@ -1659,8 +1659,9 @@ async function playRecordedStoryScene(
       activeNativePaused = false;
       activeNativeFinish = finishOnce;
       try {
-        player.playbackRate = recordedRate;
         if (effectiveLang !== 'en') player.shouldCorrectPitch = true;
+        if (typeof player.setPlaybackRate === 'function') player.setPlaybackRate(recordedRate);
+        else player.playbackRate = recordedRate;
       } catch {}
 
       if (typeof player.addListener === 'function') {
@@ -1668,6 +1669,10 @@ async function playRecordedStoryScene(
           if (finished || activeNativeAudio !== player) return;
           if (status?.playing && !started) {
             started = true;
+            try {
+              if (typeof player.setPlaybackRate === 'function') player.setPlaybackRate(recordedRate);
+              else player.playbackRate = recordedRate;
+            } catch {}
             emitSpeechStart();
             settle(true);
           }
@@ -1845,6 +1850,24 @@ export const audioService = {
 
   async setVoiceRate(rate: number): Promise<void> {
     currentVoiceRate = Math.min(1.5, Math.max(0.8, rate));
+    // Apply immediately to any currently playing audio element/player so speed changes feel instant.
+    try {
+      if (activeWebAudio) {
+        activeWebAudio.defaultPlaybackRate = currentVoiceRate;
+        activeWebAudio.playbackRate = currentVoiceRate;
+        activeWebAudio.preservesPitch = true;
+      }
+    } catch {}
+    try {
+      if (activeNativeAudio) {
+        activeNativeAudio.shouldCorrectPitch = true;
+        if (typeof activeNativeAudio.setPlaybackRate === 'function') {
+          activeNativeAudio.setPlaybackRate(currentVoiceRate);
+        } else {
+          activeNativeAudio.playbackRate = currentVoiceRate;
+        }
+      }
+    } catch {}
     try {
       await AsyncStorage.setItem(VOICE_RATE_KEY, String(currentVoiceRate));
     } catch {}
@@ -2176,6 +2199,10 @@ export const audioService = {
                 if (finished || requestId !== currentSpeechRequestId) return;
                 if (status?.playing && !started) {
                   started = true;
+                  try {
+                    player!.shouldCorrectPitch = true;
+                    player!.setPlaybackRate(rate);
+                  } catch {}
                   emitSpeechLoading(false);
                   clearTimeout(fallbackTimer);
                   emitSpeechStart();
@@ -2844,14 +2871,22 @@ export const audioService = {
         playback.url = URL.createObjectURL(audioData);
         const audio = new Audio(playback.url);
         activeWebAudio = audio;
-        audio.playbackRate = this.getEffectiveSpeechRate(localLang);
-        audio.preservesPitch = true;
+        const localRate = this.getEffectiveSpeechRate(localLang);
+        audio.defaultPlaybackRate = localRate;
+        audio.playbackRate = localRate;
+        try {
+          audio.preservesPitch = true;
+        } catch {}
         let started = false;
         let timings: WordTiming[] = [];
         let lastWord = -1;
+        audio.onloadedmetadata = () => {
+          try { audio.playbackRate = localRate; } catch {}
+        };
         audio.onplay = () => {
           if (!isCurrent() || started) return;
           started = true;
+          try { audio.playbackRate = localRate; } catch {}
           emitSpeechStart();
         };
         audio.ontimeupdate = () => {
@@ -3613,6 +3648,7 @@ export const audioService = {
         }
 
         activeWebAudio = audio;
+        audio.defaultPlaybackRate = effectiveRate;
         audio.playbackRate = effectiveRate;
         try {
           audio.preservesPitch = true;
@@ -3667,11 +3703,15 @@ export const audioService = {
           }
         };
 
-        audio.onloadedmetadata = ensureTimings;
+        audio.onloadedmetadata = () => {
+          try { audio.playbackRate = effectiveRate; } catch {}
+          ensureTimings();
+        };
         audio.ondurationchange = ensureTimings;
         audio.ontimeupdate = updatePosition;
 
         audio.onplay = () => {
+          try { audio.playbackRate = effectiveRate; } catch {}
           if (sentenceIdx === 0) emitSpeechStart();
           ensureTimings();
           updatePosition();
