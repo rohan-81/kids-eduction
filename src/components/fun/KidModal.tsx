@@ -14,6 +14,7 @@ import {
   View,
   ViewStyle,
   StyleProp,
+  useWindowDimensions,
   type ImageSourcePropType
 } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -123,6 +124,8 @@ export const KidModal: React.FC<KidModalProps> = ({
   testID,
 }) => {
   const language = useContext(SettingsContext)?.language ?? 'en';
+  const { width: windowWidth } = useWindowDimensions();
+  const safeMaxWidth = Math.max(260, Math.min(maxWidth, windowWidth - 28));
   const reduceMotion = useReduceMotion();
   const fade = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(0)).current;
@@ -254,7 +257,7 @@ export const KidModal: React.FC<KidModalProps> = ({
             style={[
               styles.cardWrap,
               webStyle({ willChange: 'transform' }),
-              { maxWidth, marginTop: overlap, transform: [{ scale }] },
+              { maxWidth: safeMaxWidth, marginTop: overlap, transform: [{ scale }] },
             ]}
           >
             <View
@@ -282,13 +285,19 @@ export const KidModal: React.FC<KidModalProps> = ({
               {title ? (
                 celebrate ? (
                   <View style={styles.celebrateTitleRow}>
-                    <Glyph name="star" size={28} color={cloudColors.gold} strokeWidth={0} />
+                    <Glyph name="star" size={24} color={cloudColors.gold} strokeWidth={0} />
                     <View style={styles.titleBlock}>
-                      <Text style={[styles.title, styles.titleHero, cloudFontFor(title, 'extrabold')]} accessibilityRole="header">
+                      <Text
+                        style={[styles.title, styles.titleHero, cloudFontFor(title, 'extrabold')]}
+                        accessibilityRole="header"
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.72}
+                      >
                         {title}
                       </Text>
                     </View>
-                    <Glyph name="star" size={28} color={cloudColors.gold} strokeWidth={0} />
+                    <Glyph name="star" size={24} color={cloudColors.gold} strokeWidth={0} />
                   </View>
                 ) : (
                   <Text style={[styles.title, cloudFontFor(title, 'extrabold')]} accessibilityRole="header">
@@ -305,12 +314,14 @@ export const KidModal: React.FC<KidModalProps> = ({
                 pointerEvents="none"
                 style={[
                   styles.emblem,
-                  { width: artBox, height: artBox, top: -overlap },
+                  { top: -overlap },
                   { transform: [{ translateY: emblemY }] },
                 ]}
               >
-                {celebrate ? <View style={[styles.heroGlow, { width: artBox + 40, height: artBox + 40, borderRadius: (artBox + 40) / 2 }]} /> : null}
-                {renderEmblemArt(celebrate)}
+                <View style={{ width: artBox, height: artBox, alignItems: 'center', justifyContent: 'center' }}>
+                  {celebrate ? <View style={[styles.heroGlow, { width: artBox + 40, height: artBox + 40, borderRadius: (artBox + 40) / 2 }]} /> : null}
+                  {renderEmblemArt(celebrate)}
+                </View>
               </Animated.View>
             ) : null}
 
@@ -332,8 +343,8 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 22,
-    paddingVertical: 40,
+    paddingHorizontal: 14,
+    paddingVertical: 28,
   },
   scrollCompact: {
     paddingHorizontal: 14,
@@ -341,15 +352,18 @@ const styles = StyleSheet.create({
   },
   cardWrap: {
     width: '100%',
+    alignSelf: 'center',
   },
   // White -> #F4F2FF popup (radius 38) with one soft shadow.
   card: {
+    width: '100%',
     backgroundColor: cloudColors.popupBottom,
     borderRadius: cloudRadii.popup,
-    paddingHorizontal: 22,
+    paddingHorizontal: 18,
     paddingBottom: 22,
     alignItems: 'center',
     gap: 12,
+    overflow: 'hidden',
     ...cloudShadow.popup,
   },
   heroGlow: {
@@ -367,7 +381,8 @@ const styles = StyleSheet.create({
   // 3D art floating over the card's top edge.
   emblem: {
     position: 'absolute',
-    alignSelf: 'center',
+    left: 0,
+    right: 0,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -391,13 +406,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
+    gap: 6,
     maxWidth: '100%',
+    paddingHorizontal: 2,
   },
   titleBlock: {
     backgroundColor: '#FFE08A',
     borderRadius: 14,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingBottom: 2,
     transform: [{ rotate: '-2deg' }],
     flexShrink: 1,
@@ -429,8 +445,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
   },
   titleHero: {
-    fontSize: 28,
-    lineHeight: 36,
+    fontSize: 22,
+    lineHeight: 30,
     paddingHorizontal: 0,
   },
   subtitle: {

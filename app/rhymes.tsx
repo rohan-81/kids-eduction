@@ -853,7 +853,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: 8,
     paddingBottom: 64,
     maxWidth: 760,
@@ -862,7 +862,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   containerNarrow: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
   },
   playbackBanner: {
     flexDirection: 'row',

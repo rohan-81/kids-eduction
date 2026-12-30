@@ -2876,7 +2876,7 @@ export const audioService = {
         };
         if (!playback.paused) playback.play();
       } catch (error) {
-        if (IS_DEV) console.log('Local web speech error:', error);
+        if (IS_DEV && !/cancel/i.test(String(error))) console.log('Local web speech error:', error);
         fail();
       }
     };

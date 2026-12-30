@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
   safeContainer: {
     flex: 1,
     backgroundColor: 'transparent',
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
   },
   topBar: {
     flexDirection: 'row',

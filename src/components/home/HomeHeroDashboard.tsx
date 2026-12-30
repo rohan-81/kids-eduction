@@ -164,8 +164,8 @@ export const HomeResumeCard: React.FC<Props> = React.memo(({ language, progress 
 const styles = StyleSheet.create({
   banner: { marginTop: 10 },
   trophy: {
-    width: 128,
-    height: 128,
+    width: 110,
+    height: 110,
   },
   resumeCard: {
     flexDirection: 'row',

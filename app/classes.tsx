@@ -411,7 +411,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 480,
     alignSelf: 'center',
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: Platform.OS === 'ios' ? 8 : 14,
     paddingBottom: Platform.OS === 'ios' ? 24 : 20,
   },

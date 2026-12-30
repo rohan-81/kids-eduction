@@ -771,7 +771,7 @@ function Game({ game, scope }: { game: DailyGame; scope: string }) {
 const baseStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: 'transparent' },
   header: { width: '100%', maxWidth: 844, alignSelf: 'center' },
-  content: { flexGrow: 1, paddingHorizontal: 22, paddingBottom: 14, width: '100%', maxWidth: 844, alignSelf: 'center' },
+  content: { flexGrow: 1, paddingHorizontal: 14, paddingBottom: 14, width: '100%', maxWidth: 844, alignSelf: 'center' },
   board: { flexGrow: 1, gap: 12 },
   boardWide: { padding: 6, paddingBottom: 24, gap: 18 },
   raceHud: { backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 26, padding: 10, gap: 8, ...cloudShadow.card },

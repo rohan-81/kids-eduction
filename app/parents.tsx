@@ -1923,7 +1923,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
   },
-  scrollContent: { paddingTop: 6, paddingBottom: 32, paddingHorizontal: 22, alignItems: 'center' },
+  scrollContent: { paddingTop: 6, paddingBottom: 32, paddingHorizontal: 14, alignItems: 'center' },
   scrollContentCompact: {
     paddingVertical: spacing.md,
     paddingHorizontal: 12,
@@ -1999,7 +1999,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFFFFF',
   },
-  gateWrapper: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 22, paddingTop: 6, paddingBottom: 20 },
+  gateWrapper: { flexGrow: 1, alignItems: 'center', paddingHorizontal: 14, paddingTop: 6, paddingBottom: 20 },
   gateCardFun: { width: '100%', maxWidth: 370, alignItems: 'center', gap: 4 },
   gateEmblem: { width: 78, height: 78, borderRadius: 26, alignItems: 'center', justifyContent: 'center', marginBottom: 4, ...cloudShadow.banner },
   gatePillBadge: { backgroundColor: cloudColors.glassStrong, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 3 },

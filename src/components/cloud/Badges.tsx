@@ -34,7 +34,7 @@ export const ProgressRing = React.memo<ProgressRingProps>(
         accessibilityValue={{ min: 0, max: total, now: value }}
       >
         <Svg width={size} height={size} style={{ transform: [{ rotate: '-90deg' }] }}>
-          <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.9)" strokeWidth={stroke} fill="rgba(255,255,255,0.55)" />
+          <Circle cx={size / 2} cy={size / 2} r={r} stroke={cloudColors.track} strokeWidth={stroke} fill="rgba(255,255,255,0.65)" />
           <Circle
             cx={size / 2}
             cy={size / 2}

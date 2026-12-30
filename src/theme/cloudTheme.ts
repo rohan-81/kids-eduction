@@ -108,7 +108,7 @@ export const cloudRadii = {
 } as const;
 
 export const cloudSpace = {
-  screen: 22,
+  screen: 14,
   card: 14,
   section: 20,
   xs: 4,

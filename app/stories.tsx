@@ -855,16 +855,17 @@ export default function StoryModeScreen() {
 
       {!selectedStory ? (
         <FlatList
-          key={`story-shelf-${shelfCols}`}
+          key={Platform.OS === 'web' ? `story-shelf-${shelfCols}-${stories.length}` : `story-shelf-${shelfCols}`}
+          style={{ flex: 1, width: '100%' }}
           data={isLoadingStories && stories.length === 0 ? [] : stories.slice(1)}
           keyExtractor={(item) => item.id}
           numColumns={shelfCols}
           columnWrapperStyle={shelfCols > 1 ? { justifyContent: 'space-between' } : undefined}
-          contentContainerStyle={[styles.container, { maxWidth: 1040, paddingHorizontal: 22, paddingTop: 4, paddingBottom: 130, gap: 14 }]}
+          contentContainerStyle={[styles.container, { maxWidth: 1040, paddingHorizontal: 14, paddingTop: 4, paddingBottom: 130, gap: 14 }]}
           showsVerticalScrollIndicator={false}
-          initialNumToRender={4}
-          maxToRenderPerBatch={4}
-          windowSize={5}
+          initialNumToRender={Platform.OS === 'web' ? Math.max(4, stories.length) : 4}
+          maxToRenderPerBatch={Platform.OS === 'web' ? Math.max(4, stories.length) : 4}
+          windowSize={Platform.OS === 'web' ? 21 : 5}
           removeClippedSubviews={Platform.OS === 'android'}
           ListHeaderComponent={
             <View style={styles.shelfContainer}>

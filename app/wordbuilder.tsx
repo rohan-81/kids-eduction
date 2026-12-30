@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
   },
-  container: { paddingHorizontal: 22, paddingTop: 8, paddingBottom: 16, gap: 16, flexGrow: 1, maxWidth: 880, width: '100%', alignSelf: 'center' },
+  container: { paddingHorizontal: 14, paddingTop: 8, paddingBottom: 16, gap: 16, flexGrow: 1, maxWidth: 880, width: '100%', alignSelf: 'center' },
   pictureCard: { width: '100%', borderRadius: 32, padding: 18, alignItems: 'center', backgroundColor: cloudColors.sun, ...cloudShadow.card },
   picturePlate: { width: 170, height: 160, alignItems: 'center', justifyContent: 'center' },
   picturePlateTablet: { width: 270, height: 270 },
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: cloudColors.navy,
   },
-  controlsRow: { flexDirection: 'row', gap: 12, paddingHorizontal: 22, paddingTop: 8, paddingBottom: 14, width: '100%', maxWidth: 880, alignSelf: 'center' },
+  controlsRow: { flexDirection: 'row', gap: 12, paddingHorizontal: 14, paddingTop: 8, paddingBottom: 14, width: '100%', maxWidth: 880, alignSelf: 'center' },
   resetBtn: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 58, borderRadius: 29, backgroundColor: cloudColors.glassStrong, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
   resetBtnText: {
     fontSize: 16,

@@ -451,67 +451,43 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
         </View>
       )}
 
-      {/* Companion Reef Mini-Island floating on the ocean flank */}
-      {!gateConfig && (
-        <View
-          style={[
-            styles.ambientSceneryWrap,
-            openSide === 'left' ? styles.sceneryLeft : styles.sceneryRight,
-          ]}
-          pointerEvents="none"
-        >
-          <View style={styles.miniReefBase} pointerEvents="none">
-            <Svg width="94" height="42" viewBox="0 0 94 42">
-              <Ellipse cx="47" cy="27" rx="40" ry="11" fill="#1F2340" opacity={0.06} />
-              <Ellipse cx="47" cy="20" rx="31" ry="9" fill={biome.islandGrass} />
-            </Svg>
-          </View>
-          <View style={[styles.sceneryShadowPatch, { backgroundColor: scenery.bg }]} />
-          <View style={styles.sceneryEmojiPrimary}>
-            <EmojiArt emoji={scenery.emoji1} size={40} />
-          </View>
-          <View style={styles.sceneryEmojiSecondary}>
-            <EmojiArt emoji={scenery.emoji2} size={26} />
-          </View>
-        </View>
-      )}
-
-      {/* Arched Wooden Rope Bridge & 3D Lantern Stepping Stones spanning the sea */}
+      {/* Continuous winding storybook road connecting nodes seamlessly */}
       {index > 0 && !gateConfig && (
-        <View style={styles.steppingDotsRow}>
-          <View style={StyleSheet.absoluteFill} pointerEvents="none">
-            <Svg width="100%" height="100%" viewBox="-180 0 360 72">
-              {/* Water shadow under wooden bridge */}
+        <View style={styles.steppingDotsRow} pointerEvents="none">
+          <View style={styles.roadSvgWrap} pointerEvents="none">
+            <Svg width="100%" height="100%" viewBox="-180 -28 360 128" preserveAspectRatio="none">
+              {/* Soft ground shadow under the path */}
               <Path
-                d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
+                d={`M ${prevCurveOffset} -28 C ${prevCurveOffset} 24, ${curveOffset} 48, ${curveOffset} 100`}
                 stroke="#1F2340"
-                strokeWidth={30}
+                strokeWidth={50}
                 strokeLinecap="round"
                 fill="none"
-                opacity={0.06}
+                opacity={0.07}
               />
-              {/* Rope rails */}
+              {/* Outer raised meadow curb */}
               <Path
-                d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
-                stroke="#E3C994"
-                strokeWidth={26}
-                strokeLinecap="round"
-                fill="none"
-              />
-              {/* Warm timber deck */}
-              <Path
-                d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
-                stroke="#F6E6C2"
-                strokeWidth={20}
+                d={`M ${prevCurveOffset} -28 C ${prevCurveOffset} 24, ${curveOffset} 48, ${curveOffset} 100`}
+                stroke={isCompleted ? '#9EE0BE' : isCurrent ? '#FFD1AE' : '#DCECC9'}
+                strokeWidth={44}
                 strokeLinecap="round"
                 fill="none"
               />
-              {/* Wooden plank slats */}
+              {/* Main cream storybook adventure road */}
               <Path
-                d={`M ${prevCurveOffset} -6 Q ${(prevCurveOffset + curveOffset) / 2} 36 ${curveOffset} 78`}
-                stroke="#E3C994"
-                strokeWidth={8}
-                strokeDasharray="6 10"
+                d={`M ${prevCurveOffset} -28 C ${prevCurveOffset} 24, ${curveOffset} 48, ${curveOffset} 100`}
+                stroke={isCompleted ? '#E2F8ED' : isCurrent ? '#FFF1E4' : '#FFF8E7'}
+                strokeWidth={34}
+                strokeLinecap="round"
+                fill="none"
+              />
+              {/* Crisp dashed center trail */}
+              <Path
+                d={`M ${prevCurveOffset} -28 C ${prevCurveOffset} 24, ${curveOffset} 48, ${curveOffset} 100`}
+                stroke={isCompleted ? '#34C77B' : isCurrent ? '#FF914D' : '#E2C99A'}
+                strokeWidth={4}
+                strokeLinecap="round"
+                strokeDasharray="7 11"
                 fill="none"
               />
             </Svg>
@@ -530,9 +506,9 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                 ]}
               >
                 {isCompleted ? (
-                  <View style={[styles.stepDotCheck, { marginTop: -1 }]}><Glyph name="check" size={11} color={'#FFFFFF'} strokeWidth={3} /></View>
+                  <View style={styles.stepDotCheck}><Glyph name="check" size={9} color={'#FFFFFF'} strokeWidth={3.4} /></View>
                 ) : (
-                  <View style={styles.stepDotCore} />
+                  <View style={[styles.stepDotCore, isCurrent && !isClassLocked && { backgroundColor: '#FFFFFF' }]} />
                 )}
               </View>
             );
@@ -611,15 +587,11 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
           </View>
         )}
 
-        {/* 3D Floating Island Pedestal sitting right beneath the Gem Node */}
+        {/* Floating Medallion Node over a soft ground shadow (clean over the painted landscape) */}
         <View style={styles.islandPedestalWrap}>
           <View style={styles.islandPedestalSvg} pointerEvents="none">
-            <Svg width="154" height="84" viewBox="0 0 154 84">
-              {/* Sparkling ocean foam ring */}
-              <Ellipse cx="77" cy="46" rx="64" ry="18" fill="#1F2340" opacity={0.07} />
-              {/* Lush biome grass top */}
-              <Ellipse cx="77" cy="38" rx="56" ry="16" fill={biome.islandRim} />
-              <Ellipse cx="77" cy="35" rx="52" ry="13" fill={biome.islandGrass} />
+            <Svg width="108" height="32" viewBox="0 0 108 32">
+              <Ellipse cx="54" cy="18" rx="40" ry="10" fill="#1F2340" opacity={0.22} />
             </Svg>
           </View>
 
@@ -1350,14 +1322,37 @@ export default function AdventureMapScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <AppGlobalBackground id="adventureBgGrad" />
-      {/* Jungle map scene behind the level path (42_adventure_map) */}
-      <Image source={require('../assets/images/adventure_map_bg.webp')} style={StyleSheet.absoluteFill} contentFit="cover" />
+      {/* Clean storybook sky-to-meadow path backdrop (never clashes with level medallions or text) */}
+      <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <Svg width="100%" height="100%" viewBox="0 0 400 840" preserveAspectRatio="xMidYMid slice">
+          <Defs>
+            <LinearGradient id="advMeadowSky" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0%" stopColor="#D7EEFF" />
+              <Stop offset="24%" stopColor="#E6F6EC" />
+              <Stop offset="58%" stopColor="#DCF3DC" />
+              <Stop offset="85%" stopColor="#E3F2EA" />
+              <Stop offset="100%" stopColor="#E8E4FC" />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="400" height="840" fill="url(#advMeadowSky)" />
+          {/* Soft distant clouds */}
+          <Ellipse cx="72" cy="88" rx="54" ry="20" fill="#FFFFFF" opacity={0.55} />
+          <Ellipse cx="96" cy="78" rx="34" ry="18" fill="#FFFFFF" opacity={0.6} />
+          <Ellipse cx="332" cy="126" rx="58" ry="19" fill="#FFFFFF" opacity={0.5} />
+          <Ellipse cx="312" cy="116" rx="32" ry="16" fill="#FFFFFF" opacity={0.58} />
+          {/* Gentle rolling pastel meadow hills (frames the winding path softly) */}
+          <Path d="M -20 260 Q 95 205 210 265 T 430 250 L 430 840 L -20 840 Z" fill="#C9EBC4" opacity={0.45} />
+          <Path d="M -20 420 Q 130 355 260 430 T 430 400 L 430 840 L -20 840 Z" fill="#BCE6BE" opacity={0.42} />
+          <Path d="M -20 620 Q 110 555 240 625 T 430 595 L 430 840 L -20 840 Z" fill="#CDE8DF" opacity={0.5} />
+        </Svg>
+      </View>
       <Header title={headerTitle} showBack={true} backHref="/home" />
 
       {!isMapReady ? (
         <AdventureMapSkeleton />
       ) : (
         <FlatList
+          key={Platform.OS === 'web' ? `adventure-levels-${visibleLevels.length}` : undefined}
           style={{ flex: 1, width: '100%' }}
           data={visibleLevels}
           keyExtractor={(lvl) => `level-node-${lvl.level}`}
@@ -1367,9 +1362,9 @@ export default function AdventureMapScreen() {
           ListFooterComponent={<View style={{ height: 90 }} />}
           contentContainerStyle={styles.container}
           showsVerticalScrollIndicator={false}
-          initialNumToRender={6}
-          maxToRenderPerBatch={6}
-          windowSize={5}
+          initialNumToRender={Platform.OS === 'web' ? Math.max(6, visibleLevels.length) : 6}
+          maxToRenderPerBatch={Platform.OS === 'web' ? Math.max(6, visibleLevels.length) : 6}
+          windowSize={Platform.OS === 'web' ? 21 : 5}
           removeClippedSubviews={Platform.OS !== 'web'}
         />
       )}
@@ -1609,7 +1604,7 @@ const baseStyles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.85)',
     marginLeft: -3,
   },
-  progressMarkerEmoji: { position: 'absolute', right: -4, fontSize: 15 },
+  progressMarkerEmoji: { position: 'absolute', right: 4, fontSize: 14 },
 
   /* 3. WINDING MAP TRACK WITH AMBIENT SCENERY */
   mapTrack: {
@@ -1687,26 +1682,43 @@ const baseStyles = StyleSheet.create({
   sceneryEmojiPrimary: { alignItems: 'center', justifyContent: 'center' },
   sceneryEmojiSecondary: { position: 'absolute', bottom: 4, right: 4, alignItems: 'center', justifyContent: 'center' },
 
-  /* 3D Cobblestone Stepping Stones Path */
+  /* Continuous Winding Storybook Road */
   steppingDotsRow: {
-    height: 68,
+    height: 76,
     width: '100%',
     alignItems: 'center',
     justifyContent: 'space-evenly',
-    marginVertical: 2,
+    marginVertical: -2,
     position: 'relative',
-    zIndex: 1,
+    zIndex: 0,
   },
-  stepDot: { width: 16, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 0 },
-  stepDotCompleted: { backgroundColor: cloudColors.success },
-  stepDotCurrent: { backgroundColor: cloudColors.peach },
-  stepDotCore: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#E3C994' },
-  stepDotCheck: { fontSize: 12, ...cloudFont('bold'), color: '#FFFFFF', marginTop: -1 },
+  roadSvgWrap: {
+    position: 'absolute',
+    top: -18,
+    bottom: -18,
+    left: 0,
+    right: 0,
+  },
+  stepDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(31,35,64,0.14)',
+    ...cloudShadow.chip,
+  },
+  stepDotCompleted: { backgroundColor: '#34C77B', borderColor: '#FFFFFF', width: 16, height: 16, borderRadius: 8 },
+  stepDotCurrent: { backgroundColor: '#FF914D', borderColor: '#FFFFFF', width: 15, height: 15, borderRadius: 8 },
+  stepDotCore: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#9A9CB8' },
+  stepDotCheck: { alignItems: 'center', justifyContent: 'center' },
 
   /* Node Content Wrapper */
-  nodeContentWrap: { alignItems: 'center', position: 'relative', marginVertical: 6 },
-  islandPedestalWrap: { alignItems: 'center', justifyContent: 'flex-end', position: 'relative', paddingBottom: 22 },
-  islandPedestalSvg: { position: 'absolute', bottom: -14, alignItems: 'center', justifyContent: 'center', zIndex: 0 },
+  nodeContentWrap: { alignItems: 'center', position: 'relative', marginVertical: 4 },
+  islandPedestalWrap: { alignItems: 'center', justifyContent: 'flex-end', position: 'relative', paddingBottom: 10 },
+  islandPedestalSvg: { position: 'absolute', bottom: -6, alignItems: 'center', justifyContent: 'center', zIndex: 0 },
 
   /* Player Avatar Current Marker */
   playerAvatarBadge: { alignItems: 'center', marginBottom: 6, zIndex: 10 },
@@ -1726,30 +1738,30 @@ const baseStyles = StyleSheet.create({
   landmarkBadgeText: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
 
   /* Node Button */
-  nodeButton: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', borderWidth: 4, position: 'relative', ...cloudShadow.small },
+  nodeButton: { width: 82, height: 82, borderRadius: 41, alignItems: 'center', justifyContent: 'center', borderWidth: 3.5, position: 'relative', ...cloudShadow.card },
   nodeGlossHighlight: { display: 'none' },
-  nodeCurrentGlowRing: { position: 'absolute', width: 100, height: 100, borderRadius: 50, zIndex: -1, backgroundColor: 'rgba(249,168,119,0.3)' },
-  nodeButtonCompleted: { backgroundColor: cloudColors.success, borderColor: '#FFFFFF' },
-  nodeButtonCurrent: { backgroundColor: cloudColors.peach, borderColor: '#FFFFFF' },
-  nodeButtonLocked: { backgroundColor: 'rgba(255,255,255,0.88)', borderColor: '#FFFFFF' },
+  nodeCurrentGlowRing: { position: 'absolute', width: 104, height: 104, borderRadius: 52, zIndex: -1, backgroundColor: 'rgba(255,168,105,0.38)', borderWidth: 2, borderColor: 'rgba(255,255,255,0.7)' },
+  nodeButtonCompleted: { backgroundColor: '#34C77B', borderColor: '#FFFFFF' },
+  nodeButtonCurrent: { backgroundColor: '#FF914D', borderColor: '#FFFFFF' },
+  nodeButtonLocked: { backgroundColor: 'rgba(255,255,255,0.92)', borderColor: '#E4E0FB' },
   nodeButtonClassLocked: { backgroundColor: cloudColors.sun, borderColor: '#FFFFFF' },
-  nodeLockCornerBadge: { position: 'absolute', top: -4, right: -4, width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', zIndex: 5, backgroundColor: '#FFFFFF', ...cloudShadow.small },
+  nodeLockCornerBadge: { position: 'absolute', top: -2, right: -2, width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', zIndex: 5, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E4E0FB', ...cloudShadow.small },
   completedCheckCircle: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   completedStarsRow: { position: 'absolute', top: -15, flexDirection: 'row', alignItems: 'center', gap: 2, zIndex: 4 },
   miniStar: { fontSize: 12 },
   miniStarCenter: { fontSize: 15, marginTop: -3 },
   nodeIcon: { alignItems: 'center', justifyContent: 'center' },
-  nodeIconCurrentDisc: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.94)' },
+  nodeIconCurrentDisc: { width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.95)' },
   nodeIconText: { fontSize: 22 },
-  nodeNum: { marginTop: 1, fontSize: 16, ...cloudFont('extrabold'), color: '#FFFFFF' },
-  nodeNumLocked: { color: cloudColors.grey },
+  nodeNum: { marginTop: 1, fontSize: 15, ...cloudFont('extrabold'), color: '#FFFFFF' },
+  nodeNumLocked: { color: '#5F6482' },
   nodeNumCompleted: { color: '#FFFFFF' },
-  nodeTitlePill: { paddingHorizontal: 14, paddingVertical: 5, marginTop: 8, maxWidth: 190, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 14 },
-  nodeTitlePillCurrent: { backgroundColor: cloudColors.navy },
-  nodeTitlePillCompleted: { backgroundColor: '#FFFFFF' },
-  nodeTitleText: { textAlign: 'center', fontSize: 14, ...cloudFont('bold'), color: cloudColors.navy },
+  nodeTitlePill: { paddingHorizontal: 14, paddingVertical: 5, marginTop: 6, maxWidth: 196, backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 16, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.95)', ...cloudShadow.small },
+  nodeTitlePillCurrent: { backgroundColor: cloudColors.navy, borderColor: 'rgba(255,255,255,0.8)' },
+  nodeTitlePillCompleted: { backgroundColor: 'rgba(255,255,255,0.96)', borderColor: '#BFEBD6' },
+  nodeTitleText: { textAlign: 'center', fontSize: 13.5, ...cloudFont('bold'), color: cloudColors.navy },
   nodeTitleTextCurrent: { color: '#FFFFFF' },
-  nodeTitleTextCompleted: { color: cloudColors.success },
+  nodeTitleTextCompleted: { color: '#1F9D63' },
 
   /* 4. CHALLENGE QUIZ MODAL */
   modalOverlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 16, backgroundColor: 'rgba(31,35,64,0.45)' },

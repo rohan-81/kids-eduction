@@ -7,6 +7,7 @@ import {
   toHiDigits,
 } from './languageData';
 import { getLessonAudio, getLessonCardUpdate, getLessonDisplayLabels } from '../data/lessons';
+import { VARNAMALA_FACTS_MAP } from '../data/varnamalaFacts';
 
 export interface AgeClassBadgeInfo {
   title: string;
@@ -1511,7 +1512,12 @@ export function getLessonAgeAdaptation(
       }
     }
 
-    // B. Direct ID Match in EDUCATIONAL_FACTS_MAP
+    // B. Character-specific Varnamala / Barakhadi Educational Fact (always accurate, never generic)
+    if (!funFact && VARNAMALA_FACTS_MAP[lid]) {
+      funFact = VARNAMALA_FACTS_MAP[lid][language];
+    }
+
+    // C. Direct ID Match in EDUCATIONAL_FACTS_MAP
     if (ageGroup === '4-6' && lesson.categoryId === 'ghadiya' && funFact) {
       funFact = funFact.replace(/([.।]) .+$/, '$1');
     }

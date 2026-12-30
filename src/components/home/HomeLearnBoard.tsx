@@ -5,8 +5,8 @@ import { AppLanguage } from '../../types';
 import { HOME_CARD_ART, SUBJECT_CARD_ART } from '../../utils/imageHelper';
 import { useSafeRouter, type AppRoute } from '../../utils/navigationHelper';
 import { formatNumberDigits } from '../../utils/languageData';
-import { CategoryBubble, CloudEntrance } from '../cloud';
-import { cloudSpace } from '../../theme/cloudTheme';
+import { CloudEntrance, CloudPressable, CloudText, GradientFill } from '../cloud';
+import { cloudColors, cloudShadow, cloudSpace, cloudTints, type CloudTint } from '../../theme/cloudTheme';
 import type { ImageAsset } from '../../utils/remoteAssets';
 
 type Tri = { gu: string; hi: string; en: string };
@@ -19,6 +19,8 @@ interface Tile {
   art: ImageAsset;
   title: string;
   sub: string;
+  tint: CloudTint;
+  accent: string;
   route: AppRoute;
 }
 
@@ -29,8 +31,8 @@ interface HomeLearnBoardProps {
 }
 
 /**
- * Subjects row: 3D category bubbles (alphabets, numbers, stories, rhymes, colouring, games)
- * that scroll sideways with the last one half-cut. Routes are the existing Home entry points.
+ * Subjects row: colorful Cloud Glass subject tiles (alphabets, numbers, stories, rhymes,
+ * colouring, games) with glossy inner art bubbles and mini preview pills.
  */
 export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entranceIndex = 0 }) => {
   const router = useSafeRouter();
@@ -41,6 +43,8 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
       art: HOME_CARD_ART.abc.gu,
       title: tr(language, { gu: 'ગુજરાતી', hi: 'गुजराती', en: 'Gujarati' }),
       sub: 'ક ખ ગ',
+      tint: 'peach',
+      accent: '#C2591A',
       route: '/lessons?categoryId=gu-varnamala&subcategoryId=vyanjan',
     },
     {
@@ -48,6 +52,8 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
       art: HOME_CARD_ART.abc.hi,
       title: tr(language, { gu: 'હિન્દી', hi: 'हिंदी', en: 'Hindi' }),
       sub: 'क ख ग',
+      tint: 'sun',
+      accent: '#9A6300',
       route: '/lessons?categoryId=hi-varnamala&subcategoryId=vyanjan',
     },
     {
@@ -55,6 +61,8 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
       art: HOME_CARD_ART.abc.en,
       title: tr(language, { gu: 'અંગ્રેજી', hi: 'अंग्रेजी', en: 'English' }),
       sub: 'A B C',
+      tint: 'blue',
+      accent: '#1D5EA8',
       route: '/lessons?categoryId=en-alphabet&subcategoryId=all',
     },
     {
@@ -62,6 +70,8 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
       art: language === 'gu' ? HOME_CARD_ART.counting.gu : language === 'hi' ? HOME_CARD_ART.counting.hi : HOME_CARD_ART.counting.en,
       title: tr(language, { gu: 'એકડા', hi: 'गिनती', en: 'Numbers' }),
       sub: [1, 2, 3].map((n) => formatNumberDigits(n, language)).join(' '),
+      tint: 'mint',
+      accent: '#1B6E4B',
       route: '/lessons?categoryId=numbers',
     },
     {
@@ -69,6 +79,8 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
       art: HOME_CARD_ART.storybook,
       title: tr(language, { gu: 'વાર્તાઓ', hi: 'कहानियाँ', en: 'Stories' }),
       sub: tr(language, { gu: 'સાંભળો', hi: 'सुनो', en: 'Listen' }),
+      tint: 'lav',
+      accent: '#5146B8',
       route: '/stories',
     },
     {
@@ -76,6 +88,8 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
       art: MUSIC_ART,
       title: tr(language, { gu: 'બાળગીતો', hi: 'बालगीत', en: 'Rhymes' }),
       sub: tr(language, { gu: 'ગાઓ', hi: 'गाओ', en: 'Sing' }),
+      tint: 'rose',
+      accent: '#B52B56',
       route: '/rhymes',
     },
     {
@@ -83,6 +97,8 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
       art: HOME_CARD_ART.coloring,
       title: tr(language, { gu: 'રંગપૂરણી', hi: 'रंग भरो', en: 'Coloring' }),
       sub: tr(language, { gu: 'રંગો', hi: 'रंगो', en: 'Paint' }),
+      tint: 'peach',
+      accent: '#B84A24',
       route: '/coloring',
     },
     {
@@ -90,6 +106,8 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
       art: SUBJECT_CARD_ART.braingames,
       title: tr(language, { gu: 'રમતો', hi: 'खेल', en: 'Games' }),
       sub: tr(language, { gu: 'રમો', hi: 'खेलो', en: 'Play' }),
+      tint: 'sun',
+      accent: '#9A6300',
       route: '/games',
     },
   ];
@@ -104,11 +122,42 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
       >
         {tiles.map((tile, i) => (
           <CloudEntrance key={tile.key} index={entranceIndex + i}>
-            <CategoryBubble
-              label={tile.title}
+            <CloudPressable
               onPress={() => router.push(tile.route)}
-              art={<Image source={tile.art} contentFit="contain" style={styles.art} />}
-            />
+              accessibilityRole="button"
+              accessibilityLabel={tile.title}
+              style={[styles.card, { backgroundColor: cloudTints[tile.tint][1] }]}
+            >
+              <GradientFill colors={cloudTints[tile.tint]} angle={155} radius={24} />
+              <View style={styles.artBubble}>
+                <Image source={tile.art} contentFit="contain" style={styles.art} />
+              </View>
+              <CloudText
+                variant="bodyStrong"
+                size={14}
+                color={cloudColors.navy}
+                align="center"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.82}
+                style={styles.title}
+              >
+                {tile.title}
+              </CloudText>
+              <View style={styles.subPill}>
+                <CloudText
+                  variant="bodyStrong"
+                  size={13}
+                  color={tile.accent}
+                  align="center"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.82}
+                >
+                  {tile.sub}
+                </CloudText>
+              </View>
+            </CloudPressable>
           </CloudEntrance>
         ))}
       </ScrollView>
@@ -126,11 +175,47 @@ const styles = StyleSheet.create({
   row: {
     paddingHorizontal: cloudSpace.screen,
     paddingTop: 2,
-    paddingBottom: 8,
-    gap: 12,
+    paddingBottom: 12,
+    gap: 10,
+  },
+  card: {
+    width: 100,
+    minHeight: 136,
+    borderRadius: 24,
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+    overflow: 'hidden',
+    ...cloudShadow.card,
+  },
+  artBubble: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...cloudShadow.small,
   },
   art: {
-    width: 54,
-    height: 54,
+    width: 46,
+    height: 46,
+  },
+  title: {
+    width: '100%',
+    paddingHorizontal: 2,
+  },
+  subPill: {
+    backgroundColor: 'rgba(255,255,255,0.82)',
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    maxWidth: '100%',
   },
 });

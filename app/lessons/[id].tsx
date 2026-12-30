@@ -1056,8 +1056,10 @@ export default function LessonDetailScreen() {
                   accessibilityElementsHidden
                   importantForAccessibility="no-hide-descendants"
                 >
-                  <GradientFill colors={cloudGradients.peach} angle={180} radius={26} />
-                  <Glyph name="volume" size={22} color={cloudColors.navy} strokeWidth={2.6} />
+                  <GradientFill colors={cloudGradients.peach} angle={180} radius={26} style={styles.wordSpeakerBg} />
+                  <View pointerEvents="none" style={styles.wordSpeakerIcon}>
+                    <Glyph name="volume" size={22} color={cloudColors.navy} strokeWidth={2.6} />
+                  </View>
                 </TouchableOpacity>
               </View>
               {currentLesson.categoryId === 'math-word-problems' ? (() => {
@@ -1359,7 +1361,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: 10,
     paddingBottom: 4,
     width: '100%',
@@ -1608,7 +1610,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: spacing.sm,
     paddingBottom: 16,
     alignItems: 'center',
@@ -1670,7 +1672,7 @@ const styles = StyleSheet.create({
     includeFontPadding: true,
   },
   scroll: { flex: 1 },
-  dock: { width: '100%', maxWidth: 540, alignSelf: 'center', paddingHorizontal: 22, paddingBottom: 14 },
+  dock: { width: '100%', maxWidth: 540, alignSelf: 'center', paddingHorizontal: 14, paddingBottom: 14 },
   dockNarrow: { paddingHorizontal: 14, paddingBottom: 8 },
   countRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, maxWidth: 270 },
   countArt: { width: 44, height: 44 },
@@ -1686,7 +1688,19 @@ const styles = StyleSheet.create({
   },
   wordArt: { width: 84, height: 84 },
   wordTextCol: { flex: 1, minWidth: 0 },
-  wordSpeaker: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', ...cloudShadow.peach },
+  wordSpeaker: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: cloudColors.peach,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
+    ...cloudShadow.peach,
+  },
+  wordSpeakerBg: { zIndex: 0 },
+  wordSpeakerIcon: { position: 'relative', zIndex: 2, alignItems: 'center', justifyContent: 'center' },
   wordBox: {
     alignItems: 'center',
     paddingHorizontal: 14,

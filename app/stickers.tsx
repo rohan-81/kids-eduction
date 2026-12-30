@@ -779,7 +779,7 @@ const styles = StyleSheet.create({
     color: cloudColors.navy,
   },
   container: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: 10,
     paddingBottom: 56,
   },

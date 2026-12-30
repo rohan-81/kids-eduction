@@ -819,7 +819,7 @@ const styles = StyleSheet.create({
   ...authCloudStyles,
   headerLeft: { alignItems: 'flex-start', marginTop: 8 },
   subtitleLeft: { textAlign: 'left' },
-  footer: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 6, paddingBottom: 8 },
+  footer: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 },
   switchAuthRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 },
   btnWrapper: {},
   guestButton: {

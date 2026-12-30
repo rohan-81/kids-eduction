@@ -583,7 +583,7 @@ export default function CategoryLessonsScreen() {
   const { width } = useWindowDimensions();
   const isMobile = width < 680;
   const isCompact = width < 360;
-  const containerPadding = 44;
+  const containerPadding = 28;
   const gridGap = isCompact ? 8 : 12;
 
   const { categoryId, subcategoryId, op } = useLocalSearchParams<{
@@ -1974,7 +1974,12 @@ export default function CategoryLessonsScreen() {
       />
 
       <FlatList
-        key={`lessons-grid-${numGridCols}`}
+        key={
+          Platform.OS === 'web'
+            ? `lessons-grid-${numGridCols}-${currentCategory.id}-${activeTopicTab}-${mathOperation}-${filterMode}-${displayedLessons.length}`
+            : `lessons-grid-${numGridCols}`
+        }
+        style={styles.lessonList}
         data={showLessonGrid ? displayedLessons : []}
         keyExtractor={lessonKeyExtractor}
         numColumns={numGridCols}
@@ -1984,10 +1989,11 @@ export default function CategoryLessonsScreen() {
         ItemSeparatorComponent={numGridCols > 1 ? undefined : LessonRowGap}
         contentContainerStyle={listContentStyle}
         showsVerticalScrollIndicator={false}
-        nestedScrollEnabled={true}
-        initialNumToRender={12}
-        maxToRenderPerBatch={10}
-        windowSize={5}
+        nestedScrollEnabled={Platform.OS !== 'web'}
+        // React Native Web can stop expanding VirtualizedList past initialNumToRender when viewport height isn't fixed.
+        initialNumToRender={Platform.OS === 'web' ? Math.max(12, displayedLessons.length) : 12}
+        maxToRenderPerBatch={Platform.OS === 'web' ? Math.max(10, displayedLessons.length) : 10}
+        windowSize={Platform.OS === 'web' ? 21 : 5}
         updateCellsBatchingPeriod={40}
         removeClippedSubviews={Platform.OS === 'android'}
         renderItem={renderLessonItem}
@@ -2007,8 +2013,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'transparent',
   },
+  lessonList: {
+    flex: 1,
+    width: '100%',
+  },
   container: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: spacing.sm,
     paddingBottom: 130,
     maxWidth: 1200,
@@ -2016,7 +2026,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   containerMobile: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: 4,
     paddingBottom: 130,
   },
@@ -2246,13 +2256,13 @@ const styles = StyleSheet.create({
   mathOpsContainer: {
     marginBottom: 6,
   },
-  mathOpsBleed: { marginHorizontal: -22 },
+  mathOpsBleed: { marginHorizontal: -14 },
   mathOpsScroll: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     paddingVertical: 6,
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
   },
   mathOpButton: {
     flexDirection: 'row',

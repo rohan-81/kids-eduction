@@ -65,10 +65,10 @@ export const HomeAdventureMapBanner: React.FC<HomeAdventureMapBannerProps> = ({
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Svg width="100%" height="100%">
           <Defs>
-            <LinearGradient id="advOverlayGrad" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0%" stopColor="#1F2340" stopOpacity="0.88" />
-              <Stop offset="55%" stopColor="#3B3880" stopOpacity="0.55" />
-              <Stop offset="100%" stopColor="#6E6AE0" stopOpacity="0.05" />
+            <LinearGradient id="advOverlayGrad" x1="0" y1="0" x2="1" y2="0.4">
+              <Stop offset="0%" stopColor="#171A36" stopOpacity="0.92" />
+              <Stop offset="52%" stopColor="#2E2A70" stopOpacity="0.64" />
+              <Stop offset="100%" stopColor="#5B57CC" stopOpacity="0.08" />
             </LinearGradient>
           </Defs>
           <Rect width="100%" height="100%" fill="url(#advOverlayGrad)" />
@@ -149,7 +149,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   badgePill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(23, 26, 54, 0.56)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.35)',
     paddingHorizontal: 12,
     minHeight: 30,
     borderRadius: 15,
@@ -164,6 +166,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     minHeight: 30,
     borderRadius: 15,
+    borderWidth: 1,
+    borderColor: '#FFE08A',
+    ...cloudShadow.chip,
   },
   levelPillText: {
     ...cloudFont('extrabold'),
@@ -175,16 +180,24 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 23,
     letterSpacing: -0.3,
+    textShadowColor: 'rgba(0,0,0,0.28)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   bannerSubtitle: {
     ...cloudFont('medium'),
-    color: 'rgba(255,255,255,0.9)',
+    color: 'rgba(255,255,255,0.95)',
     fontSize: 15,
     lineHeight: 21,
+    textShadowColor: 'rgba(0,0,0,0.24)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 3,
   },
   actionBtn: {
     alignSelf: 'flex-start',
     backgroundColor: cloudColors.peach,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.75)',
     minHeight: 44,
     paddingHorizontal: 20,
     borderRadius: 22,

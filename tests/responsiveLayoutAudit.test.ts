@@ -74,5 +74,14 @@ describe('App-wide mobile & PC responsiveness audit', () => {
     const navSrc = readNormalized('src/components/BottomNav.tsx');
     expect(navSrc).toContain('navMaxWidth');
   });
+
+  test('all FlatList screens render full item counts on web without getting stuck at initialNumToRender', () => {
+    for (const rel of ['app/lessons/index.tsx', 'app/stories.tsx', 'app/adventure.tsx']) {
+      const src = readNormalized(rel);
+      expect(src).toContain('initialNumToRender={Platform.OS === \'web\' ? Math.max(');
+      expect(src).toContain('maxToRenderPerBatch={Platform.OS === \'web\' ? Math.max(');
+      expect(src).toContain('windowSize={Platform.OS === \'web\' ? 21 : 5}');
+    }
+  });
 });
 

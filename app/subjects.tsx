@@ -1100,7 +1100,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   scrollContent: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: Platform.OS === 'ios' ? 8 : 12,
     paddingBottom: 130,
     maxWidth: 520,
@@ -1144,10 +1144,10 @@ const styles = StyleSheet.create({
     borderColor: '#FFFFFF',
     ...cloudShadow.small,
   },
-  pillsBleed: { marginHorizontal: -22 },
+  pillsBleed: { marginHorizontal: -14 },
   subjectPillsRow: {
     paddingVertical: 6,
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     gap: 10,
     marginBottom: 12,
   },

@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: 'center',
     zIndex: 100,
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
   },
   container: {
     flexDirection: 'row',

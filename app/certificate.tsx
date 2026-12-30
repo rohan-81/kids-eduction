@@ -969,7 +969,7 @@ const styles = StyleSheet.create({
   },
   noPrintArea: {},
   scrollContent: { paddingTop: 6, paddingBottom: 24, alignItems: 'center' },
-  container: { width: '100%', maxWidth: 960, paddingHorizontal: 22 },
+  container: { width: '100%', maxWidth: 960, paddingHorizontal: 14 },
 
   /* CONTROLS CARD */
   controlsCard: { marginBottom: 20 },

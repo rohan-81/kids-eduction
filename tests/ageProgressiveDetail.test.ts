@@ -4,6 +4,7 @@ import {
   getAgeClassBadgeInfo,
 } from '../src/utils/ageDetailHelper';
 import { LESSONS } from '../src/data/lessons';
+import { getAnimalSoundInfo } from '../src/utils/phonicsData';
 import { LessonItem } from '../src/types';
 
 describe('Progressive Detail and Curriculum by Age Group / Class', () => {
@@ -164,6 +165,39 @@ describe('Progressive Detail and Curriculum by Age Group / Class', () => {
       expect(craneAdapt.funFact).toBeTruthy();
       expect(craneAdapt.funFact).toContain('बगुला');
       expect(craneAdapt.funFact).not.toContain("'Crane'");
+    });
+
+    it('gives every Gujarati, Hindi varnamala, and barakhadi letter a unique educational fact instead of boilerplate', () => {
+      const targetCategories = new Set(['gu-varnamala', 'hi-varnamala', 'gu-barakhadi']);
+      const letters = LESSONS.filter((l) => targetCategories.has(l.categoryId));
+      expect(letters.length).toBeGreaterThanOrEqual(100);
+
+      for (const lang of ['gu', 'hi', 'en'] as const) {
+        const seen = new Set<string>();
+        for (const lesson of letters) {
+          const adapt = getLessonAgeAdaptation(lesson, '4-6', lang);
+          expect(adapt.funFact).toBeTruthy();
+          expect(adapt.funFact).not.toContain('અક્ષર કે અક્ષરરૂપ');
+          expect(adapt.funFact).not.toContain('अक्षर या अक्षर-रूप');
+          expect(adapt.funFact).not.toContain('letter or syllable');
+          expect(seen.has(adapt.funFact!)).toBe(false);
+          seen.add(adapt.funFact!);
+        }
+      }
+    });
+
+    it('never matches "cat" inside "caterpillar" for gu-swar-3 (ઇ - ઇયળ) animal sound lookup', () => {
+      const iyal = LESSONS.find((l) => l.id === 'gu-swar-3')!;
+      expect(iyal).toBeDefined();
+      const query = `${iyal.id} ${iyal.soundKey || ''} ${iyal.exampleWord || ''} ${iyal.title || ''} ${iyal.exampleMeaning || ''}`;
+      expect(getAnimalSoundInfo(query)).toBeNull();
+      expect(getAnimalSoundInfo('an-cat Cat બિલાડી')?.soundKey).toBe('cat');
+      // Verify no swar lesson accidentally matches an unrelated animal (e.g. cat/dog/cow)
+      for (const swar of LESSONS.filter((l) => l.id.startsWith('gu-swar-') || l.id.startsWith('hi-swar-'))) {
+        const q = `${swar.id} ${swar.soundKey || ''} ${swar.exampleWord || ''} ${swar.title || ''} ${swar.exampleMeaning || ''}`;
+        const info = getAnimalSoundInfo(q);
+        expect(info?.soundKey).not.toBe('cat');
+      }
     });
   });
 });

@@ -1279,63 +1279,77 @@ export default function GameRunnerScreen() {
               const pieceH = Math.floor(boardW / rows);
               const totalW = pieceW * cols;
               const totalH = pieceH * rows;
+              const pieceGap = 4;
+              const trayPad = 5;
 
               return (
                 <View
                   style={[
                     styles.puzzleBoard,
-                    { width: totalW, height: totalH },
+                    { width: totalW + trayPad * 2 + 3, height: totalH + trayPad * 2 + 3, padding: trayPad },
                     isPuzzleSolved && styles.puzzleBoardSolved,
                   ]}
                 >
-                  {isPuzzleSolved ? (
-                    /* Solved whole unified picture */
-                    <View style={{ width: totalW, height: totalH, overflow: 'hidden', borderRadius: 18 }}>
-                      <Image
-                        source={resolveOfflineMediaSource(PUZZLE_PICTURES[puzzleIndex].imageSource)}
-                        style={{ width: totalW, height: totalH }}
-                        contentFit="cover"
-                      />
-                    </View>
-                  ) : (
-                    puzzlePieces.map((piece, slotIdx) => {
-                      const origCol = piece.correctPos % cols;
-                      const origRow = Math.floor(piece.correctPos / cols);
-                      const isSelected = selectedPieceSlot === slotIdx;
+                  <View style={{ width: totalW, height: totalH, position: 'relative' }}>
+                    {isPuzzleSolved ? (
+                      /* Solved whole unified picture */
+                      <View style={{ width: totalW, height: totalH, overflow: 'hidden', borderRadius: 12 }}>
+                        <Image
+                          source={resolveOfflineMediaSource(PUZZLE_PICTURES[puzzleIndex].imageSource)}
+                          style={{ width: totalW, height: totalH }}
+                          contentFit="cover"
+                        />
+                      </View>
+                    ) : (
+                      puzzlePieces.map((piece, slotIdx) => {
+                        const origCol = piece.correctPos % cols;
+                        const origRow = Math.floor(piece.correctPos / cols);
+                        const isSelected = selectedPieceSlot === slotIdx;
+                        const isInRightSlot = piece.correctPos === slotIdx;
+                        const innerW = pieceW - pieceGap;
+                        const innerH = pieceH - pieceGap;
 
-                      return (
-                        <TouchableOpacity
-                          key={piece.id}
-                          activeOpacity={0.85}
-                          onPress={() => handlePieceTap(slotIdx)}
-                          style={[
-                            styles.puzzlePiece,
-                            {
-                              width: pieceW,
-                              height: pieceH,
-                              left: (slotIdx % cols) * pieceW,
-                              top: Math.floor(slotIdx / cols) * pieceH,
-                            },
-                            isSelected && styles.puzzlePieceSelected,
-                          ]}
-                        >
-                          <View style={{ width: pieceW, height: pieceH, overflow: 'hidden' }}>
-                            <Image
-                              source={resolveOfflineMediaSource(PUZZLE_PICTURES[puzzleIndex].imageSource)}
-                              style={{
-                                width: totalW,
-                                height: totalH,
-                                position: 'absolute',
-                                top: -origRow * pieceH,
-                                left: -origCol * pieceW,
-                              }}
-                              contentFit="cover"
-                            />
-                          </View>
-                        </TouchableOpacity>
-                      );
-                    })
-                  )}
+                        return (
+                          <TouchableOpacity
+                            key={piece.id}
+                            activeOpacity={0.85}
+                            onPress={() => handlePieceTap(slotIdx)}
+                            style={[
+                              styles.puzzlePiece,
+                              {
+                                width: innerW,
+                                height: innerH,
+                                left: (slotIdx % cols) * pieceW + pieceGap / 2,
+                                top: Math.floor(slotIdx / cols) * pieceH + pieceGap / 2,
+                              },
+                              isInRightSlot && styles.puzzlePieceCorrect,
+                              isSelected && styles.puzzlePieceSelected,
+                            ]}
+                          >
+                            <View style={styles.puzzlePieceInner}>
+                              <Image
+                                source={resolveOfflineMediaSource(PUZZLE_PICTURES[puzzleIndex].imageSource)}
+                                style={{
+                                  width: totalW,
+                                  height: totalH,
+                                  position: 'absolute',
+                                  top: -origRow * pieceH - pieceGap / 2,
+                                  left: -origCol * pieceW - pieceGap / 2,
+                                }}
+                                contentFit="cover"
+                              />
+                              <View pointerEvents="none" style={styles.puzzlePieceBevel} />
+                            </View>
+                            {isInRightSlot && !isSelected ? (
+                              <View pointerEvents="none" style={styles.puzzleCorrectDot}>
+                                <CloudIcon name="check" size={11} color="#FFFFFF" strokeWidth={3} />
+                              </View>
+                            ) : null}
+                          </TouchableOpacity>
+                        );
+                      })
+                    )}
+                  </View>
                 </View>
               );
             })()}
@@ -1829,7 +1843,16 @@ export default function GameRunnerScreen() {
                           styles.optionLabel,
                           isQuizMode && styles.quizOptionLabel,
                           isCompactViewport && styles.quizOptionLabelCompact,
-                          cleanOptionLabel.length <= 3 && !hasOptionArt && styles.optionLabelShort,
+                          !hasOptionArt &&
+                            currentQ.options.every((opt) => {
+                              const cleaned = (opt.label || '').replace(/^🎈\s*/, '').trim();
+                              const hasArt =
+                                Boolean(opt.visual) ||
+                                Boolean(opt.color) ||
+                                Boolean(splitEmojiLabel(cleaned).emoji);
+                              return !hasArt && cleaned.length > 0 && cleaned.length <= 3;
+                            }) &&
+                            styles.optionLabelShort,
                           hasOptionArt && styles.optionLabelUnderArt,
                           answerLabelColor(tileState),
                         ]}
@@ -2827,16 +2850,16 @@ const baseStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    marginBottom: 10,
-    paddingVertical: 8,
-    paddingLeft: 18,
-    paddingRight: 8,
+    marginBottom: 8,
+    paddingVertical: 6,
+    paddingLeft: 16,
+    paddingRight: 6,
     gap: 8,
-    borderRadius: 28,
-    backgroundColor: 'rgba(255,255,255,0.82)',
-    borderWidth: 1.5,
-    borderColor: '#FFFFFF',
-    ...cloudShadow.small,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.78)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.9)',
+    ...cloudShadow.chip,
   },
   puzzleTitleText: {
     fontSize: 20,
@@ -2887,30 +2910,69 @@ const baseStyles = StyleSheet.create({
     textAlign: 'center',
   },
   puzzleBoard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    overflow: 'hidden',
+    backgroundColor: '#E5E0FA',
+    borderRadius: 18,
     marginVertical: 6,
-    borderWidth: 5,
-    borderColor: '#FFFFFF',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.9)',
     alignSelf: 'center',
-    ...cloudShadow.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...cloudShadow.small,
   },
   puzzleBoardSolved: {
-    borderColor: '#BFEBD6',
+    backgroundColor: '#DDF5EA',
+    borderColor: '#4CC38A',
+    borderWidth: 2,
   },
   puzzlePiece: {
     position: 'absolute',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.95)',
+    borderRadius: 11,
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
-    backgroundColor: cloudColors.lav,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.8)',
+    ...cloudShadow.chip,
+  },
+  puzzlePieceInner: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+  puzzlePieceBevel: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: 10,
+    borderTopWidth: 1.5,
+    borderLeftWidth: 1,
+    borderColor: 'rgba(255,255,255,0.45)',
+  },
+  puzzlePieceCorrect: {
+    borderWidth: 2,
+    borderColor: '#4CC38A',
   },
   puzzlePieceSelected: {
-    borderWidth: 4,
+    borderWidth: 3,
     borderColor: cloudColors.peach,
     zIndex: 10,
     transform: [{ scale: 0.94 }],
+  },
+  puzzleCorrectDot: {
+    position: 'absolute',
+    top: 5,
+    right: 5,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: '#4CC38A',
+    borderWidth: 1.5,
+    borderColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   pieceWatermark: {
     position: 'absolute',

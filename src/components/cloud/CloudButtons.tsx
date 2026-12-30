@@ -187,7 +187,9 @@ export const RoundButton: React.FC<RoundButtonProps> = ({
     >
       {tone === 'peach' && <GradientFill colors={cloudGradients.peach} radius={d / 2} />}
       {tone === 'white' && <GlassEdge radius={d / 2} color="#FFFFFF" />}
-      {children ?? (icon ? <CloudIcon name={icon} size={size === 'md' ? 22 : size === 'lg' ? 28 : 36} color={fg} /> : null)}
+      <View pointerEvents="none" style={styles.roundIconLayer}>
+        {children ?? (icon ? <CloudIcon name={icon} size={size === 'md' ? 22 : size === 'lg' ? 28 : 36} color={fg} /> : null)}
+      </View>
     </CloudPressable>
   );
 };
@@ -218,6 +220,12 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     backgroundColor: cloudColors.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roundIconLayer: {
+    position: 'relative',
+    zIndex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -415,7 +415,7 @@ export default function MissionsScreen() {
 const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: 'transparent' },
   header: { width: '100%', maxWidth: 1080, alignSelf: 'center' },
-  container: { width: '100%', maxWidth: 1080, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 6, paddingBottom: 34 },
+  container: { width: '100%', maxWidth: 1080, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 6, paddingBottom: 34 },
   chestTokens: { flexDirection: 'row', gap: 10, width: '100%' },
   chestToken: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 22 },
   chestTokenValue: { fontSize: 20, ...cloudFont('extrabold') },

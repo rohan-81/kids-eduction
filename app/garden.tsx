@@ -889,7 +889,7 @@ export default function VirtualGardenScreen() {
 
 const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: 'transparent' },
-  container: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 140 },
+  container: { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 140 },
   statusBar: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   statusCol: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.small },
   statusVal: { marginTop: 4, fontSize: 16, ...cloudFont('extrabold'), color: cloudColors.navy },

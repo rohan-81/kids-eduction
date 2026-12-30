@@ -164,5 +164,5 @@ const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 10 },
   progressWithArt: { paddingRight: 116 },
   bar: { flex: 1 },
-  art: { position: 'absolute', right: 4, top: -24, width: 128, height: 128, alignItems: 'center', justifyContent: 'center' },
+  art: { position: 'absolute', right: 6, top: 4, width: 112, height: 112, alignItems: 'center', justifyContent: 'center' },
 });

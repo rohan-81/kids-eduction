@@ -550,7 +550,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: 8,
     paddingBottom: 24,
     maxWidth: 750,
@@ -558,7 +558,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   containerMobile: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: 8,
   },
   containerCompact: { paddingHorizontal: 18 },

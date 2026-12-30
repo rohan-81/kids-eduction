@@ -268,7 +268,7 @@ export const authCloudStyles = StyleSheet.create({
   keyboardView: { flex: 1 },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: 10,
     paddingBottom: 36,
     width: '100%',

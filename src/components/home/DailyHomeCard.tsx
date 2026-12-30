@@ -50,29 +50,31 @@ export function DailyHomeCard() {
       onPress={() => router.push('/daily')}
       style={[styles.card, big && styles.cardBig]}
     >
-      <View style={styles.textCol}>
-        {showRemaining && status ? (
-          <View style={styles.chip}>
-            <CloudIcon name="sparkle" size={16} color={cloudColors.peachBottom} />
-            <CloudText variant="small" color={cloudColors.navy} numberOfLines={1} style={styles.chipText}>
-              {copy.remaining} · {formatNumberDigits(status.remaining, language)}
-            </CloudText>
-          </View>
-        ) : null}
-        <CloudText variant="h2" size={big ? 30 : 23} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
-          {copy.title}
-        </CloudText>
-        <View style={styles.play}>
-          <CloudText variant="buttonSm" color={cloudColors.white}>
-            {PLAY_LABEL[language] ?? PLAY_LABEL.en}
+      <View style={[styles.inner, big && styles.innerBig]}>
+        <View style={styles.textCol}>
+          {showRemaining && status ? (
+            <View style={styles.chip}>
+              <CloudIcon name="sparkle" size={16} color={cloudColors.peachBottom} />
+              <CloudText variant="small" color={cloudColors.navy} numberOfLines={1} style={styles.chipText}>
+                {copy.remaining} · {formatNumberDigits(status.remaining, language)}
+              </CloudText>
+            </View>
+          ) : null}
+          <CloudText variant="h2" size={big ? 30 : 23} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.8}>
+            {copy.title}
           </CloudText>
-          <CloudIcon name="play" size={16} color={cloudColors.white} />
+          <View style={styles.play}>
+            <CloudText variant="buttonSm" color={cloudColors.white}>
+              {PLAY_LABEL[language] ?? PLAY_LABEL.en}
+            </CloudText>
+            <CloudIcon name="play" size={16} color={cloudColors.white} />
+          </View>
         </View>
-      </View>
 
-      <CloudFloat style={[styles.artWrap, { width: artSize, height: artSize }]}>
-        <Image source={dailyGameTheme.scale.art} style={styles.art} contentFit="contain" />
-      </CloudFloat>
+        <CloudFloat style={[styles.artWrap, { width: artSize, height: artSize }]}>
+          <Image source={dailyGameTheme.scale.art} style={styles.art} contentFit="contain" />
+        </CloudFloat>
+      </View>
     </GlassCard>
   );
 }
@@ -81,15 +83,22 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     minHeight: 168,
+    overflow: 'hidden',
+  },
+  cardBig: {
+    minHeight: 210,
+  },
+  inner: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 18,
     paddingLeft: 20,
-    paddingRight: 8,
+    paddingRight: 10,
   },
-  cardBig: {
-    minHeight: 210,
+  innerBig: {
     paddingLeft: 28,
+    paddingRight: 18,
   },
   textCol: {
     flex: 1,

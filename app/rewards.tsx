@@ -567,7 +567,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   container: {
-    paddingHorizontal: 22,
+    paddingHorizontal: 14,
     paddingTop: 10,
     paddingBottom: 130,
     maxWidth: 720,

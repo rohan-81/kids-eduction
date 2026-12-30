@@ -931,13 +931,24 @@ const ANIMAL_SOUND_ALIASES: Record<string, string> = {
   'ગધેડો': 'donkey',
 };
 
+function matchesAnimalTerm(haystack: string, rawTerm: string): boolean {
+  const term = (rawTerm || '').trim().toLowerCase();
+  if (!term) return false;
+  // Use word boundaries for ASCII terms so "cat" never matches "caterpillar", "cow" never matches "scowl", etc.
+  if (/^[a-z0-9 _-]+$/.test(term)) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?:^|[^a-z0-9])${escaped}(?:$|[^a-z0-9])`).test(haystack);
+  }
+  return haystack.includes(term);
+}
+
 // Helper function to find animal sound info from title or keyword
 export function getAnimalSoundInfo(keyword: string): AnimalSoundDetail | null {
   const lower = (keyword || '').toLowerCase();
 
   // 1. Direct alias check
   for (const [alias, soundKey] of Object.entries(ANIMAL_SOUND_ALIASES)) {
-    if (lower.includes(alias.toLowerCase()) && ANIMAL_SOUNDS_DATA[soundKey]) {
+    if (matchesAnimalTerm(lower, alias) && ANIMAL_SOUNDS_DATA[soundKey]) {
       return ANIMAL_SOUNDS_DATA[soundKey];
     }
   }
@@ -946,12 +957,12 @@ export function getAnimalSoundInfo(keyword: string): AnimalSoundDetail | null {
   for (const key of Object.keys(ANIMAL_SOUNDS_DATA)) {
     const item = ANIMAL_SOUNDS_DATA[key];
     if (
-      lower.includes(key) ||
-      lower.includes(item.id) ||
-      lower.includes(item.soundKey) ||
-      lower.includes(item.nameEn.toLowerCase()) ||
-      lower.includes(item.nameGu.toLowerCase()) ||
-      lower.includes(item.nameHi.toLowerCase())
+      matchesAnimalTerm(lower, key) ||
+      matchesAnimalTerm(lower, item.id) ||
+      matchesAnimalTerm(lower, item.soundKey) ||
+      matchesAnimalTerm(lower, item.nameEn) ||
+      matchesAnimalTerm(lower, item.nameGu) ||
+      matchesAnimalTerm(lower, item.nameHi)
     ) {
       return item;
     }

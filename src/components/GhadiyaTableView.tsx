@@ -500,8 +500,8 @@ export const GhadiyaTableView: React.FC<GhadiyaTableViewProps> = ({
 const styles = StyleSheet.create({
   wrapper: { width: '100%' },
   tabsWrapper: { marginBottom: 6 },
-  tabsBleed: { marginHorizontal: -22 },
-  tabsScrollContent: { paddingVertical: 6, paddingHorizontal: 22, gap: 8 },
+  tabsBleed: { marginHorizontal: -14 },
+  tabsScrollContent: { paddingVertical: 6, paddingHorizontal: 14, gap: 8 },
   tabPill: {
     flexDirection: 'row',
     alignItems: 'center',

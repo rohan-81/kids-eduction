@@ -390,7 +390,7 @@ export default function ShopGameScreen() {
 
 const baseStyles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: 'transparent' },
-  container: { paddingHorizontal: 22, paddingTop: 6, paddingBottom: 20 },
+  container: { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 20 },
   missionBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -545,7 +545,7 @@ const baseStyles = StyleSheet.create({
   clearCoinsBtn: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 22, backgroundColor: cloudColors.lav },
   clearCoinsText: { fontSize: 15, color: cloudColors.navy, ...cloudFont('bold') },
   payDock: {
-    flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 22, paddingTop: 10, paddingBottom: 14,
+    flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 14,
     width: '100%', maxWidth: 880, alignSelf: 'center',
   },
   payDockLabel: { fontSize: 13, lineHeight: 19, ...cloudFont('semibold'), color: cloudColors.grey },
