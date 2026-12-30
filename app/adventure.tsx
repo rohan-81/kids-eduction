@@ -347,16 +347,20 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
         <View
           style={[
             styles.worldGateCard,
+            { borderColor: gateConfig.border },
             gateConfig.isClassGate && styles.classGateSpecial,
           ]}
         >
+          {/* Accent ribbon bar matching this world's theme */}
+          <View style={[styles.worldAccentBar, { backgroundColor: gateConfig.border }]} />
           {/* Decorative Festive Pennant Bunting Strip */}
           <View style={styles.worldGateTopBar}>
             <View
               style={[
                 styles.worldPillTag,
                 {
-                  backgroundColor: cloudColors.lav,
+                  backgroundColor: gateConfig.bg,
+                  borderColor: gateConfig.border,
                 },
               ]}
             >
@@ -387,10 +391,11 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
                 styles.worldGateIcon3DBadge,
                 {
                   backgroundColor: gateConfig.bg,
+                  borderColor: '#FFFFFF',
                 },
               ]}
             >
-              <EmojiArt emoji={gateConfig.emoji} size={46} />
+              <EmojiArt emoji={gateConfig.emoji} size={42} />
             </View>
 
             <View style={styles.worldGateTextCol}>
@@ -423,7 +428,7 @@ const LevelNodeItem: React.FC<LevelNodeItemProps> = React.memo(({
           </View>
 
           {/* Bottom Status / Range Strip */}
-          <View style={styles.worldGateBottomStrip}>
+          <View style={[styles.worldGateBottomStrip, { backgroundColor: `${gateConfig.bg}B8` }]}>
             <Text style={styles.worldGateLevelRange}>
               {language === 'gu'
                 ? `લેવલ ${formatNumberDigits(lvl.level, language)} - ${formatNumberDigits(lvl.level + 4, language)}`
@@ -916,9 +921,9 @@ export default function AdventureMapScreen() {
   };
 
   const getOptionText = (opt: AdventureLevel['question']['options'][0]) => {
-    if (language === 'gu') return opt.textGu;
-    if (language === 'hi') return opt.textHi;
-    return opt.textEn;
+    const raw = language === 'gu' ? opt.textGu : language === 'hi' ? opt.textHi : opt.textEn;
+    const cleaned = raw.replace(/\s*\([^)]*\)/g, '').replace(/\s{2,}/g, ' ').trim();
+    return cleaned || raw;
   };
 
   const goToNextLevel = (finishedLevel: number) => {
@@ -1168,9 +1173,9 @@ export default function AdventureMapScreen() {
             <Svg width="100%" height="100%" preserveAspectRatio="none">
               <Defs>
                 <LinearGradient id="advHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0%" stopColor="#1F2340" stopOpacity="0.15" />
-                  <Stop offset="45%" stopColor="#1F2340" stopOpacity="0.45" />
-                  <Stop offset="100%" stopColor="#1F2340" stopOpacity="0.7" />
+                  <Stop offset="0%" stopColor="#0A2838" stopOpacity="0.62" />
+                  <Stop offset="48%" stopColor="#0F3548" stopOpacity="0.52" />
+                  <Stop offset="100%" stopColor="#092132" stopOpacity="0.88" />
                 </LinearGradient>
               </Defs>
               <Rect width="100%" height="100%" fill="url(#advHeroGrad)" />
@@ -1254,40 +1259,40 @@ export default function AdventureMapScreen() {
         <View style={styles.hudContainer}>
           <View style={styles.hudTopRow}>
             {/* Level Badge */}
-            <View style={[styles.hudCard, { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#5CC6FF' }]}>
-              <Art.FlagArt size={28} />
-              <View>
+            <View style={[styles.hudCard, { backgroundColor: '#EFF8FF', borderColor: '#CBE8FF' }]}>
+              <Art.FlagArt size={26} />
+              <View style={styles.hudTextWrap}>
                 <Text style={styles.hudLabel}>{language === 'gu' ? 'લેવલ' : language === 'hi' ? 'लेवल' : 'Level'}</Text>
                 <Text style={[styles.hudVal, { color: '#0B4A75' }]}>
-                  {formatNumberDigits(currentLevelUnlocked, language)} <Text style={styles.hudMaxVal}>/{formatNumberDigits(totalLevels, language)}</Text>
+                  {formatNumberDigits(currentLevelUnlocked, language)}<Text style={styles.hudMaxVal}>/{formatNumberDigits(totalLevels, language)}</Text>
                 </Text>
               </View>
             </View>
 
             {/* Coins Badge */}
-            <View style={[styles.hudCard, { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#FFCF45' }]}>
-              <GoldCoinIcon size={28} />
-              <View>
+            <View style={[styles.hudCard, { backgroundColor: '#FFFBEB', borderColor: '#FDE68A' }]}>
+              <GoldCoinIcon size={26} />
+              <View style={styles.hudTextWrap}>
                 <Text style={styles.hudLabel}>{language === 'gu' ? 'સિક્કા' : language === 'hi' ? 'सिक्के' : 'Coins'}</Text>
-                <Text style={[styles.hudVal, { color: '#6B3B00' }]}>
+                <Text style={[styles.hudVal, { color: '#8A4F00' }]}>
                   {formatNumberDigits(progress.coins || 0, language)}
                 </Text>
               </View>
             </View>
 
             {/* Stars Badge */}
-            <View style={[styles.hudCard, { backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomColor: '#FFB547' }]}>
-              <Art.StarArt size={29} />
-              <View>
+            <View style={[styles.hudCard, { backgroundColor: '#FFF4EC', borderColor: '#FED7AA' }]}>
+              <Art.StarArt size={27} />
+              <View style={styles.hudTextWrap}>
                 <Text style={styles.hudLabel}>{language === 'gu' ? 'સ્ટાર્સ' : language === 'hi' ? 'सितारे' : 'Stars'}</Text>
-                <Text style={[styles.hudVal, { color: '#6B3300' }]}>
+                <Text style={[styles.hudVal, { color: '#9A4208' }]}>
                   {formatNumberDigits(progress.stars || 0, language)}
                 </Text>
               </View>
             </View>
           </View>
 
-          {/* Rainbow Progress Bar */}
+          {/* Quest Progress Bar */}
           <View style={styles.progressBarSection}>
             <View style={styles.progressLabelRow}>
               <Text style={styles.progressTitle}>
@@ -1299,20 +1304,23 @@ export default function AdventureMapScreen() {
                 </Text>
               </View>
             </View>
-            <View style={styles.progressBarTrack}>
-              <View
-                style={[
-                  styles.progressBarFill,
-                  {
-                    width: progressPercent > 0 ? `${Math.min(100, progressPercent)}%` : '0%',
-                    opacity: progressPercent > 0 ? 1 : 0,
-                  },
-                ]}
-              />
-              {[25, 50, 75].map((tick) => (
-                <View key={tick} style={[styles.progressTickDot, { left: `${tick}%` }]} pointerEvents="none" />
-              ))}
-              <View style={{ position: 'absolute', right: -6 }}><Art.StarArt size={22} /></View>
+            <View style={styles.progressTrackRow}>
+              <View style={styles.progressBarTrack}>
+                <View
+                  style={[
+                    styles.progressBarFill,
+                    {
+                      width: `${Math.max(4, Math.min(100, progressPercent))}%`,
+                    },
+                  ]}
+                />
+                {[25, 50, 75].map((tick) => (
+                  <View key={tick} style={[styles.progressTickDot, { left: `${tick}%` }]} pointerEvents="none" />
+                ))}
+              </View>
+              <View style={styles.progressGoalStar}>
+                <Art.StarArt size={22} />
+              </View>
             </View>
           </View>
         </View>
@@ -1564,45 +1572,58 @@ const baseStyles = StyleSheet.create({
   container: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 120 },
   listHeaderWrap: { width: '100%', maxWidth: 880, alignSelf: 'center' },
   mapTrackRow: { width: '100%', maxWidth: 880, alignSelf: 'center', paddingVertical: 14, overflow: 'hidden', position: 'relative' },
-  mapTrackRowFirst: { paddingTop: 26, borderTopLeftRadius: 34, borderTopRightRadius: 34 },
+  mapTrackRowFirst: { paddingTop: 10, borderTopLeftRadius: 34, borderTopRightRadius: 34 },
   mapTrackRowLast: { paddingBottom: 34, borderBottomLeftRadius: 34, borderBottomRightRadius: 34 },
 
   /* 1. HERO POSTER BANNER */
-  heroPosterCard: { width: '100%', maxWidth: 880, minHeight: 190, overflow: 'hidden', marginBottom: 12, position: 'relative', borderRadius: 30, backgroundColor: cloudColors.indigo, ...cloudShadow.banner },
+  heroPosterCard: { width: '100%', maxWidth: 880, minHeight: 176, overflow: 'hidden', marginBottom: 10, position: 'relative', borderRadius: 28, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.88)', backgroundColor: '#0E3547', ...cloudShadow.banner },
   heroPosterImage: { ...StyleSheet.absoluteFill },
-  heroPosterOverlay: { padding: 14, gap: 8 },
-  heroBadgeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  heroBadgePill: { paddingHorizontal: 12, paddingVertical: 5, backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 16 },
-  heroBadgePillText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },
-  worldPill: { paddingHorizontal: 12, paddingVertical: 5, backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: 16 },
-  worldPillText: { fontSize: 14, ...cloudFont('bold'), color: cloudColors.navy },
-  heroTitle: { marginTop: 4, fontSize: 26, lineHeight: 33, ...cloudFont('extrabold'), color: '#FFFFFF' },
-  heroSub: { marginBottom: 4, fontSize: 15, lineHeight: 21, ...cloudFont('medium'), color: 'rgba(255,255,255,0.88)' },
-  heroActionRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginTop: 4 },
-  heroActionBtn: { flexGrow: 1, minWidth: 150 },
+  heroPosterOverlay: { paddingHorizontal: 16, paddingVertical: 14, gap: 7 },
+  heroBadgeRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
+  heroBadgePill: { paddingHorizontal: 11, paddingVertical: 4, backgroundColor: 'rgba(8,30,44,0.62)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', borderRadius: 14 },
+  heroBadgePillText: { fontSize: 12.5, ...cloudFont('bold'), color: '#FFF7D6' },
+  worldPill: { paddingHorizontal: 11, paddingVertical: 4, backgroundColor: 'rgba(255,255,255,0.95)', borderRadius: 14 },
+  worldPillText: { fontSize: 12.5, ...cloudFont('bold'), color: cloudColors.navy },
+  heroTitle: { marginTop: 2, fontSize: 25, lineHeight: 32, ...cloudFont('extrabold'), color: '#FFFFFF', textShadowColor: 'rgba(6,24,36,0.6)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 5 },
+  heroSub: { marginBottom: 4, fontSize: 14, lineHeight: 20, ...cloudFont('medium'), color: 'rgba(242,250,255,0.95)', textShadowColor: 'rgba(6,24,36,0.55)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
+  heroActionRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 2 },
+  heroActionBtn: { flexGrow: 1, minWidth: 142 },
 
   /* 2. 3D CANDY HUD */
-  hudContainer: { width: '100%', maxWidth: 880, padding: 14, marginBottom: 16, backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 28, ...cloudShadow.card },
-  hudTopRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 12 },
-  hudCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 8, paddingVertical: 8, borderRadius: 20, backgroundColor: cloudColors.lav },
+  hudContainer: { width: '100%', maxWidth: 880, padding: 12, marginBottom: 10, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1.5, borderColor: '#FFFFFF', borderRadius: 26, ...cloudShadow.card },
+  hudTopRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginBottom: 10 },
+  hudCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 18, borderWidth: 1.5 },
+  hudTextWrap: { flexShrink: 1, minWidth: 0 },
   hudIcon: { fontSize: 22 },
-  hudLabel: { fontSize: 13, ...cloudFont('semibold'), color: cloudColors.grey },
-  hudVal: { fontSize: 18, ...cloudFont('extrabold') },
-  hudMaxVal: { fontSize: 14, ...cloudFont('extrabold'), color: '#6B6F8E' },
-  progressBarSection: { padding: 4 },
-  progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
-  progressTitle: { fontSize: 15, ...cloudFont('bold'), color: cloudColors.navy },
-  progressPercentPill: { paddingHorizontal: 10, paddingVertical: 3, backgroundColor: cloudColors.navy, borderRadius: 12 },
-  progressPercentText: { fontSize: 14, ...cloudFont('bold'), color: '#FFFFFF' },
-  progressBarTrack: { height: 12, position: 'relative', justifyContent: 'center', backgroundColor: cloudColors.track, borderRadius: 6 },
+  hudLabel: { fontSize: 12, ...cloudFont('semibold'), color: cloudColors.grey },
+  hudVal: { fontSize: 18, lineHeight: 22, ...cloudFont('extrabold') },
+  hudMaxVal: { fontSize: 13, ...cloudFont('bold'), color: '#6B6F8E' },
+  progressBarSection: { paddingHorizontal: 2 },
+  progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 7 },
+  progressTitle: { fontSize: 14, ...cloudFont('bold'), color: cloudColors.navy },
+  progressPercentPill: { paddingHorizontal: 10, paddingVertical: 2, backgroundColor: cloudColors.navy, borderRadius: 12 },
+  progressPercentText: { fontSize: 13, ...cloudFont('bold'), color: '#FFFFFF' },
+  progressTrackRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  progressBarTrack: { flex: 1, height: 12, position: 'relative', justifyContent: 'center', backgroundColor: cloudColors.track, borderRadius: 6, overflow: 'hidden' },
   progressBarFill: { height: '100%', backgroundColor: cloudColors.indigo, borderRadius: 6 },
   progressTickDot: {
     position: 'absolute',
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    marginLeft: -3,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+    marginLeft: -2.5,
+  },
+  progressGoalStar: {
+    flexShrink: 0,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#FFF6D6',
+    borderWidth: 1.5,
+    borderColor: '#FFE066',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   progressMarkerEmoji: { position: 'absolute', right: 4, fontSize: 14 },
 
@@ -1636,22 +1657,23 @@ const baseStyles = StyleSheet.create({
   nodeColumnWrapper: { width: '100%', alignItems: 'center', zIndex: 2, paddingHorizontal: 12 },
 
   /* 3D World Gate Landmark Cards */
-  worldGateCard: { width: '94%', maxWidth: 680, overflow: 'hidden', marginTop: 14, marginBottom: 38, backgroundColor: 'rgba(255,255,255,0.94)', borderRadius: 28, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.card },
+  worldGateCard: { width: '96%', maxWidth: 680, overflow: 'hidden', marginTop: 6, marginBottom: 18, backgroundColor: 'rgba(255,255,255,0.96)', borderRadius: 26, borderWidth: 1.5, borderColor: '#FFFFFF', ...cloudShadow.card },
+  worldAccentBar: { height: 5, width: '100%' },
   classGateSpecial: { borderWidth: 2, borderColor: cloudColors.sun },
   classGateBadgePill: { paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'flex-start', marginBottom: 4, backgroundColor: cloudColors.lav, borderRadius: 12 },
-  classGateBadgeText: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
-  worldGateTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingTop: 14, paddingBottom: 4, position: 'relative' },
+  classGateBadgeText: { fontSize: 13, ...cloudFont('extrabold'), color: '#1F2340' },
+  worldGateTopBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 14, paddingTop: 10, paddingBottom: 2, position: 'relative' },
   worldBuntingSvgWrap: { display: 'none' },
-  worldPillTag: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, borderWidth: 0 },
-  worldPillTagText: { fontSize: 14, ...cloudFont('extrabold') },
-  rewardPillTag: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 4, backgroundColor: cloudColors.sun, borderRadius: 14 },
-  rewardPillTagText: { fontSize: 14, ...cloudFont('extrabold'), color: '#1F2340' },
-  worldGateMainRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingTop: 14 },
-  worldGateIcon3DBadge: { width: 64, height: 64, borderRadius: 22, borderWidth: 0, alignItems: 'center', justifyContent: 'center' },
+  worldPillTag: { paddingHorizontal: 11, paddingVertical: 3, borderRadius: 12, borderWidth: 1 },
+  worldPillTagText: { fontSize: 13, ...cloudFont('extrabold') },
+  rewardPillTag: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 3, backgroundColor: '#FFF4CC', borderWidth: 1, borderColor: '#FFE082', borderRadius: 12 },
+  rewardPillTagText: { fontSize: 13, ...cloudFont('extrabold'), color: '#7A4B00' },
+  worldGateMainRow: { flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 14, paddingTop: 10 },
+  worldGateIcon3DBadge: { width: 60, height: 60, borderRadius: 20, borderWidth: 2, alignItems: 'center', justifyContent: 'center', ...cloudShadow.chip },
   worldGateTextCol: { flex: 1 },
-  worldGateTitle: { fontSize: 18, lineHeight: 25, ...cloudFont('extrabold'), color: cloudColors.navy },
-  worldGateSub: { marginTop: 2, lineHeight: 20, fontSize: 14, ...cloudFont('medium'), color: cloudColors.grey },
-  worldGateBottomStrip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: 'rgba(236,233,251,0.6)' },
+  worldGateTitle: { fontSize: 17.5, lineHeight: 24, ...cloudFont('extrabold'), color: cloudColors.navy },
+  worldGateSub: { marginTop: 2, lineHeight: 19, fontSize: 13.5, ...cloudFont('medium'), color: cloudColors.grey },
+  worldGateBottomStrip: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingHorizontal: 14, paddingVertical: 8 },
   worldGateLevelRange: { fontSize: 14, ...cloudFont('extrabold'), color: '#6B6F8E' },
   worldGateStatusBadge: {
     paddingHorizontal: 10,
