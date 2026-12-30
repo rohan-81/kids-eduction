@@ -13,6 +13,10 @@ type Tri = { gu: string; hi: string; en: string };
 const tr = (lang: AppLanguage, s: Tri) => (lang === 'gu' ? s.gu : lang === 'hi' ? s.hi : s.en);
 
 const MUSIC_ART = require('../../../assets/images/topics/music.png');
+const SUBJECT_GU_ART = require('../../../assets/images/cloud/subject_gujarati_3d.webp');
+const SUBJECT_HI_ART = require('../../../assets/images/cloud/subject_hindi_3d.webp');
+const SUBJECT_EN_ART = require('../../../assets/images/cloud/subject_english_3d.webp');
+const SUBJECT_NUM_ART = require('../../../assets/images/cloud/subject_numbers_3d.webp');
 
 interface Tile {
   key: string;
@@ -40,7 +44,7 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
   const tiles: Tile[] = [
     {
       key: 'gu',
-      art: HOME_CARD_ART.abc.gu,
+      art: SUBJECT_GU_ART,
       title: tr(language, { gu: 'ગુજરાતી', hi: 'गुजराती', en: 'Gujarati' }),
       sub: 'ક ખ ગ',
       tint: 'peach',
@@ -49,7 +53,7 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
     },
     {
       key: 'hi',
-      art: HOME_CARD_ART.abc.hi,
+      art: SUBJECT_HI_ART,
       title: tr(language, { gu: 'હિન્દી', hi: 'हिंदी', en: 'Hindi' }),
       sub: 'क ख ग',
       tint: 'sun',
@@ -58,7 +62,7 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
     },
     {
       key: 'en',
-      art: HOME_CARD_ART.abc.en,
+      art: SUBJECT_EN_ART,
       title: tr(language, { gu: 'અંગ્રેજી', hi: 'अंग्रेजी', en: 'English' }),
       sub: 'A B C',
       tint: 'blue',
@@ -67,7 +71,7 @@ export const HomeLearnBoard: React.FC<HomeLearnBoardProps> = ({ language, entran
     },
     {
       key: 'numbers',
-      art: language === 'gu' ? HOME_CARD_ART.counting.gu : language === 'hi' ? HOME_CARD_ART.counting.hi : HOME_CARD_ART.counting.en,
+      art: SUBJECT_NUM_ART,
       title: tr(language, { gu: 'એકડા', hi: 'गिनती', en: 'Numbers' }),
       sub: [1, 2, 3].map((n) => formatNumberDigits(n, language)).join(' '),
       tint: 'mint',
@@ -193,19 +197,20 @@ const styles = StyleSheet.create({
     ...cloudShadow.card,
   },
   artBubble: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: 'rgba(255,255,255,0.92)',
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
     ...cloudShadow.small,
   },
   art: {
-    width: 46,
-    height: 46,
+    width: 52,
+    height: 52,
   },
   title: {
     width: '100%',

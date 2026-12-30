@@ -47,8 +47,16 @@ export const ProgressRing = React.memo<ProgressRingProps>(
             strokeDashoffset={c * (1 - pct)}
           />
         </Svg>
-        <View style={[StyleSheet.absoluteFill, styles.center]}>
-          <CloudText variant="number" size={13} lang="en">
+        <View style={[StyleSheet.absoluteFill, styles.center, styles.ringLabelPad]}>
+          <CloudText
+            variant="number"
+            weight="bold"
+            size={12}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.72}
+            style={styles.ringLabelText}
+          >
             {label ?? `${value}/${total}`}
           </CloudText>
         </View>
@@ -209,7 +217,7 @@ export const StatPill: React.FC<StatPillProps> = ({ kind = 'coin', value, icon, 
       style={[styles.pill, style]}
     >
       {lead}
-      <CloudText variant="number" lang="en">
+      <CloudText variant="number">
         {String(value)}
       </CloudText>
     </CloudPressable>
@@ -218,6 +226,8 @@ export const StatPill: React.FC<StatPillProps> = ({ kind = 'coin', value, icon, 
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
+  ringLabelPad: { paddingHorizontal: 7 },
+  ringLabelText: { letterSpacing: 0.4, textAlign: 'center' },
   bubbleWrap: { alignItems: 'center', gap: 8 },
   bubble: {
     backgroundColor: 'rgba(255,255,255,0.8)',

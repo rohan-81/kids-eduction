@@ -1076,8 +1076,8 @@ export default function SubjectsScreen() {
                 <ProgressRing
                   value={stats.done}
                   total={stats.total}
-                  size={54}
-                  stroke={6}
+                  size={60}
+                  stroke={5}
                   tone={isMastered ? 'green' : 'peach'}
                   label={isMastered ? '100%' : `${formatNumberDigits(stats.done, language)}/${formatNumberDigits(stats.total, language)}`}
                 />
