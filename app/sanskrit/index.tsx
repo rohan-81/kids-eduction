@@ -15,7 +15,7 @@ const TILES: readonly { label: Tri; art: SanskritArtKey; route: AppRoute }[] = [
   { label: { gu: 'શબ્દો', hi: 'शब्द', en: 'Words' }, art: 'elephant', route: '/sanskrit/words' },
   { label: { gu: 'વૈદિક ગણિત', hi: 'वैदिक गणित', en: 'Vedic maths' }, art: 'numbers', route: '/sanskrit/vedic' },
   { label: { gu: 'નામ કક્કો', hi: 'नाम वर्णमाला', en: 'Name letters' }, art: 'arjun', route: '/sanskrit/names' },
-  { label: { gu: 'ઋષિમુનિ', hi: 'ऋषि-मुनि', en: 'Sages' }, art: 'vasishtha', route: '/sanskrit/heroes' },
+  { label: { gu: 'ઋષિમુનિ', hi: 'ऋषि-मुनि', en: 'Sages' }, art: 'vasishtha', route: '/sanskrit/mandir/rushis?from=sanskrit' },
   { label: { gu: 'આવૃત્તિ', hi: 'आवृत्ति', en: 'Recite' }, art: 'namaste', route: '/sanskrit/recite' },
 ];
 

@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChipRow, CloudIcon, CloudText, GlassCard, RoundButton, SearchBar } from '../../../src/components/cloud';
 import { DoneBadge, EmptyNote, LINK, Pic, matches } from '../../../src/components/mandir/kit';
@@ -33,6 +34,7 @@ const RushiCard = React.memo<{ rushi: Rushi; tint: number; met: boolean; onOpen:
 
 export default function Rushis() {
   const router = useSafeRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const insets = useSafeAreaInsets();
   const { language, tr, n } = useSanskritLang();
   const { done, favs } = useMandirProgress();
@@ -86,6 +88,7 @@ export default function Rushis() {
   );
 
   const searchLabel = tr({ gu: 'ઋષિનું નામ શોધો', hi: 'ऋषि का नाम खोजो', en: 'Search for a sage' });
+  const heroesLabel = tr({ gu: 'રામ, કૃષ્ણ, અર્જુન જેવાં વીર પાત્રો ›', hi: 'राम, कृष्ण, अर्जुन जैसे वीर पात्र ›', en: 'Heroes like Ram, Krishna and Arjun ›' });
   return (
     <SanskritScreen
       list
@@ -95,7 +98,7 @@ export default function Rushis() {
         hi: `कुल ${RUSHIS.length} ऋषि · ${countDone(done, 'rushi', RUSHIS.map((r) => r.id))} मिले`,
         en: `${RUSHIS.length} sages · met ${countDone(done, 'rushi', RUSHIS.map((r) => r.id))}`,
       })}
-      backTo="/sanskrit/mandir"
+      backTo={from === 'sanskrit' ? '/sanskrit' : '/sanskrit/mandir'}
       right={
         <RoundButton
           tone="white"
@@ -119,6 +122,11 @@ export default function Rushis() {
         contentContainerStyle={[styles.content, { paddingBottom: 124 + insets.bottom }]}
         ListHeaderComponent={
           <View>
+            <GlassCard padding={14} radius={22} containerStyle={styles.heroes} onPress={() => router.push('/sanskrit/heroes')} accessibilityLabel={heroesLabel}>
+              <CloudText variant="h3" size={15} align="center">
+                {heroesLabel}
+              </CloudText>
+            </GlassCard>
             <SearchBar
               value={query}
               onChangeText={setQuery}
@@ -151,6 +159,7 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   full: { width: '100%' },
   content: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 6 },
+  heroes: { marginBottom: 10 },
   chips: { marginHorizontal: -16, marginTop: 6, flexGrow: 0 },
   clear: { width: 36, height: 36, borderRadius: 18 },
   section: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4, paddingTop: 8, paddingBottom: 8 },
