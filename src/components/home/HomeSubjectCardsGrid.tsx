@@ -48,13 +48,13 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
   const artSize = width < 360 ? 88 : width < 768 ? 104 : 116;
 
   const subjects: { id: string; art: ImageAsset; title: string; route: AppRoute; wide?: boolean }[] = [
-    { id: 'sanskrit', art: SANSKRIT_ART.arjun, title: tr(language, { gu: 'સંસ્કૃત', hi: 'संस्कृत', en: 'Sanskrit' }), route: '/sanskrit', wide: true },
+    { id: 'animals', art: HOME_CARD_ART.animals, title: tr(language, { gu: 'પ્રાણીઓ અને પક્ષીઓ', hi: 'जानवर और पक्षी', en: 'Animals & Birds' }), route: '/lessons?categoryId=animals', wide: true },
     { id: 'math', art: SUBJECT_CARD_ART.math, title: tr(language, { gu: 'ગણિત', hi: 'गणित', en: 'Math' }), route: '/subjects?subjectId=math' },
     { id: 'science', art: SUBJECT_CARD_ART.science, title: tr(language, { gu: 'વિજ્ઞાન', hi: 'विज्ञान', en: 'Science' }), route: '/subjects?subjectId=science' },
     { id: 'english', art: SUBJECT_CARD_ART.english, title: tr(language, { gu: 'અંગ્રેજી', hi: 'अंग्रेजी', en: 'English' }), route: '/subjects?subjectId=english' },
     { id: 'gk', art: SUBJECT_CARD_ART.gk, title: tr(language, { gu: 'સામાન્ય જ્ઞાન', hi: 'सामान्य ज्ञान', en: 'GK' }), route: '/subjects?subjectId=gk' },
     { id: 'logic', art: SUBJECT_CARD_ART.logic, title: tr(language, { gu: 'તર્ક', hi: 'तर्क', en: 'Logic' }), route: '/subjects?subjectId=logic' },
-    { id: 'animals', art: HOME_CARD_ART.animals, title: tr(language, { gu: 'પ્રાણીઓ અને પક્ષીઓ', hi: 'जानवर और पक्षी', en: 'Animals & Birds' }), route: '/lessons?categoryId=animals' },
+    { id: 'sanskrit', art: SANSKRIT_ART.arjun, title: tr(language, { gu: 'સંસ્કૃત', hi: 'संस्कृत', en: 'Sanskrit' }), route: '/sanskrit' },
   ];
 
   return (
