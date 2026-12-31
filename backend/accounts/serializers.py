@@ -10,7 +10,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth import authenticate
 from child_profiles.models import ChildProfile
 from child_profiles.serializers import ChildProfileSerializer
-from .models import RegistrationEmailOTP, VerifiedEmail
+from .models import ConsentRecord, RegistrationEmailOTP, VerifiedEmail
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -63,6 +63,8 @@ class RegisterSerializer(serializers.ModelSerializer):
     )
     email = serializers.EmailField(required=True, allow_blank=False)
     otp = serializers.CharField(write_only=True, required=True, min_length=6, max_length=6)
+    parental_consent = serializers.BooleanField(write_only=True, required=True)
+    consent_language = serializers.ChoiceField(choices=['en', 'gu', 'hi'], write_only=True, required=False, default='en')
     password = serializers.CharField(write_only=True, min_length=8, style={'input_type': 'password'})
 
     class Meta:
@@ -76,6 +78,8 @@ class RegisterSerializer(serializers.ModelSerializer):
             'parent_name',
             'child_nickname',
             'child_age_group',
+            'parental_consent',
+            'consent_language',
         ]
 
     @staticmethod
@@ -92,6 +96,13 @@ class RegisterSerializer(serializers.ModelSerializer):
         if User.objects.filter(username__iexact=cleaned).exists():
             raise serializers.ValidationError('This username is already taken. Please choose another.')
         return cleaned
+
+    def validate_parental_consent(self, value):
+        if not value:
+            raise serializers.ValidationError(
+                'A parent or guardian aged 18 or older must agree to the Privacy Notice.'
+            )
+        return value
 
     def validate_otp(self, value):
         cleaned = value.strip()
@@ -156,6 +167,8 @@ class RegisterSerializer(serializers.ModelSerializer):
         child_nickname = validated_data.pop('child_nickname', 'Little Learner').strip() or 'Little Learner'
         child_age_group = validated_data.pop('child_age_group', '2-4')
         validated_data.pop('otp', None)
+        validated_data.pop('parental_consent', None)
+        consent_language = validated_data.pop('consent_language', 'en')
         password = validated_data.pop('password')
         username = validated_data.get('username')
         email = validated_data.get('email', '').strip().lower()
@@ -185,6 +198,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
                 if otp_row_id:
                     VerifiedEmail.mark(user)
+                ConsentRecord.objects.create(user=user, method='email_otp', language=consent_language)
 
                 # Create auth token for seamless instant login
 
@@ -297,6 +311,7 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
 class GoogleLoginSerializer(serializers.Serializer):
     id_token = serializers.CharField(required=True, write_only=True)
+    parental_consent = serializers.BooleanField(required=False, default=False, write_only=True)
 
     def validate_id_token(self, value):
         token = (value or '').strip()

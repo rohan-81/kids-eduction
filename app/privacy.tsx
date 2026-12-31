@@ -39,6 +39,8 @@ export default function PrivacyPolicyScreen() {
       ? 'परिवारों और बच्चों के लिए'
       : 'Designed for Families & Kids';
 
+  const contact = SUPPORT_EMAIL || (language === 'gu' ? 'અમારા સપોર્ટ ઈમેલ' : language === 'hi' ? 'हमारे सपोर्ट ईमेल' : 'our support email');
+
   const sections: PolicySection[] =
     language === 'gu'
       ? [
@@ -61,6 +63,14 @@ export default function PrivacyPolicyScreen() {
           {
             title: '૫. વાલીની સેટિંગ્સ અને ખાતું કાઢવું',
             body: 'વાલી માટેની કેટલીક સેટિંગ્સમાં પેરેન્ટલ ગેટ અથવા વૈકલ્પિક પ્રોફાઇલ PIN વપરાય છે. ક્લાઉડ ડેટા Render/PostgreSQL સર્વર પર સુરક્ષિત રીતે રહે છે. માતાપિતા Settings > Data Management અથવા નીચેની વેબ લિંકથી એકાઉન્ટ કાયમી ડિલીટ કરી શકે છે.',
+          },
+          {
+            title: '૬. મંજૂરી અને તમારા હક',
+            body: `ખાતું બનાવતી વખતે માતા-પિતા કે વાલી (૧૮+) ની મંજૂરી લેવાય છે અને તેનો રેકોર્ડ રખાય છે. તમે તમારી અને બાળકની માહિતી જોઈ, સુધારાવી કે કઢાવી શકો છો. એકાઉન્ટ ડિલીટ કરીને ગમે ત્યારે મંજૂરી પાછી ખેંચી શકો છો. લીડરબોર્ડની મંજૂરી Settings માંથી બંધ થાય છે.`,
+          },
+          {
+            title: '૭. માહિતી ક્યાં સુધી રખાય અને ફરિયાદ',
+            body: `ખાતું ચાલુ હોય ત્યાં સુધી માહિતી રખાય છે; ખાતું ડિલીટ કરો એટલે તે કાઢી નાખવામાં આવે છે. સવાલ કે ફરિયાદ માટે ${contact} પર લખો; અમે ૯૦ દિવસમાં જવાબ આપીશું. સંતોષ ન થાય તો તમે Data Protection Board of India માં ફરિયાદ કરી શકો છો.`,
           },
         ]
       : language === 'hi'
@@ -85,6 +95,14 @@ export default function PrivacyPolicyScreen() {
             title: '५. अभिभावक सेटिंग्स और खाता हटाना',
             body: 'अभिभावकों की कुछ सेटिंग्स के लिए पैरेंटल गेट या वैकल्पिक प्रोफ़ाइल PIN का उपयोग होता है। क्लाउड डेटा Render/PostgreSQL सर्वर पर सुरक्षित रहता है। माता-पिता Settings > Data Management या नीचे दिए गए वेब लिंक से पूरा अकाउंट स्थायी रूप से हटा सकते हैं।',
           },
+          {
+            title: '६. सहमति और आपके अधिकार',
+            body: `खाता बनाते समय माता-पिता या अभिभावक (18+) की सहमति ली जाती है और उसका रिकॉर्ड रखा जाता है। आप अपनी और बच्चे की जानकारी देख, सुधरवा या हटवा सकते हैं। अकाउंट डिलीट करके कभी भी सहमति वापस ले सकते हैं। लीडरबोर्ड की सहमति Settings से बंद होती है।`,
+          },
+          {
+            title: '७. जानकारी कब तक रहती है और शिकायत',
+            body: `खाता चालू रहने तक जानकारी रखी जाती है; खाता डिलीट करने पर वह हटा दी जाती है। सवाल या शिकायत के लिए ${contact} पर लिखें; हम 90 दिनों के भीतर जवाब देंगे। संतुष्ट न हों तो आप Data Protection Board of India में शिकायत कर सकते हैं।`,
+          },
         ]
       : [
           {
@@ -106,6 +124,14 @@ export default function PrivacyPolicyScreen() {
           {
             title: '5. Parent Controls, Hosting & Account Deletion',
             body: 'Some parent settings use a Parental Gate or an optional profile PIN. Cloud sync runs on Render with a managed PostgreSQL database over HTTPS. Parents can permanently delete their account inside Settings > Data Management or via the public web deletion link below.',
+          },
+          {
+            title: '6. Consent & Your Rights',
+            body: `A parent or guardian (18+) gives consent when an account is created, and we keep a record of it. You can ask to see, correct or erase your and your child's data. You can withdraw consent at any time by deleting the account. Leaderboard consent can be switched off in Settings.`,
+          },
+          {
+            title: '7. Retention & Grievances',
+            body: `Data is kept while the account exists and is removed when you delete the account. For questions or complaints write to ${contact}; we reply within 90 days. If you are not satisfied, you may complain to the Data Protection Board of India.`,
           },
         ];
 

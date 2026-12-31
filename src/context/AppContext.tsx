@@ -888,7 +888,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const loginWithGoogle = async (idToken: string): Promise<AuthResult> => {
-    const result = await authService.loginWithGoogle(idToken);
+    // The sign-in screen states the parental consent next to the Google button.
+    const result = await authService.loginWithGoogle(idToken, true);
     return completeAuthenticatedLogin(result);
   };
 

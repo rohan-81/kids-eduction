@@ -81,9 +81,9 @@ COPY = {
         "જાહેર ખાતું કાઢવાનું પેજ",
         "सार्वजनिक खाता हटाने वाले पेज",
     ),
-    "6. Contact Support": (
-        "૬. સહાયનો સંપર્ક",
-        "६. सहायता से संपर्क",
+    "8. Contact Support": (
+        "૮. સહાયનો સંપર્ક",
+        "८. सहायता से संपर्क",
     ),
     "Email:": (
         "ઇમેઇલ:",
@@ -148,6 +148,22 @@ COPY = {
     "Your Clevo Kids Parent account and all associated child data have been permanently deleted.": (
         "તમારું Clevo Kids વાલી ખાતું અને તેની સાથે જોડાયેલો બધો બાળ ડેટા કાયમ માટે કાઢી નાખવામાં આવ્યો છે.",
         "आपका Clevo Kids अभिभावक खाता और उससे जुड़ा सारा बाल डेटा हमेशा के लिए हटा दिया गया है।",
+    ),
+    '6. Consent &amp; Your Rights': (
+        '૬. મંજૂરી અને તમારા હક',
+        '६. सहमति और आपके अधिकार',
+    ),
+    '7. Retention &amp; Grievances': (
+        '૭. માહિતી ક્યાં સુધી રખાય અને ફરિયાદ',
+        '७. जानकारी कब तक रहती है और शिकायत',
+    ),
+    'A parent or guardian (18+) gives consent when an account is created, and we keep a record of it. You can ask to see, correct or erase your and your child&apos;s data. You can withdraw consent at any time by deleting the account. Leaderboard consent can be switched off in Settings.': (
+        'ખાતું બનાવતી વખતે માતા-પિતા કે વાલી (૧૮+) ની મંજૂરી લેવાય છે અને તેનો રેકોર્ડ રખાય છે. તમે તમારી અને બાળકની માહિતી જોઈ, સુધારાવી કે કઢાવી શકો છો. એકાઉન્ટ ડિલીટ કરીને ગમે ત્યારે મંજૂરી પાછી ખેંચી શકો છો. લીડરબોર્ડની મંજૂરી Settings માંથી બંધ થાય છે.',
+        'खाता बनाते समय माता-पिता या अभिभावक (18+) की सहमति ली जाती है और उसका रिकॉर्ड रखा जाता है। आप अपनी और बच्चे की जानकारी देख, सुधरवा या हटवा सकते हैं। अकाउंट डिलीट करके कभी भी सहमति वापस ले सकते हैं। लीडरबोर्ड की सहमति Settings से बंद होती है।',
+    ),
+    'Data is kept while the account exists and is removed when you delete the account. For questions or complaints write to our support email; we reply within 90 days. If you are not satisfied, you may complain to the Data Protection Board of India.': (
+        'ખાતું ચાલુ હોય ત્યાં સુધી માહિતી રખાય છે; ખાતું ડિલીટ કરો એટલે તે કાઢી નાખવામાં આવે છે. સવાલ કે ફરિયાદ માટે અમારા સપોર્ટ ઈમેલ પર લખો; અમે ૯૦ દિવસમાં જવાબ આપીશું. સંતોષ ન થાય તો તમે Data Protection Board of India માં ફરિયાદ કરી શકો છો.',
+        'खाता चालू रहने तक जानकारी रखी जाती है; खाता डिलीट करने पर वह हटा दी जाती है। सवाल या शिकायत के लिए हमारे सपोर्ट ईमेल पर लिखें; हम 90 दिनों के भीतर जवाब देंगे। संतुष्ट न हों तो आप Data Protection Board of India में शिकायत कर सकते हैं।',
     ),
 }
 

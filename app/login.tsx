@@ -526,6 +526,15 @@ export default function LoginScreen() {
             </View>
 
             {/* Google + Continue as Guest */}
+            {GOOGLE_WEB_CLIENT_ID ? (
+              <Text style={styles.googleConsentText} onPress={() => router.push('/privacy' as Href)}>
+                {language === 'gu'
+                  ? 'Google થી આગળ વધીને તમે ખાતરી આપો છો કે તમે ૧૮+ વર્ષનાં માતા-પિતા/વાલી છો અને પ્રાઇવસી પોલિસી સાથે સંમત છો.'
+                  : language === 'hi'
+                  ? 'Google से आगे बढ़कर आप पुष्टि करते हैं कि आप 18+ माता-पिता/अभिभावक हैं और गोपनीयता नीति से सहमत हैं।'
+                  : 'By continuing with Google you confirm you are a parent or guardian aged 18+ and agree to the Privacy Policy.'}
+              </Text>
+            ) : null}
             <View style={styles.altRow}>
               {GOOGLE_WEB_CLIENT_ID ? (
                 <TouchableOpacity
@@ -851,6 +860,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  googleConsentText: { fontSize: 12, lineHeight: 18, textAlign: 'center', color: '#5B6180', marginBottom: 8 },
   ...authCloudStyles,
   alreadyLoggedInBanner: {
     flexDirection: 'row',

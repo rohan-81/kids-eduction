@@ -35,7 +35,7 @@ class WebAuthorIsolationTests(TestCase):
         _seed_reg_otp('parent@example.com')
         response = self.mobile.post('/api/auth/register/', {
             'username': 'StoryMaker', 'password': self.parent_password,
-            'email': 'parent@example.com', 'otp': '654321', 'is_staff': True,
+            'email': 'parent@example.com', 'parental_consent': True, 'otp': '654321', 'is_staff': True,
         }, format='json')
         self.assertEqual(response.status_code, 201)
         parent = User.objects.get(username__iexact='StoryMaker')

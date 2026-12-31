@@ -35,7 +35,7 @@ class AccountsAuthTests(TestCase):
         payload = {
             'username': 'parent_sarah',
             'email': 'sarah@example.com',
-            'otp': '654321',
+            'parental_consent': True, 'otp': '654321',
             'password': 'Sunflower#2026',
             'parent_name': 'Sarah Jenkins',
             'child_nickname': 'Leo',
@@ -176,12 +176,12 @@ class AuthHardeningTests(TestCase):
         self.client = APIClient()
 
     def test_common_password_rejected(self):
-        res = self.client.post('/api/auth/register/', {'username': 'weakling', 'email': 'weak@example.com', 'otp': '123456', 'password': 'password'}, format='json')
+        res = self.client.post('/api/auth/register/', {'username': 'weakling', 'email': 'weak@example.com', 'parental_consent': True, 'otp': '123456', 'password': 'password'}, format='json')
         self.assertEqual(res.status_code, 400)
         self.assertIn('password', res.data)
 
     def test_numeric_password_rejected(self):
-        res = self.client.post('/api/auth/register/', {'username': 'numbers', 'email': 'num@example.com', 'otp': '123456', 'password': '83920174'}, format='json')
+        res = self.client.post('/api/auth/register/', {'username': 'numbers', 'email': 'num@example.com', 'parental_consent': True, 'otp': '123456', 'password': '83920174'}, format='json')
         self.assertEqual(res.status_code, 400)
         self.assertIn('password', res.data)
 
@@ -300,14 +300,14 @@ class AuthHardeningTests(TestCase):
         for idx in range(5):
             r = self.client.post(
                 '/api/auth/verify-reset-otp/',
-                {'identifier': 'otp_parent', 'otp': wrong_otp},
+                {'identifier': 'otp_parent', 'parental_consent': True, 'otp': wrong_otp},
                 format='json',
             )
             self.assertEqual(r.status_code, 429 if idx == 4 else 400)
 
         after_lock = self.client.post(
             '/api/auth/reset-password/',
-            {'identifier': 'otp_parent', 'otp': real_otp, 'new_password': 'NewPassword#2026'},
+            {'identifier': 'otp_parent', 'parental_consent': True, 'otp': real_otp, 'new_password': 'NewPassword#2026'},
             format='json',
         )
         self.assertIn(after_lock.status_code, (400, 429))
@@ -330,12 +330,12 @@ class AuthHardeningTests(TestCase):
 
         # Latest (5th) OTP works cleanly in verify + reset and revokes old tokens
         latest_otp = re.search(r'\b(\d{6})\b', mail.outbox[-1].body).group(1)
-        v_res = self.client.post('/api/auth/verify-reset-otp/', {'identifier': 'reset_ok', 'otp': latest_otp}, format='json')
+        v_res = self.client.post('/api/auth/verify-reset-otp/', {'identifier': 'reset_ok', 'parental_consent': True, 'otp': latest_otp}, format='json')
         self.assertEqual(v_res.status_code, 200)
 
         reset_res = self.client.post(
             '/api/auth/reset-password/',
-            {'identifier': 'reset_ok', 'otp': latest_otp, 'new_password': 'FreshPassword#2026'},
+            {'identifier': 'reset_ok', 'parental_consent': True, 'otp': latest_otp, 'new_password': 'FreshPassword#2026'},
             format='json',
         )
         self.assertEqual(reset_res.status_code, 200)
@@ -474,7 +474,7 @@ class RegistrationEmailOtpTests(TestCase):
         self.assertEqual(response.status_code, 502)
         self.assertEqual(RegistrationEmailOTP.objects.get(email=email).pk, previous.pk)
         response = self.client.post('/api/auth/register/', {
-            'email': email, 'username': 'previous_otp_parent', 'password': 'Sunflower#2026', 'otp': '654321',
+            'email': email, 'username': 'previous_otp_parent', 'password': 'Sunflower#2026', 'parental_consent': True, 'otp': '654321',
         }, format='json')
         self.assertEqual(response.status_code, 201)
 
@@ -525,7 +525,7 @@ class RegistrationEmailOtpTests(TestCase):
                 {
                     'username': 'verified_parent',
                     'email': 'newparent@example.com',
-                    'otp': wrong_otp,
+                    'parental_consent': True, 'otp': wrong_otp,
                     'password': 'Sunflower#2026',
                 },
                 format='json',
@@ -539,7 +539,7 @@ class RegistrationEmailOtpTests(TestCase):
             {
                 'username': 'verified_parent',
                 'email': 'newparent@example.com',
-                'otp': real_otp,
+                'parental_consent': True, 'otp': real_otp,
                 'password': 'Sunflower#2026',
             },
             format='json',
@@ -558,7 +558,7 @@ class RegistrationEmailOtpTests(TestCase):
             {
                 'username': 'verified_parent',
                 'email': 'newparent@example.com',
-                'otp': fresh_otp,
+                'parental_consent': True, 'otp': fresh_otp,
                 'password': 'Sunflower#2026',
                 'child_nickname': 'Aarav',
                 'child_age_group': '4-6',
@@ -641,7 +641,7 @@ class GoogleLoginTests(TestCase):
         }
         with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-123.apps.googleusercontent.com']):
             with mock.patch('accounts.views._verify_google_id_token', return_value=payload):
-                res = self.client.post('/api/auth/google/', {'id_token': 'fake-valid-token'}, format='json')
+                res = self.client.post('/api/auth/google/', {'id_token': 'fake-valid-token', 'parental_consent': True}, format='json')
 
         self.assertEqual(res.status_code, 201)
         self.assertTrue(res.data['is_new_user'])
@@ -664,7 +664,7 @@ class GoogleLoginTests(TestCase):
         }
         with override_settings(GOOGLE_OAUTH_CLIENT_IDS=['client-123.apps.googleusercontent.com']):
             with mock.patch('accounts.views._verify_google_id_token', return_value=payload):
-                res = self.client.post('/api/auth/google/', {'id_token': 'fake-valid-token'}, format='json')
+                res = self.client.post('/api/auth/google/', {'id_token': 'fake-valid-token', 'parental_consent': True}, format='json')
 
         self.assertEqual(res.status_code, 200)
         self.assertFalse(res.data['is_new_user'])
@@ -749,9 +749,9 @@ class AccountDeletionAndLegacySessionRegressionTests(TestCase):
         self.assertEqual(response.status_code, 200)
         code = send.call_args.args[2]
         self.assertEqual(send.call_args.kwargs['purpose'], 'delete')
-        reset = self.client.post('/api/auth/verify-reset-otp/', {'identifier': self.user.username, 'otp': code}, format='json')
+        reset = self.client.post('/api/auth/verify-reset-otp/', {'identifier': self.user.username, 'parental_consent': True, 'otp': code}, format='json')
         self.assertEqual(reset.status_code, 400)
-        response = self.client.post('/api/auth/delete-account/', {'otp': code}, format='json')
+        response = self.client.post('/api/auth/delete-account/', {'parental_consent': True, 'otp': code}, format='json')
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
 
@@ -760,7 +760,7 @@ class AccountDeletionAndLegacySessionRegressionTests(TestCase):
             response = self.client.post('/delete-account/', {'identifier': self.user.email, 'action': 'send_code'})
         self.assertEqual(response.status_code, 200)
         response = self.client.post('/delete-account/', {
-            'identifier': self.user.email, 'confirm': 'yes', 'otp': send.call_args.args[2],
+            'identifier': self.user.email, 'confirm': 'yes', 'parental_consent': True, 'otp': send.call_args.args[2],
         })
         self.assertContains(response, 'have been permanently deleted')
         self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
@@ -846,7 +846,7 @@ class MinEightPasswordValidationTests(TestCase):
         bad_reg = api.post('/api/auth/register/', {
             'username': 'newparent8',
             'email': 'new8@example.com',
-            'otp': otp,
+            'parental_consent': True, 'otp': otp,
             'password': 'Short7!',
         }, format='json')
         self.assertEqual(bad_reg.status_code, 400)
