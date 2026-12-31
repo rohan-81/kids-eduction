@@ -16,6 +16,7 @@ import { useDailyLock } from '../../utils/dailyLocks';
 import { getRemainingTimeToMidnight } from '../../services/storageService';
 import { formatMathExpression } from '../../utils/languageData';
 import { useScreenActive } from '../../hooks/useScreenActive';
+import { SANSKRIT_ART } from '../../data/sanskrit/art';
 
 interface HomeSubjectCardsGridProps {
   language: AppLanguage;
@@ -32,6 +33,7 @@ const SUBJECT_TINTS: Record<string, CloudTint> = {
   gk: 'lav',
   logic: 'rose',
   animals: 'sun',
+  sanskrit: 'lav',
 };
 
 /**
@@ -45,7 +47,8 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
   const cardWidth: DimensionValue = width < 310 ? '100%' : width >= 768 ? '31.8%' : '48.2%';
   const artSize = width < 360 ? 88 : width < 768 ? 104 : 116;
 
-  const subjects: { id: string; art: ImageAsset; title: string; route: AppRoute }[] = [
+  const subjects: { id: string; art: ImageAsset; title: string; route: AppRoute; wide?: boolean }[] = [
+    { id: 'sanskrit', art: SANSKRIT_ART.arjun, title: tr(language, { gu: 'સંસ્કૃત', hi: 'संस्कृत', en: 'Sanskrit' }), route: '/sanskrit', wide: true },
     { id: 'math', art: SUBJECT_CARD_ART.math, title: tr(language, { gu: 'ગણિત', hi: 'गणित', en: 'Math' }), route: '/subjects?subjectId=math' },
     { id: 'science', art: SUBJECT_CARD_ART.science, title: tr(language, { gu: 'વિજ્ઞાન', hi: 'विज्ञान', en: 'Science' }), route: '/subjects?subjectId=science' },
     { id: 'english', art: SUBJECT_CARD_ART.english, title: tr(language, { gu: 'અંગ્રેજી', hi: 'अंग्रेजी', en: 'English' }), route: '/subjects?subjectId=english' },
@@ -59,7 +62,7 @@ export const HomeSubjectCardsGrid: React.FC<HomeSubjectCardsGridProps> = ({ lang
       <HomeSectionHeader title={tr(language, { gu: 'વધુ વિષયો', hi: 'और विषय', en: 'More subjects' })} />
       <View style={styles.grid}>
         {subjects.map((item, i) => (
-          <CloudEntrance key={item.id} index={i} style={{ width: cardWidth }}>
+          <CloudEntrance key={item.id} index={i} style={{ width: item.wide ? '100%' : cardWidth }}>
             <GlassCard
               tint={SUBJECT_TINTS[item.id]}
               padding={16}

@@ -36,6 +36,7 @@ import { isParentNameInChildFields } from '../utils/childName';
 import { clearDailyLockForCurrentScope, saveDailyLockDate } from '../utils/dailyLocks';
 import { recordDailyMissionEvent, clearDailyMissionActivity } from '../utils/dailyMissionTracker';
 import { getScopedStorageKey } from '../utils/dailyLocks';
+import { clearSanskritProgress } from '../utils/sanskritProgress';
 import { emojiToAvatarSlug } from '../utils/avatarHelper';
 import { getTranslation } from '../localization';
 import { audioService } from '../services/audioService';
@@ -758,6 +759,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       clearDailyLockForCurrentScope('challenge'),
       clearDailyMissionActivity(todayKey),
       AsyncStorage.removeItem(getScopedStorageKey('@kidszone_wordbuilder_awarded', todayKey)).catch(() => {}),
+      clearSanskritProgress(),
       screenWellnessService.resetAllUsageForCurrentScope(),
     ]);
     setProgress(cleanProgress);
@@ -777,6 +779,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       clearDailyLockForCurrentScope('challenge'),
       clearDailyMissionActivity(todayKey),
       AsyncStorage.removeItem(getScopedStorageKey('@kidszone_wordbuilder_awarded', todayKey)).catch(() => {}),
+      clearSanskritProgress(),
       screenWellnessService.resetAllUsageForCurrentScope(),
     ]);
     await storageService.resetAllData();

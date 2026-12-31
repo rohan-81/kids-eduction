@@ -70,6 +70,8 @@ let activeSentenceTimeout: ReturnType<typeof setTimeout> | null = null;
 let activeNarrationPauseHandler: (() => void) | null = null;
 let activeNarrationResumeHandler: (() => void) | null = null;
 let globalSoundEnabled: boolean = true;
+/** Temporary slow-down for one screen (e.g. slow shlok listening). Never saved; the parent's voice speed stays as set. */
+let speechRateScale = 1;
 
 // ---------------------------------------------------------------------------------------------
 // The server's Google Cloud TTS endpoint (audio.mp3) answers 503 while it is switched off on the server
@@ -1810,11 +1812,14 @@ export const audioService = {
 
   getEffectiveSpeechRate(lang: AppLanguage = 'en', baseRate?: number): number {
     const rateToUse = typeof baseRate === 'number' && !isNaN(baseRate) ? baseRate : currentVoiceRate;
-    if (lang === 'gu' || lang === 'hi') {
-      // Normal default speed is 1.00x; Settings slider adjusts cleanly between 0.80x and 1.50x.
-      return Math.min(1.5, Math.max(0.8, Math.round(rateToUse * 100) / 100));
-    }
-    return Math.min(1.5, Math.max(0.8, Math.round(rateToUse * 100) / 100));
+    // Normal default speed is 1.00x; Settings slider adjusts cleanly between 0.80x and 1.50x.
+    const rate = Math.min(1.5, Math.max(0.8, Math.round(rateToUse * 100) / 100));
+    return speechRateScale === 1 ? rate : Math.max(0.5, Math.round(rate * speechRateScale * 100) / 100);
+  },
+
+  /** Slows speech (0.5-1) until set back to 1. In memory only. */
+  setSpeechRateScale(scale: number): void {
+    speechRateScale = Math.min(1, Math.max(0.5, scale));
   },
 
   getVoiceGender(): VoiceGender {
