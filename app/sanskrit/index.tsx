@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CloudEntrance, CloudText, GlassCard, IndigoBanner, RoundButton } from '../../src/components/cloud';
+import { MandirEntryCard } from '../../src/components/mandir/kit';
 import { Art, Deva, SanskritScreen, tintAt, useSanskritLang } from '../../src/components/sanskrit/kit';
 import { GITA_LESSONS, gitaRef, subhashitaIndexForDay, type SanskritArtKey, type Tri } from '../../src/data/sanskrit';
 import { cloudColors } from '../../src/theme/cloudTheme';
@@ -33,6 +34,7 @@ export default function SanskritHome() {
           <RoundButton tone="peach" icon="play" onPress={open} accessibilityLabel={tr({ gu: 'શીખીએ', hi: 'सीखें', en: 'Learn' })} />
         </View>
       </IndigoBanner>
+      <MandirEntryCard />
       <View style={styles.grid}>
         {TILES.map((t, i) => (
           <CloudEntrance key={t.route} index={i} style={styles.cell}>

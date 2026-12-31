@@ -118,6 +118,8 @@ export const CHILD_DATA_KEY_PREFIXES: readonly string[] = [
   '@kidszone_ghadiya_listened',
   '@kidszone_sanskrit_progress',
   '@kidszone_sanskrit_rewards',
+  '@kidszone_mandir_progress',
+  '@kidszone_mandir_rewards',
 ];
 
 export const DEFAULT_PROGRESS: UserProgress = {
