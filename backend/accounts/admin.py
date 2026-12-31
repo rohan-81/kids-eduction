@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import admin
 from django.contrib.auth.password_validation import validate_password
 
-from .models import WebAuthor
+from .models import ConsentRecord, WebAuthor
 
 
 class WebAuthorAdminForm(forms.ModelForm):
@@ -39,3 +39,13 @@ class WebAuthorAdmin(admin.ModelAdmin):
     form = WebAuthorAdminForm
     list_display = ('username', 'is_active')
     search_fields = ('username',)
+
+
+@admin.register(ConsentRecord)
+class ConsentRecordAdmin(admin.ModelAdmin):
+    list_display = ('user', 'notice_version', 'method', 'language', 'created_at')
+    search_fields = ('user__username', 'user__email')
+    readonly_fields = ('user', 'notice_version', 'method', 'language', 'created_at')
+
+    def has_add_permission(self, request):
+        return False

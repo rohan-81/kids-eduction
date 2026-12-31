@@ -241,7 +241,7 @@ class AuthService {
     }
   }
 
-  async loginWithGoogle(idToken: string): Promise<AuthResult> {
+  async loginWithGoogle(idToken: string, parentalConsent = false): Promise<AuthResult> {
     const cleanToken = (idToken || '').trim();
     if (!cleanToken) {
       return { success: false, error: 'Google ID token is required.' };
@@ -254,7 +254,7 @@ class AuthService {
       const res = await fetch(`${safeGetApiBaseUrl()}/auth/google/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id_token: cleanToken }),
+        body: JSON.stringify({ id_token: cleanToken, parental_consent: parentalConsent }),
         signal: controller.signal,
       });
 

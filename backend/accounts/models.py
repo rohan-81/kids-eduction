@@ -6,6 +6,24 @@ from django.db.models.functions import Lower
 from django.utils import timezone
 
 
+# Bump when the privacy notice changes in a way parents must agree to again.
+PRIVACY_NOTICE_VERSION = '2026-12-30'
+
+
+class ConsentRecord(models.Model):
+    """Proof of a parent's consent: who agreed, to which notice, when and how."""
+    METHODS = [('email_otp', 'Email OTP'), ('google', 'Google sign-in')]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='consent_records')
+    notice_version = models.CharField(max_length=20, default=PRIVACY_NOTICE_VERSION)
+    language = models.CharField(max_length=5, blank=True, default='')
+    method = models.CharField(max_length=20, choices=METHODS)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.user_id} {self.notice_version} {self.method}'
+
+
 class WebAuthor(AbstractBaseUser):
     """Browser-only credentials, independent of parent users and their device tokens."""
 

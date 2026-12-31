@@ -22,7 +22,7 @@ from rest_framework import status, permissions
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.authtoken.models import Token
 from .authentication import SESSION_TOKEN_DAYS
-from .models import AccountThrottleBucket, PasswordResetOTP, RegistrationEmailOTP, UserSessionToken, VerifiedEmail
+from .models import AccountThrottleBucket, ConsentRecord, PasswordResetOTP, RegistrationEmailOTP, UserSessionToken, VerifiedEmail
 from child_profiles.models import ChildProfile
 from .serializers import (
     RegistrationOtpRequestSerializer,
@@ -364,6 +364,12 @@ class GoogleLoginView(APIView):
 
         user = User.objects.filter(email__iexact=email).first()
         is_new_user = False
+        if user is None and not serializer.validated_data['parental_consent']:
+            return Response(
+                {'error': 'A parent or guardian aged 18 or older must agree to the Privacy Notice.',
+                 'code': 'consent_required'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         if user is None:
             is_new_user = True
             full_name = str(payload.get('name') or payload.get('given_name') or '').strip()[:150]
@@ -376,6 +382,7 @@ class GoogleLoginView(APIView):
                 user.set_unusable_password()
                 user.save()
                 VerifiedEmail.mark(user)
+                ConsentRecord.objects.create(user=user, method='google')
                 ChildProfile.objects.create(
                     parent=user,
                     nickname='Little Star',

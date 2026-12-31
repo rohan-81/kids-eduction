@@ -279,6 +279,8 @@ export interface RegisterPayload {
   parent_name?: string;
   child_nickname?: string;
   child_age_group?: AgeGroup;
+  parental_consent: boolean;
+  consent_language?: 'en' | 'gu' | 'hi';
 }
 
 export interface LoginPayload {

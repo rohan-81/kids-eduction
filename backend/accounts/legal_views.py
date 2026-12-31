@@ -57,7 +57,7 @@ class PublicPrivacyPolicyView(View):
     def get(self, request):
         language = _requested_language(request)
         safe_email = html.escape(settings.SUPPORT_EMAIL or '')
-        support_heading = legal_text(language, '6. Contact Support')
+        support_heading = legal_text(language, '8. Contact Support')
         email_label = legal_text(language, 'Email:')
         contact = f'<h2>{support_heading}</h2><p>{email_label} <a href="mailto:{safe_email}">{safe_email}</a></p>' if safe_email else ''
         settings_label = legal_text(language, 'Settings &gt; Data Management')
@@ -86,6 +86,10 @@ class PublicPrivacyPolicyView(View):
         <p>{legal_text(language, 'Some parent settings use a Parental Gate or an optional profile PIN.')}</p>
         <h2>{legal_text(language, '5. Account &amp; Data Deletion')}</h2>
         <p>{deletion_help}</p>
+        <h2>{legal_text(language, '6. Consent &amp; Your Rights')}</h2>
+        <p>{legal_text(language, 'A parent or guardian (18+) gives consent when an account is created, and we keep a record of it. You can ask to see, correct or erase your and your child&apos;s data. You can withdraw consent at any time by deleting the account. Leaderboard consent can be switched off in Settings.')}</p>
+        <h2>{legal_text(language, '7. Retention &amp; Grievances')}</h2>
+        <p>{legal_text(language, 'Data is kept while the account exists and is removed when you delete the account. For questions or complaints write to our support email; we reply within 90 days. If you are not satisfied, you may complain to the Data Protection Board of India.')}</p>
         {contact}
         """
         return _html_shell(legal_text(language, 'Privacy Policy'), body, language)

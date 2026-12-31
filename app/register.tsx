@@ -68,6 +68,7 @@ export default function RegisterScreen() {
   }, [isAppLoading, isAuthenticated, router]);
 
   const [parentName, setParentName] = useState('');
+  const [consent, setConsent] = useState(false);
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -233,6 +234,18 @@ export default function RegisterScreen() {
       return;
     }
 
+    if (!consent) {
+      setErrorMessage(
+        language === 'gu'
+          ? 'ખાતું બનાવવા માટે માતા-પિતાની મંજૂરી પર ટિક કરો.'
+          : language === 'hi'
+          ? 'खाता बनाने के लिए माता-पिता की सहमति पर टिक करें।'
+          : 'Please tick the parent consent box to create an account.'
+      );
+      soundEffects.playWrongSound();
+      return;
+    }
+
     if (!otpStep) {
       setPendingAction('sendOtp');
       try {
@@ -289,6 +302,8 @@ export default function RegisterScreen() {
           parent_name: parentName.trim() || undefined,
           child_nickname: childNickname.trim() || 'Little Star',
           child_age_group: selectedAgeGroup,
+          parental_consent: consent,
+          consent_language: language,
         },
         { carryOverGuestProgress: keepGuestProgress }
       );
@@ -719,6 +734,31 @@ export default function RegisterScreen() {
               </View>
             )}
 
+            {/* Parental consent (DPDP Act): unticked by default */}
+            <TouchableOpacity
+              style={styles.consentRow}
+              onPress={() => {
+                soundEffects.playBubblePop();
+                setConsent(value => !value);
+                setErrorMessage('');
+              }}
+              activeOpacity={0.75}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: consent }}
+              testID="register-consent"
+            >
+              <View style={[styles.consentBox, consent && styles.consentBoxChecked]}>
+                {consent ? <Text style={styles.consentTick}>✓</Text> : null}
+              </View>
+              <Text style={styles.consentText}>
+                {language === 'gu'
+                  ? 'હું આ બાળકનાં માતા/પિતા અથવા વાલી છું, મારી ઉંમર ૧૮ વર્ષ કે વધુ છે, અને પ્રાઇવસી પોલિસી મુજબ મારા બાળકની માહિતી વાપરવા હું મંજૂરી આપું છું.'
+                  : language === 'hi'
+                  ? 'मैं इस बच्चे का माता/पिता या अभिभावक हूँ, मेरी आयु 18 वर्ष या अधिक है, और गोपनीयता नीति के अनुसार मेरे बच्चे की जानकारी के उपयोग की सहमति देता/देती हूँ।'
+                  : 'I am this child\'s parent or guardian, aged 18 or older, and I consent to my child\'s data being used as described in the Privacy Policy.'}
+              </Text>
+            </TouchableOpacity>
+
             {/* Error Message Banner directly above Submit so it is never hidden off-screen */}
             <AuthErrorBanner message={localizedError} testID="register-error-banner" />
           </Animated.View>
@@ -822,6 +862,27 @@ const styles = StyleSheet.create({
   footer: { width: '100%', maxWidth: 480, alignSelf: 'center', paddingHorizontal: 14, paddingTop: 6, paddingBottom: 8 },
   switchAuthRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6 },
   btnWrapper: {},
+  consentRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    marginTop: 4,
+    marginBottom: 12,
+    paddingVertical: 6,
+  },
+  consentBox: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    borderWidth: 2,
+    borderColor: cloudColors.indigoBottom,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  consentBoxChecked: { backgroundColor: cloudColors.indigoBottom },
+  consentTick: { color: '#FFFFFF', fontSize: 16, lineHeight: 20 },
+  consentText: { ...cloudFont('semibold'), flex: 1, fontSize: 13, lineHeight: 20, color: cloudColors.navy },
   guestButton: {
     marginTop: 14,
     minHeight: 48,

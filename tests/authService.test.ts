@@ -174,6 +174,7 @@ describe('AuthService Tests', () => {
       parent_name: 'Ravi',
       child_nickname: 'Aarav',
       child_age_group: '2-4',
+      parental_consent: true,
     });
 
     expect(result.success).toBe(true);
