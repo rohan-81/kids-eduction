@@ -60,6 +60,12 @@ interface ScreenProps {
   /** Pinned action area; without it the bottom navigation is shown. */
   footer?: React.ReactNode;
   scrollKey?: string | number;
+  /** Replaces the title text in the header. */
+  heading?: React.ReactNode;
+  /** Replaces the sound button. */
+  right?: React.ReactNode;
+  /** Children bring their own (virtualized) list, so no ScrollView is added. */
+  list?: boolean;
   children: React.ReactNode;
 }
 
@@ -77,7 +83,7 @@ export function keyedBy(param: string, Screen: React.ComponentType): React.FC {
 }
 
 /** Shared frame: cloud sky, back + title + sound, scrolling content and a pinned footer or the nav bar. */
-export const SanskritScreen: React.FC<ScreenProps> = ({ title, deva, sub, close, backTo = '/sanskrit', footer, scrollKey, children }) => {
+export const SanskritScreen: React.FC<ScreenProps> = ({ title, deva, sub, close, backTo = '/sanskrit', footer, scrollKey, heading, right, list, children }) => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { soundEnabled, toggleSound } = useSettings();
@@ -94,7 +100,7 @@ export const SanskritScreen: React.FC<ScreenProps> = ({ title, deva, sub, close,
           accessibilityLabel={tr({ gu: 'પાછા', hi: 'वापस', en: 'Back' })}
         />
         <View style={styles.headerMid}>
-          {deva ? (
+          {heading ?? (deva ? (
             <Deva size={19} align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} accessibilityRole="header">
               {title}
             </Deva>
@@ -102,29 +108,29 @@ export const SanskritScreen: React.FC<ScreenProps> = ({ title, deva, sub, close,
             <CloudText variant="title" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityRole="header">
               {title}
             </CloudText>
-          )}
+          ))}
           {sub ? (
             <CloudText variant="small" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {sub}
             </CloudText>
           ) : null}
         </View>
-        <RoundButton
+        {right ?? <RoundButton
           tone="white"
           onPress={toggleSound}
           accessibilityLabel={soundEnabled ? tr({ gu: 'અવાજ બંધ કરો', hi: 'आवाज़ बंद करें', en: 'Mute sound' }) : tr({ gu: 'અવાજ ચાલુ કરો', hi: 'आवाज़ चालू करें', en: 'Turn sound on' })}
         >
           <CloudIcon name={soundEnabled ? 'volume' : 'volumeOff'} size={22} color={soundEnabled ? cloudColors.navy : cloudColors.heart} />
-        </RoundButton>
+        </RoundButton>}
       </View>
-      <ScrollView
+      {list ? children : <ScrollView
         key={scrollKey}
         style={styles.flex}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: footer ? 18 : 124 + insets.bottom }]}
       >
         {children}
-      </ScrollView>
+      </ScrollView>}
       {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 8) + 10 }]}>{footer}</View> : <BottomNav activeTab="learn" />}
     </SafeAreaView>
   );
